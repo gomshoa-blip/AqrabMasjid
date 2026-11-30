@@ -96,7 +96,7 @@ class AlertsActivity : Activity() {
         val on = Prefs.alOn(this, s, p)
         r.addView(text(p.ar, 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
         if (s != Sec.ADHAN) r.addView(chip(L.t("${minutes(s, p)} د", "${minutes(s, p)} min"), on) { minDialog(s, p) })
-        r.addView(chip("🎵 " + toneName(Prefs.alTone(this, s, p)), on) { toneDialog(s, p) })
+        r.addView(chip(toneName(Prefs.alTone(this, s, p)), on) { toneDialog(s, p) })
         r.addView(Switch(this).apply {
             isChecked = on
             setOnCheckedChangeListener { _, v -> Prefs.setAlOn(this@AlertsActivity, s, p, v); Alerts.scheduleNext(this@AlertsActivity); build() }
@@ -160,21 +160,57 @@ class AlertsActivity : Activity() {
         else -> t.label
     }
 
+    private var playing: android.media.Ringtone? = null
+    private var curPrayer: Prayer? = null
+
+    /** Play the sound once so the user can hear it before saving. */
+    private fun preview(t0: Alerts.Tone?) {
+        try { playing?.stop() } catch (_: Exception) {}
+        playing = null
+        Adhan.preview(this, null)
+        val t = t0 ?: Alerts.tone(this)
+        when {
+            t == Alerts.Tone.ADHAN -> Adhan.preview(this, curPrayer?.let { Adhan.soundFor(this, it) })
+            t == Alerts.Tone.CUSTOM -> play(Alerts.customUri(this))
+            t.raw != null -> play(Alerts.soundUri(this, t.raw))
+            t == Alerts.Tone.VIBRATE -> try {
+                @Suppress("DEPRECATION")
+                (getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator)
+                    .vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 250, 150, 250), -1))
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun play(uri: android.net.Uri?) {
+        if (uri == null) return
+        try { playing = android.media.RingtoneManager.getRingtone(this, uri); playing?.play() } catch (_: Exception) {}
+    }
+
+    private fun stopPreview() {
+        try { playing?.stop() } catch (_: Exception) {}
+        playing = null
+        Adhan.preview(this, null)
+    }
+
+    override fun onPause() { super.onPause(); stopPreview() }
+
+    /** Tap a sound to hear it, then Save. */
     private fun toneDialog(s: Sec, p: Prayer) {
         val opts = mutableListOf<Alerts.Tone?>(null)
         opts += Alerts.Tone.values().filter {
             (it != Alerts.Tone.ADHAN || s == Sec.ADHAN) && (it != Alerts.Tone.CUSTOM || Alerts.customUri(this) != null)
         }
-        val cur = opts.indexOf(Prefs.alTone(this, s, p)).coerceAtLeast(0)
-        AlertDialog.Builder(this).setTitle(L.t("${p.ar}: النغمة", "${p.ar}: sound"))
-            .setSingleChoiceItems(opts.map { toneName(it) }.toTypedArray(), cur) { d, i ->
-                Prefs.setAlTone(this, s, p, opts[i]); d.dismiss(); build()
-            }
+        curPrayer = p
+        var sel = opts.indexOf(Prefs.alTone(this, s, p)).coerceAtLeast(0)
+        AlertDialog.Builder(this).setTitle(L.t("${p.ar}: اضغط للاستماع ثم حفظ", "${p.ar}: tap to listen, then Save"))
+            .setSingleChoiceItems(opts.map { toneName(it) }.toTypedArray(), sel) { _, i -> sel = i; preview(opts[i]) }
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Prefs.setAlTone(this, s, p, opts[sel]); build() }
             .setNeutralButton(L.t("لكل الصلوات", "All prayers")) { _, _ ->
-                val t = Prefs.alTone(this, s, p)
-                Prayer.values().forEach { Prefs.setAlTone(this, s, it, t) }; build()
+                Prayer.values().forEach { Prefs.setAlTone(this, s, it, opts[sel]) }; build()
             }
-            .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null)
+            .setOnDismissListener { stopPreview() }
+            .show()
     }
 
     private fun chip(label: String, on: Boolean, click: () -> Unit) = TextView(this).apply {
