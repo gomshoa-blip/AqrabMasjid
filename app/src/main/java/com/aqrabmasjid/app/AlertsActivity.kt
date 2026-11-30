@@ -77,7 +77,52 @@ class AlertsActivity : Activity() {
         section(Sec.ADHAN, L.t("🕌 عند الأذان", "🕌 At adhan"), L.t("تنبيه وقت دخول الصلاة", "Alert when the prayer time starts"))
         section(Sec.AFTER, L.t("⏳ بعد الأذان", "⏳ After adhan"), L.t("تذكير: الإقامة بعد كذا دقيقة (ليس في الجمعة)", "Reminder: iqama in X minutes (not on Friday)"))
         section(Sec.IQAMA, L.t("✅ عند الإقامة", "✅ At iqama"), L.t("الدقائق = وقت الإقامة بعد الأذان", "Minutes = iqama time after adhan"))
+        silentSection()
     }
+
+    /** Auto silent: phone goes silent after the "after adhan" reminder, sound comes back after iqama. */
+    private fun silentSection() {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_card_white)
+            setPadding(dp(14), dp(12), dp(14), dp(8))
+        }
+        card.addView(text(L.t("🔕 الوضع الصامت التلقائي", "🔕 Auto silent mode"), 19f, R.color.title_text, true))
+        card.addView(text(L.t("يصير الجوال صامت بعد تذكير «بعد الأذان»، ويرجع الصوت بعد الإقامة. في الجمعة يرجع بعد الأذان بساعة.",
+            "Phone goes silent after the \"after adhan\" reminder, and the sound comes back after iqama. On Friday it comes back 1 hour after adhan."),
+            13f, R.color.text_hint, false).apply { setPadding(0, 0, 0, dp(6)) })
+        if (Silent.anyOn(this) && !Silent.hasDnd(this)) {
+            card.addView(chip(L.t("⚠️ للصامت الكامل: اسمح بـ«عدم الإزعاج» (الحين: اهتزاز فقط)", "⚠️ For full silent: allow \"Do not disturb\" (now: vibrate only)"), true) {
+                try { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Exception) {}
+            }.apply { maxLines = 3 })
+        }
+        val back = Silent.backMin(this)
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
+            addView(text(L.t("رجوع الصوت بعد الإقامة", "Sound back after iqama"), 15f, R.color.text_primary, false), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(chip(L.t("$back د", "$back min"), true) {
+                val np = NumberPicker(this@AlertsActivity).apply { minValue = 1; maxValue = 60; value = back; wrapSelectorWheel = false }
+                AlertDialog.Builder(this@AlertsActivity).setTitle(L.t("رجوع الصوت بعد الإقامة (دقيقة)", "Sound back after iqama (min)")).setView(np)
+                    .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Silent.setBackMin(this@AlertsActivity, np.value); Silent.schedule(this@AlertsActivity); build() }
+                    .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+            })
+        })
+        for (p in Prayer.values()) {
+            card.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
+                addView(text(p.ar, 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+                addView(Switch(this@AlertsActivity).apply {
+                    isChecked = Silent.on(this@AlertsActivity, p)
+                    setOnCheckedChangeListener { _, v ->
+                        Silent.setOn(this@AlertsActivity, p, v); Silent.schedule(this@AlertsActivity); build()
+                    }
+                })
+            })
+        }
+        root.addView(card, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
+    }
+
+    override fun onResume() { super.onResume(); if (::root.isInitialized) build() }
 
     private fun section(s: Sec, title: String, hint: String) {
         val card = LinearLayout(this).apply {

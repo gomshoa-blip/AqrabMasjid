@@ -218,6 +218,7 @@ object Alerts {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         am.cancel(pi)
+        Silent.schedule(app)   // auto silent mode has its own alarm
         if (!Prefs.alertsOn(app)) return
         val (lat, lng) = Prefs.location(app) ?: return
 
