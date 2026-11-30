@@ -67,7 +67,7 @@
             <TextView
                 android:id="@+id/btnQibla"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="42dp"
                 android:layout_gravity="top|start"
                 android:layout_margin="12dp"
                 android:background="@drawable/bg_pill_gold_frame"
@@ -82,7 +82,7 @@
                 android:paddingEnd="14dp"
                 android:text="القبلة"
                 android:textColor="#FFFFFF"
-                android:textSize="13sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <!-- Language switch inside the card -->

@@ -43,6 +43,9 @@ object CarVoice {
     fun setDua(c: Context, on: Boolean) = sp(c).edit().putBoolean("car_dua", on).apply()
     fun adhkarOn(c: Context): Boolean = sp(c).getBoolean("car_adhkar", true)
     fun setAdhkar(c: Context, on: Boolean) = sp(c).edit().putBoolean("car_adhkar", on).apply()
+    /** Adhkar read by a human reader (MP3Quran adhkar radio) instead of the phone voice. */
+    fun adhkarReader(c: Context): Boolean = sp(c).getBoolean("car_adhkar_reader", true)
+    fun setAdhkarReader(c: Context, on: Boolean) = sp(c).edit().putBoolean("car_adhkar_reader", on).apply()
 
     /** Android 12+: needs the "Nearby devices" permission to know the car connected. */
     fun hasBtPermission(c: Context): Boolean =
@@ -204,8 +207,11 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
         } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
 
         if (!dua && adhkarKind == null) { finish(); return START_NOT_STICKY }
+        // Human reader: the adhkar radio plays after the dua (or at once if the dua is off)
+        radioAfter = adhkarKind != null && CarVoice.adhkarReader(this)
+        if (radioAfter && !dua) { startAdhkarRadio(); finish(); return START_NOT_STICKY }
         if (dua) queue += "dua" to AdhkarData.RIDING_DUA
-        adhkarKind?.let { kind ->
+        if (!radioAfter) adhkarKind?.let { kind ->
             val list = if (kind == "morning") AdhkarData.morning else AdhkarData.evening
             queue += "intro" to if (kind == "morning") "أذكار الصباح" else "أذكار المساء"
             // Quran (Ayat Al-Kursi and the 3 surahs) is not read by the machine voice
@@ -248,7 +254,11 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
             override fun onStart(id: String?) {}
             override fun onError(id: String?) { if (id == "end") finish() }
             override fun onDone(id: String?) {
-                if (id == "end") { adhkarKind?.let { CarVoice.markDone(this@CarVoiceService, it) }; finish() }
+                if (id == "end") {
+                    if (radioAfter) startAdhkarRadio()
+                    else adhkarKind?.let { CarVoice.markDone(this@CarVoiceService, it) }
+                    finish()
+                }
             }
         })
         for ((id, text) in queue) {
@@ -256,6 +266,14 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
             t.playSilentUtterance(700, TextToSpeech.QUEUE_ADD, "p_$id")
         }
         t.playSilentUtterance(100, TextToSpeech.QUEUE_ADD, "end")
+    }
+
+    private var radioAfter = false
+
+    private fun startAdhkarRadio() {
+        val kind = adhkarKind ?: return
+        CarVoice.markDone(this, kind)
+        try { RadioService.play(this, if (kind == "morning") "sabah" else "masa") } catch (_: Exception) {}
     }
 
     private fun finish() {

@@ -223,6 +223,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.btnPreMin).setOnClickListener { startActivity(AlertsActivity.intent(this)) }
         findViewById<View>(R.id.btnTheme).setOnClickListener { themeDialog() }
         themeBox()
+        buildFloat()
         // Hijri / Gregorian calendar: tap the date, or the button in "More"
         tvHijri.setOnClickListener { startActivity(Intent(this, CalendarActivity::class.java)) }
         tvGregorian.setOnClickListener { startActivity(Intent(this, CalendarActivity::class.java)) }
@@ -259,6 +260,7 @@ class MainActivity : Activity() {
             }
         }
         swAdhkar.setOnCheckedChangeListener(carListener)
+        carBox(swDua, swAdhkar)
 
         // Warning button: opens the settings page for what is missing
         btnExact.setOnClickListener {
@@ -969,6 +971,7 @@ class MainActivity : Activity() {
      */
     private fun showRadioBar() {
         showSaveButton()
+        updateFloat()
         val cur = RadioService.current
         val sel = cur ?: radioSel()
         val st = if (cur == null) {
@@ -1367,6 +1370,125 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /** "Car connection settings": its own box — riding dua, a line, then morning/evening adhkar and the voice. */
+    private fun carBox(swDua: Switch, swAdhkar: Switch) {
+        val parent = swDua.parent as ViewGroup
+        val at = parent.indexOfChild(swDua)
+        parent.removeView(swDua); parent.removeView(swAdhkar)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_surface)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        fun note(ar: String, en: String) = TextView(this).apply {
+            text = L.t(ar, en); textSize = 13f; setTextColor(getColor(R.color.text_secondary))
+        }
+        box.addView(TextView(this).apply {
+            text = L.t("🚗 إعدادات الربط بالسيارة", "🚗 Car connection settings"); textSize = 16f
+            setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(getColor(R.color.title_text))
+        })
+        box.addView(note("تعمل عند اتصال الجوال ببلوتوث السيارة.", "Works when the phone connects to the car Bluetooth."),
+            LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
+        fun sw(v: Switch) = box.addView(v.apply { background = null; setPadding(0, dp(8), 0, dp(8)) },
+            LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(6) })
+        sw(swDua)
+        box.addView(note("🔊 الصوت: قراءة الجوال", "🔊 Voice: phone reading voice"))
+        box.addView(View(this).apply { setBackgroundColor(getColor(R.color.card_border)) },
+            LinearLayout.LayoutParams(-1, dp(1)).also { it.topMargin = dp(12); it.bottomMargin = dp(4) })
+        sw(swAdhkar)
+        val voice = TextView(this).apply {
+            textSize = 14f; setTextColor(getColor(R.color.accent_text))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(10), 0, dp(10)); isClickable = true
+        }
+        fun showVoice() {
+            voice.text = L.t("🔊 القارئ: ", "🔊 Reader: ") + (if (CarVoice.adhkarReader(this))
+                L.t("صوت قارئ (إذاعة الأذكار)", "Human reader (adhkar radio)") else L.t("قراءة الجوال", "Phone reading voice")) + "  ›"
+        }
+        showVoice()
+        voice.setOnClickListener {
+            val opts = arrayOf(L.t("🎙️ صوت قارئ (إذاعة الأذكار – يحتاج إنترنت)", "🎙️ Human reader (adhkar radio – needs internet)"),
+                L.t("📱 قراءة الجوال (بدون إنترنت)", "📱 Phone reading voice (no internet)"))
+            AlertDialog.Builder(this)
+                .setTitle(L.t("قارئ أذكار الصباح والمساء", "Reader for morning/evening adhkar"))
+                .setSingleChoiceItems(opts, if (CarVoice.adhkarReader(this)) 0 else 1) { d, i ->
+                    CarVoice.setAdhkarReader(this, i == 0); showVoice(); d.dismiss()
+                }
+                .setNegativeButton(L.t("إغلاق", "Close"), null).show()
+        }
+        box.addView(voice)
+        parent.addView(box, at, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+    }
+
+    // ---- Floating radio player: shows at the bottom while the radio is on and its card is off screen ----
+    private var floatBar: LinearLayout? = null
+    private var floatName: TextView? = null
+    private var floatPlay: TextView? = null
+    private var floatKey = ""
+
+    private fun buildFloat() {
+        val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(8), dp(8), dp(8))
+            elevation = dp(8).toFloat()
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(28).toFloat(); setColor(Color.parseColor("#0A4A37"))
+                setStroke(dp(2), Color.parseColor("#F6D46B"))
+            }
+            visibility = View.GONE
+            isClickable = true
+            setOnClickListener {   // tap the bar: go to the radio card
+                var v: View = findViewById(R.id.radioBar); var y = 0
+                while (v.parent is View && v.parent !== sv) { y += v.top; v = v.parent as View }
+                sv.smoothScrollTo(0, (y - dp(12)).coerceAtLeast(0))
+            }
+        }
+        floatName = TextView(this).apply {
+            textSize = 15f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(Color.WHITE); setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        bar.addView(floatName, LinearLayout.LayoutParams(0, -2, 1f))
+        fun btn(onClick: () -> Unit) = TextView(this).apply {
+            textSize = 20f; gravity = android.view.Gravity.CENTER
+            setTextColor(Color.parseColor("#1B1606"))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#F6D46B"))
+            }
+            setOnClickListener { onClick(); radioLastShown = ""; showRadioBar(); handler.removeCallbacks(ringTick); handler.post(ringTick) }
+        }
+        floatPlay = btn { RadioService.toggle(this) }
+        bar.addView(floatPlay, LinearLayout.LayoutParams(dp(46), dp(46)).also { it.marginStart = dp(8) })
+        bar.addView(btn { RadioService.stop(this) }.apply { text = "⏹"; contentDescription = L.t("إيقاف الإذاعة", "Stop radio") },
+            LinearLayout.LayoutParams(dp(46), dp(46)).also { it.marginStart = dp(8) })
+        findViewById<android.widget.FrameLayout>(R.id.rootFrame).addView(bar,
+            android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM).also {
+                it.setMargins(dp(14), 0, dp(14), dp(24))
+            })
+        floatBar = bar
+        sv.viewTreeObserver.addOnScrollChangedListener { updateFloat() }
+    }
+
+    private fun updateFloat() {
+        val bar = floatBar ?: return
+        val cur = RadioService.current
+        val card = findViewById<View>(R.id.radioBar)
+        val r = android.graphics.Rect()
+        val cardSeen = card.isShown && card.getGlobalVisibleRect(r) && r.height() > card.height / 3
+        val show = cur != null && !cardSeen
+        val want = if (show) View.VISIBLE else View.GONE
+        if (bar.visibility != want) bar.visibility = want
+        if (!show) return
+        val playing = !RadioService.paused
+        val key = "$cur|$playing|${L.lang}"
+        if (key == floatKey) return
+        floatKey = key
+        floatName?.text = "📻 " + (RadioService.station(cur)?.label ?: "")
+        floatPlay?.text = if (playing) "⏸" else "▶"
+        floatPlay?.contentDescription = if (playing) L.t("إيقاف مؤقت", "Pause") else L.t("تشغيل", "Play")
+    }
+
     /** Look (day / night / auto) as one box with 3 buttons, instead of a list that opens. */
     private fun themeBox() {
         val th = findViewById<TextView>(R.id.btnTheme)
@@ -1606,7 +1728,7 @@ class MainActivity : Activity() {
         }
         findViewById<TextView>(R.id.btnTasbih).textSize = if (big) 24f else 21f
         // Prayer (adhan) time is bigger than the iqama line
-        findViewById<TextView>(R.id.tvHeroAdhan).textSize = if (big) 32f else 24f
+        findViewById<TextView>(R.id.tvHeroAdhan).textSize = if (big) 36f else 28f
         findViewById<TextView>(R.id.tvIqamaLeft).textSize = if (big) 20f else 15f
         for (id in listOf(R.id.btnGo, R.id.btnJami)) {
             val v = findViewById<View>(id)
