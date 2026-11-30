@@ -41,6 +41,21 @@ object Config {
     /** WhatsApp contact. */
     const val WHATSAPP_URL = "https://wa.me/966556512678"
 
+    /**
+     * Telegram channel for news and updates (support center).
+     * Put the channel link here, e.g. "https://t.me/aqrabmasjid". Empty = the button says "coming soon".
+     */
+    const val TELEGRAM_URL = ""
+
+    /** Discover Islam (many languages): link and QR in the support center. */
+    const val DISCOVER_ISLAM_URL = "https://byenah.com/en/discover-islam"
+
+    /** Mosques map: nearby mosques, women's prayer rooms, cemeteries, Qibla line, search by city. */
+    const val MAP_URL = "$SITE_URL/map/"
+
+    /** "Rajhi funerals": today's funeral count in Riyadh mosques (Rajhi first), public Telegram page. Riyadh only. */
+    const val RAJHI_JANAIZ_URL = "https://t.me/s/janaeez"
+
     /** Our simple mushaf page (King Fahd Complex text and Hafs font), shown full screen in the app. */
     const val QURAN_URL = "https://masjid.gomshoa.com/quran/"
 

@@ -8,6 +8,12 @@ package com.aqrabmasjid.app
 object Tr3 {
     /** Index in each array: 0 = Russian, 1 = Swahili, 2 = Persian, 3 = Malay. */
     val MAP: Map<String, Array<String>> = mapOf(
+        "Support & contact" to arrayOf("Помощь и связь", "Msaada na mawasiliano", "پشتیبانی و تماس", "Bantuan & hubungi"),
+        "💬 WhatsApp help" to arrayOf("💬 Помощь в WhatsApp", "💬 Msaada WhatsApp", "💬 کمک در واتساپ", "💬 Bantuan WhatsApp"),
+        "✈️ Telegram channel" to arrayOf("✈️ Канал Telegram", "✈️ Chaneli ya Telegram", "✈️ کانال تلگرام", "✈️ Saluran Telegram"),
+        "Discover Islam" to arrayOf("Узнайте об исламе", "Ujue Uislamu", "با اسلام آشنا شوید", "Kenali Islam"),
+        "Mosques map" to arrayOf("Карта мечетей", "Ramani ya misikiti", "نقشه مساجد", "Peta masjid"),
+        "Rajhi funerals" to arrayOf("Джаназа в Аль-Раджхи", "Jeneza za Al-Rajhi", "جنازه‌های الراجحی", "Jenazah Al-Rajhi"),
         "Fajr" to arrayOf("Фаджр", "Alfajiri", "صبح", "Subuh"),
         "Dhuhr" to arrayOf("Зухр", "Adhuhuri", "ظهر", "Zohor"),
         "Asr" to arrayOf("Аср", "Alasiri", "عصر", "Asar"),

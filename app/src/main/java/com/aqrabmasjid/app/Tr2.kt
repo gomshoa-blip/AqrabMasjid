@@ -7,6 +7,12 @@ package com.aqrabmasjid.app
 object Tr2 {
     /** Index in each array: 0 = French, 1 = Italian, 2 = Spanish. */
     val MAP: Map<String, Array<String>> = mapOf(
+        "Support & contact" to arrayOf("Aide et contact", "Assistenza e contatti", "Ayuda y contacto"),
+        "💬 WhatsApp help" to arrayOf("💬 Aide WhatsApp", "💬 Aiuto su WhatsApp", "💬 Ayuda por WhatsApp"),
+        "✈️ Telegram channel" to arrayOf("✈️ Chaîne Telegram", "✈️ Canale Telegram", "✈️ Canal de Telegram"),
+        "Discover Islam" to arrayOf("Découvrir l'islam", "Scopri l'Islam", "Descubre el islam"),
+        "Mosques map" to arrayOf("Carte des mosquées", "Mappa delle moschee", "Mapa de mezquitas"),
+        "Rajhi funerals" to arrayOf("Funérailles Al-Rajhi", "Funerali Al-Rajhi", "Funerales Al-Rajhi"),
         "Adhan sound" to arrayOf("Son de l'adhan", "Suono dell'adhan", "Sonido del adhan"),
         "Tap Stop to stop the adhan" to arrayOf("Appuyez sur Arrêter pour arrêter l'adhan", "Tocca Ferma per fermare l'adhan", "Toca Detener para parar el adhan"),
         "⏹ Stop adhan" to arrayOf("⏹ Arrêter l'adhan", "⏹ Ferma l'adhan", "⏹ Detener el adhan"),

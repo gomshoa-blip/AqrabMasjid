@@ -12,6 +12,8 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Read the place where a mosque photo was taken (add-a-mosque check). Only the photo the user picks. -->
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -92,6 +94,12 @@
             android:name=".ContactActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Mosques map: mosques, women's rooms, cemeteries, Qibla line, search, times for any place -->
+        <activity
+            android:name=".MosquesMapActivity"
+            android:exported="false"
+            android:label="خريطة المساجد" />
 
         <!-- Nearby mosques list: pick one, then navigation starts -->
         <activity

@@ -59,7 +59,24 @@ class MosquesActivity : Activity() {
         back.minHeight = 0; back.minimumHeight = 0
         back.setPadding(dp(20), 0, dp(20), 0)
         back.setOnClickListener { finish() }
-        root.addView(back, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(46)))
+        // Top row: back + map
+        val top = LinearLayout(this)
+        top.orientation = LinearLayout.HORIZONTAL
+        top.addView(back, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(46)))
+        top.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        val mapBtn = Button(this)
+        mapBtn.text = L.t("🗺️ الخريطة", "🗺️ Map")
+        mapBtn.isAllCaps = false
+        mapBtn.textSize = 16f
+        mapBtn.setTypeface(null, Typeface.BOLD)
+        mapBtn.setTextColor(0xFF1B1606.toInt())
+        mapBtn.setBackgroundResource(R.drawable.bg_circle_gold_rect)
+        mapBtn.stateListAnimator = null
+        mapBtn.minHeight = 0; mapBtn.minimumHeight = 0
+        mapBtn.setPadding(dp(20), 0, dp(20), 0)
+        mapBtn.setOnClickListener { startActivity(MosquesMapActivity.intent(this)) }
+        top.addView(mapBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(46)))
+        root.addView(top)
 
         val title = TextView(this)
         title.text = L.t("🕌 أقرب المساجد", "🕌 Nearest mosques")

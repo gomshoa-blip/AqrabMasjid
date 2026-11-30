@@ -17,12 +17,21 @@ import kotlin.math.sqrt
 data class Mosque(
     val name: String, val lat: Double, val lng: Double, val distKm: Double,
     /** Women's prayer area / parking: true, false, or null (not known). From our reviewed list. */
-    val women: Boolean? = null, val parking: Boolean? = null
+    val women: Boolean? = null, val parking: Boolean? = null,
+    /** null = mosque, "jami", "women" (women's prayer room), "room" (prayer room in a mall / hospital / station). */
+    val kind: String? = null, val stroller: Boolean? = null
 ) {
-    /** Short line like "👩 مصلى نساء · 🅿️ مواقف", or "" if nothing is known. */
+    /** Short line like "🕌 جامع · 🅿️ مواقف", or "" if nothing is known. */
     fun extras(): String = listOfNotNull(
-        if (women == true) L.t("👩 مصلى نساء", "👩 Women's area") else null,
-        if (parking == true) L.t("🅿️ مواقف", "🅿️ Parking") else null
+        when (kind) {
+            "jami" -> L.t("🕌 جامع", "🕌 Jami")
+            "women" -> L.t("👩 مصلى نساء فقط", "👩 Women's prayer room")
+            "room" -> L.t("🛍️ مصلى", "🛍️ Prayer room")
+            else -> null
+        },
+        if (women == true && kind != "women") L.t("👩 مصلى نساء", "👩 Women's area") else null,
+        if (parking == true) L.t("🅿️ مواقف", "🅿️ Parking") else null,
+        if (stroller == true) L.t("♿ مدخل للعربات", "♿ Stroller entrance") else null
     ).joinToString(" · ")
 }
 
@@ -32,6 +41,32 @@ data class Mosque(
  * Also adds your own list (Config.CUSTOM_MOSQUES_URL).
  */
 object MosqueRepo {
+    // Kind of place from its name and map tags (same rules as the site map)
+    private val RX_WOMEN = Regex("نساء|نسائي|للسيدات|سيدات|women|ladies|female|wanita|kadın", RegexOption.IGNORE_CASE)
+    private val RX_ROOM = Regex("مصلى|مصلي|مصلّى|prayer\\s*room|musall?a|surau|mescit|namazgah", RegexOption.IGNORE_CASE)
+    private val RX_JAMI = Regex("جامع|jami|jame|cami\\b|grand mosque|friday", RegexOption.IGNORE_CASE)
+
+    fun kindOf(name: String, tags: JSONObject?): String? {
+        fun t(k: String) = tags?.optString(k).orEmpty()
+        if (RX_WOMEN.containsMatchIn(name) || t("female") == "yes" || t("women") == "yes" || t("gender") == "female") return "women"
+        val pow = t("place_of_worship") + " " + t("place_of_worship:type")
+        if (Regex("prayer_room|musalla|prayer room", RegexOption.IGNORE_CASE).containsMatchIn(pow) ||
+            (RX_ROOM.containsMatchIn(name) && !name.contains("مسجد") && !name.contains("جامع"))) return "room"
+        if (t("indoor") == "room" || t("level").isNotEmpty() || t("shop").isNotEmpty() || t("healthcare").isNotEmpty() ||
+            t("building") in setOf("hospital", "clinic", "retail", "commercial", "mall")) return "room"
+        if (RX_JAMI.containsMatchIn(name) || t("mosque") == "jami" || t("mosque:type") == "jami" || t("friday_prayer") == "yes") return "jami"
+        return null
+    }
+
+    /** Kind from our reviewed list ("type" field in mosques.json). */
+    private fun kindOfType(type: String, name: String): String? = when {
+        type.contains("نساء") || type.contains("women", true) -> "women"
+        type.contains("مصلى") || type.contains("room", true) -> "room"
+        type.contains("جامع") || type.contains("jami", true) -> "jami"
+        type.isBlank() -> kindOf(name, null)
+        else -> null
+    }
+
     // Several threads, so a slow request never blocks the next search
     private val exec = Executors.newCachedThreadPool()
     private val main = Handler(Looper.getMainLooper())
@@ -205,7 +240,10 @@ object MosqueRepo {
             val name = tags?.optString("name:ar")?.takeIf { it.isNotBlank() }
                 ?: tags?.optString("name")?.takeIf { it.isNotBlank() }
                 ?: "مسجد"
-            out += Mosque(name, la, lo, distanceKm(lat, lng, la, lo))
+            val tg = tags
+            out += Mosque(name, la, lo, distanceKm(lat, lng, la, lo), kind = kindOf(name, tg),
+                women = if (tg?.optString("female") == "yes") true else null,
+                stroller = if (tg?.optString("wheelchair") == "yes") true else null)
         }
         return out
     }
@@ -221,7 +259,8 @@ object MosqueRepo {
             val d = distanceKm(lat, lng, la, lo)
             val name = o.optString("name").takeIf { !o.isNull("name") && it.isNotBlank() } ?: "مسجد"
             fun flag(k: String): Boolean? = if (o.has(k) && !o.isNull(k)) o.optBoolean(k) else null
-            if (d <= 15) out += Mosque(name, la, lo, d, flag("women"), flag("parking"))
+            if (d <= 15) out += Mosque(name, la, lo, d, flag("women"), flag("parking"),
+                kindOfType(o.optString("type"), name), flag("stroller"))
         }
         return out
     }
@@ -232,7 +271,8 @@ object MosqueRepo {
         for (m in list.sortedBy { if (it.name == "مسجد") 1 else 0 }) {
             val i = out.indexOfFirst { distanceKm(it.lat, it.lng, m.lat, m.lng) < 0.04 }
             if (i < 0) out += m
-            else out[i] = out[i].copy(women = out[i].women ?: m.women, parking = out[i].parking ?: m.parking)
+            else out[i] = out[i].copy(women = out[i].women ?: m.women, parking = out[i].parking ?: m.parking,
+                kind = out[i].kind ?: m.kind, stroller = out[i].stroller ?: m.stroller)
         }
         return out
     }

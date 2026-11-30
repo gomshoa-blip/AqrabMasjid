@@ -32,6 +32,8 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_RINGTONE = 51
         private const val REQ_AUDIO = 52
+        private const val REQ_ADD_PHOTO = 53
+        private const val REQ_MEDIA_LOC = 54
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -176,7 +178,14 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.tileAdhkar).setOnClickListener { startActivity(Intent(this, AdhkarActivity::class.java)) }
         findViewById<View>(R.id.tileQirat).setOnClickListener { openUrl(Config.QIRAT_URL) }
         findViewById<View>(R.id.btnQibla).setOnClickListener { startActivity(Intent(this, QiblaActivity::class.java)) }
-        findViewById<View>(R.id.tileContact).setOnClickListener { startActivity(ContactActivity.intent(this, 0)) }
+        // Support center: WhatsApp help, Telegram channel, report a problem, suggest a feature
+        findViewById<View>(R.id.btnWaHelp).setOnClickListener { waHelp() }
+        findViewById<View>(R.id.btnTelegram).setOnClickListener {
+            if (Config.TELEGRAM_URL.isBlank())
+                Toast.makeText(this, L.t("قناة التليجرام قريبًا إن شاء الله", "The Telegram channel is coming soon"), Toast.LENGTH_LONG).show()
+            else openUrl(Config.TELEGRAM_URL)
+        }
+        findViewById<View>(R.id.tileIslam).setOnClickListener { discoverIslamDialog() }
         findViewById<View>(R.id.tileShare).setOnClickListener { share() }
         findViewById<View>(R.id.tileAdd).setOnClickListener { addMosqueDialog() }
         findViewById<View>(R.id.btnPrivacy).setOnClickListener { openUrl(Config.PRIVACY_URL) }
@@ -186,7 +195,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.radioStSunnah).setOnClickListener { radioSelect(Prefs.favRadio(this, 1)) }
         findViewById<View>(R.id.radioStQuran).setOnLongClickListener { favRadioDialog(0); true }
         findViewById<View>(R.id.radioStSunnah).setOnLongClickListener { favRadioDialog(1); true }
-        // Suggest a feature / report a problem: WhatsApp with a ready message
+        // Suggest a feature / report a problem: our contact form (kind already chosen)
         findViewById<View>(R.id.btnSuggest).setOnClickListener { startActivity(ContactActivity.intent(this, 1)) }
         findViewById<View>(R.id.btnBug).setOnClickListener { startActivity(ContactActivity.intent(this, 2)) }
         findViewById<View>(R.id.radioMore)?.setOnClickListener { favSlotDialog() }
@@ -203,6 +212,27 @@ class MainActivity : Activity() {
         }
         findViewById<View>(R.id.btnAbout).setOnClickListener { openUrl(Config.ABOUT_URL) }
         findViewById<View>(R.id.tileNear).setOnClickListener { startActivity(Intent(this, MosquesActivity::class.java)) }
+        // Mosques map (under the mosques tiles) and Rajhi funerals (under Qirat, Riyadh only)
+        fun wideBtn(label: String, click: () -> Unit) = TextView(this).apply {
+            text = label; textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
+            setBackgroundResource(R.drawable.bg_surface); setPadding(dp(16), dp(15), dp(16), dp(15)); isClickable = true
+            setOnClickListener { click() }
+        }
+        findViewById<View>(R.id.tileNear).let { t ->
+            val row = t.parent as ViewGroup
+            val parent = row.parent as ViewGroup
+            parent.addView(wideBtn(L.t("🗺️ خريطة المساجد ومصليات النساء والمقابر  ›", "🗺️ Map of mosques, women's rooms and cemeteries  ›")) {
+                startActivity(MosquesMapActivity.intent(this))
+            }, parent.indexOfChild(row) + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        }
+        findViewById<View>(R.id.tileQirat).let { t ->
+            val row = t.parent as ViewGroup
+            val parent = row.parent as ViewGroup
+            rajhiBtn = wideBtn(L.t("📋 جنائز الراجحي: عدد الجنائز اليوم  ›", "📋 Rajhi funerals: today's count  ›")) {
+                openUrl(Config.RAJHI_JANAIZ_URL)
+            }.also { it.visibility = View.GONE }
+            parent.addView(rajhiBtn, parent.indexOfChild(row) + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        }
         findViewById<View>(R.id.btnTarteel).setOnClickListener { openStore(Config.TARTEEL_PKG, null) }
         findViewById<View>(R.id.btnWahy).setOnClickListener { openStore(Config.WAHY_PKG, null) }
         val sw = findViewById<Switch>(R.id.switchAlerts)
@@ -315,6 +345,7 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_MEDIA_LOC) { pickMosquePhoto(); return }
         if (requestCode == 2) {
             // "Nearby devices" refused: the car features can't work, so show them off
             if (!CarVoice.hasBtPermission(this)) {
@@ -441,8 +472,9 @@ class MainActivity : Activity() {
         tvClock.text = PrayerCalc.fmtTime(now)
         tvGregorian.text = java.text.SimpleDateFormat("d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", "")
         // Qirat (Riyadh funerals and cemeteries): only for people in Riyadh (about 70 km from the center)
-        findViewById<View>(R.id.tileQirat)?.visibility =
-            if (MosqueRepo.distanceKm(lat, lng, 24.7136, 46.6753) <= 70) View.VISIBLE else View.GONE
+        val inRiyadh = MosqueRepo.distanceKm(lat, lng, 24.7136, 46.6753) <= 70
+        findViewById<View>(R.id.tileQirat)?.visibility = if (inRiyadh) View.VISIBLE else View.GONE
+        rajhiBtn?.visibility = if (inRiyadh) View.VISIBLE else View.GONE
         fillHero(lat, lng, now)
         fillRamadan(lat, lng, now, day.ramadan)
         reminderBtn.text = PrayerReminders.ayah(st.time.prayer)
@@ -663,78 +695,178 @@ class MainActivity : Activity() {
         }
     }
 
+    /** WhatsApp help: a ready message with the phone model, so we can help faster. */
+    private fun waHelp() {
+        val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrDefault("")
+        val text = L.t("السلام عليكم، أحتاج مساعدة في تطبيق أقرب مسجد:\n", "Hello, I need help with the Aqrab Masjid app:\n") +
+            "\n\n(" + Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE + " · " + ver + ")"
+        openUrl(Config.WHATSAPP_URL + "?text=" + Uri.encode(text))
+    }
+
+    /** Discover Islam: QR to show a friend, open the page, or share the link. */
+    private fun discoverIslamDialog() {
+        val box = LinearLayout(this)
+        box.orientation = LinearLayout.VERTICAL
+        box.gravity = android.view.Gravity.CENTER_HORIZONTAL
+        box.setPadding(dp(22), dp(8), dp(22), 0)
+        box.addView(TextView(this).apply {
+            text = L.t("صفحة تعرّف بالإسلام بلغات كثيرة. اعرض الرمز لصديقك غير المسلم ليصوره بجواله، أو أرسل له الرابط.",
+                "A page that introduces Islam in many languages. Show the code to a non-Muslim friend to scan, or send them the link.")
+            textSize = 15f; setTextColor(getColor(R.color.text_primary))
+        })
+        box.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.qr_islam)
+            setBackgroundColor(android.graphics.Color.WHITE)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            contentDescription = "QR"
+        }, LinearLayout.LayoutParams(dp(230), dp(230)).also { it.topMargin = dp(14) })
+        box.addView(TextView(this).apply {
+            text = "byenah.com"; textSize = 13f; gravity = android.view.Gravity.CENTER
+            setTextColor(getColor(R.color.text_secondary))
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(6) })
+        AlertDialog.Builder(this)
+            .setTitle(L.t("🤍 تعرّف على الإسلام", "🤍 Discover Islam"))
+            .setView(box)
+            .setPositiveButton(L.t("افتح الصفحة", "Open the page")) { _, _ -> openUrl(Config.DISCOVER_ISLAM_URL) }
+            .setNeutralButton(L.t("أرسل الرابط", "Send the link")) { _, _ ->
+                val i = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, L.t("تعرّف على الإسلام بلغتك:\n", "Discover Islam in your language:\n") + Config.DISCOVER_ISLAM_URL)
+                try { startActivity(Intent.createChooser(i, null)) } catch (_: Exception) {}
+            }
+            .setNegativeButton(L.t("إغلاق", "Close"), null)
+            .show()
+    }
+
     /**
-     * Add a mosque, no account needed:
-     * - "I am at the mosque now": sends the phone location (name is optional).
-     * - "Pick on the map": opens the website form with a map.
-     * We review each request, then the mosque shows in "Nearby mosques" in the app.
+     * Add a mosque, no account needed, in every country:
+     * - Kind: mosque, Jami, women's prayer room, or prayer room in a mall / hospital / station.
+     * - Women's area, parking, stroller entrance.
+     * - Optional new photo: we read where and when it was taken and compare it with the location.
+     * - "I am at the mosque now": sends the phone location. "Pick on the map": the website form.
+     * We review each request, then the mosque shows in the app and on the map.
      */
+    private var rajhiBtn: TextView? = null
+    private var addPhoto: Uri? = null
+    private var addPhotoInfo: PhotoCheck.Info? = null
+    private var addPhotoView: TextView? = null
+
     private fun addMosqueDialog() {
+        addPhoto = null; addPhotoInfo = null
+        val scroll = android.widget.ScrollView(this)
         val box = LinearLayout(this)
         box.orientation = LinearLayout.VERTICAL
         box.setPadding(dp(22), dp(8), dp(22), 0)
+        scroll.addView(box)
         val msg = TextView(this)
-        msg.text = L.t("هل أنت عند المسجد الآن؟ نأخذ موقعك ونرسله لنا، ونضيفه بعد المراجعة. لا تحتاج حساب.",
-            "Are you at the mosque now? We send your location to us and add it after review. No account needed.")
+        msg.text = L.t("هل أنت عند المسجد الآن؟ نأخذ موقعك ونرسله لنا، ونضيفه بعد المراجعة. يعمل في كل دول العالم، ولا تحتاج حساب.",
+            "Are you at the mosque now? We send your location to us and add it after review. Works in every country. No account needed.")
         msg.textSize = 16f
         msg.setTextColor(getColor(R.color.text_primary))
         box.addView(msg)
-        // What is it: a mosque, or a women's prayer room only (mall, hospital, office…)
+        // What is it
         val kind = android.widget.RadioGroup(this)
-        kind.orientation = LinearLayout.HORIZONTAL
-        val kMosque = android.widget.RadioButton(this).apply { id = View.generateViewId(); text = L.t("🕌 مسجد", "🕌 Mosque"); textSize = 15f; isChecked = true; setTextColor(getColor(R.color.text_primary)) }
-        val kWomen = android.widget.RadioButton(this).apply { id = View.generateViewId(); text = L.t("👩 مصلى نساء", "👩 Women's prayer room"); textSize = 15f; setTextColor(getColor(R.color.text_primary)) }
-        kind.addView(kMosque); kind.addView(kWomen)
+        kind.orientation = LinearLayout.VERTICAL
+        fun radio(t: String, on: Boolean = false) = android.widget.RadioButton(this).apply {
+            id = View.generateViewId(); text = t; textSize = 15f; isChecked = on; setTextColor(getColor(R.color.text_primary))
+        }
+        val kMosque = radio(L.t("🕌 مسجد", "🕌 Mosque"), true)
+        val kJami = radio(L.t("🕌 جامع (فيه جمعة)", "🕌 Jami (Friday prayer)"))
+        val kWomen = radio(L.t("👩 مصلى نساء", "👩 Women's prayer room"))
+        val kRoom = radio(L.t("🛍️ مصلى في مول أو مستشفى أو محطة", "🛍️ Prayer room in a mall, hospital or station"))
+        listOf(kMosque, kJami, kWomen, kRoom).forEach { kind.addView(it) }
         box.addView(kind, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         val name = android.widget.EditText(this)
         name.hint = L.t("اسم المسجد (اختياري)", "Mosque name (optional)")
         name.isSingleLine = true
-        box.addView(name, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(12) })
-        // Women's prayer area and parking (we show them in the mosques list after review)
-        val women = android.widget.CheckBox(this)
-        women.text = L.t("👩 يوجد مصلى نساء", "👩 Has a women's prayer area")
-        women.textSize = 15f
-        women.setTextColor(getColor(R.color.text_primary))
-        box.addView(women, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(8) })
-        val parking = android.widget.CheckBox(this)
-        parking.text = L.t("🅿️ يوجد مواقف سيارات", "🅿️ Has car parking")
-        parking.textSize = 15f
-        parking.setTextColor(getColor(R.color.text_primary))
+        box.addView(name, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        fun check(t: String) = android.widget.CheckBox(this).apply { text = t; textSize = 15f; setTextColor(getColor(R.color.text_primary)) }
+        val women = check(L.t("👩 يوجد مصلى نساء", "👩 Has a women's prayer area"))
+        val parking = check(L.t("🅿️ يوجد مواقف سيارات", "🅿️ Has car parking"))
+        val stroller = check(L.t("♿ مدخل مناسب للعربات (أطفال أو كراسي)", "♿ Entrance good for strollers or wheelchairs"))
+        box.addView(women, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(6) })
         box.addView(parking, LinearLayout.LayoutParams(-1, -2))
+        box.addView(stroller, LinearLayout.LayoutParams(-1, -2))
         kind.setOnCheckedChangeListener { _, _ ->
-            val w = kWomen.isChecked
-            name.hint = if (w) L.t("اسم المكان (مثلاً: مصلى نساء مول …)", "Place name (e.g. mall women's room)") else L.t("اسم المسجد (اختياري)", "Mosque name (optional)")
-            women.visibility = if (w) View.GONE else View.VISIBLE
+            val room = kWomen.isChecked || kRoom.isChecked
+            name.hint = if (room) L.t("اسم المكان (مثلاً: مصلى نساء مول …)", "Place name (e.g. mall women's room)") else L.t("اسم المسجد (اختياري)", "Mosque name (optional)")
+            women.visibility = if (kWomen.isChecked) View.GONE else View.VISIBLE
         }
+        // Optional new photo
+        val ph = TextView(this).apply {
+            textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(getColor(R.color.title_text))
+            setBackgroundResource(R.drawable.bg_station_idle); setPadding(dp(12), dp(12), dp(12), dp(12)); isClickable = true
+            text = L.t("📷 أرفق صورة حديثة للمسجد (اختياري)", "📷 Add a new photo of the mosque (optional)")
+            setOnClickListener { pickMosquePhoto() }
+        }
+        box.addView(ph, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        addPhotoView = TextView(this).apply {
+            textSize = 13f; setTextColor(getColor(R.color.text_secondary))
+            text = L.t("صورة من كاميرا الجوال وأنت عند المسجد. نتحقق من موقعها وتاريخها تلقائيًا.",
+                "Take it with the phone camera at the mosque. We check its place and date automatically.")
+        }
+        box.addView(addPhotoView, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
 
         AlertDialog.Builder(this)
             .setTitle(L.t("أضف مسجدًا", "Add a mosque"))
-            .setView(box)
+            .setView(scroll)
             .setPositiveButton(L.t("📍 أنا عند المسجد", "📍 I am at the mosque")) { _, _ ->
-                val w = kWomen.isChecked
-                sendMosqueHere(name.text.toString().trim(),
-                    if (w || women.isChecked) "نعم" else "غير محدد", if (parking.isChecked) "نعم" else "غير محدد",
-                    if (w) "مصلى نساء" else "مسجد")
+                val type = when {
+                    kJami.isChecked -> "جامع"
+                    kWomen.isChecked -> "مصلى نساء"
+                    kRoom.isChecked -> "مصلى (مول/مستشفى/محطة)"
+                    else -> "مسجد"
+                }
+                fun yn(b: Boolean) = if (b) "نعم" else "غير محدد"
+                sendMosqueHere(name.text.toString().trim(), yn(kWomen.isChecked || women.isChecked), yn(parking.isChecked),
+                    type, yn(stroller.isChecked))
             }
             .setNeutralButton(L.t("حدد على الخريطة", "Pick on the map")) { _, _ -> openUrl(Config.ADD_MOSQUE_URL) }
             .setNegativeButton(L.t("إلغاء", "Cancel"), null)
             .show()
     }
 
-    private fun sendMosqueHere(name: String, women: String = "غير محدد", parking: String = "غير محدد", type: String = "مسجد") {
+    /** Pick the photo. Android hides the photo's place unless we ask for it (only for the photo the user picks). */
+    private fun pickMosquePhoto() {
+        if (Build.VERSION.SDK_INT >= 29 &&
+            checkSelfPermission(Manifest.permission.ACCESS_MEDIA_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+            !getSharedPreferences("ui", MODE_PRIVATE).getBoolean("mediaLocAsked", false)) {
+            getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("mediaLocAsked", true).apply()
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_MEDIA_LOCATION), REQ_MEDIA_LOC)
+            return
+        }
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+        try { startActivityForResult(i, REQ_ADD_PHOTO) } catch (_: Exception) { toast(L.t("الجوال لا يدعم هذا", "Not supported on this phone")) }
+    }
+
+    private fun showPhotoCheck(here: Pair<Double, Double>?) {
+        val c = PhotoCheck.check(addPhotoInfo, here?.first, here?.second) ?: return
+        addPhotoView?.text = c.text
+    }
+
+    private fun sendMosqueHere(name: String, women: String = "غير محدد", parking: String = "غير محدد", type: String = "مسجد",
+                               stroller: String = "غير محدد") {
         Toast.makeText(this, L.t("جاري أخذ موقعك…", "Getting your location…"), Toast.LENGTH_SHORT).show()
+        val photoUri = addPhoto
+        val photoInfo = addPhotoInfo
         LocationHelper.get(this) { loc ->
             if (loc == null) {
                 Toast.makeText(this, L.t("ما قدرنا نحدد موقعك. حدد المسجد على الخريطة.", "Could not get your location. Pick it on the map."), Toast.LENGTH_LONG).show()
                 openUrl(Config.ADD_MOSQUE_URL)
                 return@get
             }
-            MosqueSubmit.send(this, name, loc.first, loc.second, women, parking, type) { ok ->
-                Toast.makeText(this,
-                    if (ok) L.t("جزاك الله خيرًا! وصلنا المسجد، ونضيفه بعد المراجعة.", "Thank you! We received it and will add it after review.")
-                    else L.t("ما قدرنا نرسل الآن. تأكد من الإنترنت وحاول مرة ثانية.", "Could not send now. Check the internet and try again."),
-                    Toast.LENGTH_LONG).show()
-            }
+            val check = PhotoCheck.check(photoInfo, loc.first, loc.second)
+            Thread {
+                val jpg = photoUri?.let { PhotoCheck.smallJpeg(this, it) }
+                runOnUiThread {
+                    if (isFinishing) return@runOnUiThread
+                    MosqueSubmit.send(this, name, loc.first, loc.second, women, parking, type, stroller, jpg, check, photoInfo) { ok ->
+                        Toast.makeText(this,
+                            if (ok) L.t("جزاك الله خيرًا! وصلنا المسجد، ونضيفه بعد المراجعة.", "Thank you! We received it and will add it after review.")
+                            else L.t("ما قدرنا نرسل الآن. تأكد من الإنترنت وحاول مرة ثانية.", "Could not send now. Check the internet and try again."),
+                            Toast.LENGTH_LONG).show()
+                    }
+                }
+            }.start()
         }
     }
 
@@ -884,6 +1016,16 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK || data == null) return
+        if (requestCode == REQ_ADD_PHOTO) {
+            val uri = data.data ?: return
+            addPhoto = uri
+            addPhotoView?.text = L.t("⏳ نفحص الصورة…", "⏳ Checking the photo…")
+            Thread {
+                addPhotoInfo = PhotoCheck.read(this, uri)
+                runOnUiThread { showPhotoCheck(Prefs.location(this)) }
+            }.start()
+            return
+        }
         if (requestCode == REQ_RINGTONE) {
             @Suppress("DEPRECATION")
             val uri = data.getParcelableExtra<Uri>(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI) ?: return
@@ -1629,7 +1771,10 @@ class MainActivity : Activity() {
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
         b(R.id.tvServices, "القرآن والذكر", "Quran & Dhikr")
         b(R.id.tvGrpMosques, "المساجد", "Mosques")
-        b(R.id.tvGrpContact, "تواصل", "Contact")
+        b(R.id.tvGrpContact, "مركز الدعم والتواصل", "Support & contact")
+        b(R.id.btnWaHelp, "💬 واتساب للمساعدة", "💬 WhatsApp help")
+        b(R.id.btnTelegram, "✈️ قناة تليجرام", "✈️ Telegram channel")
+        b(R.id.tileIslamText, "تعرّف على الإسلام", "Discover Islam")
         b(R.id.tvRecommended, "تطبيقات ومواقع ننصح بها", "Recommended apps and sites")
         b(R.id.btnPrivacy, "سياسة الخصوصية", "Privacy policy")
         b(R.id.btnAbout, "عن أقرب مسجد", "About Aqrab Masjid")
@@ -1639,7 +1784,6 @@ class MainActivity : Activity() {
         b(R.id.tileAdhkarText, "الأذكار", "Adhkar")
         b(R.id.tileQiratText, "قيراط", "Qirat")
         b(R.id.btnQibla, "القبلة", "Qibla")
-        b(R.id.tileContactText, "تواصل معنا", "Contact us")
         b(R.id.tileShareText, "شارك", "Share")
         b(R.id.tileAddText, "أضف مسجد", "Add a mosque")
         b(R.id.tileNearText, "مساجد قريبة", "Nearby mosques")

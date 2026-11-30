@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B100D">
+<title>خريطة المساجد – أقرب مسجد</title>
+<meta name="description" content="خريطة المساجد والجوامع ومصليات النساء والمقابر حولك، مع البحث عن أي مدينة أو مسجد ومعرفة أوقات الأذان والإقامة فيه، وخط القبلة">
+<link rel="canonical" href="https://masjid.gomshoa.com/map/">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHD95P9HE"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-5LHD95P9HE");</script>
+<style>
+  html,body{margin:0;height:100%;background:#0B100D;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  #map{position:fixed;inset:0;background:#dfe6e0}
+  .top{position:fixed;top:0;left:0;right:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:rgba(11,16,13,.93)}
+  .row{display:flex;gap:6px;align-items:center}
+  #q{flex:1;min-width:0;border:0;border-radius:12px;padding:12px 12px;font:inherit;font-size:1rem;background:#fff;color:#111}
+  .ib{border:0;border-radius:12px;padding:11px 13px;font:inherit;font-weight:800;cursor:pointer;background:rgba(255,255,255,.15);color:#fff;text-decoration:none;white-space:nowrap}
+  #go{background:#2ECC8A;color:#06140d}
+  #res{margin-top:6px;background:#fff;color:#111;border-radius:12px;overflow:auto;max-height:46vh}
+  #res[hidden]{display:none}
+  #res button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid #eee;background:#fff;padding:11px 12px;font:inherit;cursor:pointer;color:#111}
+  #res small{display:block;color:#666;font-size:.8rem;margin-top:2px}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 12px;font:inherit;font-size:.88rem;font-weight:700;background:transparent;color:#fff;cursor:pointer}
+  .chip.on{background:#F6D46B;color:#1B1606;border-color:#F6D46B}
+  #hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 118px);z-index:999;background:rgba(11,16,13,.85);padding:7px 14px;border-radius:999px;font-size:.85rem;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  #hint[hidden]{display:none}
+  .bottom{position:fixed;bottom:0;left:0;right:0;z-index:1000;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px);background:rgba(11,16,13,.93)}
+  .btns{display:flex;gap:6px}
+  .btns > *{flex:1;text-align:center}
+  .gold{background:linear-gradient(135deg,#E2BE4E,#C79A22)!important;color:#1B1606!important}
+  #card{margin-bottom:8px;background:#fff;color:#16201b;border-radius:14px;padding:10px 12px;max-height:44vh;overflow:auto}
+  #card[hidden]{display:none}
+  #card h3{margin:0 0 2px;font-size:1.02rem}
+  #card .sub{color:#5b6660;font-size:.82rem;margin-bottom:6px}
+  #card table{width:100%;border-collapse:collapse;font-size:.95rem}
+  #card th{font-size:.75rem;color:#5b6660;font-weight:700;text-align:center;padding:2px}
+  #card td{padding:5px 4px;border-top:1px solid #eee;text-align:center;font-variant-numeric:tabular-nums}
+  #card td:first-child{text-align:start;font-weight:800}
+  #card tr.nx td{background:#FFF6D6}
+  #card .x{float:inline-end;border:0;background:#eef2ef;border-radius:999px;width:30px;height:30px;font-size:1rem;cursor:pointer}
+  #card .note{font-size:.75rem;color:#7a5a17;margin-top:6px}
+  .pin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;background:#fff;border:2.5px solid #1F5C45;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .pin.jami{border-color:#C79A22;border-width:3.5px}
+  .pin.women{border-color:#9B4F96}
+  .pin.room{border-color:#2D7FB8}
+  .pin.grave{border-color:#6B756F;background:#f1f1ee}
+  .pin.funeral{border-color:#C79A22;background:#FFF6D6}
+  .pin.ours{box-shadow:0 0 0 3px #F6D46B,0 1px 4px rgba(0,0,0,.35)}
+  .pop{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-width:200px;direction:rtl;text-align:right}
+  html[dir=ltr] .pop{direction:ltr;text-align:left}
+  .pop b{font-size:1rem}
+  .pop .k{color:#5b6660;font-size:.82rem;margin:2px 0 6px}
+  .pop .ex{font-size:.85rem;margin-bottom:6px}
+  .pop .pb{display:flex;flex-wrap:wrap;gap:5px}
+  .pop .pb a,.pop .pb button{flex:1 1 45%;border:0;border-radius:10px;padding:8px 6px;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;background:#eef2ef;color:#16201b}
+  .pop .pb .g{background:#1F5C45;color:#fff}
+  .pop .ok{color:#1F5C45;font-weight:700;font-size:.85rem;margin-top:4px}
+  #close{position:static}
+  .leaflet-control-attribution{font-size:9px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <form class="row" id="sf" autocomplete="off">
+    <input id="q" type="search" enterkeyhint="search">
+    <button id="go" class="ib" type="submit">🔍</button>
+    <a id="close" class="ib" href="/">✕</a>
+  </form>
+  <div id="res" hidden></div>
+  <div class="chips" id="chips"></div>
+</div>
+<div id="hint" hidden></div>
+<div class="bottom">
+  <div id="card" hidden></div>
+  <div class="btns">
+    <button id="me" class="ib gold" type="button"></button>
+    <button id="sat" class="ib" type="button"></button>
+    <a id="add" class="ib" href="/#add"></a>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/adhan.js"></script>
+<script>
+// Mosques map (section 2): mosques, Jami, women's prayer rooms, prayer rooms in malls / hospitals,
+// cemeteries, Riyadh funeral mosques (Qirat), our reviewed list (mosques.json), Qibla line,
+// search for any city or mosque, and adhan + iqama times for any place.
+// Data is live (OpenStreetMap + mosques.json), so the map stays up to date by itself.
+const q = new URLSearchParams(location.search);
+let lang = q.get("lang");
+if (!lang) { try { lang = localStorage.getItem("lang"); } catch(_){} }
+lang = lang === "ar" || !lang ? "ar" : "en";
+const inApp = q.get("app") === "1";
+const T = {
+ ar:{search:"ابحث عن مدينة أو مسجد…", me:"📍 موقعي", sat:"🛰️ صور جوية", map:"🗺️ خريطة", add:"➕ أضف مسجدًا",
+  cMosque:"🕌 المساجد", cWomen:"👩 مصليات النساء", cGrave:"🪦 المقابر", cFuneral:"⚱️ جنائز الرياض", cQibla:"🕋 خط القبلة",
+  zoom:"قرّب الخريطة لرؤية المساجد", loading:"جاري جلب المساجد…", netFail:"ما قدرنا نجيب المساجد الآن. حرّك الخريطة للمحاولة.",
+  none:"لا نتائج. جرّب اسمًا آخر.", locating:"جاري تحديد موقعك…", noLoc:"لم نعرف موقعك. شغّل الموقع (GPS) واضغط «موقعي»، أو ابحث عن مدينتك.",
+  kMosque:"مسجد", kJami:"جامع", kWomen:"مصلى نساء", kRoom:"مصلى (مول، مستشفى، محطة…)", kGrave:"مقبرة", kFuneral:"جامع يُصلّى فيه على الجنائز",
+  ours:"✔ تمت مراجعته", women:"👩 مصلى نساء", parking:"🅿️ مواقف", stroller:"♿ مدخل للعربات",
+  go:"🧭 خذني", times:"🕐 الأوقات هنا", yes:"✅ المكان صحيح", no:"❌ يوجد خطأ", call:"📞 اتصال", thanks:"جزاك الله خيرًا، وصلنا تأكيدك.",
+  noWhy:"ما الخطأ؟ (مثلاً: مغلق، الاسم خطأ، ليس مسجدًا)", sendFail:"ما قدرنا نرسل الآن.",
+  prayer:"الصلاة", adhan:"الأذان", iqama:"الإقامة", names:{fajr:"الفجر", sunrise:"الشروق", dhuhr:"الظهر", asr:"العصر", maghrib:"المغرب", isha:"العشاء"}, jumua:"الجمعة",
+  timesFor:"أوقات الصلاة في", here:"هذا المكان", approx:"الوقت تقريبي (لم نعرف المنطقة الزمنية لهذا المكان).",
+  iqNoteSA:"الإقامة حسب المعمول به في السعودية.", iqNoteX:m=>"الإقامة بعد الأذان بـ " + m + " دقيقة (تقدر تغيرها من الصفحة الرئيسية).",
+  method:"طريقة الحساب: ", km:"كم", m:"م", qibla:d=>"🕋 القبلة " + d + "° من الشمال", you:"أنت هنا", kaaba:"الكعبة المشرفة",
+  src:"البيانات من OpenStreetMap وقائمتنا المراجعة، وتتحدث تلقائيًا."},
+ en:{search:"Search a city or mosque…", me:"📍 My location", sat:"🛰️ Satellite", map:"🗺️ Map", add:"➕ Add a mosque",
+  cMosque:"🕌 Mosques", cWomen:"👩 Women's rooms", cGrave:"🪦 Cemeteries", cFuneral:"⚱️ Riyadh funerals", cQibla:"🕋 Qibla line",
+  zoom:"Zoom in to see mosques", loading:"Loading mosques…", netFail:"Could not load mosques now. Move the map to try again.",
+  none:"No results. Try another name.", locating:"Finding your location…", noLoc:"We could not find your location. Turn on location (GPS) and tap “My location”, or search your city.",
+  kMosque:"Mosque", kJami:"Jami (Friday mosque)", kWomen:"Women's prayer room", kRoom:"Prayer room (mall, hospital, station…)", kGrave:"Cemetery", kFuneral:"Mosque for funeral prayers",
+  ours:"✔ Reviewed by us", women:"👩 Women's area", parking:"🅿️ Parking", stroller:"♿ Stroller entrance",
+  go:"🧭 Take me", times:"🕐 Times here", yes:"✅ Place is right", no:"❌ Something is wrong", call:"📞 Call", thanks:"Thank you, we received it.",
+  noWhy:"What is wrong? (e.g. closed, wrong name, not a mosque)", sendFail:"Could not send now.",
+  prayer:"Prayer", adhan:"Adhan", iqama:"Iqama", names:{fajr:"Fajr", sunrise:"Sunrise", dhuhr:"Dhuhr", asr:"Asr", maghrib:"Maghrib", isha:"Isha"}, jumua:"Jumuah",
+  timesFor:"Prayer times in", here:"this place", approx:"Times are approximate (time zone not found).",
+  iqNoteSA:"Iqama as used in Saudi Arabia.", iqNoteX:m=>"Iqama " + m + " minutes after adhan (change it on the main page).",
+  method:"Method: ", km:"km", m:"m", qibla:d=>"🕋 Qibla " + d + "° from north", you:"You are here", kaaba:"The Kaaba",
+  src:"Data from OpenStreetMap and our reviewed list, updated live."}
+}[lang];
+if (lang === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const track = (n, p) => { try { gtag("event", n, p || {}); } catch(_){} };
+$("q").placeholder = T.search; $("me").textContent = T.me; $("sat").textContent = T.sat; $("add").textContent = T.add;
+if (inApp) $("close").href = "/close";
+
+// ---------- Riyadh funeral mosques and cemeteries (same list as Qirat, with phones from the Salawati reference) ----------
+const FUNERAL = [
+ ["جامع الراجحي","Al Rajhi Mosque",24.6772704,46.7788545,"0502444478"],["جامع إمام الدعوة","Imam Al-Dawah Mosque",24.7083928,46.8205689,"0503207641"],
+ ["جامع عتيقة","Atiqah Mosque",24.6041078,46.7101461,"0564264444"],["جامع الإمام تركي بن عبدالله","Imam Turki bin Abdullah Mosque",24.6307815,46.710699,"0564264444"],
+ ["جامع البواردي","Al Bawardi Mosque",24.5831129,46.7740097,"0554958888"],["جامع الأمير فهد","Prince Fahd Mosque",24.552257,46.7626924,"0561505006"],
+ ["جامع أم ماجد","Umm Majid Mosque",24.5732067,46.7517369,"0530140000"],["جامع أم إبراهيم الذياب","Umm Ibrahim Al-Dhiyab Mosque",24.6186197,46.7485293,"0555050172"],
+ ["جامع الملك خالد","King Khalid Mosque",24.7007409,46.6522065,"0505859802"],["جامع البابطين","Al Babtain Mosque",24.8193412,46.6184959,""],
+ ["جامع المهيني","Al Muhaini Mosque",24.8479121,46.6285392,"0533266803"],["جامع أم بندر","Umm Bandar Mosque",24.7959995,46.6778894,"0533266803"],
+ ["جامع العبداللطيف","Al-Abdullatif Mosque",24.8589266,46.6411418,"0558928811"],["جامع غالب الحمد","Ghaleb Al-Hamad Mosque",24.8315975,46.6015132,"0550064446"],
+ ["جامع الفيصل","Al-Faisal Mosque",24.7817611,46.6385863,"0533261122"],["جامع الناصر – الدرعية","Al-Nasser Mosque – Diriyah",24.7602303,46.572158,"0539902209"],
+ ["جامع مشعل – عرقة","Mishal Mosque – Irqah",24.6935122,46.602069,""]
+];
+const GRAVES_RY = [
+ ["مقبرة النسيم (الجنوبية)","An Naseem Cemetery (South)",24.7094759,46.8239715],["مقبرة النسيم (الشمالية)","An Naseem Cemetery (North)",24.715514,46.819098],
+ ["مقبرة أم الحمام","Umm Al Hamam Cemetery",24.6983268,46.652981],["مقبرة العود","Al Oud Cemetery",24.6206763,46.7277534],
+ ["مقبرة شمال الرياض","North Riyadh Cemetery",24.9388248,46.5924456],["مقبرة عرقة","Irqah Cemetery",24.6873877,46.6097699],
+ ["مقبرة منفوحة","Manfouha Cemetery",24.5846881,46.7266965],["مقبرة جنوب الرياض (المنصورية)","South Riyadh Cemetery (Al Mansuriyah)",24.5153686,46.8037514],
+ ["مقبرة العمارية","Al Ammariyah Cemetery",24.7992975,46.4177634],["مقبرة لبن","Laban Cemetery",24.639551,46.642501]
+];
+
+// ---------- Map ----------
+const map = L.map("map", {zoomControl:false, attributionControl:true, worldCopyJump:true}).setView([22, 30], 3);
+const street = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
+const air = L.layerGroup([
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom:19, attribution:"© Esri"}),
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom:19})
+]);
+let satOn = false;
+$("sat").addEventListener("click", () => {
+  satOn = !satOn;
+  if (satOn) { map.removeLayer(street); air.addTo(map); $("sat").textContent = T.map; }
+  else { map.removeLayer(air); street.addTo(map); $("sat").textContent = T.sat; }
+});
+
+// Layers and chips
+const LAY = {
+  mosque: L.layerGroup().addTo(map), women: L.layerGroup().addTo(map),
+  grave: L.layerGroup(), funeral: L.layerGroup(), qibla: L.layerGroup()
+};
+const CHIPS = [["mosque", T.cMosque, true], ["women", T.cWomen, true], ["funeral", T.cFuneral, false], ["grave", T.cGrave, false], ["qibla", T.cQibla, false]];
+const on = {};
+for (const [k, label, def] of CHIPS) {
+  on[k] = def;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip" + (def ? " on" : ""); b.textContent = label; b.dataset.k = k;
+  b.addEventListener("click", () => setLayer(k, !on[k]));
+  $("chips").appendChild(b);
+}
+function setLayer(k, v){
+  on[k] = v;
+  document.querySelector(`.chip[data-k="${k}"]`).classList.toggle("on", v);
+  if (v) LAY[k].addTo(map); else map.removeLayer(LAY[k]);
+  if (k === "qibla") drawQibla();
+  if (v && (k === "grave" || k === "mosque" || k === "women")) refresh();
+  track("map_layer", {layer: k, on: v});
+}
+
+// ---------- Kind of place (fixes the classification: women's rooms in malls / hospitals) ----------
+const RX_WOMEN = /نساء|نسائي|للسيدات|سيدات|women|ladies|female|wanita|kadın/i;
+const RX_ROOM = /مصلى|مصلي|مصلّى|prayer\s*room|musall?a|surau|mescit|namazgah/i;
+const RX_JAMI = /جامع|jami|jame|masjid\s+jamek|cami\b|grand mosque|friday/i;
+function kindOf(name, tags){
+  tags = tags || {};
+  if (RX_WOMEN.test(name) || tags.female === "yes" || tags.women === "yes" || tags.gender === "female") return "women";
+  const pow = (tags.place_of_worship || "") + " " + (tags["place_of_worship:type"] || "");
+  if (/prayer_room|musalla|prayer room/i.test(pow) || (RX_ROOM.test(name) && !/مسجد|جامع/.test(name))) return "room";
+  if (tags.indoor === "room" || tags.level || tags.shop || tags.healthcare || /^(hospital|clinic|retail|commercial|mall)$/.test(tags.building || "")) return "room";
+  if (RX_JAMI.test(name) || tags.mosque === "jami" || tags["mosque:type"] === "jami" || tags.friday_prayer === "yes" || tags["service_times:friday"]) return "jami";
+  return "mosque";
+}
+const KIND_LABEL = {mosque:T.kMosque, jami:T.kJami, women:T.kWomen, room:T.kRoom, grave:T.kGrave, funeral:T.kFuneral};
+const KIND_ICON = {mosque:"🕌", jami:"🕌", women:"👩", room:"🛍️", grave:"🪦", funeral:"⚱️"};
+const icon = (k, ours) => L.divIcon({className:"", html:`<div class="pin ${k}${ours ? " ours" : ""}">${KIND_ICON[k]}</div>`, iconSize:[30,30], iconAnchor:[15,15], popupAnchor:[0,-14]});
+
+// ---------- Distance, my place ----------
+function km(a, b, c, d){ const R = 6371, t = x => x*Math.PI/180, dl = t(c-a), dg = t(d-b);
+  const h = Math.sin(dl/2)**2 + Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+const fmtD = d => d < 1 ? Math.round(d*1000) + " " + T.m : d.toFixed(1) + " " + T.km;
+let me = null, meMark = null;
+function setMe(lat, lng, save, fly){
+  me = [lat, lng];
+  if (save) { try { localStorage.setItem("myLoc", JSON.stringify({lat, lng, manual:false, t:Date.now()})); } catch(_){} }
+  if (meMark) map.removeLayer(meMark);
+  meMark = L.circleMarker(me, {radius:8, color:"#fff", weight:3, fillColor:"#2ECC8A", fillOpacity:1}).addTo(map).bindTooltip(T.you);
+  if (fly) map.setView(me, 15);
+  drawQibla();
+}
+function myLocation(fly){
+  if (!navigator.geolocation) { hint(T.noLoc, 6000); return; }
+  hint(T.locating);
+  navigator.geolocation.getCurrentPosition(p => { hint(""); setMe(p.coords.latitude, p.coords.longitude, true, fly); },
+    () => { hint(me ? "" : T.noLoc, 7000); }, {enableHighAccuracy:true, timeout:12000, maximumAge:120000});
+}
+$("me").addEventListener("click", () => { if (me) map.setView(me, 15); myLocation(true); track("map_my_location"); });
+let hintT = null;
+function hint(t, ms){ clearTimeout(hintT); $("hint").textContent = t; $("hint").hidden = !t; if (t && ms) hintT = setTimeout(() => $("hint").hidden = true, ms); }
+
+// ---------- Qibla line (from me, or from the map center) ----------
+const KLAT = 21.422487, KLNG = 39.826206, RD = Math.PI/180;
+function bearing(lat, lng){ const p = lat*RD, dL = (KLNG-lng)*RD;
+  return (Math.atan2(Math.sin(dL), Math.cos(p)*Math.tan(KLAT*RD) - Math.sin(p)*Math.cos(dL))/RD + 360) % 360; }
+function greatCircle(lat1, lng1, n){
+  const v = (la, lo) => [Math.cos(la*RD)*Math.cos(lo*RD), Math.cos(la*RD)*Math.sin(lo*RD), Math.sin(la*RD)];
+  const a = v(lat1, lng1), b = v(KLAT, KLNG);
+  const w = Math.acos(Math.min(1, Math.max(-1, a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));
+  if (w < 1e-9) return [[lat1, lng1], [KLAT, KLNG]];
+  const out = []; let prev = null;
+  for (let i = 0; i <= n; i++) { const t = i/n, s1 = Math.sin((1-t)*w)/Math.sin(w), s2 = Math.sin(t*w)/Math.sin(w);
+    const x = s1*a[0]+s2*b[0], y = s1*a[1]+s2*b[1], z = s1*a[2]+s2*b[2];
+    let lo = Math.atan2(y, x)/RD; if (prev != null) { while (lo-prev > 180) lo -= 360; while (lo-prev < -180) lo += 360; } prev = lo;
+    out.push([Math.atan2(z, Math.hypot(x, y))/RD, lo]); }
+  return out;
+}
+function drawQibla(){
+  LAY.qibla.clearLayers();
+  if (!on.qibla) return;
+  const c = me || [map.getCenter().lat, map.getCenter().lng];
+  const pts = greatCircle(c[0], c[1], 128);
+  L.polyline(pts, {color:"#000", weight:8, opacity:.3}).addTo(LAY.qibla);
+  L.polyline(pts, {color:"#F6D46B", weight:4.5}).addTo(LAY.qibla);
+  L.marker([KLAT, KLNG], {icon: L.divIcon({className:"", html:'<div style="font-size:26px;line-height:1">🕋</div>', iconSize:[26,26], iconAnchor:[13,13]})}).addTo(LAY.qibla).bindTooltip(T.kaaba);
+  hint(T.qibla(Math.round(bearing(c[0], c[1]))), 6000);
+}
+map.on("moveend", () => { if (on.qibla && !me) drawQibla(); });
+
+// ---------- Popups ----------
+const FORM = "https://formsubmit.co/ajax/aqrabmasjid.app@gmail.com";
+const PLACES = new Map();   // id -> place
+function popupHtml(p){
+  const ex = [p.women ? T.women : "", p.parking ? T.parking : "", p.stroller ? T.stroller : ""].filter(Boolean).join(" · ");
+  const dist = me ? " · " + fmtD(km(me[0], me[1], p.lat, p.lng)) : "";
+  const dir = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
+  return `<div class="pop"><b>${esc(p.name)}</b><div class="k">${KIND_LABEL[p.kind]}${dist}${p.ours ? " · " + T.ours : ""}</div>` +
+    (ex ? `<div class="ex">${ex}</div>` : "") +
+    `<div class="pb"><a class="g" href="${dir}" target="_blank" rel="noopener" data-ev="map_go">${T.go}</a>` +
+    `<button type="button" data-act="times" data-id="${p.id}">${T.times}</button>` +
+    (p.phone ? `<a href="tel:${p.phone}" data-ev="map_call">${T.call}</a>` : "") +
+    (p.kind !== "grave" ? `<button type="button" data-act="yes" data-id="${p.id}">${T.yes}</button><button type="button" data-act="no" data-id="${p.id}">${T.no}</button>` : "") +
+    `</div><div class="ok" id="ok_${p.id}"></div></div>`;
+}
+document.addEventListener("click", e => {
+  const ev = e.target.closest("[data-ev]"); if (ev) track(ev.dataset.ev);
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const p = PLACES.get(b.dataset.id); if (!p) return;
+  if (b.dataset.act === "times") { showTimes(p.lat, p.lng, p.name); map.closePopup(); }
+  else confirmPlace(p, b.dataset.act === "yes");
+});
+// Visitors confirm a place (or report a mistake). It arrives by email; we update mosques.json.
+async function confirmPlace(p, ok){
+  let why = "";
+  if (!ok) { const w = prompt(T.noWhy); if (w === null) return; why = w.trim(); }
+  const f = new FormData();
+  f.append("_subject", (ok ? "تأكيد مسجد – " : "بلاغ عن مسجد – ") + p.name);
+  f.append("_template", "table"); f.append("_captcha", "false");
+  f.append("result", ok ? "صحيح" : "خطأ"); if (why) f.append("problem", why);
+  f.append("mosque_name", p.name); f.append("kind", KIND_LABEL[p.kind]); f.append("source_data", p.ours ? "mosques.json" : (p.osm || "list"));
+  f.append("lat", p.lat.toFixed(6)); f.append("lng", p.lng.toFixed(6));
+  f.append("location_link", `https://maps.google.com/?q=${p.lat.toFixed(6)},${p.lng.toFixed(6)}`);
+  if (me) f.append("visitor_distance_m", String(Math.round(km(me[0], me[1], p.lat, p.lng)*1000)));
+  f.append("source", inApp ? "app-map" : "site-map");
+  const el = $("ok_" + p.id);
+  try { const r = await fetch(FORM, {method:"POST", headers:{"Accept":"application/json"}, body:f}); if (!r.ok) throw 0;
+    if (el) el.textContent = T.thanks; track(ok ? "map_confirm_yes" : "map_confirm_no"); }
+  catch(_) { if (el) el.textContent = T.sendFail; }
+}
+
+// ---------- Data: our reviewed list + Riyadh lists + OpenStreetMap ----------
+const SEEN = new Set();
+function addPlace(p){
+  const key = p.kind + ":" + p.lat.toFixed(4) + "," + p.lng.toFixed(4);
+  if (SEEN.has(key)) return; SEEN.add(key);
+  // Same place twice (within ~40 m): keep the first (ours first)
+  p.id = "p" + PLACES.size; PLACES.set(p.id, p);
+  const layer = p.kind === "grave" ? LAY.grave : p.kind === "funeral" ? LAY.funeral : (p.kind === "women" || p.kind === "room") ? LAY.women : LAY.mosque;
+  L.marker([p.lat, p.lng], {icon: icon(p.kind, p.ours), title: p.name}).bindPopup(() => popupHtml(p), {maxWidth: 280}).addTo(layer);
+}
+for (const [ar, en, la, lo, ph] of FUNERAL) addPlace({name: lang === "ar" ? ar : en, lat: la, lng: lo, kind: "funeral", phone: ph});
+for (const [ar, en, la, lo] of GRAVES_RY) addPlace({name: lang === "ar" ? ar : en, lat: la, lng: lo, kind: "grave"});
+let OURS = [];
+fetch("/mosques.json", {cache: "no-cache"}).then(r => r.json()).then(list => {
+  OURS = Array.isArray(list) ? list : [];
+  for (const o of OURS) {
+    if (!isFinite(o.lat) || !isFinite(o.lng)) continue;
+    const name = o.name || T.kMosque;
+    const t = o.type || "";
+    const kind = /نساء|women/i.test(t) ? "women" : /مصلى|room/i.test(t) ? "room" : /جامع|jami/i.test(t) ? "jami" : kindOf(name, {});
+    addPlace({name, lat: +o.lat, lng: +o.lng, kind, ours: true, women: o.women === true, parking: o.parking === true, stroller: o.stroller === true});
+  }
+}).catch(() => {});
+
+// OpenStreetMap: mosques in the visible area (by place type, so مصلى and دار عبادة show too)
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const doneCells = new Set();
+async function overpass(ql){
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
+  try {
+    return await Promise.any(OVERPASS.map(u => fetch(u + "?data=" + encodeURIComponent(ql), {signal: ctl.signal})
+      .then(r => { if (!r.ok) throw r.status; return r.json(); })));
+  } finally { clearTimeout(tm); ctl.abort(); }
+}
+const CELL = 0.05;   // ~5 km squares, each loaded once
+function cellsInView(){
+  const b = map.getBounds(), out = [];
+  for (let y = Math.floor(b.getSouth()/CELL); y <= Math.floor(b.getNorth()/CELL); y++)
+    for (let x = Math.floor(b.getWest()/CELL); x <= Math.floor(b.getEast()/CELL); x++) out.push([y, x]);
+  return out;
+}
+let busy = false, again = false;
+async function refresh(){
+  const z = map.getZoom();
+  if (z < 13) { if (on.mosque || on.women || on.grave) hint(T.zoom, 3500); return; }
+  if (busy) { again = true; return; }
+  const want = [];
+  for (const [y, x] of cellsInView()) {
+    const kM = "m" + y + "," + x, kG = "g" + y + "," + x;
+    if ((on.mosque || on.women) && !doneCells.has(kM)) want.push([y, x, "m"]);
+    if (on.grave && !doneCells.has(kG)) want.push([y, x, "g"]);
+  }
+  if (!want.length || want.length > 24) { if (want.length > 24) hint(T.zoom, 3500); return; }
+  busy = true; hint(T.loading);
+  let s = 90, w = 180, n = -90, e = -180; const types = new Set();
+  for (const [y, x, t] of want) { s = Math.min(s, y*CELL); n = Math.max(n, (y+1)*CELL); w = Math.min(w, x*CELL); e = Math.max(e, (x+1)*CELL); types.add(t); }
+  const bb = `(${s.toFixed(3)},${w.toFixed(3)},${n.toFixed(3)},${e.toFixed(3)})`;
+  let ql = "[out:json][timeout:18];(";
+  if (types.has("m")) ql += `node["amenity"="place_of_worship"]["religion"="muslim"]${bb};way["amenity"="place_of_worship"]["religion"="muslim"]${bb};way["building"="mosque"]${bb};node["amenity"="prayer_room"]${bb};`;
+  if (types.has("g")) ql += `way["landuse"="cemetery"]${bb};way["amenity"="grave_yard"]${bb};node["amenity"="grave_yard"]${bb};relation["landuse"="cemetery"]${bb};`;
+  ql += ");out center tags 400;";
+  try {
+    const j = await overpass(ql);
+    for (const el of (j.elements || [])) {
+      const la = el.lat ?? (el.center && el.center.lat), lo = el.lon ?? (el.center && el.center.lon);
+      if (!isFinite(la) || !isFinite(lo)) continue;
+      const tg = el.tags || {};
+      const grave = tg.landuse === "cemetery" || tg.amenity === "grave_yard";
+      // Cemeteries: Muslim or not marked (most in Muslim countries); skip ones marked for another religion
+      if (grave && tg.religion && tg.religion !== "muslim") continue;
+      const name = (lang === "ar" ? (tg["name:ar"] || tg.name) : (tg["name:en"] || tg.name || tg["name:ar"])) || (grave ? T.kGrave : T.kMosque);
+      addPlace({name, lat: la, lng: lo, kind: grave ? "grave" : kindOf(name, tg), osm: el.type + "/" + el.id,
+        women: tg.female === "yes" || tg["women"] === "yes", parking: !!tg.parking && tg.parking !== "no", stroller: tg.wheelchair === "yes"});
+    }
+    for (const [y, x, t] of want) doneCells.add(t + y + "," + x);
+    hint("");
+  } catch(_) { hint(T.netFail, 5000); }
+  busy = false;
+  if (again) { again = false; refresh(); }
+}
+let mvT = null;
+map.on("moveend", () => { clearTimeout(mvT); mvT = setTimeout(refresh, 400); });
+
+// ---------- Search: cities and mosques (our map first, then OpenStreetMap) ----------
+$("sf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("q").value.trim(); if (!text) return;
+  $("q").blur();
+  const box = $("res"); box.innerHTML = ""; box.hidden = false;
+  const norm = s => s.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+  const t = norm(text), rows = [];
+  for (const p of PLACES.values()) if (norm(p.name).includes(t)) rows.push({name: p.name, sub: KIND_LABEL[p.kind], lat: p.lat, lng: p.lng, z: 17, place: p});
+  rows.splice(8);
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&accept-language=${lang}&q=` + encodeURIComponent(text));
+    for (const x of await r.json()) {
+      const city = /city|town|village|state|country|county|suburb|administrative|neighbourhood|quarter|hamlet/.test(x.addresstype || x.type || "");
+      rows.push({name: x.name || x.display_name.split(",")[0], sub: x.display_name, lat: +x.lat, lng: +x.lon, z: city ? (x.addresstype === "country" ? 6 : x.addresstype === "state" ? 8 : 13) : 17});
+    }
+  } catch(_) {}
+  if (!rows.length) { box.innerHTML = `<button type="button">${T.none}</button>`; return; }
+  rows.forEach((x, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.innerHTML = esc(x.name) + `<small>${esc(x.sub)}</small>`;
+    b.addEventListener("click", () => {
+      box.hidden = true; map.setView([x.lat, x.lng], x.z);
+      showTimes(x.lat, x.lng, x.name);
+      track("map_search_pick", {kind: x.place ? "place" : (x.z <= 13 ? "city" : "poi")});
+    });
+    box.appendChild(b);
+  });
+  track("map_search");
+});
+document.addEventListener("click", e => { if (!e.target.closest("#res,#sf")) $("res").hidden = true; });
+
+// ---------- Prayer times for any place (adhan and iqama, in that place's local time) ----------
+const TZ_METHOD = {"Asia/Riyadh":"UmmAlQura","Africa/Cairo":"Egyptian","Africa/Khartoum":"Egyptian","Africa/Tripoli":"Egyptian","Asia/Damascus":"Egyptian",
+  "Asia/Beirut":"Egyptian","Asia/Amman":"Egyptian","Asia/Gaza":"Egyptian","Asia/Hebron":"Egyptian","Asia/Baghdad":"Egyptian","Asia/Dubai":"Dubai","Asia/Muscat":"Dubai",
+  "Asia/Kuwait":"Kuwait","Asia/Bahrain":"Kuwait","Asia/Qatar":"Qatar","Europe/Istanbul":"Turkey","Asia/Karachi":"Karachi","Asia/Kolkata":"Karachi","Asia/Calcutta":"Karachi",
+  "Asia/Dhaka":"Karachi","Asia/Kabul":"Karachi","Asia/Tehran":"Tehran","Asia/Singapore":"Singapore","Asia/Kuala_Lumpur":"Singapore","Asia/Jakarta":"Singapore"};
+const METHOD_NAME = {UmmAlQura:"أم القرى / Umm Al-Qura", Egyptian:"Egyptian", Dubai:"Dubai", Kuwait:"Kuwait", Qatar:"Qatar", Turkey:"Diyanet", Karachi:"Karachi",
+  Tehran:"Tehran", Singapore:"Singapore", NorthAmerica:"ISNA", MuslimWorldLeague:"Muslim World League"};
+const IQ_SA = {fajr:25, dhuhr:20, asr:20, maghrib:10, isha:20};
+async function tzOf(lat, lng){
+  const key = "tz:" + lat.toFixed(2) + "," + lng.toFixed(2);
+  try { const c = sessionStorage.getItem(key); if (c) return c; } catch(_){}
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(`https://timeapi.io/api/timezone/coordinate?latitude=${lat}&longitude=${lng}`, {signal: ctl.signal});
+    clearTimeout(tm);
+    const j = await r.json(); const z = j.timeZone || j.timezone;
+    if (z) { try { sessionStorage.setItem(key, z); } catch(_){} return z; }
+  } catch(_) {}
+  // Same area as me: my phone's time zone is right
+  let dev = ""; try { dev = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch(_){}
+  if (me && km(me[0], me[1], lat, lng) < 300) return dev;
+  return "";
+}
+function isRamadan(d){ try { const p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {month:"numeric"}).formatToParts(d);
+  return +(p.find(x => x.type === "month") || {}).value === 9; } catch(_) { return false; } }
+async function placeName(lat, lng){
+  try { const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=${lang}`);
+    const j = await r.json(); return [...new Set([j.locality, j.city || j.principalSubdivision, j.countryName].filter(Boolean))].join(lang === "ar" ? "، " : ", "); }
+  catch(_) { return ""; }
+}
+async function showTimes(lat, lng, title){
+  const card = $("card");
+  card.hidden = false; card.innerHTML = `<b>…</b>`;
+  let [tz, where] = await Promise.all([tzOf(lat, lng), title ? Promise.resolve("") : placeName(lat, lng)]);
+  // Time zone service down: Saudi Arabia is one zone
+  if (!tz && lat >= 16.3 && lat <= 32.2 && lng >= 34.4 && lng <= 55.7 && !(lat > 29.3 && lng < 36.1)) tz = "Asia/Riyadh";
+  const saudi = tz === "Asia/Riyadh";
+  const m = TZ_METHOD[tz] || (tz.startsWith("America/") ? "NorthAmerica" : "MuslimWorldLeague");
+  const params = adhan.CalculationMethod[m]();
+  if (tz === "Asia/Karachi") params.madhab = adhan.Madhab.Hanafi;
+  let userIq = {}; try { userIq = JSON.parse(localStorage.getItem("iq") || "{}") || {}; } catch(_){}
+  const iqMin = k => saudi ? IQ_SA[k] : (+userIq[k] || 20);
+  // Today's date in that place
+  const now = new Date();
+  let off = null;   // approximate offset in hours when the time zone is unknown
+  let ymd;
+  if (tz) { const p = new Intl.DateTimeFormat("en-CA", {timeZone: tz, year:"numeric", month:"2-digit", day:"2-digit"}).format(now).split("-"); ymd = p.map(Number); }
+  else { off = Math.round(lng / 15); const d = new Date(now.getTime() + off*3600000); ymd = [d.getUTCFullYear(), d.getUTCMonth()+1, d.getUTCDate()]; }
+  const day = new Date(ymd[0], ymd[1]-1, ymd[2]);
+  const pt = new adhan.PrayerTimes(new adhan.Coordinates(lat, lng), day, params);
+  if (m === "UmmAlQura" && isRamadan(day)) pt.isha = new Date(pt.maghrib.getTime() + 120*60000);
+  const fmt = d => tz ? new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en-US", {timeZone: tz, hour:"numeric", minute:"2-digit", hour12:true}).format(d)
+    : (() => { const x = new Date(d.getTime() + off*3600000); let h = x.getUTCHours(), mi = x.getUTCMinutes(); const am = h < 12; h = h % 12 || 12;
+      return h + ":" + String(mi).padStart(2, "0") + " " + (lang === "ar" ? (am ? "ص" : "م") : (am ? "AM" : "PM")); })();
+  const fri = day.getDay() === 5;
+  const next = pt.nextPrayer(now);
+  let rows = "";
+  for (const k of ["fajr","sunrise","dhuhr","asr","maghrib","isha"]) {
+    const nm = (fri && k === "dhuhr") ? T.jumua : T.names[k];
+    const iq = k === "sunrise" || (fri && k === "dhuhr") ? "—" : fmt(new Date(pt[k].getTime() + iqMin(k)*60000));
+    rows += `<tr class="${k === next ? "nx" : ""}"><td>${nm}</td><td>${fmt(pt[k])}</td><td>${iq}</td></tr>`;
+  }
+  const head = esc(title || where || T.here);
+  card.innerHTML = `<button class="x" type="button" id="cx">✕</button><h3>${T.timesFor} ${head}</h3>` +
+    `<div class="sub">${tz ? esc(tz.replace(/_/g, " ")) + " · " : ""}${T.method}${METHOD_NAME[m] || m}</div>` +
+    `<table><tr><th>${T.prayer}</th><th>${T.adhan}</th><th>${T.iqama}</th></tr>${rows}</table>` +
+    `<div class="note">${saudi ? T.iqNoteSA : T.iqNoteX(+userIq.dhuhr || 20)}${tz ? "" : " " + T.approx}</div>`;
+  $("cx").addEventListener("click", () => card.hidden = true);
+  track("map_times", {saudi: saudi ? 1 : 0});
+}
+// Long press / right click on the map: times for that spot
+map.on("contextmenu", e => showTimes(e.latlng.lat, e.latlng.lng, ""));
+
+// "Add a mosque": the add form on the main page, with the pin at the map center
+function addHref(){ const c = map.getCenter(); return "/?addAt=" + c.lat.toFixed(6) + "," + c.lng.toFixed(6) + (lang === "en" ? "&lang=en" : "") + "#add"; }
+map.on("moveend", () => { $("add").href = addHref(); });
+$("add").addEventListener("click", () => track("map_add_mosque"));
+
+// ---------- Start: place from the link (app), then saved place, then the phone. Never a default city. ----------
+{
+  const la = parseFloat(q.get("lat")), lo = parseFloat(q.get("lng"));
+  let s = null; try { s = JSON.parse(localStorage.getItem("myLoc") || "null"); } catch(_){}
+  if (isFinite(la) && isFinite(lo)) setMe(la, lo, false, true);
+  else if (s && isFinite(s.lat) && isFinite(s.lng)) setMe(s.lat, s.lng, false, true);
+  if (q.get("layer") === "graves") { setLayer("grave", true); setLayer("funeral", true); if (!me) map.setView([24.7136, 46.6753], 11); }
+  if (q.get("layer") === "funeral") { setLayer("funeral", true); if (!me) map.setView([24.7136, 46.6753], 11); }
+  if (q.get("qibla") === "1") setLayer("qibla", true);
+  if (!inApp && !(s && s.manual)) myLocation(!me);
+  else if (!me) hint(T.noLoc, 8000);
+  if (q.get("q")) { $("q").value = q.get("q"); $("sf").requestSubmit(); }
+  map.attributionControl.addAttribution(T.src);
+  setTimeout(refresh, 600);
+}
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "64638759a27a4c02b5d728643dfec736"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

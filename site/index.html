@@ -376,19 +376,25 @@
   <div class="secT" data-t="grpMosques"></div>
   <div class="tiles2">
     <button class="tile tl" id="addBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span data-t="addT"></span></button>
+    <a class="tile tl" id="mapBtn" href="/map/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span data-t="mapT"></span></a>
   </div>
   <div class="secT" data-t="recT"></div>
   <div class="tiles3">
     <a class="tile tl" id="tarteel" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="tarteel2"></span></a>
     <a class="tile tl" id="wahy" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="wahy2"></span></a>
     <a class="tile tl" id="goQirat" href="https://qirat.gomshoa.com" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-6l-3-4 2-2 4 4v8"/><path d="M17 21v-6l3-4-2-2-4 4v8"/></svg></span><span data-t="qiratT"></span></a>
+    <a class="tile tl" id="goRajhi" href="https://t.me/s/janaeez" target="_blank" rel="noopener"><span class="ti">📋</span><span data-t="rajhiT"></span></a>
   </div>
   <div class="secT" data-t="grpContact"></div>
   <div class="tiles2">
-    <a class="tile tl" id="waContact" href="https://wa.me/966556512678" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span data-t="contactT"></span></a>
-    <button class="tile tl" id="shareBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/></svg></span><span data-t="shareT"></span></button>
-    <a class="tile tl" id="suggestBtn" href="https://wa.me/966556512678" target="_blank" rel="noopener"><span class="ti">💡</span><span data-t="suggestT"></span></a>
+    <a class="tile tl" id="waContact" href="https://wa.me/966556512678" target="_blank" rel="noopener"><span class="ti">💬</span><span data-t="waHelpT"></span></a>
+    <a class="tile tl" id="tgBtn" href="#" target="_blank" rel="noopener"><span class="ti">✈️</span><span data-t="tgT"></span></a>
     <a class="tile tl" id="bugBtn" href="https://wa.me/966556512678" target="_blank" rel="noopener"><span class="ti">⚠️</span><span data-t="bugT"></span></a>
+    <a class="tile tl" id="suggestBtn" href="https://wa.me/966556512678" target="_blank" rel="noopener"><span class="ti">💡</span><span data-t="suggestT"></span></a>
+  </div>
+  <div class="tiles2">
+    <button class="tile tl" id="islamBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span data-t="islamT"></span></button>
+    <button class="tile tl" id="shareBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/></svg></span><span data-t="shareT"></span></button>
   </div>
   <div class="card2">
     <div class="times2" id="times"></div>
@@ -439,7 +445,7 @@
       <input type="hidden" name="location_link" id="fGeo">
       <input type="hidden" name="country" id="fCountry">
       <label for="fType" data-t="fType"></label>
-      <select id="fType" name="type"><option value="مسجد" data-t="fTypeM"></option><option value="مصلى نساء" data-t="fTypeW"></option></select>
+      <select id="fType" name="type"><option value="مسجد" data-t="fTypeM"></option><option value="جامع" data-t="fTypeJ"></option><option value="مصلى نساء" data-t="fTypeW"></option><option value="مصلى (مول/مستشفى/محطة)" data-t="fTypeP"></option></select>
       <input type="hidden" name="source" id="fSrc" value="site">
       <label for="fName" data-t="fName"></label>
       <input id="fName" name="mosque_name" maxlength="120" autocomplete="off">
@@ -447,6 +453,13 @@
       <select id="fWomen" name="women_section"><option value="غير محدد" data-t="fUnk"></option><option value="نعم" data-t="fYes"></option><option value="لا" data-t="fNo"></option></select>
       <label for="fPark" data-t="fPark"></label>
       <select id="fPark" name="parking"><option value="غير محدد" data-t="fUnk"></option><option value="نعم" data-t="fYes"></option><option value="لا" data-t="fNo"></option></select>
+      <label for="fStroll" data-t="fStroll"></label>
+      <select id="fStroll" name="stroller_entrance"><option value="غير محدد" data-t="fUnk"></option><option value="نعم" data-t="fYes"></option><option value="لا" data-t="fNo"></option></select>
+      <label for="fPhoto" data-t="fPhoto"></label>
+      <input id="fPhoto" type="file" accept="image/jpeg,image/*">
+      <div class="fmapL" id="fPhMsg" data-t="fPhotoHint"></div>
+      <input type="hidden" name="photo_check" id="fPhCheck"><input type="hidden" name="photo_place" id="fPhGps">
+      <input type="hidden" name="photo_date" id="fPhDate"><input type="hidden" name="photo_distance_m" id="fPhDist">
       <input type="hidden" name="page_lang" id="fLang">
       <div class="msg" id="fMsg"></div>
       <div class="two">
@@ -457,6 +470,18 @@
   </div>
 </div>
 
+<!-- Discover Islam: QR for a non-Muslim friend, open, send -->
+<div class="modal" id="islamModal" hidden>
+  <div class="sheet" style="text-align:center">
+    <h2 data-t="islamH"></h2>
+    <p data-t="islamP"></p>
+    <img class="qrimg" src="qr-islam.png" alt="QR" width="240" height="240">
+    <a class="big" id="islamOpen" href="https://byenah.com/en/discover-islam" target="_blank" rel="noopener" data-t="islamOpen"></a>
+    <button class="big alt" id="islamSend" type="button" data-t="islamSend"></button>
+    <button class="big alt" id="islamClose" type="button" data-t="close"></button>
+  </div>
+</div>
+
 <!-- QR code to print -->
 <div class="modal" id="qrModal" hidden>
   <div class="sheet" style="text-align:center">
@@ -464,6 +489,7 @@
     <p data-t="qrP"></p>
     <img class="qrimg" src="qr.png" alt="QR" width="280" height="280">
     <a class="big" id="qrDl" href="qr-poster.png" download="aqrab-masjid-qr.png" data-t="qrDl"></a>
+    <a class="big alt" id="qrPdf" href="/print/aqrab-masjid-qr-card.pdf" download="aqrab-masjid-qr-card.pdf" data-t="qrPdf"></a>
     <button class="big alt" id="qrClose" data-t="close"></button>
   </div>
 </div>
@@ -803,6 +829,44 @@ let lang = "ar";
 try { const v = localStorage.getItem("lang"); if (LANGS.includes(v)) lang = v; } catch(_){}
 { const h = location.hash.slice(1); if (LANGS.includes(h)) lang = h; }
 const L = () => T[lang];
+// Sections 6 and 2: support center, Discover Islam, mosques map, Rajhi funerals, add-a-mosque photo check
+const NEW_T = {
+ ar:{grpContact:"مركز الدعم والتواصل", waHelpT:"واتساب للمساعدة", tgT:"قناة تليجرام", tgSoon:"قناة التليجرام قريبًا إن شاء الله",
+  waHelpMsg:"السلام عليكم، أحتاج مساعدة في أقرب مسجد:\n", islamT:"تعرّف على الإسلام", islamH:"🤍 تعرّف على الإسلام",
+  islamP:"صفحة تعرّف بالإسلام بلغات كثيرة. اعرض الرمز لصديقك غير المسلم ليصوره بجواله، أو أرسل له الرابط.",
+  islamOpen:"افتح الصفحة", islamSend:"أرسل الرابط", islamMsg:"تعرّف على الإسلام بلغتك:", mapT:"خريطة المساجد", rajhiT:"جنائز الراجحي",
+  qrPdf:"📄 ملف PDF للطباعة",
+  fTypeW:"👩 مصلى نساء", fTypeJ:"🕌 جامع (فيه جمعة)", fTypeP:"🛍️ مصلى (مول، مستشفى، محطة)", fStroll:"مدخل مناسب للعربات (أطفال أو كراسي)؟",
+  fPhoto:"📷 صورة حديثة للمسجد (اختياري)", fPhotoHint:"صورة من كاميرا الجوال وأنت عند المسجد. نتحقق من موقع الصورة وتاريخها تلقائيًا.",
+  fPhOk:(m,d)=>"✅ الصورة مطابقة: على بعد " + m + " م من الموقع، وعمرها " + d + " يوم",
+  fPhFar:(m)=>"⚠️ الصورة ملتقطة على بعد " + m + " م من الموقع المحدد. تأكد من الدبوس على الخريطة.",
+  fPhOld:(d)=>"⚠️ الصورة قديمة (" + d + " يوم). الأفضل صورة جديدة.",
+  fPhNoGps:"ℹ️ الصورة بدون موقع. نرسلها ونتحقق منها يدويًا.", fPhBig:"الصورة كبيرة جدًا. اختر صورة أصغر.",
+  formP:"لا تحتاج حساب. نراجع الطلب ونضيفه في التطبيق. يعمل في كل دول العالم."},
+ en:{grpContact:"Support & contact", waHelpT:"WhatsApp help", tgT:"Telegram channel", tgSoon:"The Telegram channel is coming soon",
+  waHelpMsg:"Hello, I need help with Aqrab Masjid:\n", islamT:"Discover Islam", islamH:"🤍 Discover Islam",
+  islamP:"A page that introduces Islam in many languages. Show the code to a non-Muslim friend to scan, or send them the link.",
+  islamOpen:"Open the page", islamSend:"Send the link", islamMsg:"Discover Islam in your language:", mapT:"Mosques map", rajhiT:"Rajhi funerals",
+  qrPdf:"📄 PDF to print",
+  fTypeW:"👩 Women's prayer room", fTypeJ:"🕌 Jami (Friday prayer)", fTypeP:"🛍️ Prayer room (mall, hospital, station)", fStroll:"Entrance good for strollers or wheelchairs?",
+  fPhoto:"📷 A new photo of the mosque (optional)", fPhotoHint:"Take it with the phone camera at the mosque. We check the photo place and date automatically.",
+  fPhOk:(m,d)=>"✅ Photo matches: " + m + " m from the pin, taken " + d + " days ago",
+  fPhFar:(m)=>"⚠️ The photo was taken " + m + " m from the pin. Check the pin on the map.",
+  fPhOld:(d)=>"⚠️ The photo is old (" + d + " days). A new photo is better.",
+  fPhNoGps:"ℹ️ The photo has no location. We will send it and check it by hand.", fPhBig:"The photo is too big. Choose a smaller one.",
+  formP:"No account needed. We review it and add it to the app. Works in every country."},
+ ur:{grpContact:"مدد اور رابطہ", waHelpT:"واٹس ایپ پر مدد", tgT:"ٹیلیگرام چینل", islamT:"اسلام کو جانیں", mapT:"مساجد کا نقشہ", rajhiT:"الراجحی جنازے"},
+ id:{grpContact:"Bantuan & kontak", waHelpT:"Bantuan WhatsApp", tgT:"Kanal Telegram", islamT:"Mengenal Islam", mapT:"Peta masjid", rajhiT:"Jenazah Al-Rajhi"},
+ bn:{grpContact:"সহায়তা ও যোগাযোগ", waHelpT:"হোয়াটসঅ্যাপে সাহায্য", tgT:"টেলিগ্রাম চ্যানেল", islamT:"ইসলাম সম্পর্কে জানুন", mapT:"মসজিদের মানচিত্র", rajhiT:"আল-রাজহি জানাজা"},
+ tr:{grpContact:"Destek ve iletişim", waHelpT:"WhatsApp yardım", tgT:"Telegram kanalı", islamT:"İslam'ı tanıyın", mapT:"Cami haritası", rajhiT:"Rajhi cenazeleri"},
+ fr:{grpContact:"Aide et contact", waHelpT:"Aide WhatsApp", tgT:"Chaîne Telegram", islamT:"Découvrir l'islam", mapT:"Carte des mosquées", rajhiT:"Funérailles Al-Rajhi"},
+ it:{grpContact:"Assistenza e contatti", waHelpT:"Aiuto su WhatsApp", tgT:"Canale Telegram", islamT:"Scopri l'Islam", mapT:"Mappa delle moschee", rajhiT:"Funerali Al-Rajhi"},
+ es:{grpContact:"Ayuda y contacto", waHelpT:"Ayuda por WhatsApp", tgT:"Canal de Telegram", islamT:"Descubre el islam", mapT:"Mapa de mezquitas", rajhiT:"Funerales Al-Rajhi"}
+};
+for (const k in NEW_T) if (T[k]) Object.assign(T[k], NEW_T[k]);
+const tx = k => (L()[k] ?? T.en[k]);
+// Telegram channel link: put it here when the channel is ready (empty = "coming soon")
+const TG_URL = "";
 const ORDER = ["fajr","dhuhr","asr","maghrib","isha"];
 const RIYADH = [24.7136, 46.6753];
 const $ = id => document.getElementById(id);
@@ -923,8 +987,7 @@ function prayerTimes(lat, lng, labelKey){
   if (!window.adhan) return;
   ptArgs = [lat, lng, labelKey];
   // Qirat link: show only when the user's location is in Riyadh (about 70 km from the center)
-  const qb = document.getElementById("goQirat");
-  if (qb) { const R = 6371, rad = x => x * Math.PI / 180, dLa = rad(lat - 24.7136), dLo = rad(lng - 46.6753);
+  for (const qb of [document.getElementById("goQirat"), document.getElementById("goRajhi")]) if (qb) { const R = 6371, rad = x => x * Math.PI / 180, dLa = rad(lat - 24.7136), dLo = rad(lng - 46.6753);
     const km = 2 * R * Math.asin(Math.sqrt(Math.sin(dLa/2)**2 + Math.cos(rad(lat)) * Math.cos(rad(24.7136)) * Math.sin(dLo/2)**2));
     qb.hidden = !(labelKey === "byLoc" && km <= 70); qb.style.display = qb.hidden ? "none" : ""; }
   const mt = pickMethod(labelKey === "byLoc");
@@ -1250,6 +1313,8 @@ if ($("notifBtn")) $("notifBtn").addEventListener("click", toggleNotif);
 function waLinks(){
   const W = "https://wa.me/966556512678?text=";
   $("suggestBtn").href = W + encodeURIComponent(L().sugMsg);
+  $("waContact").href = W + encodeURIComponent(tx("waHelpMsg") + "\n\n(" + navigator.userAgent.slice(0, 120) + ")");
+  $("tgBtn").href = TG_URL || "#";
   $("bugBtn").href = W + encodeURIComponent(L().bugMsg + "\n\n(" + navigator.userAgent.slice(0, 120) + ")");
 }
 function applyLook(v){
@@ -1273,7 +1338,7 @@ if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.
 let toastT = null;
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2500); }
 function closeOnBackdrop(id){ $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).hidden = true; }); }
-["iqModal","addModal","qrModal","gmModal","langModal","radioModal"].forEach(closeOnBackdrop);
+["iqModal","addModal","qrModal","gmModal","langModal","radioModal","islamModal"].forEach(closeOnBackdrop);
 const SITE = "https://masjid.gomshoa.com/";
 const track = (name, p) => { try { if (window.gtag) gtag("event", name, p || {}); } catch(_){} };
 
@@ -1294,6 +1359,8 @@ function setPin(lat, lng, center){
   if (center && pinMap) { pinMap._quiet = true; pinMap.setView([lat, lng], 18); }
 }
 var pinSet = false, satOn = true, layerMap = null, layerSat = null;
+// From the mosques map: "/?addAt=lat,lng#add" opens the form with the pin there
+var ADD_AT = (() => { const m = /[?&]addAt=(-?[\d.]+),(-?[\d.]+)/.exec(location.search); return m ? [+m[1], +m[2]] : null; })();
 function setSat(on){
   satOn = on; $("fSat").textContent = on ? L().fSatOff : L().fSatOn;
   if (!pinMap) return;
@@ -1302,7 +1369,7 @@ function setSat(on){
 }
 async function initPinMap(){
   try { await loadLeaflet(); } catch(_) { return; }
-  const start = (typeof me !== "undefined" && me) ? me : RIYADH;
+  const start = ADD_AT || ((typeof me !== "undefined" && me) ? me : RIYADH);
   if (!pinMap) {
     pinMap = window.L.map("fMap", {attributionControl: true, zoomControl: true}).setView(start, me ? 17 : 11);
     layerMap = window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"});
@@ -1323,26 +1390,27 @@ async function initPinMap(){
     pinMap._quiet = true; pinMap.setView(start, me ? 17 : 11);
   }
   setSat(satOn);
-  setTimeout(() => { pinMap.invalidateSize(); const c = pinMap.getCenter(); setPin(c.lat, c.lng, false); }, 250);
+  setTimeout(() => { pinMap.invalidateSize(); const c = pinMap.getCenter(); setPin(c.lat, c.lng, false);
+    if (ADD_AT) { pinSet = true; const b = $("fLoc"); b.classList.add("done"); b.textContent = L().fPinOk; } }, 250);
 }
 $("fSat").addEventListener("click", () => setSat(!satOn));
 // Saudi check: rough box first, then OpenStreetMap reverse lookup for the country
-function inSaBox(la, lo){ return la >= 16.3 && la <= 32.2 && lo >= 34.4 && lo <= 55.7; }
+// Country code of the pin (works in every country)
 async function countryOf(la, lo){
-  if (!inSaBox(la, lo)) return "out";
   try {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
     const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat=" + la + "&lon=" + lo, {signal: ctl.signal, headers: {"Accept-Language": "en"}});
     clearTimeout(tm);
     const j = await r.json();
     const cc = j && j.address && j.address.country_code;
-    return cc || "sa";
-  } catch(_) { return "sa"; }
+    return cc || "";
+  } catch(_) { return ""; }
 }
 function fMsg(key, cls){ const m = $("fMsg"); m.textContent = key ? L()[key] : ""; m.className = "msg" + (cls ? " " + cls : ""); }
 function resetLoc(){ pinSet = false; $("fLat").value = ""; $("fLng").value = ""; const b = $("fLoc"); b.classList.remove("done"); b.textContent = L().fLoc; }
 function openAdd(){
   $("addForm").reset(); resetLoc(); fMsg(""); $("fSend").disabled = false; $("fSend").textContent = L().fSend;
+  photo = null; photoExif = null; $("fPhMsg").textContent = tx("fPhotoHint");
   $("addModal").hidden = false;
   $("fSat").textContent = satOn ? L().fSatOff : L().fSatOn;
   initPinMap();
@@ -1380,21 +1448,109 @@ $("addForm").addEventListener("submit", async e => {
     $("fSend").disabled = true; fMsg("fChecking");
     const cc = await countryOf(la, lo);
     $("fSend").disabled = false; fMsg("");
-    if (cc !== "sa") { fMsg("fOutSA", "err"); track("add_mosque_rejected", {reason: "outside_sa", country: cc || "unknown"}); return; }
-    $("fCountry").value = "SA"; }
+    $("fCountry").value = (cc || "").toUpperCase();
+    checkPhoto(); }
   $("fLang").value = lang;
   $("fGeo").value = $("fLat").value ? `https://maps.google.com/?q=${$("fLat").value},${$("fLng").value}` : "";
   $("fSend").disabled = true; $("fSend").textContent = L().fSending; fMsg("");
   try {
     // The request arrives by email (FormSubmit); we review it, then add it to mosques.json
-    const res = await fetch("https://formsubmit.co/ajax/aqrabmasjid.app@gmail.com", {method:"POST", headers:{"Accept":"application/json"}, body: new FormData(f)});
+    const URL_F = "https://formsubmit.co/ajax/aqrabmasjid.app@gmail.com";
+    let res = null;
+    if (photo) {
+      const fd = new FormData(f);
+      try { fd.append("attachment", await smallJpeg(photo), "mosque.jpg"); res = await fetch(URL_F, {method:"POST", headers:{"Accept":"application/json"}, body: fd}); } catch(_) { res = null; }
+      if (!res || !res.ok) { const fd2 = new FormData(f); fd2.append("photo_note", "الصورة لم تُرفق، اطلبها من المرسل"); res = await fetch(URL_F, {method:"POST", headers:{"Accept":"application/json"}, body: fd2}); }
+    } else res = await fetch(URL_F, {method:"POST", headers:{"Accept":"application/json"}, body: new FormData(f)});
     if (!res.ok) throw new Error(res.status);
-    track("add_mosque_submit");
+    track("add_mosque_submit", {photo: photo ? 1 : 0, type: $("fType").value});
     fMsg("fThanks", "ok"); f.reset(); resetLoc();
     setTimeout(() => { $("addModal").hidden = true; }, 2500);
   } catch(_) { fMsg("fErr", "err"); }
   $("fSend").disabled = false; $("fSend").textContent = L().fSend;
 });
+
+// ---------- Add a mosque: photo with an automatic check (place and date from the photo's EXIF) ----------
+var photo = null, photoExif = null;
+function readExif(buf){
+  const v = new DataView(buf);
+  if (v.getUint16(0) !== 0xFFD8) return null;
+  let o = 2;
+  while (o + 4 < v.byteLength) {
+    const mk = v.getUint16(o), len = v.getUint16(o + 2);
+    if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) return tiff(v, o + 10);
+    if ((mk & 0xFF00) !== 0xFF00) break;
+    o += 2 + len;
+  }
+  return null;
+}
+function tiff(v, t){
+  const le = v.getUint16(t) === 0x4949;
+  const u16 = x => v.getUint16(x, le), u32 = x => v.getUint32(x, le);
+  const ifd = off => { const out = {}; const n = u16(t + off);
+    for (let i = 0; i < n; i++) { const e = t + off + 2 + i*12; out[u16(e)] = {type: u16(e + 2), count: u32(e + 4), at: e + 8}; } return out; };
+  const rat = (at, i) => { const x = t + u32(at) + i*8; const d = u32(x + 4); return d ? u32(x) / d : 0; };
+  const str = e => { const at = e.count > 4 ? t + u32(e.at) : e.at; let s = ""; for (let i = 0; i < e.count - 1; i++) s += String.fromCharCode(v.getUint8(at + i)); return s; };
+  const r = {};
+  const i0 = ifd(u32(t + 4));
+  if (i0[0x8769]) { const ex = ifd(u32(i0[0x8769].at)); const d = ex[0x9003] || ex[0x9004]; if (d) r.date = str(d); }
+  if (!r.date && i0[0x0132]) r.date = str(i0[0x0132]);
+  if (i0[0x8825]) {
+    const g = ifd(u32(i0[0x8825].at));
+    if (g[2] && g[4]) {
+      const dms = e => rat(e.at, 0) + rat(e.at, 1)/60 + rat(e.at, 2)/3600;
+      let la = dms(g[2]), lo = dms(g[4]);
+      if (g[1] && String.fromCharCode(v.getUint8(g[1].at)) === "S") la = -la;
+      if (g[3] && String.fromCharCode(v.getUint8(g[3].at)) === "W") lo = -lo;
+      if (la || lo) { r.lat = la; r.lng = lo; }
+    }
+  }
+  return r;
+}
+function kmA(a, b, c, d){ const R = 6371, t = x => x*Math.PI/180, dl = t(c-a), dg = t(d-b);
+  const h = Math.sin(dl/2)**2 + Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+// Compare the photo with the pin and today's date; fills the hidden fields we receive by email
+function checkPhoto(){
+  const msg = $("fPhMsg");
+  ["fPhCheck","fPhGps","fPhDate","fPhDist"].forEach(id => $(id).value = "");
+  if (!photo) { msg.textContent = tx("fPhotoHint"); return; }
+  const x = photoExif || {};
+  let days = null;
+  if (x.date) { const m = /(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/.exec(x.date);
+    if (m) { days = Math.max(0, Math.floor((Date.now() - new Date(+m[1], m[2]-1, +m[3], +m[4], +m[5]).getTime()) / 86400000)); $("fPhDate").value = x.date; } }
+  if (x.lat == null) { msg.textContent = tx("fPhNoGps"); $("fPhCheck").value = "بدون موقع – يحتاج مراجعة"; return; }
+  $("fPhGps").value = `https://maps.google.com/?q=${x.lat.toFixed(6)},${x.lng.toFixed(6)}`;
+  const la = +$("fLat").value, lo = +$("fLng").value;
+  if (!la && !lo) { msg.textContent = ""; return; }
+  const m = Math.round(kmA(la, lo, x.lat, x.lng) * 1000);
+  $("fPhDist").value = String(m);
+  const far = m > 250, old = days != null && days > 60;
+  $("fPhCheck").value = far ? "بعيدة عن الدبوس" : old ? "قديمة" : "مطابقة";
+  msg.textContent = far ? tx("fPhFar")(m) : old ? tx("fPhOld")(days) : tx("fPhOk")(m, days == null ? "?" : days);
+}
+$("fPhoto").addEventListener("change", async e => {
+  photo = e.target.files && e.target.files[0] || null; photoExif = null;
+  if (photo && photo.size > 25e6) { photo = null; e.target.value = ""; $("fPhMsg").textContent = tx("fPhBig"); return; }
+  if (photo) { try { photoExif = readExif(await photo.slice(0, 256*1024).arrayBuffer()); } catch(_) { photoExif = null; } }
+  // The photo has a place and the pin is not set yet: use the photo place
+  if (photoExif && photoExif.lat != null && !pinSet && pinMap) { setPin(photoExif.lat, photoExif.lng, true); pinSet = true; const b = $("fLoc"); b.classList.add("done"); b.textContent = L().fPinOk; }
+  checkPhoto();
+  track("add_mosque_photo", {gps: photoExif && photoExif.lat != null ? 1 : 0});
+});
+// Smaller copy for the email (max 1600 px)
+function smallJpeg(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(), "image/jpeg", 0.82); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+// The pin moved: check the photo again
+setInterval(() => { if (photo && !$("addModal").hidden) { const k = $("fLat").value + $("fLng").value; if (k !== checkPhoto._k) { checkPhoto._k = k; checkPhoto(); } } }, 1500);
 
 // ---------- Share ----------
 $("shareBtn").addEventListener("click", async () => {
@@ -1407,6 +1563,16 @@ $("shareBtn").addEventListener("click", async () => {
   catch(_) { window.open($("waBtn").href, "_blank", "noopener"); }
 });
 $("qrBtn").addEventListener("click", () => $("qrModal").hidden = false);
+// Telegram channel (support center)
+$("tgBtn").addEventListener("click", e => { if (!TG_URL) { e.preventDefault(); toast(tx("tgSoon")); } });
+// Discover Islam
+$("islamBtn").addEventListener("click", () => $("islamModal").hidden = false);
+$("islamClose").addEventListener("click", () => $("islamModal").hidden = true);
+$("islamSend").addEventListener("click", async () => {
+  const u = "https://byenah.com/en/discover-islam", t = tx("islamMsg");
+  if (navigator.share) { try { await navigator.share({text: t, url: u}); } catch(_){} return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(t + "\n" + u), "_blank", "noopener");
+});
 $("qrClose").addEventListener("click", () => $("qrModal").hidden = true);
 
 // ---------- Adhkar ----------
@@ -1701,10 +1867,11 @@ locate();
 </script>
 <script>
 document.addEventListener("click", e => {
-  const el = e.target.closest("#goNearest,#goDonate,#goQirat,#waContact,#tarteel,#wahy,#adhkarBtn,#quranBtn,#qiblaBtn,#waBtn,#instBtn,#instTop,#near,#shareBtn,#qrBtn,#qrDl,#addBtn,#iqSet,#goJami,.go");
+  const el = e.target.closest("#goNearest,#goDonate,#goQirat,#waContact,#tarteel,#wahy,#adhkarBtn,#quranBtn,#qiblaBtn,#waBtn,#instBtn,#instTop,#near,#shareBtn,#qrBtn,#qrDl,#addBtn,#iqSet,#goJami,#tgBtn,#islamBtn,#islamOpen,#mapBtn,#goRajhi,#qrPdf,#bugBtn,#suggestBtn,.go");
   if (!el || !window.gtag) return;
   const name = {goNearest:"nearest_mosque_click", goDonate:"donate_click", goQirat:"qirat_click", waContact:"whatsapp_contact", tarteel:"tarteel_click", wahy:"wahy_click", adhkarBtn:"adhkar_click", quranBtn:"quran_click", qiblaBtn:"qibla_click", waBtn:"whatsapp_share", instBtn:"install_click", instTop:"install_click", near:"show_nearest_click",
-    shareBtn:"share_click", qrBtn:"qr_open", qrDl:"qr_download", addBtn:"add_mosque_open", iqSet:"iqama_settings_open", goJami:"nearest_jami_click"}[el.id] || "directions_click";
+    shareBtn:"share_click", qrBtn:"qr_open", qrDl:"qr_download", addBtn:"add_mosque_open", iqSet:"iqama_settings_open", goJami:"nearest_jami_click", tgBtn:"telegram_click", islamBtn:"discover_islam_open", islamOpen:"discover_islam_go", mapBtn:"mosques_map_open",
+    goRajhi:"rajhi_funerals_click", qrPdf:"qr_pdf_download", bugBtn:"report_problem_click", suggestBtn:"suggest_feature_click"}[el.id] || "directions_click";
   gtag("event", name);
 });
 </script>

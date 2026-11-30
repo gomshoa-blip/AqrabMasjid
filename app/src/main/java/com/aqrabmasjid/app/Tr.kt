@@ -8,6 +8,12 @@ package com.aqrabmasjid.app
 object Tr {
     /** Index in each array: 0 = Urdu, 1 = Indonesian, 2 = Bengali, 3 = Turkish. */
     val MAP: Map<String, Array<String>> = mapOf(
+        "Support & contact" to arrayOf("مدد اور رابطہ", "Bantuan & kontak", "সহায়তা ও যোগাযোগ", "Destek ve iletişim"),
+        "💬 WhatsApp help" to arrayOf("💬 واٹس ایپ پر مدد", "💬 Bantuan WhatsApp", "💬 হোয়াটসঅ্যাপে সাহায্য", "💬 WhatsApp yardım"),
+        "✈️ Telegram channel" to arrayOf("✈️ ٹیلیگرام چینل", "✈️ Kanal Telegram", "✈️ টেলিগ্রাম চ্যানেল", "✈️ Telegram kanalı"),
+        "Discover Islam" to arrayOf("اسلام کو جانیں", "Mengenal Islam", "ইসলাম সম্পর্কে জানুন", "İslam'ı tanıyın"),
+        "Mosques map" to arrayOf("مساجد کا نقشہ", "Peta masjid", "মসজিদের মানচিত্র", "Cami haritası"),
+        "Rajhi funerals" to arrayOf("الراجحی جنازے", "Jenazah Al-Rajhi", "আল-রাজহি জানাজা", "Rajhi cenazeleri"),
         "Adhan sound" to arrayOf("اذان کی آواز", "Suara azan", "আজানের শব্দ", "Ezan sesi"),
         "Tap Stop to stop the adhan" to arrayOf("اذان روکنے کے لیے «روکیں» دبائیں", "Ketuk Hentikan untuk menghentikan azan", "আজান থামাতে «থামান» চাপুন", "Ezanı durdurmak için Durdur'a dokunun"),
         "⏹ Stop adhan" to arrayOf("⏹ اذان روکیں", "⏹ Hentikan azan", "⏹ আজান থামান", "⏹ Ezanı durdur"),

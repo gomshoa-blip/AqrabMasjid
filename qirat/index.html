@@ -61,6 +61,10 @@
   .go{flex:none;background:var(--green);color:#fff;text-decoration:none;border-radius:12px;padding:10px 14px;
     font-weight:700;font-size:.98rem;white-space:nowrap}
   .first{border:2px solid var(--green2)}
+  .tel{color:var(--green);font-weight:700;text-decoration:none;direction:ltr;unicode-bidi:isolate}
+  .two{display:flex;gap:8px;margin-top:10px}
+  .two .big{margin-top:0;font-size:.98rem;padding:13px 8px}
+  .src{font-size:.8rem;color:var(--muted);text-align:center;margin-top:6px}
   .tag{display:inline-block;background:var(--gold);color:#fff;border-radius:6px;padding:0 8px;font-size:.8rem;margin-bottom:4px}
   .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:18px 0}
   .box h2{margin:0 0 6px;font-size:1.1rem;color:var(--green)}
@@ -88,6 +92,11 @@
   <div class="hadith"><span data-t="hadith"></span><small data-t="agreed"></small></div>
 
   <button class="big" id="near" data-t="near"></button>
+  <div class="two">
+    <a class="big alt" id="rajhi" href="https://t.me/s/janaeez" target="_blank" rel="noopener" data-t="rajhi"></a>
+    <a class="big alt" id="mapAll" href="https://masjid.gomshoa.com/map/?layer=graves" target="_blank" rel="noopener" data-t="mapAll"></a>
+  </div>
+  <div class="src" data-t="rajhiSub"></div>
   <div class="status" id="status"></div>
 
   <h2 class="sec" data-t="mosques"></h2>
@@ -147,6 +156,8 @@ const T = {
     hadith:"قال ﷺ: «من شهد الجنازة حتى يُصلّى عليها فله قيراط، ومن شهدها حتى تُدفن فله قيراطان». قيل: وما القيراطان؟ قال: «مثل الجبلين العظيمين».",
     agreed:"متفق عليه",
     near:"📍 أظهر الأقرب لي",
+    rajhi:"📋 جنائز الراجحي", mapAll:"🗺️ الجوامع والمقابر على الخريطة",
+    rajhiSub:"«جنائز الراجحي»: عدد الجنائز اليوم في جوامع الرياض، يُحدَّث قبل كل صلاة. أرقام الجوامع من دليل صلواتي.",
     mosques:"🕌 الجوامع", graves:"🪦 المقابر",
     moreM:"🔎 ابحث عن جوامع أخرى في خرائط Google",
     moreG:"🔎 ابحث عن مقابر أخرى في خرائط Google",
@@ -178,6 +189,8 @@ const T = {
     hadith:"The Prophet ﷺ said: “Whoever attends the funeral until the prayer is offered gets one qirat, and whoever attends until the burial gets two qirats.” He was asked: “What are the two qirats?” He said: “Like two great mountains.”",
     agreed:"Bukhari & Muslim",
     near:"📍 Show the nearest to me",
+    rajhi:"📋 Rajhi funerals", mapAll:"🗺️ Mosques and cemeteries on the map",
+    rajhiSub:"“Rajhi funerals”: today's funeral count in Riyadh mosques, updated before each prayer. Mosque phones from the Salawati guide.",
     mosques:"🕌 Mosques", graves:"🪦 Cemeteries",
     moreM:"🔎 Find more mosques on Google Maps",
     moreG:"🔎 Find more cemeteries on Google Maps",
@@ -210,18 +223,23 @@ const T = {
 };
 
 const M = [
-  {ar:"جامع الراجحي", en:"Al Rajhi Mosque", har:"حي الجزيرة – الدائري الشرقي", hen:"Al Jazirah – Eastern Ring Rd", rt:4.8, rc:52129, lat:24.6772704, lng:46.7788545, id:"ChIJIXt20eQGLz4RoA7wvmjBpJk"},
-  {ar:"جامع إمام الدعوة (الشيخ محمد بن عبدالوهاب)", en:"Imam Al-Dawah Mosque (Sheikh Muhammad bin Abdulwahhab)", har:"حي السلام", hen:"As Salam", rt:4.7, rc:1240, lat:24.7083928, lng:46.8205689, id:"ChIJq5DigFkHLz4RC5MhWxOT5LI"},
-  {ar:"جامع عتيقة (الأمير عبدالله بن محمد)", en:"Atiqah Mosque (Prince Abdullah bin Mohammed)", har:"حي عتيقة", hen:"Utaiqah", rt:4.3, rc:17, lat:24.6041078, lng:46.7101461, id:"ChIJ71q05n8PLz4Rl226zbgl2_Q"},
-  {ar:"جامع الإمام تركي بن عبدالله", en:"Imam Turki bin Abdullah Mosque", har:"حي الديرة", hen:"Ad Dirah", rt:4.7, rc:3743, lat:24.6307815, lng:46.710699, id:"ChIJMQYCCqcFLz4RXRfz64OZvTw"},
-  {ar:"جامع البواردي", en:"Al Bawardi Mosque", har:"حي العزيزية", hen:"Al Aziziyah", rt:4.7, rc:3295, lat:24.5831129, lng:46.7740097, id:"ChIJ-7nymBsJLz4Rfp1BVBiIkR0"},
-  {ar:"جامع الأمير فهد", en:"Prince Fahd Mosque", har:"حي المصانع – طريق الحائر", hen:"Al Masani' – Al Hair Rd", rt:4.7, rc:5681, lat:24.552257, lng:46.7626924, id:"ChIJBaXs91sJLz4RN49q3N1RVLU"},
-  {ar:"جامع أم ماجد (والدة الأمير ماجد)", en:"Umm Majid Mosque (Mother of Prince Majid)", har:"حي العزيزية – طريق الحائر", hen:"Al Aziziyah – Al Hair Rd", rt:4.8, rc:1590, lat:24.5732067, lng:46.7517369, id:"ChIJH517xy0JLz4R0-ldJvKBbdY"},
-  {ar:"جامع أم إبراهيم الذياب", en:"Umm Ibrahim Al-Dhiyab Mosque", har:"حي المنصورة", hen:"Al Mansourah", rt:0, rc:0, lat:24.6186197, lng:46.7485293, id:"ChIJBZQGEAAGLz4R55ZLsPFtny4"},
-  {ar:"جامع الملك خالد", en:"King Khalid Mosque", har:"حي أم الحمام", hen:"Umm Al Hamam", rt:4.8, rc:20376, lat:24.7007409, lng:46.6522065, id:"ChIJUc-ltiEdLz4R8S4q8Ei6zLA"},
+  {ar:"جامع الراجحي", en:"Al Rajhi Mosque", har:"حي الجزيرة – الدائري الشرقي", hen:"Al Jazirah – Eastern Ring Rd", rt:4.8, rc:52129, lat:24.6772704, lng:46.7788545, id:"ChIJIXt20eQGLz4RoA7wvmjBpJk", ph:"0502444478"},
+  {ar:"جامع إمام الدعوة (الشيخ محمد بن عبدالوهاب)", en:"Imam Al-Dawah Mosque (Sheikh Muhammad bin Abdulwahhab)", har:"حي السلام", hen:"As Salam", rt:4.7, rc:1240, lat:24.7083928, lng:46.8205689, id:"ChIJq5DigFkHLz4RC5MhWxOT5LI", ph:"0503207641"},
+  {ar:"جامع عتيقة (الأمير عبدالله بن محمد)", en:"Atiqah Mosque (Prince Abdullah bin Mohammed)", har:"حي عتيقة", hen:"Utaiqah", rt:4.3, rc:17, lat:24.6041078, lng:46.7101461, id:"ChIJ71q05n8PLz4Rl226zbgl2_Q", ph:"0564264444"},
+  {ar:"جامع الإمام تركي بن عبدالله", en:"Imam Turki bin Abdullah Mosque", har:"حي الديرة", hen:"Ad Dirah", rt:4.7, rc:3743, lat:24.6307815, lng:46.710699, id:"ChIJMQYCCqcFLz4RXRfz64OZvTw", ph:"0564264444"},
+  {ar:"جامع البواردي", en:"Al Bawardi Mosque", har:"حي العزيزية", hen:"Al Aziziyah", rt:4.7, rc:3295, lat:24.5831129, lng:46.7740097, id:"ChIJ-7nymBsJLz4Rfp1BVBiIkR0", ph:"0554958888"},
+  {ar:"جامع الأمير فهد", en:"Prince Fahd Mosque", har:"حي المصانع – طريق الحائر", hen:"Al Masani' – Al Hair Rd", rt:4.7, rc:5681, lat:24.552257, lng:46.7626924, id:"ChIJBaXs91sJLz4RN49q3N1RVLU", ph:"0561505006"},
+  {ar:"جامع أم ماجد (والدة الأمير ماجد)", en:"Umm Majid Mosque (Mother of Prince Majid)", har:"حي العزيزية – طريق الحائر", hen:"Al Aziziyah – Al Hair Rd", rt:4.8, rc:1590, lat:24.5732067, lng:46.7517369, id:"ChIJH517xy0JLz4R0-ldJvKBbdY", ph:"0530140000"},
+  {ar:"جامع أم إبراهيم الذياب", en:"Umm Ibrahim Al-Dhiyab Mosque", har:"حي المنصورة", hen:"Al Mansourah", rt:0, rc:0, lat:24.6186197, lng:46.7485293, id:"ChIJBZQGEAAGLz4R55ZLsPFtny4", ph:"0555050172"},
+  {ar:"جامع الملك خالد", en:"King Khalid Mosque", har:"حي أم الحمام", hen:"Umm Al Hamam", rt:4.8, rc:20376, lat:24.7007409, lng:46.6522065, id:"ChIJUc-ltiEdLz4R8S4q8Ei6zLA", ph:"0505859802"},
   {ar:"جامع البابطين", en:"Al Babtain Mosque", har:"حي الياسمين", hen:"Al Yasmeen", rt:4.7, rc:5528, lat:24.8193412, lng:46.6184959, id:"ChIJoSbfCULkLj4RnUJMbBhw3bM"},
-  {ar:"جامع المهيني", en:"Al Muhaini Mosque", har:"حي العارض", hen:"Al Aarid", rt:4.9, rc:7315, lat:24.8479121, lng:46.6285392, id:"ChIJq5jZbKnlLj4RUIkqZFFtnao"},
-  {ar:"جامع أم بندر (والدة الأمير بندر)", en:"Umm Bandar Mosque (Mother of Prince Bandar)", har:"حي الندى", hen:"An Nada", rt:4.8, rc:1934, lat:24.7959995, lng:46.6778894, id:"ChIJc-SCAs_8Lj4ReVBdRIVE7V4"}
+  {ar:"جامع المهيني", en:"Al Muhaini Mosque", har:"حي العارض", hen:"Al Aarid", rt:4.9, rc:7315, lat:24.8479121, lng:46.6285392, id:"ChIJq5jZbKnlLj4RUIkqZFFtnao", ph:"0533266803"},
+  {ar:"جامع أم بندر (والدة الأمير بندر)", en:"Umm Bandar Mosque (Mother of Prince Bandar)", har:"حي الندى", hen:"An Nada", rt:4.8, rc:1934, lat:24.7959995, lng:46.6778894, id:"ChIJc-SCAs_8Lj4ReVBdRIVE7V4", ph:"0533266803"},
+  {ar:"جامع العبداللطيف", en:"Al-Abdullatif Mosque", har:"شمال الرياض", hen:"North Riyadh", rt:0, rc:0, lat:24.8589266, lng:46.6411418, ph:"0558928811"},
+  {ar:"جامع غالب الحمد", en:"Ghaleb Al-Hamad Mosque", har:"شمال الرياض", hen:"North Riyadh", rt:0, rc:0, lat:24.8315975, lng:46.6015132, ph:"0550064446"},
+  {ar:"جامع الفيصل", en:"Al-Faisal Mosque", har:"شمال الرياض", hen:"North Riyadh", rt:0, rc:0, lat:24.7817611, lng:46.6385863, ph:"0533261122"},
+  {ar:"جامع الناصر", en:"Al-Nasser Mosque", har:"الدرعية", hen:"Diriyah", rt:0, rc:0, lat:24.7602303, lng:46.572158, ph:"0539902209"},
+  {ar:"جامع مشعل", en:"Mishal Mosque", har:"حي عرقة", hen:"Irqah", rt:0, rc:0, lat:24.6935122, lng:46.602069}
 ];
 const G = [
   {ar:"مقبرة النسيم (الجنوبية)", en:"An Naseem Cemetery (South)", har:"حي النسيم الغربي – طريق عبدالرحمن بن عوف", hen:"An Nasim Al Gharbi – Abdulrahman bin Awf Rd", rt:4.6, rc:909, lat:24.7094759, lng:46.8239715, id:"ChIJpQ01XuCpLz4R4cY88tJMzuc"},
@@ -231,7 +249,9 @@ const G = [
   {ar:"مقبرة شمال الرياض", en:"North Riyadh Cemetery", har:"حي العارض – شمال الرياض", hen:"Al Aarid – North Riyadh", rt:4.5, rc:457, lat:24.9388248, lng:46.5924456, id:"ChIJDfTBCfzrLj4R3otK0vOh_hM"},
   {ar:"مقبرة عرقة", en:"Irqah Cemetery", har:"حي عرقة", hen:"Irqah", rt:5.0, rc:27, lat:24.6873877, lng:46.6097699, id:"ChIJTwQezssdLz4RFE726Xnzqhw"},
   {ar:"مقبرة منفوحة", en:"Manfouha Cemetery", har:"حي المصانع", hen:"Al Masani'", rt:4.6, rc:10, lat:24.5846881, lng:46.7266965, id:"ChIJq6qqWhYPLz4RJ4FKm5_Gj2E"},
-  {ar:"مقبرة جنوب الرياض", en:"South Riyadh Cemetery", har:"حي المنصورية – جنوب الرياض", hen:"Al Mansuriyah – South Riyadh", rt:4.5, rc:81, lat:24.5153686, lng:46.8037514, id:"ChIJo5nZFRILLz4RiyZRAqyJt_A"}
+  {ar:"مقبرة جنوب الرياض", en:"South Riyadh Cemetery", har:"حي المنصورية – جنوب الرياض", hen:"Al Mansuriyah – South Riyadh", rt:4.5, rc:81, lat:24.5153686, lng:46.8037514, id:"ChIJo5nZFRILLz4RiyZRAqyJt_A"},
+  {ar:"مقبرة العمارية", en:"Al Ammariyah Cemetery", har:"العمارية – غرب الرياض", hen:"Al Ammariyah – West Riyadh", rt:0, rc:0, lat:24.7992975, lng:46.4177634},
+  {ar:"مقبرة لبن", en:"Laban Cemetery", har:"حي لبن – غرب الرياض", hen:"Laban – West Riyadh", rt:0, rc:0, lat:24.639551, lng:46.642501}
 ];
 
 let me = null, lang = "ar", statusKey = "";
@@ -243,7 +263,7 @@ const statusEl = document.getElementById("status");
 function km(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 function dirUrl(m){return "https://www.google.com/maps/dir/?api=1&destination="+m.lat+","+m.lng+
-  "&destination_place_id="+m.id+"&travelmode=driving";}
+  (m.id ? "&destination_place_id="+m.id : "")+"&travelmode=driving";}
 
 function fill(el, data){
   const L = T[lang];
@@ -255,7 +275,7 @@ function fill(el, data){
         ${me&&i===0?`<span class="tag">${L.nearest}</span><br>`:''}
         <h3>${m[lang]}</h3>
         <div class="meta">📍 ${lang==="ar"?m.har:m.hen}${m.d!=null?`<span class="dist">${m.d.toFixed(1)} ${L.km}</span>`:''}</div>
-        <div class="meta">${m.rt?L.rating(m.rt.toFixed(1), m.rc):L.noRating}</div>
+        <div class="meta">${m.rt?L.rating(m.rt.toFixed(1), m.rc):L.noRating}${m.ph?` · <a class="tel" href="tel:${m.ph}">📞 ${m.ph}</a>`:''}</div>
       </div>
       <a class="go" href="${dirUrl(m)}" target="_blank" rel="noopener">${L.go}</a>
     </div>`).join("");
@@ -324,9 +344,9 @@ document.title = lang==="ar" ? "قيراط – جنائز الرياض" : "Qirat
 </script>
 <script>
 document.addEventListener("click", e => {
-  const el = e.target.closest("#goNearest,#waBtn,#instBtn,#instTop,#near,.go");
+  const el = e.target.closest("#goNearest,#waBtn,#instBtn,#instTop,#near,#rajhi,#mapAll,.tel,.go");
   if (!el || !window.gtag) return;
-  const name = {goNearest:"nearest_mosque_click", waBtn:"whatsapp_share", instBtn:"install_click", instTop:"install_click", near:"show_nearest_click"}[el.id] || "directions_click";
+  const name = {goNearest:"nearest_mosque_click", waBtn:"whatsapp_share", instBtn:"install_click", instTop:"install_click", near:"show_nearest_click", rajhi:"rajhi_funerals_click", mapAll:"map_all_click"}[el.id] || (el.classList.contains("tel") ? "call_click" : "") || "directions_click";
   gtag("event", name);
 });
 </script>
