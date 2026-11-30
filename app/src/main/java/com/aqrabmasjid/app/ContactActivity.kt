@@ -62,7 +62,7 @@ class ContactActivity : Activity() {
 
         val scroll = ScrollView(this)
         scroll.setBackgroundColor(getColor(R.color.bg))
-        scroll.layoutDirection = if (L.lang == "ar" || L.lang == "ur") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+        scroll.layoutDirection = if (L.rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val pad = dp(16)
         root.setPadding(pad, pad, pad, pad)

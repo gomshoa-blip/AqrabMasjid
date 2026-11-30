@@ -155,11 +155,17 @@ class MainActivity : Activity() {
         // Mode: driving shows only the car part; home shows the full app
         findViewById<View>(R.id.btnMode).setOnClickListener {
             val open = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)
-            setMode(!open)
-            // Opening "More": scroll down to the rest of the app
-            if (open) findViewById<android.widget.ScrollView>(R.id.rootScroll).post {
-                findViewById<android.widget.ScrollView>(R.id.rootScroll).smoothScrollTo(0, findViewById<View>(R.id.homeSection).top)
+            val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
+            // Smooth open / fold instead of a jump
+            (sv.getChildAt(0) as? ViewGroup)?.let {
+                android.transition.TransitionManager.beginDelayedTransition(it,
+                    android.transition.AutoTransition().setDuration(300))
             }
+            setMode(!open)
+            // Opening "More": scroll down to the rest of the app. "Hide": glide back to the top.
+            sv.postDelayed({
+                sv.smoothScrollTo(0, if (open) findViewById<View>(R.id.homeSection).top else 0)
+            }, if (open) 320L else 0L)
         }
         setMode(getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true))
         // Nearest mosque / Jami: open Google Maps search
@@ -216,6 +222,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.btnTone).setOnClickListener { toneDialog() }
         findViewById<View>(R.id.btnPreMin).setOnClickListener { startActivity(AlertsActivity.intent(this)) }
         findViewById<View>(R.id.btnTheme).setOnClickListener { themeDialog() }
+        themeBox()
         // Hijri / Gregorian calendar: tap the date, or the button in "More"
         tvHijri.setOnClickListener { startActivity(Intent(this, CalendarActivity::class.java)) }
         tvGregorian.setOnClickListener { startActivity(Intent(this, CalendarActivity::class.java)) }
@@ -1199,62 +1206,83 @@ class MainActivity : Activity() {
      * Radio as a simple list, like an old phone radio: one big row per station
      * (favorites first, with a star) and its own play / stop button.
      */
+    /** Radio page: favorites on top, then 4 groups as a grid of squares, then a row for translations. */
     private fun fillRadioList(cur: String?, st: RadioService.Status) {
         val box = findViewById<LinearLayout>(R.id.radioList) ?: return
         box.removeAllViews()
         val fav = listOf(Prefs.favRadio(this, 0), Prefs.favRadio(this, 1))
-        val all = RadioService.STATIONS
-        val order = all.filter { it.id in fav }.sortedBy { fav.indexOf(it.id) } + all.filter { it.id !in fav }
-        for (stn in order) {
+
+        fun header(ar: String, en: String) = box.addView(TextView(this).apply {
+            text = L.t(ar, en); textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(R.color.text_primary))
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10); it.bottomMargin = dp(6) })
+
+        fun tile(stn: RadioService.Station): View {
             val mine = stn.id == cur && !RadioService.paused
             val loading = mine && (st == RadioService.Status.LOADING || st == RadioService.Status.LOST)
             val live = mine && st == RadioService.Status.PLAYING
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                minimumHeight = dp(64)
-                setPadding(dp(14), dp(8), dp(10), dp(8))
+            val t = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                minimumHeight = dp(120)
+                setPadding(dp(8), dp(10), dp(8), dp(10))
                 setBackgroundResource(if (mine) R.drawable.bg_station_sel else R.drawable.bg_station_idle)
                 isClickable = true
                 contentDescription = stn.label
             }
-            row.addView(TextView(this).apply { text = stationIcon(stn.id); textSize = 24f },
-                LinearLayout.LayoutParams(-2, -2).also { it.marginEnd = dp(12) })
-            val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-            texts.addView(TextView(this).apply {
+            t.addView(TextView(this).apply { text = stationIcon(stn.id); textSize = 26f; gravity = android.view.Gravity.CENTER })
+            t.addView(TextView(this).apply {
                 text = (if (stn.id in fav) "⭐ " else "") + stn.label
-                textSize = 17f; maxLines = 2
+                textSize = 14f; maxLines = 3; gravity = android.view.Gravity.CENTER
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setTextColor(getColor(if (mine) R.color.title_text else R.color.text_primary))
-            })
-            if (mine) texts.addView(TextView(this).apply {
-                text = when {
-                    live -> L.t("🔴 مباشر – يعمل الآن", "🔴 Live – playing now")
-                    loading -> L.t("⏳ جاري الاتصال…", "⏳ Connecting…")
-                    else -> ""
-                }
-                textSize = 13f
+            }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
+            t.addView(TextView(this).apply {
+                text = when { loading -> "⏳"; mine -> "⏸"; else -> "▶" } +
+                    (if (live) L.t("  مباشر", "  Live") else "")
+                textSize = 16f; gravity = android.view.Gravity.CENTER
                 setTextColor(getColor(R.color.jami_gold))
-            })
-            row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
-            // Big round play / stop button
-            row.addView(TextView(this).apply {
-                text = if (loading) "⏳" else if (mine) "⏸" else "▶"
-                textSize = 22f
-                gravity = android.view.Gravity.CENTER
-                setTextColor(0xFF1B1606.toInt())
-                setBackgroundResource(R.drawable.bg_circle_gold)
-                contentDescription = if (mine) L.t("إيقاف", "Stop") else L.t("تشغيل", "Play")
-                isClickable = false
-            }, LinearLayout.LayoutParams(dp(52), dp(52)).also { it.marginStart = dp(8) })
-            row.setOnClickListener {
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
+            t.setOnClickListener {
                 if (mine || loading) RadioService.stop(this)
                 else { getSharedPreferences("aqrab", MODE_PRIVATE).edit().putString("radio_sel", stn.id).apply(); RadioService.play(this, stn.id) }
                 radioLastShown = ""
                 showRadioBar()
                 handler.removeCallbacks(ringTick); handler.post(ringTick)   // refresh the status every second
             }
-            box.addView(row, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
+            return t
+        }
+
+        /** Squares, 2 in each row. */
+        fun grid(ids: List<String>) {
+            val list = ids.mapNotNull { RadioService.station(it) }
+            for (pair in list.chunked(2)) {
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                for (stn in pair) row.addView(tile(stn), LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+                box.addView(row, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
+            }
+        }
+
+        header("⭐ المفضلة", "⭐ Favorites")
+        grid(fav)
+        for ((ar, en, ids) in RadioService.GROUPS) {
+            val rest = ids.filter { it !in fav }
+            if (rest.isEmpty()) continue
+            header(ar, en)
+            grid(rest)
+        }
+        // Translations: one row that slides sideways
+        val tr = RadioService.TRANSLATIONS.filter { it !in fav }.mapNotNull { RadioService.station(it) }
+        if (tr.isNotEmpty()) {
+            header("🌍 ترجمة معاني القرآن", "🌍 Quran translations")
+            val hs = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            for (stn in tr) row.addView(tile(stn), LinearLayout.LayoutParams(dp(150), -2).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
+            hs.addView(row)
+            box.addView(hs, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
         }
     }
 
@@ -1337,6 +1365,48 @@ class MainActivity : Activity() {
             }
             .setNegativeButton(L.t("إلغاء", "Cancel"), null)
             .show()
+    }
+
+    /** Look (day / night / auto) as one box with 3 buttons, instead of a list that opens. */
+    private fun themeBox() {
+        val th = findViewById<TextView>(R.id.btnTheme)
+        val parent = th.parent as ViewGroup
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_surface)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+        }
+        box.addView(TextView(this).apply {
+            text = L.t("🎨 المظهر", "🎨 Look"); textSize = 14f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(R.color.text_primary))
+        })
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val cur = Prefs.theme(this)
+        for ((id, ar, en) in listOf(Triple("day", "☀️ فاتح", "☀️ Light"), Triple("night", "🌙 داكن", "🌙 Dark"),
+                Triple("auto", "📱 تلقائي", "📱 Auto"))) {
+            val on = id == cur
+            row.addView(TextView(this).apply {
+                text = L.t(ar, en); textSize = 15f
+                gravity = android.view.Gravity.CENTER
+                minHeight = dp(48)
+                setTypeface(typeface, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                setTextColor(if (on) Color.WHITE else getColor(R.color.text_primary))
+                setBackgroundResource(R.drawable.bg_station_idle)
+                if (on) background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat(); setColor(getColor(R.color.jami_gold))
+                }
+                isClickable = true
+                contentDescription = L.t(ar, en)
+                setOnClickListener {
+                    if (id == Prefs.theme(this@MainActivity)) return@setOnClickListener
+                    Prefs.setTheme(this@MainActivity, id); Look.apply(this@MainActivity); recreate()
+                }
+            }, LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
+        }
+        box.addView(row, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        parent.addView(box, parent.indexOfChild(th), LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        th.visibility = View.GONE
     }
 
     /** Day / night / auto look. */

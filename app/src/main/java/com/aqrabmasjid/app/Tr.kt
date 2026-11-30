@@ -38,7 +38,7 @@ object Tr {
         "Seerah" to arrayOf("سیرت", "Sirah", "সীরাত", "Siyer"),
         "Prophets' stories" to arrayOf("انبیاء کے قصے", "Kisah para nabi", "নবীদের কাহিনি", "Peygamber kıssaları"),
         "Tafsir Al-Mukhtasar" to arrayOf("تفسیر المختصر", "Tafsir Al-Mukhtashar", "তাফসির আল-মুখতাসার", "Muhtasar Tefsir"),
-        "In the shade of the Seerah (400 episodes)" to arrayOf("سیرتِ نبوی کے سائے میں (۴۰۰ اقساط)", "Di bawah naungan Sirah Nabawiyah (400 episode)", "নববী সীরাতের ছায়ায় (৪০০ পর্ব)", "Siyer-i Nebî'nin gölgesinde (400 bölüm)"),
+        "In the shade of the Seerah" to arrayOf("سیرتِ نبوی کے سائے میں", "Di bawah naungan Sirah Nabawiyah", "নববী সীরাতের ছায়ায়", "Siyer-i Nebî'nin gölgesinde"),
         "Stories of the Prophets" to arrayOf("انبیاء کے قصے", "Kisah para nabi", "নবীদের কাহিনি", "Peygamberlerin kıssaları"),
         "Al-Mukhtasar in Quran Tafsir" to arrayOf("المختصر فی تفسیر القرآن", "Al-Mukhtashar dalam Tafsir Al-Quran", "আল-মুখতাসার ফি তাফসিরিল কুরআন", "Kur'an Tefsirinde El-Muhtasar"),
         "💬 Message" to arrayOf("💬 پیغام", "💬 Pesan", "💬 বার্তা", "💬 Mesaj"),

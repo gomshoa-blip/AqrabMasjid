@@ -77,7 +77,7 @@ class RadioService : Service() {
                 listOf("https://stream.radiojar.com/0tpy1h0kxtzuv", "https://stream.radiojar.com/4wqre23fytzuv", "http://stream.radiojar.com/0tpy1h0kxtzuv")),
             Station("sunnah", "إذاعة السنة – المملكة العربية السعودية", "Sunnah Radio – Saudi Arabia",
                 listOf("https://radiosunna.radioca.st/stream", "http://radiosunna.radioca.st/stream")),
-            Station("siyra", "في ظلال السيرة النبوية (٤٠٠ حلقة)", "In the shade of the Seerah (400 episodes)",
+            Station("siyra", "في ظلال السيرة النبوية", "In the shade of the Seerah",
                 mq("fi_zilal_alsiyra")),
             Station("anbiya", "قصص الأنبياء", "Stories of the Prophets", mq("alanbiya")),
             Station("mukhtasar", "المختصر في تفسير القرآن الكريم", "Al-Mukhtasar in Quran Tafsir", mq("mukhtasartafsir")),
@@ -94,6 +94,16 @@ class RadioService : Service() {
             Station("french", "ترجمة معاني القرآن بالفرنسية", "Quran translation in French",
                 listOf("https://backup.qurango.net/radio/translation_quran_french", "https://qurango.net/radio/translation_quran_french"))
         )
+
+        /** Radio page groups (Arabic title, English title, station ids). */
+        val GROUPS = listOf(
+            Triple("📖 القرآن الكريم", "📖 Quran", listOf("quran", "qasim")),
+            Triple("🕌 السنة والبرامج", "🕌 Sunnah and programs", listOf("sunnah", "sabah", "masa")),
+            Triple("🎙️ التسجيلات والتفسير", "🎙️ Recordings and tafsir", listOf("mukhtasar")),
+            Triple("📜 المحاضرات والسيرة", "📜 Lectures and Seerah", listOf("siyra", "anbiya"))
+        )
+        /** Quran translations: shown in their own row. */
+        val TRANSLATIONS = listOf("urdu", "spanish", "french")
 
         /** Station chosen (playing, loading or paused); null when the radio is closed. */
         @Volatile var current: String? = null

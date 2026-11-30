@@ -37,7 +37,7 @@ object Tr2 {
         "Seerah" to arrayOf("Sîra", "Sira", "Sira"),
         "Prophets' stories" to arrayOf("Histoires des prophètes", "Storie dei profeti", "Historias de los profetas"),
         "Tafsir Al-Mukhtasar" to arrayOf("Tafsir Al-Mukhtasar", "Tafsir Al-Mukhtasar", "Tafsir Al-Mukhtasar"),
-        "In the shade of the Seerah (400 episodes)" to arrayOf("À l'ombre de la Sîra (400 épisodes)", "All'ombra della Sira (400 episodi)", "A la sombra de la Sira (400 episodios)"),
+        "In the shade of the Seerah" to arrayOf("À l'ombre de la Sîra", "All'ombra della Sira", "A la sombra de la Sira"),
         "Stories of the Prophets" to arrayOf("Histoires des prophètes", "Storie dei profeti", "Historias de los profetas"),
         "Al-Mukhtasar in Quran Tafsir" to arrayOf("Al-Mukhtasar, exégèse du Coran", "Al-Mukhtasar, esegesi del Corano", "Al-Mukhtasar, exégesis del Corán"),
         "💬 Message" to arrayOf("💬 Message", "💬 Messaggio", "💬 Mensaje"),
