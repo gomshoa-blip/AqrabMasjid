@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B100D">
+<title>القبلة على الخريطة – أقرب مسجد</title>
+<meta name="description" content="اتجاه القبلة على الخريطة من موقعك، بدون بوصلة">
+<link rel="canonical" href="https://masjid.gomshoa.com/qibla/map/">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html,body{margin:0;height:100%;background:#0B100D;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  #map{position:fixed;inset:0;background:#dfe6e0}
+  .top{position:fixed;top:0;left:0;right:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:rgba(11,16,13,.92);text-align:center}
+  .top h1{margin:0 0 4px;font-size:1.15rem}
+  #deg{font-size:1.5rem;font-weight:800;color:#F6D46B;margin:2px 0}
+  .top p{margin:0;font-size:.9rem;opacity:.85;line-height:1.6}
+  .bottom{position:fixed;bottom:0;left:0;right:0;z-index:1000;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(11,16,13,.92);display:flex;gap:8px;flex-wrap:wrap}
+  .bottom button,.bottom a{flex:1 1 40%;border:0;border-radius:12px;padding:12px 8px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;text-align:center;text-decoration:none;background:rgba(255,255,255,.14);color:#fff}
+  .bottom .gold{background:linear-gradient(135deg,#E2BE4E,#C79A22);color:#1B1606}
+  #close{position:fixed;top:calc(env(safe-area-inset-top) + 12px);inset-inline-start:12px;z-index:1001;background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:800}
+  #msg{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 130px);z-index:1000;background:#3a2a06;border:1px solid #C79A22;border-radius:12px;padding:10px;text-align:center;line-height:1.6}
+  #msg[hidden]{display:none}
+  .north{position:fixed;z-index:999;inset-inline-end:12px;top:calc(env(safe-area-inset-top) + 130px);background:rgba(11,16,13,.85);border-radius:999px;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;line-height:1}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <h1 id="tTitle"></h1>
+  <div id="deg"></div>
+  <p id="tHelp"></p>
+</div>
+<div class="north"><span>▲</span><span id="nT"></span></div>
+<a id="close" href="/qibla/">✕</a>
+<div id="msg" hidden></div>
+<div class="bottom">
+  <button id="me" type="button" class="gold"></button>
+  <button id="sat" type="button"></button>
+  <button id="mecca" type="button"></button>
+  <a id="pick" href="/pick/?back=/qibla/map/"></a>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Qibla on the map: for phones and screens without a compass (car screens, tablets, computers).
+// The gold line goes from you to the Kaaba. Compare it with the streets and buildings around you.
+const q = new URLSearchParams(location.search);
+const lang = q.get("lang") === "en" ? "en" : "ar";
+const T = {
+  ar:{title:"🕋 القبلة على الخريطة", deg:d=>"القبلة " + d + "° من الشمال", help:"الخط الذهبي يبدأ من مكانك ويتجه إلى الكعبة. قارنه بالشوارع والمباني حولك، ثم اتجه مثله.",
+      me:"📍 موقعي", sat:"🛰️ صور جوية", map:"🗺️ خريطة", mecca:"🕋 أظهر مكة", back:"🔍 موقعي قريب", pick:"✏️ تغيير الموقع", n:"شمال",
+      noLoc:"لم نعرف موقعك. شغّل الموقع (GPS) واضغط «موقعي»، أو اضغط «تغيير الموقع» واختر مكانك.", wait:"جاري تحديد موقعك…", you:"أنت هنا", kaaba:"الكعبة المشرفة"},
+  en:{title:"🕋 Qibla on the map", deg:d=>"Qibla " + d + "° from north", help:"The gold line starts at your place and points to the Kaaba. Compare it with the streets and buildings around you, then face the same way.",
+      me:"📍 My location", sat:"🛰️ Satellite", map:"🗺️ Map", mecca:"🕋 Show Makkah", back:"🔍 Back to me", pick:"✏️ Change location", n:"N",
+      noLoc:"We could not find your location. Turn on location (GPS) and tap “My location”, or tap “Change location”.", wait:"Finding your location…", you:"You are here", kaaba:"The Kaaba"}
+}[lang];
+if (lang === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+const $ = id => document.getElementById(id);
+$("tTitle").textContent = T.title; $("tHelp").textContent = T.help; $("me").textContent = T.me;
+$("sat").textContent = T.sat; $("mecca").textContent = T.mecca; $("pick").textContent = T.pick; $("nT").textContent = T.n;
+$("pick").href = "/pick/?back=/qibla/map/" + (lang === "en" ? "&lang=en" : "");
+
+// Inside the app: closing goes back to the app
+const inApp = q.get("app") === "1";
+if (inApp) { $("close").href = "/close"; $("pick").hidden = true; }
+
+const KLAT = 21.422487, KLNG = 39.826206, R = Math.PI/180;
+function bearing(lat, lng){
+  const p = lat*R, dL = (KLNG - lng)*R;
+  const y = Math.sin(dL), x = Math.cos(p)*Math.tan(KLAT*R) - Math.sin(p)*Math.cos(dL);
+  return (Math.atan2(y, x)/R + 360) % 360;
+}
+// Shortest path on the globe (great circle). Near you it points exactly to the Qibla.
+function greatCircle(lat1, lng1, lat2, lng2, n){
+  const toV = (la, lo) => [Math.cos(la*R)*Math.cos(lo*R), Math.cos(la*R)*Math.sin(lo*R), Math.sin(la*R)];
+  const a = toV(lat1, lng1), b = toV(lat2, lng2);
+  const dot = Math.min(1, Math.max(-1, a[0]*b[0] + a[1]*b[1] + a[2]*b[2])), w = Math.acos(dot);
+  if (w < 1e-9) return [[lat1, lng1], [lat2, lng2]];
+  const pts = []; let prev = null;
+  for (let i = 0; i <= n; i++) {
+    const t = i/n, s1 = Math.sin((1-t)*w)/Math.sin(w), s2 = Math.sin(t*w)/Math.sin(w);
+    const x = s1*a[0] + s2*b[0], y = s1*a[1] + s2*b[1], z = s1*a[2] + s2*b[2];
+    let lo = Math.atan2(y, x)/R;
+    if (prev != null) { while (lo - prev > 180) lo -= 360; while (lo - prev < -180) lo += 360; }   // no jump at the date line
+    prev = lo;
+    pts.push([Math.atan2(z, Math.hypot(x, y))/R, lo]);
+  }
+  return pts;
+}
+
+const map = L.map("map", {zoomControl:false, attributionControl:true}).setView([24.7136, 46.6753], 4);
+const street = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
+const air = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom:19, attribution:"© Esri"});
+let satOn = false;
+$("sat").addEventListener("click", () => {
+  satOn = !satOn;
+  if (satOn) { map.removeLayer(street); air.addTo(map); $("sat").textContent = T.map; }
+  else { map.removeLayer(air); street.addTo(map); $("sat").textContent = T.sat; }
+});
+
+const kaaba = L.marker([KLAT, KLNG], {icon: L.divIcon({className:"", html:'<div style="font-size:30px;line-height:1">🕋</div>', iconSize:[30,30], iconAnchor:[15,15]})}).addTo(map).bindTooltip(T.kaaba);
+let me = null, line = null, glow = null, here = null, showingMecca = false;
+
+function setLoc(lat, lng, save){
+  here = [lat, lng];
+  if (save) { try { localStorage.setItem("myLoc", JSON.stringify({lat, lng, manual:false, t:Date.now()})); } catch(_){} }
+  const pts = greatCircle(lat, lng, KLAT, KLNG, 128);
+  if (line) { map.removeLayer(line); map.removeLayer(glow); }
+  glow = L.polyline(pts, {color:"#000", weight:9, opacity:.35}).addTo(map);
+  line = L.polyline(pts, {color:"#F6D46B", weight:5}).addTo(map);
+  if (me) map.removeLayer(me);
+  me = L.circleMarker([lat, lng], {radius:9, color:"#fff", weight:3, fillColor:"#2ECC8A", fillOpacity:1}).addTo(map).bindTooltip(T.you);
+  $("deg").textContent = T.deg(Math.round(bearing(lat, lng)));
+  $("msg").hidden = true;
+  showingMecca = false; $("mecca").textContent = T.mecca;
+  map.setView([lat, lng], 17);
+}
+
+function myLocation(){
+  if (!navigator.geolocation) { showMsg(T.noLoc); return; }
+  showMsg(T.wait);
+  navigator.geolocation.getCurrentPosition(p => setLoc(p.coords.latitude, p.coords.longitude, true),
+    () => { if (!here) showMsg(T.noLoc); else $("msg").hidden = true; },
+    {enableHighAccuracy:true, timeout:12000, maximumAge:120000});
+}
+function showMsg(t){ $("msg").textContent = t; $("msg").hidden = false; }
+$("me").addEventListener("click", myLocation);
+$("mecca").addEventListener("click", () => {
+  if (!here) return;
+  showingMecca = !showingMecca;
+  if (showingMecca) { map.fitBounds(L.latLngBounds([here, [KLAT, KLNG]]), {padding:[60, 60]}); $("mecca").textContent = T.back; }
+  else { map.setView(here, 17); $("mecca").textContent = T.mecca; }
+});
+
+// Start: place from the link (app), then saved place, then ask the phone
+{
+  const la = parseFloat(q.get("lat")), lo = parseFloat(q.get("lng"));
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem("myLoc") || "null"); } catch(_){}
+  if (isFinite(la) && isFinite(lo)) setLoc(la, lo, false);
+  else if (s && isFinite(s.lat) && isFinite(s.lng)) setLoc(s.lat, s.lng, false);
+  if (!inApp && !(s && s.manual)) myLocation();
+  else if (!here) showMsg(T.noLoc);
+}
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "64638759a27a4c02b5d728643dfec736"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

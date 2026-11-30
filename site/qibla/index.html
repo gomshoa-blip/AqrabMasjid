@@ -30,6 +30,10 @@
   #card h2{margin:0 0 8px;font-size:1.25rem;color:#F6D46B}
   #card p{margin:0 0 6px;line-height:1.75;font-size:1rem}
   #card .btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  #alt{position:fixed;top:calc(env(safe-area-inset-top) + 118px);left:0;right:0;z-index:4;display:flex;gap:8px;justify-content:center}
+  #alt a,#alt button{border:1px solid rgba(246,212,107,.6);border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;text-decoration:none;cursor:pointer}
+  #alt .on{background:#C79A22;color:#1B1606}
+  #mapLink{color:#F6D46B;font-weight:700}
 </style>
 </head>
 <body>
@@ -42,11 +46,14 @@
   <p>نستخدم الكاميرا والبوصلة لنريك اتجاه القبلة أمامك.<br>امسك الجوال واقفًا، وابتعد عن المعادن.</p>
   <div class="warn" id="inapp" hidden></div>
   <button id="go">ابدأ</button>
+  <a id="mapLink" href="/qibla/map/">🗺️ جهازك بدون بوصلة؟ اعرض القبلة على الخريطة</a>
 </div>
+<div id="alt" hidden><a href="/qibla/map/">🗺️ على الخريطة</a><button id="walkBtn" type="button">🚶 بالمشي أو السيارة</button></div>
 <div id="card" hidden><div class="box"><h2 id="cardT"></h2><div id="cardB"></div><div class="btns" id="cardBtns"></div></div></div>
 <script>
 const KLAT = 21.422487, KLNG = 39.826206, R = Math.PI/180;
 let qibla = null, heading = null, smooth = null, fov = 60, camOk = false, buzzed = false, dec = 0;
+let walk = false, walkWatch = null, anchor = null, relNow = null, relOff = null, walkMsg = "";
 let cardKind = null, started = false, gotRelative = false, compassTimer = 0, locBusy = false, camDenied = false;
 const q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -104,12 +111,19 @@ const CARDS = {
     btns:[["حاول مرة ثانية", "gold", () => { hideCard(); locate(); }], ["📍 حدد موقعك على الخريطة", "soft", pickOnMap]]}),
   motion: () => ({t:"البوصلة متوقفة", b:STEPS.motion,
     btns:[["حاول مرة ثانية", "gold", () => { hideCard(); askMotion().then(listen); }]]}),
-  noCompass: () => ({t:"البوصلة لا تستجيب", b:"حرّك الجوال على شكل رقم 8، وابتعد عن الحديد والمغناطيس." + (gotRelative && !isIOS ? "<br>إذا استمرت المشكلة افتح الرابط في متصفح Chrome." : ""),
-    btns:[["حاول مرة ثانية", "gold", () => { hideCard(); askMotion().then(listen); }]]}),
+  noCompass: () => ({t: noSensor ? "جهازك بدون بوصلة" : "البوصلة لا تستجيب",
+    b: noSensor ? "مثل الكمبيوتر وبعض شاشات السيارة والأجهزة اللوحية. اختر طريقة أخرى:"
+      : "حرّك الجوال على شكل رقم 8، وابتعد عن الحديد والمغناطيس." + (gotRelative && !isIOS ? "<br>إذا استمرت المشكلة افتح الرابط في متصفح Chrome." : "") + "<br>أو اختر طريقة أخرى:",
+    btns:[["🚶 بالمشي أو السيارة (GPS)", "gold", () => { hideCard(); startWalk(); }], ["🗺️ القبلة على الخريطة", "soft", () => { location.href = "/qibla/map/"; }]]
+      .concat(noSensor ? [] : [["حاول مرة ثانية", "soft", () => { hideCard(); askMotion().then(listen); }]])}),
+  noGps: () => ({t:"لم نستطع قراءة GPS", b:"شغّل الموقع (GPS) واسمح للمتصفح باستخدامه، ثم حاول مرة ثانية. أو استخدم الخريطة.",
+    btns:[["حاول مرة ثانية", "gold", () => { hideCard(); startWalk(); }], ["🗺️ القبلة على الخريطة", "soft", () => { location.href = "/qibla/map/"; }]]}),
   camDenied: () => ({t:"الكاميرا متوقفة", b:"القبلة تعمل كبوصلة فقط.<br>" + STEPS.cam,
     btns:[["حاول مرة ثانية", "gold", () => { hideCard(); startCamera(); }], ["متابعة بدون كاميرا", "soft", hideCard]]})
 };
-const PRIORITY = ["noLoc", "motion", "noCompass", "camDenied"];
+const PRIORITY = ["noLoc", "motion", "noCompass", "noGps", "camDenied"];
+// Phones and screens with no motion sensor at all (computers, some car screens)
+const noSensor = !("DeviceOrientationEvent" in window) || (!/Android|iPhone|iPad|iPod|Mobile/i.test(ua) && !isIOS && navigator.maxTouchPoints === 0);
 function showCard(kind){
   if (cardKind && PRIORITY.indexOf(cardKind) < PRIORITY.indexOf(kind)) return;   // a more important message is open
   cardKind = kind;
@@ -150,7 +164,14 @@ function onOri(e){
   let h = null;
   if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading;
   else if (e.absolute && e.alpha != null) h = camHeading(e.alpha, e.beta, e.gamma);
-  else if (e.alpha != null) gotRelative = true;   // moves, but does not know where north is
+  else if (e.alpha != null) { gotRelative = true; relNow = camHeading(e.alpha, e.beta, e.gamma); }   // moves, but does not know where north is
+  if (walk) {
+    // Walking / driving: GPS gives the direction, the phone's turning keeps it after you stop
+    if (relNow == null || relOff == null) return;
+    h = (relNow + relOff + 360) % 360;
+    smooth = smooth == null ? h : (smooth + ((((h - smooth) + 540) % 360) - 180)*0.2 + 360) % 360;
+    heading = smooth; return;
+  }
   if (h == null) return;
   h = (h + dec + 360) % 360;
   smooth = smooth == null ? h : (smooth + ((((h - smooth) + 540) % 360) - 180)*0.15 + 360) % 360;
@@ -176,8 +197,50 @@ function listen(){
   }
   // No reading after 5 seconds: tell the user what to do
   clearTimeout(compassTimer);
-  compassTimer = setTimeout(() => { if (heading == null) showCard("noCompass"); }, 5000);
+  compassTimer = setTimeout(() => { if (heading == null && !walk) showCard("noCompass"); }, 5000);
 }
+
+// ---------- Without a compass: direction from GPS while walking or driving ----------
+function gpsBearing(a, b){
+  const p1 = a.latitude*R, p2 = b.latitude*R, dL = (b.longitude - a.longitude)*R;
+  return (Math.atan2(Math.sin(dL)*Math.cos(p2), Math.cos(p1)*Math.sin(p2) - Math.sin(p1)*Math.cos(p2)*Math.cos(dL))/R + 360) % 360;
+}
+function gpsDist(a, b){
+  const dLa = (b.latitude - a.latitude)*R, dLo = (b.longitude - a.longitude)*R*Math.cos(a.latitude*R);
+  return 6371000*Math.hypot(dLa, dLo);
+}
+function setWalk(on){
+  walk = on; $("walkBtn").classList.toggle("on", on);
+  $("walkBtn").textContent = on ? "🧭 رجوع للبوصلة" : "🚶 بالمشي أو السيارة";
+}
+async function startWalk(){
+  if (!navigator.geolocation) { showCard("noGps"); return; }
+  if (!started) await start();
+  setWalk(true); heading = null; smooth = null; anchor = null; relOff = null;
+  clearTimeout(compassTimer);
+  if (cardKind === "noCompass") hideCard();
+  if (walkWatch != null) navigator.geolocation.clearWatch(walkWatch);
+  walkWatch = navigator.geolocation.watchPosition(onWalk, () => { if (walk && heading == null) showCard("noGps"); },
+    {enableHighAccuracy:true, maximumAge:0, timeout:20000});
+}
+function stopWalk(){
+  setWalk(false);
+  if (walkWatch != null) navigator.geolocation.clearWatch(walkWatch);
+  walkWatch = null; heading = null; smooth = null;
+  if (!noSensor) listen(); else showCard("noCompass");
+}
+function onWalk(p){
+  const c = p.coords;
+  qibla = bearing(c.latitude, c.longitude);
+  let course = null;
+  if (c.heading != null && !isNaN(c.heading) && c.speed != null && c.speed > 1.2) course = c.heading;   // driving or fast walking
+  else if (!anchor || c.accuracy < 30 && anchor.accuracy > 30) anchor = c;
+  else if (c.accuracy <= 30 && gpsDist(anchor, c) >= 12) { course = gpsBearing(anchor, c); anchor = c; }
+  if (course == null) return;
+  if (relNow != null) relOff = course - relNow;   // the phone's turning sensor takes over from here
+  heading = smooth = course;
+}
+$("walkBtn").addEventListener("click", () => walk ? stopWalk() : startWalk());
 
 // ---------- Camera ----------
 async function startCamera(){
@@ -197,8 +260,10 @@ async function start(){
   listen();
   $("start").remove();
   started = true;
+  $("alt").hidden = false;
   requestAnimationFrame(draw);
   if (qibla == null && !locBusy) showCard("noLoc");
+  if (noSensor && !walk) { clearTimeout(compassTimer); showCard("noCompass"); }
   startCamera();
 }
 $("go").addEventListener("click", start);
@@ -219,7 +284,7 @@ function draw(){
   if (qibla == null) {
     msg = locBusy ? "جاري تحديد موقعك…" : "حدد موقعك أولًا";
   } else if (heading == null) {
-    msg = "جاري قراءة البوصلة… حرّك الجوال قليلًا";
+    msg = walk ? "امشِ للأمام ١٥ خطوة والجوال أمامك" : "جاري قراءة البوصلة… حرّك الجوال قليلًا";
   } else {
     const diff = ((qibla - heading + 540) % 360) - 180, half = fov/2, ok = Math.abs(diff) < 4;
     col = ok ? "#2ECC8A" : "#F6D46B";
@@ -235,14 +300,15 @@ function draw(){
       else { ctx.moveTo(x-s*.6, cy); ctx.lineTo(x+s*.4, cy-s*.7); ctx.lineTo(x+s*.4, cy+s*.7); }
       ctx.closePath(); ctx.fill();
     }
-    msg = ok ? "أنت باتجاه القبلة ✓" : (diff > 0 ? "استدر يمينًا" : "استدر يسارًا");
+    msg = ok ? "أنت باتجاه القبلة ✓" : (diff > 0 ? "استدر يمينًا" : "استدر يسارًا") + (walk ? " " + Math.round(Math.abs(diff)) + "°" : "");
     if (ok && !buzzed && navigator.vibrate) navigator.vibrate(60);
     buzzed = ok;
   }
   ctx.fillStyle = col; ctx.font = "800 26px system-ui"; ctx.fillText(msg, cx, h-104);
   ctx.fillStyle = "#fff"; ctx.font = "15px system-ui";
   if (qibla != null) ctx.fillText("اتجاه القبلة " + Math.round(qibla) + "° من الشمال", cx, h-72);
-  ctx.font = "13px system-ui"; ctx.fillText(camOk ? "ابتعد عن المعادن · حرّك الجوال على شكل 8 للمعايرة" : "الكاميرا غير متاحة — يعمل كبوصلة", cx, h-44);
+  ctx.font = "13px system-ui";
+  if (walk) ctx.fillText(relOff != null ? "الاتجاه من GPS · أدر جسمك ببطء" : (heading != null ? "الاتجاه من GPS · توقف ثم استدر بالدرجات المكتوبة" : "نعرف اتجاهك من حركتك (GPS)"), cx, h-44); else ctx.fillText(camOk ? "ابتعد عن المعادن · حرّك الجوال على شكل 8 للمعايرة" : "الكاميرا غير متاحة — يعمل كبوصلة", cx, h-44);
   requestAnimationFrame(draw);
 }
 </script>

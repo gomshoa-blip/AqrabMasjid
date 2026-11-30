@@ -70,6 +70,12 @@
             android:screenOrientation="portrait"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 
+        <!-- Qibla on the map (devices without a compass) -->
+        <activity
+            android:name=".QiblaMapActivity"
+            android:exported="false"
+            android:label="القبلة على الخريطة" />
+
         <!-- Mushaf: full screen web page -->
         <activity
             android:name=".QuranActivity"

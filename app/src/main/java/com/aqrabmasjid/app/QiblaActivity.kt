@@ -16,6 +16,9 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -78,9 +81,19 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
     private var cameraOn = false
     private var cameraAsked = false
     private var compassMode = 0        // 1 rotation vector, 2 geomagnetic rotation vector, 3 accelerometer + magnetic
+    private var hasGyro = false        // turning sensor without north (used with GPS)
+    private var magSeen = 0            // compass readings received
+    private var magGood = 0            // compass readings that look real (not zero)
+
+    // Without a compass: direction from GPS while walking or driving
+    private var walk = false
+    private var walkAnchor: Location? = null
+    private var gyroAz = Float.NaN     // direction from the turning sensor (no north)
+    private var gyroOff = Float.NaN    // GPS direction minus turning-sensor direction
+    private lateinit var walkBtn: TextView
 
     // Messages, most important first
-    private enum class Msg { NO_SENSOR, NO_LOCATION, NO_COMPASS, CAMERA_DENIED }
+    private enum class Msg { NO_SENSOR, NO_LOCATION, NO_COMPASS, GPS_OFF, ALT, CAMERA_DENIED }
     private var shown: Msg? = null
     private val dismissed = mutableSetOf<Msg>()
 
@@ -117,18 +130,32 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
             setMargins((12 * d).toInt(), (24 * d).toInt(), (12 * d).toInt(), 0)
         })
 
+        // Other ways, always visible: map, or walking / driving (GPS)
+        val alt = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        val mapBtn = pill(L.t("🗺️ على الخريطة", "🗺️ On the map"), 13f)
+        mapBtn.setOnClickListener { openQiblaMap() }
+        walkBtn = pill(L.t("🚶 بالمشي أو السيارة", "🚶 Walk or drive"), 13f)
+        walkBtn.setOnClickListener { if (walk) stopWalk() else startWalk() }
+        alt.addView(mapBtn)
+        alt.addView(walkBtn, LinearLayout.LayoutParams(-2, -2).apply { marginStart = (8 * d).toInt() })
+        root.addView(alt, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = (138 * d).toInt() })
+
         root.addView(buildCard(d), FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply {
             setMargins((24 * d).toInt(), 0, (24 * d).toInt(), 0)
         })
         setContentView(root)
 
+        // A compass needs the magnetic sensor. Some screens (car screens like Axiom, some tablets)
+        // have a rotation sensor without it: it turns, but does not know north. Do not trust it.
+        val hasMagSensor = sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) != null
         compassMode = when {
+            !hasMagSensor -> 0
             sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null -> 1
             sensors.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR) != null -> 2
-            sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null &&
-                sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) != null -> 3
+            sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null -> 3
             else -> 0
         }
+        hasGyro = sensors.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) != null
 
         Prefs.location(this)?.let { (lat, lng) -> setLocation(lat, lng) }
 
@@ -147,6 +174,7 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
     @Suppress("DEPRECATION")
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 9) { if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) startWalk() else show(Msg.GPS_OFF); return }
         cameraAsked = true
         if (granted(Manifest.permission.CAMERA)) startCamera() else show(Msg.CAMERA_DENIED)
         locate()
@@ -157,12 +185,13 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
         // Coming back from the map or from Settings
         Prefs.location(this)?.let { (lat, lng) -> setLocation(lat, lng) }
         if (cameraAsked && !cameraOn && granted(Manifest.permission.CAMERA)) { startCamera(); hide(Msg.CAMERA_DENIED) }
-        startCompass()
+        if (walk) startWalk() else startCompass()
     }
 
     override fun onPause() {
         super.onPause()
         sensors.unregisterListener(this)
+        stopGps()
         main.removeCallbacksAndMessages(null)
     }
 
@@ -194,6 +223,8 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun openMap() = startActivity(MapPickActivity.intent(this))
+
+    private fun openQiblaMap() = startActivity(QiblaMapActivity.intent(this))
 
     // ----- Camera (CameraX) -----
     private fun startCamera() {
@@ -250,6 +281,7 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
     private fun startCompass() {
         sensors.unregisterListener(this)
         hasHeading = false
+        magSeen = 0; magGood = 0
         when (compassMode) {
             0 -> { show(Msg.NO_SENSOR); return }
             1 -> sensors.registerListener(this, sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR), SensorManager.SENSOR_DELAY_GAME)
@@ -259,12 +291,109 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
                 sensors.registerListener(this, sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_GAME)
             }
         }
-        // No reading after 5 seconds: tell the user what to do
+        // Also watch the magnetic sensor itself, to find a dead one (sends nothing, or only zeros)
+        if (compassMode == 1 || compassMode == 2)
+            sensors.registerListener(this, sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_UI)
+        // Check after 5 seconds and tell the user what to do
         main.removeCallbacksAndMessages(null)
-        main.postDelayed({ if (!hasHeading) show(Msg.NO_COMPASS) }, 5000)
+        main.postDelayed({
+            if (walk) return@postDelayed
+            when {
+                magSeen > 0 && magGood == 0 -> { sensors.unregisterListener(this); hasHeading = false; overlay.invalidate(); show(Msg.NO_SENSOR) }
+                !hasHeading -> show(Msg.NO_COMPASS)
+            }
+        }, 5000)
+    }
+
+    // ----- Walking or driving: direction from GPS -----
+    private var lm: LocationManager? = null
+    private val gpsListener = object : LocationListener {
+        override fun onLocationChanged(loc: Location) = onGps(loc)
+        @Deprecated("Deprecated in Java")
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+        override fun onProviderEnabled(provider: String) {}
+        override fun onProviderDisabled(provider: String) { if (walk) show(Msg.GPS_OFF) }
+    }
+
+    private fun startWalk() {
+        if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) {
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 9)
+            return
+        }
+        val m = lm ?: (getSystemService(Context.LOCATION_SERVICE) as LocationManager).also { lm = it }
+        if (!m.isProviderEnabled(LocationManager.GPS_PROVIDER)) { show(Msg.GPS_OFF); return }
+        walk = true
+        walkBtn.text = if (compassMode != 0) L.t("🧭 رجوع للبوصلة", "🧭 Back to compass") else L.t("🚶 بالمشي أو السيارة ✓", "🚶 Walk or drive ✓")
+        main.removeCallbacksAndMessages(null)
+        sensors.unregisterListener(this)
+        hasHeading = false; smooth = Float.NaN; walkAnchor = null; gyroAz = Float.NaN; gyroOff = Float.NaN
+        listOf(Msg.NO_SENSOR, Msg.NO_COMPASS, Msg.ALT, Msg.GPS_OFF).forEach { hide(it) }
+        if (hasGyro) sensors.registerListener(this, sensors.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR), SensorManager.SENSOR_DELAY_GAME)
+        try {
+            m.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, gpsListener, Looper.getMainLooper())
+        } catch (_: SecurityException) { show(Msg.GPS_OFF) }
+        overlay.invalidate()
+    }
+
+    private fun stopGps() { try { lm?.removeUpdates(gpsListener) } catch (_: Exception) {} }
+
+    private fun stopWalk() {
+        walk = false
+        stopGps()
+        walkBtn.text = L.t("🚶 بالمشي أو السيارة", "🚶 Walk or drive")
+        startCompass()
+        overlay.invalidate()
+    }
+
+    private fun onGps(loc: Location) {
+        if (!walk) return
+        qibla = bearingToKaaba(loc.latitude, loc.longitude)
+        var course = Float.NaN
+        val a = walkAnchor
+        when {
+            // Driving or fast walking: the GPS gives the direction of travel
+            loc.hasBearing() && loc.hasSpeed() && loc.speed > 1.2f -> course = loc.bearing
+            a == null || (loc.accuracy < 30f && a.accuracy >= 30f) -> walkAnchor = loc
+            // Walking: direction between two points at least 12 m apart
+            loc.accuracy <= 30f && a.distanceTo(loc) >= 12f -> { course = a.bearingTo(loc); walkAnchor = loc }
+        }
+        if (course.isNaN()) { overlay.invalidate(); return }
+        course = (course + 360f) % 360f
+        // The turning sensor keeps the direction after the user stops and turns
+        if (!gyroAz.isNaN()) gyroOff = course - gyroAz
+        smooth = course
+        setHeading(course)
+    }
+
+    private fun setHeading(h: Float) {
+        heading = h
+        if (!hasHeading) { hasHeading = true; hide(Msg.NO_COMPASS) }
+        val q = qibla ?: run { overlay.invalidate(); return }
+        val diff = ((q - heading + 540f) % 360f) - 180f   // -180..180, + means turn right
+        overlay.diff = diff
+        overlay.invalidate()
+        val aligned = abs(diff) < 4f
+        if (aligned && !wasAligned) buzz()
+        wasAligned = aligned
     }
 
     override fun onSensorChanged(e: SensorEvent) {
+        if (e.sensor.type == Sensor.TYPE_GAME_ROTATION_VECTOR) {
+            // Walking / driving mode: turning sensor plus the GPS direction
+            SensorManager.getRotationMatrixFromVector(rot, e.values)
+            SensorManager.remapCoordinateSystem(rot, SensorManager.AXIS_X, SensorManager.AXIS_Z, remap)
+            SensorManager.getOrientation(remap, ori)
+            gyroAz = Math.toDegrees(ori[0].toDouble()).toFloat()
+            if (!walk || gyroOff.isNaN()) return
+            val az = (gyroAz + gyroOff + 720f) % 360f
+            smooth = if (smooth.isNaN()) az else {
+                val dd = ((az - smooth + 540f) % 360f) - 180f
+                (smooth + dd * 0.2f + 360f) % 360f
+            }
+            setHeading(smooth)
+            return
+        }
+        if (walk) return
         when (e.sensor.type) {
             Sensor.TYPE_ROTATION_VECTOR, Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR ->
                 SensorManager.getRotationMatrixFromVector(rot, e.values)
@@ -274,6 +403,8 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
                 if (!hasMag || !SensorManager.getRotationMatrix(rot, null, grav, mag)) return
             }
             Sensor.TYPE_MAGNETIC_FIELD -> {
+                magSeen++
+                if (abs(e.values[0]) + abs(e.values[1]) + abs(e.values[2]) > 5f) magGood++
                 System.arraycopy(e.values, 0, mag, 0, 3); hasMag = true
                 return
             }
@@ -289,15 +420,7 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
             val dd = ((az - smooth + 540f) % 360f) - 180f
             (smooth + dd * 0.15f + 360f) % 360f
         }
-        heading = smooth
-        if (!hasHeading) { hasHeading = true; hide(Msg.NO_COMPASS) }
-        val q = qibla ?: run { overlay.invalidate(); return }
-        val diff = ((q - heading + 540f) % 360f) - 180f   // -180..180, + means turn right
-        overlay.diff = diff
-        overlay.invalidate()
-        val aligned = abs(diff) < 4f
-        if (aligned && !wasAligned) buzz()
-        wasAligned = aligned
+        setHeading(smooth)
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
@@ -326,10 +449,19 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
         shown = m
         val qText = qibla?.let { L.t("اتجاه القبلة ${it.toInt()}° من الشمال.", "The Qibla is ${it.toInt()}° from north.") } ?: ""
         when (m) {
-            Msg.NO_SENSOR -> set(
-                L.t("الجوال لا يدعم البوصلة", "This phone has no compass"),
-                L.t("لا نستطيع معرفة اتجاه الجوال. $qText", "We cannot read the phone direction. $qText"),
-                L.t("حسنًا", "OK") to { dismiss(m) }, null)
+            Msg.NO_SENSOR, Msg.ALT -> set(
+                if (m == Msg.ALT) L.t("طرق أخرى لمعرفة القبلة", "Other ways to find the Qibla")
+                else L.t("جهازك بدون بوصلة", "This device has no compass"),
+                (if (m == Msg.ALT) "" else L.t("مثل بعض شاشات السيارة والأجهزة اللوحية. ", "Like some car screens and tablets. ")) +
+                    L.t("اختر طريقة أخرى:\n🚶 امشِ أو سُق للأمام، ونعرف اتجاهك من GPS.\n🗺️ أو شاهد خط القبلة على الخريطة. $qText",
+                        "Choose another way:\n🚶 Walk or drive forward, and GPS finds your direction.\n🗺️ Or see the Qibla line on the map. $qText"),
+                L.t("🚶 بالمشي أو السيارة", "🚶 Walk or drive") to { hide(m); startWalk() },
+                L.t("🗺️ القبلة على الخريطة", "🗺️ Qibla on the map") to { hide(m); openQiblaMap() })
+            Msg.GPS_OFF -> set(
+                L.t("شغّل الموقع (GPS)", "Turn on location (GPS)"),
+                L.t("نحتاج GPS لنعرف اتجاهك من حركتك.", "We need GPS to find your direction from your movement."),
+                L.t("فتح الإعدادات", "Open Settings") to { hide(m); openLocationSettings() },
+                L.t("🗺️ القبلة على الخريطة", "🗺️ Qibla on the map") to { hide(m); openQiblaMap() })
             Msg.NO_LOCATION -> set(
                 L.t("لم نعرف موقعك", "We could not find your location"),
                 L.t("نحتاج موقعك لنحدد اتجاه القبلة بدقة.\nتأكد أن الموقع (GPS) شغّال واضغط «حاول مرة ثانية»، أو حدد موقعك على الخريطة.",
@@ -339,7 +471,8 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
             Msg.NO_COMPASS -> set(
                 L.t("البوصلة لا تستجيب", "The compass is not responding"),
                 L.t("حرّك الجوال على شكل رقم 8، وابتعد عن الحديد والمغناطيس.", "Move the phone in a figure 8, away from metal and magnets."),
-                L.t("حاول مرة ثانية", "Try again") to { hide(m); startCompass() }, null)
+                L.t("حاول مرة ثانية", "Try again") to { hide(m); startCompass() },
+                L.t("طرق أخرى (خريطة أو مشي)", "Other ways (map or walk)") to { hide(m); show(Msg.ALT) })
             Msg.CAMERA_DENIED -> set(
                 L.t("الكاميرا متوقفة", "The camera is off"),
                 L.t("القبلة تعمل كبوصلة فقط.\nلتشغيل الكاميرا: الإعدادات ← الأذونات ← الكاميرا ← سماح.",
@@ -367,6 +500,10 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
     private fun retryLocation() {
         if (LocationHelper.hasPermission(this)) locate()
         else requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 8)
+    }
+
+    private fun openLocationSettings() {
+        try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) } catch (_: Exception) {}
     }
 
     private fun openAppSettings() {
@@ -483,13 +620,14 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
             text.textSize = 26 * d
             text.color = col
             val msg = when {
-                compassMode == 0 -> L.t("الجوال لا يدعم البوصلة", "This phone has no compass")
                 q == null && locating -> L.t("جاري تحديد موقعك…", "Finding your location…")
                 q == null -> L.t("حدد موقعك أولًا", "Choose your location first")
+                walk && !hasHeading -> L.t("امشِ للأمام ١٥ خطوة والجوال أمامك", "Walk forward 15 steps, phone in front")
+                compassMode == 0 && !walk -> L.t("جهازك بدون بوصلة", "This device has no compass")
                 !hasHeading -> L.t("جاري قراءة البوصلة…", "Reading the compass…")
                 aligned -> L.t("أنت باتجاه القبلة ✓", "You are facing the Qibla ✓")
-                diff > 0 -> L.t("استدر يمينًا", "Turn right")
-                else -> L.t("استدر يسارًا", "Turn left")
+                diff > 0 -> L.t("استدر يمينًا", "Turn right") + if (walk) " ${abs(diff).toInt()}°" else ""
+                else -> L.t("استدر يسارًا", "Turn left") + if (walk) " ${abs(diff).toInt()}°" else ""
             }
             cv.drawText(msg, cx, h - 110 * d, text)
             text.color = Color.WHITE
@@ -497,7 +635,9 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
             if (q != null) cv.drawText(L.t("اتجاه القبلة ${q.toInt()}° من الشمال", "Qibla ${q.toInt()}° from north"), cx, h - 76 * d, text)
             text.textSize = 13 * d
             val tip = when {
-                lowAccuracy -> L.t("حرّك الجوال على شكل 8 لمعايرة البوصلة", "Move the phone in a figure 8 to calibrate")
+                walk && gyroOff.isNaN() && hasHeading -> L.t("من GPS: توقف ثم استدر بالدرجات المكتوبة", "From GPS: stop, then turn by the degrees shown")
+                walk -> L.t("نعرف اتجاهك من حركتك (GPS)", "Your direction comes from your movement (GPS)")
+                lowAccuracy && !walk -> L.t("حرّك الجوال على شكل 8 لمعايرة البوصلة", "Move the phone in a figure 8 to calibrate")
                 noCamera -> L.t("الكاميرا غير متاحة — يعمل كبوصلة", "Camera off — working as a compass")
                 else -> L.t("ابتعد عن المعادن والمغناطيس", "Keep away from metal and magnets")
             }
