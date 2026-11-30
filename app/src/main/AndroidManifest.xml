@@ -97,6 +97,11 @@
             android:name=".AlertsActivity"
             android:exported="false" />
 
+        <!-- Hijri / Gregorian calendar, converter, Hijri date fix -->
+        <activity
+            android:name=".CalendarActivity"
+            android:exported="false" />
+
         <!-- Auto silent mode around each prayer -->
         <receiver
             android:name=".SilentReceiver"

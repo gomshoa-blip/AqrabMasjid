@@ -216,6 +216,18 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.btnTone).setOnClickListener { toneDialog() }
         findViewById<View>(R.id.btnPreMin).setOnClickListener { startActivity(AlertsActivity.intent(this)) }
         findViewById<View>(R.id.btnTheme).setOnClickListener { themeDialog() }
+        // Hijri / Gregorian calendar: tap the date, or the button in "More"
+        tvHijri.setOnClickListener { startActivity(Intent(this, CalendarActivity::class.java)) }
+        tvGregorian.setOnClickListener { startActivity(Intent(this, CalendarActivity::class.java)) }
+        findViewById<View>(R.id.btnTheme).let { th ->
+            val parent = th.parent as ViewGroup
+            parent.addView(TextView(this).apply {
+                text = L.t("📅 التقويم الهجري والميلادي  ›", "📅 Hijri & Gregorian calendar  ›")
+                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
+                setOnClickListener { startActivity(Intent(this@MainActivity, CalendarActivity::class.java)) }
+            }, parent.indexOfChild(th) + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        }
 
         // Car: riding dua and morning/evening adhkar when the phone connects to the car (Bluetooth)
         val swDua = findViewById<Switch>(R.id.switchCarDua)

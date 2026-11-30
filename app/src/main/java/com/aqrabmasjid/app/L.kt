@@ -42,6 +42,7 @@ object L {
     fun init(c: Context) {
         val v = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("lang", "ar") ?: "ar"
         lang = if (LANGS.any { it.first == v }) v else "ar"
+        PrayerCalc.hijriAdj = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getInt("hijri_adj", 0)
     }
 
     fun setLang(c: Context, code: String) {

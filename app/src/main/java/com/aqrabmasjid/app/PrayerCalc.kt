@@ -60,19 +60,42 @@ object PrayerCalc {
         return if (user >= 0) user else defaultIqama(c, lat, lng, p)
     }
 
-    fun isRamadan(millis: Long): Boolean {
+    /** Hijri date fix by the user (-2..+2 days, for local moon sighting). Used everywhere in the app. */
+    @Volatile var hijriAdj = 0
+    private fun adj(millis: Long) = millis + hijriAdj * 86_400_000L
+
+    private fun islamic(millis: Long) = IslamicCalendar().apply {
+        calculationType = IslamicCalendar.CalculationType.ISLAMIC_UMALQURA
+        timeInMillis = adj(millis)
+    }
+
+    fun isRamadan(millis: Long): Boolean = islamic(millis).get(IslamicCalendar.MONTH) == IslamicCalendar.RAMADAN
+
+    /** Hijri year, month (1-12) and day. */
+    fun hijri(millis: Long): Triple<Int, Int, Int> = islamic(millis).let {
+        Triple(it.get(IslamicCalendar.EXTENDED_YEAR), it.get(IslamicCalendar.MONTH) + 1, it.get(IslamicCalendar.DAY_OF_MONTH))
+    }
+
+    /** Gregorian time (noon) for a Hijri date, with the user's fix. */
+    fun fromHijri(y: Int, m: Int, d: Int): Long {
         val cal = IslamicCalendar()
         cal.calculationType = IslamicCalendar.CalculationType.ISLAMIC_UMALQURA
-        cal.timeInMillis = millis
-        return cal.get(IslamicCalendar.MONTH) == IslamicCalendar.RAMADAN
+        cal.clear()
+        cal.set(IslamicCalendar.EXTENDED_YEAR, y); cal.set(IslamicCalendar.MONTH, m - 1); cal.set(IslamicCalendar.DAY_OF_MONTH, d)
+        cal.set(IslamicCalendar.HOUR_OF_DAY, 12)
+        return cal.timeInMillis - hijriAdj * 86_400_000L
     }
+
+    fun hijriMonthName(m: Int): String = L.t(
+        listOf("محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة")[m - 1],
+        listOf("Muharram", "Safar", "Rabi I", "Rabi II", "Jumada I", "Jumada II", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhul-Qadah", "Dhul-Hijjah")[m - 1])
 
     fun hijriText(millis: Long): String {
         val f = android.icu.text.DateFormat.getDateInstance(
             android.icu.text.DateFormat.LONG,
             ULocale(L.icu + "@calendar=islamic-umalqura")
         )
-        return f.format(Date(millis))
+        return f.format(Date(adj(millis)))
     }
 
     private fun method(c: Context, lat: Double, lng: Double): Pair<CalculationMethod, String> {
