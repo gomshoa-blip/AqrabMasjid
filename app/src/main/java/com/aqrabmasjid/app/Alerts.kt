@@ -145,12 +145,12 @@ object Alerts {
      * next to the prayer and its adhan time, and the iqama (or a note) under it.
      * [target] is the time the countdown goes to; [left] says what it counts to.
      */
-    private fun countdownViews(c: Context, prayer: Prayer, adhan: Long, target: Long, left: String, sub: String): android.widget.RemoteViews {
+    private fun countdownViews(c: Context, prayer: Prayer, adhan: Long, target: Long, left: String, sub: String, head: String? = null): android.widget.RemoteViews {
         val v = android.widget.RemoteViews(c.packageName, R.layout.notif_countdown)
         val now = System.currentTimeMillis()
         val day = java.text.SimpleDateFormat("EEEE", L.locale).format(java.util.Date(now))
         v.setTextViewText(R.id.nDate, "$day ${PrayerCalc.hijriText(now)}  ·  $left")
-        v.setTextViewText(R.id.nPrayer, L.t("${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}", "${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}"))
+        v.setTextViewText(R.id.nPrayer, head ?: "${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}")
         v.setTextViewText(R.id.nSub, sub)
         val base = android.os.SystemClock.elapsedRealtime() + (target - now)
         v.setChronometer(R.id.nChrono, base, null, true)
@@ -231,9 +231,9 @@ object Alerts {
                 evs += Ev(it.adhan + Config.IQAMA_ALERT_AFTER_MIN * MIN, "iqama", it)
                 if (it.iqama > it.adhan + (Config.IQAMA_ALERT_AFTER_MIN + 1) * MIN) evs += Ev(it.iqama, "iqama", it)
             }
-            // Ramadan: suhoor alert 45 minutes before Fajr
-            if (it.prayer == Prayer.FAJR && Prefs.suhoorOn(app) && PrayerCalc.isRamadan(it.adhan + 3 * 3600_000L))
-                evs += Ev(it.adhan - 45 * MIN, "suhoor", it)
+            // Suhoor alert before Fajr (all year, time chosen by the user)
+            if (it.prayer == Prayer.FAJR && Prefs.suhoorOn(app))
+                evs += Ev(it.adhan - Prefs.suhoorMin(app) * MIN, "suhoor", it)
             // Friday: read Surat Al-Kahf (9:00 AM), and go early for the khutbah (1 hour before adhan)
             if (isJumuah(it)) {
                 val nine = java.util.Calendar.getInstance().apply {
@@ -329,7 +329,7 @@ object Alerts {
 
         val title = if (type == "iqama") {
             val left = ((iqama - System.currentTimeMillis()) / MIN).toInt()
-            if (left > 0) L.t("إقامة ${pn(prayer, adhan)} بعد $left د", "${pn(prayer, adhan)} iqama in $left min") else L.t("حان وقت إقامة ${pn(prayer, adhan)}", "Time for ${pn(prayer, adhan)} iqama")
+            if (left > 0) L.t("إقامة ${pn(prayer, adhan)} بعد $left ${if (left in 3..10) "دقائق" else "دقيقة"}", "${pn(prayer, adhan)} iqama in $left min") else L.t("حان وقت إقامة ${pn(prayer, adhan)}", "Time for ${pn(prayer, adhan)} iqama")
         } else L.t("حان الآن وقت أذان ${pn(prayer, adhan)}", "It is time for ${pn(prayer, adhan)} adhan")
         // Saved mosque may be old (user moved to another city) -> show it only if still close
         val nearest = Prefs.nearest(c)?.takeIf { it.distKm <= 5.0 }
@@ -397,12 +397,13 @@ object Alerts {
                 .setSubText(L.t("متبقي للإقامة", "to iqama"))
                 .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .also {
+                    val head = if (type == "iqama") title else null
                     val v = countdownViews(c, prayer, adhan, iqama, L.t("متبقي للإقامة", "to iqama"),
                         L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}") +
-                            (if (nearest != null) "  ·  🕌 " + nearest.name else ""))
+                            (if (nearest != null) "  ·  🕌 " + nearest.name else ""), head)
                     it.setCustomContentView(v)
                     // Expanded: same countdown, with the short reminder for this prayer under it
-                    val big = countdownViews(c, prayer, adhan, iqama, L.t("متبقي للإقامة", "to iqama"), phoneText ?: text)
+                    val big = countdownViews(c, prayer, adhan, iqama, L.t("متبقي للإقامة", "to iqama"), phoneText ?: text, head)
                     big.setInt(R.id.nSub, "setMaxLines", 6)
                     it.setCustomBigContentView(big)
                 }

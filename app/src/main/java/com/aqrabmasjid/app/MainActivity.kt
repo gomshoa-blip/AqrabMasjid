@@ -230,11 +230,14 @@ class MainActivity : Activity() {
                 requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 2)
         }
         swDua.setOnCheckedChangeListener(carListener)
-        // Ramadan: suhoor alert 45 minutes before Fajr
+        // Suhoor alert before Fajr, all year; turning it on asks how long before Fajr
         findViewById<Switch>(R.id.switchSuhoor)?.apply {
-            text = L.t("🌙 رمضان: تنبيه السحور قبل الفجر بـ ٤٥ دقيقة", "🌙 Ramadan: suhoor alert 45 minutes before Fajr")
+            suhoorLabel(this)
             isChecked = Prefs.suhoorOn(this@MainActivity)
-            setOnCheckedChangeListener { _, on -> Prefs.setSuhoor(this@MainActivity, on); Alerts.scheduleNext(this@MainActivity) }
+            setOnCheckedChangeListener { sw, on ->
+                Prefs.setSuhoor(this@MainActivity, on); Alerts.scheduleNext(this@MainActivity)
+                if (on) suhoorMinDialog(sw as Switch)
+            }
         }
         swAdhkar.setOnCheckedChangeListener(carListener)
 
@@ -1265,6 +1268,33 @@ class MainActivity : Activity() {
                 radioLastShown = ""
                 showRadioBar()
                 toast(L.t("تم الحفظ ⭐ ", "Saved ⭐ ") + st[i].short)
+            }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null)
+            .show()
+    }
+
+    private fun suhoorTime(m: Int): String = when {
+        m < 60 -> L.t("$m دقيقة", "$m min")
+        m % 60 == 0 -> L.t(if (m == 60) "ساعة" else if (m == 120) "ساعتين" else "${m / 60} ساعات", "${m / 60} h")
+        else -> L.t("ساعة ونصف", "1.5 h")
+    }
+
+    private fun suhoorLabel(sw: Switch) {
+        val t = suhoorTime(Prefs.suhoorMin(this))
+        sw.text = L.t("🌙 تنبيه السحور: قبل الفجر بـ $t", "🌙 Suhoor alert: $t before Fajr")
+    }
+
+    /** How long before Fajr for the suhoor alert: 5 minutes to 4 hours. */
+    private fun suhoorMinDialog(sw: Switch) {
+        val opts = intArrayOf(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240)
+        val cur = Prefs.suhoorMin(this)
+        AlertDialog.Builder(this)
+            .setTitle(L.t("تنبيه السحور قبل الفجر بـ", "Suhoor alert before Fajr"))
+            .setSingleChoiceItems(opts.map { suhoorTime(it) }.toTypedArray(), opts.indexOf(cur).coerceAtLeast(0)) { d, i ->
+                Prefs.setSuhoorMin(this, opts[i])
+                Alerts.scheduleNext(this)
+                suhoorLabel(sw)
+                d.dismiss()
             }
             .setNegativeButton(L.t("إلغاء", "Cancel"), null)
             .show()

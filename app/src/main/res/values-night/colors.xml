@@ -21,4 +21,6 @@
     <color name="station_sel_bg">#173A2B</color>
     <color name="station_sel_stroke">#3FCB7E</color>
     <color name="station_idle_stroke">#22FFFFFF</color>
+    <!-- Notification countdown (clear on light and dark) -->
+    <color name="notif_count">#7BE0B0</color>
 </resources>

@@ -17,9 +17,14 @@ object Prefs {
             .putLong("loc_t", System.currentTimeMillis()).apply()
     }
 
-    /** Ramadan: alert before Fajr for suhoor (on by default). */
-    fun suhoorOn(c: Context): Boolean = p(c).getBoolean("suhoor_on", true)
-    fun setSuhoor(c: Context, on: Boolean) = p(c).edit().putBoolean("suhoor_on", on).apply()
+    /** Suhoor alert before Fajr, all year. Not set yet: on only in Ramadan (as before). */
+    fun suhoorOn(c: Context): Boolean =
+        if (p(c).contains("suhoor_all")) p(c).getBoolean("suhoor_all", false)
+        else p(c).getBoolean("suhoor_on", true) && PrayerCalc.isRamadan(System.currentTimeMillis() + 12 * 3600_000L)
+    fun setSuhoor(c: Context, on: Boolean) = p(c).edit().putBoolean("suhoor_all", on).apply()
+    /** Minutes before Fajr for the suhoor alert (5 min to 4 hours). */
+    fun suhoorMin(c: Context): Int = p(c).getInt("suhoor_min", 45)
+    fun setSuhoorMin(c: Context, m: Int) = p(c).edit().putInt("suhoor_min", m).apply()
 
     /** When the location was last updated (0 = not known). */
     fun locationTime(c: Context): Long = p(c).getLong("loc_t", 0L)
