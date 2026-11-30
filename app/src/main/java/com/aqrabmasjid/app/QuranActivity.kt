@@ -94,8 +94,9 @@ class QuranActivity : Activity() {
 class QuranNet(private val a: Activity, private val web: WebView) {
     @android.webkit.JavascriptInterface
     fun get(url: String, cb: String) {
-        // Only the tafsir site
-        if (!url.startsWith("https://quranenc.com/") || !cb.matches(Regex("[A-Za-z0-9_]+"))) return
+        // Only the tafsir site and the word times of the recitation (Quran.com)
+        val ok = url.startsWith("https://quranenc.com/") || url.startsWith("https://api.quran.com/api/v4/recitations/")
+        if (!ok || !cb.matches(Regex("[A-Za-z0-9_]+"))) return
         Thread {
             val txt = try {
                 val con = java.net.URL(url).openConnection() as java.net.HttpURLConnection

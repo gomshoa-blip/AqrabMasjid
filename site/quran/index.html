@@ -33,7 +33,7 @@
     .top{height:calc(env(safe-area-inset-top) + 44px)}.top button,.top a{width:38px;height:38px;font-size:18px}
     html #nav{height:calc(env(safe-area-inset-bottom) + 52px);padding-top:5px;padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
     html #nav button{font-size:18px}html #nav #bList small{display:inline;margin-right:6px}
-    html #view{top:calc(env(safe-area-inset-top) + 44px);bottom:calc(env(safe-area-inset-bottom) + 52px)}
+    html #view{top:calc(env(safe-area-inset-top) + 44px);bottom:calc(env(safe-area-inset-bottom) + 52px + var(--ab,0px))}
   }
   /* Bottom: previous on the right, next on the left, like a paper mushaf */
   #nav{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 72px);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;background:var(--panel);border-top:1px solid var(--line);z-index:3}
@@ -59,9 +59,9 @@
   :is(#sheet,.scopy) .hov{position:absolute;z-index:0;border-radius:8px;pointer-events:none;background:rgba(201,162,39,.45);outline:2px dashed var(--gold)}
   :is(#sheet,.scopy) .hl.c-r{background:rgba(192,57,43,.22)}:is(#sheet,.scopy) .hl.c-g{background:rgba(30,154,114,.25)}:is(#sheet,.scopy) .hl.c-b{background:rgba(47,111,214,.22)}
   /* Question window and options */
-  #ask,#opts{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px 12px calc(env(safe-area-inset-bottom) + 16px)}
-  #ask[hidden],#opts[hidden]{display:none}
-  #ask .card,#opts .card{width:100%;max-width:460px;background:var(--panel);border:2px solid var(--gold);border-radius:20px;padding:18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  #ask,#opts,#repd{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px 12px calc(env(safe-area-inset-bottom) + 16px)}
+  #ask[hidden],#opts[hidden],#repd[hidden]{display:none}
+  #ask .card,#opts .card,#repd .card{width:100%;max-width:460px;background:var(--panel);border:2px solid var(--gold);border-radius:20px;padding:18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
   #askT{font:800 19px system-ui,sans-serif;color:var(--ink);line-height:1.6;text-align:center;margin-bottom:14px;white-space:pre-line}
   #askB{display:grid;gap:10px}
   #askB button,#opts .wide{width:100%;min-height:54px;border:0;border-radius:14px;font:800 18px system-ui,sans-serif;background:var(--btn);color:var(--btnt);margin-top:8px}
@@ -111,7 +111,7 @@
   #gomark{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);z-index:5;border:2px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:11px 18px;font:800 16px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   #gomark[hidden]{display:none}
   /* The page area */
-  #view{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 54px);bottom:calc(env(safe-area-inset-bottom) + 72px);overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #view{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 54px);bottom:calc(env(safe-area-inset-bottom) + 72px + var(--ab,0px));overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   #view.scroll{overflow:auto}
   #sheet,.scopy{margin:0 auto;direction:rtl;color:var(--ink);position:relative}
   :is(#sheet,.scopy) .ln{display:flex;flex-direction:row;justify-content:center;align-items:center;white-space:nowrap;line-height:1;direction:rtl}
@@ -187,7 +187,7 @@
   body.calm .top{transform:translateY(-110%);opacity:0;pointer-events:none}
   body.calm #nav{transform:translateY(110%);opacity:0;pointer-events:none}
   body.calm #tray{opacity:0;pointer-events:none}
-  :is(#sheet,.scopy) .hl{position:absolute;z-index:0;background:rgba(201,162,39,.38);border-radius:8px;pointer-events:none;animation:hlf 3.5s ease forwards}
+  :is(#sheet,.scopy) .hl{position:absolute;z-index:0;background:rgba(201,162,39,.38);border-radius:8px;pointer-events:none;animation:hlf 9s ease forwards}
   @keyframes hlf{0%,70%{opacity:1}100%{opacity:0}}
   #opts .card{max-height:86vh;overflow:auto}
   .khinfo{font:800 16px system-ui,sans-serif;color:var(--ink);text-align:center;line-height:1.7}
@@ -216,6 +216,35 @@
   #slist .av span{font:500 19px/1.8 "Amiri Quran","Traditional Arabic",serif;color:var(--ink)}
   #slist .av mark{background:rgba(201,162,39,.4);color:inherit;border-radius:4px}
   #slist .sh{color:var(--soft);font:800 15px system-ui,sans-serif;padding:12px 6px 4px}
+
+  /* Word by word while reciting */
+  :is(#sheet,.scopy) .wd{position:absolute;z-index:1;border-radius:6px;pointer-events:none;background:rgba(201,162,39,.5);box-shadow:0 0 0 2px var(--gold)}
+  html[data-theme=dark] :is(#sheet,.scopy) .wd{background:rgba(201,162,39,.38)}
+  /* Search: the word found */
+  :is(#sheet,.scopy) .hw{position:absolute;z-index:1;border-radius:6px;pointer-events:none;background:rgba(201,162,39,.6);box-shadow:0 0 0 2px var(--gold);animation:hlf 9s ease forwards}
+  /* Where I stopped: a line with a handle on the side; the lines before it are shaded */
+  :is(#sheet,.scopy) .rd{position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;background:rgba(120,105,60,.13)}
+  html[data-theme=dark] :is(#sheet,.scopy) .rd{background:rgba(0,0,0,.3)}
+  :is(#sheet,.scopy) .sline{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--gold);z-index:2;pointer-events:none}
+  #sheet .knob{position:absolute;z-index:4;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:var(--gold);color:#fff;border:2px solid var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:900 17px system-ui,sans-serif;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  #sheet .knob.idle{opacity:.5}
+  .scopy .knob{display:none}
+  body.calm #sheet .knob.idle{opacity:0;pointer-events:none}
+  /* Repeat window */
+  #repd .oh{font:800 20px system-ui,sans-serif;color:var(--green);text-align:center;margin-bottom:8px}
+  #repd .rg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}
+  #repd .rg button{min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--btn);color:var(--btnt);font:800 17px system-ui,sans-serif}
+  #repd .rg button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+  #repd .lb{font:800 16px system-ui,sans-serif;color:var(--soft);margin:4px 2px}
+  #repd .rr{display:flex;gap:8px;align-items:center;font:800 17px system-ui,sans-serif;color:var(--ink);margin-bottom:10px}
+  #repd select{flex:1;min-width:0;min-height:50px;font:800 17px system-ui,sans-serif;border:2px solid var(--gold);border-radius:12px;background:var(--paper);color:var(--ink)}
+  #repd .ok{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#fff;font:800 18px system-ui,sans-serif;margin-top:6px}
+  #abar #aInfo small.rec{cursor:pointer;color:var(--green);text-decoration:underline dotted}
+  #abar #aInfo small.rp{color:var(--gold)}
+  /* Daily wird */
+  .wdc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .wdc button{min-height:50px;border:2px solid var(--line);border-radius:12px;background:var(--btn);color:var(--btnt);font:800 15px system-ui,sans-serif;padding:2px}
+  .wdc button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -245,6 +274,13 @@
   <div class="khbar"><i id="khFill"></i></div>
   <button id="khGo" class="wide">← أكمل من أول صفحة لم أقرأها</button>
   <button id="khNew" class="wide">ابدأ ختمة جديدة</button>
+  <div class="oh" style="margin-top:14px">📅 وردي اليومي</div>
+  <div id="wdInfo" class="khinfo"></div>
+  <div class="khbar"><i id="wdFill"></i></div>
+  <div class="wdc" id="wdPick"><button data-w="1">صفحة</button><button data-w="2">صفحتان</button><button data-w="5">٥ صفحات</button><button data-w="10">نصف جزء</button><button data-w="20">جزء كامل</button><button data-w="0">بدون ورد</button></div>
+  <div class="oh" style="margin-top:14px">⚙️ خيارات أخرى</div>
+  <button id="bWord" class="wide"></button>
+  <button id="bStop" class="wide"></button>
   <button id="optsX" class="wide gold">تم</button>
 </div></div>
 <div id="view"><div id="sheet"></div><button id="nextp">الصفحة التالية ←</button><div id="msg">جاري التحميل…</div></div>
@@ -278,6 +314,15 @@
   <div class="tnav"><button id="tfPrev">→ الآية السابقة</button><button id="tfNext">الآية التالية ←</button></div>
   <button id="tfShare" class="tshare">📤 شارك ليعم الخير ويصلك الأجر</button>
   <div class="tsrc">المصدر: المختصر في تفسير القرآن الكريم – مركز تفسير للدراسات القرآنية، عبر موسوعة القرآن الكريم (QuranEnc.com)</div>
+</div></div>
+<!-- Repeat: ayah, part, page, surah -->
+<div id="repd" hidden><div class="card">
+  <div class="oh">🔁 التكرار</div>
+  <div class="rg" id="rpM"><button data-m="off">بدون تكرار</button><button data-m="a">الآية</button><button data-m="p">الصفحة</button><button data-m="s">السورة</button><button data-m="r" style="grid-column:1/-1">مقطع: من آية إلى آية</button></div>
+  <div id="rpR" hidden><div class="lb">المقطع من <span id="rpS"></span></div><div class="rr">من الآية <select id="rpF"></select> إلى <select id="rpT"></select></div></div>
+  <div class="lb">عدد المرات</div>
+  <div class="rg" id="rpN" style="grid-template-columns:repeat(5,1fr)"><button data-n="2">٢</button><button data-n="3">٣</button><button data-n="5">٥</button><button data-n="10">١٠</button><button data-n="0">دائمًا</button></div>
+  <button id="rpOk" class="ok">تم</button>
 </div></div>
 <div id="abar" hidden>
   <span class="orn" aria-hidden="true"></span>
@@ -517,6 +562,7 @@ function showMarks(){
   });
   markBtn();
   showPlaying();
+  drawStop();
 }
 // Color all the words of ayah v on the page with class cls
 function colorAyah(sheet, v, cls){
@@ -651,10 +697,12 @@ $("view").addEventListener("touchend", () => { clearTimeout(holdT); holdT = null
 $("view").addEventListener("contextmenu", e => e.preventDefault());
 // "Go to bookmark" when the mushaf opens on another page
 function offerMark(){
-  const m = getMark();
+  let m = getMark();
+  const st = stopOn ? getStop() : null;
+  if (st && st.p && (!m || (st.t || 0) > (m.t || 0))) m = {p: st.p, stop: 1};
   if (!m || m.p === page) return;
   const b = $("gomark");
-  b.textContent = "🔖 أكمل من العلامة: " + markName(m);
+  b.textContent = m.stop ? "📍 أكمل من موضع التوقف: صفحة " + AR(m.p) : "🔖 أكمل من العلامة: " + markName(m);
   b.hidden = false;
   b.onclick = () => { b.hidden = true; go(m.p); };
   clearTimeout(offerMark.t); offerMark.t = setTimeout(() => b.hidden = true, 9000);
@@ -700,7 +748,7 @@ $("slist").addEventListener("click", e => {
   const g = e.target.closest("[data-go]");
   if (g) { go(+g.dataset.go); $("list").hidden = true; return; }
   const av = e.target.closest("[data-av]");
-  if (av) { showAyah(av.dataset.av); $("list").hidden = true; return; }
+  if (av) { showAyah(av.dataset.av, av.dataset.q || ""); $("list").hidden = true; return; }
   const rc = e.target.closest("[data-r]");
   if (rc) { setReciter(rc.dataset.r); fillList(); return; }
   const r = e.target.closest(".s,.bm"); if (r) { go(+r.dataset.p); $("list").hidden = true; }
@@ -957,7 +1005,10 @@ if (!RECITERS.some(r => r[0] === reciter)) reciter = RECITERS[0][0];
 const recName = () => RECITERS.find(r => r[0] === reciter)[1];
 const player = new Audio(), pre = new Audio();
 player.preload = "auto"; pre.preload = "auto";
-let cur = null, basmala = false, repeat = false, active = false, wake = null;
+let cur = null, basmala = false, active = false, wake = null;
+// Repeat: m = off | a (ayah) | p (page) | s (surah) | r (part, from..to); n = times (0 = always)
+let rep = {m: store.get("qrepm", "off"), n: +store.get("qrepn", "0") || 0, from: "", to: "", k: 0, v: ""};
+if (rep.m === "r") rep.m = "off";
 const p3 = n => String(n).padStart(3, "0");
 const urlOf = (s, a) => `https://everyayah.com/data/${reciter}/${p3(s)}${p3(a)}.mp3`;
 const urlV = v => { const [s, a] = v.split(":"); return urlOf(+s, +a); };
@@ -1057,11 +1108,12 @@ function showPlaying(){
   if (cur && active && !surahMode()) colorAyah(sheet, cur, "pl");
 }
 function barInfo(){
-  $("aInfo").innerHTML = (cur ? (surahMode() ? "سورة " + D.s[+cur.split(":")[0] - 1][0] + " – تلاوة كاملة" : ayaName(cur)) : "") + `<small>🎧 ${recName()}</small>`;
+  $("aInfo").innerHTML = (cur ? (surahMode() ? "سورة " + D.s[+cur.split(":")[0] - 1][0] + " – تلاوة كاملة" : ayaName(cur)) : "") +
+    `<small class="rec">🎧 ${recName()} ▾</small>` + (rep.m !== "off" ? `<small class="rp">🔁 ${repName()}</small>` : "");
   document.querySelectorAll("#aPrevA small,#aNextA small").forEach((e, i) => e.textContent = surahMode() ? "١٥ ث" : "آية");
   const ico = player.paused ? '<svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>' : '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   $("aPlay").innerHTML = ico; $("aPlay2").innerHTML = ico;
-  $("aRep").classList.toggle("on", repeat);
+  $("aRep").classList.toggle("on", rep.m !== "off");
   $("bPlay").classList.toggle("on", active);
 }
 function keepAwake(on){
@@ -1092,12 +1144,9 @@ function playAyah(v){
   showPlaying(); barInfo(); keepAwake(true); media();
 }
 function nextAyah(v){
-  const list = ayahsOn(page), i = list.indexOf(v);
-  if (i >= 0 && i < list.length - 1) return {v: list[i + 1], p: page};
-  for (let p = page + 1; p <= Math.min(604, page + 1); p++) {
-    const n = ayahsOn(p).find(x => x !== v);
-    if (n) return {v: n, p};
-  }
+  const p0 = pageOfV(v), list = ayahsOn(p0), i = list.indexOf(v);
+  if (i >= 0 && i < list.length - 1) return {v: list[i + 1], p: p0};
+  if (p0 < 604) { const n = ayahsOn(p0 + 1).find(x => x !== v); if (n) return {v: n, p: p0 + 1}; }
   return null;
 }
 function stopAudio(){
@@ -1107,15 +1156,35 @@ function stopAudio(){
 player.addEventListener("ended", () => {
   if (surahMode()) {   // whole surah finished: the next surah
     const s = cur ? +cur.split(":")[0] : 1;
-    if (repeat) { player.currentTime = 0; player.play().catch(() => {}); return; }
+    if (rep.m !== "off") { rep.k++; if (!rep.n || rep.k < rep.n) { player.currentTime = 0; player.play().catch(() => {}); return; } rep.k = 0; }
     if (s >= 114) { stopAudio(); toast("صدق الله العظيم"); return; }
     goAyah((s + 1) + ":1"); return;
   }
   if (basmala) { basmala = false; player.src = urlV(cur); player.play().catch(() => {}); return; }
-  if (repeat) { player.currentTime = 0; player.play().catch(() => {}); return; }
+  if (rep.m === "a") {
+    if (rep.v !== cur) { rep.v = cur; rep.k = 0; }
+    rep.k++;
+    if (!rep.n || rep.k < rep.n) { player.currentTime = 0; player.play().catch(() => {}); barInfo(); return; }
+    rep.k = 0; rep.v = "";
+  }
   const n = nextAyah(cur);
+  // Repeat a page, a surah or a part: back to its start
+  const [cs, ca] = cur.split(":").map(Number);
+  let back = null;
+  if (rep.m === "p" && (!n || n.p !== pageOfV(cur))) back = ayahsOn(pageOfV(cur))[0];
+  if (rep.m === "s" && ca === AYAS[cs - 1]) back = cs + ":1";
+  if (rep.m === "r" && cur === rep.to) back = rep.from;
+  if (back) {
+    rep.k++;
+    if (!rep.n || rep.k < rep.n) { toast("🔁 المرة " + AR(rep.k + 1) + (rep.n ? " من " + AR(rep.n) : "")); goAyah(back); return; }
+    rep.k = 0; stopAudio(); toast("✅ انتهى التكرار"); return;
+  }
   if (!n) { stopAudio(); toast("صدق الله العظيم"); return; }
-  if (n.p !== page) { turn(1); setTimeout(() => playAyah(n.v), 350); }
+  if (n.p !== page) {
+    // Turn the page only when the reader is on the page being recited
+    if (page === pageOfV(cur) && n.p === page + 1) { turn(1); setTimeout(() => playAyah(n.v), 350); }
+    else playAyah(n.v);
+  }
   else playAyah(n.v);
 });
 player.addEventListener("play", barInfo);
@@ -1159,7 +1228,7 @@ player.addEventListener("timeupdate", () => {
 });
 $("aSeek").addEventListener("input", () => { seeking = true; $("aSeek").style.setProperty("--p", $("aSeek").value + "%"); const d = player.duration || 0; $("aT1").textContent = mmss(d * $("aSeek").value / 100); });
 $("aSeek").addEventListener("change", () => { const d = player.duration || 0; if (d) player.currentTime = d * $("aSeek").value / 100; seeking = false; });
-$("aRep").onclick = () => { repeat = !repeat; toast(repeat ? "🔁 تكرار الآية: يعمل" : "تكرار الآية: متوقف"); barInfo(); };
+$("aRep").onclick = openRep;
 // While reciting: tap any ayah to start from it
 $("view").addEventListener("click", e => {
   if (!active) return;
@@ -1186,7 +1255,7 @@ let calmT = null;
 function showChrome(){ document.body.classList.remove("calm"); clearTimeout(calmT); calmT = setTimeout(hideChrome, 4000); }
 function hideChrome(){
   // Keep them while a window is open
-  if (!$("list").hidden || !$("opts").hidden || !$("ask").hidden || !$("amenu").hidden || !$("tafs").hidden) { calmT = setTimeout(hideChrome, 3000); return; }
+  if (!$("list").hidden || !$("opts").hidden || !$("ask").hidden || !$("amenu").hidden || !$("tafs").hidden || !$("repd").hidden) { calmT = setTimeout(hideChrome, 3000); return; }
   document.body.classList.add("calm");
 }
 let tapX = 0, tapY = 0, tapAt = 0;
@@ -1249,24 +1318,32 @@ function ayahRef(raw){
   }
   return null;
 }
-let QP = null;   // plain text of every ayah, made once
+let QP = null, QN = null;   // plain text of every ayah, made once
+const noAlif = t => t.replace(/ا/g, "");
 function wordResults(q){
   const w = plain(q || ""), qs = String(q || "").replace(/[<>&"]/g, "");
   if (w.length < 2 || /^\d+$/.test(EN_D(w))) return "";
   if (!QT) { loadText().then(() => { if (!$("list").hidden && tab === "s") fillList(); }).catch(() => {}); return `<div class="sh">⏳ جاري البحث في الآيات…</div>`; }
-  if (!QP) QP = QT.map(s => s.map(plain));
-  const out = []; let n = 0;
+  // The mushaf often writes the long alif as a small sign (ٱلۡكِتَٰبَ), so we also compare without alif
+  if (!QP) { QP = QT.map(s => s.map(plain)); QN = QP.map(s => s.map(noAlif)); }
+  const out = [], wn = noAlif(w); let n = 0;
   for (let s = 0; s < 114; s++) for (let a = 0; a < QP[s].length; a++) {
-    if (QP[s][a].includes(w)) { n++; if (out.length < 60) out.push([s + 1, a + 1]); }
+    if (QP[s][a].includes(w) || (wn.length >= 2 && QN[s][a].includes(wn))) { n++; if (out.length < 60) out.push([s + 1, a + 1]); }
   }
   if (!n) return `<div class="sh">لا توجد آية فيها «${qs}»</div>`;
   return `<div class="sh">🔍 الآيات التي فيها «${qs}»: ${AR(n)}${n > 60 ? " (أول ٦٠)" : ""}</div>` +
-    out.map(([s, a]) => `<div class="av" data-av="${s}:${a}"><b>${ayaName(s + ":" + a)}</b><span>${QT[s-1][a-1]}</span></div>`).join("");
+    out.map(([s, a]) => `<div class="av" data-q="${qs}" data-av="${s}:${a}"><b>${ayaName(s + ":" + a)}</b><span>${QT[s-1][a-1]}</span></div>`).join("");
 }
 // Go to an ayah and light it up for a moment
-function showAyah(v){
+function showAyah(v, q){
   const p = pageOfV(v);
-  const light = () => { colorAyah($("sheet"), v, "hl"); setTimeout(() => $("sheet").querySelectorAll(".hl").forEach(e => e.remove()), 3600); };
+  const light = () => {
+    const sh = $("sheet");
+    colorAyah(sh, v, "hl"); if (q) hlWords(v, q);
+    // Zoomed page: bring the ayah to the middle of the screen
+    const el = sh.querySelector(".hl"); if (el && view.classList.contains("scroll")) { const vb = view.getBoundingClientRect(), b = el.getBoundingClientRect(); view.scrollBy({top: b.top + b.height / 2 - (vb.top + vb.height / 2), left: b.left + b.width / 2 - (vb.left + vb.width / 2), behavior: "smooth"}); }
+    setTimeout(() => $("sheet").querySelectorAll(".hl,.hw").forEach(e => e.remove()), 9000);
+  };
   if (p !== page) { go(p); setTimeout(light, 500); } else light();
 }
 
@@ -1317,6 +1394,249 @@ $("tfNext").onclick = () => { const [s, a] = tafV.split(":").map(Number); if (a 
 $("tfPrev").onclick = () => { const [s, a] = tafV.split(":").map(Number); if (a > 1) openTafsir(s + ":" + (a - 1)); else if (s > 1) openTafsir((s - 1) + ":" + AYAS[s - 2]); };
 $("tfShare").onclick = () => share("🎙️ المختصر في تفسير القرآن الكريم- شارك ليعم الخير و يصلك الأجر\n\n" + $("tfName").textContent + "\n" + $("tfAyah").textContent + "\n\n" + $("tfText").textContent);
 
+// ================= Player: never covers the ayahs =================
+// The page area ends above the player, so the page is drawn smaller instead of hidden under it.
+function fitPlayer(){ const ab = $("abar"); document.body.style.setProperty("--ab", ab.hidden ? "0px" : (ab.offsetHeight + 12) + "px"); }
+if (window.ResizeObserver) new ResizeObserver(fitPlayer).observe($("abar"));
+new MutationObserver(fitPlayer).observe($("abar"), {attributes: true, attributeFilter: ["hidden", "class"]});
+// Tap the reciter's name: choose another reciter
+$("aInfo").addEventListener("click", e => { if (e.target.closest(".rec")) { tab = "r"; fillList(); $("list").hidden = false; } });
+
+// ================= Repeat window =================
+const REPN = {off: "بدون تكرار", a: "الآية", p: "الصفحة", s: "السورة", r: "مقطع"};
+function repName(){
+  let t = "تكرار " + REPN[rep.m];
+  if (rep.m === "r" && rep.from) t += " " + AR(rep.from.split(":")[1]) + "–" + AR(rep.to.split(":")[1]);
+  return t + (rep.n ? " × " + AR(rep.n) : " دائمًا");
+}
+let rpT = null;
+function rpDraw(){
+  document.querySelectorAll("#rpM button").forEach(b => b.classList.toggle("on", b.dataset.m === rpT.m));
+  document.querySelectorAll("#rpN button").forEach(b => b.classList.toggle("on", +b.dataset.n === rpT.n));
+  $("rpR").hidden = rpT.m !== "r";
+}
+function openRep(){
+  if (!D) return;
+  const s = cur ? +cur.split(":")[0] : D.p[page-1][2], a = cur ? +cur.split(":")[1] : 1;
+  rpT = {m: rep.m, n: rep.n, s};
+  $("rpS").textContent = "سورة " + D.s[s-1][0];
+  const opt = AYAS[s-1] > 0 ? Array.from({length: AYAS[s-1]}, (_, i) => `<option value="${i + 1}">${AR(i + 1)}</option>`).join("") : "";
+  $("rpF").innerHTML = opt; $("rpT").innerHTML = opt;
+  const same = rep.from && +rep.from.split(":")[0] === s;
+  $("rpF").value = same ? rep.from.split(":")[1] : a;
+  $("rpT").value = same ? rep.to.split(":")[1] : Math.min(AYAS[s-1], a + 4);
+  rpDraw(); clearTimeout(calmT);
+  $("repd").hidden = false;
+}
+$("rpM").onclick = e => { const b = e.target.closest("button"); if (b) { rpT.m = b.dataset.m; rpDraw(); } };
+$("rpN").onclick = e => { const b = e.target.closest("button"); if (b) { rpT.n = +b.dataset.n; rpDraw(); } };
+$("repd").addEventListener("click", e => { if (e.target === $("repd")) $("repd").hidden = true; });
+$("rpOk").onclick = () => {
+  let f = +$("rpF").value, t = +$("rpT").value; if (f > t) [f, t] = [t, f];
+  rep = {m: rpT.m, n: rpT.n, from: rpT.s + ":" + f, to: rpT.s + ":" + t, k: 0, v: ""};
+  store.set("qrepm", rep.m); store.set("qrepn", String(rep.n));
+  $("repd").hidden = true; barInfo();
+  toast(rep.m === "off" ? "التكرار متوقف" : "🔁 " + repName());
+  if (rep.m === "r") {   // start the part now (or if the ayah playing is outside it)
+    const ca = cur ? +cur.split(":")[1] : 0, cs = cur ? +cur.split(":")[0] : 0;
+    if (!active || cs !== rpT.s || ca < f || ca > t) goAyah(rep.from);
+  }
+};
+
+// ================= Word by word while reciting =================
+// Exact word times from Quran.com for these reciters; for the others, by the length of each word.
+const QID = {"Alafasy_128kbps": 7, "Abdurrahmaan_As-Sudais_192kbps": 3, "Saood_ash-Shuraym_128kbps": 10, "Husary_128kbps": 6,
+  "Minshawy_Murattal_128kbps": 9, "Abdul_Basit_Murattal_192kbps": 2, "Abu_Bakr_Ash-Shaatree_128kbps": 4, "Hani_Rifai_192kbps": 5,
+  "Mohammad_al_Tablaway_128kbps": 11};
+const SEG = {};
+function segsOf(v){
+  const [s, a] = v.split(":").map(Number), id = QID[reciter];
+  if (!id) return null;
+  const k = reciter + "|" + s, x = SEG[k];
+  if (x && !x.then) return x[a] || null;
+  if (!x) SEG[k] = getJSON(`https://api.quran.com/api/v4/recitations/${id}/by_chapter/${s}?fields=segments&per_page=300`).then(j => {
+    const m = {};
+    (j.audio_files || []).forEach(f => {
+      const aa = +String(f.verse_key || "").split(":")[1];
+      m[aa] = (f.segments || []).filter(g => g && g.length >= 3).map(g => g.length >= 4 ? [g[1], g[2], g[3]] : [g[0], g[1], g[2]]).filter(g => g[0] > 0).sort((p, q) => p[1] - q[1]);
+    });
+    SEG[k] = m;
+  }).catch(() => { SEG[k] = {}; });
+  return null;
+}
+let wordOn = store.get("qword", "1") === "1", wdLast = -1, wdRaf = 0;
+function boxWord(w, cls){
+  const sheet = $("sheet"), ln = w.closest(".ln"); if (!ln) return;
+  const base = sheet.getBoundingClientRect(), b = w.getBoundingClientRect(), h = ln.offsetHeight, d = document.createElement("div");
+  d.className = cls;
+  d.style.cssText = `left:${b.left - base.left - 2}px;width:${b.width + 4}px;top:${ln.offsetTop + h * 0.1}px;height:${h * 0.8}px`;
+  sheet.appendChild(d);
+}
+function wordTick(){
+  wdRaf = 0;
+  const sheet = $("sheet");
+  if (!wordOn || !active || !cur || basmala || surahMode() || player.paused) { sheet.querySelectorAll(".wd").forEach(e => e.remove()); wdLast = -1; return; }
+  const ws = [...sheet.querySelectorAll(`span[data-v="${cur}"]`)].slice(0, -1);   // the last sign is the ayah number
+  if (ws.length) {
+    const ms = player.currentTime * 1000, sg = segsOf(cur);
+    let i = -1;
+    if (sg && sg.length) { for (const [p, st] of sg) { if (st <= ms) i = p - 1; else break; } }
+    else if (player.duration) {
+      const wz = ws.map(w => w.getBoundingClientRect().width || 1), tot = wz.reduce((x, y) => x + y, 0);
+      let f = ms / (player.duration * 1000 - 250) * tot, acc = 0;
+      for (let k = 0; k < wz.length; k++) { acc += wz[k]; if (f <= acc) { i = k; break; } }
+      if (i < 0) i = wz.length - 1;
+    }
+    if (i >= ws.length) i = ws.length - 1;
+    if (i !== wdLast || !sheet.querySelector(".wd")) { wdLast = i; sheet.querySelectorAll(".wd").forEach(e => e.remove()); if (i >= 0) boxWord(ws[i], "wd"); }
+  }
+  wdRaf = requestAnimationFrame(wordTick);
+}
+const startWords = () => { if (!wdRaf) wdRaf = requestAnimationFrame(wordTick); };
+player.addEventListener("play", startWords);
+player.addEventListener("playing", startWords);
+player.addEventListener("loadstart", () => { wdLast = -1; $("sheet").querySelectorAll(".wd").forEach(e => e.remove()); });
+function wordBtn(){ $("bWord").textContent = "✨ تظليل كلمة بكلمة أثناء التلاوة: " + (wordOn ? "نعم" : "لا"); }
+$("bWord").onclick = () => { wordOn = !wordOn; store.set("qword", wordOn ? "1" : "0"); wordBtn(); startWords(); };
+wordBtn();
+
+// ================= Back to the ayah being recited =================
+// If you move the page (or go to another page) while listening, after 6 seconds without touching
+// the screen the mushaf brings the ayah being recited back in front of you.
+let lastTouch = 0;
+["touchstart", "pointerdown", "wheel", "keydown"].forEach(ev => addEventListener(ev, () => lastTouch = Date.now(), {passive: true, capture: true}));
+setInterval(() => {
+  if (!D || !active || !cur || surahMode() || player.paused || Date.now() - lastTouch < 6000) return;
+  if (["list", "opts", "ask", "amenu", "tafs", "repd"].some(id => !$(id).hidden) || T || (lastTurn && !lastTurn.ending)) return;
+  const p = pageOfV(cur);
+  if (p !== page) { go(p); return; }
+  const el = $("sheet").querySelector(".wd") || $("sheet").querySelector(".pl");
+  if (!el) return;
+  const vb = view.getBoundingClientRect(), b = el.getBoundingClientRect();
+  if (b.top < vb.top + 8 || b.bottom > vb.bottom - 8 || b.left < vb.left || b.right > vb.right)
+    view.scrollBy({top: b.top + b.height / 2 - (vb.top + vb.height / 2), left: b.left + b.width / 2 - (vb.left + vb.width / 2), behavior: "smooth"});
+}, 1000);
+
+// ================= Search: light the word found =================
+async function hlWords(v, q){
+  const qw = plain(q).split(" ").filter(x => x.length >= 2);
+  if (!qw.length) return;
+  const words = (await ayahText(v)).split(/\s+/);
+  const ws = [...$("sheet").querySelectorAll(`span[data-v="${v}"]`)].slice(0, -1);
+  if (ws.length !== words.length) return;   // a few ayahs are written differently: the whole ayah stays lit
+  words.forEach((x, i) => { const px = plain(x), pn = noAlif(px); if (qw.some(w => px.includes(w) || (noAlif(w).length >= 2 && pn.includes(noAlif(w))))) boxWord(ws[i], "hw"); });
+}
+
+// ================= Where I stopped: a line you drag on the side of the page =================
+let stopOn = store.get("qstopon", "1") === "1";
+function getStop(){ try { return JSON.parse(store.get("qstop", "null")); } catch(_) { return null; } }
+function rows(sheet){ return [...sheet.children].filter(e => e.classList.contains("ln") || e.classList.contains("hd")); }
+function yOf(list, l){
+  if (l <= 0) return list[0].offsetTop;
+  if (l >= list.length) { const x = list[list.length - 1]; return x.offsetTop + x.offsetHeight; }
+  return list[l].offsetTop;
+}
+function stopDraw(sheet, list, l, here){
+  sheet.querySelectorAll(".rd,.sline").forEach(e => e.remove());
+  const y = yOf(list, l);
+  if (here && l > 0) {
+    sheet.insertAdjacentHTML("beforeend", `<div class="rd" style="height:${y}px"></div><div class="sline" style="top:${y}px"></div>`);
+  }
+  // Not used on this page: the handle waits a little lower, clear of the top bar and the bookmarks
+  const k = sheet.querySelector(".knob"); if (k) { k.style.top = (here ? y : yOf(list, Math.min(2, list.length))) + "px"; k.classList.toggle("idle", !here); }
+}
+function drawStop(){
+  const sheet = $("sheet");
+  sheet.querySelectorAll(".rd,.sline,.knob").forEach(e => e.remove());
+  if (!stopOn) return;
+  const list = rows(sheet); if (!list.length) return;
+  const st = getStop(), here = !!(st && st.p === page);
+  const k = document.createElement("div");
+  k.className = "knob"; k.textContent = "⇕"; k.setAttribute("aria-label", "موضع التوقف");
+  k.style[page % 2 ? "right" : "left"] = "-12px";
+  sheet.appendChild(k);
+  stopDraw(sheet, list, here ? st.l : 0, here);
+  // Drag up or down; it stops at the line edges
+  let dg = null;
+  ["touchstart", "touchmove", "click", "contextmenu"].forEach(ev => k.addEventListener(ev, e => { e.stopPropagation(); if (ev === "contextmenu") e.preventDefault(); }, {passive: ev !== "contextmenu"}));
+  k.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); dg = {y0: e.clientY, moved: false, l: here ? st.l : 0}; try { k.setPointerCapture(e.pointerId); } catch(_){} });
+  k.addEventListener("pointermove", e => {
+    if (!dg) return;
+    if (!dg.moved && Math.abs(e.clientY - dg.y0) > 6) { dg.moved = true; buzz(20); }
+    if (!dg.moved) return;
+    const y = e.clientY - sheet.getBoundingClientRect().top;
+    let best = 0, bd = Infinity;
+    for (let l = 0; l <= list.length; l++) { const d = Math.abs(yOf(list, l) - y); if (d < bd) { bd = d; best = l; } }
+    if (best !== dg.l) { dg.l = best; buzz(8); }
+    stopDraw(sheet, list, dg.l, true);
+  });
+  const end = e => {
+    if (!dg) return;
+    const d = dg; dg = null;
+    if (e.type === "pointercancel") { drawStop(); return; }
+    if (d.moved) {
+      store.set("qstop", JSON.stringify({p: page, l: d.l, t: Date.now()}));
+      toast(d.l ? "📍 وقفت عند: صفحة " + AR(page) + " – السطر " + AR(d.l) : "📍 موضع التوقف: أول صفحة " + AR(page));
+      drawStop(); return;
+    }
+    const s2 = getStop();
+    if (s2 && s2.p === page) ask("📍 موضع التوقف:\nصفحة " + AR(page) + (s2.l ? " – بعد السطر " + AR(s2.l) : ""),
+      [["أزل موضع التوقف", "red", () => { store.set("qstop", "null"); drawStop(); }], ["إغلاق", "", null]]);
+    else ask("📍 اسحب الدائرة الذهبية إلى السطر الذي وقفت عنده." + (s2 && s2.p ? "\nموضع التوقف الآن: صفحة " + AR(s2.p) : ""),
+      (s2 && s2.p ? [["اذهب إلى صفحة " + AR(s2.p), "gold", () => go(s2.p)]] : []).concat([["حسنًا", "", null]]));
+  };
+  k.addEventListener("pointerup", end);
+  k.addEventListener("pointercancel", end);
+}
+function stopBtn(){ $("bStop").textContent = "📍 فاصل موضع التوقف على جانب الصفحة: " + (stopOn ? "يظهر" : "مخفي"); }
+$("bStop").onclick = () => { stopOn = !stopOn; store.set("qstopon", stopOn ? "1" : "0"); stopBtn(); drawStop(); };
+stopBtn();
+
+// ================= Daily wird =================
+const dkey = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+const today = () => dkey(new Date());
+function wirdGet(){ try { const w = JSON.parse(store.get("qwird", "null")); return w && w.n ? w : null; } catch(_) { return null; } }
+function dayLog(){ try { return JSON.parse(store.get("qkhd", "{}")) || {}; } catch(_) { return {}; } }
+function logPage(){
+  const L = dayLog(), k = today();
+  L[k] = (L[k] || 0) + 1;
+  const keys = Object.keys(L); if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(x => delete L[x]);
+  store.set("qkhd", JSON.stringify(L));
+  const w = wirdGet();
+  if (w && L[k] === w.n) toast("✅ أتممت وردك اليوم، تقبّل الله منك");
+}
+// Pages missed on the days before today (since the wird started)
+function wirdBehind(w){
+  const L = dayLog(), d = new Date(w.start), now = new Date(); d.setHours(0, 0, 0, 0); now.setHours(0, 0, 0, 0);
+  let need = 0, done = 0, i = 0;
+  while (d < now && i++ < 400) { need += w.n; done += L[dkey(d)] || 0; d.setDate(d.getDate() + 1); }
+  return Math.max(0, need - done);
+}
+function wirdShow(){
+  const w = wirdGet(), t = dayLog()[today()] || 0;
+  document.querySelectorAll("#wdPick button").forEach(b => b.classList.toggle("on", +b.dataset.w === (w ? w.n : 0)));
+  if (!w) { $("wdInfo").textContent = "اختر عدد الصفحات كل يوم:"; $("wdFill").style.width = "0"; return; }
+  const pc = Math.min(100, Math.floor(t * 100 / w.n)), b = wirdBehind(w);
+  $("wdInfo").innerHTML = `اليوم: قرأت ${AR(Math.min(t, 999))} من ${AR(w.n)} ${w.n > 2 ? "صفحات" : "صفحة"} (${AR(pc)}٪)` + (b ? `<br><span style="color:#C0392B">فاتك ${AR(b)} صفحة من الأيام الماضية</span>` : "");
+  $("wdFill").style.width = pc + "%";
+}
+$("wdPick").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const n = +b.dataset.w;
+  if (n) { store.set("qwird", JSON.stringify({n, start: Date.now()})); toast("📅 وردك اليومي: " + b.textContent); }
+  else store.set("qwird", "null");
+  wirdShow();
+};
+$("bOpts").addEventListener("click", wirdShow);
+// Opening the mushaf with pages missed: remind once a day
+function wirdNag(){
+  const w = wirdGet(); if (!w) return;
+  const b = wirdBehind(w);
+  if (!b || store.get("qwnag", "") === today()) return;
+  store.set("qwnag", today());
+  ask("📖 فاتك من وردك " + AR(b) + " صفحة\nأكمل الآن من صفحة " + AR(khFirst()), [["أكمل الآن", "gold", () => go(khFirst())], ["لاحقًا", "", null]]);
+}
+
 // ================= Khatma: pages read =================
 // A page counts as read after 20 seconds on it. 604 pages = one khatma.
 function khRead(){ try { return new Set(JSON.parse(store.get("qkh", "[]"))); } catch(_) { return new Set(); } }
@@ -1329,7 +1649,7 @@ function pageShown(){
     if (p !== page || document.hidden) return;
     const r = khRead();
     if (r.has(p)) return;
-    r.add(p); khSave(r);
+    r.add(p); khSave(r); logPage();
     if (r.size >= 604) {
       const n = +store.get("qkhn", "0") + 1;
       store.set("qkhn", String(n)); khSave(new Set());
@@ -1349,7 +1669,7 @@ $("khGo").onclick = () => { $("opts").hidden = true; go(khFirst()); };
 $("khNew").onclick = () => ask("بدء ختمة جديدة؟\nستبدأ الصفحات المقروءة من الصفر (تبقى الختمات المكتملة محفوظة).",
   [["نعم، ختمة جديدة", "gold", () => { khSave(new Set()); khShow(); toast("📖 بدأت ختمة جديدة"); }], ["لا", "", null]]);
 
-fetch("mushaf.json").then(r => r.json()).then(j => { D = j; render(); setTimeout(offerMark, 800); })
+fetch("mushaf.json").then(r => r.json()).then(j => { D = j; render(); setTimeout(offerMark, 800); setTimeout(wirdNag, 1600); })
   .catch(() => { $("msg").innerHTML = "تعذر تحميل المصحف.<br>تأكد من الإنترنت."; });
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "64638759a27a4c02b5d728643dfec736"}'></script><!-- End Cloudflare Web Analytics -->
