@@ -61,6 +61,7 @@ class CalendarActivity : Activity() {
             addView(text(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", ""),
                 16f, R.color.text_secondary, false).apply { gravity = Gravity.CENTER })
         })
+        occasions()
         monthView()
         converter()
         fixRow()
@@ -107,6 +108,35 @@ class CalendarActivity : Activity() {
         }
         c.addView(grid, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(8) })
         c.addView(text(L.t("الرقم الكبير ميلادي، والصغير هجري", "Big number: Gregorian · small: Hijri"), 12f, R.color.text_hint, false).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
+        root.addView(c, lp())
+    }
+
+    /** Next occasions with days left, and reminder switches. */
+    private fun occasions() {
+        val c = card()
+        c.addView(text(L.t("🌟 المناسبات القادمة", "🌟 Coming occasions"), 18f, R.color.title_text, true))
+        for ((o, days) in Occasions.upcoming()) {
+            c.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
+                addView(text(o.title, 15f, R.color.text_primary, false), LinearLayout.LayoutParams(0, -2, 1f))
+                addView(text(when (days) {
+                    0 -> L.t("اليوم", "Today"); 1 -> L.t("غدًا", "Tomorrow")
+                    else -> L.t("بعد $days ${if (days in 3..10) "أيام" else "يوم"}", "in $days days")
+                }, 14f, if (days <= 1) R.color.title_text else R.color.text_secondary, days <= 1))
+            })
+        }
+        c.addView(android.widget.Switch(this).apply {
+            text = L.t("🔔 تذكير مساء اليوم الذي قبلها (8 م)", "🔔 Reminder the evening before (8 PM)")
+            textSize = 14f; setTextColor(getColor(R.color.text_primary)); setPadding(0, dp(10), 0, dp(4))
+            isChecked = Occasions.remindOn(this@CalendarActivity)
+            setOnCheckedChangeListener { _, v -> Occasions.setRemind(this@CalendarActivity, v); Occasions.schedule(this@CalendarActivity) }
+        })
+        c.addView(android.widget.Switch(this).apply {
+            text = L.t("📅 تذكير صيام الإثنين والخميس", "📅 Monday & Thursday fast reminder")
+            textSize = 14f; setTextColor(getColor(R.color.text_primary)); setPadding(0, dp(4), 0, dp(4))
+            isChecked = Occasions.monThuOn(this@CalendarActivity)
+            setOnCheckedChangeListener { _, v -> Occasions.setMonThu(this@CalendarActivity, v) }
+        })
         root.addView(c, lp())
     }
 

@@ -102,6 +102,11 @@
             android:name=".CalendarActivity"
             android:exported="false" />
 
+        <!-- Evening reminder for tomorrow's Islamic occasions -->
+        <receiver
+            android:name=".OccasionReceiver"
+            android:exported="false" />
+
         <!-- Auto silent mode around each prayer -->
         <receiver
             android:name=".SilentReceiver"
