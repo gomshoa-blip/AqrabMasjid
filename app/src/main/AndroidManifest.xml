@@ -91,6 +91,11 @@
             android:name=".MosquesActivity"
             android:exported="false" />
 
+        <!-- Alerts page: before / at / after adhan, and at iqama, for each prayer -->
+        <activity
+            android:name=".AlertsActivity"
+            android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

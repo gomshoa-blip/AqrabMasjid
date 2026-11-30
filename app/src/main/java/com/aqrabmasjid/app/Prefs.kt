@@ -61,6 +61,27 @@ object Prefs {
     fun preMin(c: Context): Int = p(c).getInt("pre_min", 15)
     fun setPreMin(c: Context, m: Int) = p(c).edit().putInt("pre_min", m).apply()
 
+    /** Alerts page: each prayer has its own setting in 4 parts. */
+    enum class Sec { PRE, ADHAN, AFTER, IQAMA }
+    fun alOn(c: Context, s: Sec, pr: Prayer): Boolean = p(c).getBoolean("al_${s}_${pr}", true)
+    fun setAlOn(c: Context, s: Sec, pr: Prayer, on: Boolean) = p(c).edit().putBoolean("al_${s}_${pr}", on).apply()
+    /** Minutes: before adhan (PRE) or after adhan (AFTER). Iqama minutes use [iqama]. */
+    fun alMin(c: Context, s: Sec, pr: Prayer): Int {
+        val m = p(c).getInt("alm_${s}_${pr}", -1)
+        if (m >= 0) return m
+        return when (s) {
+            Sec.PRE -> if (p(c).contains("pre_min")) preMin(c) else 10
+            Sec.AFTER -> Config.IQAMA_ALERT_AFTER_MIN
+            else -> 0
+        }
+    }
+    fun setAlMin(c: Context, s: Sec, pr: Prayer, m: Int) = p(c).edit().putInt("alm_${s}_${pr}", m).apply()
+    /** Sound for one alert; null = the main alert sound. */
+    fun alTone(c: Context, s: Sec, pr: Prayer): Alerts.Tone? =
+        p(c).getString("alt_${s}_${pr}", null)?.let { n -> runCatching { Alerts.Tone.valueOf(n) }.getOrNull() }
+    fun setAlTone(c: Context, s: Sec, pr: Prayer, t: Alerts.Tone?) =
+        p(c).edit().apply { if (t == null) remove("alt_${s}_${pr}") else putString("alt_${s}_${pr}", t.name) }.apply()
+
     /** Look: "auto" (follow the phone), "day" or "night". */
     fun theme(c: Context): String = p(c).getString("theme", "auto") ?: "auto"
     fun setTheme(c: Context, t: String) = p(c).edit().putString("theme", t).apply()

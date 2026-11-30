@@ -214,7 +214,7 @@ class MainActivity : Activity() {
 
         showTone()
         findViewById<View>(R.id.btnTone).setOnClickListener { toneDialog() }
-        findViewById<View>(R.id.btnPreMin).setOnClickListener { preMinDialog() }
+        findViewById<View>(R.id.btnPreMin).setOnClickListener { startActivity(AlertsActivity.intent(this)) }
         findViewById<View>(R.id.btnTheme).setOnClickListener { themeDialog() }
 
         // Car: riding dua and morning/evening adhkar when the phone connects to the car (Bluetooth)
@@ -468,6 +468,18 @@ class MainActivity : Activity() {
                     header = false, highlight = p.prayer == st.time.prayer)
             )
         }
+        // Alerts page (before / at / after adhan, iqama) for each prayer
+        layoutTimes.addView(TextView(this).apply {
+            text = L.t("🔔 التنبيهات لكل صلاة", "🔔 Alerts for each prayer")
+            textSize = 16f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(R.color.title_text))
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setBackgroundResource(R.drawable.bg_station_idle)
+            isClickable = true
+            setOnClickListener { startActivity(AlertsActivity.intent(this@MainActivity)) }
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         // Change the iqama time (minutes after adhan) for each prayer
         layoutTimes.addView(TextView(this).apply {
             text = L.t("⏱️ تعديل وقت الإقامة", "⏱️ Change iqama time")
@@ -710,8 +722,7 @@ class MainActivity : Activity() {
         val name = if (t == Alerts.Tone.CUSTOM) (Alerts.customName(this) ?: t.label)
             else if (t == Alerts.Tone.ADHAN) (Adhan.voiceName(this)?.let { "🕌 $it" } ?: t.label) else t.label
         findViewById<TextView>(R.id.btnTone).text = L.t("🔔 نغمة التنبيه: ", "🔔 Alert sound: ") + name + "  ›"
-        val m = Prefs.preMin(this)
-        findViewById<TextView>(R.id.btnPreMin)?.text = L.t("⏰ التنبيه قبل الأذان: $m دقائق", "⏰ Alert before adhan: $m minutes") + "  ›"
+        findViewById<TextView>(R.id.btnPreMin)?.text = L.t("⏰ صفحة التنبيهات لكل صلاة", "⏰ Alerts page for each prayer") + "  ›"
         findViewById<TextView>(R.id.btnTheme)?.text = L.t("🎨 المظهر: ", "🎨 Look: ") + Look.label(Prefs.theme(this)) + "  ›"
         findViewById<TextView>(R.id.btnSuggest)?.text = L.t("💡 اقترح ميزة", "💡 Suggest a feature")
         findViewById<TextView>(R.id.btnBug)?.text = L.t("⚠️ بلّغ عن خطأ", "⚠️ Report a problem")

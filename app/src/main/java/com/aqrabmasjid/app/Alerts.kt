@@ -120,8 +120,7 @@ object Alerts {
     }
 
     /** Channel to post the alert on, for the sound the user picked. */
-    fun channelFor(c: Context, atAdhan: Boolean = false): String {
-        val t = tone(c)
+    fun channelFor(c: Context, atAdhan: Boolean = false, t: Tone = tone(c)): String {
         // Full adhan: only the adhan alert uses it; the other alerts ring the soft chime
         if (t == Tone.ADHAN) return if (atAdhan) Tone.ADHAN.channel else Tone.SOFT.channel
         if (t == Tone.CUSTOM) {
@@ -162,7 +161,7 @@ object Alerts {
      * 30 minutes before adhan: a quiet notification with a live countdown to the adhan.
      * At adhan it is replaced by the adhan alert, whose countdown goes on to the iqama.
      */
-    private fun showPre(c: Context, prayer: Prayer, adhan: Long, iqama: Long, sound: Boolean = true) {
+    private fun showPre(c: Context, prayer: Prayer, adhan: Long, iqama: Long, sound: Boolean = true, t: Tone = tone(c)) {
         val now = System.currentTimeMillis()
         if (adhan <= now) return
         val open = PendingIntent.getActivity(
@@ -170,7 +169,7 @@ object Alerts {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         // At the chosen time it rings once with the user's tone; opened later (app start) it stays quiet
-        val n = NotificationCompat.Builder(c, if (sound) channelFor(c) else PRE_CHANNEL)
+        val n = NotificationCompat.Builder(c, if (sound) channelFor(c, false, t) else PRE_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_mosque)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(L.t("${pn(prayer, adhan)} · الأذان ${PrayerCalc.fmtTime(adhan)}", "${pn(prayer, adhan)} · Adhan ${PrayerCalc.fmtTime(adhan)}"))
@@ -225,11 +224,15 @@ object Alerts {
         val now = System.currentTimeMillis()
         data class Ev(val at: Long, val type: String, val t: PrayerTime)
         val events = PrayerCalc.upcoming(app, lat, lng, now).flatMap {
-            val evs = mutableListOf(Ev(it.adhan - Prefs.preMin(app) * MIN, "pre", it), Ev(it.adhan, "adhan", it))
-            // 7 min after adhan: "iqama in X min"; then at the iqama time
+            val p = it.prayer
+            val evs = mutableListOf<Ev>()
+            if (Prefs.alOn(app, Prefs.Sec.PRE, p)) evs += Ev(it.adhan - Prefs.alMin(app, Prefs.Sec.PRE, p) * MIN, "pre", it)
+            if (Prefs.alOn(app, Prefs.Sec.ADHAN, p)) evs += Ev(it.adhan, "adhan", it)
+            // After adhan: "iqama in X min"; then at the iqama time (no fixed iqama on Friday)
             if (!isJumuah(it)) {
-                evs += Ev(it.adhan + Config.IQAMA_ALERT_AFTER_MIN * MIN, "iqama", it)
-                if (it.iqama > it.adhan + (Config.IQAMA_ALERT_AFTER_MIN + 1) * MIN) evs += Ev(it.iqama, "iqama", it)
+                val after = it.adhan + Prefs.alMin(app, Prefs.Sec.AFTER, p) * MIN
+                if (Prefs.alOn(app, Prefs.Sec.AFTER, p) && after > it.adhan && after < it.iqama - MIN) evs += Ev(after, "after", it)
+                if (Prefs.alOn(app, Prefs.Sec.IQAMA, p) && it.iqama > it.adhan) evs += Ev(it.iqama, "iqama", it)
             }
             // Suhoor alert before Fajr (all year, time chosen by the user)
             if (it.prayer == Prayer.FAJR && Prefs.suhoorOn(app))
@@ -317,13 +320,17 @@ object Alerts {
         try { NotificationManagerCompat.from(c).notify(312, n) } catch (_: SecurityException) {}
     }
 
-    fun show(c: Context, type: String, prayer: Prayer, adhan: Long, iqama: Long) {
+    fun show(c: Context, type0: String, prayer: Prayer, adhan: Long, iqama: Long) {
+        // Sound chosen for this prayer and this part of the alerts page
+        val sec = when (type0) { "pre" -> Prefs.Sec.PRE; "adhan" -> Prefs.Sec.ADHAN; "after" -> Prefs.Sec.AFTER; else -> Prefs.Sec.IQAMA }
+        val t = Prefs.alTone(c, sec, prayer) ?: tone(c)
+        val type = if (type0 == "after") "iqama" else type0
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         L.init(c)
         createChannel(c)
-        if (type == "pre") { showPre(c, prayer, adhan, iqama); return }
+        if (type == "pre") { showPre(c, prayer, adhan, iqama, t = t); return }
         if (type == "kahf" || type == "early") { showFriday(c, type, adhan); return }
         if (type == "suhoor") { showSuhoor(c, adhan); return }
 
@@ -368,9 +375,9 @@ object Alerts {
             .build()
 
         // Full adhan voice: start it; if it can not play (no saved voice, phone on silent) use the soft chime
-        val adhanVoice = type == "adhan" && tone(c) == Tone.ADHAN &&
+        val adhanVoice = type == "adhan" && t == Tone.ADHAN &&
             Adhan.start(c, prayer, L.t("أذان ${pn(prayer, adhan)}", "Adhan: ${pn(prayer, adhan)}"))
-        val ch = if (type == "adhan" && tone(c) == Tone.ADHAN) (if (adhanVoice) Tone.ADHAN.channel else Tone.SOFT.channel) else channelFor(c)
+        val ch = if (type == "adhan" && t == Tone.ADHAN) (if (adhanVoice) Tone.ADHAN.channel else Tone.SOFT.channel) else channelFor(c, false, t)
         val nb = NotificationCompat.Builder(c, ch)
             .setSmallIcon(R.drawable.ic_stat_mosque)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
