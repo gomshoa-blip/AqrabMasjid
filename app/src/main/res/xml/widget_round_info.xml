@@ -11,4 +11,6 @@
     android:initialLayout="@layout/widget_round"
     android:previewLayout="@layout/widget_round"
     android:description="@string/widget_round_desc"
+    android:configure="com.aqrabmasjid.app.WidgetLookActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:widgetCategory="home_screen" />

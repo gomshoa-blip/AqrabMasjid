@@ -16,4 +16,7 @@
     <string name="widget_mini_desc">Sıradaki namaz ve sayaç</string>
     <string name="widget_round_desc">Sıradaki namazlı daire</string>
     <string name="widget_strip_desc">Beş vakit tek satırda</string>
+    <string name="widget_khatma_name">Hatmim – günlük vird</string>
+    <string name="widget_khatma_desc">Günlük vird ve hatim ilerlemesi; kaldığın yerden devam et</string>
+    <string name="w_khatma_title">📖 Günlük vird</string>
 </resources>

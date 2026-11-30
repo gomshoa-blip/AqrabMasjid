@@ -111,6 +111,15 @@
             android:name=".AlertsActivity"
             android:exported="false" />
 
+        <!-- Widget look; also the configure screen when a widget is added -->
+        <activity
+            android:name=".WidgetLookActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- Hijri / Gregorian calendar, converter, Hijri date fix -->
         <activity
             android:name=".CalendarActivity"
@@ -213,6 +222,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_strip_info" />
+        </receiver>
+        <receiver
+            android:name=".KhatmaWidget"
+            android:exported="false"
+            android:label="@string/widget_khatma_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_khatma_info" />
         </receiver>
 
         <receiver

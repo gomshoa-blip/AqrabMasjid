@@ -417,7 +417,7 @@ async function render(keep){
   $("pno").textContent = "صفحة " + AR(page) + (page % 2 ? " · اليمنى" : " · اليسرى");
   $("pno2").textContent = "· صفحة " + AR(page);
   $("bind").className = page % 2 ? "r" : "l";
-  store.set("qpage", page);
+  store.set("qpage", page); nativeSync();
   history.replaceState(null, "", "#p" + page);
   // Every page is sized like page 3 (a full page), so its font is needed too
   const need = [loadFont(fontName(f)), loadFont(HDR), loadFont(fontName(D.p[2][0]))];
@@ -1625,7 +1625,7 @@ $("wdPick").onclick = e => {
   const n = +b.dataset.w;
   if (n) { store.set("qwird", JSON.stringify({n, start: Date.now()})); toast("📅 وردك اليومي: " + b.textContent); }
   else store.set("qwird", "null");
-  wirdShow();
+  wirdShow(); nativeSync();
 };
 $("bOpts").addEventListener("click", wirdShow);
 // Opening the mushaf with pages missed: remind once a day
@@ -1640,7 +1640,18 @@ function wirdNag(){
 // ================= Khatma: pages read =================
 // A page counts as read after 20 seconds on it. 604 pages = one khatma.
 function khRead(){ try { return new Set(JSON.parse(store.get("qkh", "[]"))); } catch(_) { return new Set(); } }
-function khSave(set){ store.set("qkh", JSON.stringify([...set])); }
+function khSave(set){ store.set("qkh", JSON.stringify([...set])); nativeSync(); }
+// App only: send the reading progress to the phone's khatma widget
+let nsT = null;
+function nativeSync(){
+  if (!window.AqrabWidget) return;
+  clearTimeout(nsT);
+  nsT = setTimeout(() => { try {
+    const w = wirdGet(), r = khRead();
+    AqrabWidget.sync(JSON.stringify({ n: w ? w.n : 0, t: dayLog()[today()] || 0, day: today(), behind: w ? wirdBehind(w) : 0,
+      page, kh: Math.floor(r.size * 100 / 604), done: +store.get("qkhn", "0") }));
+  } catch(_){} }, 400);
+}
 let khT = null;
 function pageShown(){
   clearTimeout(khT);

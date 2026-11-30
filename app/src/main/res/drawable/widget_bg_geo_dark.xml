@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget: Islamic geometric pattern (8-point stars) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:startColor="#1E9A72" android:centerColor="#0F6B4F" android:endColor="#083D2D" />
+            
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item android:left="14dp" android:top="14dp" android:right="14dp" android:bottom="14dp">
+        <bitmap android:src="@drawable/widget_geo_tile_dark" android:tileMode="repeat" />
+    </item>
+</layer-list>

@@ -16,4 +16,7 @@
     <string name="widget_mini_desc">Próxima oración y contador</string>
     <string name="widget_round_desc">Un círculo con la próxima oración</string>
     <string name="widget_strip_desc">Las cinco oraciones en una fila</string>
+    <string name="widget_khatma_name">Mi jatma – lectura diaria</string>
+    <string name="widget_khatma_desc">Tu lectura diaria y el avance de la jatma; toca para seguir</string>
+    <string name="w_khatma_title">📖 Lectura diaria</string>
 </resources>

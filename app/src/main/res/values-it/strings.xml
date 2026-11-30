@@ -16,4 +16,7 @@
     <string name="widget_mini_desc">Prossima preghiera e contatore</string>
     <string name="widget_round_desc">Un cerchio con la prossima preghiera</string>
     <string name="widget_strip_desc">Le cinque preghiere in una riga</string>
+    <string name="widget_khatma_name">La mia khatma – lettura quotidiana</string>
+    <string name="widget_khatma_desc">Lettura quotidiana e avanzamento della khatma; tocca per continuare</string>
+    <string name="w_khatma_title">📖 Lettura quotidiana</string>
 </resources>

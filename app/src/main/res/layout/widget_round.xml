@@ -1,13 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Round widget: a circle with the prayer name and live counter. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/rRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_round_bg"
+    android:background="@drawable/widget_round_bg">
+
+    <!-- Progress ring: empties as the time to adhan / iqama runs out -->
+    <ImageView
+        android:id="@+id/rRing"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="4dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <LinearLayout
+    android:id="@+id/rInner"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="18dp">
+    android:padding="22dp">
 
     <TextView
         android:id="@+id/rLabel"
@@ -62,3 +76,4 @@
         android:textColor="#E6FFFFFF"
         android:textStyle="bold" />
 </LinearLayout>
+</FrameLayout>

@@ -533,6 +533,20 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { startActivity(AlertsActivity.intent(this@MainActivity)) }
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        // Widgets: look (style, light/dark, color, text size) and add to the home screen
+        layoutTimes.addView(TextView(this).apply {
+            text = L.t("🧩 الودجت: الشكل والإضافة للشاشة", "🧩 Widgets: look and add to screen")
+            textSize = 16f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(R.color.title_text))
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setBackgroundResource(R.drawable.bg_station_idle)
+            isClickable = true
+            setOnClickListener {
+                startActivity(WidgetLookActivity.intent(this@MainActivity))
+            }
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         // Change the iqama time (minutes after adhan) for each prayer
         layoutTimes.addView(TextView(this).apply {
             text = L.t("⏱️ تعديل وقت الإقامة", "⏱️ Change iqama time")

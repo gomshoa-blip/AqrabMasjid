@@ -42,6 +42,8 @@ class QuranActivity : Activity() {
         web.addJavascriptInterface(audio, "AqrabAudio")
         // Tafsir text (the phone gets it, no browser limits) and sharing an ayah
         web.addJavascriptInterface(QuranNet(this, web), "AqrabNet")
+        // Reading progress for the khatma widget
+        web.addJavascriptInterface(KhatmaBridge(applicationContext), "AqrabWidget")
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): android.webkit.WebResourceResponse? =
                 QuranAudio.local(this@QuranActivity, req.url.toString()) ?: super.shouldInterceptRequest(view, req)

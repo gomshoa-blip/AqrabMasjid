@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 
@@ -18,6 +19,9 @@ import android.widget.RemoteViews
  * - MiniPrayerWidget: small box, next prayer + big counter (1x1 to 3x2).
  * - RoundPrayerWidget: a circle with the next prayer + big counter.
  * - StripPrayerWidget: wide light strip, the five prayers in one row.
+ * - KhatmaWidget: today's wird and the khatma, tap to open the mushaf where you stopped.
+ * Look (style, light/dark, color, text size) comes from WidgetLook, chosen in WidgetLookActivity.
+ * The round widget has a progress ring that empties as the time to adhan / iqama runs out.
  * The countdown is a Chronometer, so it ticks by itself without waking the app.
  * The widgets are refreshed at each adhan / iqama (alarm below), and every 30 minutes by Android.
  */
@@ -37,13 +41,26 @@ object PrayerWidgets {
             val miniIds = wm.getAppWidgetIds(ComponentName(app, MiniPrayerWidget::class.java))
             val roundIds = wm.getAppWidgetIds(ComponentName(app, RoundPrayerWidget::class.java))
             val stripIds = wm.getAppWidgetIds(ComponentName(app, StripPrayerWidget::class.java))
+            val khIds = wm.getAppWidgetIds(ComponentName(app, KhatmaWidget::class.java))
+            if (khIds.isNotEmpty()) wm.updateAppWidget(khIds, khatmaViews(app))
             if (nextIds.isEmpty() && dayIds.isEmpty() && miniIds.isEmpty() && roundIds.isEmpty() && stripIds.isEmpty()) return
             if (nextIds.isNotEmpty()) wm.updateAppWidget(nextIds, nextViews(app))
             if (dayIds.isNotEmpty()) wm.updateAppWidget(dayIds, dayViews(app))
             if (miniIds.isNotEmpty()) wm.updateAppWidget(miniIds, counterViews(app, R.layout.widget_mini, R.id.mRoot, R.id.mLabel, R.id.mName, R.id.mChrono, R.id.mTime))
             if (roundIds.isNotEmpty()) wm.updateAppWidget(roundIds, counterViews(app, R.layout.widget_round, R.id.rRoot, R.id.rLabel, R.id.rName, R.id.rChrono, R.id.rTime))
             if (stripIds.isNotEmpty()) wm.updateAppWidget(stripIds, stripViews(app))
-            scheduleTick(app)
+            scheduleTick(app, roundIds.isNotEmpty())
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Only the khatma widget (called by the mushaf page after each page read). */
+    fun updateKhatma(c: Context) {
+        try {
+            val app = c.applicationContext
+            val wm = AppWidgetManager.getInstance(app)
+            val ids = wm.getAppWidgetIds(ComponentName(app, KhatmaWidget::class.java))
+            if (ids.isNotEmpty()) wm.updateAppWidget(ids, khatmaViews(app))
         } catch (_: Exception) {
         }
     }
@@ -95,8 +112,26 @@ object PrayerWidgets {
         v.setChronometerCountDown(id, true)
     }
 
-    private fun nextViews(c: Context): RemoteViews {
+    /** Colors of the chosen look: main text, soft text, accent (counters and labels). */
+    private fun paint(v: RemoteViews, c: Context, main: IntArray = intArrayOf(), soft: IntArray = intArrayOf(), acc: IntArray = intArrayOf()) {
+        val p = WidgetLook.pal(c)
+        main.forEach { v.setTextColor(it, p.main) }
+        soft.forEach { v.setTextColor(it, p.soft) }
+        acc.forEach { v.setTextColor(it, p.accent) }
+    }
+
+    private fun num(n: Int): String = java.text.NumberFormat.getIntegerInstance(L.locale).format(n)
+
+    private fun size(v: RemoteViews, c: Context, id: Int, base: Float) =
+        v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, WidgetLook.sp(c, base))
+
+    fun nextViews(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_next)
+        v.setInt(R.id.wRoot, "setBackgroundResource", WidgetLook.bg(c))
+        paint(v, c, main = intArrayOf(R.id.wName, R.id.wTimes, R.id.wClock),
+            soft = intArrayOf(R.id.wDay, R.id.wGreg),
+            acc = intArrayOf(R.id.wLabel, R.id.wLeftLabel, R.id.wChrono, R.id.wHijri))
+        size(v, c, R.id.wChrono, 30f)
         v.setOnClickPendingIntent(R.id.wRoot, openApp(c))
         v.setOnClickPendingIntent(R.id.wGo, openMosques(c))
         v.setTextViewText(R.id.wGo, L.t("🕌 أقرب مسجد", "🕌 Nearest mosque"))
@@ -133,6 +168,11 @@ object PrayerWidgets {
 
     private fun dayViews(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_day)
+        v.setInt(R.id.dRoot, "setBackgroundResource", WidgetLook.bg(c))
+        paint(v, c, main = nameIds + adhanIds + intArrayOf(R.id.dHead), soft = iqamaIds + intArrayOf(R.id.dSub),
+            acc = intArrayOf(R.id.dChrono))
+        for (id in nameIds + adhanIds + iqamaIds) size(v, c, id, 17f)
+        size(v, c, R.id.dHead, 20f); size(v, c, R.id.dChrono, 20f)
         v.setOnClickPendingIntent(R.id.dRoot, openApp(c))
         v.setOnClickPendingIntent(R.id.dGo, openMosques(c))
         v.setTextViewText(R.id.dGo, L.t("🕌  خذني لأقرب مسجد", "🕌  Take me to nearest mosque"))
@@ -155,7 +195,7 @@ object PrayerWidgets {
             v.setTextViewText(adhanIds[i], PrayerCalc.fmtTime(p.adhan))
             v.setTextViewText(iqamaIds[i], PrayerCalc.fmtTime(p.iqama))
             v.setInt(rowIds[i], "setBackgroundResource",
-                if (p.prayer == n.prayer) R.drawable.widget_row_on else R.drawable.widget_row_off)
+                if (p.prayer == n.prayer) WidgetLook.rowOn(c) else R.drawable.widget_row_off)
         }
         return v
     }
@@ -167,6 +207,11 @@ object PrayerWidgets {
     private fun counterViews(c: Context, layout: Int, root: Int, label: Int, name: Int, chrono: Int, time: Int): RemoteViews {
         val v = RemoteViews(c.packageName, layout)
         v.setOnClickPendingIntent(root, openApp(c))
+        val round = layout == R.layout.widget_round
+        v.setInt(root, "setBackgroundResource", if (round) WidgetLook.roundBg(c) else WidgetLook.bg(c))
+        paint(v, c, main = intArrayOf(name), soft = intArrayOf(time), acc = intArrayOf(label, chrono))
+        size(v, c, chrono, 22f)
+        if (round) v.setViewVisibility(R.id.rRing, View.GONE)
         val loc = Prefs.location(c)
         if (loc == null) {
             v.setTextViewText(label, L.t("أقرب مسجد", "Aqrab Masjid"))
@@ -180,7 +225,18 @@ object PrayerWidgets {
         val t = st.time
         v.setTextViewText(name, t.pname)
         v.setViewVisibility(chrono, View.VISIBLE)
-        val yellow = 0xFFFFD43B.toInt(); val red = yellow; val green = yellow; val gold = yellow
+        val yellow = WidgetLook.pal(c).accent; val red = yellow; val green = yellow; val gold = yellow
+        // Round widget: the ring shows the time left (last 60 min before adhan, then adhan to iqama)
+        if (round) {
+            val frac = when {
+                !st.isCurrent && t.adhan - now <= 60L * MIN -> (t.adhan - now) / (60f * MIN)
+                st.isCurrent && t.iqama > now -> (t.iqama - now).toFloat() / maxOf(1L, t.iqama - t.adhan)
+                st.isCurrent -> 0f
+                else -> 1f
+            }
+            v.setImageViewBitmap(R.id.rRing, WidgetLook.ring(c, frac))
+            v.setViewVisibility(R.id.rRing, View.VISIBLE)
+        }
         val base = SystemClock.elapsedRealtime() + (t.adhan - now)
         if (!st.isCurrent) {
             // The counter starts 60 min before adhan (Friday: counts to the start of the khutbah)
@@ -219,6 +275,8 @@ object PrayerWidgets {
     /** Wide light strip: the five prayers in one row, the coming one in green. */
     private fun stripViews(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_strip)
+        v.setInt(R.id.sRoot, "setBackgroundResource", WidgetLook.bg(c))
+        val pal = WidgetLook.pal(c)
         v.setOnClickPendingIntent(R.id.sRoot, openApp(c))
         val loc = Prefs.location(c)
         val n = now(c)
@@ -233,14 +291,50 @@ object PrayerWidgets {
             v.setTextViewText(sNameIds[i], p.pname)
             v.setTextViewText(sTimeIds[i], PrayerCalc.fmtTime(p.adhan))
             v.setInt(sColIds[i], "setBackgroundResource", if (on) R.drawable.widget_strip_on else R.drawable.widget_row_off)
-            v.setTextColor(sNameIds[i], if (on) 0xFFFFFFFF.toInt() else 0xFF1B1606.toInt())
-            v.setTextColor(sTimeIds[i], if (on) 0xFFF6D46B.toInt() else 0xFF0F6B4F.toInt())
+            v.setTextColor(sNameIds[i], if (on) 0xFFFFFFFF.toInt() else pal.main)
+            v.setTextColor(sTimeIds[i], if (on) 0xFFF6D46B.toInt() else pal.accent)
         }
         return v
     }
 
+    /** Khatma widget: data sent by the mushaf page (QuranActivity → WidgetLook prefs "kh_*"). */
+    fun khatmaViews(c: Context): RemoteViews {
+        L.init(c.applicationContext)
+        val v = RemoteViews(c.packageName, R.layout.widget_khatma)
+        v.setInt(R.id.kRoot, "setBackgroundResource", WidgetLook.bg(c))
+        paint(v, c, main = intArrayOf(R.id.kPct, R.id.kLeft), soft = intArrayOf(R.id.kKh), acc = intArrayOf(R.id.kTitle))
+        size(v, c, R.id.kLeft, 13f); size(v, c, R.id.kKh, 12f)
+        val k = Khatma.read(c)
+        val open = PendingIntent.getActivity(
+            c, 404, Intent(c, QuranActivity::class.java).putExtra("page", k.page)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        v.setOnClickPendingIntent(R.id.kRoot, open)
+        v.setOnClickPendingIntent(R.id.kGo, open)
+        v.setTextViewText(R.id.kGo, L.t("▶ أكمل من صفحة ${num(k.page)}", "▶ Continue from page ${k.page}"))
+        v.setTextViewText(R.id.kKh, L.t("الختمة ${num(k.khPct)}٪ · ختمات ${num(k.done)}", "Khatma ${k.khPct}% · done ${k.done}"))
+        if (k.n <= 0) {
+            v.setTextViewText(R.id.kPct, L.t("الختمة ${num(k.khPct)}٪", "${k.khPct}%"))
+            v.setProgressBar(R.id.kBar, 100, k.khPct, false)
+            v.setTextViewText(R.id.kLeft, L.t("اختر وردك اليومي من المصحف", "Pick your daily wird in the mushaf"))
+            return v
+        }
+        val pct = minOf(100, k.today * 100 / k.n)
+        v.setTextViewText(R.id.kPct, L.t("${num(pct)}٪", "$pct%"))
+        v.setProgressBar(R.id.kBar, 100, pct, false)
+        val left = maxOf(0, k.n - k.today)
+        v.setTextViewText(R.id.kLeft, when {
+            left == 0 && k.behind == 0 -> L.t("✅ أتممت وردك اليوم", "✅ Today's wird is done")
+            left == 0 -> L.t("فاتك ${num(k.behind)} صفحة من الأيام الماضية", "${k.behind} pages missed on past days")
+            k.behind > 0 -> L.t("باقي ${num(left)} صفحة اليوم + ${num(k.behind)} فاتت", "$left pages left today + ${k.behind} missed")
+            else -> L.t("باقي ${num(left)} من ${num(k.n)} صفحات اليوم", "$left of ${k.n} pages left today")
+        })
+        return v
+    }
+
     /** Refresh the widgets at the next change (adhan, iqama, end of prayer). */
-    private fun scheduleTick(c: Context) {
+    private fun scheduleTick(c: Context, ring: Boolean = false) {
         val n = now(c) ?: return
         val am = c.getSystemService(AlarmManager::class.java)
         val pi = PendingIntent.getBroadcast(
@@ -251,7 +345,10 @@ object PrayerWidgets {
         val jumuah = PrayerTime(n.prayer, n.adhan, n.iqama).isJumuah
         val red = n.adhan - 60L * MIN
         val change = if (red > nowMs && red < n.nextChange) red else n.nextChange
-        val at = maxOf(change + 2_000, nowMs + 60_000)
+        var at = maxOf(change + 2_000, nowMs + 60_000)
+        // The ring moves: refresh every 5 minutes while it counts (last 60 min before adhan, until iqama)
+        val counting = (n.adhan - nowMs in 1..60L * MIN) || (nowMs >= n.adhan && n.iqama > nowMs)
+        if (ring && counting) at = minOf(at, nowMs + 5 * MIN)
         try {
             if (Alerts.canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, pi)
             else am.setAndAllowWhileIdle(AlarmManager.RTC, at, pi)
@@ -281,5 +378,9 @@ class RoundPrayerWidget : AppWidgetProvider() {
 }
 
 class StripPrayerWidget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, wm: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(c)
+}
+
+class KhatmaWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, wm: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(c)
 }
