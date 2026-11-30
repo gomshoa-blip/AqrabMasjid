@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <title>Aqrab Masjid app</title>
-<!-- Opened in the background by the Android app, once a day, to count app users in Google Analytics.
-     Nothing personal is sent: only the app language and version. -->
+<!-- Opened in the background by the Android app to send numbers to Google Analytics.
+     d=1  : once a day, app_open (language + version) to count app users.
+     ev=  : button taps and screen opens, "name:count,name:count" (names like main_qibla_tap).
+     Nothing personal is sent. -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHD95P9HE"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -13,10 +15,21 @@ function gtag(){ dataLayer.push(arguments); }
 var q = new URLSearchParams(location.search);
 var lang = (q.get("lang") || "ar").replace(/[^a-z]/g, "").slice(0, 3);
 var ver = (q.get("v") || "").replace(/[^0-9.]/g, "").slice(0, 10);
+var ev = q.get("ev") || "";
+var daily = q.get("d") === "1" || !ev;   // old app versions send no "d" and no "ev": that is the daily ping
 gtag("js", new Date());
-gtag("config", "G-5LHD95P9HE", { page_title: "android_app", page_path: "/app/ping" });
-gtag("event", "app_open", { app_lang: lang, app_version: ver });
-gtag("event", "app_lang_" + lang);
+gtag("config", "G-5LHD95P9HE", { page_title: "android_app", page_path: "/app/ping", send_page_view: daily });
+if (daily) {
+  gtag("event", "app_open", { app_lang: lang, app_version: ver, platform: "app" });
+  gtag("event", "app_lang_" + lang);
+}
+ev.split(",").slice(0, 120).forEach(function (part) {
+  var m = /^([a-z][a-z0-9_]{0,39}):(\d{1,2})$/.exec(part);
+  if (!m) return;
+  var p = m[1].split("_");
+  var params = { section: p[0], button: p.slice(1, -1).join("_"), action: p[p.length - 1], platform: "app", app_lang: lang, app_version: ver };
+  for (var i = 0; i < Math.min(+m[2], 50); i++) gtag("event", m[1], params);
+});
 </script>
 </head>
 <body></body>

@@ -110,6 +110,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         Look.apply(this)
         super.onCreate(savedInstanceState)
+        Ga.install(application); Ga.watch(this)
         CrashLog.install(this)
         L.init(this)
         // Urdu and Bengali letters are not in the Arabic font: use the phone's font
