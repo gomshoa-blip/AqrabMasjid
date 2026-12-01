@@ -2030,8 +2030,22 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.homeSection).visibility = if (drive) View.GONE else View.VISIBLE
         // The button shows where it will take you: wheel -> driving, house -> full app
         // Main screen = car part only. "More" opens the rest; "Hide" closes it.
-        findViewById<android.widget.ImageView>(R.id.icMode).setImageResource(if (drive) R.drawable.ic_apps else R.drawable.ic_up)
-        findViewById<TextView>(R.id.tvMode).text = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
+        // Closed: the words «كل الخدمات». Open: only the "hide" icon (two arrows pointing in).
+        findViewById<TextView>(R.id.tvMode).apply {
+            text = L.t("كل الخدمات", "All services")
+            visibility = if (drive) View.VISIBLE else View.GONE
+        }
+        findViewById<android.widget.ImageView>(R.id.icMode).apply {
+            setImageResource(R.drawable.ic_collapse)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text_primary))
+            contentDescription = L.t("إخفاء الخدمات", "Hide services")
+            layoutParams = layoutParams.also { it.width = dp(30); it.height = dp(30) }
+            (parent as View).apply {
+                visibility = if (drive) View.GONE else View.VISIBLE
+                background = null
+                layoutParams = layoutParams.also { it.width = dp(44); it.height = dp(44) }
+            }
+        }
         // Driving: bigger card and buttons so they are easy to read and tap in the car
         val big = drive
         // Driving: the car part fills the whole screen (card, buttons, ayah, switch spread out)
