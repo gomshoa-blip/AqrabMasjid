@@ -35,7 +35,6 @@ class RadioService : Service() {
         val short: String get() = when (id) {
             "quran" -> L.t("القرآن الكريم", "Holy Quran")
             "sunnah" -> L.t("السنة النبوية", "Prophet's Sunnah")
-            "qasim" -> L.t("الشيخ القاسم", "Sheikh Al-Qasim")
             "sabah" -> L.t("أذكار الصباح", "Morning adhkar")
             "masa" -> L.t("أذكار المساء", "Evening adhkar")
             "urdu" -> L.t("ترجمة أوردو", "Urdu translation")
@@ -81,8 +80,6 @@ class RadioService : Service() {
                 mq("fi_zilal_alsiyra")),
             Station("anbiya", "قصص الأنبياء", "Stories of the Prophets", mq("alanbiya")),
             Station("mukhtasar", "المختصر في تفسير القرآن الكريم", "Al-Mukhtasar in Quran Tafsir", mq("mukhtasartafsir")),
-            Station("qasim", "تلاوات الشيخ عبدالمحسن القاسم", "Sheikh Abdulmohsen Al-Qasim",
-                listOf("https://backup.qurango.net/radio/abdulmohsen_alqasim", "https://qurango.net/radio/abdulmohsen_alqasim")),
             Station("sabah", "أذكار الصباح", "Morning adhkar",
                 listOf("https://backup.qurango.net/radio/athkar_sabah", "https://qurango.net/radio/athkar_sabah")),
             Station("masa", "أذكار المساء", "Evening adhkar",
@@ -97,7 +94,7 @@ class RadioService : Service() {
 
         /** Radio page groups (Arabic title, English title, station ids). */
         val GROUPS = listOf(
-            Triple("📖 القرآن الكريم", "📖 Quran", listOf("quran", "qasim")),
+            Triple("📖 القرآن الكريم", "📖 Quran", listOf("quran")),
             Triple("🕌 السنة والبرامج", "🕌 Sunnah and programs", listOf("sunnah", "sabah", "masa")),
             Triple("🎙️ التسجيلات والتفسير", "🎙️ Recordings and tafsir", listOf("mukhtasar")),
             Triple("📜 المحاضرات والسيرة", "📜 Lectures and Seerah", listOf("siyra", "anbiya"))

@@ -3,24 +3,24 @@
     <!-- Night colors (follow the phone's dark mode) -->
     <color name="bg">#0B100D</color>
     <color name="surface">#151C18</color>
-    <color name="stroke">#14FFFFFF</color>
+    <color name="stroke">#59FFFFFF</color>
     <color name="row_on">#1F4033</color>
     <color name="tonal">#1B2A22</color>
-    <color name="text_primary">#F1F5F2</color>
-    <color name="text_secondary">#B8C4BD</color>
-    <color name="text_hint">#8C9A92</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#D2DBD5</color>
+    <color name="text_hint">#AAB7B0</color>
     <color name="accent_text">#A6E8C8</color>
-    <color name="outline_stroke">#3FA37C</color>
+    <color name="outline_stroke">#5BC79A</color>
     <color name="title_text">#A6E8C8</color>
     <color name="icon">#7FD3AE</color>
     <color name="car_panel">#111B16</color>
-    <color name="card_border">#C9A227</color>
+    <color name="card_border">#E0B84A</color>
     <!-- "Nearest Jami" outline button: gold text and border -->
     <color name="jami_gold">#F6D46B</color>
     <!-- Radio card: selected / not selected station -->
     <color name="station_sel_bg">#173A2B</color>
     <color name="station_sel_stroke">#3FCB7E</color>
-    <color name="station_idle_stroke">#22FFFFFF</color>
+    <color name="station_idle_stroke">#80FFFFFF</color>
     <!-- Notification countdown (clear on light and dark) -->
     <color name="notif_count">#7BE0B0</color>
 </resources>

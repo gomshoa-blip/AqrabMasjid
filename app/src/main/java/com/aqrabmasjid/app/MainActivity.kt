@@ -190,19 +190,9 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.tileShare).setOnClickListener { share() }
         findViewById<View>(R.id.tileAdd).setOnClickListener { addMosqueDialog() }
         findViewById<View>(R.id.btnPrivacy).setOnClickListener { openUrl(Config.PRIVACY_URL) }
-        // Radio card: the two favorite stations select at once; the middle button plays / pauses.
-        // Long press on a favorite button: choose another station for it
-        findViewById<View>(R.id.radioStQuran).setOnClickListener { radioSelect(Prefs.favRadio(this, 0)) }
-        findViewById<View>(R.id.radioStSunnah).setOnClickListener { radioSelect(Prefs.favRadio(this, 1)) }
-        findViewById<View>(R.id.radioStQuran).setOnLongClickListener { favRadioDialog(0); true }
-        findViewById<View>(R.id.radioStSunnah).setOnLongClickListener { favRadioDialog(1); true }
         // Suggest a feature / report a problem: our contact form (kind already chosen)
         findViewById<View>(R.id.btnSuggest).setOnClickListener { startActivity(ContactActivity.intent(this, 1)) }
         findViewById<View>(R.id.btnBug).setOnClickListener { startActivity(ContactActivity.intent(this, 2)) }
-        findViewById<View>(R.id.radioMore)?.setOnClickListener { favSlotDialog() }
-        // Arrows: in Arabic the right arrow goes back (screen is right-to-left)
-        findViewById<View>(R.id.radioPrev)?.setOnClickListener { radioStep(-1) }
-        findViewById<View>(R.id.radioNext)?.setOnClickListener { radioStep(1) }
         findViewById<View>(R.id.radioSave).setOnClickListener { saveRadioClip() }
         findViewById<View>(R.id.radioRecs).setOnClickListener { radioClipsDialog() }
         findViewById<View>(R.id.radioPlay).setOnClickListener {
@@ -1182,35 +1172,11 @@ class MainActivity : Activity() {
         val live = st == RadioService.Status.PLAYING
         val wantSound = cur != null && !RadioService.paused
 
-        // Stations: the selected one looks pressed, the other is lighter
-        fun station(id: String, box: Int, ic: Int, tx: Int, wave: Int, dot: Int) {
-            val on = id == sel
-            findViewById<View>(box)?.setBackgroundResource(if (on) R.drawable.bg_station_sel else R.drawable.bg_station_idle)
-            findViewById<View>(box)?.alpha = if (on) 1f else 0.75f
-            findViewById<TextView>(tx)?.setTextColor(getColor(if (on) R.color.title_text else R.color.text_secondary))
-            findViewById<android.widget.ImageView>(ic)?.imageTintList =
-                android.content.res.ColorStateList.valueOf(getColor(if (on) R.color.icon else R.color.text_hint))
-            val w = findViewById<android.widget.ImageView>(wave)
-            val ad = w?.drawable as? android.graphics.drawable.AnimationDrawable
-            if (on && live && cur == id) { w?.visibility = View.VISIBLE; ad?.start() }
-            else { ad?.stop(); w?.visibility = View.INVISIBLE }
-            findViewById<View>(dot)?.visibility = if (on && live && cur == id) View.VISIBLE else View.GONE
-        }
-        val fav0 = Prefs.favRadio(this, 0); val fav1 = Prefs.favRadio(this, 1)
-        station(fav0, R.id.radioStQuran, R.id.radioIcQuran, R.id.radioTxQuran, R.id.radioWaveQuran, R.id.radioLiveQuran)
-        station(fav1, R.id.radioStSunnah, R.id.radioIcSunnah, R.id.radioTxSunnah, R.id.radioWaveSunnah, R.id.radioLiveSunnah)
-        findViewById<TextView>(R.id.radioTxQuran)?.text = "⭐ " + (RadioService.station(fav0)?.short ?: "")
-        findViewById<TextView>(R.id.radioTxSunnah)?.text = "⭐ " + (RadioService.station(fav1)?.short ?: "")
-        findViewById<TextView>(R.id.radioMore)?.text = L.t("⭐ اختر مفضلاتي", "⭐ Choose my favorites")
-        // "‹" and "›" are mirrored by the system in Arabic/Urdu, so they always point outwards
-        findViewById<TextView>(R.id.radioPrev)?.text = "‹"
-        findViewById<TextView>(R.id.radioNext)?.text = "›"
+        fillFavRow(cur, st)
         fillRadioList(cur, st)
 
         // Middle button: pause while sound is wanted, play otherwise; spinner while connecting / retrying
-        findViewById<android.widget.ImageView>(R.id.radioPlayIcon)
-            ?.setImageResource(if (wantSound) R.drawable.ic_pause else R.drawable.ic_play)
-        findViewById<View>(R.id.radioPlay)?.contentDescription = if (wantSound) L.t("إيقاف", "Pause") else L.t("تشغيل", "Play")
+        findViewById<TextView>(R.id.radioPlay)?.text = if (wantSound) L.t("إيقاف", "Stop") else L.t("تشغيل", "Play")
         val spin = findViewById<android.widget.ProgressBar>(R.id.radioSpin)
         spin?.visibility = if (st == RadioService.Status.LOADING || st == RadioService.Status.LOST) View.VISIBLE else View.GONE
         spin?.indeterminateTintList = android.content.res.ColorStateList.valueOf(
@@ -1253,8 +1219,8 @@ class MainActivity : Activity() {
         val v = findViewById<TextView>(R.id.radioSave) ?: return
         val ms = RadioRecorder.bufferedMs()
         v.alpha = if (ms > 0) 1f else 0.55f
-        v.text = if (ms >= RadioRecorder.KEEP_MS - 1000 || ms == 0L) L.t("⏺ احفظ آخر ٣ دقائق", "⏺ Save last 3 min")
-            else L.t("⏺ احفظ آخر ", "⏺ Save last ") + mmss(ms / 1000)
+        v.text = if (ms >= RadioRecorder.KEEP_MS - 1000 || ms == 0L) L.t("احفظ آخر ٣ دقائق", "Save last 3 min")
+            else L.t("احفظ آخر ", "Save last ") + mmss(ms / 1000)
     }
 
     private fun saveRadioClip() {
@@ -1404,126 +1370,120 @@ class MainActivity : Activity() {
     }
 
 
-    /**
-     * Radio as a simple list, like an old phone radio: one big row per station
-     * (favorites first, with a star) and its own play / stop button.
-     */
-    /** Radio page: favorites on top, then 4 groups as a grid of squares, then a row for translations. */
+    /** Play [id], or stop it if it is the one playing now. */
+    private fun tapStation(id: String, cur: String?, st: RadioService.Status) {
+        val mine = id == cur && !RadioService.paused
+        if (mine) RadioService.stop(this)
+        else { getSharedPreferences("aqrab", MODE_PRIVATE).edit().putString("radio_sel", id).apply(); RadioService.play(this, id) }
+        radioLastShown = ""
+        showRadioBar()
+        handler.removeCallbacks(ringTick); handler.post(ringTick)   // refresh the status every second
+    }
+
+    /** A plain station square: name only (no icons). Playing = green frame, favorite = gold frame. */
+    private fun stationTile(stn: RadioService.Station, cur: String?, st: RadioService.Status, small: Boolean): View {
+        val mine = stn.id == cur && !RadioService.paused
+        val loading = mine && (st == RadioService.Status.LOADING || st == RadioService.Status.LOST)
+        val live = mine && st == RadioService.Status.PLAYING
+        val fav = stn.id in Prefs.favRadios(this)
+        val t = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            minimumHeight = dp(if (small) 84 else 110)
+            setPadding(dp(6), dp(8), dp(6), dp(8))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(getColor(if (mine) R.color.station_sel_bg else R.color.tonal))
+                setStroke(dp(if (mine || (fav && !small)) 3 else 2), getColor(when {
+                    mine -> R.color.station_sel_stroke
+                    fav && !small -> R.color.jami_gold
+                    else -> R.color.station_idle_stroke }))
+            }
+            isClickable = true; isFocusable = true
+            contentDescription = stn.label
+        }
+        t.addView(TextView(this).apply {
+            text = if (small) stn.short else stn.label
+            textSize = if (small) 15f else 15f; maxLines = 3; gravity = android.view.Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(if (mine) R.color.title_text else R.color.text_primary))
+            outline(this)
+        }, LinearLayout.LayoutParams(-1, -2))
+        val state = when {
+            loading -> L.t("جاري الاتصال", "Connecting")
+            live -> L.t("مباشر", "Live")
+            !small && fav -> L.t("في المفضلة", "Favorite")
+            else -> ""
+        }
+        if (state.isNotEmpty()) t.addView(TextView(this).apply {
+            text = state; textSize = 13f; gravity = android.view.Gravity.CENTER
+            setTextColor(getColor(if (mine) R.color.station_sel_stroke else R.color.jami_gold))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
+        t.setOnClickListener { tapStation(stn.id, cur, st) }
+        t.setOnLongClickListener { toggleFav(stn.id); true }
+        return t
+    }
+
+    /** Quick player: the 3 favorites side by side (tap = play / stop, long press = remove). */
+    private fun fillFavRow(cur: String?, st: RadioService.Status) {
+        val row = findViewById<LinearLayout>(R.id.radioFavRow) ?: return
+        row.removeAllViews()
+        val favs = Prefs.favRadios(this).mapNotNull { RadioService.station(it) }
+        for (i in 0 until Prefs.MAX_FAV) {
+            val lp = LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(3); it.marginEnd = dp(3) }
+            val stn = favs.getOrNull(i)
+            if (stn != null) row.addView(stationTile(stn, cur, st, true), lp)
+            else row.addView(TextView(this).apply {   // empty place: tells how to add
+                text = L.t("أضف من القائمة بالأسفل", "Add from the list below")
+                textSize = 13f; gravity = android.view.Gravity.CENTER; minHeight = dp(84)
+                setTextColor(getColor(R.color.text_secondary))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(18).toFloat(); setStroke(dp(2), getColor(R.color.station_idle_stroke), dp(6).toFloat(), dp(4).toFloat())
+                }
+                setOnClickListener { findViewById<View>(R.id.radioSection)?.let { v ->
+                    findViewById<android.widget.ScrollView>(R.id.rootScroll).smoothScrollTo(0, v.top) } }
+            }, lp)
+        }
+    }
+
+    /** Bottom half: every station as a square, 2 in each row, no groups. */
     private fun fillRadioList(cur: String?, st: RadioService.Status) {
         val box = findViewById<LinearLayout>(R.id.radioList) ?: return
         box.removeAllViews()
-        val fav = listOf(Prefs.favRadio(this, 0), Prefs.favRadio(this, 1))
-
-        fun header(ar: String, en: String) = box.addView(TextView(this).apply {
-            text = L.t(ar, en); textSize = 15f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(getColor(R.color.text_primary))
-        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10); it.bottomMargin = dp(6) })
-
-        fun tile(stn: RadioService.Station): View {
-            val mine = stn.id == cur && !RadioService.paused
-            val loading = mine && (st == RadioService.Status.LOADING || st == RadioService.Status.LOST)
-            val live = mine && st == RadioService.Status.PLAYING
-            val t = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = android.view.Gravity.CENTER
-                minimumHeight = dp(120)
-                setPadding(dp(8), dp(10), dp(8), dp(10))
-                setBackgroundResource(if (mine) R.drawable.bg_station_sel else R.drawable.bg_station_idle)
-                isClickable = true
-                contentDescription = stn.label
-            }
-            t.addView(TextView(this).apply { text = stationIcon(stn.id); textSize = 26f; gravity = android.view.Gravity.CENTER })
-            t.addView(TextView(this).apply {
-                text = (if (stn.id in fav) "⭐ " else "") + stn.label
-                textSize = 14f; maxLines = 3; gravity = android.view.Gravity.CENTER
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setTextColor(getColor(if (mine) R.color.title_text else R.color.text_primary))
-            }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
-            t.addView(TextView(this).apply {
-                text = when { loading -> "⏳"; mine -> "⏸"; else -> "▶" } +
-                    (if (live) L.t("  مباشر", "  Live") else "")
-                textSize = 16f; gravity = android.view.Gravity.CENTER
-                setTextColor(getColor(R.color.jami_gold))
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-            }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
-            t.setOnClickListener {
-                if (mine || loading) RadioService.stop(this)
-                else { getSharedPreferences("aqrab", MODE_PRIVATE).edit().putString("radio_sel", stn.id).apply(); RadioService.play(this, stn.id) }
-                radioLastShown = ""
-                showRadioBar()
-                handler.removeCallbacks(ringTick); handler.post(ringTick)   // refresh the status every second
-            }
-            return t
-        }
-
-        /** Squares, 2 in each row. */
-        fun grid(ids: List<String>) {
-            val list = ids.mapNotNull { RadioService.station(it) }
-            for (pair in list.chunked(2)) {
-                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                for (stn in pair) row.addView(tile(stn), LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-                box.addView(row, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
-            }
-        }
-
-        header("⭐ المفضلة", "⭐ Favorites")
-        grid(fav)
-        for ((ar, en, ids) in RadioService.GROUPS) {
-            val rest = ids.filter { it !in fav }
-            if (rest.isEmpty()) continue
-            header(ar, en)
-            grid(rest)
-        }
-        // Translations: one row that slides sideways
-        val tr = RadioService.TRANSLATIONS.filter { it !in fav }.mapNotNull { RadioService.station(it) }
-        if (tr.isNotEmpty()) {
-            header("🌍 ترجمة معاني القرآن", "🌍 Quran translations")
-            val hs = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        for (pair in RadioService.STATIONS.chunked(2)) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            for (stn in tr) row.addView(tile(stn), LinearLayout.LayoutParams(dp(150), -2).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
-            hs.addView(row)
-            box.addView(hs, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
+            for (stn in pair) row.addView(stationTile(stn, cur, st, false),
+                LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+            box.addView(row, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
         }
     }
 
-    /** Icon for each station in the strip. */
-    private fun stationIcon(id: String) = when (id) {
-        "quran" -> "📖"; "sunnah" -> "🕌"; "qasim" -> "🎙️"; "sabah" -> "🌅"; "masa" -> "🌙"
-        "siyra" -> "🐪"; "anbiya" -> "📜"; "mukhtasar" -> "🎙️"; else -> "🌍"
+    /** Long press: add to favorites (3 at most) or remove from them. */
+    private fun toggleFav(id: String) {
+        val favs = Prefs.favRadios(this).toMutableList()
+        val name = RadioService.station(id)?.short ?: ""
+        fun done(msg: String) { radioLastShown = ""; showRadioBar(); toast(msg) }
+        when {
+            id in favs -> AlertDialog.Builder(this)
+                .setMessage(L.t("إزالة \"$name\" من المفضلة؟", "Remove \"$name\" from favorites?"))
+                .setPositiveButton(L.t("إزالة", "Remove")) { _, _ ->
+                    favs.remove(id); Prefs.setFavRadios(this, favs); done(L.t("تمت الإزالة", "Removed")) }
+                .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+            favs.size < Prefs.MAX_FAV -> { favs.add(id); Prefs.setFavRadios(this, favs); done(L.t("أضيفت للمفضلة: ", "Added to favorites: ") + name) }
+            else -> AlertDialog.Builder(this)   // already 3: choose which one to replace
+                .setTitle(L.t("المفضلة ٣ فقط. اختر واحدة تستبدلها", "Only 3 favorites. Choose one to replace"))
+                .setItems(favs.map { RadioService.station(it)?.label ?: it }.toTypedArray()) { _, i ->
+                    favs[i] = id; Prefs.setFavRadios(this, favs); done(L.t("أضيفت للمفضلة: ", "Added to favorites: ") + name) }
+                .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+        }
     }
 
-
-
-    /** Which favorite button to change (the two buttons on the radio card). */
-    private fun favSlotDialog() {
-        val names = (0..1).map { (if (it == 0) "1️⃣ " else "2️⃣ ") + (RadioService.station(Prefs.favRadio(this, it))?.label ?: "") }
-        AlertDialog.Builder(this)
-            .setTitle(L.t("اختر الزر الذي تريد تغييره", "Choose the button to change"))
-            .setItems(names.toTypedArray()) { _, i -> favRadioDialog(i) }
-            .setNegativeButton(L.t("إغلاق", "Close"), null)
-            .show()
-    }
-
-    /** Put a station on favorite button [slot] (0 or 1). */
-    private fun favRadioDialog(slot: Int) {
-        val st = RadioService.STATIONS
-        val cur = Prefs.favRadio(this, slot)
-        val items = st.map { (if (it.id == cur) "⭐ " else "📻 ") + it.label }
-        AlertDialog.Builder(this)
-            .setTitle(L.t("اختر إذاعة للزر ${slot + 1}", "Choose a station for button ${slot + 1}"))
-            .setItems(items.toTypedArray()) { _, i ->
-                val other = Prefs.favRadio(this, 1 - slot)
-                // Same station on both buttons: swap them
-                if (st[i].id == other) Prefs.setFavRadio(this, 1 - slot, cur)
-                Prefs.setFavRadio(this, slot, st[i].id)
-                radioLastShown = ""
-                showRadioBar()
-                toast(L.t("تم الحفظ ⭐ ", "Saved ⭐ ") + st[i].short)
-            }
-            .setNegativeButton(L.t("إلغاء", "Cancel"), null)
-            .show()
+    /** Night look: a thin dark edge around important text so it stays clear. */
+    private fun outline(tv: TextView) {
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        if (night) tv.setShadowLayer(dp(2).toFloat(), 0f, 0f, Color.BLACK) else tv.setShadowLayer(0f, 0f, 0f, 0)
     }
 
     private fun suhoorTime(m: Int): String = when {
@@ -1823,20 +1783,27 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.rootFrame).layoutDirection =
             View.LAYOUT_DIRECTION_RTL  // same layout in every language
         fun b(id: Int, ar: String, en: String) { findViewById<TextView>(id).text = L.t(ar, en) }
-        findViewById<TextView>(R.id.btnLang).text = "🌐 " + L.code()
+        findViewById<TextView>(R.id.btnLang).text = L.code()
         b(R.id.btnGoText, "أقرب مسجد", "Nearest mosque")
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
         b(R.id.tvServices, "القرآن والذكر", "Quran & Dhikr")
         b(R.id.tvGrpMosques, "المساجد", "Mosques")
         b(R.id.tvGrpContact, "مركز الدعم والتواصل", "Support & contact")
-        b(R.id.btnWaHelp, "💬 واتساب للمساعدة", "💬 WhatsApp help")
-        b(R.id.btnTelegram, "✈️ قناة تليجرام", "✈️ Telegram channel")
+        b(R.id.btnWaHelp, "واتساب للمساعدة", "WhatsApp help")
+        b(R.id.btnTelegram, "قناة تليجرام", "Telegram channel")
         b(R.id.tileIslamText, "تعرّف على الإسلام", "Discover Islam")
         b(R.id.tvRecommended, "تطبيقات ومواقع ننصح بها", "Recommended apps and sites")
         b(R.id.btnPrivacy, "سياسة الخصوصية", "Privacy policy")
         b(R.id.btnAbout, "عن أقرب مسجد", "About Aqrab Masjid")
-        b(R.id.radioLabel, "اختر البث", "Choose a station")
-        b(R.id.radioRecs, "🎧 تسجيلاتي", "🎧 My clips")
+        b(R.id.radioLabel, "الإذاعة المفضلة", "Favorite radio")
+        b(R.id.radioRecs, "تسجيلاتي", "My clips")
+        b(R.id.tvStations, "الإذاعات", "Radio stations")
+        b(R.id.tvStationsHint, "اضغط مرة للتشغيل · اضغط مطولاً للإضافة إلى المفضلة (٣ فقط)",
+            "Tap to play · long press to add to favorites (3 only)")
+        // Night look: clear edge around the main texts
+        for (id in listOf(R.id.tvHeroLabel, R.id.tvHeroName, R.id.tvHeroAdhan, R.id.tvIqamaLeft, R.id.btnGoText,
+                R.id.btnJamiText, R.id.tvMode, R.id.radioName, R.id.radioStatus, R.id.tvStations))
+            findViewById<TextView>(id)?.let { outline(it) }
         b(R.id.tileQuranText, "القرآن", "Quran")
         b(R.id.tileAdhkarText, "الأذكار", "Adhkar")
         b(R.id.tileQiratText, "قيراط", "Qirat")
@@ -1881,7 +1848,10 @@ class MainActivity : Activity() {
         val big = drive
         // Driving: the car part fills the whole screen (card, buttons, ayah, switch spread out)
         val car = findViewById<LinearLayout>(R.id.carSection)
-        car.layoutParams = car.layoutParams.also { it.height = if (big) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT }
+        val sv0 = findViewById<View>(R.id.rootScroll)
+        fun carHeight() = if (big && sv0.height > 0) sv0.height - sv0.paddingTop - sv0.paddingBottom else ViewGroup.LayoutParams.WRAP_CONTENT
+        car.layoutParams = car.layoutParams.also { it.height = carHeight() }
+        if (big && sv0.height == 0) sv0.post { car.layoutParams = car.layoutParams.also { it.height = carHeight() } }
         fun weigh(id: Int, w: Float) {
             val v = findViewById<View>(id)
             val lp = v.layoutParams as LinearLayout.LayoutParams

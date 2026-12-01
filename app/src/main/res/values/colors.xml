@@ -6,26 +6,26 @@
     <color name="gold">#C9A227</color>
 
     <!-- Day colors (night versions are in values-night/colors.xml) -->
-    <color name="bg">#F4F1EA</color>
+    <color name="bg">#F7F5EF</color>
     <color name="surface">#FFFFFF</color>
-    <color name="stroke">#12000000</color>
+    <color name="stroke">#33000000</color>
     <color name="row_on">#D6ECE1</color>
     <color name="tonal">#EAF2EC</color>
-    <color name="text_primary">#16231C</color>
-    <color name="text_secondary">#4A5650</color>
-    <color name="text_hint">#5C6660</color>
-    <color name="accent_text">#0A4A37</color>
+    <color name="text_primary">#05110B</color>
+    <color name="text_secondary">#25302A</color>
+    <color name="text_hint">#38423C</color>
+    <color name="accent_text">#063826</color>
     <color name="outline_stroke">#0F6B4F</color>
-    <color name="title_text">#0A4A37</color>
-    <color name="icon">#0F6B4F</color>
+    <color name="title_text">#063826</color>
+    <color name="icon">#0A5A41</color>
     <color name="car_panel">#E3EEE7</color>
-    <color name="card_border">#D4BC74</color>
+    <color name="card_border">#A8892E</color>
     <!-- "Nearest Jami" outline button: gold text and border -->
-    <color name="jami_gold">#8C6A0E</color>
+    <color name="jami_gold">#6B4F00</color>
     <!-- Radio card: selected / not selected station -->
     <color name="station_sel_bg">#E7F5EC</color>
-    <color name="station_sel_stroke">#22A55A</color>
-    <color name="station_idle_stroke">#14000000</color>
+    <color name="station_sel_stroke">#0F7A3D</color>
+    <color name="station_idle_stroke">#4D000000</color>
     <!-- Notification countdown (clear on light and dark) -->
     <color name="notif_count">#0F6B4F</color>
 </resources>
