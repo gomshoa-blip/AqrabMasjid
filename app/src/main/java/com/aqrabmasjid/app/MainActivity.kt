@@ -1206,7 +1206,13 @@ class MainActivity : Activity() {
         fillRadioList(cur, st)
 
         // Middle button: pause while sound is wanted, play otherwise; spinner while connecting / retrying
-        findViewById<TextView>(R.id.radioPlay)?.text = if (wantSound) L.t("إيقاف", "Stop") else L.t("تشغيل", "Play")
+        findViewById<TextView>(R.id.radioPlay)?.let { pb ->
+            pb.text = if (wantSound) L.t("إيقاف", "Stop") else L.t("تشغيل", "Play")
+            val ic = getDrawable(if (wantSound) R.drawable.ic_stop else R.drawable.ic_play)?.mutate()
+            ic?.setTint(0xFF1B1606.toInt())
+            ic?.setBounds(0, 0, dp(30), dp(30))
+            pb.setCompoundDrawablesRelative(ic, null, null, null)
+        }
         val spin = findViewById<android.widget.ProgressBar>(R.id.radioSpin)
         spin?.visibility = if (st == RadioService.Status.LOADING || st == RadioService.Status.LOST) View.VISIBLE else View.GONE
         spin?.indeterminateTintList = android.content.res.ColorStateList.valueOf(
@@ -2026,8 +2032,10 @@ class MainActivity : Activity() {
             val v = findViewById<View>(id)
             v.layoutParams = v.layoutParams.also { it.height = if (big) ViewGroup.LayoutParams.MATCH_PARENT else dp(62) }
         }
-        findViewById<TextView>(R.id.btnGoText).textSize = if (big) 30f else 23f
-        findViewById<TextView>(R.id.btnJamiText).textSize = if (big) 30f else 23f
+        // Mosque button words shrink by themselves to fit on one line (no cut text)
+        for (id in listOf(R.id.btnGoText, R.id.btnJamiText))
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                findViewById(id), 12, if (big) 30 else 24, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         findViewById<View>(R.id.ring).requestLayout()
         tvHeroName.post { sizeHeroName() }
         // Keep the screen on while the short (car) view is shown

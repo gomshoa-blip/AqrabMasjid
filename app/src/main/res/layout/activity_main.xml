@@ -293,16 +293,20 @@
 
                 <LinearLayout
                     android:id="@+id/btnGoTexts"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/btnGoText"
                         android:maxLines="1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="12sp"
+                        android:autoSizeMaxTextSize="30sp"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
                         android:text="أقرب مسجد"
                         android:textColor="#1B1606"
                         android:textSize="18sp"
@@ -349,10 +353,13 @@
 
                 <TextView
                     android:id="@+id/btnJamiText"
-                        android:maxLines="1"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:maxLines="1"
+                    android:gravity="center"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="12sp"
+                    android:autoSizeMaxTextSize="30sp"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:text="أقرب جامع"
                     android:textColor="@color/jami_gold"
                     android:textSize="17sp"
@@ -431,50 +438,45 @@
                     android:baselineAligned="false"
                     android:orientation="horizontal" />
 
-                <!-- Now playing + play / stop -->
-                <LinearLayout
+                <!-- Play / stop: big, in the middle -->
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ProgressBar
-                        android:id="@+id/radioSpin"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_marginEnd="6dp"
-                        android:indeterminate="true"
-                        android:indeterminateTint="#E0B84A"
-                        android:visibility="gone" />
+                    android:layout_marginTop="14dp">
 
                     <TextView
                         android:id="@+id/radioName"
                         android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical|start"
-                        android:maxLines="2"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:layout_height="0dp"
+                        android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/radioPlay"
                         android:layout_width="wrap_content"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="8dp"
-                        android:minWidth="96dp"
-                        android:background="@drawable/bg_btn_jami_outline"
+                        android:layout_height="64dp"
+                        android:layout_gravity="center"
+                        android:minWidth="190dp"
+                        android:background="@drawable/bg_gold_cta"
                         android:clickable="true"
+                        android:elevation="4dp"
                         android:focusable="true"
                         android:gravity="center"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp"
-                        android:textColor="@color/jami_gold"
-                        android:textSize="16sp"
+                        android:drawablePadding="10dp"
+                        android:paddingStart="24dp"
+                        android:paddingEnd="24dp"
+                        android:textColor="#1B1606"
+                        android:textSize="22sp"
                         android:textStyle="bold" />
-                </LinearLayout>
+
+                    <ProgressBar
+                        android:id="@+id/radioSpin"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center_vertical|end"
+                        android:indeterminate="true"
+                        android:indeterminateTint="#E0B84A"
+                        android:visibility="gone" />
+                </FrameLayout>
             </LinearLayout>
 
             <LinearLayout
