@@ -115,9 +115,12 @@
         <activity
             android:name=".RewardsActivity"
             android:exported="false"
-            android:label="الأجور الربانية" />
+            android:label="فضائل وأجور" />
         <receiver
             android:name=".RewardsReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".GentleReceiver"
             android:exported="false" />
 
         <!-- Section 19: water for mosques (site /suqya/) -->

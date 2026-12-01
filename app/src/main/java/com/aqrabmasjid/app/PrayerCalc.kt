@@ -136,6 +136,14 @@ object PrayerCalc {
         return DayTimes(list, name, ramadan)
     }
 
+    /** Sunrise (shuruq) for the day that contains [dayMillis]. */
+    fun sunrise(c: Context, lat: Double, lng: Double, dayMillis: Long): Long {
+        val (m, _) = method(c, lat, lng)
+        val cal = Calendar.getInstance().apply { timeInMillis = dayMillis }
+        val date = DateComponents(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
+        return PrayerTimes(Coordinates(lat, lng), date, m.parameters.also { it.madhab = Madhab.SHAFI }).sunrise.time
+    }
+
     /** Today + tomorrow, sorted. */
     fun upcoming(c: Context, lat: Double, lng: Double, now: Long = System.currentTimeMillis()): List<PrayerTime> =
         day(c, lat, lng, now).list + day(c, lat, lng, now + DAY).list

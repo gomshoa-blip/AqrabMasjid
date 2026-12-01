@@ -65,6 +65,7 @@ class MainActivity : Activity() {
                 }
             }
             if (RadioService.current != null) { showRadioBar(); delay = 1_000L }
+            else if (RadioRecorder.recording) { finishRec(); showSaveButton() }
             handler.postDelayed(this, delay)
         }
     }
@@ -130,6 +131,7 @@ class MainActivity : Activity() {
         tvHeroName = findViewById(R.id.tvHeroName)
         tvHeroAdhan = findViewById(R.id.tvHeroAdhan)
         ring = findViewById(R.id.ring)
+        ring.bar = true
         tvMethod = findViewById(R.id.tvMethod)
         tvStatus = findViewById(R.id.tvStatus)
         layoutTimes = findViewById(R.id.layoutTimes)
@@ -188,6 +190,23 @@ class MainActivity : Activity() {
         }
         findViewById<View>(R.id.tileIslam).setOnClickListener { discoverIslamDialog() }
         findViewById<View>(R.id.tileShare).setOnClickListener { share() }
+        findViewById<View>(R.id.tileGcal).setOnClickListener { startActivity(Intent(this, CalExportActivity::class.java)) }
+        findViewById<View>(R.id.btnEmail).setOnClickListener {
+            val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Config.CONTACT_EMAIL))
+                .putExtra(Intent.EXTRA_SUBJECT, L.t("أقرب مسجد", "Aqrab Masjid"))
+            try { startActivity(i) } catch (_: Exception) { toast(Config.CONTACT_EMAIL) }
+        }
+        findViewById<View>(R.id.btnAtheer).setOnClickListener { openStore(null, "Atheer Radio MP3Quran") }
+        findViewById<View>(R.id.btnHisn).setOnClickListener { openStore(null, "حصن المسلم") }
+        // The alerts switch is gone: alerts are set per prayer on the alerts page, so keep them on
+        getSharedPreferences("ui", MODE_PRIVATE).let { ui ->
+            if (!ui.getBoolean("alertsSwitchGone", false)) {
+                Prefs.setAlerts(this, true); Alerts.scheduleNext(this)
+                // The rewards log is gone: stop its evening "log your day" reminder
+                Rewards.save(this, false, Rewards.evTime(this), Rewards.friOn(this), Rewards.rawOn(this))
+                ui.edit().putBoolean("alertsSwitchGone", true).apply()
+            }
+        }
         findViewById<View>(R.id.tileAdd).setOnClickListener { addMosqueDialog() }
         findViewById<View>(R.id.btnPrivacy).setOnClickListener { openUrl(Config.PRIVACY_URL) }
         // Suggest a feature / report a problem: our contact form (kind already chosen)
@@ -243,47 +262,45 @@ class MainActivity : Activity() {
         tvGregorian.setOnClickListener { startActivity(Intent(this, CalendarActivity::class.java)) }
         findViewById<View>(R.id.btnTheme).let { th ->
             val parent = th.parent as ViewGroup
-            parent.addView(TextView(this).apply {
+            // Hijri / Gregorian calendar and gentle reminders: right under the prayer times
+            val home = findViewById<ViewGroup>(R.id.homeSection)
+            val afterTimes = home.indexOfChild(tvMethod) + 1
+            home.addView(TextView(this).apply {
                 text = L.t("📅 التقويم الهجري والميلادي  ›", "📅 Hijri & Gregorian calendar  ›")
-                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+                textSize = 15f; setTypeface(typeface, Typeface.BOLD)
+                setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(Intent(this@MainActivity, CalendarActivity::class.java)) }
-            }, parent.indexOfChild(th) + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-            // Section 14: prayer times to Google Calendar
-            parent.addView(TextView(this).apply {
-                text = L.t("📤 أضف الأذان والإقامة إلى Google Calendar  ›", "📤 Add adhan and iqama to Google Calendar  ›")
-                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
-                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
-                setOnClickListener { startActivity(Intent(this@MainActivity, CalExportActivity::class.java)) }
-            }, parent.indexOfChild(th) + 2, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            }, afterTimes, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            home.addView(gentleCard(), afterTimes + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
             // Section 15: travel mode, qasr and jam'
             parent.addView(TextView(this).apply {
                 text = L.t("🧳 صلاة المسافر: القصر والجمع  ›", "🧳 Prayer when travelling  ›")
                 textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(Intent(this@MainActivity, TravelActivity::class.java)) }
-            }, parent.indexOfChild(th) + 3, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            }, parent.indexOfChild(th) + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
             // Section 16: rewards (الأجور الربانية)
             parent.addView(TextView(this).apply {
-                text = L.t("🌿 الأجور الربانية: سجّل يومك  ›", "🌿 Rewards: log your day  ›")
+                text = L.t("🌿 فضائل وأجور: أحاديث صحيحة  ›", "🌿 Virtues and rewards: authentic hadith  ›")
                 textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
-            }, parent.indexOfChild(th) + 4, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            }, parent.indexOfChild(th) + 2, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
             // Home-screen tools (widgets): look and add to the screen
             parent.addView(TextView(this).apply {
                 text = L.t("أدوات الشاشة الرئيسية: الشكل والإضافة  ›", "Home screen widgets: look and add  ›")
                 textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(WidgetLookActivity.intent(this@MainActivity)) }
-            }, parent.indexOfChild(th) + 6, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            }, parent.indexOfChild(th) + 4, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
             // Section 19: water for mosques (سقيا المساجد)
             parent.addView(TextView(this).apply {
                 text = L.t("💧 سقيا المساجد: تبرع بالماء لمسجد  ›", "💧 Water for mosques  ›")
                 textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { Ga.ev(this@MainActivity, "main", "suqya", "tap"); startActivity(Intent(this@MainActivity, SuqyaActivity::class.java)) }
-            }, parent.indexOfChild(th) + 5, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            }, parent.indexOfChild(th) + 3, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         }
 
         // Car: riding dua and morning/evening adhkar when the phone connects to the car (Bluetooth)
@@ -624,7 +641,7 @@ class MainActivity : Activity() {
         val avail = info.width.toFloat()
         if (avail <= 0) { tvHeroName.post { sizeHeroName() }; return }
         // Biggest size that fits on one line; smaller cap while the ring is showing
-        val cap = dp(if (!ringOn) (if (drive) 130 else 80) else (if (drive) 64 else 46)).toFloat()
+        val cap = dp(if (!ringOn) (if (drive) 110 else 72) else (if (drive) 80 else 56)).toFloat()
         val p = android.graphics.Paint(tvHeroName.paint)
         p.textSize = 100f
         val w = p.measureText(tvHeroName.text.toString()).coerceAtLeast(1f)
@@ -1228,22 +1245,37 @@ class MainActivity : Activity() {
 
     private fun mmss(sec: Long) = String.format(L.locale, "%d:%02d", sec / 60, sec % 60)
 
+    /** "Record" button: shows the time while recording. Stops by itself if the radio stops. */
     private fun showSaveButton() {
         val v = findViewById<TextView>(R.id.radioSave) ?: return
-        val ms = RadioRecorder.bufferedMs()
-        v.alpha = if (ms > 0) 1f else 0.55f
-        v.text = if (ms >= RadioRecorder.KEEP_MS - 1000 || ms == 0L) L.t("احفظ آخر ٣ دقائق", "Save last 3 min")
-            else L.t("احفظ آخر ", "Save last ") + mmss(ms / 1000)
+        if (RadioRecorder.recording && RadioService.current == null) finishRec()
+        if (RadioRecorder.recording) {
+            val sec = (System.currentTimeMillis() - RadioRecorder.recStartedAt) / 1000
+            v.text = L.t("إيقاف التسجيل  ", "Stop recording  ") + mmss(sec)
+            v.setTextColor(0xFFE5484D.toInt()); v.alpha = 1f
+        } else {
+            v.text = L.t("تسجيل", "Record")
+            v.setTextColor(getColor(R.color.text_primary))
+            v.alpha = if (RadioService.current != null && !RadioService.paused) 1f else 0.55f
+        }
     }
 
+    private fun finishRec() {
+        val f = RadioRecorder.stopRec()
+        if (f == null) toast(L.t("لم يُسجَّل شيء", "Nothing was recorded"))
+        else toast(L.t("تم حفظ التسجيل في «تسجيلاتي» (", "Saved in My clips (") + mmss(RadioRecorder.seconds(f)) + ")")
+    }
+
+    /** Tap once to start recording the radio, tap again to stop and save (10 minutes at most). */
     private fun saveRadioClip() {
-        val id = RadioRecorder.station
-        if (RadioRecorder.bufferedMs() < 2000 || id == null) {
-            toast(L.t("شغّل الإذاعة أولاً، ثم اضغط حفظ", "Play the radio first, then press Save")); return
+        if (RadioRecorder.recording) { finishRec(); showSaveButton(); return }
+        val id = RadioService.current
+        if (id == null || RadioService.paused || RadioRecorder.station != id) {
+            toast(L.t("شغّل الإذاعة أولاً، ثم اضغط تسجيل", "Play the radio first, then press Record")); return
         }
-        val f = try { RadioRecorder.save(this, id) } catch (_: Exception) { null }
-        if (f == null) { toast(L.t("تعذر الحفظ", "Could not save")); return }
-        toast(L.t("تم الحفظ ✅ في «تسجيلاتي» (", "Saved ✅ in My clips (") + mmss(RadioRecorder.seconds(f)) + ")")
+        if (RadioRecorder.startRec(this, id)) toast(L.t("بدأ التسجيل · اضغط مرة أخرى للإيقاف", "Recording · tap again to stop"))
+        showSaveButton()
+        handler.removeCallbacks(ringTick); handler.post(ringTick)
     }
 
     private var clipPlaying: java.io.File? = null
@@ -1393,7 +1425,10 @@ class MainActivity : Activity() {
         handler.removeCallbacks(ringTick); handler.post(ringTick)   // refresh the status every second
     }
 
-    /** A plain station square: name only (no icons). Playing = green frame, favorite = gold frame. */
+    /**
+     * Station square: short name big, full name small under it, moving wave while it plays.
+     * Playing = green frame, favorite = gold frame. Tap = play / stop, long press = favorite.
+     */
     private fun stationTile(stn: RadioService.Station, cur: String?, st: RadioService.Status, small: Boolean): View {
         val mine = stn.id == cur && !RadioService.paused
         val loading = mine && (st == RadioService.Status.LOADING || st == RadioService.Status.LOST)
@@ -1402,7 +1437,7 @@ class MainActivity : Activity() {
         val t = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
-            minimumHeight = dp(if (small) 84 else 110)
+            minimumHeight = dp(if (small) 92 else 86)
             setPadding(dp(6), dp(8), dp(6), dp(8))
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
@@ -1416,27 +1451,33 @@ class MainActivity : Activity() {
             contentDescription = stn.label
         }
         t.addView(TextView(this).apply {
-            text = if (small) stn.short else stn.label
-            textSize = if (small) 15f else 15f; maxLines = 3; gravity = android.view.Gravity.CENTER
+            text = stn.short
+            textSize = if (small) 18f else 17f; maxLines = 2; gravity = android.view.Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(getColor(if (mine) R.color.title_text else R.color.text_primary))
             outline(this)
         }, LinearLayout.LayoutParams(-1, -2))
-        val state = when {
-            loading -> L.t("جاري الاتصال", "Connecting")
-            live -> L.t("مباشر", "Live")
-            !small && fav -> L.t("في المفضلة", "Favorite")
-            else -> ""
-        }
-        if (state.isNotEmpty()) t.addView(TextView(this).apply {
-            text = state; textSize = 13f; gravity = android.view.Gravity.CENTER
-            setTextColor(getColor(if (mine) R.color.station_sel_stroke else R.color.jami_gold))
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        if (stn.label != stn.short) t.addView(TextView(this).apply {
+            text = stn.label
+            textSize = 12f; maxLines = 2; gravity = android.view.Gravity.CENTER
+            setTextColor(getColor(R.color.text_secondary))
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(2) })
+        if (live) t.addView(android.widget.ImageView(this).apply {   // moving wave on the station that plays
+            setImageResource(R.drawable.anim_wave)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.station_sel_stroke))
+            post { (drawable as? android.graphics.drawable.AnimationDrawable)?.start() }
+        }, LinearLayout.LayoutParams(dp(54), dp(18)).also { it.topMargin = dp(4); it.gravity = android.view.Gravity.CENTER_HORIZONTAL })
+        else if (loading) t.addView(TextView(this).apply {
+            text = L.t("جاري الاتصال", "Connecting"); textSize = 12f; gravity = android.view.Gravity.CENTER
+            setTextColor(getColor(R.color.jami_gold)); setTypeface(typeface, android.graphics.Typeface.BOLD)
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
         t.setOnClickListener { tapStation(stn.id, cur, st) }
         t.setOnLongClickListener { toggleFav(stn.id); true }
         return t
     }
+
+    /** Order of the station squares. */
+    private val stationOrder = listOf("quran", "sunnah", "sabah", "masa", "mukhtasar", "siyra", "anbiya", "urdu", "spanish", "french")
 
     /** Quick player: the 3 favorites side by side (tap = play / stop, long press = remove). */
     private fun fillFavRow(cur: String?, st: RadioService.Status) {
@@ -1464,7 +1505,8 @@ class MainActivity : Activity() {
     private fun fillRadioList(cur: String?, st: RadioService.Status) {
         val box = findViewById<LinearLayout>(R.id.radioList) ?: return
         box.removeAllViews()
-        for (pair in RadioService.STATIONS.chunked(2)) {
+        val list = RadioService.STATIONS.sortedBy { stationOrder.indexOf(it.id).let { i -> if (i < 0) 99 else i } }
+        for (pair in list.chunked(2)) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             for (stn in pair) row.addView(stationTile(stn, cur, st, false),
                 LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
@@ -1491,6 +1533,67 @@ class MainActivity : Activity() {
                     favs[i] = id; Prefs.setFavRadios(this, favs); done(L.t("أضيفت للمفضلة: ", "Added to favorites: ") + name) }
                 .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
         }
+    }
+
+    /** Gentle reminders card: today's short authentic dhikr / hadith, and a button for the reminders. */
+    private fun gentleCard(): View {
+        val it0 = Gentle.today()
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setBackgroundResource(R.drawable.bg_station_idle)
+            addView(TextView(this@MainActivity).apply {
+                text = L.t("🌿 تذكيرات لطيفة", "🌿 Gentle reminders"); textSize = 17f
+                setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.title_text))
+            })
+            addView(TextView(this@MainActivity).apply {
+                text = Gentle.text(it0); textSize = 17f; setLineSpacing(0f, 1.3f)
+                setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
+            }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(8) })
+            addView(TextView(this@MainActivity).apply {
+                text = Gentle.source(it0); textSize = 13f; setTextColor(getColor(R.color.text_secondary))
+            }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
+            addView(TextView(this@MainActivity).apply {
+                text = L.t("التنبيهات: الضحى، آخر ساعة من الجمعة، الثلث الأخير  ›", "Alerts: Duha, last hour of Friday, last third  ›")
+                textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.jami_gold))
+                setPadding(0, dp(10), 0, dp(2)); isClickable = true
+                setOnClickListener { gentleDialog() }
+            })
+        }
+    }
+
+    /** On / off for each gentle reminder (phone notifications). */
+    private fun gentleDialog() {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(8)) }
+        fun sw(label: String, on: Boolean, change: (Boolean) -> Unit) = box.addView(Switch(this).apply {
+            text = label; textSize = 15f; isChecked = on; setTextColor(getColor(R.color.text_primary))
+            setPadding(0, dp(10), 0, dp(10))
+            setOnCheckedChangeListener { _, v -> change(v); Ga.ev(this@MainActivity, "gentle", label.take(20), if (v) "on" else "off") }
+        })
+        val dailyBtn = TextView(this)
+        fun dailyLabel() { dailyBtn.text = L.t("وقت التذكير اليومي: ", "Daily reminder time: ") + Gentle.dailyTime(this) + "  ›" }
+        sw(L.t("تذكير لطيف كل يوم", "A gentle reminder every day"), Gentle.dailyOn(this)) { Gentle.set(this, "g_daily", it) }
+        box.addView(dailyBtn.apply {
+            textSize = 14f; setTextColor(getColor(R.color.jami_gold)); setPadding(0, dp(2), 0, dp(10)); dailyLabel()
+            setOnClickListener {
+                val (h, m) = Gentle.dailyTime(this@MainActivity).split(":").map { it.toIntOrNull() ?: 0 }
+                android.app.TimePickerDialog(this@MainActivity, { _, hh, mm ->
+                    Gentle.setDailyTime(this@MainActivity, String.format(java.util.Locale.US, "%02d:%02d", hh, mm)); dailyLabel()
+                }, h, m, false).show()
+            }
+        })
+        sw(L.t("صلاة الضحى (بعد الشروق بـ ٢٠ دقيقة)", "Duha prayer (20 min after sunrise)"), Gentle.duhaOn(this)) { Gentle.set(this, "g_duha", it) }
+        sw(L.t("آخر ساعة من يوم الجمعة (للدعاء)", "Last hour of Friday (for du'a)"), Gentle.friHourOn(this)) { Gentle.set(this, "g_frihour", it) }
+        sw(L.t("الثلث الأخير من الليل", "The last third of the night"), Gentle.thirdOn(this)) { Gentle.set(this, "g_third", it) }
+        sw(L.t("التبكير للجمعة (صباح الجمعة)", "Go early to Jumuah (Friday morning)"), Rewards.friOn(this)) {
+            Rewards.save(this, false, Rewards.evTime(this), it, Rewards.rawOn(this)) }
+        sw(L.t("السنن الرواتب (بعد أذان الظهر)", "Sunnah prayers (after Dhuhr adhan)"), Rewards.rawOn(this)) {
+            Rewards.save(this, false, Rewards.evTime(this), Rewards.friOn(this), it) }
+        AlertDialog.Builder(this)
+            .setTitle(L.t("تذكيرات لطيفة", "Gentle reminders"))
+            .setView(android.widget.ScrollView(this).apply { addView(box) })
+            .setPositiveButton(L.t("تم", "Done")) { _, _ -> checkAlerts() }
+            .show()
     }
 
     /** Night look: a thin dark edge around important text so it stays clear. */
@@ -1810,9 +1913,15 @@ class MainActivity : Activity() {
         b(R.id.btnAbout, "عن أقرب مسجد", "About Aqrab Masjid")
         b(R.id.radioLabel, "الإذاعة المفضلة", "Favorite radio")
         b(R.id.radioRecs, "تسجيلاتي", "My clips")
-        b(R.id.tvStations, "الإذاعات", "Radio stations")
-        b(R.id.tvStationsHint, "اضغط مرة للتشغيل · اضغط مطولاً للإضافة إلى المفضلة (٣ فقط)",
-            "Tap to play · long press to add to favorites (3 only)")
+        run {
+            val head = L.t("📻 الإذاعات", "📻 Radio stations")
+            val hint = L.t("اضغط مرة للتشغيل، ومطولاً للإضافة إلى المفضلة (٣ فقط)", "Tap to play, long press to add to favorites (3 only)")
+            val sp = android.text.SpannableString("$head   $hint")
+            sp.setSpan(android.text.style.RelativeSizeSpan(0.66f), head.length, sp.length, 0)
+            sp.setSpan(android.text.style.ForegroundColorSpan(getColor(R.color.text_secondary)), head.length, sp.length, 0)
+            findViewById<TextView>(R.id.tvStations).text = sp
+            findViewById<View>(R.id.tvStationsHint).visibility = View.GONE
+        }
         // Night look: clear edge around the main texts
         for (id in listOf(R.id.tvHeroLabel, R.id.tvHeroName, R.id.tvHeroAdhan, R.id.tvIqamaLeft, R.id.btnGoText,
                 R.id.btnJamiText, R.id.tvMode, R.id.radioName, R.id.radioStatus, R.id.tvStations))
@@ -1821,7 +1930,11 @@ class MainActivity : Activity() {
         b(R.id.tileAdhkarText, "الأذكار", "Adhkar")
         b(R.id.tileQiratText, "قيراط", "Qirat")
         b(R.id.btnQibla, "القبلة", "Qibla")
-        b(R.id.tileShareText, "شارك", "Share")
+        b(R.id.tileShareText, "شارك التطبيق", "Share the app")
+        b(R.id.tileGcalText, "الأذان والإقامة في Google Calendar", "Adhan & iqama to Google Calendar")
+        b(R.id.btnEmail, "البريد الإلكتروني", "Email")
+        b(R.id.btnAtheerText, "إذاعة أثير", "Atheer Radio")
+        b(R.id.btnHisnText, "حصن المسلم", "Hisn al-Muslim")
         b(R.id.tileAddText, "أضف مسجد", "Add a mosque")
         b(R.id.tileNearText, "خريطة المساجد والمقابر", "Mosques & cemeteries map")
         b(R.id.tvMore, "المزيد", "More")
@@ -1856,7 +1969,7 @@ class MainActivity : Activity() {
         // The button shows where it will take you: wheel -> driving, house -> full app
         // Main screen = car part only. "More" opens the rest; "Hide" closes it.
         findViewById<android.widget.ImageView>(R.id.icMode).setImageResource(if (drive) R.drawable.ic_apps else R.drawable.ic_up)
-        findViewById<TextView>(R.id.tvMode).text = if (drive) L.t("المزيد", "More") else L.t("إخفاء", "Hide")
+        findViewById<TextView>(R.id.tvMode).text = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
         // Driving: bigger card and buttons so they are easy to read and tap in the car
         val big = drive
         // Driving: the car part fills the whole screen (card, buttons, ayah, switch spread out)
@@ -1875,14 +1988,14 @@ class MainActivity : Activity() {
         weigh(R.id.hero, 1f)
         // Buttons: fixed height, icon above the words in driving mode
         findViewById<View>(R.id.ctaRow).layoutParams = findViewById<View>(R.id.ctaRow).layoutParams.also {
-            it.height = if (big) dp(150) else ViewGroup.LayoutParams.WRAP_CONTENT
+            it.height = if (big) dp(100) else ViewGroup.LayoutParams.WRAP_CONTENT
         }
         for (id in listOf(R.id.btnGo, R.id.btnJami)) {
             val b = findViewById<LinearLayout>(id)
-            b.orientation = if (big) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-            b.gravity = if (big) android.view.Gravity.CENTER else android.view.Gravity.CENTER_VERTICAL
+            b.orientation = LinearLayout.VERTICAL
+            b.gravity = android.view.Gravity.CENTER
         }
-        findViewById<LinearLayout>(R.id.btnGoTexts).gravity = if (big) android.view.Gravity.CENTER_HORIZONTAL else android.view.Gravity.START
+        findViewById<LinearLayout>(R.id.btnGoTexts).gravity = android.view.Gravity.CENTER_HORIZONTAL
         // Card: in driving mode the info is on top and a bigger ring sits under it
         val row = findViewById<LinearLayout>(R.id.heroRow)
         val infoV = findViewById<View>(R.id.heroInfo)
@@ -1893,20 +2006,15 @@ class MainActivity : Activity() {
         for ((tv, bigSz, smallSz) in listOf(Triple(tvWeekday, 24f, 15f), Triple(tvClock, 24f, 15f),
                 Triple(tvHijri, 20f, 13f), Triple(tvGregorian, 20f, 13f)))
             tv.textSize = if (big) bigSz else smallSz
-        if (big) {
-            row.orientation = LinearLayout.VERTICAL
-            row.gravity = android.view.Gravity.CENTER
-            row.addView(infoV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            row.addView(ring, LinearLayout.LayoutParams(dp(210), dp(210)).also { it.topMargin = dp(16); it.gravity = android.view.Gravity.CENTER_HORIZONTAL })
-            row.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
-            row.addView(dateV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.gravity = android.view.Gravity.CENTER_HORIZONTAL })
-        } else {
-            row.orientation = LinearLayout.HORIZONTAL
-            row.gravity = android.view.Gravity.CENTER_VERTICAL
-            row.addView(ring, LinearLayout.LayoutParams(dp(160), dp(160)).also { it.marginEnd = dp(10) })
-            row.addView(infoV, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            (infoV as LinearLayout).addView(dateV)
-        }
+        // Info on top, then the straight countdown line (full width), then the date
+        row.orientation = LinearLayout.VERTICAL
+        row.gravity = android.view.Gravity.CENTER_HORIZONTAL
+        row.addView(infoV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        ring.barDp = if (big) 84 else 64
+        row.addView(ring, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = dp(8) })
+        if (big) row.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        row.addView(dateV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).also {
+            it.gravity = android.view.Gravity.CENTER_HORIZONTAL; it.topMargin = dp(8) })
         findViewById<View>(R.id.heroRow).layoutParams = findViewById<View>(R.id.heroRow).layoutParams.also {
             it.height = if (big) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
         }
@@ -1916,10 +2024,10 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.tvIqamaLeft).textSize = if (big) 20f else 15f
         for (id in listOf(R.id.btnGo, R.id.btnJami)) {
             val v = findViewById<View>(id)
-            v.layoutParams = v.layoutParams.also { it.height = if (big) ViewGroup.LayoutParams.MATCH_PARENT else dp(76) }
+            v.layoutParams = v.layoutParams.also { it.height = if (big) ViewGroup.LayoutParams.MATCH_PARENT else dp(62) }
         }
-        findViewById<TextView>(R.id.btnGoText).textSize = if (big) 24f else 18f
-        findViewById<TextView>(R.id.btnJamiText).textSize = if (big) 24f else 17f
+        findViewById<TextView>(R.id.btnGoText).textSize = if (big) 30f else 23f
+        findViewById<TextView>(R.id.btnJamiText).textSize = if (big) 30f else 23f
         findViewById<View>(R.id.ring).requestLayout()
         tvHeroName.post { sizeHeroName() }
         // Keep the screen on while the short (car) view is shown

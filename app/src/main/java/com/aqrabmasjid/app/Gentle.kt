@@ -1,0 +1,155 @@
+package com.aqrabmasjid.app
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import java.util.Calendar
+
+/**
+ * Gentle reminders (تذكيرات لطيفة):
+ * - a short authentic dhikr / hadith on the main screen, a new one every day
+ * - phone notifications the user can turn on or off: daily reminder, Duha prayer,
+ *   the last hour of Friday, the last third of the night.
+ */
+object Gentle {
+    private const val MIN = 60_000L
+    private fun sp(c: Context) = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE)
+
+    /** Arabic text, English text, source. */
+    data class Item(val ar: String, val en: String, val src: String, val srcEn: String)
+
+    val ITEMS = listOf(
+        Item("«كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم»",
+            "“Two words light on the tongue, heavy on the scale, loved by the Most Merciful: SubhanAllahi wa bihamdihi, SubhanAllahil-Azim.”",
+            "رواه البخاري ومسلم", "Bukhari and Muslim"),
+        Item("«من صلّى عليّ صلاةً صلّى الله عليه بها عشرًا»",
+            "“Whoever sends one blessing on me, Allah sends ten blessings on him.”",
+            "رواه مسلم", "Muslim"),
+        Item("«أحب الأعمال إلى الله أدومها وإن قلّ»",
+            "“The deeds most loved by Allah are those done regularly, even if small.”",
+            "رواه البخاري ومسلم", "Bukhari and Muslim"),
+        Item("«الكلمة الطيبة صدقة»",
+            "“A good word is charity.”",
+            "رواه البخاري ومسلم", "Bukhari and Muslim"),
+        Item("«من قال: سبحان الله وبحمده، في يوم مائة مرة، حُطّت خطاياه وإن كانت مثل زبد البحر»",
+            "“Whoever says SubhanAllahi wa bihamdihi a hundred times a day, his sins are wiped away even if they are like the foam of the sea.”",
+            "رواه البخاري ومسلم", "Bukhari and Muslim"),
+        Item("«تبسّمك في وجه أخيك لك صدقة»",
+            "“Your smile in the face of your brother is charity.”",
+            "رواه الترمذي وصححه الألباني", "At-Tirmidhi, graded authentic by Al-Albani"),
+        Item("«لا يزال لسانك رطبًا من ذكر الله»",
+            "“Keep your tongue moist with the remembrance of Allah.”",
+            "رواه الترمذي وابن ماجه وصححه الألباني", "At-Tirmidhi and Ibn Majah, graded authentic by Al-Albani"),
+        Item("«قل: لا حول ولا قوة إلا بالله، فإنها كنز من كنوز الجنة»",
+            "“Say: La hawla wa la quwwata illa billah, for it is one of the treasures of Paradise.”",
+            "رواه البخاري ومسلم", "Bukhari and Muslim"),
+        Item("«اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن»",
+            "“Fear Allah wherever you are, follow a bad deed with a good one to wipe it out, and treat people with good manners.”",
+            "رواه الترمذي وقال: حسن صحيح", "At-Tirmidhi (hasan sahih)"),
+        Item("«من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة»",
+            "“Whoever takes a path seeking knowledge, Allah makes easy for him a path to Paradise.”",
+            "رواه مسلم", "Muslim")
+    )
+
+    /** Today's item (changes every day). */
+    fun today(): Item = ITEMS[(Calendar.getInstance().get(Calendar.DAY_OF_YEAR)) % ITEMS.size]
+    fun text(i: Item) = L.t(i.ar, i.en)
+    fun source(i: Item) = L.t(i.src, i.srcEn)
+
+    // ---- Choices (on by default, except the night one) ----
+    fun dailyOn(c: Context) = sp(c).getBoolean("g_daily", true)
+    fun dailyTime(c: Context) = sp(c).getString("g_daily_t", "10:00") ?: "10:00"
+    fun duhaOn(c: Context) = sp(c).getBoolean("g_duha", true)
+    fun friHourOn(c: Context) = sp(c).getBoolean("g_frihour", true)
+    fun thirdOn(c: Context) = sp(c).getBoolean("g_third", false)
+    fun set(c: Context, key: String, on: Boolean) { sp(c).edit().putBoolean(key, on).apply(); schedule(c) }
+    fun setDailyTime(c: Context, t: String) { sp(c).edit().putString("g_daily_t", t).apply(); schedule(c) }
+
+    private fun pi(c: Context, kind: String, code: Int) = PendingIntent.getBroadcast(c, code,
+        Intent(c, GentleReceiver::class.java).putExtra("k", kind),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    fun schedule(c: Context) {
+        val app = c.applicationContext
+        val am = app.getSystemService(AlarmManager::class.java)
+        val now = System.currentTimeMillis()
+        val pd = pi(app, "daily", 120); val pu = pi(app, "duha", 121); val pf = pi(app, "frihour", 122); val pt = pi(app, "third", 123)
+        listOf(pd, pu, pf, pt).forEach { am.cancel(it) }
+        fun at(t: Long, p: PendingIntent) = am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p)
+        if (dailyOn(app)) {
+            val (h, m) = dailyTime(app).split(":").map { it.toIntOrNull() ?: 10 }
+            at(Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, m); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                if (timeInMillis <= now + 2_000) add(Calendar.DAY_OF_MONTH, 1)
+            }.timeInMillis, pd)
+        }
+        val (lat, lng) = Prefs.location(app) ?: return
+        val day = 24 * 60 * MIN
+        // Duha: 20 minutes after sunrise
+        if (duhaOn(app)) {
+            val t = listOf(0L, day).map { PrayerCalc.sunrise(app, lat, lng, now + it) + 20 * MIN }.firstOrNull { it > now + 2_000 }
+            if (t != null) at(t, pu)
+        }
+        // Last hour of Friday: one hour before Maghrib
+        if (friHourOn(app)) {
+            for (d in 0..7) {
+                val ms = now + d * day
+                if (Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.DAY_OF_WEEK) != Calendar.FRIDAY) continue
+                val mg = PrayerCalc.day(app, lat, lng, ms).list.first { it.prayer == Prayer.MAGHRIB }.adhan
+                if (mg - 60 * MIN > now + 2_000) { at(mg - 60 * MIN, pf); break }
+            }
+        }
+        // Last third of the night: from Maghrib to the next Fajr, the last third starts here
+        if (thirdOn(app)) {
+            for (d in -1..1) {
+                val ms = now + d * day
+                val mg = PrayerCalc.day(app, lat, lng, ms).list.first { it.prayer == Prayer.MAGHRIB }.adhan
+                val fj = PrayerCalc.day(app, lat, lng, ms + day).list.first { it.prayer == Prayer.FAJR }.adhan
+                val t = fj - (fj - mg) / 3
+                if (t > now + 2_000) { at(t, pt); break }
+            }
+        }
+    }
+
+    fun notify(c: Context, kind: String) {
+        L.init(c)
+        val it = today()
+        val (title, text) = when (kind) {
+            "duha" -> L.t("☀️ دخل وقت صلاة الضحى", "☀️ Time for the Duha prayer") to
+                L.t("«يُصبح على كل سُلامى من أحدكم صدقة… ويُجزئ من ذلك ركعتان يركعهما من الضحى» رواه مسلم",
+                    "“Every joint of yours owes a charity each morning… two rak'ahs of Duha are enough for that.” (Muslim)")
+            "frihour" -> L.t("🤲 آخر ساعة من يوم الجمعة", "🤲 The last hour of Friday") to
+                L.t("«…فالتمسوها آخر ساعة بعد العصر» رواه أبو داود والنسائي وصححه الألباني. أكثِر من الدعاء.",
+                    "“…seek it in the last hour after Asr.” (Abu Dawud, An-Nasa'i; graded authentic by Al-Albani). Make much du'a.")
+            "third" -> L.t("🌙 الثلث الأخير من الليل", "🌙 The last third of the night") to
+                L.t("«ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر، يقول: من يدعوني فأستجيب له» رواه البخاري ومسلم",
+                    "“Our Lord descends every night to the lowest heaven when the last third of the night remains, saying: Who calls on Me, that I may answer him?” (Bukhari, Muslim)")
+            else -> L.t("🌿 تذكير لطيف", "🌿 A gentle reminder") to (text(it) + "\n" + source(it))
+        }
+        Alerts.createChannel(c)
+        val open = PendingIntent.getActivity(c, 207, Intent(c, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(c, Alerts.channelFor(c))
+            .setSmallIcon(R.drawable.ic_stat_mosque)
+            .setContentTitle(title).setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(open).setAutoCancel(true)
+            .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
+            .setTimeoutAfter(if (kind == "frihour") 60 * MIN else 3 * 60 * MIN)
+            .build()
+        val id = when (kind) { "duha" -> 341; "frihour" -> 342; "third" -> 343; else -> 340 }
+        try { NotificationManagerCompat.from(c).notify(id, n) } catch (_: SecurityException) {}
+    }
+}
+
+class GentleReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        Gentle.notify(c, i.getStringExtra("k") ?: "daily")
+        Gentle.schedule(c)
+    }
+}

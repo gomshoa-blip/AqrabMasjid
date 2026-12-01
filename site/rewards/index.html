@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B100D">
-<title>الأجور الربانية – أقرب مسجد</title>
+<title>فضائل وأجور – أقرب مسجد</title>
 <meta name="description" content="سجّل يومك بلمسات: المشي إلى المسجد، تكبيرة الإحرام، الصف الأول، السنن الرواتب، القرآن، الأذكار، والتبكير للجمعة. مع فضائلها من الأحاديث الصحيحة وتقارير أسبوعية وشهرية">
 <link rel="canonical" href="https://masjid.gomshoa.com/rewards/">
 <link rel="icon" type="image/png" href="/icon-192.png">
@@ -48,6 +48,7 @@
   .note{font-size:.82rem;opacity:.75;margin-top:10px}
   #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#2ECC8A;color:#06140d;font-weight:800;padding:10px 16px;border-radius:999px;z-index:9}
   [hidden]{display:none!important}
+  .card:not([data-ga-sec=rewards_fadl]){display:none!important}
 </style>
 <script defer src="/ga.js"></script>
 </head>
@@ -150,7 +151,7 @@ if (q.get("lang") === "en") lang = "en"; else if (q.get("lang") === "ar") lang =
 const LETTERS = 536;   // about 323,000 letters / 604 pages
 const P5 = ["fajr","dhuhr","asr","maghrib","isha"];
 const T = {
-  ar:{title:"🌿 الأجور الربانية", lead:"سجّل يومك بلمسات، وتذكّر فضل كل عمل. كل شيء محفوظ في جوالك فقط.",
+  ar:{title:"فضائل وأجور", lead:"أحاديث صحيحة في فضل الأعمال. اضغط على أي عمل لتقرأ الحديث ومصدره.",
     day:"📝 يومي", today:"اليوم", wd:["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"], ago:d=>d===1?"أمس":"",
     names:{fajr:"الفجر",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"}, jumua:"الجمعة",
     thM:"🕌 بالمسجد", thT:"تكبيرة الإحرام", thR:"الصف الأول", thE:"بكّرت",
@@ -175,9 +176,9 @@ const T = {
     est:"الأرقام تقديرية للتشجيع فقط. الأجر عند الله، وهو بالنية والإخلاص. الحسنات = حروف القرآن × ١٠ + التهليل ١٠٠ حسنة.",
     rem:"🔔 تذكيرات لطيفة", rEv:"تذكير مسائي لتسجيل يومي", rFri:"تذكير التبكير للجمعة (صباح الجمعة)", rRaw:"تذكير السنن الرواتب (بعد أذان الظهر)",
     remSite:"التذكيرات تعمل في تطبيق أقرب مسجد على أندرويد.", remApp:"تُحفظ تلقائيًا.",
-    fadl:"📚 فضائل وأجور (أحاديث صحيحة)", fadlNote:"اخترنا أحاديث من الصحيحين وما صححه أو حسّنه أهل العلم. للمسائل الخاصة اسأل أهل العلم.",
+    fadl:"أحاديث صحيحة", fadlNote:"اخترنا أحاديث من الصحيحين وما صححه أو حسّنه أهل العلم. للمسائل الخاصة اسأل أهل العلم.",
     saved:"تم الحفظ", on:"✅", off:"☐"},
-  en:{title:"🌿 Rewards", lead:"Log your day in a few taps and remember the reward of each deed. Everything stays on your phone.",
+  en:{title:"Virtues and rewards", lead:"Authentic hadith on the virtue of good deeds. Tap a deed to read the hadith and its source.",
     day:"📝 My day", today:"Today", wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], ago:d=>d===1?"Yest.":"",
     names:{fajr:"Fajr",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha"}, jumua:"Jumuah",
     thM:"🕌 Mosque", thT:"First takbir", thR:"First row", thE:"Early",
@@ -202,7 +203,7 @@ const T = {
     est:"Numbers are estimates to encourage you. The reward is with Allah, by intention and sincerity. Good deeds = Quran letters × 10 + tahlil ×100 = 100.",
     rem:"🔔 Gentle reminders", rEv:"Evening reminder to log my day", rFri:"Friday morning: go early", rRaw:"Sunnah prayers (after Dhuhr adhan)",
     remSite:"Reminders work in the Aqrab Masjid Android app.", remApp:"Saved automatically.",
-    fadl:"📚 Virtues and rewards (authentic hadith)", fadlNote:"Hadith from Bukhari and Muslim, or graded authentic or good by scholars. Ask scholars about special cases.",
+    fadl:"Authentic hadith", fadlNote:"Hadith from Bukhari and Muslim, or graded authentic or good by scholars. Ask scholars about special cases.",
     saved:"Saved", on:"✅", off:"☐"}
 }[lang];
 const FADL = [

@@ -30,11 +30,61 @@ object RadioRecorder {
     @Synchronized fun clear() { chunks.clear(); startedAt = 0L }
 
     @Synchronized fun begin(stationId: String) {
-        if (station != stationId) { clear(); station = stationId }
+        if (station != stationId) { if (recording) stopRec(); clear(); station = stationId }
+    }
+
+    // ---- "Record" button: writes the radio to a file from now until Stop (10 minutes at most) ----
+    const val REC_MAX_MS = 10 * 60_000L
+    private var recOut: FileOutputStream? = null
+    private var recFile: File? = null
+    private var recSynced = false
+    @Volatile var recStartedAt = 0L
+        private set
+    val recording: Boolean get() = recOut != null
+
+    /** Start recording the station that plays now. */
+    @Synchronized fun startRec(c: Context, stationId: String): Boolean {
+        if (recOut != null) return false
+        val f = File(dir(c), "rec_${System.currentTimeMillis()}_0_$stationId.part")
+        recOut = try { FileOutputStream(f) } catch (_: Exception) { return false }
+        recFile = f; recSynced = false; recStartedAt = System.currentTimeMillis()
+        return true
+    }
+
+    /** Stop and keep the file (null if nothing was recorded). */
+    @Synchronized fun stopRec(): File? {
+        val out = recOut ?: return null
+        val f = recFile ?: return null
+        recOut = null; recFile = null
+        try { out.close() } catch (_: Exception) {}
+        val secs = (System.currentTimeMillis() - recStartedAt) / 1000
+        recStartedAt = 0L
+        if (f.length() < 2000) { f.delete(); return null }
+        val parts = f.name.removeSuffix(".part").split("_")
+        val done = File(f.parentFile, "rec_${parts.getOrNull(1)}_${secs}_${parts.getOrNull(3)}.$ext")
+        f.renameTo(done)
+        // Keep only the newest clips
+        (done.parentFile?.listFiles()?.filter { it.isFile && it.extension != "part" } ?: emptyList())
+            .sortedByDescending { it.lastModified() }.drop(MAX_FILES).forEach { it.delete() }
+        return done
+    }
+
+    private fun recWrite(b: ByteArray, off: Int, len: Int) {
+        val out = recOut ?: return
+        var o = off; var l = len
+        if (!recSynced) {   // start at the first audio frame so every player can read the file
+            var i = off
+            while (i < off + len - 1 && !((b[i].toInt() and 0xFF) == 0xFF && (b[i + 1].toInt() and 0xE0) == 0xE0)) i++
+            if (i >= off + len - 1) return
+            o = i; l = off + len - i; recSynced = true
+        }
+        try { out.write(b, o, l) } catch (_: Exception) { stopRec() }
+        if (System.currentTimeMillis() - recStartedAt > REC_MAX_MS) stopRec()
     }
 
     @Synchronized fun add(b: ByteArray, off: Int, len: Int) {
         if (len <= 0) return
+        recWrite(b, off, len)
         val now = System.currentTimeMillis()
         if (startedAt == 0L) startedAt = now
         chunks.addLast(now to b.copyOfRange(off, off + len))
@@ -52,7 +102,7 @@ object RadioRecorder {
 
     /** Saved clips, newest first. */
     fun list(c: Context): List<File> =
-        (dir(c).listFiles()?.filter { it.isFile && it.length() > 0 } ?: emptyList()).sortedByDescending { it.lastModified() }
+        (dir(c).listFiles()?.filter { it.isFile && it.length() > 0 && it.extension != "part" } ?: emptyList()).sortedByDescending { it.lastModified() }
 
     /** Save the last 3 minutes. Returns the new file, or null if there is nothing yet. */
     fun save(c: Context, stationId: String): File? {
