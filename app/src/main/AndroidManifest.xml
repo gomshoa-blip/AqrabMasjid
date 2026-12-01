@@ -120,6 +120,12 @@
             android:name=".RewardsReceiver"
             android:exported="false" />
 
+        <!-- Section 19: water for mosques (site /suqya/) -->
+        <activity
+            android:name=".SuqyaActivity"
+            android:exported="false"
+            android:label="سقيا المساجد" />
+
         <!-- Section 15: travel mode, qasr and jam' (site /travel/) -->
         <activity
             android:name=".TravelActivity"

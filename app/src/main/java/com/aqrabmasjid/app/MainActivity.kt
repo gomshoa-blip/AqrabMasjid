@@ -287,6 +287,13 @@ class MainActivity : Activity() {
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
             }, parent.indexOfChild(th) + 4, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            // Section 19: water for mosques (سقيا المساجد)
+            parent.addView(TextView(this).apply {
+                text = L.t("💧 سقيا المساجد: تبرع بالماء لمسجد  ›", "💧 Water for mosques  ›")
+                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
+                setOnClickListener { Ga.ev(this@MainActivity, "main", "suqya", "tap"); startActivity(Intent(this@MainActivity, SuqyaActivity::class.java)) }
+            }, parent.indexOfChild(th) + 5, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         }
 
         // Car: riding dua and morning/evening adhkar when the phone connects to the car (Bluetooth)

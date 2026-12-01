@@ -51,7 +51,7 @@ class MosquesMapActivity : Activity() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
                 // Stay on the map page
-                if (u.host == Uri.parse(Config.SITE_URL).host && u.path?.startsWith("/map") == true) return false
+                if (u.host == Uri.parse(Config.SITE_URL).host && (u.path?.startsWith("/map") == true || u.path?.startsWith("/suqya") == true)) return false
                 // The close button
                 if (u.path == "/close") { finish(); return true }
                 // "Take me": navigation in Google Maps
