@@ -14,10 +14,10 @@ import java.util.concurrent.Executors
  * Section 14: put adhan and iqama times in the phone calendar (Google Calendar syncs it).
  * - Day, week, month or custom number of days; the user picks the prayers.
  * - App name and link inside every event.
- * - We keep the ids of our events. Exporting again (or a new place) first removes our old future
- *   events, then adds the new ones, so nothing repeats.
- * - "Update when my place changes": when the saved place moves more than 5 km, we export again
- *   for the same number of days, starting today.
+ * - We keep the ids of our events. Exporting again (or a new place) first adds the new events,
+ *   then removes our old ones, so nothing repeats and nothing is lost if adding fails.
+ * - Auto update: when the saved place moves more than 5 km, and once a day (so a "week" never runs
+ *   out), we export again for the same number of days, starting today.
  */
 object CalendarExport {
     private const val SP = "aqrab_cal"
@@ -42,7 +42,15 @@ object CalendarExport {
     fun autoUpdate(c: Context): Boolean = sp(c).getBoolean("auto", true)
     fun setAutoUpdate(c: Context, on: Boolean) = sp(c).edit().putBoolean("auto", on).apply()
     /** Events we added and that are still in the calendar. */
-    fun count(c: Context): Int = ids(c).size
+    fun count(c: Context): Int {
+        val list = ids(c)
+        if (list.isEmpty() || !hasPermission(c)) return list.size
+        return try {
+            c.contentResolver.query(CalendarContract.Events.CONTENT_URI, arrayOf(CalendarContract.Events._ID),
+                "${CalendarContract.Events._ID} IN (${list.joinToString(",")}) AND ${CalendarContract.Events.DELETED} = 0",
+                null, null)?.use { it.count } ?: list.size
+        } catch (_: Exception) { list.size }
+    }
     fun lastTime(c: Context): Long = sp(c).getLong("last_t", 0L)
     fun lastCalName(c: Context): String = sp(c).getString("last_cal", "") ?: ""
 
@@ -81,21 +89,26 @@ object CalendarExport {
         return out.sortedWith(compareByDescending<Cal> { it.google }.thenBy { it.account })
     }
 
+    private fun deleteIds(c: Context, list: List<Long>): Int {
+        var n = 0
+        for (id in list) {
+            try { n += c.contentResolver.delete(android.content.ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id), null, null) } catch (_: Exception) {}
+        }
+        return n
+    }
+
+    /** Events the app added before a new install (ids lost). Only app events: they carry the Play link,
+     *  so events the user imported from the website (.ics) are never touched. */
+    private fun deleteLeftovers(c: Context): Int = try {
+        c.contentResolver.delete(CalendarContract.Events.CONTENT_URI,
+            "${CalendarContract.Events.UID_2445} LIKE ? AND ${CalendarContract.Events.DESCRIPTION} LIKE ? AND ${CalendarContract.Events.DTSTART} >= ?",
+            arrayOf("%$UID_END", "%details?id=${c.packageName}%", (System.currentTimeMillis() - DAY).toString()))
+    } catch (_: Exception) { 0 }
+
     /** Remove our events from the calendar. Returns how many were removed. */
     fun removeAll(c: Context): Int {
         if (!hasPermission(c)) return 0
-        var n = 0
-        val now = System.currentTimeMillis()
-        val cr = c.contentResolver
-        for (id in ids(c)) {
-            try { n += cr.delete(android.content.ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id), null, null) } catch (_: Exception) {}
-        }
-        // Also any of ours left from an earlier install (same id rule), from now on
-        try {
-            n += cr.delete(CalendarContract.Events.CONTENT_URI,
-                "${CalendarContract.Events.UID_2445} LIKE ? AND ${CalendarContract.Events.DTSTART} >= ?",
-                arrayOf("%$UID_END", (now - DAY).toString()))
-        } catch (_: Exception) {}
+        val n = deleteIds(c, ids(c)) + deleteLeftovers(c)
         sp(c).edit().putString("ids", "").apply()
         return n
     }
@@ -111,7 +124,9 @@ object CalendarExport {
         val cal = calendars(c).firstOrNull { it.id == calId } ?: return Result(0, 0, "calendar")
         val prayers = prayers(c)
         if (prayers.isEmpty()) return Result(0, 0, "prayers")
-        val removed = removeAll(c)
+        val old = ids(c)
+        // First time (or ids lost): clean leftovers now; there is nothing of ours to lose
+        val leftovers = if (old.isEmpty()) deleteLeftovers(c) else 0
 
         val iqama = withIqama(c)
         val alarm = alarmMin(c)
@@ -169,9 +184,12 @@ object CalendarExport {
                 for (k in at) res.getOrNull(k)?.uri?.lastPathSegment?.toLongOrNull()?.let { newIds += it }
             }
         } catch (e: Exception) {
-            saveIds(c, newIds)
-            return Result(newIds.size, removed, e.message ?: "error")
+            // Adding failed: undo the part we added and keep the old events as they were
+            deleteIds(c, newIds)
+            return Result(0, 0, e.message ?: "error")
         }
+        // New events are in: now remove the old ones
+        val removed = deleteIds(c, old) + leftovers
         saveIds(c, newIds)
         sp(c).edit().putLong("last_t", System.currentTimeMillis()).putString("last_cal", cal.account.ifBlank { cal.name })
             .putString("lat", lat.toString()).putString("lng", lng.toString()).putBoolean("on", true).apply()
@@ -190,6 +208,16 @@ object CalendarExport {
         val lo = s.getString("lng", null)?.toDoubleOrNull() ?: return
         if (MosqueRepo.distanceKm(lat, lng, la, lo) < 5) return
         exec.execute { try { export(app, lat, lng) } catch (_: Exception) {} }
+    }
+
+    /** Once a day: export again from today, so the chosen period never runs out. Safe to call often. */
+    fun refreshIfDue(c: Context) {
+        val app = c.applicationContext
+        if (!isOn(app) || !autoUpdate(app) || !hasPermission(app)) return
+        if (System.currentTimeMillis() - lastTime(app) < 20 * 60 * MIN) return
+        val loc = Prefs.location(app) ?: return
+        sp(app).edit().putLong("last_t", System.currentTimeMillis()).apply()   // no double run
+        exec.execute { try { export(app, loc.first, loc.second) } catch (_: Exception) {} }
     }
 
     /** Link for the web page: the other person adds the same times to their calendar with one tap. */

@@ -89,7 +89,7 @@ class CalExportActivity : Activity() {
         prayersCard()
 
         root.addView(Switch(this).apply {
-            text = L.t("🔄 حدّث الأوقات تلقائيًا إذا تغيّر موقعي", "🔄 Update the times when my place changes")
+            text = L.t("🔄 حدّث الأوقات تلقائيًا كل يوم وإذا تغيّر موقعي", "🔄 Update the times every day and when my place changes")
             textSize = 14f; setTextColor(getColor(R.color.text_primary)); setPadding(dp(4), dp(14), dp(4), dp(6))
             isChecked = CalendarExport.autoUpdate(this@CalExportActivity)
             setOnCheckedChangeListener { _, v -> CalendarExport.setAutoUpdate(this@CalExportActivity, v) }
@@ -129,7 +129,8 @@ class CalExportActivity : Activity() {
         if (!CalendarExport.isOn(this)) return
         val t = CalendarExport.lastTime(this)
         val c = card()
-        c.addView(text(L.t("✅ في تقويمك الآن: ${CalendarExport.count(this)} حدث", "✅ In your calendar now: ${CalendarExport.count(this)} events"), 16f, R.color.title_text, true))
+        val n = CalendarExport.count(this)
+        c.addView(text(L.t("✅ في تقويمك الآن: $n حدث", "✅ In your calendar now: $n events"), 16f, R.color.title_text, true))
         c.addView(text(CalendarExport.lastCalName(this) + (if (t > 0) " · " + L.t("آخر تحديث ", "updated ") +
             java.text.SimpleDateFormat("d MMM, h:mm a", L.locale).format(java.util.Date(t)) else ""), 13f, R.color.text_secondary, false))
         root.addView(c, lp())

@@ -314,6 +314,8 @@ class MainActivity : Activity() {
         updateAlertBanner()
         // Count app users once a day (Google Analytics, nothing personal)
         handler.postDelayed({ if (!isFinishing) AppPing.maybeSend(this) }, 3_000)
+        // Section 14: keep the prayer times in the phone calendar for the chosen period (once a day)
+        runCatching { CalendarExport.refreshIfDue(this) }
         // Back from Settings (or the app opened again): check the alerts can work
         if (resumedOnce) checkAlerts()
         handler.post(tick)

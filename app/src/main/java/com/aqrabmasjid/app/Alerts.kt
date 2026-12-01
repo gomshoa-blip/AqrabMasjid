@@ -440,6 +440,7 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         Alerts.scheduleNext(c)
         PrayerWidgets.updateAll(c)
+        runCatching { CalendarExport.refreshIfDue(c) }
     }
 }
 
@@ -447,5 +448,6 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         Alerts.scheduleNext(c)
         PrayerWidgets.updateAll(c)
+        runCatching { CalendarExport.refreshIfDue(c) }
     }
 }
