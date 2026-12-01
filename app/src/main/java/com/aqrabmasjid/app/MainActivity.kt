@@ -164,13 +164,19 @@ class MainActivity : Activity() {
             // Smooth open / fold instead of a jump
             (sv.getChildAt(0) as? ViewGroup)?.let {
                 android.transition.TransitionManager.beginDelayedTransition(it,
-                    android.transition.AutoTransition().setDuration(300))
+                    android.transition.AutoTransition().setDuration(1200))
             }
             setMode(!open)
-            // Opening "More": scroll down to the rest of the app. "Hide": glide back to the top.
-            sv.postDelayed({
-                sv.smoothScrollTo(0, if (open) findViewById<View>(R.id.homeSection).top else 0)
-            }, if (open) 320L else 0L)
+            // Opening "All services": a slow glide (about 2 seconds) down to the rest of the app.
+            // "Hide": the same slow glide back to the top.
+            sv.post {
+                android.animation.ObjectAnimator.ofInt(sv, "scrollY",
+                    if (open) findViewById<View>(R.id.homeSection).top else 0).apply {
+                    duration = 2000L
+                    interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                    start()
+                }
+            }
         }
         setMode(getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true))
         // Nearest mosque / Jami: open Google Maps search
@@ -260,48 +266,38 @@ class MainActivity : Activity() {
         // Hijri / Gregorian calendar: tap the date, or the button in "More"
         tvHijri.setOnClickListener { startActivity(Intent(this, CalendarActivity::class.java)) }
         tvGregorian.setOnClickListener { startActivity(Intent(this, CalendarActivity::class.java)) }
-        findViewById<View>(R.id.btnTheme).let { th ->
-            val parent = th.parent as ViewGroup
-            // Hijri / Gregorian calendar and gentle reminders: right under the prayer times
+        // Hijri / Gregorian calendar and gentle reminders: after Quran & adhkar, before the mosques
+        run {
             val home = findViewById<ViewGroup>(R.id.homeSection)
-            val afterTimes = home.indexOfChild(tvMethod) + 1
+            val at = home.indexOfChild(findViewById(R.id.tvGrpMosques))
+            home.addView(groupTitle(L.t("التقويم الهجري والميلادي", "Hijri & Gregorian calendar")), at,
+                LinearLayout.LayoutParams(-2, -2).also { it.topMargin = dp(24); it.marginStart = dp(4) })
             home.addView(TextView(this).apply {
-                text = L.t("📅 التقويم الهجري والميلادي  ›", "📅 Hijri & Gregorian calendar  ›")
+                text = L.t("📅 افتح التقويم  ›", "📅 Open the calendar  ›")
                 textSize = 15f; setTypeface(typeface, Typeface.BOLD)
                 setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(Intent(this@MainActivity, CalendarActivity::class.java)) }
-            }, afterTimes, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-            home.addView(gentleCard(), afterTimes + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-            // Section 15: travel mode, qasr and jam'
-            parent.addView(TextView(this).apply {
-                text = L.t("🧳 صلاة المسافر: القصر والجمع  ›", "🧳 Prayer when travelling  ›")
-                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
-                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
-                setOnClickListener { startActivity(Intent(this@MainActivity, TravelActivity::class.java)) }
-            }, parent.indexOfChild(th) + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-            // Section 16: rewards (الأجور الربانية)
-            parent.addView(TextView(this).apply {
-                text = L.t("🌿 فضائل وأجور: أحاديث صحيحة  ›", "🌿 Virtues and rewards: authentic hadith  ›")
-                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
-                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
-                setOnClickListener { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
-            }, parent.indexOfChild(th) + 2, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-            // Home-screen tools (widgets): look and add to the screen
-            parent.addView(TextView(this).apply {
-                text = L.t("أدوات الشاشة الرئيسية: الشكل والإضافة  ›", "Home screen widgets: look and add  ›")
-                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
-                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
-                setOnClickListener { startActivity(WidgetLookActivity.intent(this@MainActivity)) }
-            }, parent.indexOfChild(th) + 4, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-            // Section 19: water for mosques (سقيا المساجد)
-            parent.addView(TextView(this).apply {
-                text = L.t("💧 سقيا المساجد: تبرع بالماء لمسجد  ›", "💧 Water for mosques  ›")
-                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
-                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
-                setOnClickListener { Ga.ev(this@MainActivity, "main", "suqya", "tap"); startActivity(Intent(this@MainActivity, SuqyaActivity::class.java)) }
-            }, parent.indexOfChild(th) + 3, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            }, at + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            home.addView(gentleCard(), at + 2, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         }
+        fun moreBtn(label: String, click: () -> Unit) = TextView(this).apply {
+            text = label; textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+            setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
+            setOnClickListener { click() }
+        }
+        // Section 19: water for mosques — now one of the recommended apps and sites
+        suqyaBtn = moreBtn(L.t("💧 سقيا الماء للمساجد  ›", "💧 Water for mosques  ›")) {
+            Ga.ev(this, "main", "suqya", "tap"); startActivity(Intent(this, SuqyaActivity::class.java)) }
+        // Section 15: travel (qasr and jam')
+        travelBtn = moreBtn(L.t("🧳 صلاة المسافر: القصر والجمع  ›", "🧳 Prayer when travelling  ›")) {
+            startActivity(Intent(this, TravelActivity::class.java)) }
+        // Section 16: virtues and rewards
+        rewardsBtn = moreBtn(L.t("🌿 فضائل وأجور: أحاديث صحيحة  ›", "🌿 Virtues and rewards: authentic hadith  ›")) {
+            startActivity(Intent(this, RewardsActivity::class.java)) }
+        // Home-screen widgets: own section
+        widgetsBtn = moreBtn(L.t("الشكل والإضافة إلى الشاشة الرئيسية  ›", "Look and add to the home screen  ›")) {
+            startActivity(WidgetLookActivity.intent(this)) }
 
         // Car: riding dua and morning/evening adhkar when the phone connects to the car (Bluetooth)
         val swDua = findViewById<Switch>(R.id.switchCarDua)
@@ -333,6 +329,7 @@ class MainActivity : Activity() {
             if (btnExact.tag == "notif") openNotifSettings() else openExactSettings()
         }
 
+        orderHome()
         askPermissions()
         CrashLog.showIfAny(this)
     }
@@ -560,8 +557,9 @@ class MainActivity : Activity() {
                     header = false, highlight = p.prayer == st.time.prayer)
             )
         }
-        // Section 15: "Are you travelling?" under the table (yes = qasr / jam' rules)
-        layoutTimes.addView(LinearLayout(this).apply {
+        // Section 15: "Are you travelling?" now lives in "More" next to «صلاة المسافر»
+        travelBox.removeAllViews()
+        travelBox.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(12), dp(12), dp(12))
             setBackgroundResource(R.drawable.bg_station_idle)
@@ -1937,7 +1935,7 @@ class MainActivity : Activity() {
         b(R.id.tileQiratText, "قيراط", "Qirat")
         b(R.id.btnQibla, "القبلة", "Qibla")
         b(R.id.tileShareText, "شارك التطبيق", "Share the app")
-        b(R.id.tileGcalText, "الأذان والإقامة في Google Calendar", "Adhan & iqama to Google Calendar")
+        b(R.id.tileGcalText, "مشاركة الأذان والإقامة عبر التقويم", "Share adhan & iqama via calendar")
         b(R.id.btnEmail, "البريد الإلكتروني", "Email")
         b(R.id.btnAtheerText, "إذاعة أثير", "Atheer Radio")
         b(R.id.btnHisnText, "حصن المسلم", "Hisn al-Muslim")
@@ -1964,6 +1962,64 @@ class MainActivity : Activity() {
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
     private lateinit var reminderBtn: TextView
+    private lateinit var suqyaBtn: TextView
+    private lateinit var travelBtn: TextView
+    private lateinit var rewardsBtn: TextView
+    private lateinit var widgetsBtn: TextView
+    private val travelBox: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL } }
+
+    /** Section title, same look as «المساجد» / «مركز الدعم والتواصل». */
+    private fun groupTitle(t: String) = TextView(this).apply {
+        text = t; textSize = 17f; setTypeface(typeface, Typeface.BOLD)
+        setTextColor(getColor(R.color.text_secondary))
+    }
+
+    /**
+     * Order of the full app (under «كل الخدمات»):
+     * times → Quran & adhkar → calendar → mosques → «المزيد»:
+     * recommended apps (incl. water) → travel → virtues → widgets → settings →
+     * support (WhatsApp, Telegram, email) → report / suggest → calendar share, share app → the rest.
+     */
+    private fun orderHome() {
+        val home = findViewById<ViewGroup>(R.id.homeSection)
+        val tvMore = findViewById<View>(R.id.tvMore)
+        val rec = findViewById<View>(R.id.tvRecommended)
+        fun lp(top: Int) = LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(top) }
+        fun tlp() = LinearLayout.LayoutParams(-2, -2).also { it.topMargin = dp(24); it.marginStart = dp(4) }
+        // Recommended block: from its title up to «المزيد»
+        val recViews = (home.indexOfChild(rec) until home.indexOfChild(tvMore)).map { home.getChildAt(it) }
+        // Everything from «المزيد» to the end
+        val tail = (home.indexOfChild(tvMore) until home.childCount).map { home.getChildAt(it) }
+        (recViews + tail).forEach { home.removeView(it) }
+        val contactTitle = findViewById<View>(R.id.tvGrpContact)
+        val contactRow = findViewById<View>(R.id.btnWaHelp).parent as View
+        val bugRow = findViewById<View>(R.id.btnBug).parent as View
+        val shareRow = findViewById<View>(R.id.tileShare).parent as ViewGroup
+        // Calendar share first, then share the app
+        findViewById<View>(R.id.tileGcal).let { g -> shareRow.removeView(g); shareRow.addView(g, 0) }
+        val firstOfEnd = tail.indexOf(contactTitle)
+        val settings = tail.subList(1, firstOfEnd)          // switches, tone, theme ...
+        val endPart = tail.subList(firstOfEnd, tail.size).filter { it !in listOf(contactTitle, contactRow, bugRow, shareRow) }
+        home.addView(tvMore)
+        recViews.forEach { home.addView(it) }
+        home.addView(suqyaBtn, lp(10))
+        home.addView(groupTitle(L.t("صلاة المسافر", "Prayer when travelling")), tlp())
+        home.addView(travelBox, lp(10))
+        home.addView(travelBtn, lp(10))
+        home.addView(groupTitle(L.t("فضائل وأجور", "Virtues and rewards")), tlp())
+        home.addView(rewardsBtn, lp(10))
+        home.addView(groupTitle(L.t("الأدوات المصغرة (الودجت)", "Widgets")), tlp())
+        home.addView(widgetsBtn, lp(10))
+        home.addView(groupTitle(L.t("الإعدادات", "Settings")), tlp())
+        settings.forEach { home.addView(it) }
+        home.addView(contactTitle)
+        home.addView(contactRow)
+        home.addView(groupTitle(L.t("بلّغ عن خطأ أو اقترح ميزة", "Report a problem or suggest a feature")), tlp())
+        home.addView(bugRow, lp(10))
+        home.addView(groupTitle(L.t("مشاركة", "Share")), tlp())
+        home.addView(shareRow, lp(10))
+        endPart.forEach { home.addView(it) }
+    }
 
 
     private fun setMode(drive: Boolean) {
