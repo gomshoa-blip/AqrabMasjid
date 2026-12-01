@@ -12,7 +12,7 @@ import java.util.Calendar
 /**
  * Islamic occasions (from the Hijri date, with the user's fix):
  * Ramadan, last ten nights, the two Eids, first ten of Dhul-Hijjah, Arafah, Ashura,
- * white days (13–15), Monday and Thursday. Countdown on the calendar page,
+ * white days (13–15), Monday. Countdown on the calendar page,
  * and a reminder the evening before (8 PM).
  */
 object Occasions {
@@ -34,8 +34,9 @@ object Occasions {
         // White days; not 13 Dhul-Hijjah (days of Tashreeq, no fasting)
         if (d in 13..15 && m != 9 && !(m == 12 && d == 13)) out += Occ("white", L.t("⚪ الأيام البيض ($d)", "⚪ White days ($d)"), L.t("صيام ثلاثة أيام من كل شهر صيام الدهر كله. متفق عليه", "Fasting three days each month is like fasting all year (Bukhari, Muslim)"))
         val dow = Calendar.getInstance().apply { timeInMillis = millis }.get(Calendar.DAY_OF_WEEK)
-        if ((dow == Calendar.MONDAY || dow == Calendar.THURSDAY) && m != 9 && !(m == 10 && d == 1) && !(m == 12 && d in 10..13))
-            out += Occ("monthu", L.t(if (dow == Calendar.MONDAY) "📅 صيام الإثنين" else "📅 صيام الخميس", if (dow == Calendar.MONDAY) "📅 Monday fast" else "📅 Thursday fast"), L.t("«تعرض الأعمال يوم الإثنين والخميس، فأحب أن يعرض عملي وأنا صائم» رواه الترمذي", "Deeds are shown on Monday and Thursday; I love mine shown while fasting (Tirmidhi)"))
+        // Monday fast only (Thursday fast was removed from the list and the reminders)
+        if (dow == Calendar.MONDAY && m != 9 && !(m == 10 && d == 1) && !(m == 12 && d in 10..13))
+            out += Occ("monthu", L.t("📅 صيام الإثنين", "📅 Monday fast"), L.t("«تعرض الأعمال يوم الإثنين والخميس، فأحب أن يعرض عملي وأنا صائم» رواه الترمذي", "Deeds are shown on Monday and Thursday; I love mine shown while fasting (Tirmidhi)"))
         return out
     }
 
@@ -44,7 +45,11 @@ object Occasions {
         val today = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 0) }.timeInMillis
         val seen = LinkedHashMap<String, Pair<Occ, Int>>()
         for (i in 0..400) for (o in on(today + i * DAY)) if (o.id !in seen) seen[o.id] = o to i
-        return seen.values.sortedBy { it.second }
+        val list = seen.values.sortedBy { it.second }.toMutableList()
+        // Day of Arafah is always in the list (even when many occasions come before it)
+        val arafah = list.firstOrNull { it.first.id == "arafah" }
+        if (arafah != null && list.indexOf(arafah) >= 7) { list.remove(arafah); list.add(minOf(6, list.size), arafah) }
+        return list
     }
 
     private fun sp(c: Context) = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE)

@@ -55,62 +55,26 @@ class CalendarActivity : Activity() {
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(-2, dp(46)))
         root.addView(text(L.t("📅 التقويم", "📅 Calendar"), 24f, R.color.title_text, true).apply { setPadding(0, dp(12), 0, dp(8)) })
-        val now = System.currentTimeMillis()
-        root.addView(card().apply {
-            addView(text(PrayerCalc.hijriText(now), 20f, R.color.title_text, true).apply { gravity = Gravity.CENTER })
-            addView(text(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", ""),
-                16f, R.color.text_secondary, false).apply { gravity = Gravity.CENTER })
-        })
-        root.addView(chip(L.t("📤 أضف الأذان والإقامة إلى Google Calendar", "📤 Add adhan and iqama to Google Calendar")) {
-            startActivity(android.content.Intent(this, CalExportActivity::class.java))
-        })
-        occasions()
+        // First: the month table. Then convert, Hijri fix, coming occasions, and calendar share.
         monthView()
         converter()
         fixRow()
+        occasions()
+        root.addView(card().apply {
+            addView(text(L.t("📤 مشاركة الأذان والإقامة عبر التقويم", "📤 Share adhan & iqama via calendar"), 18f, R.color.title_text, true))
+            addView(chip(L.t("أضف الأذان والإقامة إلى تقويم جوالك ›", "Add adhan and iqama to your phone calendar ›")) {
+                startActivity(android.content.Intent(this@CalendarActivity, CalExportActivity::class.java))
+            })
+        }, lp())
+        // Opened from «المزيد» under the home calendar: start at the tools, not at the table
+        intent.getStringExtra("go")?.let { go -> root.post { (root.parent as? ScrollView)?.let { sv ->
+            root.findViewWithTag<View>(go)?.let { v -> sv.smoothScrollTo(0, v.top) } } } }
     }
 
-    /** One Gregorian month; each day shows the Hijri day under it. */
+    /** One month table (shared with the home screen). */
     private fun monthView() {
         val c = card()
-        val first = month.timeInMillis
-        val last = (month.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, getActualMaximum(Calendar.DAY_OF_MONTH)) }.timeInMillis
-        val (hy1, hm1, _) = PrayerCalc.hijri(first)
-        val (hy2, hm2, _) = PrayerCalc.hijri(last)
-        val hTitle = if (hm1 == hm2) "${PrayerCalc.hijriMonthName(hm1)} $hy1" else
-            "${PrayerCalc.hijriMonthName(hm1)}${if (hy1 != hy2) " $hy1" else ""} – ${PrayerCalc.hijriMonthName(hm2)} $hy2"
-        c.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            addView(nav("›") { month.add(Calendar.MONTH, -1); build() })
-            addView(LinearLayout(this@CalendarActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(text(java.text.SimpleDateFormat("MMMM yyyy", L.locale).format(month.time), 18f, R.color.title_text, true).apply { gravity = Gravity.CENTER })
-                addView(text(hTitle + L.t(" هـ", " AH"), 14f, R.color.text_secondary, false).apply { gravity = Gravity.CENTER })
-            }, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(nav("‹") { month.add(Calendar.MONTH, 1); build() })
-        })
-        val grid = GridLayout(this).apply { columnCount = 7; layoutDirection = if (L.en) View.LAYOUT_DIRECTION_LTR else View.LAYOUT_DIRECTION_RTL }
-        val wk = Calendar.getInstance().apply { set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY) }
-        repeat(7) {
-            grid.addView(text(java.text.SimpleDateFormat("EEE", L.locale).format(wk.time), 11f, R.color.text_hint, true).apply { gravity = Gravity.CENTER }, cell())
-            wk.add(Calendar.DAY_OF_MONTH, 1)
-        }
-        repeat(month.get(Calendar.DAY_OF_WEEK) - 1) { grid.addView(View(this), cell()) }
-        val d = month.clone() as Calendar
-        val today = Calendar.getInstance()
-        for (i in 1..month.getActualMaximum(Calendar.DAY_OF_MONTH)) {
-            d.set(Calendar.DAY_OF_MONTH, i)
-            val isToday = d.get(Calendar.YEAR) == today.get(Calendar.YEAR) && d.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
-            val h = PrayerCalc.hijri(d.timeInMillis)
-            grid.addView(LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(0, dp(4), 0, dp(4))
-                if (isToday) setBackgroundResource(R.drawable.bg_station_idle)
-                addView(text("$i", 15f, R.color.text_primary, true).apply { gravity = Gravity.CENTER })
-                addView(text("${h.third}", 11f, if (h.third == 1) R.color.title_text else R.color.text_hint, h.third == 1).apply { gravity = Gravity.CENTER })
-            }, cell())
-        }
-        c.addView(grid, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(8) })
-        c.addView(text(L.t("الرقم الكبير ميلادي، والصغير هجري", "Big number: Gregorian · small: Hijri"), 12f, R.color.text_hint, false).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
+        MonthGrid.fill(this, c, month) { build() }
         root.addView(c, lp())
     }
 
@@ -118,7 +82,7 @@ class CalendarActivity : Activity() {
     private fun occasions() {
         val c = card()
         c.addView(text(L.t("🌟 المناسبات القادمة", "🌟 Coming occasions"), 18f, R.color.title_text, true))
-        for ((o, days) in Occasions.upcoming()) {
+        for ((o, days) in Occasions.upcoming().take(8)) {
             c.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
                 addView(text(o.title, 15f, R.color.text_primary, false), LinearLayout.LayoutParams(0, -2, 1f))
@@ -135,7 +99,7 @@ class CalendarActivity : Activity() {
             setOnCheckedChangeListener { _, v -> Occasions.setRemind(this@CalendarActivity, v); Occasions.schedule(this@CalendarActivity) }
         })
         c.addView(android.widget.Switch(this).apply {
-            text = L.t("📅 تذكير صيام الإثنين والخميس", "📅 Monday & Thursday fast reminder")
+            text = L.t("📅 تذكير صيام الإثنين", "📅 Monday fast reminder")
             textSize = 14f; setTextColor(getColor(R.color.text_primary)); setPadding(0, dp(4), 0, dp(4))
             isChecked = Occasions.monThuOn(this@CalendarActivity)
             setOnCheckedChangeListener { _, v -> Occasions.setMonThu(this@CalendarActivity, v) }
@@ -144,7 +108,7 @@ class CalendarActivity : Activity() {
     }
 
     private fun converter() {
-        val c = card()
+        val c = card().apply { tag = "tools" }
         c.addView(text(L.t("🔄 تحويل التاريخ", "🔄 Convert a date"), 18f, R.color.title_text, true))
         c.addView(chip(L.t("ميلادي ← هجري", "Gregorian → Hijri")) {
             val cal = Calendar.getInstance()

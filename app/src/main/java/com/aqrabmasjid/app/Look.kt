@@ -18,9 +18,12 @@ object Look {
         try { c.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(mode) } catch (_: Exception) {}
     }
 
-    /** Older Android: change the night flag for the screen that asks. */
+    /**
+     * Every Android version: force the night flag for the screen that asks, so «فاتح» is always light
+     * and «داكن» is always dark (on Android 12+ the system setting alone came late, so the look
+     * showed the old choice — it looked inverted). «تلقائي» follows the phone.
+     */
     fun wrap(base: Context): Context {
-        if (Build.VERSION.SDK_INT >= 31) return base
         val flag = when (Prefs.theme(base)) {
             "day" -> Configuration.UI_MODE_NIGHT_NO
             "night" -> Configuration.UI_MODE_NIGHT_YES

@@ -180,7 +180,41 @@ class CarVoiceReceiver : BroadcastReceiver() {
 }
 
 /** Reads the riding dua and the adhkar with the phone voice (Arabic), through the car speakers. */
+/**
+ * Voice files kept inside the app (work with no internet):
+ * res/raw/dua_rukub, res/raw/adhkar_sabah, res/raw/adhkar_masa (MP3 / OGG).
+ * If a file is not there yet, the phone voice reads the text (also offline).
+ */
+object OfflineVoice {
+    fun res(c: Context, kind: String): Int? {
+        val name = when (kind) { "dua" -> "dua_rukub"; "morning" -> "adhkar_sabah"; "evening" -> "adhkar_masa"; else -> return null }
+        val id = c.resources.getIdentifier(name, "raw", c.packageName)
+        return if (id != 0) id else null
+    }
+
+    fun online(c: Context): Boolean {
+        val cm = c.getSystemService(android.net.ConnectivityManager::class.java) ?: return false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    /** Play one item now from the settings: "dua", "morning" or "evening". */
+    fun play(c: Context, kind: String) {
+        val i = Intent(c, CarVoiceService::class.java).setAction(CarVoice.ACTION_START).putExtra("only", kind)
+        try { c.startForegroundService(i) } catch (_: Exception) {}
+    }
+
+    fun stop(c: Context) {
+        try { c.startService(Intent(c, CarVoiceService::class.java).setAction(CarVoice.ACTION_STOP)) } catch (_: Exception) {}
+    }
+}
+
 class CarVoiceService : Service(), TextToSpeech.OnInitListener {
+    companion object {
+        /** What is playing now ("dua", "morning", "evening", "car") or null. The settings buttons read it. */
+        @Volatile var playing: String? = null
+    }
+    private var player: android.media.MediaPlayer? = null
     private var tts: TextToSpeech? = null
     private var focus: AudioFocusRequest? = null
     private val queue = mutableListOf<Pair<String, String>>()  // id to text
@@ -191,10 +225,14 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
     override fun onStartCommand(i: Intent?, flags: Int, startId: Int): Int {
         L.init(this)
         if (i?.action == CarVoice.ACTION_STOP) { finish(); return START_NOT_STICKY }
-        if (tts != null) return START_NOT_STICKY   // already reading
+        if (tts != null || player != null) return START_NOT_STICKY   // already reading
 
-        val dua = CarVoice.duaOn(this)
-        adhkarKind = if (CarVoice.adhkarOn(this)) CarVoice.adhkarNow(this) else null
+        // From the settings: play only this one, now (no switches, no "once a day")
+        val only = i?.getStringExtra("only")
+        val dua = if (only != null) only == "dua" else CarVoice.duaOn(this)
+        adhkarKind = if (only != null) only.takeIf { it != "dua" }
+            else if (CarVoice.adhkarOn(this)) CarVoice.adhkarNow(this) else null
+        playing = only ?: "car"
         val title = when {
             dua -> L.t("🚗 دعاء الركوب", "🚗 Riding dua")
             adhkarKind == "morning" -> L.t("🌅 أذكار الصباح", "🌅 Morning adhkar")
@@ -207,8 +245,15 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
         } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
 
         if (!dua && adhkarKind == null) { finish(); return START_NOT_STICKY }
-        // Human reader: the adhkar radio plays after the dua (or at once if the dua is off)
-        radioAfter = adhkarKind != null && CarVoice.adhkarReader(this)
+        // Voice files inside the app: play them with no internet
+        val duaFile = if (dua) OfflineVoice.res(this, "dua") else null
+        val adhkarFile = adhkarKind?.let { OfflineVoice.res(this, it) }
+        if ((!dua || duaFile != null) && (adhkarKind == null || adhkarFile != null)) {
+            playFiles(listOfNotNull(duaFile, adhkarFile)); return START_NOT_STICKY
+        }
+        // Human reader: the adhkar radio plays after the dua (or at once if the dua is off).
+        // No internet (or played from the settings): the phone voice reads them instead.
+        radioAfter = adhkarKind != null && only == null && CarVoice.adhkarReader(this) && OfflineVoice.online(this)
         if (radioAfter && !dua) { startAdhkarRadio(); finish(); return START_NOT_STICKY }
         if (dua) queue += "dua" to AdhkarData.RIDING_DUA
         if (!radioAfter) adhkarKind?.let { kind ->
@@ -270,6 +315,33 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
 
     private var radioAfter = false
 
+    /** Play the voice files one after the other, then stop. */
+    private fun playFiles(ids: List<Int>) {
+        if (ids.isEmpty()) { finish(); return }
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+        val am = getSystemService(AudioManager::class.java)
+        if (focus == null) {
+            focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attrs).build()
+            am.requestAudioFocus(focus!!)
+        }
+        try { player?.release() } catch (_: Exception) {}
+        player = android.media.MediaPlayer().apply {
+            setAudioAttributes(attrs)
+            try {
+                resources.openRawResourceFd(ids.first()).use { fd -> setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
+                setOnCompletionListener {
+                    if (ids.size > 1) playFiles(ids.drop(1))
+                    else { adhkarKind?.let { CarVoice.markDone(this@CarVoiceService, it) }; finish() }
+                }
+                setOnErrorListener { _, _, _ -> finish(); true }
+                prepare(); start()
+            } catch (_: Exception) { finish() }
+        }
+    }
+
     private fun startAdhkarRadio() {
         val kind = adhkarKind ?: return
         CarVoice.markDone(this, kind)
@@ -279,6 +351,10 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
     private fun finish() {
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) {}
         tts = null
+        try { player?.stop() } catch (_: Exception) {}
+        try { player?.release() } catch (_: Exception) {}
+        player = null
+        playing = null
         focus?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
         focus = null
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -287,6 +363,8 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
 
     override fun onDestroy() {
         try { tts?.shutdown() } catch (_: Exception) {}
+        try { player?.release() } catch (_: Exception) {}
+        player = null; playing = null
         super.onDestroy()
     }
 }

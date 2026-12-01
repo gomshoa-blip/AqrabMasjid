@@ -48,6 +48,12 @@ class WidgetLookActivity : Activity() {
         }
         val scroll = ScrollView(this).apply { setBackgroundColor(getColor(R.color.bg)); addView(box) }
         setContentView(scroll)
+        // Android 15 draws the page under the top bar (network, clock): push it down below the bars
+        scroll.setOnApplyWindowInsetsListener { v, ins ->
+            @Suppress("DEPRECATION")
+            v.setPadding(ins.systemWindowInsetLeft, ins.systemWindowInsetTop, ins.systemWindowInsetRight, ins.systemWindowInsetBottom); ins
+        }
+        scroll.requestApplyInsets()
         build()
     }
 
