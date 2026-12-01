@@ -28,6 +28,9 @@ object Alerts {
     // New channel id: Android does not allow changing the sound of an existing channel
     const val CHANNEL = "prayer_soft_v4"
     const val PRE_CHANNEL = "prayer_pre_v1"
+    /** Smart watch: vibration only, no sound. Long buzz at adhan, short buzz near iqama. */
+    const val WATCH_ADHAN_CH = "prayer_watch_adhan_v1"
+    const val WATCH_NEAR_CH = "prayer_watch_near_v1"
     private const val OLD_CHANNEL = "prayer_alerts"
     const val ACTION_SHOW_MOSQUES = "com.aqrabmasjid.app.SHOW_MOSQUES"
     private const val MIN = 60_000L
@@ -64,6 +67,15 @@ object Alerts {
         nm.createNotificationChannel(NotificationChannel(PRE_CHANNEL, L.t("العد التنازلي للأذان", "Countdown to adhan"),
             NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null); enableVibration(false); setShowBadge(false)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC })
+        for ((id, name, pat) in listOf(
+                Triple(WATCH_ADHAN_CH, L.t("الساعة الذكية - دخول الوقت", "Smart watch - prayer time"), longArrayOf(0, 600, 300, 600, 300, 600)),
+                Triple(WATCH_NEAR_CH, L.t("الساعة الذكية - قرب الإقامة", "Smart watch - iqama soon"), longArrayOf(0, 200, 150, 200)))) {
+            nm.createNotificationChannel(NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH).apply {
+                description = L.t("اهتزاز صامت بدون صوت، يظهر في الساعة المربوطة بالجوال", "Silent vibration, shown on the watch paired with the phone")
+                setSound(null, null); enableVibration(true); vibrationPattern = pat; setShowBadge(false)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            })
+        }
         val attrs = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_NOTIFICATION)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -236,6 +248,16 @@ object Alerts {
                 if (Prefs.alOn(app, Prefs.Sec.AFTER, p) && after > it.adhan && after < it.iqama - MIN) evs += Ev(after, "after", it)
                 if (Prefs.alOn(app, Prefs.Sec.IQAMA, p) && it.iqama > it.adhan) evs += Ev(it.iqama, "iqama", it)
             }
+            // Smart watch: silent buzz at adhan (if the adhan alert is off or silent), and N minutes before iqama
+            if (Prefs.watchOn(app)) {
+                val adhanBuzz = Prefs.alOn(app, Prefs.Sec.ADHAN, p) && (Prefs.alTone(app, Prefs.Sec.ADHAN, p) ?: tone(app)) != Tone.SILENT
+                if (Prefs.watchAdhan(app) && !adhanBuzz) evs += Ev(it.adhan, "watch_adhan", it)
+                val near = it.iqama - Prefs.watchNearMin(app) * MIN
+                // Skip if another alert of this prayer already buzzes within a minute of it
+                if (Prefs.watchNear(app) && !isJumuah(it) && near > it.adhan + MIN &&
+                    evs.none { e -> e.type != "pre" && kotlin.math.abs(e.at - near) < MIN })
+                    evs += Ev(near, "watch_near", it)
+            }
             // Suhoor alert before Fajr (all year, time chosen by the user)
             if (it.prayer == Prayer.FAJR && Prefs.suhoorOn(app))
                 evs += Ev(it.adhan - Prefs.suhoorMin(app) * MIN, "suhoor", it)
@@ -300,6 +322,38 @@ object Alerts {
         try { NotificationManagerCompat.from(c).notify(if (kahf) 310 else 311, n) } catch (_: SecurityException) {}
     }
 
+    /** Watch: big short text and a "go to the nearest mosque" button that opens the app on the phone. */
+    private fun watchExt(c: Context, open: PendingIntent) = NotificationCompat.WearableExtender()
+        .addAction(NotificationCompat.Action.Builder(R.drawable.ic_stat_mosque, L.t("🕌 أقرب مسجد", "🕌 Nearest mosque"), open).build())
+
+    /** Smart watch alert: vibration only, no sound. Shown on the phone too, and mirrored to the paired watch. */
+    private fun showWatch(c: Context, near: Boolean, prayer: Prayer, adhan: Long, iqama: Long) {
+        val now = System.currentTimeMillis()
+        val left = ((iqama - now + 30_000) / MIN).toInt().coerceAtLeast(1)
+        val title = if (near) L.t("⌚ إقامة ${pn(prayer, adhan)} بعد $left د", "⌚ ${pn(prayer, adhan)} iqama in $left min")
+                    else L.t("🕌 دخل وقت ${pn(prayer, adhan)}", "🕌 ${pn(prayer, adhan)} time")
+        val text = if (near) L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}")
+                   else L.t("الأذان ${PrayerCalc.fmtTime(adhan)} · الإقامة ${PrayerCalc.fmtTime(iqama)}", "Adhan ${PrayerCalc.fmtTime(adhan)} · Iqama ${PrayerCalc.fmtTime(iqama)}")
+        val open = PendingIntent.getActivity(c, 206, Intent(c, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(c, if (near) WATCH_NEAR_CH else WATCH_ADHAN_CH)
+            .setSmallIcon(R.drawable.ic_stat_mosque)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setSilent(false)
+            .setLocalOnly(false)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
+            .extend(watchExt(c, open))
+            .setTimeoutAfter(if (near) (iqama - now + 2 * MIN).coerceAtLeast(MIN) else 15 * MIN)
+            .build()
+        try { NotificationManagerCompat.from(c).notify(320, n) } catch (_: SecurityException) {}
+    }
+
     /** Ramadan: time for suhoor, Fajr adhan at … */
     private fun showSuhoor(c: Context, fajr: Long) {
         val title = L.t("🌙 السحور: أذان الفجر ${PrayerCalc.fmtTime(fajr)}", "🌙 Suhoor: Fajr adhan at ${PrayerCalc.fmtTime(fajr)}")
@@ -335,6 +389,7 @@ object Alerts {
         if (type == "pre") { showPre(c, prayer, adhan, iqama, t = t); return }
         if (type == "kahf" || type == "early") { showFriday(c, type, adhan); return }
         if (type == "suhoor") { showSuhoor(c, adhan); return }
+        if (type == "watch_adhan" || type == "watch_near") { showWatch(c, type == "watch_near", prayer, adhan, iqama); return }
 
         val title = if (type == "iqama") {
             val left = ((iqama - System.currentTimeMillis()) / MIN).toInt()
@@ -392,6 +447,7 @@ object Alerts {
             .setAutoCancel(true)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .extend(car)
+            .extend(watchExt(c, phonePending))
 
         // Live countdown to iqama (the clock in the alert counts down by itself).
         // Not on Friday Dhuhr: Jumuah has a khutbah, no fixed iqama.

@@ -78,6 +78,49 @@ class AlertsActivity : Activity() {
         section(Sec.AFTER, L.t("⏳ بعد الأذان", "⏳ After adhan"), L.t("تذكير: الإقامة بعد كذا دقيقة (ليس في الجمعة)", "Reminder: iqama in X minutes (not on Friday)"))
         section(Sec.IQAMA, L.t("✅ عند الإقامة", "✅ At iqama"), L.t("الدقائق = وقت الإقامة بعد الأذان", "Minutes = iqama time after adhan"))
         silentSection()
+        watchSection()
+    }
+
+    /** Smart watch: silent vibration at adhan and before iqama (Wear OS, Galaxy Watch, Huawei, Apple Watch via iPhone). */
+    private fun watchSection() {
+        val a = this@AlertsActivity
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_card_white)
+            setPadding(dp(14), dp(12), dp(14), dp(8))
+        }
+        card.addView(text(L.t("⌚ الساعة الذكية", "⌚ Smart watch"), 19f, R.color.title_text, true))
+        card.addView(text(L.t("اهتزاز صامت بدون صوت في الساعة المربوطة بالجوال: اهتزاز طويل عند دخول الوقت، واهتزاز قصير قبل الإقامة. يعمل مع Wear OS وساعات سامسونج وهواوي وغيرها. لازم تسمح بإشعارات «أقرب مسجد» في تطبيق الساعة على الجوال.",
+            "Silent vibration on the watch paired with your phone: a long buzz at prayer time, a short buzz before iqama. Works with Wear OS, Galaxy Watch, Huawei and others. Allow \"Aqrab Masjid\" notifications in your watch app on the phone."),
+            13f, R.color.text_hint, false).apply { setPadding(0, 0, 0, dp(6)) })
+        fun sw(label: String, on: Boolean, enabled: Boolean = true, set: (Boolean) -> Unit) = card.addView(Switch(this).apply {
+            text = label; textSize = 16f; setTextColor(getColor(R.color.text_primary)); isChecked = on; isEnabled = enabled
+            setPadding(0, dp(6), 0, dp(6))
+            setOnCheckedChangeListener { _, v -> set(v); Alerts.scheduleNext(a); build() }
+        })
+        val on = Prefs.watchOn(this)
+        sw(L.t("تشغيل تنبيه الساعة", "Watch alerts on"), on) { Prefs.setWatchOn(a, it) }
+        sw(L.t("عند دخول الوقت", "At prayer time"), Prefs.watchAdhan(this), on) { Prefs.setWatchAdhan(a, it) }
+        val m = Prefs.watchNearMin(this)
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(Switch(a).apply {
+                text = L.t("قرب الإقامة (ليس في الجمعة)", "Before iqama (not Friday)"); textSize = 16f
+                setTextColor(getColor(R.color.text_primary)); isChecked = Prefs.watchNear(a); isEnabled = on
+                setPadding(0, dp(6), dp(8), dp(6))
+                setOnCheckedChangeListener { _, v -> Prefs.setWatchNear(a, v); Alerts.scheduleNext(a); build() }
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(chip(L.t("قبل $m د", "$m min before"), on && Prefs.watchNear(a)) {
+                val np = NumberPicker(a).apply { minValue = 1; maxValue = 15; value = m; wrapSelectorWheel = false }
+                AlertDialog.Builder(a).setTitle(L.t("الاهتزاز قبل الإقامة بكم دقيقة؟", "Buzz how many minutes before iqama?")).setView(np)
+                    .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Prefs.setWatchNearMin(a, np.value); Alerts.scheduleNext(a); build() }
+                    .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+            })
+        })
+        card.addView(text(L.t("إذا كان تنبيه «عند الأذان» شغالاً بصوت أو اهتزاز، يصل للساعة نفسه بدون تكرار. Apple Watch: من تطبيق الآيفون.",
+            "If the \"At adhan\" alert is on with sound or vibration, the same alert reaches the watch (no double buzz). Apple Watch: from the iPhone app."),
+            12f, R.color.text_hint, false).apply { setPadding(0, dp(4), 0, 0) })
+        root.addView(card, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
     }
 
     /** Auto silent: phone goes silent after the "after adhan" reminder, sound comes back after iqama. */

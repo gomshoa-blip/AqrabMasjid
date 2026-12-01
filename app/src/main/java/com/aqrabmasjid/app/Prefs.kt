@@ -54,6 +54,16 @@ object Prefs {
     fun setIqama(c: Context, prayer: Prayer, min: Int) =
         p(c).edit().putInt("iq_${prayer.name}", min).apply()
 
+    /** Smart watch: silent vibration at adhan and a few minutes before iqama (mirrored to the watch). */
+    fun watchOn(c: Context): Boolean = p(c).getBoolean("watch_on", true)
+    fun setWatchOn(c: Context, on: Boolean) = p(c).edit().putBoolean("watch_on", on).apply()
+    fun watchAdhan(c: Context): Boolean = p(c).getBoolean("watch_adhan", true)
+    fun setWatchAdhan(c: Context, on: Boolean) = p(c).edit().putBoolean("watch_adhan", on).apply()
+    fun watchNear(c: Context): Boolean = p(c).getBoolean("watch_near", true)
+    fun setWatchNear(c: Context, on: Boolean) = p(c).edit().putBoolean("watch_near", on).apply()
+    fun watchNearMin(c: Context): Int = p(c).getInt("watch_near_min", 3)
+    fun setWatchNearMin(c: Context, m: Int) = p(c).edit().putInt("watch_near_min", m).apply()
+
     fun alertsOn(c: Context): Boolean = p(c).getBoolean("alerts", true)
     fun setAlerts(c: Context, on: Boolean) = p(c).edit().putBoolean("alerts", on).apply()
 
