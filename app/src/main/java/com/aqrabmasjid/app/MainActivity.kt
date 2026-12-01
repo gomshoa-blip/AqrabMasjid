@@ -1990,13 +1990,14 @@ class MainActivity : Activity() {
         val recViews = (home.indexOfChild(rec) until home.indexOfChild(tvMore)).map { home.getChildAt(it) }
         // Everything from «المزيد» to the end
         val tail = (home.indexOfChild(tvMore) until home.childCount).map { home.getChildAt(it) }
-        (recViews + tail).forEach { home.removeView(it) }
+        // Find the views first: once taken off the screen, findViewById cannot see them
         val contactTitle = findViewById<View>(R.id.tvGrpContact)
         val contactRow = findViewById<View>(R.id.btnWaHelp).parent as View
         val bugRow = findViewById<View>(R.id.btnBug).parent as View
         val shareRow = findViewById<View>(R.id.tileShare).parent as ViewGroup
+        (recViews + tail).forEach { home.removeView(it) }
         // Calendar share first, then share the app
-        findViewById<View>(R.id.tileGcal).let { g -> shareRow.removeView(g); shareRow.addView(g, 0) }
+        shareRow.findViewById<View>(R.id.tileGcal).let { g -> shareRow.removeView(g); shareRow.addView(g, 0) }
         val firstOfEnd = tail.indexOf(contactTitle)
         val settings = tail.subList(1, firstOfEnd)          // switches, tone, theme ...
         val endPart = tail.subList(firstOfEnd, tail.size).filter { it !in listOf(contactTitle, contactRow, bugRow, shareRow) }
