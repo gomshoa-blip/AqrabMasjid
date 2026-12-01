@@ -266,6 +266,13 @@ class MainActivity : Activity() {
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(Intent(this@MainActivity, CalendarActivity::class.java)) }
             }, parent.indexOfChild(th) + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            // Section 14: prayer times to Google Calendar
+            parent.addView(TextView(this).apply {
+                text = L.t("📤 أضف الأذان والإقامة إلى Google Calendar  ›", "📤 Add adhan and iqama to Google Calendar  ›")
+                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
+                setOnClickListener { startActivity(Intent(this@MainActivity, CalExportActivity::class.java)) }
+            }, parent.indexOfChild(th) + 2, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         }
 
         // Car: riding dua and morning/evening adhkar when the phone connects to the car (Bluetooth)

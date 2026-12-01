@@ -61,6 +61,9 @@ class CalendarActivity : Activity() {
             addView(text(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", ""),
                 16f, R.color.text_secondary, false).apply { gravity = Gravity.CENTER })
         })
+        root.addView(chip(L.t("📤 أضف الأذان والإقامة إلى Google Calendar", "📤 Add adhan and iqama to Google Calendar")) {
+            startActivity(android.content.Intent(this, CalExportActivity::class.java))
+        })
         occasions()
         monthView()
         converter()

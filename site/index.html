@@ -401,6 +401,7 @@
     <div class="times2" id="times"></div>
     <div class="meta" id="ptMeta"></div>
     <button class="link" id="iqSet" data-t="iqSet" hidden></button>
+    <a class="link" id="calBtn" data-t="calT" data-ga="calendar_open" href="/cal/"></a>
   </div>
 
   <div class="secT" data-t="moreT"></div>
@@ -561,7 +562,7 @@ const T = {
   shareH:"شارك الأجر", shareP:"أرسل الرابط لأهلك وأصحابك، خصوصًا اللي يسافرون بالسيارة. الدال على الخير كفاعله.",
   inst:"أضف إلى شاشة الجوال", instShort:"تثبيت", wa:"أرسل في الواتساب", instH:"أضف «أقرب مسجد» إلى شاشة الجوال", ok:"تمام",
   iqNow:(p,c)=>"🕌 إقامة " + p + " بعد " + c, iqNext:(p,d)=>"إقامة " + p + " بعد الأذان بـ " + d + " دقيقة",
-  iqShort:"إقامة", iqSet:"⚙️ غيّر وقت الإقامة", iqH:"وقت الإقامة بعد الأذان", iqP:"اختر كم دقيقة بين الأذان والإقامة في مسجدك. إذا ما اخترت، نحسبها 20 دقيقة.",
+  iqShort:"إقامة", iqSet:"⚙️ غيّر وقت الإقامة", calT:"📅 أضف الأذان والإقامة إلى تقويمك", iqH:"وقت الإقامة بعد الأذان", iqP:"اختر كم دقيقة بين الأذان والإقامة في مسجدك. إذا ما اخترت، نحسبها 20 دقيقة.",
   min:"د", save:"حفظ", cancel:"إلغاء", close:"إغلاق", saved:"تم الحفظ ✓",
   gmH:"أضف مسجدًا في خرائط Google", gmP:"بعد موافقة Google يظهر المسجد للجميع في «أقرب مسجد».", gmGo:"افتح خرائط Google", gmSteps:["افتح خرائط Google من الزر بالأسفل.","اضغط مطوّلًا على مكان المسجد بالضبط حتى يظهر الدبوس الأحمر 📍.","اسحب البطاقة للأعلى واختر «إضافة مكان ناقص».","اكتب اسم المسجد، واختر الفئة «مسجد»، ثم أرسل."], addH:"مسجد غير موجود في القائمة؟", addP:"إذا تعرف مسجد أو مصلى ما ظهر هنا، أرسله لنا ونضيفه بعد المراجعة. ولك الأجر بإذن الله.", addBtn:"➕ أضف مسجداً",
   fWomen:"👩 مصلى نساء", fPark:"🅿️ مواقف سيارات", fUnk:"لا أعرف", fYes:"نعم", fNo:"لا", formH:"أضف مسجداً أو مصلى", formP:"لا تحتاج حساب. نراجع الطلب ونضيفه في التطبيق.", fName:"اسم المسجد (اختياري)", fKind:"النوع",
@@ -602,7 +603,7 @@ const T = {
   shareH:"Share the reward", shareP:"Send this link to family and friends, especially those who travel by car. Whoever guides to good gets the same reward.",
   inst:"Add to Home Screen", instShort:"Install", wa:"Share on WhatsApp", instH:"Add “Nearest Mosque” to your home screen", ok:"OK",
   iqNow:(p,c)=>"🕌 " + p + " iqama in " + c, iqNext:(p,d)=>p + " iqama: " + d + " min after adhan",
-  iqShort:"Iqama", iqSet:"⚙️ Change iqama times", iqH:"Iqama time after adhan", iqP:"Choose how many minutes your mosque waits between adhan and iqama. If you do not choose, we use 20 minutes.",
+  iqShort:"Iqama", iqSet:"⚙️ Change iqama times", calT:"📅 Add adhan and iqama to your calendar", iqH:"Iqama time after adhan", iqP:"Choose how many minutes your mosque waits between adhan and iqama. If you do not choose, we use 20 minutes.",
   min:"min", save:"Save", cancel:"Cancel", close:"Close", saved:"Saved ✓",
   gmH:"Add a mosque on Google Maps", gmP:"After Google approves it, the mosque shows for everyone in Nearest Mosque.", gmGo:"Open Google Maps", gmSteps:["Open Google Maps with the button below.","Long-press the exact place of the mosque until the red pin 📍 shows.","Swipe the card up and choose “Add a missing place”.","Type the mosque name, pick the category “Mosque”, then send."], addH:"Mosque not on the list?", addP:"If you know a mosque or prayer room that does not show here, send it to us. We add it after review.", addBtn:"➕ Add a mosque",
   fWomen:"👩 Women's prayer area", fPark:"🅿️ Car parking", fUnk:"Don't know", fYes:"Yes", fNo:"No", formH:"Add a mosque or prayer room", formP:"No account needed. We review it and add it to the app.", fName:"Mosque name (optional)", fKind:"Type",
@@ -994,6 +995,8 @@ function prayerTimes(lat, lng, labelKey){
   const mt = pickMethod(labelKey === "byLoc");
   saudi = labelKey !== "byLoc" || deviceTZ() === "Asia/Riyadh";
   $("iqSet").hidden = saudi;
+  // Calendar export (section 14): same place as the prayer table
+  $("calBtn").href = labelKey === "byLoc" ? `/cal/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}` : "/cal/";
   const params = adhan.CalculationMethod[mt.m]();
   if (mt.hanafi) params.madhab = adhan.Madhab.Hanafi;
   const coords = new adhan.Coordinates(lat, lng);

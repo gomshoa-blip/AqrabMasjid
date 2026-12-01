@@ -17,6 +17,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Section 14: add prayer times to the phone calendar (Google Calendar) -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- Know when the phone connects to the car (riding dua, morning/evening adhkar) -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -58,6 +61,12 @@
             android:name=".DrivingActivity"
             android:exported="false"
             android:label="وضع القيادة" />
+
+        <!-- Prayer times to Google Calendar (section 14) -->
+        <activity
+            android:name=".CalExportActivity"
+            android:exported="false"
+            android:label="التقويم" />
 
         <!-- Pick your place on the map (when the phone cannot find it) -->
         <activity

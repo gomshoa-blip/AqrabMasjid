@@ -46,6 +46,7 @@ object LocationHelper {
             if (loc != null) {
                 Prefs.saveLocation(app, loc.latitude, loc.longitude)
                 updateCountry(app, loc.latitude, loc.longitude)
+                CalendarExport.onLocation(app, loc.latitude, loc.longitude)
                 cb(loc.latitude to loc.longitude)
             } else cb(Prefs.location(app) ?: saved)
         }
@@ -116,6 +117,7 @@ object LocationHelper {
         val app = c.applicationContext
         Prefs.saveLocation(app, lat, lng)
         updateCountry(app, lat, lng)
+        CalendarExport.onLocation(app, lat, lng)
     }
 
     /** Finds the country code in the background (used for prayer method and iqama). */
