@@ -273,6 +273,13 @@ class MainActivity : Activity() {
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(Intent(this@MainActivity, CalExportActivity::class.java)) }
             }, parent.indexOfChild(th) + 2, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            // Section 15: travel mode, qasr and jam'
+            parent.addView(TextView(this).apply {
+                text = L.t("🧳 صلاة المسافر: القصر والجمع  ›", "🧳 Prayer when travelling  ›")
+                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
+                setOnClickListener { startActivity(Intent(this@MainActivity, TravelActivity::class.java)) }
+            }, parent.indexOfChild(th) + 3, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         }
 
         // Car: riding dua and morning/evening adhkar when the phone connects to the car (Bluetooth)
@@ -492,7 +499,8 @@ class MainActivity : Activity() {
 
         // Rebuild the table only when something in it changed (saves battery)
         val city = Prefs.city(this, lat, lng)
-        val tableKey = L.lang + "|" + city + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + day.list.joinToString { "${p(it)}" }
+        val trav = Travel.now(this, lat, lng)
+        val tableKey = L.lang + "|" + city + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + trav + Travel.mode(this) + "|" + day.list.joinToString { "${p(it)}" }
         if (tableKey == lastTableKey && layoutTimes.childCount > 0) return
         lastTableKey = tableKey
         layoutTimes.removeAllViews()
@@ -523,6 +531,17 @@ class MainActivity : Activity() {
             isClickable = true
             setBackgroundResource(android.R.drawable.list_selector_background)
             setOnClickListener { refresh() }
+        })
+        // Section 15: travel line (qasr / jam' for the current prayer), tap for the travel page
+        if (trav) layoutTimes.addView(TextView(this).apply {
+            text = L.t("🧳 أنت مسافر: ", "🧳 You are travelling: ") + Travel.rule(st.time) + L.t("  التفاصيل ›", "  Details ›")
+            textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.parseColor("#2ECC8A"))
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(8), dp(4), dp(8), dp(10))
+            isClickable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, TravelActivity::class.java)) }
         })
         layoutTimes.addView(row(L.t("الصلاة", "Prayer"), L.t("الأذان", "Adhan"), L.t("الإقامة", "Iqama"), header = true, highlight = false))
         for (p in day.list) {

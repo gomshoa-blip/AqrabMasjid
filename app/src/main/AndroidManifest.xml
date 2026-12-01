@@ -104,6 +104,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Section 15: travel mode, qasr and jam' (site /travel/) -->
+        <activity
+            android:name=".TravelActivity"
+            android:exported="false"
+            android:label="صلاة المسافر" />
+
         <!-- Mosques map: mosques, women's rooms, cemeteries, Qibla line, search, times for any place -->
         <activity
             android:name=".MosquesMapActivity"
