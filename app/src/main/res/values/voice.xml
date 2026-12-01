@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Section 17: voice shortcuts (Google Assistant / app icon long-press) -->
+<resources>
+    <string name="v_next">الصلاة القادمة</string>
+    <string-array name="vs_next"><item>الصلاة القادمة</item><item>كم بقي على الأذان</item><item>كم بقي على الإقامة</item><item>متى الأذان</item><item>next prayer</item><item>time left to adhan</item><item>time left to iqama</item></string-array>
+    <string name="v_p_fajr">أذان الفجر</string>
+    <string-array name="vs_p_fajr"><item>أذان الفجر</item><item>إقامة الفجر</item><item>صلاة الفجر</item><item>fajr</item><item>fajr adhan</item><item>fajr iqama</item></string-array>
+    <string name="v_p_dhuhr">أذان الظهر</string>
+    <string-array name="vs_p_dhuhr"><item>أذان الظهر</item><item>إقامة الظهر</item><item>صلاة الظهر</item><item>صلاة الجمعة</item><item>dhuhr</item><item>dhuhr adhan</item><item>dhuhr iqama</item><item>jumuah</item></string-array>
+    <string name="v_p_asr">أذان العصر</string>
+    <string-array name="vs_p_asr"><item>أذان العصر</item><item>إقامة العصر</item><item>صلاة العصر</item><item>asr</item><item>asr adhan</item><item>asr iqama</item></string-array>
+    <string name="v_p_maghrib">أذان المغرب</string>
+    <string-array name="vs_p_maghrib"><item>أذان المغرب</item><item>إقامة المغرب</item><item>صلاة المغرب</item><item>maghrib</item><item>maghrib adhan</item><item>maghrib iqama</item></string-array>
+    <string name="v_p_isha">أذان العشاء</string>
+    <string-array name="vs_p_isha"><item>أذان العشاء</item><item>إقامة العشاء</item><item>صلاة العشاء</item><item>isha</item><item>isha adhan</item><item>isha iqama</item></string-array>
+    <string name="v_mosque">أقرب مسجد</string>
+    <string-array name="vs_mosque"><item>أقرب مسجد</item><item>أقرب جامع</item><item>خذني لأقرب مسجد</item><item>nearest mosque</item><item>take me to a mosque</item></string-array>
+    <string name="v_qibla">القبلة</string>
+    <string-array name="vs_qibla"><item>القبلة</item><item>اتجاه القبلة</item><item>qibla</item><item>qibla direction</item></string-array>
+    <string name="v_radio">الإذاعة</string>
+    <string-array name="vs_radio"><item>الإذاعة</item><item>إذاعة القرآن</item><item>شغل الإذاعة</item><item>radio</item><item>quran radio</item></string-array>
+    <string name="v_wird">الورد</string>
+    <string-array name="vs_wird"><item>الورد</item><item>وردي</item><item>كم باقي من الورد</item><item>المصحف</item><item>wird</item><item>quran</item><item>pages left</item></string-array>
+    <string name="v_adhkar">الأذكار</string>
+    <string-array name="vs_adhkar"><item>الأذكار</item><item>أذكار الصباح</item><item>أذكار المساء</item><item>adhkar</item><item>morning adhkar</item><item>evening adhkar</item></string-array>
+    <string name="v_dua">دعاء الركوب</string>
+    <string-array name="vs_dua"><item>دعاء الركوب</item><item>دعاء السفر</item><item>riding dua</item><item>travel dua</item></string-array>
+    <string name="v_hijri">التاريخ الهجري</string>
+    <string-array name="vs_hijri"><item>التاريخ الهجري</item><item>المناسبة القادمة</item><item>التاريخ</item><item>hijri date</item><item>next occasion</item></string-array>
+</resources>

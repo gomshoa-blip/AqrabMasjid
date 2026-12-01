@@ -104,6 +104,13 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Section 17: voice answers (Google Assistant / shortcuts): shows and says the answer -->
+        <activity
+            android:name=".VoiceActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="أقرب مسجد" />
+
         <!-- Section 16: rewards page (site /rewards/) and its gentle reminders -->
         <activity
             android:name=".RewardsActivity"
@@ -166,6 +173,8 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Section 17: voice / app-icon shortcuts -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- Quran radio on the car screen (Android Auto media app) -->
