@@ -232,6 +232,7 @@ object Alerts {
         am.cancel(pi)
         Silent.schedule(app)   // auto silent mode has its own alarm
         Occasions.schedule(app)   // evening reminder for tomorrow's occasions
+        Rewards.schedule(app)   // section 16: gentle rewards reminders
         if (!Prefs.alertsOn(app)) return
         val (lat, lng) = Prefs.location(app) ?: return
 

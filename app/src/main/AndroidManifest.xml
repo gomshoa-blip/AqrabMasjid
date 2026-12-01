@@ -104,6 +104,15 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Section 16: rewards page (site /rewards/) and its gentle reminders -->
+        <activity
+            android:name=".RewardsActivity"
+            android:exported="false"
+            android:label="الأجور الربانية" />
+        <receiver
+            android:name=".RewardsReceiver"
+            android:exported="false" />
+
         <!-- Section 15: travel mode, qasr and jam' (site /travel/) -->
         <activity
             android:name=".TravelActivity"

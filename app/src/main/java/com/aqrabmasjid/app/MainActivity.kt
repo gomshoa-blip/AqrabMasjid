@@ -280,6 +280,13 @@ class MainActivity : Activity() {
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(Intent(this@MainActivity, TravelActivity::class.java)) }
             }, parent.indexOfChild(th) + 3, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            // Section 16: rewards (الأجور الربانية)
+            parent.addView(TextView(this).apply {
+                text = L.t("🌿 الأجور الربانية: سجّل يومك  ›", "🌿 Rewards: log your day  ›")
+                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
+                setOnClickListener { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
+            }, parent.indexOfChild(th) + 4, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         }
 
         // Car: riding dua and morning/evening adhkar when the phone connects to the car (Bluetooth)
