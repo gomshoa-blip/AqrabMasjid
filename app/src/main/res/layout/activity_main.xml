@@ -675,7 +675,6 @@
                 android:paddingBottom="10dp">
 
                 <FrameLayout
-                    android:visibility="gone"
                     android:layout_width="58dp"
                     android:layout_height="58dp"
                     android:background="@drawable/bg_icon_tile">
@@ -684,7 +683,7 @@
                         android:layout_width="34dp"
                         android:layout_height="34dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_book"
+                        android:src="@drawable/ic_mushaf"
                         android:tint="@color/icon" />
                 </FrameLayout>
 
@@ -718,7 +717,6 @@
                 android:paddingBottom="10dp">
 
                 <FrameLayout
-                    android:visibility="gone"
                     android:layout_width="58dp"
                     android:layout_height="58dp"
                     android:background="@drawable/bg_icon_tile">
@@ -727,7 +725,7 @@
                         android:layout_width="34dp"
                         android:layout_height="34dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_beads"
+                        android:src="@drawable/ic_tasbih_digital"
                         android:tint="@color/icon" />
                 </FrameLayout>
 

@@ -36,6 +36,7 @@
   .note{font-size:.82rem;opacity:.75;margin-top:10px}
   #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#2ECC8A;color:#06140d;font-weight:800;padding:10px 16px;border-radius:999px;z-index:9}
   [hidden]{display:none!important}
+[hidden]{display:none!important}
 </style>
 <script defer src="/ga.js"></script>
 <script src="/adhan.js"></script>
@@ -46,7 +47,7 @@
   <h1 id="tTitle"></h1>
   <p class="lead" id="tLead"></p>
 
-  <div class="card" data-ga-sec="travel_mode">
+  <div class="card" data-ga-sec="travel_mode" hidden>
     <h2 id="tMode"></h2>
     <div class="state" id="state"></div>
     <div class="small" id="dist"></div>
@@ -62,7 +63,7 @@
   </div>
 
   <div class="card" data-ga-sec="travel_today">
-    <h2 id="tToday"></h2>
+    <h2 id="tToday" hidden></h2>
     <table><thead><tr><th id="thP"></th><th id="thR"></th><th id="thJ"></th></tr></thead><tbody id="tb"></tbody></table>
     <div class="now" id="nowRule" hidden></div>
   </div>

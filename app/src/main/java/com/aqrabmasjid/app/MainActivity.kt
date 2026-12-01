@@ -202,19 +202,12 @@ class MainActivity : Activity() {
             handler.removeCallbacks(ringTick); handler.post(ringTick)   // refresh the status every second
         }
         findViewById<View>(R.id.btnAbout).setOnClickListener { openUrl(Config.ABOUT_URL) }
-        findViewById<View>(R.id.tileNear).setOnClickListener { startActivity(Intent(this, MosquesActivity::class.java)) }
+        findViewById<View>(R.id.tileNear).setOnClickListener { startActivity(MosquesMapActivity.intent(this)) }
         // Mosques map (under the mosques tiles) and Rajhi funerals (under Qirat, Riyadh only)
         fun wideBtn(label: String, click: () -> Unit) = TextView(this).apply {
             text = label; textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
             setBackgroundResource(R.drawable.bg_surface); setPadding(dp(16), dp(15), dp(16), dp(15)); isClickable = true
             setOnClickListener { click() }
-        }
-        findViewById<View>(R.id.tileNear).let { t ->
-            val row = t.parent as ViewGroup
-            val parent = row.parent as ViewGroup
-            parent.addView(wideBtn(L.t("🗺️ خريطة المساجد ومصليات النساء والمقابر  ›", "🗺️ Map of mosques, women's rooms and cemeteries  ›")) {
-                startActivity(MosquesMapActivity.intent(this))
-            }, parent.indexOfChild(row) + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         }
         findViewById<View>(R.id.tileQirat).let { t ->
             val row = t.parent as ViewGroup
@@ -277,6 +270,13 @@ class MainActivity : Activity() {
                 setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
                 setOnClickListener { startActivity(Intent(this@MainActivity, RewardsActivity::class.java)) }
             }, parent.indexOfChild(th) + 4, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            // Home-screen tools (widgets): look and add to the screen
+            parent.addView(TextView(this).apply {
+                text = L.t("أدوات الشاشة الرئيسية: الشكل والإضافة  ›", "Home screen widgets: look and add  ›")
+                textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+                setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
+                setOnClickListener { startActivity(WidgetLookActivity.intent(this@MainActivity)) }
+            }, parent.indexOfChild(th) + 6, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
             // Section 19: water for mosques (سقيا المساجد)
             parent.addView(TextView(this).apply {
                 text = L.t("💧 سقيا المساجد: تبرع بالماء لمسجد  ›", "💧 Water for mosques  ›")
@@ -536,17 +536,6 @@ class MainActivity : Activity() {
             setBackgroundResource(android.R.drawable.list_selector_background)
             setOnClickListener { refresh() }
         })
-        // Section 15: travel line (qasr / jam' for the current prayer), tap for the travel page
-        if (trav) layoutTimes.addView(TextView(this).apply {
-            text = L.t("🧳 أنت مسافر: ", "🧳 You are travelling: ") + Travel.rule(st.time) + L.t("  التفاصيل ›", "  Details ›")
-            textSize = 15f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(android.graphics.Color.parseColor("#2ECC8A"))
-            gravity = android.view.Gravity.CENTER
-            setPadding(dp(8), dp(4), dp(8), dp(10))
-            isClickable = true
-            setOnClickListener { startActivity(Intent(this@MainActivity, TravelActivity::class.java)) }
-        })
         layoutTimes.addView(row(L.t("الصلاة", "Prayer"), L.t("الأذان", "Adhan"), L.t("الإقامة", "Iqama"), header = true, highlight = false))
         for (p in day.list) {
             layoutTimes.addView(
@@ -554,6 +543,44 @@ class MainActivity : Activity() {
                     header = false, highlight = p.prayer == st.time.prayer)
             )
         }
+        // Section 15: "Are you travelling?" under the table (yes = qasr / jam' rules)
+        layoutTimes.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setBackgroundResource(R.drawable.bg_station_idle)
+            addView(TextView(this@MainActivity).apply {
+                text = L.t("هل أنت مسافر؟", "Are you travelling?")
+                textSize = 17f; gravity = android.view.Gravity.CENTER
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextColor(getColor(R.color.title_text))
+            })
+            val ans = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
+            fun pick(label: String, on: Boolean, mode: String) = TextView(this@MainActivity).apply {
+                text = label; textSize = 16f; gravity = android.view.Gravity.CENTER
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(dp(8), dp(10), dp(8), dp(10))
+                setTextColor(getColor(if (on) R.color.title_text else R.color.text_primary))
+                setBackgroundResource(if (on) R.drawable.bg_station_sel else R.drawable.bg_station_idle)
+                isClickable = true
+                setOnClickListener {
+                    Travel.save(this@MainActivity, mode, null, null)
+                    Ga.ev(this@MainActivity, "times", "travel", mode)
+                    lastTableKey = ""; renderTimes()
+                }
+            }
+            ans.addView(pick(L.t("نعم", "Yes"), trav, "on"), LinearLayout.LayoutParams(0, -2, 1f).also { it.marginEnd = dp(6) })
+            ans.addView(pick(L.t("لا", "No"), !trav, "off"), LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(6) })
+            addView(ans, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(8) })
+            if (trav) addView(TextView(this@MainActivity).apply {
+                text = Travel.rule(st.time) + L.t("  التفاصيل ›", "  Details ›")
+                textSize = 15f; gravity = android.view.Gravity.CENTER
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextColor(getColor(R.color.title_text))
+                setPadding(dp(4), dp(10), dp(4), 0)
+                isClickable = true
+                setOnClickListener { startActivity(Intent(this@MainActivity, TravelActivity::class.java)) }
+            })
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         // Alerts page (before / at / after adhan, iqama) for each prayer
         layoutTimes.addView(TextView(this).apply {
             text = L.t("🔔 التنبيهات لكل صلاة", "🔔 Alerts for each prayer")
@@ -565,20 +592,6 @@ class MainActivity : Activity() {
             setBackgroundResource(R.drawable.bg_station_idle)
             isClickable = true
             setOnClickListener { startActivity(AlertsActivity.intent(this@MainActivity)) }
-        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-        // Widgets: look (style, light/dark, color, text size) and add to the home screen
-        layoutTimes.addView(TextView(this).apply {
-            text = L.t("🧩 الودجت: الشكل والإضافة للشاشة", "🧩 Widgets: look and add to screen")
-            textSize = 16f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(getColor(R.color.title_text))
-            gravity = android.view.Gravity.CENTER
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            setBackgroundResource(R.drawable.bg_station_idle)
-            isClickable = true
-            setOnClickListener {
-                startActivity(WidgetLookActivity.intent(this@MainActivity))
-            }
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         // Change the iqama time (minutes after adhan) for each prayer
         layoutTimes.addView(TextView(this).apply {
@@ -1786,7 +1799,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.btnLang).text = L.code()
         b(R.id.btnGoText, "أقرب مسجد", "Nearest mosque")
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
-        b(R.id.tvServices, "القرآن والذكر", "Quran & Dhikr")
+        findViewById<View>(R.id.tvServices).visibility = View.GONE
         b(R.id.tvGrpMosques, "المساجد", "Mosques")
         b(R.id.tvGrpContact, "مركز الدعم والتواصل", "Support & contact")
         b(R.id.btnWaHelp, "واتساب للمساعدة", "WhatsApp help")
@@ -1810,7 +1823,7 @@ class MainActivity : Activity() {
         b(R.id.btnQibla, "القبلة", "Qibla")
         b(R.id.tileShareText, "شارك", "Share")
         b(R.id.tileAddText, "أضف مسجد", "Add a mosque")
-        b(R.id.tileNearText, "مساجد قريبة", "Nearby mosques")
+        b(R.id.tileNearText, "خريطة المساجد والمقابر", "Mosques & cemeteries map")
         b(R.id.tvMore, "المزيد", "More")
         b(R.id.switchAlerts, "تنبيه قبل الأذان، وعند الأذان، وبعده بـ 7 دقائق، وعند الإقامة", "Alert before adhan, at adhan, 7 minutes later, and at iqama")
         b(R.id.btnExact, "اسمح بالتنبيه في الوقت الدقيق", "Allow exact-time alerts")
