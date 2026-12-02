@@ -254,10 +254,11 @@
   /* Info line at the top of the page (always shown): surah, juz, hizb, page */
   #pinfo{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 30px);padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--paper);color:var(--soft);font:700 14px system-ui,sans-serif;z-index:2;white-space:nowrap;border-bottom:1px solid var(--line)}
   #pinfo b{color:var(--green);font-weight:800}
+  #pinfo .pg{display:inline-block;margin-inline-start:4px;padding:1px 9px;border:1.5px solid var(--gold);border-radius:999px;background:var(--btn);color:var(--green);font-weight:800}
   #pinfo span{overflow:hidden;text-overflow:ellipsis}
   /* Surah list: number in a star, verses count, Makki / Madani */
   #list .s .no{position:relative;width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font:800 14px system-ui,sans-serif}
-  #list .s .no::before,#list .s .no::after{content:"";position:absolute;inset:5px;border-radius:4px;background:var(--green)}
+  #list .s .no::before,#list .s .no::after{content:"";position:absolute;inset:5px;border-radius:4px;background:var(--green);border:1.5px solid var(--gold)}
   #list .s .no::after{transform:rotate(45deg)}
   #list .s .no i{position:relative;z-index:1;font-style:normal}
   #list .s .nm2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -435,7 +436,7 @@ async function render(keep){
   $("pno2").textContent = "· صفحة " + AR(page);
   { const r = HIZB[page-1], h = Math.ceil(r / 4), q = ["الحزب", "ربع الحزب", "نصف الحزب", "ثلاثة أرباع الحزب"][(r - 1) % 4];
     $("piS").textContent = "سورة " + D.s[sura-1][0];
-    $("piJ").textContent = "الجزء " + AR(juz) + " · " + q + " " + AR(h) + " · صفحة " + AR(page); }
+    $("piJ").innerHTML = "الجزء " + AR(juz) + " · " + q + " " + AR(h) + ' <span class="pg">' + AR(page) + "</span>"; }
   $("bind").className = page % 2 ? "r" : "l";
   store.set("qpage", page); nativeSync();
   history.replaceState(null, "", "#p" + page);
