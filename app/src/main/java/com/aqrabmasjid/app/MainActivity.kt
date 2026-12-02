@@ -289,6 +289,8 @@ class MainActivity : Activity() {
         // Section 19: water for mosques — now one of the recommended apps and sites
         suqyaBtn = moreBtn(L.t("💧 سقيا الماء للمساجد  ›", "💧 Water for mosques  ›")) {
             Ga.ev(this, "main", "suqya", "tap"); startActivity(Intent(this, SuqyaActivity::class.java)) }
+        // Calculation method and extra minutes (in More)
+        calcBtn = moreBtn(L.t("⚙️ طريقة الحساب وتعديل الدقائق  ›", "⚙️ Calculation method and minutes  ›")) { calcDialog() }
         // Section 15: travel (qasr and jam')
         travelBtn = moreBtn(L.t("🧳 صلاة المسافر: القصر والجمع  ›", "🧳 Prayer when travelling  ›")) {
             startActivity(Intent(this, TravelActivity::class.java)) }
@@ -624,18 +626,6 @@ class MainActivity : Activity() {
             setBackgroundResource(R.drawable.bg_station_idle)
             isClickable = true
             setOnClickListener { iqamaDialog() }
-        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-        // Calculation method and extra minutes for each time
-        layoutTimes.addView(TextView(this).apply {
-            text = L.t("⚙️ طريقة الحساب وتعديل الدقائق", "⚙️ Calculation method and minutes")
-            textSize = 16f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(getColor(R.color.title_text))
-            gravity = android.view.Gravity.CENTER
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            setBackgroundResource(R.drawable.bg_station_idle)
-            isClickable = true
-            setOnClickListener { calcDialog() }
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
     }
 
@@ -2053,6 +2043,7 @@ class MainActivity : Activity() {
     private lateinit var reminderBtn: TextView
     private lateinit var suqyaBtn: TextView
     private lateinit var travelBtn: TextView
+    private lateinit var calcBtn: TextView
     private lateinit var rewardsBtn: TextView
     private lateinit var widgetsBtn: TextView
     private val travelBox: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL } }
@@ -2093,6 +2084,8 @@ class MainActivity : Activity() {
         home.addView(tvMore)
         recViews.forEach { home.addView(it) }
         home.addView(suqyaBtn, lp(10))
+        home.addView(groupTitle(L.t("مواقيت الصلاة", "Prayer times")), tlp())
+        home.addView(calcBtn, lp(10))
         home.addView(groupTitle(L.t("صلاة المسافر", "Prayer when travelling")), tlp())
         home.addView(travelBox, lp(10))
         home.addView(travelBtn, lp(10))
