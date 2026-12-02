@@ -268,6 +268,22 @@
   :is(#sheet,.scopy) .bmk{position:absolute;z-index:0;border-radius:8px;pointer-events:none}
   :is(#sheet,.scopy) .bmk.c-g{background:rgba(30,154,114,.2)}:is(#sheet,.scopy) .bmk.c-b{background:rgba(47,111,214,.18)}
   #sheet .sel{position:absolute;z-index:0;border-radius:8px;pointer-events:none;background:rgba(201,162,39,.42)}
+  /* Long press panel (slides up from the bottom) */
+  #amenu{background:rgba(0,0,0,.22);padding:0}
+  #amenu .card{max-width:620px;border-radius:22px 22px 0 0;border-width:2px 0 0;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);animation:amup .22s ease}
+  @keyframes amup{from{transform:translateY(100%)}to{transform:none}}
+  .amh{display:flex;align-items:center;gap:8px;padding:2px 6px 10px}
+  .amh b{flex:1;font:800 19px system-ui,sans-serif;color:var(--green)}
+  .amh button{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:var(--paper);font-size:20px}
+  .amg{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+  .amr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;border:0;background:none;color:var(--ink);font:800 17px system-ui,sans-serif;text-align:right}
+  .amr+.amr{border-top:1px solid var(--line)}
+  .amr:active{background:var(--btn)}
+  .amr .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+  .amr .tx small{font:700 13px system-ui,sans-serif;color:var(--soft)}
+  .amr .ic{width:26px;text-align:center;color:var(--green);font-size:18px}
+  .amr .dot{width:16px;height:26px;flex:none;margin:0 5px;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+  .amr .dot.g{background:#1E9A72}.amr .dot.b{background:#2F6FD6}
 </style>
 <script defer src="/ga.js"></script>
 </head>
@@ -314,12 +330,14 @@
 <div id="toast"></div>
 <!-- Tap on an ayah: what to do with it -->
 <div id="amenu" hidden><div class="card">
-  <div id="amT" class="amt"></div>
-  <div class="amb">
-    <button id="amTaf">📖 التفسير</button>
-    <button id="amPlay">🎧 استمع من هنا</button>
-    <button id="amMark">🔖 علامة</button>
-    <button id="amShare">📤 مشاركة</button>
+  <div class="amh"><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
+  <div class="amg">
+    <button class="amr" data-mk="g"><span class="dot g"></span><span class="tx">علامة الورد اليومي<small id="amSg"></small></span></button>
+    <button class="amr" data-mk="b"><span class="dot b"></span><span class="tx">علامة الختمة<small id="amSb"></small></span></button>
+  </div>
+  <div class="amg">
+    <button class="amr" id="amPlay"><span class="ic">▶</span><span class="tx">تلاوة من هذه الآية</span></button>
+    <button class="amr" id="amTaf"><span class="ic">📖</span><span class="tx">التفسير</span></button>
   </div>
   <button id="amX" class="amx">إغلاق</button>
 </div></div>
@@ -468,8 +486,10 @@ function layout(keep){
   const W = W0 * scale;
   const m = measure(page), nat = page <= 2 ? measure(3).max : Math.max(m.max, measure(3).max);
   const fs = 100 * W / nat;                 // full lines fill the width exactly
-  const lh = W * RATIO / 15;
   const big = scale > 1.01 || !fitAll;
+  const lh0 = W * RATIO / 15;
+  // Tall phones: no empty space above and below, the lines share the whole height
+  const lh = big ? lh0 : Math.max(lh0, (vh - 4) / 15);
   view.classList.toggle("scroll", big);
   sheet.style.width = W + "px";
   sheet.style.padding = (page <= 2 ? lh * 3 : 0) + "px 0";
@@ -484,7 +504,7 @@ function layout(keep){
       const full = page > 2 && m.w[i] > nat * 0.85;
       html += `<div class="ln${full ? " j" : ""}" style="height:${lh}px;font:${page <= 2 ? fs * 0.9 : fs}px ${fam}">${(() => { const ch = [...l], out = []; let k = 0; for (const [n, v] of vk[i]) for (let j = 0; j < n; j++) out.push(`<span data-v="${v}">${ch[k++] || ""}</span>`); while (k < ch.length) out.push(`<span>${ch[k++]}</span>`); return out.join(""); })()}</div>`;
     } else if (l[0] === "h") {
-      html += `<div class="hd" style="height:${lh}px"><span class="fr"><i class="md"><i></i></i><span class="sn" style="font:${fs * 0.95}px ${HDR}">${String.fromCharCode(0xF100 + l[1] - 1)}</span><i class="md"><i></i></i></span></div>`;
+      html += `<div class="hd" style="height:${lh}px"><span class="fr" style="height:${lh0 * 0.86}px"><i class="md"><i></i></i><span class="sn" style="font:${fs * 0.95}px ${HDR}">${String.fromCharCode(0xF100 + l[1] - 1)}</span><i class="md"><i></i></i></span></div>`;
     } else {
       html += `<div class="ln" style="height:${lh}px;font:${fs * 0.9}px ${fontName(1)}">${String.fromCharCode(l[1])}</div>`;
     }
@@ -590,6 +610,7 @@ function showMarks(){
 }
 // Color all the words of ayah v on the page with class cls
 function colorAyah(sheet, v, cls){
+  const full = cls === "sel" || cls.startsWith("bmk");
   const base = sheet.getBoundingClientRect();
   sheet.querySelectorAll(".ln").forEach(ln => {
     const ws = [...ln.querySelectorAll(`span[data-v="${v}"]`)];
@@ -598,7 +619,7 @@ function colorAyah(sheet, v, cls){
     ws.forEach(w => { const b = w.getBoundingClientRect(); l = Math.min(l, b.left); r = Math.max(r, b.right); });
     const h = ln.offsetHeight, d = document.createElement("div");
     d.className = cls;
-    d.style.cssText = `left:${l - base.left - 3}px;width:${r - l + 6}px;top:${ln.offsetTop + h * 0.08}px;height:${h * 0.84}px`;
+    d.style.cssText = full ? `left:${l - base.left - 3}px;width:${r - l + 6}px;top:${ln.offsetTop}px;height:${h}px;border-radius:0` : `left:${l - base.left - 3}px;width:${r - l + 6}px;top:${ln.offsetTop + h * 0.08}px;height:${h * 0.84}px`;
     sheet.appendChild(d);
   });
 }
@@ -716,7 +737,7 @@ $("view").addEventListener("touchstart", e => {
   clearTimeout(holdT);
   if (!w || e.touches.length > 1) return;
   hx = e.touches[0].clientX; hy = e.touches[0].clientY;
-  holdT = setTimeout(() => { holdT = null; buzz(30); if (!T || T.mode === "?") putMark(w.dataset.v); }, 600);
+  holdT = setTimeout(() => { holdT = null; buzz(30); if (!T || T.mode === "?") ayahMenu(w.dataset.v); }, 600);
 }, {passive:true});
 $("view").addEventListener("touchmove", e => { if (holdT && Math.hypot(e.touches[0].clientX - hx, e.touches[0].clientY - hy) > 10) { clearTimeout(holdT); holdT = null; } }, {passive:true});
 $("view").addEventListener("touchend", () => { clearTimeout(holdT); holdT = null; }, {passive:true});
@@ -1301,15 +1322,20 @@ showChrome();
 let menuV = null;
 function ayahMenu(v){
   menuV = v; clearTimeout(calmT);
-  $("amT").textContent = ayaName(v);
+  const [s, a] = v.split(":");
+  $("amT").textContent = D.s[s-1][0] + ": " + AR(a);
+  const m = allMarks();
+  ["g", "b"].forEach(c => { const x = m[c]; $("amS" + c).textContent = x && x.p ? (x.v === v ? "✓ هنا الآن" : "الآن في: " + markName(x) + " – اضغط لنقلها هنا") : "اضغط لوضعها هنا"; });
+  clearSel(); colorAyah($("sheet"), v, "sel");
   $("amenu").hidden = false;
 }
-$("amX").onclick = () => { $("amenu").hidden = true; showChrome(); };
-$("amenu").addEventListener("click", e => { if (e.target === $("amenu")) { $("amenu").hidden = true; showChrome(); } });
-$("amTaf").onclick = () => { $("amenu").hidden = true; openTafsir(menuV); };
-$("amPlay").onclick = () => { $("amenu").hidden = true; goAyah(menuV); };
-$("amMark").onclick = () => { $("amenu").hidden = true; putMark(menuV); };
-$("amShare").onclick = async () => { $("amenu").hidden = true; const t = await ayahText(menuV); share("﴿" + t + "﴾\n" + ayaName(menuV)); };
+function amClose(){ $("amenu").hidden = true; clearSel(); }
+$("amX").onclick = () => { amClose(); showChrome(); };
+$("amenu").addEventListener("click", e => { if (e.target === $("amenu")) amClose(); });
+$("amTaf").onclick = () => { amClose(); openTafsir(menuV); };
+$("amPlay").onclick = () => { amClose(); goAyah(menuV); };
+document.querySelectorAll("#amenu [data-mk]").forEach(b => b.onclick = () => { const v = menuV; amClose(); place(b.dataset.mk, page, v); });
+$("amShare").onclick = async () => { amClose(); const t = await ayahText(menuV); share("﴿" + t + "﴾\n" + ayaName(menuV)); };
 function share(text){
   const full = text + "\n\n📖 من مصحف «أقرب مسجد»\nhttps://masjid.gomshoa.com/quran/";
   try { if (window.AqrabNet && AqrabNet.share) { AqrabNet.share(full); return; } } catch(_){}
