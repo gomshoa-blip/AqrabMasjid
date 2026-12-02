@@ -33,7 +33,6 @@
     .top{height:calc(env(safe-area-inset-top) + 44px)}.top button,.top a{width:38px;height:38px;font-size:18px}
     html #nav{height:calc(env(safe-area-inset-bottom) + 52px);padding-top:5px;padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
     html #nav button{font-size:18px}html #nav #bList small{display:inline;margin-right:6px}
-    html #view{top:calc(env(safe-area-inset-top) + 44px);bottom:calc(env(safe-area-inset-bottom) + 52px + var(--ab,0px))}
   }
   /* Bottom: previous on the right, next on the left, like a paper mushaf */
   #nav{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 72px);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;background:var(--panel);border-top:1px solid var(--line);z-index:3}
@@ -96,7 +95,7 @@
   #under{position:absolute;inset:0;opacity:0}
   /* Binding: which side of the open mushaf this page is on.
      Right page (odd number): the spine is on its left. Left page (even): the spine is on its right. */
-  #bind{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 54px);bottom:calc(env(safe-area-inset-bottom) + 72px);pointer-events:none;z-index:2}
+  #bind{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 30px);bottom:calc(env(safe-area-inset-bottom) + 8px);pointer-events:none;z-index:2}
   #bind .spine{position:absolute;top:0;bottom:0;width:22px}
   #bind .edges{position:absolute;top:6px;bottom:6px;width:5px;opacity:.55;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 2.5px)}
   #bind.r .spine{left:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 45%,rgba(0,0,0,0))}
@@ -104,14 +103,14 @@
   #bind.l .spine{right:0;background:linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 45%,rgba(0,0,0,0))}
   #bind.l .edges{left:1px}
   html[data-theme=dark] #bind .spine{filter:brightness(0) opacity(.9)}
-  @media (max-height:500px){#bind{top:calc(env(safe-area-inset-top) + 44px);bottom:calc(env(safe-area-inset-bottom) + 52px)}}
+  
   /* Bookmark ribbon hanging on a marked page */
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
   #gomark{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);z-index:5;border:2px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:11px 18px;font:800 16px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   #gomark[hidden]{display:none}
   /* The page area */
-  #view{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 54px);bottom:calc(env(safe-area-inset-bottom) + 72px + var(--ab,0px));overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #view{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 30px);bottom:calc(env(safe-area-inset-bottom) + 8px + var(--ab,0px));overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   #view.scroll{overflow:auto}
   #sheet,.scopy{margin:0 auto;direction:rtl;color:var(--ink);position:relative}
   :is(#sheet,.scopy) .ln{display:flex;flex-direction:row;justify-content:center;align-items:center;white-space:nowrap;line-height:1;direction:rtl}
@@ -245,10 +244,23 @@
   .wdc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
   .wdc button{min-height:50px;border:2px solid var(--line);border-radius:12px;background:var(--btn);color:var(--btnt);font:800 15px system-ui,sans-serif;padding:2px}
   .wdc button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+  /* Info line at the top of the page (always shown): surah, juz, hizb, page */
+  #pinfo{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 30px);padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--paper);color:var(--soft);font:700 14px system-ui,sans-serif;z-index:2;white-space:nowrap;border-bottom:1px solid var(--line)}
+  #pinfo b{color:var(--green);font-weight:800}
+  #pinfo span{overflow:hidden;text-overflow:ellipsis}
+  /* Surah list: number in a star, verses count, Makki / Madani */
+  #list .s .no{position:relative;width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font:800 14px system-ui,sans-serif}
+  #list .s .no::before,#list .s .no::after{content:"";position:absolute;inset:5px;border-radius:4px;background:var(--green)}
+  #list .s .no::after{transform:rotate(45deg)}
+  #list .s .no i{position:relative;z-index:1;font-style:normal}
+  #list .s .nm2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  #list .s .nm2 small{color:#888;font-size:14px}
+  #list .s.cur{background:var(--btn);border-radius:10px;outline:2px solid var(--gold)}
 </style>
 <script defer src="/ga.js"></script>
 </head>
 <body>
+<div id="pinfo"><span><b id="piS"></b></span><span id="piJ"></span></div>
 <div class="top">
   <div class="ttl"><b id="sura"></b><span><span id="juz"></span> <span id="pno2"></span></span></div>
   <span class="sp"></span>
@@ -408,6 +420,9 @@ function measure(p){
   return res;
 }
 
+// Hizb quarter (1-240) for each page, and Makki (1) / Madani (0) for each surah
+const HIZB = [1,1,1,1,2,2,3,3,4,4,5,5,5,6,6,6,7,7,8,8,8,9,9,10,10,10,11,11,12,12,12,13,13,14,14,14,15,15,16,16,16,17,17,18,18,19,19,19,20,20,21,21,21,22,22,23,23,23,24,24,24,25,25,26,26,26,27,27,28,28,28,29,29,30,30,30,31,31,32,32,32,33,33,34,34,34,35,35,36,36,36,37,37,38,38,38,39,39,39,40,40,41,41,42,42,43,43,43,44,44,44,45,45,46,46,46,47,47,48,48,49,49,49,50,50,51,51,51,52,52,52,53,53,54,54,54,55,55,55,56,56,57,57,58,58,59,59,60,60,60,61,61,61,62,62,63,63,64,64,64,64,65,65,66,66,66,67,67,67,68,68,68,69,69,70,70,71,71,72,72,72,73,73,74,74,74,75,75,76,76,76,77,77,78,78,79,79,79,80,80,81,81,81,82,82,83,83,83,84,84,84,85,85,86,86,86,87,87,88,88,88,89,89,90,90,91,91,92,92,92,93,93,94,94,94,95,95,96,96,96,96,97,97,98,98,98,99,99,100,100,100,101,101,102,102,103,103,103,104,104,104,105,105,106,106,106,107,107,107,108,108,109,109,109,110,110,111,111,111,112,112,113,113,114,114,114,115,115,116,116,116,117,117,117,118,118,119,119,120,120,120,121,121,122,122,123,123,123,124,124,124,125,125,125,126,126,127,127,128,128,128,129,129,130,130,131,131,131,132,132,132,133,133,134,134,135,135,135,136,136,136,137,137,138,138,138,139,139,139,140,140,141,141,142,142,143,143,143,144,144,144,145,145,146,146,146,147,147,148,148,149,149,149,150,150,150,151,151,152,152,152,153,153,154,154,155,155,155,156,156,156,157,157,158,158,159,159,159,160,160,160,161,161,162,162,162,163,163,163,164,164,164,165,165,166,166,166,167,167,168,168,169,169,169,170,171,171,171,172,172,173,173,174,174,174,175,175,175,176,176,176,177,177,178,178,179,179,179,180,180,181,181,181,182,182,183,183,183,184,184,184,185,185,186,186,186,187,187,188,188,188,189,189,190,190,190,191,191,192,192,192,193,193,194,194,195,195,196,196,196,197,197,198,198,198,199,199,199,200,200,200,201,201,201,202,202,203,203,203,204,204,204,205,205,206,206,207,207,208,208,208,209,209,210,210,211,211,211,212,212,213,213,213,214,214,215,215,215,216,216,216,217,217,218,218,218,219,219,219,220,220,220,221,222,222,222,222,223,223,224,224,225,225,226,226,227,227,227,228,228,228,229,229,229,230,230,231,231,232,232,232,233,233,233,234,234,235,235,236,236,237,237,237,238,238,239,239,239,240,240,240,240,240,240];
+const MAKKI = [1,0,0,0,0,1,1,0,0,1,1,1,0,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1];
 let renderId = 0;
 async function render(keep){
   if (!D) return;
@@ -417,6 +432,9 @@ async function render(keep){
   $("juz").textContent = "الجزء " + AR(juz);
   $("pno").textContent = "صفحة " + AR(page) + (page % 2 ? " · اليمنى" : " · اليسرى");
   $("pno2").textContent = "· صفحة " + AR(page);
+  { const r = HIZB[page-1], h = Math.ceil(r / 4), q = ["الحزب", "ربع الحزب", "نصف الحزب", "ثلاثة أرباع الحزب"][(r - 1) % 4];
+    $("piS").textContent = "سورة " + D.s[sura-1][0];
+    $("piJ").textContent = "الجزء " + AR(juz) + " · " + q + " " + AR(h) + " · صفحة " + AR(page); }
   $("bind").className = page % 2 ? "r" : "l";
   store.set("qpage", page); nativeSync();
   history.replaceState(null, "", "#p" + page);
@@ -729,7 +747,7 @@ function fillList(){
   if (tab === "s") {
     const ref = ayahRef($("q").value || "");
     const names = D.s.map(([n, p], i) => [n, p, i]).filter(([n, p, i]) => !q || norm(n).includes(q) || (!ref && String(i + 1) === q))
-      .map(([n, p, i]) => `<div class="s" data-p="${p}"><span>${AR(i+1)}. سورة ${n}</span><span>صفحة ${AR(p)}</span></div>`).join("");
+      .map(([n, p, i]) => `<div class="s${i + 1 === D.p[page-1][2] ? " cur" : ""}" data-p="${p}"><span class="no"><i>${AR(i+1)}</i></span><span class="nm2">سورة ${n}<small>${MAKKI[i] ? "مكية" : "مدنية"} · آياتها ${AR(AYAS[i])}</small></span><span>صفحة ${AR(p)}</span></div>`).join("");
     html = (ref ? `<div class="av" data-av="${ref}"><b>اذهب إلى: ${ayaName(ref)}</b></div>` : "") + names + wordResults(q);
     if (!html) html = `<div class="empty">لا توجد نتائج</div>`;
   }
@@ -935,7 +953,7 @@ addEventListener("touchend", e => {
 });
 addEventListener("touchcancel", () => { if (T && T.mode === "turn") endTurn(T.t, T.t.p > 0.5); if (T && T.mode === "pinch") { $("sheet").style.transform = ""; } T = null; });
 addEventListener("keydown", e => { if (e.key === "ArrowLeft") turn(1); if (e.key === "ArrowRight") turn(-1); });
-$("bList").onclick = () => { if (tab === "m") tab = "s"; fillList(); $("list").hidden = false; };
+$("bList").onclick = () => { if (tab === "m") tab = "s"; fillList(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
 $("bMarks").onclick = () => { tab = "m"; fillList(); $("list").hidden = false; };
 $("q").addEventListener("input", fillList);
 const goPage = () => { const n = +$("qp").value; if (n >= 1 && n <= 604) { go(n); $("list").hidden = true; $("qp").value = ""; } else toast("اكتب رقم صفحة من ١ إلى ٦٠٤"); };
@@ -1397,7 +1415,7 @@ $("tfShare").onclick = () => share("🎙️ المختصر في تفسير ال�
 
 // ================= Player: never covers the ayahs =================
 // The page area ends above the player, so the page is drawn smaller instead of hidden under it.
-function fitPlayer(){ const ab = $("abar"); document.body.style.setProperty("--ab", ab.hidden ? "0px" : (ab.offsetHeight + 12) + "px"); }
+function fitPlayer(){ const ab = $("abar"); document.body.style.setProperty("--ab", ab.hidden ? "0px" : (ab.offsetHeight + 88) + "px"); }
 if (window.ResizeObserver) new ResizeObserver(fitPlayer).observe($("abar"));
 new MutationObserver(fitPlayer).observe($("abar"), {attributes: true, attributeFilter: ["hidden", "class"]});
 // Tap the reciter's name: choose another reciter
