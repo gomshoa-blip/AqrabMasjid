@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-ga="hijri">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B100D">
+<title>التقويم الهجري والميلادي – أقرب مسجد</title>
+<meta name="description" content="التقويم الهجري والميلادي: المناسبات القادمة، تحويل التاريخ من ميلادي إلى هجري ومن هجري إلى ميلادي، وتصحيح التاريخ الهجري.">
+<link rel="canonical" href="https://masjid.gomshoa.com/hijri/">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0B100D;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+  main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+  h1{font-size:1.35rem;margin:6px 0 10px;padding-inline-end:56px}
+  #close{position:fixed;top:calc(env(safe-area-inset-top) + 12px);inset-inline-end:12px;z-index:5;background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:800}
+  .card{background:#16201A;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:1.05rem;margin:0 0 10px;color:#F6D46B}
+  .nav{display:flex;align-items:center;gap:8px}
+  .nav .t{flex:1;text-align:center}
+  .nav .t b{display:block;font-size:1.1rem}
+  .nav .t span{font-size:.85rem;opacity:.8}
+  .nb{border:0;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}
+  .grid .wd{font-size:.72rem;opacity:.7;font-weight:700}
+  .grid .d{border-radius:10px;padding:4px 0;line-height:1.2}
+  .grid .d b{display:block;font-size:1rem}
+  .grid .d i{font-style:normal;font-size:.72rem;opacity:.7}
+  .grid .d.h1 i{color:#F6D46B;opacity:1;font-weight:800}
+  .grid .d.today{background:#2ECC8A;color:#06140d}.grid .d.today i{color:#06140d;opacity:.9}
+  .small{font-size:.82rem;opacity:.75;text-align:center;margin-top:6px}
+  .occ{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  .occ:last-child{border-bottom:0}
+  .occ small{display:block;opacity:.7;font-size:.8rem}
+  .occ .left{white-space:nowrap;font-weight:800;color:#F6D46B}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input,select{font:inherit;font-weight:700;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0B100D;color:#fff}
+  .out{margin-top:10px;font-weight:800;font-size:1.05rem;color:#2ECC8A;min-height:1.6em}
+  .adj{display:flex;gap:6px}
+  .adj button{flex:1;border:0;border-radius:12px;padding:10px 4px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+  .adj button.on{background:#2ECC8A;color:#06140d}
+</style>
+<script defer src="/ga.js"></script>
+</head>
+<body>
+<a id="close" href="/">✕</a>
+<main>
+  <h1 id="h1"></h1>
+
+  <div class="card">
+    <div class="nav">
+      <button class="nb" id="prev"></button>
+      <div class="t"><b id="gT"></b><span id="hT"></span></div>
+      <button class="nb" id="next"></button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="small" id="legend"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="occH"></h2>
+    <div id="occ"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="cvH"></h2>
+    <div class="row"><span id="g2hL"></span><input type="date" id="gIn"></div>
+    <div class="out" id="g2h"></div>
+    <div class="row" style="margin-top:10px"><span id="h2gL"></span>
+      <input type="number" id="hD" min="1" max="30" style="width:70px">
+      <select id="hM"></select>
+      <input type="number" id="hY" min="1300" max="1600" style="width:90px">
+    </div>
+    <div class="out" id="h2g"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="adjH"></h2>
+    <div class="small" id="adjP" style="text-align:start"></div>
+    <div class="adj" id="adj"></div>
+  </div>
+</main>
+<script>
+// Hijri and Gregorian calendar: month view, coming occasions, convert a date, fix the Hijri date
+let lang = "ar"; try { lang = localStorage.getItem("lang") || "ar"; } catch(_){}
+const ar = lang === "ar", T = (a, e) => ar ? a : e;
+const $ = id => document.getElementById(id);
+const DAY = 86400000;
+let adj = 0; try { adj = +localStorage.getItem("hijriAdj") || 0; } catch(_){}
+const loc = ar ? "ar-SA" : "en-US";
+const HM = ar ? ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"]
+  : ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Shaban","Ramadan","Shawwal","Dhul-Qadah","Dhul-Hijjah"];
+// Hijri day, month, year of a date (with the user's fix)
+const fmtH = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {day:"numeric", month:"numeric", year:"numeric"});
+function hij(d){
+  const p = fmtH.formatToParts(new Date(d.getTime() + adj * DAY)), g = t => +p.find(x => x.type === t).value;
+  return {d: g("day"), m: g("month"), y: parseInt(p.find(x => x.type === "year").value)};
+}
+const noon = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+const num = n => ar ? n.toLocaleString("ar-SA", {useGrouping: false}) : String(n);
+const hText = h => `${num(h.d)} ${HM[h.m - 1]} ${num(h.y)} ${T("هـ", "AH")}`;
+
+$("h1").textContent = T("📅 التقويم الهجري والميلادي", "📅 Hijri & Gregorian calendar");
+document.title = T("التقويم الهجري والميلادي – أقرب مسجد", "Hijri & Gregorian calendar – Aqrab Masjid");
+if (!ar) { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+
+// ---- Month view ----
+let month = new Date(); month = new Date(month.getFullYear(), month.getMonth(), 1, 12);
+// Words with the arrows, so the way is always clear
+$("prev").textContent = T("→ السابق", "← Previous");
+$("next").textContent = T("التالي ←", "Next →");
+function drawMonth(){
+  $("gT").textContent = month.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {month:"long", year:"numeric"});
+  const last = new Date(month.getFullYear(), month.getMonth() + 1, 0, 12), h1 = hij(month), h2 = hij(last);
+  $("hT").textContent = h1.m === h2.m ? `${HM[h1.m - 1]} ${num(h1.y)} ${T("هـ","AH")}` : `${HM[h1.m - 1]} – ${HM[h2.m - 1]} ${num(h2.y)} ${T("هـ","AH")}`;
+  const wd = [...Array(7)].map((_, i) => new Date(2024, 0, 7 + i).toLocaleDateString(loc, {weekday:"short"}));
+  let h = wd.map(w => `<div class="wd">${w}</div>`).join("") + "<div></div>".repeat(month.getDay());
+  const today = noon(new Date()).getTime();
+  for (let i = 1; i <= last.getDate(); i++) {
+    const d = new Date(month.getFullYear(), month.getMonth(), i, 12), hh = hij(d);
+    h += `<div class="d${d.getTime() === today ? " today" : ""}${hh.d === 1 ? " h1" : ""}"><b>${i}</b><i>${hh.d === 1 ? HM[hh.m - 1] : num(hh.d)}</i></div>`;
+  }
+  $("grid").innerHTML = h;
+}
+$("prev").onclick = () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1, 12); drawMonth(); };
+$("next").onclick = () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1, 12); drawMonth(); };
+$("legend").textContent = T("الرقم الكبير ميلادي، والصغير هجري", "Big number: Gregorian · small: Hijri");
+
+// ---- Coming occasions (no weekly Thursday fast) ----
+$("occH").textContent = T("🌟 المناسبات القادمة", "🌟 Coming occasions");
+function drawOcc(){
+  const EV = [[9, 1, T("بداية شهر رمضان", "Ramadan begins")], [10, 1, T("عيد الفطر", "Eid al-Fitr")], [12, 9, T("يوم عرفة", "Day of Arafah")],
+    [12, 10, T("عيد الأضحى", "Eid al-Adha")], [1, 1, T("رأس السنة الهجرية", "Islamic New Year")], [1, 10, T("يوم عاشوراء", "Day of Ashura")],
+    [12, 1, T("العشر الأوائل من ذي الحجة", "First 10 days of Dhul-Hijjah")]];
+  const out = [], start = noon(new Date());
+  let white = false;
+  for (let k = 0; k < 400 && out.length < 9; k++) {
+    const d = new Date(start.getTime() + k * DAY), h = hij(d);
+    for (const [m, dd, name] of EV) if (h.m === m && h.d === dd) out.push([name, d, k]);
+    if (!white && h.d === 13) { white = true; out.push([T("الأيام البيض (١٣–١٥)", "White days (13–15)"), d, k]); }
+    if (k < 8 && d.getDay() === 1 && !out.some(o => o[3])) out.push([T("صيام الإثنين", "Monday fast"), d, k, 1]);
+  }
+  out.sort((a, b) => a[2] - b[2]);
+  $("occ").innerHTML = out.map(([n, d, k]) => `<div class="occ"><div>${n}<small>${hText(hij(d))} · ${d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {day:"numeric", month:"long"})}</small></div>
+    <div class="left">${k === 0 ? T("اليوم", "Today") : k === 1 ? T("غدًا", "Tomorrow") : T(`بعد ${num(k)} ${k >= 3 && k <= 10 ? "أيام" : "يوم"}`, `in ${k} days`)}</div></div>`).join("");
+}
+
+// ---- Convert a date ----
+$("cvH").textContent = T("🔄 تحويل التاريخ", "🔄 Convert a date");
+$("g2hL").textContent = T("ميلادي ← هجري:", "Gregorian → Hijri:");
+$("h2gL").textContent = T("هجري ← ميلادي:", "Hijri → Gregorian:");
+$("hM").innerHTML = HM.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+{ const t = new Date(), h = hij(noon(t)); $("gIn").value = t.toISOString().slice(0, 10); $("hD").value = h.d; $("hM").value = h.m; $("hY").value = h.y; }
+function g2h(){ const v = $("gIn").value; if (!v) return; const [y, m, d] = v.split("-").map(Number); $("g2h").textContent = hText(hij(new Date(y, m - 1, d, 12))); }
+function h2g(){
+  const d = +$("hD").value, m = +$("hM").value, y = +$("hY").value;
+  if (!d || !y) return;
+  // About where the date is (one Hijri year is about 354.37 days), then look day by day
+  const guess = new Date(Date.UTC(622, 6, 16) + ((y - 1) * 354.367 + (m - 1) * 29.53 + d) * DAY);
+  for (let k = -45; k <= 45; k++) {
+    const g = new Date(guess.getTime() + k * DAY), x = noon(g), h = hij(x);
+    if (h.d === d && h.m === m && h.y === y) {
+      $("h2g").textContent = x.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+      return;
+    }
+  }
+  $("h2g").textContent = T("هذا التاريخ غير موجود", "This date does not exist");
+}
+["gIn"].forEach(id => $(id).addEventListener("input", g2h));
+["hD", "hM", "hY"].forEach(id => $(id).addEventListener("input", h2g));
+
+// ---- Fix the Hijri date (moon sighting in your country) ----
+$("adjH").textContent = T("🌙 تصحيح التاريخ الهجري", "🌙 Fix the Hijri date");
+$("adjP").textContent = T("إذا كان التاريخ الهجري في بلدك يختلف بيوم أو يومين، صحّحه هنا.", "If the Hijri date in your country is a day or two different, fix it here.");
+function drawAdj(){
+  $("adj").innerHTML = [-2, -1, 0, 1, 2].map(v => `<button data-v="${v}" class="${v === adj ? "on" : ""}">${v > 0 ? "+" + num(v) : v < 0 ? "−" + num(-v) : T("بدون", "None")}</button>`).join("");
+}
+$("adj").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  adj = +b.dataset.v; try { localStorage.setItem("hijriAdj", String(adj)); } catch(_){}
+  drawAll();
+};
+function drawAll(){ drawMonth(); drawOcc(); drawAdj(); g2h(); h2g(); }
+drawAll();
+</script>
+</body>
+</html>
