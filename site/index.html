@@ -327,6 +327,21 @@
   .iqpill{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 2px;padding:10px 20px;border:1.5px solid var(--bd);border-radius:999px;background:var(--sf);color:var(--tx);font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
   .iqpill[hidden]{display:none}
   .iqpill svg{width:20px;height:20px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  /* Manual city warning */
+  .manw{text-align:center;font-size:13px;font-weight:800;margin:-2px 0 8px;padding:8px;border-radius:12px;background:rgba(230,126,34,.15);border:1px solid rgba(230,126,34,.6);color:#E67E22;line-height:1.8}
+  .manw a{color:inherit}
+  .cityR{display:block;width:100%;text-align:start;padding:12px;margin:6px 0;border:1.5px solid var(--bd);border-radius:12px;background:var(--sf);color:var(--tx);font:inherit;font-weight:700;cursor:pointer}
+  /* Radio groups */
+  .rGrp{font-weight:800;font-size:.9rem;opacity:.85;margin:8px 4px 0;color:#F6D46B}
+  /* Prayer settings section */
+  .pset{background:var(--sf);border:1.5px solid var(--bd);border-radius:20px;padding:12px;margin-top:8px}
+  .pwarn{margin:0 0 6px;color:#E67E6E;font-weight:800;font-size:.85rem;line-height:1.7}
+  .trRules{font-size:.85rem;line-height:1.8;opacity:.9;margin:4px 2px 6px}
+  /* Support center: icons only */
+  .tiles2.sup{grid-template-columns:repeat(4,1fr)}
+  .tiles2.sup .tile.tl{flex-direction:column;justify-content:center;align-items:center;min-height:64px;padding:10px 4px}
+  .tiles2.sup .ti{font-size:1.6rem}
+  .tiles2.sup .tile span[data-t]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -378,13 +393,13 @@
     <a class="tile tl" id="quranBtn" href="/quran/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="quranT"></span></a>
     <button class="tile tl" id="adhkarBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
   </div>
-  <div class="tiles2" style="margin-top:10px">
-    <a class="tile tl" id="rewardsBtn" data-ga="rewards_open" href="/rewards/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 7-7c0 4 3 6 7 7 0 4-3 7-7 10z"/><path d="M12 21V11"/></svg></span><span data-t="rwT"></span></a>
-  </div>
   <div class="secT" data-t="grpMosques"></div>
   <div class="tiles2">
     <button class="tile tl" id="addBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span data-t="addT"></span></button>
     <a class="tile tl" id="mapBtn" href="/map/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span data-t="mapT"></span></a>
+  </div>
+  <div class="tiles2" style="margin-top:10px">
+    <a class="tile tl" id="rewardsBtn" data-ga="rewards_open" href="/rewards/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 7-7c0 4 3 6 7 7 0 4-3 7-7 10z"/><path d="M12 21V11"/></svg></span><span data-t="rwT"></span></a>
   </div>
   <div class="secT" data-t="recT"></div>
   <div class="tiles3">
@@ -395,7 +410,7 @@
     <a class="tile tl" id="goRajhi" href="https://t.me/s/janaeez" target="_blank" rel="noopener"><span class="ti">📋</span><span data-t="rajhiT"></span></a>
   </div>
   <div class="secT" data-t="grpContact"></div>
-  <div class="tiles2">
+  <div class="tiles2 sup">
     <a class="tile tl" id="waContact" href="https://wa.me/966556512678" target="_blank" rel="noopener"><span class="ti">💬</span><span data-t="waHelpT"></span></a>
     <a class="tile tl" id="tgBtn" href="#" target="_blank" rel="noopener"><span class="ti">✈️</span><span data-t="tgT"></span></a>
     <a class="tile tl" id="bugBtn" href="https://wa.me/966556512678" target="_blank" rel="noopener"><span class="ti">⚠️</span><span data-t="bugT"></span></a>
@@ -411,14 +426,22 @@
     <button class="iqpill" id="iqSet" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span data-t="iqSet"></span></button>
   </div>
 
-  <div class="secT" data-t="moreT"></div>
-  <div class="tiles2">
+  <div class="secT" id="psetT"></div>
+  <div class="pset">
+    <p class="pwarn" id="psetWarn"></p>
+    <div class="tiles2">
     <button class="tile tl" id="calcSet" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span id="calcSetT"></span></button>
     <a class="tile tl" id="calBtn" data-ga="calendar_open" href="/cal/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span data-t="calT"></span></a>
-    <a class="tile tl" id="travelBtn" data-ga="travel_open" href="/travel/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1"/></svg></span><span data-t="travelT"></span></a>
-  </div>
-  <button class="wideBtn" id="notifBtn" type="button"></button>
+    </div>
+    <label class="optRow"><span id="trL"></span><select id="trSel"><option value="auto"></option><option value="on"></option><option value="off"></option></select></label>
+    <div class="trRules" id="trRules"></div>
+    <div class="tiles2">
+    <a class="tile tl" id="travelBtn" data-ga="travel_open" href="/travel/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1"/></svg></span><span data-t="travelT"></span></a>
+    </div>
+    <button class="wideBtn" id="notifBtn" type="button"></button>
   <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
+  </div>
+  <div class="secT" data-t="moreT"></div>
   <label class="optRow"><span data-t="lookL"></span><select id="lookSel"><option value="auto" data-t="lookAuto"></option><option value="day" data-t="lookDay"></option><option value="night" data-t="lookNight"></option></select></label>
   <div class="tiles">
     <a class="tile" id="waBtn" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/></svg></span><span data-t="waShareT"></span></a>
@@ -429,6 +452,15 @@
 </div>
 
 <!-- Iqama settings (outside Saudi Arabia) -->
+<div class="modal" id="cityModal" hidden>
+  <div class="sheet">
+    <h2 id="cityH"></h2>
+    <p id="cityWarn" style="color:#E67E6E;font-weight:800;line-height:1.7"></p>
+    <input id="cityQ" type="search" autocomplete="off" style="width:100%">
+    <div id="cityRes" style="margin-top:8px"></div>
+    <button class="big alt" id="cityCancel" data-t="cancel" style="margin-top:12px;width:100%"></button>
+  </div>
+</div>
 <div class="modal" id="calcModal" hidden>
   <div class="sheet">
     <h2 id="calcH"></h2>
@@ -902,7 +934,9 @@ const pad2 = v => String(v).padStart(2, "0");
 const digits = t => lang === "ar" ? t.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) : t;
 const clk = parts => { while (parts.length > 2 && parts[0] === 0) parts = parts.slice(1);
   return `<bdi class="clk" dir="ltr">${digits(parts.map((v, i) => i === 0 ? String(v) : pad2(v)).join(":"))}</bdi>`; };
-const fmt = d => d.toLocaleTimeString(L().locale,{hour:"numeric",minute:"2-digit"});
+// Times are shown in the time zone of the chosen city (a city chosen by hand may be in another zone)
+const viewTZ = () => { try { const m = JSON.parse(localStorage.getItem("manualLoc") || "null"); return m && m.tz || undefined; } catch(_) { return undefined; } };
+const fmt = d => d.toLocaleTimeString(L().locale,{hour:"numeric",minute:"2-digit",timeZone: viewTZ()});
 let me = null, mosques = [], statusKey = "locating", ptArgs = null, ptCountryM = "MuslimWorldLeague";
 
 // ---------- Prayer times ----------
@@ -1034,7 +1068,11 @@ function prayerTimes(lat, lng, labelKey){
   for (const qb of [document.getElementById("goQirat"), document.getElementById("goRajhi")]) if (qb) { const R = 6371, rad = x => x * Math.PI / 180, dLa = rad(lat - 24.7136), dLo = rad(lng - 46.6753);
     const km = 2 * R * Math.asin(Math.sqrt(Math.sin(dLa/2)**2 + Math.cos(rad(lat)) * Math.cos(rad(24.7136)) * Math.sin(dLo/2)**2));
     qb.hidden = !(labelKey === "byLoc" && km <= 70); qb.style.display = qb.hidden ? "none" : ""; }
-  const mt0 = pickMethod(labelKey === "byLoc"), uc = userCalc();
+  const mlc = manualLoc(), CC_M = {SA:"UmmAlQura", YE:"UmmAlQura", EG:"Egyptian", SD:"Egyptian", LY:"Egyptian", SY:"Egyptian", LB:"Egyptian", JO:"Egyptian", PS:"Egyptian", IQ:"Egyptian",
+    AE:"Dubai", OM:"Dubai", KW:"Kuwait", BH:"Kuwait", QA:"Qatar", TR:"Turkey", PK:"Karachi", IN:"Karachi", BD:"Karachi", AF:"Karachi", IR:"Tehran",
+    SG:"Singapore", MY:"Singapore", ID:"Singapore", US:"NorthAmerica", CA:"NorthAmerica", FR:"France15"};
+  // A city chosen by hand: the method of that city's country (not of the phone)
+  const mt0 = mlc && mlc.cc ? {m: CC_M[mlc.cc] || "MuslimWorldLeague", hanafi: mlc.cc === "PK"} : pickMethod(labelKey === "byLoc"), uc = userCalc();
   const mt = uc.m ? {m: uc.m, hanafi: mt0.hanafi} : mt0;
   ptCountryM = mt0.m;
   saudi = labelKey !== "byLoc" || deviceTZ() === "Asia/Riyadh";
@@ -1112,7 +1150,7 @@ function prayerTimes(lat, lng, labelKey){
     }
     fitName();
     $("ayah").textContent = AYAH[hl] || "";
-    const cn = cityName(lat, lng, labelKey), cfail = labelKey === "byLoc" && !cn && cityFail[cityKey(lat, lng)];
+    const ml = manualLoc(), cn = ml ? ml.name : cityName(lat, lng, labelKey), cfail = labelKey === "byLoc" && !cn && cityFail[cityKey(lat, lng)];
     $("times").innerHTML = (cn ? `<div class="city">📍 ${cn}</div>` : cfail ? `<div class="city">${L().cityUnk}</div>` : "") + locLine() + travelLine(hl, trav) + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
       ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>` +
         // Sunrise after Fajr (no iqama)
@@ -1137,17 +1175,62 @@ function openIq(){
   $("iqModal").hidden = false;
 }
 $("iqSet").addEventListener("click", openIq);
+// ---------- Change the city by hand ----------
+function openCity(){
+  const a = lang === "ar";
+  $("cityH").textContent = a ? "غيّر المدينة" : "Change city";
+  $("cityWarn").textContent = a ? "⚠️ المواقيت ستُحسب للمدينة التي تختارها، لا لموقعك الحالي." : "⚠️ Times will be for the city you choose, not where you are now.";
+  $("cityQ").placeholder = a ? "🔍 اكتب اسم المدينة" : "🔍 Type a city name";
+  $("cityQ").value = ""; $("cityRes").innerHTML = "";
+  $("cityModal").hidden = false; setTimeout(() => $("cityQ").focus(), 50);
+}
+let cityT = null;
+$("cityQ").addEventListener("input", () => {
+  clearTimeout(cityT);
+  const q = $("cityQ").value.trim(); if (q.length < 2) { $("cityRes").innerHTML = ""; return; }
+  cityT = setTimeout(async () => {
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=7&addressdetails=1&featuretype=city&accept-language=${lang === "ar" ? "ar" : "en"}&q=${encodeURIComponent(q)}`);
+      const j = await r.json();
+      $("cityRes").innerHTML = j.length ? j.map(x => `<button type="button" class="cityR" data-lat="${x.lat}" data-lng="${x.lon}" data-cc="${esc((x.address && x.address.country_code || "").toUpperCase())}" data-n="${esc(x.display_name.split(",").slice(0, 2).join("،"))}">📍 ${esc(x.display_name.split(",").slice(0, 3).join("،"))}</button>`).join("")
+        : `<p style="opacity:.7">${lang === "ar" ? "لا توجد نتائج" : "No results"}</p>`;
+    } catch(_) { $("cityRes").innerHTML = `<p style="opacity:.7">${lang === "ar" ? "تأكد من الإنترنت" : "Check the internet"}</p>`; }
+  }, 450);
+});
+$("cityRes").addEventListener("click", async e => {
+  const b = e.target.closest(".cityR"); if (!b) return;
+  const loc = {lat: +b.dataset.lat, lng: +b.dataset.lng, name: b.dataset.n, cc: b.dataset.cc};
+  // The city's time zone, so the times show in that city's clock
+  try { const r = await fetch(`https://timeapi.io/api/timezone/coordinate?latitude=${loc.lat}&longitude=${loc.lng}`); const j = await r.json(); if (j && j.timeZone) loc.tz = j.timeZone; } catch(_){}
+  try { localStorage.setItem("manualLoc", JSON.stringify(loc)); } catch(_){}
+  $("cityModal").hidden = true; locate(); toast(L().saved);
+});
+$("cityCancel").addEventListener("click", () => $("cityModal").hidden = true);
+function clearCity(){ try { localStorage.removeItem("manualLoc"); } catch(_){} locate(); }
 // ---------- Calculation method and extra minutes (the user's choice) ----------
 const CALC_M = ["UmmAlQura","MuslimWorldLeague","Egyptian","Karachi","NorthAmerica","Dubai","Kuwait","Qatar","Singapore","Turkey","Tehran","MoonsightingCommittee","France15","UOIF12"];
 const ar = () => lang === "ar";
+function psetTexts(){
+  const a = lang === "ar", r = (L().trRule || T.en.trRule);
+  $("psetT").textContent = a ? "إعدادات الصلاة والتنبيهات" : "Prayer settings and alerts";
+  $("psetWarn").textContent = a ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
+  $("trL").textContent = a ? "🧳 صلاة المسافر" : "🧳 Travelling";
+  const o = $("trSel").options;
+  o[0].text = a ? "تلقائي (أكثر من ٨٠ كم)" : "Auto (over 80 km)"; o[1].text = a ? "أنا مسافر الآن" : "I am travelling"; o[2].text = a ? "أنا مقيم" : "I am at home";
+  let m = "auto"; try { m = localStorage.getItem("travel") || "auto"; } catch(_){}
+  $("trSel").value = m;
+  $("trRules").innerHTML = (a ? "<b>القصر:</b> الظهر والعصر والعشاء ركعتان. <b>الجمع:</b> الظهر مع العصر، والمغرب مع العشاء، تقديمًا أو تأخيرًا. الفجر والمغرب بلا قصر."
+    : "<b>Shorten:</b> Dhuhr, Asr and Isha are 2 rak'ahs. <b>Combine:</b> Dhuhr with Asr, Maghrib with Isha (early or late). Fajr and Maghrib are not shortened.");
+}
+$("trSel").addEventListener("change", e => { try { localStorage.setItem("travel", e.target.value); } catch(_){} if (ptArgs) prayerTimes(...ptArgs); toast(L().saved); });
 function calcTexts(){
+  try { psetTexts(); } catch(_){}
   $("calcSetT").textContent = ar() ? "طريقة الحساب وتعديل الدقائق" : "Calculation method and minutes";
 }
 function openCalc(){
   const uc = userCalc(), adj = uc.adj || {}, mn = k => (L().methods || T.en.methods)[k] || T.en.methods[k] || k;
   $("calcH").textContent = ar() ? "طريقة الحساب" : "Calculation method";
-  $("calcWarn").textContent = ar() ? "⚠️ تنبيه: المواقيت الافتراضية محسوبة حسب طريقة بلدك، ولا تقع أي مسؤولية على التطبيق في حال تغييرها."
-    : "⚠️ Note: the default times use your country's method. The app is not responsible if you change them.";
+  $("calcWarn").textContent = ar() ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
   $("calcML").textContent = ar() ? "الطريقة" : "Method";
   $("calcAL").textContent = ar() ? "زيادة أو نقص دقائق" : "Add or remove minutes";
   $("calcReset").textContent = ar() ? "↺ رجوع للافتراضي" : "↺ Back to default";
@@ -1266,15 +1349,20 @@ function showNeedLoc(waiting){
 }
 // "Last location update" line under the city, with a button to update now
 let locAt = 0;
+function manualLoc(){ try { return JSON.parse(localStorage.getItem("manualLoc") || "null"); } catch(_) { return null; } }
 function locLine(){
+  const ml = manualLoc(), ak = lang === "ar";
+  if (ml) return `<div class="manw">⚠️ ${ak ? "مدينة مختارة يدويًا" : "City chosen by hand"}: <b>${esc(ml.name)}</b><br><a href="#" onclick="openCity();return false">${ak ? "غيّر" : "Change"}</a> · <a href="#" onclick="clearCity();return false">${ak ? "📍 ارجع لموقعي الحالي" : "📍 Back to my location"}</a></div>`;
   if (!locAt) return "";
   const d = new Date(locAt), ar = lang === "ar";
   const tm = d.toLocaleTimeString(ar ? "ar-SA-u-nu-arab" : "en-US", {hour:"numeric", minute:"2-digit"});
   const today = new Date().toDateString() === d.toDateString();
   const dt = today ? (ar ? "اليوم" : "today") : d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-arab" : "en-US", {day:"numeric", month:"short"});
-  return `<div style="text-align:center;font-size:13px;opacity:.8;margin:-2px 0 8px">${ar ? "🕒 آخر تحديث للموقع: " : "🕒 Location updated: "}${dt} ${tm} · <a href="#" onclick="locate();return false" style="color:inherit;font-weight:800">${ar ? "📍 حدّث" : "📍 Update"}</a></div>`;
+  return `<div style="text-align:center;font-size:13px;opacity:.8;margin:-2px 0 8px">${ar ? "🕒 آخر تحديث للموقع: " : "🕒 Location updated: "}${dt} ${tm} · <a href="#" onclick="locate();return false" style="color:inherit;font-weight:800">${ar ? "حدّث" : "Update"}</a> · <a href="#" onclick="openCity();return false" style="color:inherit;font-weight:800">${ar ? "✏️ غيّر المدينة" : "✏️ Change city"}</a></div>`;
 }
 function locate(){
+  const ml = manualLoc();
+  if (ml) return got(ml.lat, ml.lng);   // the user chose a city by hand
   setStatus("locating");
   const q = new URLSearchParams(location.search);
   if (q.get("lat") && q.get("lng")) return got(+q.get("lat"), +q.get("lng"));
@@ -1414,7 +1502,11 @@ function applyLook(v){
     for (const ru of rules) { if (!ru.media) continue;
       const m = ru.media.mediaText;
       if (!ru._dk) { if (!/prefers-color-scheme:\s*dark/.test(m)) continue; ru._dk = m; }
-      try { ru.media.mediaText = v === "night" ? "all" : v === "day" ? "not all" : ru._dk; } catch(_){} } }
+      // keep the other conditions (like screen width): only the dark part is switched on or off
+      const nm = v === "night" ? ru._dk.replace(/\(prefers-color-scheme:\s*dark\)/g, "(min-width:0px)") : v === "day" ? ru._dk.replace(/\(prefers-color-scheme:\s*dark\)/g, "(max-width:0px)") : ru._dk;
+      try { ru.media.mediaText = nm; } catch(_){} } }
+  for (const mt of document.querySelectorAll('meta[name=theme-color]')) { if (!mt.dataset.m) mt.dataset.m = mt.media || "";
+    const dark = /dark/.test(mt.dataset.m); mt.media = v === "auto" ? mt.dataset.m : (v === "night") === dark ? "all" : "not all"; }
   document.documentElement.style.colorScheme = v === "night" ? "dark" : v === "day" ? "light" : "";
 }
 let look = "auto"; try { look = localStorage.getItem("look") || "auto"; } catch(_){}
@@ -1757,19 +1849,27 @@ function drawRadioBar(){
   bar.className = "rBar st-" + rState;
   $("rName").textContent = rLabel(t, RADIOS[sel].k);
   $("rPrev").textContent = "‹"; $("rNext").textContent = "›";   // mirrored by the browser in Arabic/Urdu
-  const ICON = ["📖","🕌","🎙️","🌅","🌙","🌍","🌍","🌍","🐪","📜","🎙️"];
+  const ICON = ["📖","🕌","🌅","🌙","🌍","🌍","🌍","📜","🐪","📚"];
   // Simple list: favorites first (with a star), each row has its own play / stop
   const order = [...radioFav.filter(i => RADIOS[i]), ...RADIOS.map((_, i) => i).filter(i => !radioFav.includes(i))];
   const lk = lang + "|" + rState + "|" + radioOn + "|" + radioFav.join(",");
   if ($("rList").dataset.k !== lk) {
     $("rList").dataset.k = lk;
-    $("rList").innerHTML = order.map(i => {
+    const RGRP = [["q", lang === "ar" ? "القرآن الكريم" : "Holy Quran", [0]], ["t", lang === "ar" ? "التفسير والسنة والسيرة" : "Tafsir, Sunnah and Seerah", [9, 1, 7, 8]],
+      ["a", lang === "ar" ? "الأذكار" : "Adhkar", [2, 3]], ["l", lang === "ar" ? "ترجمات معاني القرآن" : "Quran translations", [4, 5, 6]]];
+    const seen = new Set(), grpOf = i => RGRP.find(g => g[2].includes(i));
+    const byType = RGRP.flatMap(g => g[2]).filter(i => RADIOS[i]).concat(RADIOS.map((_, i) => i).filter(i => !RGRP.some(g => g[2].includes(i))));
+    $("rList").innerHTML = byType.map(i => {
+      const g = grpOf(i), head = g && !seen.has(g[0]) ? (seen.add(g[0]), `<div class="rGrp">${g[1]}</div>`) : "";
+      return head + rowHtml(i);
+    }).join("");
+    function rowHtml(i){
       const mine = radioOn === i, busy = mine && (rState === "connecting" || rState === "lost"), live = mine && rState === "live";
       const st = live ? t.rLiveNow : busy ? t.stConn : "";
       return `<button type="button" class="rRow ${mine ? "on" : ""}" data-rl="${i}" aria-label="${rLabel(t, RADIOS[i].k)}">` +
         `<span class="ic">${ICON[i] || "📻"}</span><span class="tx"><span class="nm">${radioFav.includes(i) ? "⭐ " : ""}${rLabel(t, RADIOS[i].k)}</span>` +
         (st ? `<span class="st">${st}</span>` : "") + `</span><span class="pb">${busy ? "⏳" : mine ? "⏸" : "▶"}</span></button>`;
-    }).join("");
+    }
   }
   const sk = lang + "|" + sel + "|" + rState + "|" + radioOn;
   if ($("rStrip").dataset.k !== sk) {
