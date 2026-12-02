@@ -323,6 +323,10 @@
   .soon{display:block;background:#0A4A37;color:#fff;padding:8px 12px;font-size:.88rem;text-align:center;border-bottom:2px solid #C9A227}
   .soon b{color:#F3D77A}
   .soon a{color:#fff;font-weight:800;text-decoration:underline;white-space:nowrap}
+  /* Iqama button under the prayer table */
+  .iqpill{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 2px;padding:10px 20px;border:1.5px solid var(--bd);border-radius:999px;background:var(--sf);color:var(--tx);font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+  .iqpill[hidden]{display:none}
+  .iqpill svg{width:20px;height:20px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -374,6 +378,9 @@
     <a class="tile tl" id="quranBtn" href="/quran/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="quranT"></span></a>
     <button class="tile tl" id="adhkarBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
   </div>
+  <div class="tiles2" style="margin-top:10px">
+    <a class="tile tl" id="rewardsBtn" data-ga="rewards_open" href="/rewards/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 7-7c0 4 3 6 7 7 0 4-3 7-7 10z"/><path d="M12 21V11"/></svg></span><span data-t="rwT"></span></a>
+  </div>
   <div class="secT" data-t="grpMosques"></div>
   <div class="tiles2">
     <button class="tile tl" id="addBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span data-t="addT"></span></button>
@@ -384,6 +391,7 @@
     <a class="tile tl" id="tarteel" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="tarteel2"></span></a>
     <a class="tile tl" id="wahy" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="wahy2"></span></a>
     <a class="tile tl" id="goQirat" href="https://qirat.gomshoa.com" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-6l-3-4 2-2 4 4v8"/><path d="M17 21v-6l3-4-2-2-4 4v8"/></svg></span><span data-t="qiratT"></span></a>
+    <a class="tile tl" id="suqyaBtn" data-ga="suqya_open" href="/suqya/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg></span><span data-t="sqT"></span></a>
     <a class="tile tl" id="goRajhi" href="https://t.me/s/janaeez" target="_blank" rel="noopener"><span class="ti">📋</span><span data-t="rajhiT"></span></a>
   </div>
   <div class="secT" data-t="grpContact"></div>
@@ -400,15 +408,15 @@
   <div class="card2">
     <div class="times2" id="times"></div>
     <div class="meta" id="ptMeta"></div>
-    <button class="link" id="iqSet" data-t="iqSet" hidden></button>
-    <button class="link" id="calcSet"></button>
-    <a class="link" id="calBtn" data-t="calT" data-ga="calendar_open" href="/cal/"></a>
-    <a class="link" id="travelBtn" data-t="travelT" data-ga="travel_open" href="/travel/"></a>
-    <a class="link" id="rewardsBtn" data-t="rwT" data-ga="rewards_open" href="/rewards/"></a>
-    <a class="link" id="suqyaBtn" data-t="sqT" data-ga="suqya_open" href="/suqya/"></a>
+    <button class="iqpill" id="iqSet" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span data-t="iqSet"></span></button>
   </div>
 
   <div class="secT" data-t="moreT"></div>
+  <div class="tiles2">
+    <button class="tile tl" id="calcSet" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span id="calcSetT"></span></button>
+    <a class="tile tl" id="calBtn" data-ga="calendar_open" href="/cal/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span data-t="calT"></span></a>
+    <a class="tile tl" id="travelBtn" data-ga="travel_open" href="/travel/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1"/></svg></span><span data-t="travelT"></span></a>
+  </div>
   <button class="wideBtn" id="notifBtn" type="button"></button>
   <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
   <label class="optRow"><span data-t="lookL"></span><select id="lookSel"><option value="auto" data-t="lookAuto"></option><option value="day" data-t="lookDay"></option><option value="night" data-t="lookNight"></option></select></label>
@@ -580,7 +588,7 @@ const T = {
   shareH:"شارك الأجر", shareP:"أرسل الرابط لأهلك وأصحابك، خصوصًا اللي يسافرون بالسيارة. الدال على الخير كفاعله.",
   inst:"أضف إلى شاشة الجوال", instShort:"تثبيت", wa:"أرسل في الواتساب", instH:"أضف «أقرب مسجد» إلى شاشة الجوال", ok:"تمام",
   iqNow:(p,c)=>"🕌 إقامة " + p + " بعد " + c, iqNext:(p,d)=>"إقامة " + p + " بعد الأذان بـ " + d + " دقيقة",
-  iqShort:"إقامة", iqSet:"⚙️ غيّر وقت الإقامة", calT:"📅 أضف الأذان والإقامة إلى تقويمك", travelT:"🧳 صلاة المسافر: القصر والجمع", rwT:"🌿 الأجور الربانية: سجّل يومك", sqT:"💧 سقيا المساجد: تبرع بالماء لمسجد", trOn:"🧳 أنت مسافر", trMore:"التفاصيل ›", trRule:{fajr:"الفجر ركعتان كما هي، لا قصر فيها.", dhuhr:"الظهر ركعتان، ويجوز جمعها مع العصر.", asr:"العصر ركعتان، ويجوز جمعها مع الظهر.", maghrib:"المغرب ثلاث ركعات بلا قصر، ويجوز جمعها مع العشاء.", isha:"العشاء ركعتان، ويجوز جمعها مع المغرب.", jumua:"المسافر ليس عليه جمعة. إذا صليت الجمعة فلا تجمع معها العصر."}, iqH:"وقت الإقامة بعد الأذان", iqP:"اختر كم دقيقة بين الأذان والإقامة في مسجدك. إذا ما اخترت، نحسبها 20 دقيقة.",
+  iqShort:"إقامة", iqSet:"غيّر وقت الإقامة", calT:"أضف الأذان والإقامة إلى تقويمك", travelT:"صلاة المسافر: القصر والجمع", rwT:"الأجور الربانية: سجّل يومك", sqT:"سقيا المساجد: تبرع بالماء لمسجد", trOn:"🧳 أنت مسافر", trMore:"التفاصيل ›", trRule:{fajr:"الفجر ركعتان كما هي، لا قصر فيها.", dhuhr:"الظهر ركعتان، ويجوز جمعها مع العصر.", asr:"العصر ركعتان، ويجوز جمعها مع الظهر.", maghrib:"المغرب ثلاث ركعات بلا قصر، ويجوز جمعها مع العشاء.", isha:"العشاء ركعتان، ويجوز جمعها مع المغرب.", jumua:"المسافر ليس عليه جمعة. إذا صليت الجمعة فلا تجمع معها العصر."}, iqH:"وقت الإقامة بعد الأذان", iqP:"اختر كم دقيقة بين الأذان والإقامة في مسجدك. إذا ما اخترت، نحسبها 20 دقيقة.",
   min:"د", save:"حفظ", cancel:"إلغاء", close:"إغلاق", saved:"تم الحفظ ✓",
   gmH:"أضف مسجدًا في خرائط Google", gmP:"بعد موافقة Google يظهر المسجد للجميع في «أقرب مسجد».", gmGo:"افتح خرائط Google", gmSteps:["افتح خرائط Google من الزر بالأسفل.","اضغط مطوّلًا على مكان المسجد بالضبط حتى يظهر الدبوس الأحمر 📍.","اسحب البطاقة للأعلى واختر «إضافة مكان ناقص».","اكتب اسم المسجد، واختر الفئة «مسجد»، ثم أرسل."], addH:"مسجد غير موجود في القائمة؟", addP:"إذا تعرف مسجد أو مصلى ما ظهر هنا، أرسله لنا ونضيفه بعد المراجعة. ولك الأجر بإذن الله.", addBtn:"➕ أضف مسجداً",
   fWomen:"👩 مصلى نساء", fPark:"🅿️ مواقف سيارات", fUnk:"لا أعرف", fYes:"نعم", fNo:"لا", formH:"أضف مسجداً أو مصلى", formP:"لا تحتاج حساب. نراجع الطلب ونضيفه في التطبيق.", fName:"اسم المسجد (اختياري)", fKind:"النوع",
@@ -621,7 +629,7 @@ const T = {
   shareH:"Share the reward", shareP:"Send this link to family and friends, especially those who travel by car. Whoever guides to good gets the same reward.",
   inst:"Add to Home Screen", instShort:"Install", wa:"Share on WhatsApp", instH:"Add “Nearest Mosque” to your home screen", ok:"OK",
   iqNow:(p,c)=>"🕌 " + p + " iqama in " + c, iqNext:(p,d)=>p + " iqama: " + d + " min after adhan",
-  iqShort:"Iqama", iqSet:"⚙️ Change iqama times", calT:"📅 Add adhan and iqama to your calendar", travelT:"🧳 Prayer when travelling: shorten and combine", rwT:"🌿 Rewards: log your day", sqT:"💧 Water for mosques: give water to a mosque", trOn:"🧳 You are travelling", trMore:"Details ›", trRule:{fajr:"Fajr stays 2 rak'ahs, not shortened.", dhuhr:"Dhuhr is 2 rak'ahs; you may combine it with Asr.", asr:"Asr is 2 rak'ahs; you may combine it with Dhuhr.", maghrib:"Maghrib stays 3 rak'ahs; you may combine it with Isha.", isha:"Isha is 2 rak'ahs; you may combine it with Maghrib.", jumua:"A traveller does not have to pray Jumuah. If you pray Jumuah, do not combine Asr with it."}, iqH:"Iqama time after adhan", iqP:"Choose how many minutes your mosque waits between adhan and iqama. If you do not choose, we use 20 minutes.",
+  iqShort:"Iqama", iqSet:"Change iqama times", calT:"Add adhan and iqama to your calendar", travelT:"Prayer when travelling: shorten and combine", rwT:"Rewards: log your day", sqT:"Water for mosques: give water to a mosque", trOn:"🧳 You are travelling", trMore:"Details ›", trRule:{fajr:"Fajr stays 2 rak'ahs, not shortened.", dhuhr:"Dhuhr is 2 rak'ahs; you may combine it with Asr.", asr:"Asr is 2 rak'ahs; you may combine it with Dhuhr.", maghrib:"Maghrib stays 3 rak'ahs; you may combine it with Isha.", isha:"Isha is 2 rak'ahs; you may combine it with Maghrib.", jumua:"A traveller does not have to pray Jumuah. If you pray Jumuah, do not combine Asr with it."}, iqH:"Iqama time after adhan", iqP:"Choose how many minutes your mosque waits between adhan and iqama. If you do not choose, we use 20 minutes.",
   min:"min", save:"Save", cancel:"Cancel", close:"Close", saved:"Saved ✓",
   gmH:"Add a mosque on Google Maps", gmP:"After Google approves it, the mosque shows for everyone in Nearest Mosque.", gmGo:"Open Google Maps", gmSteps:["Open Google Maps with the button below.","Long-press the exact place of the mosque until the red pin 📍 shows.","Swipe the card up and choose “Add a missing place”.","Type the mosque name, pick the category “Mosque”, then send."], addH:"Mosque not on the list?", addP:"If you know a mosque or prayer room that does not show here, send it to us. We add it after review.", addBtn:"➕ Add a mosque",
   fWomen:"👩 Women's prayer area", fPark:"🅿️ Car parking", fUnk:"Don't know", fYes:"Yes", fNo:"No", formH:"Add a mosque or prayer room", formP:"No account needed. We review it and add it to the app.", fName:"Mosque name (optional)", fKind:"Type",
@@ -1133,7 +1141,7 @@ $("iqSet").addEventListener("click", openIq);
 const CALC_M = ["UmmAlQura","MuslimWorldLeague","Egyptian","Karachi","NorthAmerica","Dubai","Kuwait","Qatar","Singapore","Turkey","Tehran","MoonsightingCommittee","France15","UOIF12"];
 const ar = () => lang === "ar";
 function calcTexts(){
-  $("calcSet").textContent = ar() ? "⚙️ طريقة الحساب وتعديل الدقائق" : "⚙️ Calculation method and minutes";
+  $("calcSetT").textContent = ar() ? "طريقة الحساب وتعديل الدقائق" : "Calculation method and minutes";
 }
 function openCalc(){
   const uc = userCalc(), adj = uc.adj || {}, mn = k => (L().methods || T.en.methods)[k] || T.en.methods[k] || k;
