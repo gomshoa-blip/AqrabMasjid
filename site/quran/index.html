@@ -121,7 +121,14 @@
   #view.marking :is(#sheet,.scopy) .ln span[data-v]{cursor:pointer}
   #view.marking{outline:3px dashed var(--gold);outline-offset:-3px}
   :is(#sheet,.scopy) .hd{display:flex;justify-content:center;align-items:center}
-  :is(#sheet,.scopy) .hd span{display:flex;align-items:center;justify-content:center;width:100%;height:82%;border:2px solid var(--gold);border-radius:12px;background:var(--frame);color:var(--green)}
+  :is(#sheet,.scopy) .hd .fr{position:relative;display:flex;align-items:center;gap:6px;width:100%;height:86%;padding:0 6px;border-radius:10px;
+    background:var(--btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23C9A227' stroke-opacity='.35' stroke-width='1'%3E%3Crect x='8' y='8' width='12' height='12'/%3E%3Crect x='8' y='8' width='12' height='12' transform='rotate(45 14 14)'/%3E%3C/g%3E%3C/svg%3E");border:2px solid var(--green);box-shadow:inset 0 0 0 3px var(--btn),inset 0 0 0 4.5px var(--gold)}
+  :is(#sheet,.scopy) .hd .sn{flex:1;height:72%;display:flex;align-items:center;justify-content:center;color:var(--green);background:var(--frame);border:1.5px solid var(--gold);border-radius:999px}
+  /* 8-point star at both ends, like the mushaf frames */
+  :is(#sheet,.scopy) .hd .md{position:relative;height:58%;aspect-ratio:1;flex:none}
+  :is(#sheet,.scopy) .hd .md::before,:is(#sheet,.scopy) .hd .md::after{content:"";position:absolute;inset:14%;background:var(--green);border:1.5px solid var(--gold);border-radius:2px}
+  :is(#sheet,.scopy) .hd .md::after{transform:rotate(45deg)}
+  :is(#sheet,.scopy) .hd .md i{position:absolute;inset:38%;z-index:1;border-radius:50%;background:var(--gold)}
   #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:18px;text-align:center;padding:20px;line-height:1.8}
   #nextp{display:none;margin:14px auto 30px;border:0;border-radius:14px;padding:14px 26px;font:800 18px system-ui,sans-serif;background:var(--btn);color:var(--btnt)}
   #view.scroll #nextp{display:none}
@@ -475,7 +482,7 @@ function layout(keep){
       const full = page > 2 && m.w[i] > nat * 0.85;
       html += `<div class="ln${full ? " j" : ""}" style="height:${lh}px;font:${page <= 2 ? fs * 0.9 : fs}px ${fam}">${(() => { const ch = [...l], out = []; let k = 0; for (const [n, v] of vk[i]) for (let j = 0; j < n; j++) out.push(`<span data-v="${v}">${ch[k++] || ""}</span>`); while (k < ch.length) out.push(`<span>${ch[k++]}</span>`); return out.join(""); })()}</div>`;
     } else if (l[0] === "h") {
-      html += `<div class="hd" style="height:${lh}px"><span style="font:${fs * 0.95}px ${HDR}">${String.fromCharCode(0xF100 + l[1] - 1)}</span></div>`;
+      html += `<div class="hd" style="height:${lh}px"><span class="fr"><i class="md"><i></i></i><span class="sn" style="font:${fs * 0.95}px ${HDR}">${String.fromCharCode(0xF100 + l[1] - 1)}</span><i class="md"><i></i></i></span></div>`;
     } else {
       html += `<div class="ln" style="height:${lh}px;font:${fs * 0.9}px ${fontName(1)}">${String.fromCharCode(l[1])}</div>`;
     }
