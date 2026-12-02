@@ -1081,7 +1081,9 @@ function prayerTimes(lat, lng, labelKey){
     $("ayah").textContent = AYAH[hl] || "";
     const cn = cityName(lat, lng, labelKey), cfail = labelKey === "byLoc" && !cn && cityFail[cityKey(lat, lng)];
     $("times").innerHTML = (cn ? `<div class="city">📍 ${cn}</div>` : cfail ? `<div class="city">${L().cityUnk}</div>` : "") + locLine() + travelLine(hl, trav) + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
-      ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>`).join("");
+      ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>` +
+        // Sunrise after Fajr (no iqama)
+        (k === "fajr" && today.sunrise ? `<div class="r"><span>${nameOf("sunrise")}</span><span>${fmt(today.sunrise)}</span><span>—</span></div>` : "")).join("");
     $("dDay").textContent = n.toLocaleDateString(L().locale, {weekday:"long"});
     $("dClock").textContent = fmt(n);
     try { $("dHijri").textContent = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale)+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(n); } catch(_){}

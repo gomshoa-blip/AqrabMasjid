@@ -298,6 +298,42 @@
   #abar.mini .aopt{display:none}
   /* Auto scroll: the line to read now */
   #sheet .asl{position:absolute;left:0;right:0;z-index:0;pointer-events:none;background:rgba(201,162,39,.16);border-bottom:3px solid var(--gold);transition:top .5s ease}
+  /* Bottom bar: icons inside a soft 8-point star */
+  #nav .ni{position:relative;width:38px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--green)}
+  #nav .ni::before,#nav .ni::after{content:"";position:absolute;inset:6px;border-radius:5px;background:var(--btn);border:1px solid rgba(201,162,39,.55)}
+  #nav .ni::after{transform:rotate(45deg)}
+  #nav .ni svg{position:relative;z-index:1;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #nav #bMarks .ni svg path+path{fill:var(--gold);stroke:none}
+  #nav button.on .ni::before,#nav button.on .ni::after{background:var(--gold);border-color:var(--gold)}
+  #nav button.on .ni{color:#fff}
+  #nav button.on{background:transparent}#nav button.on small{color:var(--green)}
+  /* "المزيد" window: clean cards */
+  #opts .card{padding:12px 12px 16px;background:var(--panel)}
+  #opts .mhd{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px}
+  #opts .mhd b{font:800 21px system-ui,sans-serif;color:var(--green)}
+  #opts .mhd button{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);background:var(--paper);color:var(--green);font:800 18px system-ui,sans-serif}
+  #opts .mc{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:18px;padding:12px;margin-bottom:12px}
+  #opts .mt{display:flex;align-items:center;gap:8px;font:800 18px system-ui,sans-serif;color:var(--green);margin-bottom:8px}
+  #opts .mt i{position:relative;width:14px;height:14px;flex:none}
+  #opts .mt i::before,#opts .mt i::after{content:"";position:absolute;inset:1px;background:var(--gold);border-radius:2px}
+  #opts .mt i::after{transform:rotate(45deg)}
+  #opts .khinfo{text-align:right;font-size:15px}
+  #opts .r2{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+  #opts .r2 .wide{min-height:48px;font-size:15px;margin-top:6px}
+  #opts .tg{display:block;width:100%;min-height:50px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 15px system-ui,sans-serif;text-align:right;padding:8px 4px}
+  #opts .tg:last-child{border-bottom:0}
+  /* Reciter window (from "التلاوة") */
+  #list.solo #tabs,#list.solo #find{display:none}
+  #list .rh{font:800 20px system-ui,sans-serif;color:var(--green);padding:14px 6px 8px;clear:both}
+  #list .rgo{display:block;width:100%;min-height:56px;margin:4px 0 10px;border:0;border-radius:14px;background:var(--gold);color:#fff;font:800 18px system-ui,sans-serif}
+  /* Floating player at the top when the ayah is low on the page */
+  #abar.up{bottom:auto;top:calc(env(safe-area-inset-top) + 62px)}
+  /* Auto scroll bar */
+  #aspill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:6px;border:2px solid var(--gold);border-radius:999px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
+  #aspill[hidden]{display:none}
+  #aspill button{min-width:46px;height:46px;border-radius:999px;border:0;background:var(--btn);color:var(--btnt);font:800 22px system-ui,sans-serif;padding:0 12px}
+  #aspill #asGo{background:var(--gold);color:#fff;font-size:16px}
+  #aspill span{font:800 16px system-ui,sans-serif;color:var(--green);padding:0 4px}
 </style>
 <script defer src="/ga.js"></script>
 </head>
@@ -305,6 +341,7 @@
 <div class="top">
   <div class="ttl"><b><span id="sura"></span> <span id="pno2"></span></b><span id="juz"></span></div>
   <span class="sp"></span>
+  <button id="bAuto" aria-label="التمرير التلقائي">⏬</button>
   <button id="bDay" aria-label="ليل أو نهار">🌙</button>
   <a href="/" aria-label="رجوع">✕</a>
 </div>
@@ -313,34 +350,35 @@
 <div id="ask" hidden><div class="card"><div id="askT"></div><div id="askB"></div></div></div>
 <!-- Reading options -->
 <div id="opts" hidden><div class="card">
-  <div class="oh">العرض</div>
-  <div class="orow"><button id="zOut" class="z" aria-label="تصغير">أ−</button><span>حجم الخط</span><button id="zIn" class="z" aria-label="تكبير">أ+</button></div>
-  <button id="bTheme" class="wide" aria-label="الوضع الليلي">🌙</button>
-  <button id="bAwake" class="wide"></button>
-  <button id="bMark" class="wide" hidden>🔖</button>
-  <div class="oh" style="margin-top:14px">📖 ختمتي</div>
-  <div id="khInfo" class="khinfo"></div>
-  <div class="khbar"><i id="khFill"></i></div>
-  <button id="khGo" class="wide">← أكمل من أول صفحة لم أقرأها</button>
-  <button id="khNew" class="wide">ابدأ ختمة جديدة</button>
-  <div class="oh" style="margin-top:14px">📅 وردي اليومي</div>
-  <div id="wdInfo" class="khinfo"></div>
-  <div class="khbar"><i id="wdFill"></i></div>
-  <div class="wdc" id="wdPick"><button data-w="1">صفحة</button><button data-w="2">صفحتان</button><button data-w="5">٥ صفحات</button><button data-w="10">نصف جزء</button><button data-w="20">جزء كامل</button><button data-w="0">بدون ورد</button></div>
-  <div class="oh" style="margin-top:14px">⏬ التمرير التلقائي</div>
-  <div class="orow"><button id="asSlow" aria-label="أبطأ">−</button><span id="asLbl"></span><button id="asFast" aria-label="أسرع">+</button></div>
-  <button id="asGo" class="wide"></button>
-  <div class="oh" style="margin-top:14px">⚙️ خيارات أخرى</div>
-  <button id="bWord" class="wide"></button>
-  <button id="bStop" class="wide"></button>
-  <button id="optsX" class="wide gold">تم</button>
+  <div class="mhd"><b>المزيد</b><button id="optsX" aria-label="إغلاق">✕</button></div>
+  <section class="mc">
+    <div class="mt"><i></i>وردي اليومي</div>
+    <div id="wdInfo" class="khinfo"></div>
+    <div class="khbar"><i id="wdFill"></i></div>
+    <div class="wdc" id="wdPick"><button data-w="1">صفحة</button><button data-w="2">صفحتان</button><button data-w="5">٥ صفحات</button><button data-w="10">نصف جزء</button><button data-w="20">جزء كامل</button><button data-w="0">بدون ورد</button></div>
+  </section>
+  <section class="mc">
+    <div class="mt"><i></i>ختمتي</div>
+    <div id="khInfo" class="khinfo"></div>
+    <div class="khbar"><i id="khFill"></i></div>
+    <div class="r2"><button id="khGo" class="wide gold"></button><button id="khNew" class="wide">ختمة جديدة</button></div>
+  </section>
+  <section class="mc">
+    <div class="mt"><i></i>الإعدادات</div>
+    <button id="bSound" class="tg"></button>
+    <button id="bAwake" class="tg"></button>
+    <button id="bWord" class="tg"></button>
+    <button id="bStop" class="tg"></button>
+  </section>
+  <div hidden><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button></div>
 </div></div>
+<div id="aspill" hidden><button id="asSlow" aria-label="أبطأ">−</button><span id="asLbl"></span><button id="asFast" aria-label="أسرع">+</button><button id="asGo" aria-label="إيقاف"></button></div>
 <div id="view"><div id="sheet"></div><button id="nextp">الصفحة التالية ←</button><div id="msg">جاري التحميل…</div></div>
 <div id="nav">
-  <button id="bList"><b>☰</b><small>الفهرس</small><small id="pno" hidden></small></button>
-  <button id="bPlay"><b>🎧</b><small>استماع</small></button>
-  <button id="bMarks"><b>🔖</b><small>علاماتي</small></button>
-  <button id="bOpts"><b>أ</b><small>العرض</small></button>
+  <button id="bList"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 7h9M8 12h9M8 17h9"/><circle cx="5" cy="7" r=".6"/><circle cx="5" cy="12" r=".6"/><circle cx="5" cy="17" r=".6"/></svg></span><small>الفهرس</small><small id="pno" hidden></small></button>
+  <button id="bPlay"><span class="ni"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.5-4.5-2-7-1.6v10c2.5-.4 5 .1 7 1.6 2-1.5 4.5-2 7-1.6v-10C16.5 5 14 5.5 12 7z"/><path d="M12 7v10"/><path d="M7 21l10-4M17 21L7 17"/></svg></span><small>التلاوة</small></button>
+  <button id="bMarks"><span class="ni"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/><path d="M12 7.2l1 1.8 2-.3-1.2 1.6 1.2 1.6-2-.3-1 1.8-1-1.8-2 .3 1.2-1.6L9 8.7l2 .3z"/></svg></span><small>علاماتي</small></button>
+  <button id="bOpts"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><small>المزيد</small></button>
 </div>
 <div id="bind"><div class="spine"></div><div class="edges"></div></div>
 <div id="zlbl"></div>
@@ -407,11 +445,9 @@
     <button data-t="s" class="on">السور</button>
     <button data-t="j">الأجزاء</button>
     <button data-t="m">🔖 العلامات</button>
-    <button data-t="r">🎧 القارئ</button>
   </div>
   <div id="find"><input id="q" type="search" placeholder="🔍 سورة، أو كلمة، أو آية مثل ٢:٢٥٥" autocomplete="off"><span class="pg"><input id="qp" type="number" inputmode="numeric" min="1" max="604" placeholder="صفحة"><button id="qgo">اذهب</button></span></div>
   <div id="slist"></div>
-  <button id="bSound" style="display:block;margin:16px auto 0;border:2px solid var(--gold);background:transparent;color:var(--green);border-radius:12px;padding:10px 18px;font:800 16px system-ui,sans-serif"></button>
   <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)</div>
 </div>
 
@@ -619,8 +655,8 @@ const AS_SEC = [14, 12, 10, 8.5, 7, 6, 5, 4, 3.2, 2.5];
 let AS = {on: false, lv: +store.get("qaslv", "5") || 5, i: 0, p: 0, t: null};
 function asUI(){
   $("asLbl").textContent = "السرعة " + AR(AS.lv);
-  $("asGo").textContent = AS.on ? "⏸ أوقف التمرير" : "▶ ابدأ التمرير التلقائي";
-  $("asGo").classList.toggle("gold", !AS.on);
+  $("asGo").textContent = "⏸ إيقاف";
+  $("aspill").hidden = !AS.on;
 }
 function asDraw(){
   const sh = $("sheet");
@@ -644,7 +680,8 @@ function asTick(){
 }
 function asStart(){ AS.on = true; AS.p = page; AS.i = 0; asDraw(); asTick(); keepAwake(true); asUI(); hideChrome(); }
 function asStop(){ AS.on = false; clearTimeout(AS.t); asDraw(); asUI(); if (!active) keepAwake(false); }
-$("asGo").onclick = () => { if (AS.on) asStop(); else { $("opts").hidden = true; asStart(); toast("⏬ بدأ التمرير – المس الشاشة للإيقاف"); } };
+$("asGo").onclick = () => { asStop(); toast("⏸ توقف التمرير"); };
+$("bAuto").onclick = e => { e.stopPropagation(); if (AS.on) { asStop(); return; } asStart(); toast("⏬ بدأ التمرير التلقائي"); };
 $("asSlow").onclick = () => { AS.lv = Math.max(1, AS.lv - 1); store.set("qaslv", AS.lv); asUI(); if (AS.on) asTick(); };
 $("asFast").onclick = () => { AS.lv = Math.min(10, AS.lv + 1); store.set("qaslv", AS.lv); asUI(); if (AS.on) asTick(); };
 asUI();
@@ -796,7 +833,7 @@ $("view").addEventListener("touchstart", e => {
   clearTimeout(holdT);
   if (!w || e.touches.length > 1) return;
   hx = e.touches[0].clientX; hy = e.touches[0].clientY;
-  holdT = setTimeout(() => { holdT = null; buzz(30); if (!T || (T.mode !== "turn" && T.mode !== "pinch")) ayahMenu(w.dataset.v); }, 600);
+  holdT = setTimeout(() => { holdT = null; buzz(30); if (!T || (T.mode !== "turn" && T.mode !== "pinch")) quickMark(w.dataset.v); }, 600);
 }, {passive:true});
 $("view").addEventListener("touchmove", e => { if (holdT && Math.hypot(e.touches[0].clientX - hx, e.touches[0].clientY - hy) > 10) { clearTimeout(holdT); holdT = null; } }, {passive:true});
 $("view").addEventListener("touchend", () => { clearTimeout(holdT); holdT = null; }, {passive:true});
@@ -842,8 +879,8 @@ function fillList(){
     const first = {}; D.p.forEach((x, i) => { if (!first[x[1]]) first[x[1]] = i + 1; });
     html = Object.keys(first).map(j => `<div class="s" data-p="${first[j]}"><span>الجزء ${AR(j)}</span><span>صفحة ${AR(first[j])}</span></div>`).join("");
   } else if (tab === "r") {
-    html = [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<div class="s${id === reciter ? " on" : ""}" data-r="${id}"><span>${n}</span><span>${id === reciter ? "✓ المختار" : ""}</span></div>`).join("")
-      + `<div class="empty">اختر القارئ، ثم اضغط 🎧 استماع.<br>أثناء التلاوة: اضغط على أي آية لتبدأ منها.</div>` + dlBox();
+    html = `<div class="rh">اختر القارئ</div><button class="rgo" data-start="1">▶ ابدأ التلاوة من هذه الصفحة</button>` + [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<div class="s${id === reciter ? " on" : ""}" data-r="${id}"><span>${n}</span><span>${id === reciter ? "✓ المختار" : ""}</span></div>`).join("")
+      + `` + dlBox();
   } else { fillMarks($("slist")); return; }
   $("slist").innerHTML = html;
 }
@@ -855,6 +892,7 @@ $("slist").addEventListener("click", e => {
   if (g) { go(+g.dataset.go); $("list").hidden = true; return; }
   const av = e.target.closest("[data-av]");
   if (av) { showAyah(av.dataset.av, av.dataset.q || ""); $("list").hidden = true; return; }
+  if (e.target.closest("[data-start]")) { $("list").hidden = true; startPlay(); return; }
   const rc = e.target.closest("[data-r]");
   if (rc) { setReciter(rc.dataset.r); fillList(); return; }
   const r = e.target.closest(".s,.bm"); if (r) { go(+r.dataset.p); $("list").hidden = true; }
@@ -1083,6 +1121,7 @@ $("bAwake").onclick = () => { awakeOn = !awakeOn; store.set("qawake", awakeOn ? 
 document.addEventListener("visibilitychange", readAwake);
 readAwake();
 $("close").onclick = () => $("list").hidden = true;
+new MutationObserver(() => { if ($("list").hidden) $("list").classList.remove("solo"); }).observe($("list"), {attributes: true, attributeFilter: ["hidden"]});
 function soundBtn(){ $("bSound").textContent = soundOn ? "🔊 صوت تقليب الورق: يعمل" : "🔇 صوت تقليب الورق: متوقف"; }
 $("bSound").onclick = () => { soundOn = !soundOn; store.set("qsound", soundOn ? "1" : "0"); soundBtn(); if (soundOn) paperSound(0.8); };
 soundBtn();
@@ -1233,6 +1272,7 @@ function showPlaying(){
   const sheet = $("sheet");
   sheet.querySelectorAll(".pl").forEach(e => e.remove());
   if (cur && active && !surahMode()) colorAyah(sheet, cur, "pl");
+  try { placeBar(); } catch(_){}
 }
 function barInfo(){
   $("aInfo").innerHTML = (cur ? (surahMode() ? "سورة " + D.s[+cur.split(":")[0] - 1][0] + " – تلاوة كاملة" : ayaName(cur)) : "") +
@@ -1353,12 +1393,17 @@ function setReciter(id){
   toast("🎧 " + recName());
   if (active && cur) playAyah(cur);
 }
-$("bPlay").onclick = () => {
-  if (!D) return;
-  if (active) { player.paused ? player.play().catch(() => {}) : player.pause(); return; }
+function startPlay(){
   // Start from the bookmarked ayah if it is on this page, else from the first ayah of the page
   const m = getMark(), list = ayahsOn(page);
   playAyah(m && m.p === page && m.v && list.includes(m.v) ? m.v : list[0]);
+}
+// "التلاوة": choose the reciter first; the recitation starts only with the ▶ button
+function openRecite(){ tab = "r"; $("list").classList.add("solo"); fillList(); $("list").hidden = false; }
+$("bPlay").onclick = () => {
+  if (!D) return;
+  if (active) { $("abar").hidden = false; if (aMini) $("aMin").click(); return; }
+  openRecite();
 };
 $("aPlay").onclick = () => { if (player.paused) { if (!player.getAttribute("src") && cur) playAyah(cur); else player.play().catch(() => {}); } else player.pause(); };
 $("aStop").onclick = stopAudio;
@@ -1414,11 +1459,10 @@ function hideChrome(){
 let tapX = 0, tapY = 0, tapAt = 0;
 $("view").addEventListener("touchstart", e => { if (e.touches.length === 1) { tapX = e.touches[0].clientX; tapY = e.touches[0].clientY; tapAt = Date.now(); } }, {passive:true});
 $("view").addEventListener("click", e => {
-  if (AS.on) { if (Date.now() - tapAt > 550 && tapAt) return; asStop(); toast("⏸ توقف التمرير"); return; }
   if (marking || active) { showChrome(); return; }   // reciting: the tap plays from the ayah (above)
   if (Date.now() - tapAt > 550 && tapAt) return;       // long press (bookmark) is not a tap
   const w = e.target.closest("span[data-v]");
-  if (w && !document.body.classList.contains("calm")) { ayahMenu(w.dataset.v); return; }
+  // the ayah panel opens only with a long press
   if (document.body.classList.contains("calm")) showChrome(); else { clearTimeout(calmT); hideChrome(); }
 });
 $("nav").addEventListener("click", showChrome);
@@ -1465,6 +1509,13 @@ function amY(y){
     h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
   });
 })();
+// Long press: the daily bookmark goes on this ayah right away (no questions), then the panel opens
+function quickMark(v){
+  setMark("g", {p: page, v, t: Date.now()});
+  paperSound(0.35); $("gomark").hidden = true; showMarks();
+  toast("🟢 وُضعت علامة الورد اليومي");
+  ayahMenu(v);
+}
 function amClose(){ $("amenu").hidden = true; clearSel(); }
 $("amX").onclick = () => { amClose(); showChrome(); };
 $("amenu").addEventListener("click", e => { if (e.target === $("amenu")) amClose(); });
@@ -1584,11 +1635,20 @@ $("tfShare").onclick = () => share("🎙️ المختصر في تفسير ال�
 
 // ================= Player: never covers the ayahs =================
 // The page area ends above the player, so the page is drawn smaller instead of hidden under it.
-function fitPlayer(){ const ab = $("abar"); document.body.style.setProperty("--ab", ab.hidden ? "0px" : (ab.offsetHeight + 88) + "px"); }
+function fitPlayer(){ document.body.style.setProperty("--ab", "0px"); placeBar(); }
+// The player floats: if the ayah being read is under it, it goes to the top (and back)
+function placeBar(){
+  const ab = $("abar"); if (ab.hidden) return;
+  const pl = [...$("sheet").querySelectorAll(".pl")].map(e => e.getBoundingClientRect());
+  if (!pl.length) return;
+  const bot = Math.max(...pl.map(r => r.bottom)), top = Math.min(...pl.map(r => r.top)), h = ab.offsetHeight;
+  if (!ab.classList.contains("up") && bot > innerHeight - h - 100) ab.classList.add("up");
+  else if (ab.classList.contains("up") && top < h + 90) ab.classList.remove("up");
+}
 if (window.ResizeObserver) new ResizeObserver(fitPlayer).observe($("abar"));
 new MutationObserver(fitPlayer).observe($("abar"), {attributes: true, attributeFilter: ["hidden", "class"]});
 // Tap the reciter's name: choose another reciter
-$("aInfo").addEventListener("click", e => { if (e.target.closest(".rec")) { tab = "r"; fillList(); $("list").hidden = false; } });
+$("aInfo").addEventListener("click", e => { if (e.target.closest(".rec")) openRecite(); });
 
 // ================= Repeat window =================
 const REPN = {off: "بدون تكرار", a: "الآية", p: "الصفحة", s: "السورة", r: "مقطع"};

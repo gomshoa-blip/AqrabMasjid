@@ -556,6 +556,11 @@ class MainActivity : Activity() {
                 row(p.pname, PrayerCalc.fmtTime(p.adhan), PrayerCalc.fmtTime(p.iqama),
                     header = false, highlight = p.prayer == st.time.prayer)
             )
+            // Sunrise after Fajr (no iqama)
+            if (p.prayer == Prayer.FAJR) {
+                val sr = PrayerCalc.sunrise(this, lat, lng, p.adhan)
+                layoutTimes.addView(row(L.t("الشروق", "Sunrise"), PrayerCalc.fmtTime(sr), "—", header = false, highlight = false))
+            }
         }
         // Section 15: "Are you travelling?" now lives in "More" next to «صلاة المسافر»
         travelBox.removeAllViews()
