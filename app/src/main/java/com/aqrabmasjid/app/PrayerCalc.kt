@@ -4,6 +4,7 @@ import android.content.Context
 import android.icu.util.IslamicCalendar
 import android.icu.util.ULocale
 import com.batoulapps.adhan.CalculationMethod
+import com.batoulapps.adhan.CalculationParameters
 import com.batoulapps.adhan.Coordinates
 import com.batoulapps.adhan.Madhab
 import com.batoulapps.adhan.PrayerTimes
@@ -98,28 +99,54 @@ object PrayerCalc {
         return f.format(Date(adj(millis)))
     }
 
-    private fun method(c: Context, lat: Double, lng: Double): Pair<CalculationMethod, String> {
-        if (isSaudi(c, lat, lng)) return CalculationMethod.UMM_AL_QURA to L.t("أم القرى", "Umm Al-Qura")
+    /** A calculation method the user can choose. */
+    class Calc(val key: String, val ar: String, val en: String, val make: () -> CalculationParameters)
+    val METHODS = listOf(
+        Calc("UMM_AL_QURA", "أم القرى", "Umm Al-Qura") { CalculationMethod.UMM_AL_QURA.parameters },
+        Calc("MWL", "رابطة العالم الإسلامي", "Muslim World League") { CalculationMethod.MUSLIM_WORLD_LEAGUE.parameters },
+        Calc("EGYPTIAN", "الهيئة المصرية العامة للمساحة", "Egyptian General Authority") { CalculationMethod.EGYPTIAN.parameters },
+        Calc("KARACHI", "جامعة كراتشي", "Karachi") { CalculationMethod.KARACHI.parameters },
+        Calc("NORTH_AMERICA", "أمريكا الشمالية (ISNA)", "North America (ISNA)") { CalculationMethod.NORTH_AMERICA.parameters },
+        Calc("DUBAI", "دبي", "Dubai") { CalculationMethod.DUBAI.parameters },
+        Calc("KUWAIT", "الكويت", "Kuwait") { CalculationMethod.KUWAIT.parameters },
+        Calc("QATAR", "قطر", "Qatar") { CalculationMethod.QATAR.parameters },
+        Calc("SINGAPORE", "سنغافورة", "Singapore") { CalculationMethod.SINGAPORE.parameters },
+        Calc("MOONSIGHTING", "لجنة رؤية الهلال", "Moonsighting Committee") { CalculationMethod.MOON_SIGHTING_COMMITTEE.parameters },
+        Calc("FR15", "فرنسا ١٥°", "France 15°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 15.0; it.ishaAngle = 15.0 } },
+        Calc("UOIF12", "فرنسا UOIF ١٢°", "France UOIF 12°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 12.0; it.ishaAngle = 12.0 } }
+    )
+    /** The method of the user's country (the default). */
+    fun countryKey(c: Context, lat: Double, lng: Double): String {
+        if (isSaudi(c, lat, lng)) return "UMM_AL_QURA"
         return when (Prefs.country(c)) {
-            "EG" -> CalculationMethod.EGYPTIAN to L.t("الهيئة المصرية العامة للمساحة", "Egyptian General Authority")
-            "AE" -> CalculationMethod.DUBAI to L.t("دبي", "Dubai")
-            "KW" -> CalculationMethod.KUWAIT to L.t("الكويت", "Kuwait")
-            "QA" -> CalculationMethod.QATAR to L.t("قطر", "Qatar")
-            "PK" -> CalculationMethod.KARACHI to L.t("كراتشي", "Karachi")
-            "SG", "MY", "ID" -> CalculationMethod.SINGAPORE to L.t("سنغافورة", "Singapore")
-            "US", "CA" -> CalculationMethod.NORTH_AMERICA to L.t("أمريكا الشمالية", "North America")
-            else -> CalculationMethod.MUSLIM_WORLD_LEAGUE to L.t("رابطة العالم الإسلامي", "Muslim World League")
+            "EG" -> "EGYPTIAN"; "AE" -> "DUBAI"; "KW" -> "KUWAIT"; "QA" -> "QATAR"; "PK" -> "KARACHI"
+            "SG", "MY", "ID" -> "SINGAPORE"; "US", "CA" -> "NORTH_AMERICA"
+            "FR" -> "FR15"   // most mosques in France use 15° for Fajr and Isha
+            else -> "MWL"
         }
+    }
+    /** The method in use: the user's choice if any, else the country's. */
+    fun calcKey(c: Context, lat: Double, lng: Double): String =
+        Prefs.calcMethod(c)?.takeIf { k -> METHODS.any { it.key == k } } ?: countryKey(c, lat, lng)
+    fun calcName(key: String): String = METHODS.first { it.key == key }.let { L.t(it.ar, it.en) }
+    private fun params(c: Context, lat: Double, lng: Double): Pair<CalculationParameters, String> {
+        val key = calcKey(c, lat, lng)
+        val p = METHODS.first { it.key == key }.make()
+        p.madhab = Madhab.SHAFI
+        // The user's extra minutes for each time (+ or -)
+        p.adjustments.fajr = Prefs.adj(c, "fajr"); p.adjustments.sunrise = Prefs.adj(c, "sunrise")
+        p.adjustments.dhuhr = Prefs.adj(c, "dhuhr"); p.adjustments.asr = Prefs.adj(c, "asr")
+        p.adjustments.maghrib = Prefs.adj(c, "maghrib"); p.adjustments.isha = Prefs.adj(c, "isha")
+        return p to key
     }
 
     /** Prayer times for the day that contains [dayMillis]. */
     fun day(c: Context, lat: Double, lng: Double, dayMillis: Long): DayTimes {
-        val (m, name) = method(c, lat, lng)
-        val params = m.parameters
-        params.madhab = Madhab.SHAFI
+        val (params, key) = params(c, lat, lng)
+        val name = calcName(key)
         val ramadan = isRamadan(dayMillis)
         // Saudi: in Ramadan, Isha is 2 hours after Maghrib
-        if (m == CalculationMethod.UMM_AL_QURA && ramadan) params.ishaInterval = 120
+        if (key == "UMM_AL_QURA" && ramadan) params.ishaInterval = 120
 
         val cal = Calendar.getInstance().apply { timeInMillis = dayMillis }
         val date = DateComponents(
@@ -138,10 +165,10 @@ object PrayerCalc {
 
     /** Sunrise (shuruq) for the day that contains [dayMillis]. */
     fun sunrise(c: Context, lat: Double, lng: Double, dayMillis: Long): Long {
-        val (m, _) = method(c, lat, lng)
+        val (params, _) = params(c, lat, lng)
         val cal = Calendar.getInstance().apply { timeInMillis = dayMillis }
         val date = DateComponents(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
-        return PrayerTimes(Coordinates(lat, lng), date, m.parameters.also { it.madhab = Madhab.SHAFI }).sunrise.time
+        return PrayerTimes(Coordinates(lat, lng), date, params).sunrise.time
     }
 
     /** Today + tomorrow, sorted. */

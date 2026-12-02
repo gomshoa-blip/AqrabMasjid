@@ -401,6 +401,7 @@
     <div class="times2" id="times"></div>
     <div class="meta" id="ptMeta"></div>
     <button class="link" id="iqSet" data-t="iqSet" hidden></button>
+    <button class="link" id="calcSet"></button>
     <a class="link" id="calBtn" data-t="calT" data-ga="calendar_open" href="/cal/"></a>
     <a class="link" id="travelBtn" data-t="travelT" data-ga="travel_open" href="/travel/"></a>
     <a class="link" id="rewardsBtn" data-t="rwT" data-ga="rewards_open" href="/rewards/"></a>
@@ -420,6 +421,20 @@
 </div>
 
 <!-- Iqama settings (outside Saudi Arabia) -->
+<div class="modal" id="calcModal" hidden>
+  <div class="sheet">
+    <h2 id="calcH"></h2>
+    <p id="calcWarn" style="color:#E67E6E;font-weight:800;line-height:1.7"></p>
+    <div class="iqrow"><span id="calcML"></span><select id="calcM"></select></div>
+    <p id="calcAL" style="font-weight:800;margin:14px 0 4px"></p>
+    <div id="calcRows"></div>
+    <div class="two">
+      <button class="big" id="calcSave" data-t="save"></button>
+      <button class="big alt" id="calcCancel" data-t="cancel"></button>
+    </div>
+    <button class="link" id="calcReset" style="display:block;margin:10px auto 0"></button>
+  </div>
+</div>
 <div class="modal" id="iqModal" hidden>
   <div class="sheet">
     <h2 data-t="iqH"></h2>
@@ -588,7 +603,7 @@ const T = {
   locFail:"ما قدرنا نحدد موقعك. فعّل الموقع (GPS)، أو حدد موقعك على الخريطة.", pickMap:"📍 حدد موقعك على الخريطة", needLoc:"حدد موقعك لعرض مواقيت الصلاة واتجاه القبلة", locSaved:"نعرض حسب آخر موقع محفوظ. فعّل الموقع (GPS) لتحديثه.",
   byLoc:"حسب موقعك الحالي", byRiyadh:"حسب مدينة الرياض", byRiyadhHint:"حسب مدينة الرياض (فعّل الموقع لمواقيت أدق)",
   m:"م", km:"كم", mosque:"مسجد", locale:"ar-SA", method:"طريقة:",
-  methods:{UmmAlQura:"أم القرى", Egyptian:"الهيئة المصرية", Dubai:"دبي", Kuwait:"الكويت", Qatar:"قطر", Turkey:"تركيا (ديانت)",
+  methods:{France15:"فرنسا ١٥°", UOIF12:"فرنسا UOIF ١٢°", MoonsightingCommittee:"لجنة رؤية الهلال", UmmAlQura:"أم القرى", Egyptian:"الهيئة المصرية", Dubai:"دبي", Kuwait:"الكويت", Qatar:"قطر", Turkey:"تركيا (ديانت)",
    Karachi:"جامعة كراتشي", Tehran:"طهران", Singapore:"سنغافورة", NorthAmerica:"أمريكا الشمالية (ISNA)", MuslimWorldLeague:"رابطة العالم الإسلامي"},
   waMsg:"🕌 *أقرب مسجد*\n\nدخل وقت الصلاة وأنت في الطريق؟\nاضغط الرابط ويطلع لك:\n✅ أقرب مسجد لك وطريق الوصول\n✅ مواقيت الصلاة ووقت الإقامة حسب موقعك\n\n📲 أضفه لشاشة جوالك من زر «تثبيت» عشان تفتحه بضغطة وحدة.\n\nhttps://masjid.gomshoa.com\n\nانشره للسواقين وأهلك المسافرين، والدال على الخير كفاعله 🤍",
   steps:{ios:["اضغط زر المشاركة ⬆️ أسفل الشاشة في Safari.","اختر «إضافة إلى الشاشة الرئيسية» ➕.","اضغط «إضافة»."],
@@ -629,7 +644,7 @@ const T = {
   locFail:"We could not get your location. Turn on location (GPS), or choose your location on the map.", pickMap:"📍 Choose your location on the map", needLoc:"Choose your location to see prayer times and the Qibla", locSaved:"Showing your last saved location. Turn on location (GPS) to update it.",
   byLoc:"For your current location", byRiyadh:"For Riyadh", byRiyadhHint:"For Riyadh (turn on location for exact times)",
   m:"m", km:"km", mosque:"Mosque", locale:"en-US", method:"Method:",
-  methods:{UmmAlQura:"Umm Al-Qura", Egyptian:"Egyptian Authority", Dubai:"Dubai", Kuwait:"Kuwait", Qatar:"Qatar", Turkey:"Turkey (Diyanet)",
+  methods:{France15:"France 15°", UOIF12:"France UOIF 12°", MoonsightingCommittee:"Moonsighting Committee", UmmAlQura:"Umm Al-Qura", Egyptian:"Egyptian Authority", Dubai:"Dubai", Kuwait:"Kuwait", Qatar:"Qatar", Turkey:"Turkey (Diyanet)",
    Karachi:"Karachi", Tehran:"Tehran", Singapore:"Singapore", NorthAmerica:"North America (ISNA)", MuslimWorldLeague:"Muslim World League"},
   waMsg:"🕌 *Nearest Mosque*\n\nPrayer time and you are on the road?\nOpen the link to see:\n✅ The nearest mosque and directions\n✅ Prayer and iqama times for your location\n\n📲 Add it to your home screen with the «Install» button to open it in one tap.\n\nhttps://masjid.gomshoa.com/#en\n\nShare it with drivers and travelling family. Whoever guides to good gets the same reward 🤍",
   steps:{ios:["Tap the Share button ⬆️ at the bottom of Safari.","Choose “Add to Home Screen” ➕.","Tap “Add”."],
@@ -880,7 +895,7 @@ const digits = t => lang === "ar" ? t.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"
 const clk = parts => { while (parts.length > 2 && parts[0] === 0) parts = parts.slice(1);
   return `<bdi class="clk" dir="ltr">${digits(parts.map((v, i) => i === 0 ? String(v) : pad2(v)).join(":"))}</bdi>`; };
 const fmt = d => d.toLocaleTimeString(L().locale,{hour:"numeric",minute:"2-digit"});
-let me = null, mosques = [], statusKey = "locating", ptArgs = null;
+let me = null, mosques = [], statusKey = "locating", ptArgs = null, ptCountryM = "MuslimWorldLeague";
 
 // ---------- Prayer times ----------
 // Pick the calculation method used in the user's country (from the phone's time zone)
@@ -890,7 +905,9 @@ const TZ_METHOD = {
   "Asia/Beirut":"Egyptian", "Asia/Amman":"Egyptian", "Asia/Gaza":"Egyptian", "Asia/Hebron":"Egyptian", "Asia/Baghdad":"Egyptian",
   "Asia/Dubai":"Dubai", "Asia/Muscat":"Dubai", "Asia/Kuwait":"Kuwait", "Asia/Bahrain":"Kuwait", "Asia/Qatar":"Qatar",
   "Europe/Istanbul":"Turkey", "Asia/Karachi":"Karachi", "Asia/Kolkata":"Karachi", "Asia/Calcutta":"Karachi", "Asia/Dhaka":"Karachi",
-  "Asia/Kabul":"Karachi", "Asia/Tehran":"Tehran", "Asia/Singapore":"Singapore", "Asia/Kuala_Lumpur":"Singapore", "Asia/Jakarta":"Singapore"
+  "Asia/Kabul":"Karachi", "Asia/Tehran":"Tehran", "Asia/Singapore":"Singapore", "Asia/Kuala_Lumpur":"Singapore", "Asia/Jakarta":"Singapore",
+  // France: most mosques (Toulouse too) use 15° for Fajr and Isha
+  "Europe/Paris":"France15"
 };
 function pickMethod(useDevice){
   if (!useDevice) return {m:"UmmAlQura"};
@@ -898,6 +915,8 @@ function pickMethod(useDevice){
   let m = TZ_METHOD[tz] || (tz.startsWith("America/") ? "NorthAmerica" : "MuslimWorldLeague");
   return {m, hanafi: tz === "Asia/Karachi"};
 }
+// The user's own choice (method and extra minutes), saved on the phone
+function userCalc(){ try { return JSON.parse(localStorage.getItem("calc") || "null") || {}; } catch(_) { return {}; } }
 // ---------- Iqama ----------
 // Saudi Arabia: fixed official delays (same as the Al-Moazin app). Elsewhere: the user chooses (default 20 min).
 const IQ_KEYS = ["fajr","dhuhr","asr","maghrib","isha"];
@@ -1007,21 +1026,27 @@ function prayerTimes(lat, lng, labelKey){
   for (const qb of [document.getElementById("goQirat"), document.getElementById("goRajhi")]) if (qb) { const R = 6371, rad = x => x * Math.PI / 180, dLa = rad(lat - 24.7136), dLo = rad(lng - 46.6753);
     const km = 2 * R * Math.asin(Math.sqrt(Math.sin(dLa/2)**2 + Math.cos(rad(lat)) * Math.cos(rad(24.7136)) * Math.sin(dLo/2)**2));
     qb.hidden = !(labelKey === "byLoc" && km <= 70); qb.style.display = qb.hidden ? "none" : ""; }
-  const mt = pickMethod(labelKey === "byLoc");
+  const mt0 = pickMethod(labelKey === "byLoc"), uc = userCalc();
+  const mt = uc.m ? {m: uc.m, hanafi: mt0.hanafi} : mt0;
+  ptCountryM = mt0.m;
   saudi = labelKey !== "byLoc" || deviceTZ() === "Asia/Riyadh";
   $("iqSet").hidden = saudi;
   // Calendar export (section 14): same place as the prayer table
   $("calBtn").href = labelKey === "byLoc" ? `/cal/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}` : "/cal/";
   const trav = travelNow(lat, lng, labelKey);
   $("travelBtn").href = labelKey === "byLoc" ? `/travel/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}` : "/travel/";
-  const params = adhan.CalculationMethod[mt.m]();
+  let params;
+  if (mt.m === "France15" || mt.m === "UOIF12") { const a = mt.m === "UOIF12" ? 12 : 15; params = adhan.CalculationMethod.Other(); params.fajrAngle = a; params.ishaAngle = a; }
+  else params = adhan.CalculationMethod[mt.m]();
+  const adj = uc.adj || {};
+  ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].forEach(k => params.adjustments[k] = +adj[k] || 0);
   if (mt.hanafi) params.madhab = adhan.Madhab.Hanafi;
   const coords = new adhan.Coordinates(lat, lng);
   const now = new Date();
   const make = d => {
     const pt = new adhan.PrayerTimes(coords, d, params);
     // Umm Al-Qura: Isha is 2 hours after Maghrib in Ramadan (90 minutes the rest of the year)
-    if (mt.m === "UmmAlQura" && isRamadan(d)) pt.isha = new Date(pt.maghrib.getTime() + 120*60000);
+    if (mt.m === "UmmAlQura" && isRamadan(d)) pt.isha = new Date(pt.maghrib.getTime() + (120 + (+adj.isha || 0) - (+adj.maghrib || 0))*60000);
     return pt;
   };
   let today = make(now), todayKey = now.toDateString();
@@ -1104,6 +1129,42 @@ function openIq(){
   $("iqModal").hidden = false;
 }
 $("iqSet").addEventListener("click", openIq);
+// ---------- Calculation method and extra minutes (the user's choice) ----------
+const CALC_M = ["UmmAlQura","MuslimWorldLeague","Egyptian","Karachi","NorthAmerica","Dubai","Kuwait","Qatar","Singapore","Turkey","Tehran","MoonsightingCommittee","France15","UOIF12"];
+const ar = () => lang === "ar";
+function calcTexts(){
+  $("calcSet").textContent = ar() ? "⚙️ طريقة الحساب وتعديل الدقائق" : "⚙️ Calculation method and minutes";
+}
+function openCalc(){
+  const uc = userCalc(), adj = uc.adj || {}, mn = k => (L().methods || T.en.methods)[k] || T.en.methods[k] || k;
+  $("calcH").textContent = ar() ? "طريقة الحساب" : "Calculation method";
+  $("calcWarn").textContent = ar() ? "⚠️ تنبيه: المواقيت الافتراضية محسوبة حسب طريقة بلدك، ولا تقع أي مسؤولية على التطبيق في حال تغييرها."
+    : "⚠️ Note: the default times use your country's method. The app is not responsible if you change them.";
+  $("calcML").textContent = ar() ? "الطريقة" : "Method";
+  $("calcAL").textContent = ar() ? "زيادة أو نقص دقائق" : "Add or remove minutes";
+  $("calcReset").textContent = ar() ? "↺ رجوع للافتراضي" : "↺ Back to default";
+  $("calcM").innerHTML = `<option value="">${(ar() ? "حسب بلدك: " : "Your country: ") + mn(ptCountryM)}</option>` +
+    CALC_M.filter(k => adhan.CalculationMethod[k] || k === "France15" || k === "UOIF12").map(k => `<option value="${k}" ${uc.m === k ? "selected" : ""}>${mn(k)}</option>`).join("");
+  const opts = v => Array.from({length: 61}, (_, i) => i - 30).map(x => `<option value="${x}" ${x === v ? "selected" : ""}>${x > 0 ? "+" + x : x} ${L().min}</option>`).join("");
+  $("calcRows").innerHTML = ["fajr","sunrise","dhuhr","asr","maghrib","isha"].map(k =>
+    `<div class="iqrow"><span>${L().names[k]}</span><select data-k="${k}">${opts(+adj[k] || 0)}</select></div>`).join("");
+  $("calcModal").hidden = false;
+}
+function saveCalc(c){
+  try { if (c) localStorage.setItem("calc", JSON.stringify(c)); else localStorage.removeItem("calc"); } catch(_){}
+  $("calcModal").hidden = true;
+  if (ptArgs) prayerTimes(...ptArgs);
+  toast(L().saved);
+}
+$("calcSet").addEventListener("click", openCalc);
+$("calcCancel").addEventListener("click", () => $("calcModal").hidden = true);
+$("calcReset").addEventListener("click", () => saveCalc(null));
+$("calcSave").addEventListener("click", () => {
+  const adj = {}; document.querySelectorAll("#calcRows select").forEach(s => { if (+s.value) adj[s.dataset.k] = +s.value; });
+  const m = $("calcM").value;
+  saveCalc(m || Object.keys(adj).length ? {m, adj} : null);
+});
+calcTexts();
 $("iqCancel").addEventListener("click", () => $("iqModal").hidden = true);
 $("iqSave").addEventListener("click", () => {
   document.querySelectorAll("#iqRows select").forEach(s => userIq[s.dataset.k] = +s.value);
@@ -1651,6 +1712,7 @@ $("wahy").href = isIOS ? "https://apps.apple.com/sa/app/id1615454207" : "https:/
 
 function apply(){
   document.documentElement.lang = lang; document.documentElement.dir = "rtl"; // same layout in every language
+  try { calcTexts(); } catch(_){}
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = L()[e.dataset.t] ?? T.en[e.dataset.t]);
   try { waLinks(); [...$("preSel").options].forEach(o => o.textContent = o.value + " " + L().minW); if (!$("radioModal").hidden) drawFav(); } catch(_){}
   $("langBtn").textContent = "🌐 " + lang.toUpperCase();

@@ -49,6 +49,13 @@ object Prefs {
     }
     fun saveCountry(c: Context, code: String) = p(c).edit().putString("country", code).apply()
 
+    /** Calculation method chosen by the user (null = the method of the user's country). */
+    fun calcMethod(c: Context): String? = p(c).getString("calc_method", null)
+    fun setCalcMethod(c: Context, key: String?) = p(c).edit().putString("calc_method", key).apply()
+    /** Extra minutes (+ or -) the user adds to a time: fajr, sunrise, dhuhr, asr, maghrib, isha. */
+    fun adj(c: Context, k: String): Int = p(c).getInt("adj_$k", 0)
+    fun setAdj(c: Context, k: String, m: Int) = p(c).edit().putInt("adj_$k", m).apply()
+
     /** User iqama minutes for a prayer, or -1 if not set. */
     fun iqama(c: Context, prayer: Prayer): Int = p(c).getInt("iq_${prayer.name}", -1)
     fun setIqama(c: Context, prayer: Prayer, min: Int) =

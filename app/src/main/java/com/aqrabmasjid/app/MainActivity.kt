@@ -625,6 +625,90 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { iqamaDialog() }
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        // Calculation method and extra minutes for each time
+        layoutTimes.addView(TextView(this).apply {
+            text = L.t("⚙️ طريقة الحساب وتعديل الدقائق", "⚙️ Calculation method and minutes")
+            textSize = 16f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(R.color.title_text))
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setBackgroundResource(R.drawable.bg_station_idle)
+            isClickable = true
+            setOnClickListener { calcDialog() }
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+    }
+
+    /** User can choose the calculation method and add or remove minutes for each time. */
+    private fun calcDialog() {
+        val loc = Prefs.location(this) ?: run {
+            Toast.makeText(this, L.t("حدد موقعك أولًا", "Choose your location first"), Toast.LENGTH_LONG).show()
+            startActivity(MapPickActivity.intent(this))
+            return
+        }
+        val box = LinearLayout(this)
+        box.orientation = LinearLayout.VERTICAL
+        box.setPadding(dp(18), dp(8), dp(18), 0)
+        // Warning
+        box.addView(TextView(this).apply {
+            text = L.t("⚠️ تنبيه: المواقيت الافتراضية محسوبة حسب طريقة بلدك، ولا تقع أي مسؤولية على التطبيق في حال تغييرها.",
+                "⚠️ Note: the default times use your country's method. The app is not responsible if you change them.")
+            textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.parseColor("#C0392B"))
+            setPadding(0, 0, 0, dp(10))
+        })
+        // Method
+        val ck = PrayerCalc.countryKey(this, loc.first, loc.second)
+        val keys = listOf<String?>(null) + PrayerCalc.METHODS.map { it.key }
+        val names = listOf(L.t("حسب بلدك: ", "Your country: ") + PrayerCalc.calcName(ck)) + PrayerCalc.METHODS.map { L.t(it.ar, it.en) }
+        val spin = android.widget.Spinner(this)
+        spin.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
+        spin.setSelection(keys.indexOf(Prefs.calcMethod(this)).coerceAtLeast(0))
+        box.addView(TextView(this).apply { text = L.t("طريقة الحساب", "Calculation method"); textSize = 15f; setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        box.addView(spin)
+        // Minutes (+ / -) for each time
+        box.addView(TextView(this).apply {
+            text = L.t("زيادة أو نقص دقائق", "Add or remove minutes"); textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(0, dp(12), 0, 0)
+        })
+        val times = listOf("fajr" to L.t("الفجر", "Fajr"), "sunrise" to L.t("الشروق", "Sunrise"), "dhuhr" to L.t("الظهر", "Dhuhr"),
+            "asr" to L.t("العصر", "Asr"), "maghrib" to L.t("المغرب", "Maghrib"), "isha" to L.t("العشاء", "Isha"))
+        val vals = (-30..30).map { if (it > 0) "+$it" else "$it" }.toTypedArray()
+        val pickers = mutableMapOf<String, NumberPicker>()
+        for ((k, n) in times) {
+            val r = LinearLayout(this)
+            r.orientation = LinearLayout.HORIZONTAL
+            r.gravity = Gravity.CENTER_VERTICAL
+            r.addView(TextView(this).apply { text = L.t("$n (دقيقة)", "$n (min)"); textSize = 16f },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            val np = NumberPicker(this)
+            np.minValue = 0; np.maxValue = 60; np.displayedValues = vals
+            np.value = Prefs.adj(this, k) + 30
+            np.wrapSelectorWheel = false
+            r.addView(np)
+            pickers[k] = np
+            box.addView(r)
+        }
+        val scroll = android.widget.ScrollView(this).apply { addView(box) }
+        AlertDialog.Builder(this)
+            .setTitle(L.t("طريقة الحساب", "Calculation method"))
+            .setView(scroll)
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ ->
+                Prefs.setCalcMethod(this, keys[spin.selectedItemPosition])
+                pickers.forEach { (k, np) -> Prefs.setAdj(this, k, np.value - 30) }
+                lastTableKey = ""
+                renderTimes(); Alerts.scheduleNext(this)
+                Toast.makeText(this, L.t("تم الحفظ", "Saved"), Toast.LENGTH_SHORT).show()
+            }
+            .setNeutralButton(L.t("الافتراضي", "Default")) { _, _ ->
+                Prefs.setCalcMethod(this, null)
+                times.forEach { (k, _) -> Prefs.setAdj(this, k, 0) }
+                lastTableKey = ""
+                renderTimes(); Alerts.scheduleNext(this)
+            }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null)
+            .show()
     }
 
     private var lastTableKey = ""
