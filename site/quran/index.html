@@ -269,9 +269,12 @@
   :is(#sheet,.scopy) .bmk.c-g{background:rgba(30,154,114,.2)}:is(#sheet,.scopy) .bmk.c-b{background:rgba(47,111,214,.18)}
   #sheet .sel{position:absolute;z-index:0;border-radius:8px;pointer-events:none;background:rgba(201,162,39,.42)}
   /* Long press panel (slides up from the bottom) */
-  #amenu{background:rgba(0,0,0,.22);padding:0}
-  #amenu .card{max-width:620px;border-radius:22px 22px 0 0;border-width:2px 0 0;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);animation:amup .22s ease}
-  @keyframes amup{from{transform:translateY(100%)}to{transform:none}}
+  #amenu{background:rgba(0,0,0,.12);padding:0}
+  #amenu .card{position:fixed;left:0;right:0;margin:0 auto;width:calc(100% - 16px);max-width:620px;border-radius:22px;padding:4px 12px 10px;animation:amup .2s ease;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+  #amenu .grab{display:flex;justify-content:center;padding:8px 0 10px;cursor:grab;touch-action:none}
+  #amenu .grab i{width:56px;height:6px;border-radius:6px;background:var(--gold)}
+  #amenu .amh{touch-action:none;cursor:grab}
+  @keyframes amup{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
   .amh{display:flex;align-items:center;gap:8px;padding:2px 6px 10px}
   .amh b{flex:1;font:800 19px system-ui,sans-serif;color:var(--green)}
   .amh button{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:var(--paper);font-size:20px}
@@ -330,6 +333,7 @@
 <div id="toast"></div>
 <!-- Tap on an ayah: what to do with it -->
 <div id="amenu" hidden><div class="card">
+  <div class="grab" aria-hidden="true"><i></i></div>
   <div class="amh"><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
   <div class="amg">
     <button class="amr" data-mk="g"><span class="dot g"></span><span class="tx">علامة الورد اليومي<small id="amSg"></small></span></button>
@@ -743,7 +747,7 @@ $("view").addEventListener("touchmove", e => { if (holdT && Math.hypot(e.touches
 $("view").addEventListener("touchend", () => { clearTimeout(holdT); holdT = null; }, {passive:true});
 $("view").addEventListener("contextmenu", e => e.preventDefault());
 // "Go to bookmark" when the mushaf opens on another page
-function offerMark(){
+function offerMark(){ return;   // the chip is not wanted any more
   let m = getMark();
   const st = stopOn ? getStop() : null;
   if (st && st.p && (!m || (st.t || 0) > (m.t || 0))) m = {p: st.p, stop: 1};
@@ -1328,7 +1332,36 @@ function ayahMenu(v){
   ["g", "b"].forEach(c => { const x = m[c]; $("amS" + c).textContent = x && x.p ? (x.v === v ? "✓ هنا الآن" : "الآن في: " + markName(x) + " – اضغط لنقلها هنا") : "اضغط لوضعها هنا"; });
   clearSel(); colorAyah($("sheet"), v, "sel");
   $("amenu").hidden = false;
+  amPlace();
 }
+// Put the panel where it does not cover the pressed ayah: below it, or above it
+function amPlace(){
+  const c = $("amenu").querySelector(".card"), H = c.offsetHeight, vh = innerHeight;
+  const sel = [...$("sheet").querySelectorAll(".sel")].map(e => e.getBoundingClientRect());
+  let y = vh - H - 8;
+  if (sel.length) {
+    const top = Math.min(...sel.map(r => r.top)), bot = Math.max(...sel.map(r => r.bottom));
+    if (vh - bot - 10 >= H) y = bot + 10;            // room below the ayah
+    else if (top - 10 >= H) y = top - H - 10;        // room above the ayah
+    else y = (vh - bot > top) ? vh - H - 8 : 8;      // no room: the side with more space
+  }
+  amY(y);
+}
+function amY(y){
+  const c = $("amenu").querySelector(".card");
+  c.style.top = Math.max(4, Math.min(innerHeight - 60, y)) + "px";
+}
+// Drag the panel up or down with the finger (from the top bar of the panel)
+(function(){
+  const c = $("amenu").querySelector(".card");
+  let d = null;
+  c.querySelectorAll(".grab,.amh").forEach(h => {
+    h.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; d = {y: e.clientY, t: c.offsetTop}; try { h.setPointerCapture(e.pointerId); } catch(_){} });
+    h.addEventListener("pointermove", e => { if (d) amY(d.t + e.clientY - d.y); });
+    const end = () => { d = null; };
+    h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
+  });
+})();
 function amClose(){ $("amenu").hidden = true; clearSel(); }
 $("amX").onclick = () => { amClose(); showChrome(); };
 $("amenu").addEventListener("click", e => { if (e.target === $("amenu")) amClose(); });
