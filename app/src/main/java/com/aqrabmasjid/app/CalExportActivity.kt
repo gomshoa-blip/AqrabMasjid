@@ -75,8 +75,8 @@ class CalExportActivity : Activity() {
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(-2, dp(46)))
         root.addView(text(L.t("📅 الأوقات في تقويمك", "📅 Prayer times in your calendar"), 24f, R.color.title_text, true).apply { setPadding(0, dp(12), 0, dp(4)) })
-        root.addView(text(L.t("نضيف الأذان والإقامة إلى Google Calendar في جوالك، مع اسم التطبيق ورابطه في كل حدث.",
-            "We add adhan and iqama to Google Calendar on your phone, with the app name and link in each event."), 14f, R.color.text_secondary, false))
+        root.addView(text(L.t("نضيف الأذان والإقامة إلى تقويم جوالك، مع اسم التطبيق ورابطه في كل حدث.",
+            "We add adhan and iqama to the calendar on your phone, with the app name and link in each event."), 14f, R.color.text_secondary, false))
 
         val loc = Prefs.location(this)
         if (loc == null) {

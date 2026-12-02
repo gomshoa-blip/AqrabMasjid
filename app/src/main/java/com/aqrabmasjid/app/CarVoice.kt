@@ -59,12 +59,17 @@ object CarVoice {
         val t = day.associateBy { it.prayer }
         val kind = when {
             now >= t[Prayer.FAJR]!!.adhan && now < t[Prayer.DHUHR]!!.adhan -> "morning"
-            now >= t[Prayer.ASR]!!.adhan && now < t[Prayer.ISHA]!!.adhan -> "evening"
+            now >= t[Prayer.ASR]!!.adhan && now < t[Prayer.MAGHRIB]!!.adhan -> "evening"
             else -> return null
         }
         val key = "car_${kind}_" + java.text.SimpleDateFormat("yyyyMMdd", Locale.US).format(java.util.Date(now))
         return if (sp(c).getBoolean(key, false)) null else kind
     }
+
+    /** The riding dua: once every 3 hours (counted from the last time it played). */
+    fun duaDue(c: Context, now: Long = System.currentTimeMillis()): Boolean =
+        duaOn(c) && now - sp(c).getLong("car_dua_last", 0L) >= 3 * 60 * MIN
+    fun markDua(c: Context) = sp(c).edit().putLong("car_dua_last", System.currentTimeMillis()).apply()
 
     fun markDone(c: Context, kind: String) {
         val key = "car_${kind}_" + java.text.SimpleDateFormat("yyyyMMdd", Locale.US).format(java.util.Date())
@@ -74,11 +79,11 @@ object CarVoice {
     /** Car connected: start a few seconds later (the car audio needs a moment to be ready). */
     fun onCarConnected(c: Context) {
         val app = c.applicationContext
-        if (!duaOn(app) && !(adhkarOn(app) && adhkarNow(app) != null)) return
-        // Same car connecting again within 10 minutes (short stop): do nothing
-        val last = sp(app).getLong("car_last", 0L)
+        // Nothing due: the dua played less than 3 hours ago and the adhkar of this time were already read
+        if (!duaDue(app) && !(adhkarOn(app) && adhkarNow(app) != null)) return
         val now = System.currentTimeMillis()
-        if (now - last < 10 * MIN) return
+        // The same connection reported twice (Bluetooth and car mode together): only once
+        if (now - sp(app).getLong("car_last", 0L) < MIN) return
         sp(app).edit().putLong("car_last", now).apply()
 
         val pi = PendingIntent.getBroadcast(
@@ -174,6 +179,8 @@ class CarVoiceReceiver : BroadcastReceiver() {
                 else i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
                 if (CarVoice.isCar(d)) CarVoice.onCarConnected(c)
             }
+            // Android Auto (cable or wireless): the car is connected
+            "android.app.action.ENTER_CAR_MODE" -> CarVoice.onCarConnected(c)
             CarVoice.ACTION_START -> CarVoice.start(c)
         }
     }
@@ -193,7 +200,8 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
         if (i?.action == CarVoice.ACTION_STOP) { finish(); return START_NOT_STICKY }
         if (tts != null) return START_NOT_STICKY   // already reading
 
-        val dua = CarVoice.duaOn(this)
+        val dua = CarVoice.duaDue(this)
+        if (dua) CarVoice.markDua(this)
         adhkarKind = if (CarVoice.adhkarOn(this)) CarVoice.adhkarNow(this) else null
         val title = when {
             dua -> L.t("🚗 دعاء الركوب", "🚗 Riding dua")
@@ -207,6 +215,12 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
         } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
 
         if (!dua && adhkarKind == null) { finish(); return START_NOT_STICKY }
+        // Recorded voice kept inside the app (works without internet): dua first, then the adhkar of this time
+        val files = buildList {
+            if (dua) raw("dua_rukub")?.let { add(it) }
+            adhkarKind?.let { k -> raw(if (k == "morning") "adhkar_sabah" else "adhkar_masa")?.let { add(it) } }
+        }
+        if (files.isNotEmpty() && (!dua || raw("dua_rukub") != null)) { playFiles(files); return START_NOT_STICKY }
         // Human reader: the adhkar radio plays after the dua (or at once if the dua is off)
         radioAfter = adhkarKind != null && CarVoice.adhkarReader(this)
         if (radioAfter && !dua) { startAdhkarRadio(); finish(); return START_NOT_STICKY }
@@ -270,6 +284,30 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
 
     private var radioAfter = false
 
+    /** A sound file kept inside the app (res/raw), or null if it is not there. */
+    private fun raw(name: String): Int? = resources.getIdentifier(name, "raw", packageName).takeIf { it != 0 }
+
+    private var mp: android.media.MediaPlayer? = null
+    /** Plays the files one after the other, then stops. */
+    private fun playFiles(ids: List<Int>) {
+        val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+        val am = getSystemService(AudioManager::class.java)
+        focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attrs).build()
+        am.requestAudioFocus(focus!!)
+        fun next(i: Int) {
+            if (i >= ids.size) { adhkarKind?.let { CarVoice.markDone(this, it) }; mp?.release(); mp = null; finish(); return }
+            try {
+                mp?.release()
+                mp = android.media.MediaPlayer.create(this, ids[i])?.apply {
+                    setAudioAttributes(attrs)
+                    setOnCompletionListener { next(i + 1) }
+                    start()
+                } ?: run { next(i + 1); return }
+            } catch (_: Exception) { next(i + 1) }
+        }
+        next(0)
+    }
+
     private fun startAdhkarRadio() {
         val kind = adhkarKind ?: return
         CarVoice.markDone(this, kind)
@@ -277,6 +315,8 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun finish() {
+        try { mp?.release() } catch (_: Exception) {}
+        mp = null
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) {}
         tts = null
         focus?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }

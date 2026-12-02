@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Telegram mark: white paper plane in a blue circle -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#29A9EB" android:pathData="M12,12m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M5.2,11.7l11.6,-4.5c0.5,-0.2 1,0.1 0.8,0.9l-2,9.3c-0.1,0.6 -0.5,0.8 -1.1,0.5l-3,-2.2l-1.4,1.4c-0.2,0.2 -0.3,0.3 -0.6,0.3l0.2,-3.1l5.6,-5.1c0.2,-0.2 0,-0.3 -0.3,-0.1l-6.9,4.4l-3,-0.9c-0.6,-0.2 -0.7,-0.6 0.1,-0.9z"/>
+</vector>

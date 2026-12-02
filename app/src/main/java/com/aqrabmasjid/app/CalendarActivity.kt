@@ -61,7 +61,7 @@ class CalendarActivity : Activity() {
             addView(text(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", ""),
                 16f, R.color.text_secondary, false).apply { gravity = Gravity.CENTER })
         })
-        root.addView(chip(L.t("📤 أضف الأذان والإقامة إلى Google Calendar", "📤 Add adhan and iqama to Google Calendar")) {
+        root.addView(chip(L.t("📤 أضف الأذان والإقامة إلى التقويم", "📤 Add adhan and iqama to the calendar")) {
             startActivity(android.content.Intent(this, CalExportActivity::class.java))
         })
         occasions()
@@ -81,13 +81,13 @@ class CalendarActivity : Activity() {
             "${PrayerCalc.hijriMonthName(hm1)}${if (hy1 != hy2) " $hy1" else ""} – ${PrayerCalc.hijriMonthName(hm2)} $hy2"
         c.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            addView(nav("›") { month.add(Calendar.MONTH, -1); build() })
+            addView(nav("‹") { month.add(Calendar.MONTH, -1); build() })
             addView(LinearLayout(this@CalendarActivity).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(text(java.text.SimpleDateFormat("MMMM yyyy", L.locale).format(month.time), 18f, R.color.title_text, true).apply { gravity = Gravity.CENTER })
                 addView(text(hTitle + L.t(" هـ", " AH"), 14f, R.color.text_secondary, false).apply { gravity = Gravity.CENTER })
             }, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(nav("‹") { month.add(Calendar.MONTH, 1); build() })
+            addView(nav("›") { month.add(Calendar.MONTH, 1); build() })
         })
         val grid = GridLayout(this).apply { columnCount = 7; layoutDirection = if (L.en) View.LAYOUT_DIRECTION_LTR else View.LAYOUT_DIRECTION_RTL }
         val wk = Calendar.getInstance().apply { set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY) }
@@ -118,7 +118,8 @@ class CalendarActivity : Activity() {
     private fun occasions() {
         val c = card()
         c.addView(text(L.t("🌟 المناسبات القادمة", "🌟 Coming occasions"), 18f, R.color.title_text, true))
-        for ((o, days) in Occasions.upcoming()) {
+        // No Thursday fast in this list
+        for ((o, days) in Occasions.upcoming().filter { (o, _) -> !(o.id == "monthu" && (o.title.contains("الخميس") || o.title.contains("Thursday"))) }) {
             c.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
                 addView(text(o.title, 15f, R.color.text_primary, false), LinearLayout.LayoutParams(0, -2, 1f))

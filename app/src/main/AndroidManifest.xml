@@ -287,6 +287,8 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <!-- Android Auto by cable -->
+                <action android:name="android.app.action.ENTER_CAR_MODE" />
             </intent-filter>
         </receiver>
         <service

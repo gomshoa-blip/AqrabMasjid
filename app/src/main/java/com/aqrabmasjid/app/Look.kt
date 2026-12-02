@@ -7,20 +7,20 @@ import android.os.Build
 
 /** Day / night look chosen by the user: "auto" follows the phone. */
 object Look {
-    /** Android 12+: the system keeps the choice for the whole app. */
+    /**
+     * The app follows the phone at system level; the user's choice is set on each screen by [wrap].
+     * (The old way, the system app-level setting, changed one step late: "dark" did nothing and
+     * "light" turned the app dark.) Here we only clear that old system setting.
+     */
     fun apply(c: Context) {
         if (Build.VERSION.SDK_INT < 31) return
-        val mode = when (Prefs.theme(c)) {
-            "day" -> UiModeManager.MODE_NIGHT_NO
-            "night" -> UiModeManager.MODE_NIGHT_YES
-            else -> UiModeManager.MODE_NIGHT_AUTO
-        }
-        try { c.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(mode) } catch (_: Exception) {}
+        try {
+            c.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
+        } catch (_: Exception) {}
     }
 
-    /** Older Android: change the night flag for the screen that asks. */
+    /** Every Android: change the night flag for the screen that asks. */
     fun wrap(base: Context): Context {
-        if (Build.VERSION.SDK_INT >= 31) return base
         val flag = when (Prefs.theme(base)) {
             "day" -> Configuration.UI_MODE_NIGHT_NO
             "night" -> Configuration.UI_MODE_NIGHT_YES
