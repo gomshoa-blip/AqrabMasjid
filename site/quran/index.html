@@ -266,12 +266,6 @@
   <span class="sp"></span>
   <a href="/" aria-label="رجوع">✕</a>
 </div>
-<!-- Three bookmarks in the corner: drag one with your finger and drop it on the ayah number -->
-<div id="tray" aria-label="العلامات">
-  <div class="rb" data-c="r" aria-label="العلامة الحمراء"><i></i></div>
-  <div class="rb" data-c="g" aria-label="العلامة الخضراء"><i></i></div>
-  <div class="rb" data-c="b" aria-label="العلامة الزرقاء"><i></i></div>
-</div>
 <div id="ghost" hidden><svg viewBox="0 0 30 80" aria-hidden="true"><path d="M0 0h30v80l-15-14L0 80z"/></svg></div>
 <!-- Small window for questions (move bookmark? / which bookmark?) -->
 <div id="ask" hidden><div class="card"><div id="askT"></div><div id="askB"></div></div></div>
@@ -543,14 +537,16 @@ applyTheme();
 // Drag a ribbon from the top corner and drop it on the ayah (its number). If that color is
 // already used somewhere else, we ask first: move it here (and remove it from there)?
 // Press and hold on an ayah: choose a color from a small window (easy for everyone).
-const MC = {r: ["#C0392B", "الحمراء", "🔴"], g: ["#1E9A72", "الخضراء", "🟢"], b: ["#2F6FD6", "الزرقاء", "🔵"]};
+const MC = {g: ["#1E9A72", "علامة الورد اليومي", "🟢"], b: ["#2F6FD6", "علامة الختمة", "🔵"]};
 let marking = false;   // kept for old code paths
 function allMarks(){
   let m = {};
   try { m = JSON.parse(store.get("qmarks3", "null")) || {}; } catch(_) { m = {}; }
   if (!Object.keys(m).length) {   // first time: keep the old single bookmark as the red one
-    try { const old = (JSON.parse(store.get("qmarks", "[]")) || [])[0]; if (old && old.p) m.r = old; } catch(_){}
+    try { const old = (JSON.parse(store.get("qmarks", "[]")) || [])[0]; if (old && old.p) m.g = old; } catch(_){}
   }
+  // Old red bookmark becomes the daily one (if free); then only 2 bookmarks are kept
+  if (m.r) { if (!m.g) m.g = m.r; delete m.r; saveMarks(m); }
   return m;
 }
 function saveMarks(m){ store.set("qmarks3", JSON.stringify(m)); }
@@ -558,7 +554,7 @@ function setMark(c, x){ const m = allMarks(); if (x) m[c] = x; else delete m[c];
 // The bookmark used last (for "go to bookmark" and for starting the recitation)
 function getMark(){ const m = allMarks(); return Object.values(m).filter(x => x && x.p).sort((a, b) => (b.t || 0) - (a.t || 0))[0] || null; }
 function marks(){ return Object.values(allMarks()).filter(x => x && x.p); }
-function setMarkObj(x){ if (!x) saveMarks({}); else setMark("r", x); }
+function setMarkObj(x){ if (!x) saveMarks({}); else setMark("g", x); }
 function ayaName(v){ const [s, a] = v.split(":"); return "سورة " + D.s[s-1][0] + " – الآية " + AR(a); }
 function markName(x){ return x.v ? ayaName(x.v) : "سورة " + D.s[D.p[x.p-1][2]-1][0] + " – صفحة " + AR(x.p); }
 function markBtn(){
@@ -634,14 +630,14 @@ function place(c, p, v){
   if (old && old.p === p && (old.v || "") === (v || "")) { toast(MC[c][2] + " العلامة موجودة هنا"); return; }
   if (old && old.p) {
     buzz([30, 60, 30]);
-    ask("العلامة " + MC[c][1] + " موجودة الآن في:\n" + markName(old) + "\n\nهل تريد إزالتها من هناك ووضعها هنا؟",
+    ask("" + MC[c][1] + " موجودة الآن في:\n" + markName(old) + "\n\nهل تريد إزالتها من هناك ووضعها هنا؟",
       [["نعم، انقلها إلى هنا", "gold", put], ["لا، اتركها مكانها", "", null]]);
   } else put();
 }
 function removeMark(c){
   const x = allMarks()[c]; if (!x) return;
-  ask("هل تريد إزالة العلامة " + MC[c][1] + "؟\n" + markName(x),
-    [["نعم، أزلها", "red", () => { setMark(c, null); toast("حُذفت العلامة " + MC[c][1]); showMarks(); if (!$("list").hidden) fillList(); }], ["لا", "", null]]);
+  ask("هل تريد إزالة " + MC[c][1] + "؟\n" + markName(x),
+    [["نعم، أزلها", "red", () => { setMark(c, null); toast("حُذفت " + MC[c][1]); showMarks(); if (!$("list").hidden) fillList(); }], ["لا", "", null]]);
 }
 // ---- Drag from the tray ----
 let drag = null;
@@ -683,8 +679,8 @@ document.querySelectorAll("#tray .rb").forEach(rb => {
     $("sheet").querySelectorAll(".hov,.ring.tmp").forEach(x => x.remove());
     if (!d.moved) {   // just a tap
       const x = allMarks()[d.c];
-      if (x && x.p) ask("العلامة " + MC[d.c][1] + ":\n" + markName(x), [["اذهب إليها", "gold", () => go(x.p)], ["أزل العلامة", "red", () => removeMark(d.c)], ["إغلاق", "", null]]);
-      else toast("اسحب العلامة " + MC[d.c][1] + " وضعها على رقم الآية");
+      if (x && x.p) ask("" + MC[d.c][1] + ":\n" + markName(x), [["اذهب إليها", "gold", () => go(x.p)], ["أزل العلامة", "red", () => removeMark(d.c)], ["إغلاق", "", null]]);
+      else toast("اسحب " + MC[d.c][1] + " وضعها على رقم الآية");
       return;
     }
     if (e.type === "pointercancel") return;
@@ -696,11 +692,11 @@ document.querySelectorAll("#tray .rb").forEach(rb => {
   rb.addEventListener("pointerup", end);
   rb.addEventListener("pointercancel", end);
 });
-$("bMark").onclick = () => place("r", page, "");
+$("bMark").onclick = () => place("g", page, "");
 function putMark(v){   // press and hold on an ayah: choose the color
   const m = allMarks();
-  const btn = c => [MC[c][2] + " " + (m[c] && m[c].p ? "انقل العلامة " : "علامة ") + MC[c][1], "", () => place(c, page, v)];
-  ask("ضع علامة على:\n" + ayaName(v), [btn("r"), btn("g"), btn("b"), ["إلغاء", "", null]]);
+  const btn = c => [MC[c][2] + " " + (m[c] && m[c].p ? "انقل " : "ضع ") + MC[c][1] + " هنا", "", () => place(c, page, v)];
+  ask("العلامة على:\n" + ayaName(v), [btn("g"), btn("b"), ["إلغاء", "", null]]);
 }
 // Press and hold on an ayah
 let holdT = null, hx = 0, hy = 0;
@@ -732,8 +728,8 @@ function fillMarks(el){
     const x = m[c];
     return `<div class="bm3"><span class="dot" style="background:${MC[c][0]}"></span>` +
       (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button><button data-del="${c}">✕</button>`
-               : `<span class="nm">العلامة ${MC[c][1]}<small>غير مستخدمة – اسحبها من الركن إلى الآية</small></span>`) + `</div>`;
-  }).join("") + `<div class="empty">اسحب أي علامة من أعلى الصفحة وضعها على رقم الآية.<br>أو اضغط مطولاً على الآية واختر اللون.</div>`;
+               : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط مطولًا على الآية</small></span>`) + `</div>`;
+  }).join("") + `<div class="empty">اضغط مطولًا على أي آية، ثم اختر:<br>🟢 علامة الورد اليومي، أو 🔵 علامة الختمة.</div>`;
 }
 
 // ---- Index: surahs, parts, bookmarks ----
@@ -1286,7 +1282,7 @@ $("view").addEventListener("click", e => {
   if (w && !document.body.classList.contains("calm")) { ayahMenu(w.dataset.v); return; }
   if (document.body.classList.contains("calm")) showChrome(); else { clearTimeout(calmT); hideChrome(); }
 });
-["nav", "tray"].forEach(id => $(id).addEventListener("click", showChrome));
+$("nav").addEventListener("click", showChrome);
 document.querySelector(".top").addEventListener("click", showChrome);
 showChrome();
 
