@@ -87,7 +87,8 @@
   #list .bm3 button{border:0;border-radius:10px;background:var(--btn);color:var(--btnt);font:800 15px system-ui,sans-serif;padding:9px 12px}
   /* Page turn: the old page is a "leaf" that turns over the new page, like a paper book */
   #turnbox{position:fixed;z-index:4;pointer-events:none;perspective:1300px;overflow:visible}
-  #leaf{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+  #leaf{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;contain:layout paint}
+  #leaf .shade,#under{will-change:opacity}
   #leaf .face{position:absolute;inset:0;overflow:hidden;background:var(--paper);-webkit-backface-visibility:hidden;backface-visibility:hidden}
   #leaf .back{transform:rotateY(180deg);background:var(--paper)}
   #leaf .back .scopy{opacity:.07;transform:scaleX(-1)}
@@ -891,7 +892,6 @@ function makeLeaf(dir){
   front.appendChild(copy);
   const shade = document.createElement("div"); shade.className = "shade"; front.appendChild(shade);
   const back = document.createElement("div"); back.className = "face back";
-  const ghost = copy.cloneNode(true); back.appendChild(ghost);
   const bshade = document.createElement("div"); bshade.className = "shade"; back.appendChild(bshade);
   leaf.appendChild(front); leaf.appendChild(back);
   const under = document.createElement("div"); under.id = "under";
@@ -900,26 +900,29 @@ function makeLeaf(dir){
   return {leaf, shade, bshade, under, box};
 }
 function setTurn(t, p){
-  // p: 0 (flat) .. 1 (turned over). The paper lifts a little, bends a little, and casts a shadow.
+  // p: 0 (flat) .. 1 (turned over). Only transform and opacity change, so the phone draws it smoothly.
   p = Math.max(0, Math.min(1, p));
   const a = p * 180 * t.dir, k = Math.sin(p * Math.PI);
-  t.el.leaf.style.transform = `rotateY(${a}deg) translateZ(${18 * k}px) skewY(${-2.2 * k * t.dir}deg)`;
-  // Front: darker near the fold as it lifts, with a soft light line at the bending edge
-  const side = t.dir > 0 ? 270 : 90;
-  t.el.shade.style.background = `linear-gradient(${side}deg, rgba(0,0,0,${0.32 * k}) 0%, rgba(0,0,0,${0.1 * k}) 35%, rgba(255,255,255,${0.12 * k}) 70%, rgba(0,0,0,${0.18 * k}) 100%)`;
-  if (t.el.bshade) t.el.bshade.style.background = `linear-gradient(${side}deg, rgba(0,0,0,${0.25 * k}), rgba(0,0,0,0) 60%)`;
-  // Shadow of the turning page on the next page, strongest near the spine
-  t.el.under.style.background = `linear-gradient(${side}deg, rgba(0,0,0,.45), rgba(0,0,0,0) ${30 + 50 * (1 - p)}%)`;
-  t.el.under.style.opacity = String(0.9 * (1 - p) * Math.min(1, p * 4));
+  t.el.leaf.style.transform = `rotateY(${a.toFixed(2)}deg) translateZ(${(10 * k).toFixed(2)}px)`;
+  if (!t.el.sideSet) {
+    t.el.sideSet = 1;
+    const side = t.dir > 0 ? 270 : 90;
+    t.el.shade.style.background = `linear-gradient(${side}deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,.08) 35%, rgba(255,255,255,.1) 70%, rgba(0,0,0,.14) 100%)`;
+    t.el.bshade.style.background = `linear-gradient(${side}deg, rgba(0,0,0,.22), rgba(0,0,0,0) 60%)`;
+    t.el.under.style.background = `linear-gradient(${side}deg, rgba(0,0,0,.38), rgba(0,0,0,0) 55%)`;
+  }
+  t.el.shade.style.opacity = k.toFixed(3);
+  t.el.bshade.style.opacity = k.toFixed(3);
+  t.el.under.style.opacity = (0.9 * (1 - p) * Math.min(1, p * 4)).toFixed(3);
 }
 let lastTurn = null;
 function endTurn(t, done){
   if (t.ending) return; t.ending = true;
-  const from = t.p, to = done ? 1 : 0, start = performance.now(), dur = 700 * Math.abs(to - from) + 140;
+  const from = t.p, to = done ? 1 : 0, start = performance.now(), dur = 520 * Math.abs(to - from) + 160;
   if (done && !t.sounded) paperSound(0.9);
   const step = now => {
     const k = Math.min(1, (now - start) / dur);
-    const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // slow start and slow end
+    const e = from === 0 && to === 1 ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);   // a finger let go: keep going, slow down at the end
     setTurn(t, from + (to - from) * e);
     if (k < 1) return requestAnimationFrame(step);
     if (!done) { page = t.from; render(); }
@@ -938,26 +941,44 @@ function audio(){
     return actx;
   } catch(_) { return null; }
 }
+// Thin mushaf paper: a soft, warm "swish" with a light touch of paper at the end (no hiss).
+// The sound is made once, then played again with a tiny change each time so it never sounds the same.
+let paperBuf = null;
+function makePaper(ac){
+  const sr = ac.sampleRate, len = 0.55, n = Math.floor(sr * len);
+  const buf = ac.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, lp = 0, lp2 = 0;
+  for (let i = 0; i < n; i++) {
+    const x = i / n, tm = i / sr;
+    // pink noise (soft, not sharp)
+    const w = Math.random() * 2 - 1;
+    b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527;
+    let s = (b0 + b1 + b2 + w * 0.1848) * 0.18;
+    // the page slides: rises gently, then fades out
+    const swish = tm < 0.14 ? Math.pow(tm / 0.14, 1.6) : Math.pow(Math.max(0, 1 - (tm - 0.14) / 0.36), 2.2);
+    // a light touch when the page lands (low and short)
+    lp += 0.06 * (w - lp); lp2 += 0.06 * (lp - lp2);
+    const land = tm > 0.3 && tm < 0.4 ? Math.sin((tm - 0.3) / 0.1 * Math.PI) : 0;
+    // a few very small, quiet paper grains
+    const grain = Math.random() < 0.0025 ? (Math.random() - 0.5) * 0.25 * swish : 0;
+    d[i] = s * swish + lp2 * 2.2 * land + grain;
+    if (x > 0.97) d[i] *= (1 - x) / 0.03;
+  }
+  return buf;
+}
 function paperSound(v){
-  // A light sheet of newspaper: short, crisp and quiet (high soft noise with tiny crackles), no "air" sound
   const ac = audio(); if (!ac) return;
   try {
-    const t0 = ac.currentTime, len = 0.2, n = Math.floor(ac.sampleRate * len);
-    const buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) {
-      const x = i / n;
-      const env = x < 0.08 ? x / 0.08 : Math.pow(1 - (x - 0.08) / 0.92, 2.4);   // quick start, soft end
-      let w = (Math.random() * 2 - 1) * 0.5;
-      if (Math.random() < 0.004) w += (Math.random() < 0.5 ? -1 : 1) * 0.9;     // tiny paper crackles
-      d[i] = w * env;
-    }
-    const src = ac.createBufferSource(); src.buffer = buf;
-    const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.7;
-    bp.frequency.setValueAtTime(3200, t0);
-    bp.frequency.linearRampToValueAtTime(5200, t0 + len);
-    const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1800;
-    const g = ac.createGain(); g.gain.value = 0.07 * (v || 1);
-    src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(ac.destination);
+    if (!paperBuf) paperBuf = makePaper(ac);
+    const t0 = ac.currentTime;
+    const src = ac.createBufferSource(); src.buffer = paperBuf;
+    src.playbackRate.value = 0.92 + Math.random() * 0.16;
+    // warm band of the paper sound: cut the low rumble and the sharp hiss
+    const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280;
+    const bp = ac.createBiquadFilter(); bp.type = "peaking"; bp.frequency.value = 1800; bp.Q.value = 0.8; bp.gain.value = 4;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(3200, t0); lp.frequency.linearRampToValueAtTime(5200, t0 + 0.15); lp.frequency.linearRampToValueAtTime(2600, t0 + 0.5);
+    const g = ac.createGain(); g.gain.value = 0.1 * (v || 1);
+    src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(g); g.connect(ac.destination);
     src.start(t0);
   } catch(_) {}
 }
@@ -968,7 +989,7 @@ function startTurn(dir){
   const el = makeLeaf(dir);
   const t = {dir, from: page, el, p: 0};
   lastTurn = t;
-  page = to; render();
+  page = to; requestAnimationFrame(() => { if (page === to) render(); });
   return t;
 }
 // Buttons and arrow keys also turn the page
@@ -1021,7 +1042,7 @@ addEventListener("touchmove", e => {
   if (T.mode === "turn") {
     e.preventDefault();
     T.t.p = Math.max(0, Math.min(1, (x - T.x0) * T.t.dir / (view.clientWidth * 0.9)));
-    setTurn(T.t, T.t.p);
+    const tt = T.t; if (!tt.raf) tt.raf = requestAnimationFrame(() => { tt.raf = 0; if (!tt.ending) setTurn(tt, tt.p); });
   }
 }, {passive: false});
 addEventListener("touchend", e => {
