@@ -19,7 +19,7 @@
   .top{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 54px);padding:env(safe-area-inset-top) 8px 0;display:flex;align-items:center;gap:6px;font-size:15px;color:var(--soft);z-index:3;background:var(--paper)}
   .top b{font-weight:800;color:var(--green);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .top .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.25;padding-inline-start:4px}
-  .top .ttl>span{font-size:14px;font-weight:700;color:var(--soft);white-space:nowrap}
+  .top .ttl>span{font-size:14px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top #juz{white-space:nowrap}
   .top .sp{flex:1;min-width:4px}
   .top button{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--gold);background:var(--paper);color:var(--green);font-size:21px;padding:0;line-height:1}
@@ -95,7 +95,7 @@
   #under{position:absolute;inset:0;opacity:0}
   /* Binding: which side of the open mushaf this page is on.
      Right page (odd number): the spine is on its left. Left page (even): the spine is on its right. */
-  #bind{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 30px);bottom:calc(env(safe-area-inset-bottom) + 8px);pointer-events:none;z-index:2}
+  #bind{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px);pointer-events:none;z-index:2}
   #bind .spine{position:absolute;top:0;bottom:0;width:22px}
   #bind .edges{position:absolute;top:6px;bottom:6px;width:5px;opacity:.55;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 2.5px)}
   #bind.r .spine{left:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 45%,rgba(0,0,0,0))}
@@ -110,7 +110,7 @@
   #gomark{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);z-index:5;border:2px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:11px 18px;font:800 16px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   #gomark[hidden]{display:none}
   /* The page area */
-  #view{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 30px);bottom:calc(env(safe-area-inset-bottom) + 8px + var(--ab,0px));overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #view{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px + var(--ab,0px));overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   #view.scroll{overflow:auto}
   #sheet,.scopy{margin:0 auto;direction:rtl;color:var(--ink);position:relative}
   :is(#sheet,.scopy) .ln{display:flex;flex-direction:row;justify-content:center;align-items:center;white-space:nowrap;line-height:1;direction:rtl}
@@ -234,7 +234,7 @@
   :is(#sheet,.scopy) .sline{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--gold);z-index:2;pointer-events:none}
   #sheet .knob{position:absolute;z-index:4;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:var(--gold);color:#fff;border:2px solid var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:900 17px system-ui,sans-serif;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
   #sheet .knob.idle{opacity:.5}
-  .scopy .knob{display:none}
+  .scopy .knob,#sheet .knob{display:none!important}
   body.calm #sheet .knob.idle{opacity:0;pointer-events:none}
   /* Repeat window */
   #repd .oh{font:800 20px system-ui,sans-serif;color:var(--green);text-align:center;margin-bottom:8px}
@@ -254,7 +254,7 @@
   /* Info line at the top of the page (always shown): surah, juz, hizb, page */
   #pinfo{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 30px);padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--paper);color:var(--soft);font:700 14px system-ui,sans-serif;z-index:2;white-space:nowrap;border-bottom:1px solid var(--line)}
   #pinfo b{color:var(--green);font-weight:800}
-  #pinfo .pg{display:inline-block;margin-inline-start:4px;padding:1px 9px;border:1.5px solid var(--gold);border-radius:999px;background:var(--btn);color:var(--green);font-weight:800}
+  .top .pg{display:inline-block;margin-inline-start:4px;padding:1px 9px;border:1.5px solid var(--gold);border-radius:999px;background:var(--btn);color:var(--green);font-weight:800}
   #pinfo span{overflow:hidden;text-overflow:ellipsis}
   /* Surah list: number in a star, verses count, Makki / Madani */
   #list .s .no{position:relative;width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font:800 14px system-ui,sans-serif}
@@ -264,11 +264,14 @@
   #list .s .nm2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   #list .s .nm2 small{color:#888;font-size:14px}
   #list .s.cur{background:var(--btn);border-radius:10px;outline:2px solid var(--gold)}
+  /* Bookmarked ayah: the whole ayah is colored softly. Pressed ayah: colored while we ask */
+  :is(#sheet,.scopy) .bmk{position:absolute;z-index:0;border-radius:8px;pointer-events:none}
+  :is(#sheet,.scopy) .bmk.c-g{background:rgba(30,154,114,.2)}:is(#sheet,.scopy) .bmk.c-b{background:rgba(47,111,214,.18)}
+  #sheet .sel{position:absolute;z-index:0;border-radius:8px;pointer-events:none;background:rgba(201,162,39,.42)}
 </style>
 <script defer src="/ga.js"></script>
 </head>
 <body>
-<div id="pinfo"><span><b id="piS"></b></span><span id="piJ"></span></div>
 <div class="top">
   <div class="ttl"><b id="sura"></b><span><span id="juz"></span> <span id="pno2"></span></span></div>
   <span class="sp"></span>
@@ -430,13 +433,11 @@ async function render(keep){
   if (!D) return;
   const id = ++renderId;
   const [f, juz, sura, lines] = D.p[page-1];
-  $("sura").textContent = "سورة " + D.s[sura-1][0];
-  $("juz").textContent = "الجزء " + AR(juz);
   $("pno").textContent = "صفحة " + AR(page) + (page % 2 ? " · اليمنى" : " · اليسرى");
-  $("pno2").textContent = "· صفحة " + AR(page);
   { const r = HIZB[page-1], h = Math.ceil(r / 4), q = ["الحزب", "ربع الحزب", "نصف الحزب", "ثلاثة أرباع الحزب"][(r - 1) % 4];
-    $("piS").textContent = "سورة " + D.s[sura-1][0];
-    $("piJ").innerHTML = "الجزء " + AR(juz) + " · " + q + " " + AR(h) + ' <span class="pg">' + AR(page) + "</span>"; }
+    $("sura").textContent = "سورة " + D.s[sura-1][0] + " · " + (MAKKI[sura-1] ? "مكية" : "مدنية");
+    $("juz").textContent = "الجزء " + AR(juz) + " · " + q + " " + AR(h);
+    $("pno2").innerHTML = '· صفحة <span class="pg">' + AR(page) + "</span>"; }
   $("bind").className = page % 2 ? "r" : "l";
   store.set("qpage", page); nativeSync();
   history.replaceState(null, "", "#p" + page);
@@ -571,7 +572,7 @@ function markBtn(){
 }
 function showMarks(){
   const sheet = $("sheet");
-  sheet.querySelectorAll(".hl,.rib,.hov,.ring").forEach(e => e.remove());
+  sheet.querySelectorAll(".hl,.rib,.hov,.ring,.bmk").forEach(e => e.remove());
   const m = allMarks();
   let k = 0;
   Object.keys(MC).forEach(c => {
@@ -581,7 +582,7 @@ function showMarks(){
     const off = -3 + k * 13; k++;
     const side = page % 2 ? `right:${off}px` : `left:${off}px`;
     sheet.insertAdjacentHTML("beforeend", `<svg class="rib" style="${side}" viewBox="0 0 24 78" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h24v78l-12-12L0 78z" fill="${MC[c][0]}"/><path d="M4 0h3v70l-3 3z M17 0h3v73l-3-3z" fill="rgba(255,255,255,.22)"/></svg>`);
-    if (x.v) ringAyah(sheet, x.v, MC[c][0]);
+    if (x.v) colorAyah(sheet, x.v, "bmk c-" + c);
   });
   markBtn();
   showPlaying();
@@ -619,12 +620,12 @@ function ask(text, btns){
   btns.forEach(([t, cls, fn]) => {
     const b = document.createElement("button");
     b.textContent = t; if (cls) b.className = cls;
-    b.onclick = () => { $("ask").hidden = true; fn && fn(); };
+    b.onclick = () => { $("ask").hidden = true; clearSel(); fn && fn(); };
     $("askB").appendChild(b);
   });
   $("ask").hidden = false;
 }
-$("ask").addEventListener("click", e => { if (e.target === $("ask")) $("ask").hidden = true; });
+$("ask").addEventListener("click", e => { if (e.target === $("ask")) { $("ask").hidden = true; clearSel(); } });
 // Put bookmark c at page p, ayah v (v = "" : the whole page)
 function place(c, p, v){
   const old = allMarks()[c];
@@ -701,8 +702,10 @@ document.querySelectorAll("#tray .rb").forEach(rb => {
   rb.addEventListener("pointercancel", end);
 });
 $("bMark").onclick = () => place("g", page, "");
-function putMark(v){   // press and hold on an ayah: choose the color
+function clearSel(){ $("sheet").querySelectorAll(".sel").forEach(e => e.remove()); }
+function putMark(v){   // press and hold on an ayah: color it, then ask which bookmark
   const m = allMarks();
+  clearSel(); colorAyah($("sheet"), v, "sel");
   const btn = c => [MC[c][2] + " " + (m[c] && m[c].p ? "انقل " : "ضع ") + MC[c][1] + " هنا", "", () => place(c, page, v)];
   ask("العلامة على:\n" + ayaName(v), [btn("g"), btn("b"), ["إلغاء", "", null]]);
 }

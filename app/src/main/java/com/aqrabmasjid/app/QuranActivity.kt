@@ -57,7 +57,30 @@ class QuranActivity : Activity() {
         }
         setContentView(web)
 
-        // Hide the top and bottom bars so the page fills the screen
+        // Use the whole screen, also the area around the camera notch
+        if (Build.VERSION.SDK_INT >= 28) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        hideBars()
+
+        if (savedInstanceState != null) web.restoreState(savedInstanceState)
+        else {
+            // Opened from the Friday alert: go straight to a page (Al-Kahf = 293)
+            val page = intent.getIntExtra("page", 0)
+            web.loadUrl(if (page in 1..604) Config.QURAN_URL + "#p" + page else Config.QURAN_URL)
+        }
+    }
+
+    // The bars come back after a window or another app: hide them again each time
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideBars()
+    }
+
+    // Hide the status bar (time, notifications) and the bottom bar so the page fills the screen
+    private fun hideBars() {
         if (Build.VERSION.SDK_INT >= 30) {
             try {
                 window.insetsController?.let {
@@ -70,13 +93,6 @@ class QuranActivity : Activity() {
             @Suppress("DEPRECATION")
             window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN or
                 View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-        }
-
-        if (savedInstanceState != null) web.restoreState(savedInstanceState)
-        else {
-            // Opened from the Friday alert: go straight to a page (Al-Kahf = 293)
-            val page = intent.getIntExtra("page", 0)
-            web.loadUrl(if (page in 1..604) Config.QURAN_URL + "#p" + page else Config.QURAN_URL)
         }
     }
 
