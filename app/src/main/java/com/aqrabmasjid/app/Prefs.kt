@@ -26,6 +26,15 @@ object Prefs {
     fun suhoorMin(c: Context): Int = p(c).getInt("suhoor_min", 45)
     fun setSuhoorMin(c: Context, m: Int) = p(c).edit().putInt("suhoor_min", m).apply()
 
+    /** City chosen by hand (name), or null when the phone location is used. */
+    fun manualCity(c: Context): String? = p(c).getString("man_city", null)
+    /** Time zone of the city chosen by hand (like "Europe/Paris"), or null. */
+    fun manualTz(c: Context): String? = p(c).getString("man_tz", null)
+    fun setManual(c: Context, name: String?, tz: String?) {
+        p(c).edit().putString("man_city", name).putString("man_tz", tz).apply()
+        PrayerCalc.viewTz = tz?.let { java.util.TimeZone.getTimeZone(it) }
+    }
+
     /** When the location was last updated (0 = not known). */
     fun locationTime(c: Context): Long = p(c).getLong("loc_t", 0L)
 

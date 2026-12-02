@@ -27,6 +27,8 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
+private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
+
 class MainActivity : Activity() {
 
     companion object {
@@ -110,6 +112,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Look.apply(this)
+        // A city chosen by hand: its times are shown in its own clock
+        PrayerCalc.viewTz = Prefs.manualTz(this)?.let { java.util.TimeZone.getTimeZone(it) }
         super.onCreate(savedInstanceState)
         Ga.install(application); Ga.watch(this)
         CrashLog.install(this)
@@ -520,7 +524,7 @@ class MainActivity : Activity() {
         // Rebuild the table only when something in it changed (saves battery)
         val city = Prefs.city(this, lat, lng)
         val trav = Travel.now(this, lat, lng)
-        val tableKey = L.lang + "|" + city + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + trav + Travel.mode(this) + "|" + day.list.joinToString { "${p(it)}" }
+        val tableKey = L.lang + "|" + city + "|" + Prefs.manualCity(this) + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + trav + Travel.mode(this) + "|" + day.list.joinToString { "${p(it)}" }
         if (tableKey == lastTableKey && layoutTimes.childCount > 0) return
         lastTableKey = tableKey
         layoutTimes.removeAllViews()
@@ -543,7 +547,7 @@ class MainActivity : Activity() {
                 (if (today) L.t("اليوم", "today") else java.text.SimpleDateFormat("d MMM", L.locale).format(d)) + " " + PrayerCalc.fmtTime(at)
             }
             text = (if (whenTxt.isNotEmpty()) L.t("🕒 آخر تحديث للموقع: ", "🕒 Location updated: ") + whenTxt + "   " else "") +
-                L.t("📍 حدّث موقعي", "📍 Update my location")
+                L.t("حدّث موقعي", "Update my location")
             textSize = 14f
             setTextColor(getColor(R.color.text_primary))
             gravity = android.view.Gravity.CENTER
@@ -551,6 +555,29 @@ class MainActivity : Activity() {
             isClickable = true
             setBackgroundResource(android.R.drawable.list_selector_background)
             setOnClickListener { refresh() }
+            if (Prefs.manualCity(this@MainActivity) != null) visibility = View.GONE
+        })
+        // City chosen by hand: a clear warning, and a way back to the phone location
+        val man = Prefs.manualCity(this)
+        if (man != null) layoutTimes.addView(TextView(this).apply {
+            text = L.t("⚠️ مدينة مختارة يدويًا: $man\n📍 اضغط هنا للرجوع لموقعي الحالي", "⚠️ City chosen by hand: $man\n📍 Tap here to go back to my location")
+            textSize = 14f; gravity = android.view.Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(Color.parseColor("#E67E22"))
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat(); setColor(Color.parseColor("#26E67E22")); setStroke(dp(1), Color.parseColor("#99E67E22")) }
+            isClickable = true
+            setOnClickListener { Prefs.setManual(this@MainActivity, null, null); lastTableKey = ""; refresh() }
+        }, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
+        layoutTimes.addView(TextView(this).apply {
+            text = L.t("✏️ غيّر المدينة", "✏️ Change city")
+            textSize = 14f; gravity = android.view.Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(R.color.title_text))
+            setPadding(dp(8), 0, dp(8), dp(10))
+            isClickable = true
+            setOnClickListener { cityDialog() }
         })
         layoutTimes.addView(row(L.t("الصلاة", "Prayer"), L.t("الأذان", "Adhan"), L.t("الإقامة", "Iqama"), header = true, highlight = false))
         for (p in day.list) {
@@ -627,6 +654,68 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { iqamaDialog() }
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+    }
+
+    /** Change the city by hand: search by name, then pick from the list. */
+    private fun cityDialog() {
+        val input = android.widget.EditText(this).apply {
+            hint = L.t("اكتب اسم المدينة", "Type a city name"); setSingleLine(); setPadding(dp(16), dp(12), dp(16), dp(12))
+        }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(8), dp(18), 0) }
+        box.addView(TextView(this).apply {
+            text = L.t("⚠️ المواقيت ستُحسب للمدينة التي تختارها، لا لموقعك الحالي.", "⚠️ Times will be for the city you choose, not where you are now.")
+            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#E67E22")); setPadding(0, 0, 0, dp(8))
+        })
+        box.addView(input)
+        AlertDialog.Builder(this)
+            .setTitle(L.t("غيّر المدينة", "Change city"))
+            .setView(box)
+            .setPositiveButton(L.t("بحث", "Search")) { _, _ -> searchCity(input.text.toString().trim()) }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null)
+            .show()
+    }
+
+    private fun searchCity(q: String) {
+        if (q.length < 2) return
+        val app = applicationContext
+        Thread {
+            val found = try {
+                @Suppress("DEPRECATION")
+                android.location.Geocoder(app, L.locale).getFromLocationName(q, 6) ?: emptyList()
+            } catch (_: Exception) { emptyList() }
+            runOnUiThread {
+                if (found.isEmpty()) {
+                    Toast.makeText(this, L.t("لا توجد نتائج. تأكد من الإنترنت", "No results. Check the internet"), Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
+                val names = found.map { a -> listOfNotNull(a.locality ?: a.featureName, a.adminArea, a.countryName).distinct().joinToString("، ") }
+                AlertDialog.Builder(this)
+                    .setTitle(L.t("اختر المدينة", "Choose the city"))
+                    .setItems(names.toTypedArray()) { _, i -> useCity(found[i].latitude, found[i].longitude, names[i]) }
+                    .setNegativeButton(L.t("إلغاء", "Cancel"), null)
+                    .show()
+            }
+        }.start()
+    }
+
+    private fun useCity(lat: Double, lng: Double, name: String) {
+        val app = applicationContext
+        Thread {
+            // The city's time zone, so its times show in its own clock
+            val tz = try {
+                val c = java.net.URL("https://timeapi.io/api/timezone/coordinate?latitude=$lat&longitude=$lng").openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 8000; c.readTimeout = 8000
+                val body = c.inputStream.bufferedReader().readText()
+                org.json.JSONObject(body).optString("timeZone").ifBlank { null }
+            } catch (_: Exception) { null }
+            runOnUiThread {
+                LocationHelper.saveManual(app, lat, lng)
+                Prefs.setManual(app, name, tz)
+                Prefs.saveCity(app, name, name, lat, lng)
+                lastTableKey = ""; renderTimes(); Alerts.scheduleNext(this)
+                Toast.makeText(this, L.t("تم الحفظ", "Saved"), Toast.LENGTH_SHORT).show()
+            }
+        }.start()
     }
 
     /** User can choose the calculation method and add or remove minutes for each time. */
@@ -1031,8 +1120,10 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.btnTone).text = L.t("🔔 نغمة التنبيه: ", "🔔 Alert sound: ") + name + "  ›"
         findViewById<TextView>(R.id.btnPreMin)?.text = L.t("⏰ صفحة التنبيهات لكل صلاة", "⏰ Alerts page for each prayer") + "  ›"
         findViewById<TextView>(R.id.btnTheme)?.text = L.t("🎨 المظهر: ", "🎨 Look: ") + Look.label(Prefs.theme(this)) + "  ›"
-        findViewById<TextView>(R.id.btnSuggest)?.text = L.t("💡 اقترح ميزة", "💡 Suggest a feature")
-        findViewById<TextView>(R.id.btnBug)?.text = L.t("⚠️ بلّغ عن خطأ", "⚠️ Report a problem")
+        // Support center: icons only (the name is read aloud for blind users)
+        for ((id, ic, ar, en) in listOf(Quad(R.id.btnWaHelp, "💬", "واتساب للمساعدة", "WhatsApp help"), Quad(R.id.btnTelegram, "✈️", "قناة تليجرام", "Telegram channel"),
+                Quad(R.id.btnEmail, "✉️", "البريد الإلكتروني", "Email"), Quad(R.id.btnBug, "⚠️", "بلّغ عن خطأ", "Report a problem"), Quad(R.id.btnSuggest, "💡", "اقترح ميزة", "Suggest a feature")))
+            findViewById<TextView>(id)?.apply { text = ic; textSize = 26f; contentDescription = L.t(ar, en); tooltipText = L.t(ar, en); minHeight = dp(56) }
     }
 
     private var playing: android.media.Ringtone? = null
@@ -1588,13 +1679,28 @@ class MainActivity : Activity() {
     private fun fillRadioList(cur: String?, st: RadioService.Status) {
         val box = findViewById<LinearLayout>(R.id.radioList) ?: return
         box.removeAllViews()
-        val list = RadioService.STATIONS.sortedBy { stationOrder.indexOf(it.id).let { i -> if (i < 0) 99 else i } }
-        for (pair in list.chunked(2)) {
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            for (stn in pair) row.addView(stationTile(stn, cur, st, false),
-                LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
-            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-            box.addView(row, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
+        // Sorted by type, with a small title for each type
+        val groups = listOf(
+            L.t("📖 القرآن الكريم", "📖 Holy Quran") to listOf("quran"),
+            L.t("📜 التفسير والسنة والسيرة", "📜 Tafsir, Sunnah and Seerah") to listOf("mukhtasar", "sunnah", "siyra", "anbiya"),
+            L.t("🌅 الأذكار", "🌅 Adhkar") to listOf("sabah", "masa"),
+            L.t("🌍 ترجمات معاني القرآن", "🌍 Quran translations") to listOf("urdu", "spanish", "french"))
+        val used = groups.flatMap { it.second }.toSet()
+        val all = groups + listOf(L.t("📻 أخرى", "📻 Other") to RadioService.STATIONS.map { it.id }.filter { it !in used })
+        for ((title, ids) in all) {
+            val list = ids.mapNotNull { RadioService.station(it) }
+            if (list.isEmpty()) continue
+            box.addView(TextView(this).apply {
+                text = title; textSize = 14f; setTypeface(typeface, Typeface.BOLD)
+                setTextColor(getColor(R.color.jami_gold)); setPadding(dp(6), dp(6), dp(6), dp(4))
+            })
+            for (pair in list.chunked(2)) {
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                for (stn in pair) row.addView(stationTile(stn, cur, st, false),
+                    LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
+                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+                box.addView(row, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
+            }
         }
     }
 
@@ -1685,10 +1791,11 @@ class MainActivity : Activity() {
         if (night) tv.setShadowLayer(dp(2).toFloat(), 0f, 0f, Color.BLACK) else tv.setShadowLayer(0f, 0f, 0f, 0)
     }
 
-    private fun suhoorTime(m: Int): String = when {
-        m < 60 -> L.t("$m دقيقة", "$m min")
-        m % 60 == 0 -> L.t(if (m == 60) "ساعة" else if (m == 120) "ساعتين" else "${m / 60} ساعات", "${m / 60} h")
-        else -> L.t("ساعة ونصف", "1.5 h")
+    private fun suhoorTime(m: Int): String {
+        val h = m / 60; val mm = m % 60
+        val hs = when (h) { 0 -> ""; 1 -> L.t("ساعة", "1 h"); 2 -> L.t("ساعتين", "2 h"); else -> L.t("$h ساعات", "$h h") }
+        val ms = if (mm == 0) "" else L.t("$mm دقيقة", "$mm min")
+        return listOf(hs, ms).filter { it.isNotEmpty() }.joinToString(L.t(" و", " ")).ifEmpty { L.t("٥ دقائق", "5 min") }
     }
 
     private fun suhoorLabel(sw: Switch) {
@@ -1698,15 +1805,21 @@ class MainActivity : Activity() {
 
     /** How long before Fajr for the suhoor alert: 5 minutes to 4 hours. */
     private fun suhoorMinDialog(sw: Switch) {
-        val opts = intArrayOf(5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240)
+        // Two wheels: hours (0-4) and minutes (0-59), to choose the exact time before Fajr
         val cur = Prefs.suhoorMin(this)
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(dp(16), dp(10), dp(16), 0) }
+        val hp = NumberPicker(this).apply { minValue = 0; maxValue = 4; value = cur / 60; wrapSelectorWheel = false }
+        val mp = NumberPicker(this).apply { minValue = 0; maxValue = 59; value = cur % 60 }
+        fun lbl(t: String) = TextView(this).apply { text = t; textSize = 16f; setPadding(dp(8), 0, dp(16), 0) }
+        row.addView(hp); row.addView(lbl(L.t("ساعة", "h"))); row.addView(mp); row.addView(lbl(L.t("دقيقة", "min")))
         AlertDialog.Builder(this)
             .setTitle(L.t("تنبيه السحور قبل الفجر بـ", "Suhoor alert before Fajr"))
-            .setSingleChoiceItems(opts.map { suhoorTime(it) }.toTypedArray(), opts.indexOf(cur).coerceAtLeast(0)) { d, i ->
-                Prefs.setSuhoorMin(this, opts[i])
+            .setView(row)
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ ->
+                val m = (hp.value * 60 + mp.value).coerceIn(5, 240)
+                Prefs.setSuhoorMin(this, m)
                 Alerts.scheduleNext(this)
                 suhoorLabel(sw)
-                d.dismiss()
             }
             .setNegativeButton(L.t("إلغاء", "Cancel"), null)
             .show()
@@ -1987,9 +2100,7 @@ class MainActivity : Activity() {
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
         findViewById<View>(R.id.tvServices).visibility = View.GONE
         b(R.id.tvGrpMosques, "المساجد", "Mosques")
-        b(R.id.tvGrpContact, "مركز الدعم والتواصل", "Support & contact")
-        b(R.id.btnWaHelp, "واتساب للمساعدة", "WhatsApp help")
-        b(R.id.btnTelegram, "قناة تليجرام", "Telegram channel")
+        b(R.id.tvGrpContact, "مركز الدعم", "Support center")
         b(R.id.tileIslamText, "تعرّف على الإسلام", "Discover Islam")
         b(R.id.tvRecommended, "تطبيقات ومواقع ننصح بها", "Recommended apps and sites")
         b(R.id.btnPrivacy, "سياسة الخصوصية", "Privacy policy")
@@ -2015,7 +2126,6 @@ class MainActivity : Activity() {
         b(R.id.btnQibla, "القبلة", "Qibla")
         b(R.id.tileShareText, "شارك التطبيق", "Share the app")
         b(R.id.tileGcalText, "مشاركة الأذان والإقامة عبر التقويم", "Share adhan & iqama via calendar")
-        b(R.id.btnEmail, "البريد الإلكتروني", "Email")
         b(R.id.btnAtheerText, "إذاعة أثير", "Atheer Radio")
         b(R.id.btnHisnText, "حصن المسلم", "Hisn al-Muslim")
         b(R.id.tileAddText, "أضف مسجد", "Add a mosque")
@@ -2084,21 +2194,36 @@ class MainActivity : Activity() {
         home.addView(tvMore)
         recViews.forEach { home.addView(it) }
         home.addView(suqyaBtn, lp(10))
-        home.addView(groupTitle(L.t("مواقيت الصلاة", "Prayer times")), tlp())
+        home.addView(groupTitle(L.t("إعدادات الصلاة والتنبيهات", "Prayer settings and alerts")), tlp())
+        home.addView(TextView(this).apply {
+            text = L.t("⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية.",
+                "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.")
+            textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#E67E6E"))
+        }, lp(6))
         home.addView(calcBtn, lp(10))
-        home.addView(groupTitle(L.t("صلاة المسافر", "Prayer when travelling")), tlp())
         home.addView(travelBox, lp(10))
+        home.addView(TextView(this).apply {
+            text = L.t("القصر: الظهر والعصر والعشاء ركعتان. الجمع: الظهر مع العصر، والمغرب مع العشاء، تقديمًا أو تأخيرًا. الفجر والمغرب بلا قصر.",
+                "Shorten: Dhuhr, Asr and Isha are 2 rak'ahs. Combine: Dhuhr with Asr, Maghrib with Isha (early or late). Fajr and Maghrib are not shortened.")
+            textSize = 14f; setLineSpacing(0f, 1.25f); setTextColor(getColor(R.color.text_primary))
+            setBackgroundResource(R.drawable.bg_surface); setPadding(dp(14), dp(12), dp(14), dp(12))
+        }, lp(10))
         home.addView(travelBtn, lp(10))
+        // Alert settings move here from the general settings
+        for (id in listOf(R.id.switchAlerts, R.id.switchSuhoor, R.id.btnPreMin, R.id.btnTone)) {
+            val v = settings.firstOrNull { it.id == id } ?: continue
+            home.addView(v, lp(10))
+        }
         home.addView(groupTitle(L.t("فضائل وأجور", "Virtues and rewards")), tlp())
         home.addView(rewardsBtn, lp(10))
         home.addView(groupTitle(L.t("الأدوات المصغرة (الودجت)", "Widgets")), tlp())
         home.addView(widgetsBtn, lp(10))
         home.addView(groupTitle(L.t("الإعدادات", "Settings")), tlp())
-        settings.forEach { home.addView(it) }
+        settings.filter { it.parent == null }.forEach { home.addView(it) }
+        // Support center: its own section, one row of icons
         home.addView(contactTitle)
+        (bugRow as ViewGroup).let { br -> (0 until br.childCount).map { br.getChildAt(it) }.forEach { c -> br.removeView(c); (contactRow as ViewGroup).addView(c) } }
         home.addView(contactRow)
-        home.addView(groupTitle(L.t("بلّغ عن خطأ أو اقترح ميزة", "Report a problem or suggest a feature")), tlp())
-        home.addView(bugRow, lp(10))
         home.addView(groupTitle(L.t("مشاركة", "Share")), tlp())
         home.addView(shareRow, lp(10))
         endPart.forEach { home.addView(it) }

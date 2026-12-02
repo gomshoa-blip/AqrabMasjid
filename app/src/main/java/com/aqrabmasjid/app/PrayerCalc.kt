@@ -148,7 +148,7 @@ object PrayerCalc {
         // Saudi: in Ramadan, Isha is 2 hours after Maghrib
         if (key == "UMM_AL_QURA" && ramadan) params.ishaInterval = 120
 
-        val cal = Calendar.getInstance().apply { timeInMillis = dayMillis }
+        val cal = (viewTz?.let { Calendar.getInstance(it) } ?: Calendar.getInstance()).apply { timeInMillis = dayMillis }
         val date = DateComponents(
             cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH)
         )
@@ -166,7 +166,7 @@ object PrayerCalc {
     /** Sunrise (shuruq) for the day that contains [dayMillis]. */
     fun sunrise(c: Context, lat: Double, lng: Double, dayMillis: Long): Long {
         val (params, _) = params(c, lat, lng)
-        val cal = Calendar.getInstance().apply { timeInMillis = dayMillis }
+        val cal = (viewTz?.let { Calendar.getInstance(it) } ?: Calendar.getInstance()).apply { timeInMillis = dayMillis }
         val date = DateComponents(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
         return PrayerTimes(Coordinates(lat, lng), date, params).sunrise.time
     }
@@ -183,8 +183,10 @@ object PrayerCalc {
         return Status(all.first { it.adhan > now }, false)
     }
 
+    /** Time zone of a city chosen by hand (null = the phone's zone). */
+    @Volatile var viewTz: java.util.TimeZone? = null
     fun fmtTime(millis: Long): String =
-        SimpleDateFormat("h:mm a", L.locale).format(Date(millis))
+        SimpleDateFormat("h:mm a", L.locale).also { f -> viewTz?.let { f.timeZone = it } }.format(Date(millis))
 
     fun fmtLeft(ms: Long): String {
         val totalMin = ((ms + MIN - 1) / MIN).coerceAtLeast(0)

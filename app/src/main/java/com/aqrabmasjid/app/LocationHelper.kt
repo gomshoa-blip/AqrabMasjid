@@ -35,6 +35,7 @@ object LocationHelper {
     fun get(c: Context, cb: (Pair<Double, Double>?) -> Unit) {
         val app = c.applicationContext
         val saved = Prefs.location(app)
+        if (Prefs.manualCity(app) != null) { cb(saved); return }   // the user chose a city by hand
         if (!hasPermission(app)) {
             cb(saved); return
         }
