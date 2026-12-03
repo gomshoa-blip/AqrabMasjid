@@ -121,6 +121,8 @@ class MainActivity : Activity() {
         // Urdu and Bengali letters are not in the Arabic font: use the phone's font
         if (L.systemFont) setTheme(R.style.AppTheme_SystemFont)
         setContentView(R.layout.activity_main)
+        for (id in listOf(R.id.btnTone, R.id.btnPreMin, R.id.btnTheme, R.id.btnWaHelp, R.id.btnTelegram, R.id.btnEmail))
+            findViewById<View>(id)?.let { keptViews[id] = it }
         applyLanguage()
         matchSystemBars()
         fitSystemBars()
@@ -1210,17 +1212,22 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Views moved to other pages are not found by findViewById, so we keep them here. */
+    private val keptViews = HashMap<Int, View>()
+    @Suppress("UNCHECKED_CAST")
+    private fun <T : View> kept(id: Int): T? = (findViewById<View>(id) ?: keptViews[id]) as? T
+
     private fun showTone() {
         val t = Alerts.tone(this)
         val name = if (t == Alerts.Tone.CUSTOM) (Alerts.customName(this) ?: t.label)
             else if (t == Alerts.Tone.ADHAN) (Adhan.voiceName(this)?.let { "🕌 $it" } ?: t.label) else t.label
-        findViewById<TextView>(R.id.btnTone).text = L.t("🔔 نغمة التنبيه: ", "🔔 Alert sound: ") + name + "  ›"
-        findViewById<TextView>(R.id.btnPreMin)?.text = L.t("⏰ صفحة التنبيهات لكل صلاة", "⏰ Alerts page for each prayer") + "  ›"
-        findViewById<TextView>(R.id.btnTheme)?.text = L.t("🎨 المظهر: ", "🎨 Look: ") + Look.label(Prefs.theme(this)) + "  ›"
+        kept<TextView>(R.id.btnTone)?.text = L.t("🔔 نغمة التنبيه: ", "🔔 Alert sound: ") + name + "  ›"
+        kept<TextView>(R.id.btnPreMin)?.text = L.t("⏰ صفحة التنبيهات لكل صلاة", "⏰ Alerts page for each prayer") + "  ›"
+        kept<TextView>(R.id.btnTheme)?.text = L.t("🎨 المظهر: ", "🎨 Look: ") + Look.label(Prefs.theme(this)) + "  ›"
         // Support center: icons only (the name is read aloud for blind users)
         for ((id, ic, ar, en) in listOf(Quad(R.id.btnWaHelp, R.drawable.ic_whatsapp, "واتساب للمساعدة", "WhatsApp help"),
                 Quad(R.id.btnTelegram, R.drawable.ic_telegram, "تليجرام", "Telegram"), Quad(R.id.btnEmail, R.drawable.ic_mail, "البريد الإلكتروني", "Email")))
-            findViewById<TextView>(id)?.apply {
+            kept<TextView>(id)?.apply {
                 text = ""; contentDescription = L.t(ar, en); tooltipText = L.t(ar, en)
                 setCompoundDrawablesRelative(null, null, null, null); setPadding(0, 0, 0, 0)
                 layoutParams = layoutParams.also { it.height = dp(76) }
@@ -1319,6 +1326,7 @@ class MainActivity : Activity() {
                         Thread {
                             val ok = Adhan.download(this, v)
                             runOnUiThread {
+                                if (isFinishing || isDestroyed) return@runOnUiThread
                                 if (ok) {
                                     Alerts.setTone(this, Alerts.Tone.ADHAN)
                                     showTone()
