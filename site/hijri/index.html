@@ -39,7 +39,24 @@
   .adj{display:flex;gap:6px}
   .adj button{flex:1;border:0;border-radius:12px;padding:10px 4px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;cursor:pointer}
   .adj button.on{background:#2ECC8A;color:#06140d}
+  h1,.card h2{text-align:center}h1{padding-inline:56px}
+  /* Light look: follows the phone, or the choice saved on the main page */
+  html.day body,html.day{background:#F4F1EA;color:#16231C}
+  html.day #close{background:rgba(0,0,0,.08);color:#16231C}
+  html.day .card{background:#fff;border-color:rgba(0,0,0,.08)}
+  html.day .card h2{color:#8C6A0E}
+  html.day .nb,html.day .adj button{background:rgba(0,0,0,.07);color:#16231C}
+  html.day .grid .d.h1 i{color:#8C6A0E}
+  html.day .occ{border-color:rgba(0,0,0,.08)}
+  html.day .occ .left{color:#8C6A0E}
+  html.day input,html.day select{background:#fff;color:#16231C;border-color:rgba(0,0,0,.2)}
+  html.day .out{color:#0F6B4F}
 </style>
+<script>
+(function(){ var lk = "auto"; try { lk = localStorage.getItem("look") || "auto"; } catch(_){}
+  var day = lk === "day" || (lk !== "night" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.classList.add(day ? "day" : "night"); })();
+</script>
 <script defer src="/ga.js"></script>
 </head>
 <body>
@@ -126,7 +143,7 @@ $("prev").onclick = () => { month = new Date(month.getFullYear(), month.getMonth
 $("next").onclick = () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1, 12); drawMonth(); };
 $("legend").textContent = T("الرقم الكبير ميلادي، والصغير هجري", "Big number: Gregorian · small: Hijri");
 
-// ---- Coming occasions (no weekly Thursday fast) ----
+// ---- Coming occasions (no weekly Monday/Thursday fast: it has its own reminder) ----
 $("occH").textContent = T("🌟 المناسبات القادمة", "🌟 Coming occasions");
 function drawOcc(){
   const EV = [[9, 1, T("بداية شهر رمضان", "Ramadan begins")], [10, 1, T("عيد الفطر", "Eid al-Fitr")], [12, 9, T("يوم عرفة", "Day of Arafah")],
@@ -138,7 +155,6 @@ function drawOcc(){
     const d = new Date(start.getTime() + k * DAY), h = hij(d);
     for (const [m, dd, name] of EV) if (h.m === m && h.d === dd) out.push([name, d, k]);
     if (!white && h.d === 13) { white = true; out.push([T("الأيام البيض (١٣–١٥)", "White days (13–15)"), d, k]); }
-    if (k < 8 && d.getDay() === 1 && !out.some(o => o[3])) out.push([T("صيام الإثنين", "Monday fast"), d, k, 1]);
   }
   out.sort((a, b) => a[2] - b[2]);
   $("occ").innerHTML = out.map(([n, d, k]) => `<div class="occ"><div>${n}<small>${hText(hij(d))} · ${d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {day:"numeric", month:"long"})}</small></div>

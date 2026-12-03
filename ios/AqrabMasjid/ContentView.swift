@@ -114,6 +114,11 @@ struct ContentView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private static let gregFmt: DateFormatter = {
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "ar_SA@numbers=latn"); f.dateFormat = "d MMMM yyyy"; return f
+    }()
+
     private func labelTime(_ title: String, _ d: Date) -> some View {
         VStack(spacing: 2) {
             Text(title).font(.subheadline).foregroundColor(.white.opacity(0.8))
@@ -140,7 +145,8 @@ struct ContentView: View {
                     .background(t.prayer == hl ? Color.rowOn : Color.clear)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
-                Text("طريقة الحساب: \(day.methodName)").font(.caption).foregroundColor(.secondary).padding(.top, 4)
+                Text(Self.gregFmt.string(from: now) + " م").font(.caption.bold()).foregroundColor(.primary).padding(.top, 4)
+                Text("طريقة الحساب المعتمدة: \(day.methodName)").font(.caption.bold()).foregroundColor(.secondary)
                 if !PrayerCalc.isSaudi(lat: l.lat, lng: l.lng) {
                     Button("⚙️ وقت الإقامة لكل صلاة") { showIqama = true }
                         .font(.footnote).foregroundColor(.brandGreen)
@@ -164,7 +170,7 @@ struct ContentView: View {
 
     private var mosquesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("أقرب المساجد").font(.title3.bold()).foregroundColor(.brandGreen)
+            Text("أقرب المساجد").font(.title3.bold()).foregroundColor(.brandGreen).frame(maxWidth: .infinity, alignment: .center)
             if searching && mosques == nil {
                 HStack { ProgressView(); Text("جاري البحث...").foregroundColor(.secondary) }
             } else if let list = mosques, !list.isEmpty {

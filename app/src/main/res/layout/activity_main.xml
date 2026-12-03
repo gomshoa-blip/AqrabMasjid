@@ -483,6 +483,8 @@
                 <LinearLayout
                     android:id="@+id/radioFavRow"
                     android:layout_width="match_parent"
+                    android:background="@drawable/bg_fav_panel"
+                    android:padding="8dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:baselineAligned="false"

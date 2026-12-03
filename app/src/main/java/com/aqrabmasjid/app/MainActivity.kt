@@ -500,7 +500,8 @@ class MainActivity : Activity() {
         fillHero(lat, lng, now)
         fillRamadan(lat, lng, now, day.ramadan)
         reminderBtn.text = PrayerReminders.ayah(st.time.prayer)
-        tvMethod.text = L.t("طريقة الحساب: ${day.methodName}", "Method: ${day.methodName}")
+        tvMethod.text = java.text.SimpleDateFormat("d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", "") + "\n" +
+            L.t("طريقة الحساب المعتمدة: ${day.methodName}", "Calculation method: ${day.methodName}")
 
         // Rebuild the table only when something in it changed (saves battery)
         val city = Prefs.city(this, lat, lng)
@@ -513,8 +514,9 @@ class MainActivity : Activity() {
         layoutTimes.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER
             addView(TextView(this@MainActivity).apply {
-                text = city ?: L.t("لم نعرف اسم مكانك", "Place name not found")
+                text = if (city != null) "📍 $city" else L.t("لم نعرف اسم مكانك", "Place name not found")
                 textSize = 19f
+                isClickable = true; setOnClickListener { cityDialog() }   // tap the city to change it
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setTextColor(getColor(R.color.title_text))
                 setPadding(dp(14), dp(6), dp(14), dp(6))
@@ -526,8 +528,11 @@ class MainActivity : Activity() {
                 text = L.t("✏️ غيّر", "✏️ Change")
                 textSize = 15f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setTextColor(getColor(R.color.accent_text))
-                setPadding(dp(4), dp(6), dp(4), dp(6))
+                setTextColor(Color.parseColor("#1B1606"))
+                setPadding(dp(12), dp(4), dp(12), dp(4))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(999).toFloat(); setColor(Color.parseColor("#C9A227")) }
+                layoutParams = LinearLayout.LayoutParams(-2, -2).also { it.marginStart = dp(8) }
                 isClickable = true
                 setOnClickListener { cityDialog() }
             })
@@ -2038,7 +2043,7 @@ class MainActivity : Activity() {
         val key = "$cur|$playing|${L.lang}"
         if (key == floatKey) return
         floatKey = key
-        floatName?.text = "📻 " + (RadioService.station(cur)?.label ?: "")
+        floatName?.text = RadioService.station(cur)?.label ?: ""
         floatPlay?.text = if (playing) "⏸" else "▶"
         floatPlay?.contentDescription = if (playing) L.t("إيقاف مؤقت", "Pause") else L.t("تشغيل", "Play")
     }
@@ -2245,7 +2250,7 @@ class MainActivity : Activity() {
     /** Section title, same look as «المساجد» / «مركز الدعم والتواصل». */
     private fun groupTitle(t: String) = TextView(this).apply {
         text = t; textSize = 17f; setTypeface(typeface, Typeface.BOLD)
-        setTextColor(getColor(R.color.text_secondary))
+        setTextColor(getColor(R.color.text_secondary)); gravity = android.view.Gravity.CENTER
     }
 
     /**
@@ -2258,7 +2263,7 @@ class MainActivity : Activity() {
         val home = findViewById<ViewGroup>(R.id.homeSection)
         val tvMore = findViewById<View>(R.id.tvMore)
         fun lp(top: Int) = LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(top) }
-        fun tlp() = LinearLayout.LayoutParams(-2, -2).also { it.topMargin = dp(24); it.marginStart = dp(4) }
+        fun tlp() = LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(24); it.marginStart = dp(4) }
         fun detach(v: View) { (v.parent as? ViewGroup)?.removeView(v) }
         // Find every view first: once taken off the screen, findViewById cannot see them
         val layoutTimes = findViewById<View>(R.id.layoutTimes)
@@ -2290,6 +2295,8 @@ class MainActivity : Activity() {
         // Atheer (it is a radio app; our stations are the same mp3quran radios), report and suggest: not shown
         hideViews.forEach { detach(it); holder.addView(it) }
         tvMore.visibility = View.GONE   // no "More" word above the recommended apps
+        // All titles centered
+        listOf(recTitle, contactTitle, mosqTitle).forEach { (it as? TextView)?.gravity = android.view.Gravity.CENTER; it.layoutParams = (it.layoutParams ?: LinearLayout.LayoutParams(-1, -2)).also { p -> p.width = -1 } }
 
         // Mosques section removed (map of mosques and cemeteries): kept hidden only
         holder.addView(mosqTitle); holder.addView(mosqRow)
@@ -2304,9 +2311,9 @@ class MainActivity : Activity() {
         home.addView(groupTitle(L.t("فضائل وأجور", "Virtues and rewards")), tlp())
         home.addView(rewardsBtn, lp(10))
         home.addView(addMosqueBtn, lp(10))
-        home.addView(suqyaBtn, lp(10))
         // 4. Recommended apps and sites: Tarteel, Wahy, Hisn al-Muslim, Discover Islam (2 in a row)
         home.addView(recTitle)
+        home.addView(suqyaBtn, lp(10))   // water for mosques is in the recommended sites
         for (pair in recTiles.chunked(2)) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             for (v in pair) row.addView(v, LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
@@ -2326,9 +2333,9 @@ class MainActivity : Activity() {
         shareRow.findViewById<TextView>(R.id.tileGcalText)?.maxLines = 4
         home.addView(groupTitle(L.t("مشاركة", "Share")), tlp())
         detach(shareRow); home.addView(shareRow, lp(10))
-        shareRow.addView(LinearLayout(this).apply {
+        home.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
-            setBackgroundResource(R.drawable.bg_tile); minimumHeight = dp(112)
+            setBackgroundResource(R.drawable.bg_tile); minimumHeight = dp(72)
             setPadding(dp(10), dp(10), dp(10), dp(10)); isClickable = true; isFocusable = true
             addView(TextView(this@MainActivity).apply {
                 text = L.t("رمز QR للطباعة", "QR code to print"); textSize = 16f; maxLines = 2
@@ -2336,7 +2343,7 @@ class MainActivity : Activity() {
                 setTextColor(getColor(R.color.text_primary))
             })
             setOnClickListener { qrDialog() }
-        }, LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(10) })
+        }, lp(10))   // QR code under the share section
         endViews.forEach { detach(it); home.addView(it, lp(10)) }
         home.addView(holder)
         // More radio stations: the Atheer app (mp3quran)
@@ -2398,14 +2405,14 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.tvMode).visibility = View.GONE
         findViewById<android.widget.ImageView>(R.id.icMode).apply {
             // Closed: 4 big squares (there is more below). Open: arrow down, two lines, arrow up.
-            setImageResource(if (drive) R.drawable.ic_grid else R.drawable.ic_toggle_menu)
+            setImageResource(if (drive) R.drawable.ic_chevron_down else R.drawable.ic_chevron_up)   // Apple-style chevron
             imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.jami_gold))
             contentDescription = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
-            layoutParams = layoutParams.also { val s = if (drive) dp(44) else dp(30); it.width = s; it.height = s }
+            layoutParams = layoutParams.also { val s = dp(44); it.width = s; it.height = s }
             (parent as View).apply {
                 visibility = View.VISIBLE
                 background = null
-                layoutParams = layoutParams.also { val s = if (drive) dp(58) else dp(48); it.width = s; it.height = s }
+                layoutParams = layoutParams.also { val s = dp(58); it.width = s; it.height = s }
             }
         }
         // The top part (green card, buttons) keeps the same size whether the services are open or not

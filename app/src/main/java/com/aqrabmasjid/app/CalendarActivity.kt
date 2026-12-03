@@ -54,7 +54,8 @@ class CalendarActivity : Activity() {
             stateListAnimator = null; minHeight = 0; minimumHeight = 0; setPadding(dp(20), 0, dp(20), 0)
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(-2, dp(46)))
-        root.addView(text(L.t("📅 التقويم", "📅 Calendar"), 24f, R.color.title_text, true).apply { setPadding(0, dp(12), 0, dp(8)) })
+        root.addView(text(L.t("📅 التقويم", "📅 Calendar"), 24f, R.color.title_text, true).apply { setPadding(0, dp(12), 0, dp(8)); gravity = Gravity.CENTER })
+        monthView()   // opens straight on the month view
         val now = System.currentTimeMillis()
         root.addView(card().apply {
             addView(text(PrayerCalc.hijriText(now), 20f, R.color.title_text, true).apply { gravity = Gravity.CENTER })
@@ -65,7 +66,6 @@ class CalendarActivity : Activity() {
             startActivity(android.content.Intent(this, CalExportActivity::class.java))
         })
         occasions()
-        monthView()
         converter()
         fixRow()
     }
@@ -118,7 +118,7 @@ class CalendarActivity : Activity() {
     private fun occasions() {
         val c = card()
         c.addView(text(L.t("🌟 المناسبات القادمة", "🌟 Coming occasions"), 18f, R.color.title_text, true))
-        // No Thursday fast in this list
+        // No Monday/Thursday fast in this list (own reminder below)
         for ((o, days) in Occasions.upcoming().filter { (o, _) -> !(o.id == "monthu" && (o.title.contains("الخميس") || o.title.contains("Thursday"))) }) {
             c.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
@@ -136,10 +136,10 @@ class CalendarActivity : Activity() {
             setOnCheckedChangeListener { _, v -> Occasions.setRemind(this@CalendarActivity, v); Occasions.schedule(this@CalendarActivity) }
         })
         c.addView(android.widget.Switch(this).apply {
-            text = L.t("📅 تذكير صيام الإثنين والخميس", "📅 Monday & Thursday fast reminder")
+            text = L.t("🌙 تذكير بصيام الإثنين والخميس (9 م في الليلة التي قبله)", "🌙 Monday & Thursday fast reminder (9 PM the night before)")
             textSize = 14f; setTextColor(getColor(R.color.text_primary)); setPadding(0, dp(4), 0, dp(4))
             isChecked = Occasions.monThuOn(this@CalendarActivity)
-            setOnCheckedChangeListener { _, v -> Occasions.setMonThu(this@CalendarActivity, v) }
+            setOnCheckedChangeListener { _, v -> Occasions.setMonThu(this@CalendarActivity, v); Occasions.schedule(this@CalendarActivity) }
         })
         root.addView(c, lp())
     }

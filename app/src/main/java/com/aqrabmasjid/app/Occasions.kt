@@ -43,7 +43,7 @@ object Occasions {
     fun upcoming(): List<Pair<Occ, Int>> {
         val today = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 0) }.timeInMillis
         val seen = LinkedHashMap<String, Pair<Occ, Int>>()
-        for (i in 0..400) for (o in on(today + i * DAY)) if (o.id !in seen) seen[o.id] = o to i
+        for (i in 0..400) for (o in on(today + i * DAY)) if (o.id != "monthu" && o.id !in seen) seen[o.id] = o to i
         return seen.values.sortedBy { it.second }
     }
 
@@ -54,24 +54,27 @@ object Occasions {
     fun monThuOn(c: Context) = sp(c).getBoolean("occ_monthu", false)
     fun setMonThu(c: Context, v: Boolean) = sp(c).edit().putBoolean("occ_monthu", v).apply()
 
-    /** Alarm every evening at 8 PM: tells about tomorrow's occasions. */
+    /** Alarms: 8 PM for tomorrow's occasions; 9 PM (separate switch) for Monday/Thursday fasting. */
     fun schedule(c: Context) {
         val app = c.applicationContext
         val am = app.getSystemService(AlarmManager::class.java)
+        fun at(h: Int) = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis() + 2_000) add(Calendar.DAY_OF_MONTH, 1)
+        }.timeInMillis
         val pi = PendingIntent.getBroadcast(app, 102, Intent(app, OccasionReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         am.cancel(pi)
-        if (!remindOn(app)) return
-        val at = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 20); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= System.currentTimeMillis() + 2_000) add(Calendar.DAY_OF_MONTH, 1)
-        }.timeInMillis
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        if (remindOn(app)) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at(20), pi)
+        val pm = PendingIntent.getBroadcast(app, 103, Intent(app, OccasionReceiver::class.java).putExtra("monthu", true),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        am.cancel(pm)
+        if (monThuOn(app)) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at(21), pm)
     }
 
-    fun notifyTomorrow(c: Context) {
+    fun notifyTomorrow(c: Context, monThu: Boolean = false) {
         L.init(c)
-        val list = on(System.currentTimeMillis() + DAY).filter { it.id != "monthu" || monThuOn(c) }
+        val list = on(System.currentTimeMillis() + DAY).filter { if (monThu) it.id == "monthu" && monThuOn(c) else it.id != "monthu" }
         if (list.isEmpty()) return
         Alerts.createChannel(c)
         val title = list.joinToString(" · ") { it.title } + L.t(" (غدًا)", " (tomorrow)")
@@ -86,13 +89,13 @@ object Occasions {
             .setContentIntent(open).setAutoCancel(true)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .build()
-        try { NotificationManagerCompat.from(c).notify(320, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(if (monThu) 321 else 320, n) } catch (_: SecurityException) {}
     }
 }
 
 class OccasionReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        Occasions.notifyTomorrow(c)
+        Occasions.notifyTomorrow(c, i.getBooleanExtra("monthu", false))
         Occasions.schedule(c)
     }
 }
