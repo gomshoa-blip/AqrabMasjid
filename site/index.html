@@ -358,6 +358,11 @@
   /* City: tap the name or "change" to pick another city */
   .cityBox{cursor:pointer;color:inherit;text-decoration:none}
   .city .chg{display:inline-block;background:#C9A227;color:#1B1606;opacity:1;text-decoration:none;border-radius:999px;padding:3px 12px;font-size:.85em;font-weight:800}
+  /* Radio card, 3 rows: play/stop + name, the 3 favorites, recordings */
+  .rPlay{border-radius:18px !important}
+  .rBar.st-connecting .rPlay::after,.rBar.st-lost .rPlay::after{border-radius:22px !important;border-color:#F6D46B;animation:blink .8s infinite}
+  .rBar.st-lost .rPlay::after{border-color:#FF4D4D}
+  .rRec{display:block;width:100%;margin-top:10px;min-height:48px;border-radius:16px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -393,7 +398,7 @@
     <a class="go2 plainB" id="goJami" href="https://www.google.com/maps/search/?api=1&query=%D8%AC%D8%A7%D9%85%D8%B9" target="_blank" rel="noopener"><span class="gi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11a7 7 0 0 1 14 0v9"/><path d="M3 20h18"/><path d="M12 4V2"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg></span><span class="tx"><b data-t="jamiT"></b></span></a>
   </div>
   <div class="ayah2" id="ayah" hidden></div>
-  <div class="rBar st-idle" id="radioBar"><div class="rHead"><span class="rLbl">📻 <span data-t="radioT"></span></span><span class="rStatus" id="rStatus" role="status" aria-live="polite"><span class="dot"></span><span id="rStTxt"></span></span></div><div class="rNameRow"><button type="button" class="rPlay" id="rPlay" aria-label="play/pause"></button><button type="button" class="rArr" id="rPrev" aria-label="previous" hidden style="display:none"></button><div class="rName" id="rName"></div><button type="button" class="rArr" id="rNext" aria-label="next" hidden style="display:none"></button></div><div class="rCtl"><button type="button" class="rSt" id="rSt0" aria-pressed="true"><span class="rStN" id="rStN0"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" class="rSt" id="rSt1" aria-pressed="false"><span class="rStN" id="rStN1"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" class="rSt" id="rSt2" aria-pressed="false"><span class="rStN" id="rStN2"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div><div class="rStrip" id="rStrip" hidden style="display:none"></div></div>
+  <div class="rBar st-idle" id="radioBar"><div class="rHead"><span class="rLbl">📻 <span data-t="radioT"></span></span><span class="rStatus" id="rStatus" role="status" aria-live="polite"><span class="dot"></span><span id="rStTxt"></span></span></div><div class="rNameRow"><button type="button" class="rPlay" id="rPlay" aria-label="play/pause"></button><button type="button" class="rArr" id="rPrev" aria-label="previous" hidden style="display:none"></button><div class="rName" id="rName"></div><button type="button" class="rArr" id="rNext" aria-label="next" hidden style="display:none"></button></div><div class="rCtl"><button type="button" class="rSt" id="rSt0" aria-pressed="true"><span class="rStN" id="rStN0"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" class="rSt" id="rSt1" aria-pressed="false"><span class="rStN" id="rStN1"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" class="rSt" id="rSt2" aria-pressed="false"><span class="rStN" id="rStN2"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div><div class="rStrip" id="rStrip" hidden style="display:none"></div><button type="button" class="rRec" id="rRec">🎧 <span id="rRecT"></span></button></div>
   <div class="modeRow"><button class="modeBtn" id="modeBtn" type="button"></button></div>
 </div></div>
 
@@ -1894,7 +1899,7 @@ function apply(){
   document.documentElement.lang = lang; document.documentElement.dir = "rtl"; // same layout in every language
   try { calcTexts(); } catch(_){}
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = L()[e.dataset.t] ?? T.en[e.dataset.t]);
-  try { fastBtnText(); waLinks(); [...$("preSel").options].forEach(o => o.textContent = o.value + " " + L().minW); if (!$("radioModal").hidden) drawFav(); } catch(_){}
+  try { rRecText(); fastBtnText(); waLinks(); [...$("preSel").options].forEach(o => o.textContent = o.value + " " + L().minW); if (!$("radioModal").hidden) drawFav(); } catch(_){}
   $("langBtn").textContent = "🌐 " + lang.toUpperCase();
   if ($("modeBtn")) setMode(document.body.classList.contains("drive"));
   document.title = lang==="ar" ? "أقرب مسجد – ومواقيت الصلاة" : L().title + " – " + (lang==="en" ? "Prayer Times" : L().prayerH);
@@ -2098,6 +2103,13 @@ function drawFav(){
   try { localStorage.setItem("radioFav", JSON.stringify(radioFav)); } catch(_){}
   drawFav(); drawRadioBar();
 }));
+// Row 3 of the radio card: recordings (only in the Android app; the browser cannot record the radio)
+function rRecText(){ const e = $("rRecT"); if (e) e.textContent = lang === "ar" ? "تسجيلات" : "Recordings"; }
+$("rRec").addEventListener("click", () => {
+  toast(lang === "ar" ? "🎧 تسجيل الإذاعة متاح في تطبيق «أقرب مسجد» على أندرويد" : "🎧 Recording the radio is in the Aqrab Masjid Android app");
+  track("radio_rec_click");
+});
+rRecText();
 $("rPlay").addEventListener("click", () => { if (radioOn !== null) radioClose(); else radioPlay(radioSel); });
 $("rMore").addEventListener("click", () => { drawRadio(); drawFav(); $("radioModal").hidden = false; });
 // List: tap a row = play it; tap the playing row = stop

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Square gold play / stop button (rounded corners) with a white frame -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#F6D46B" />
+    <stroke android:width="3dp" android:color="#FFFFFF" />
+    <corners android:radius="18dp" />
+</shape>
