@@ -337,13 +337,22 @@
   /* Prayer settings section */
   .pset{background:var(--sf);border:1.5px solid var(--bd);border-radius:20px;padding:12px;margin-top:8px}
   .pwarn{margin:0 0 6px;color:#E67E6E;font-weight:800;font-size:.85rem;line-height:1.7}
-  .trRules{font-size:.85rem;line-height:1.8;opacity:.9;margin:4px 2px 6px}
   /* Support center: icons only */
   .tiles2.sup{grid-template-columns:repeat(4,1fr)}
   .tiles2.sup .tile.tl{flex-direction:column;justify-content:center;align-items:center;min-height:64px;padding:10px 4px}
   .tiles2.sup .ti{font-size:1.6rem}
   .tiles2.sup .tile span[data-t]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .cityBox{display:inline-block;border:2px solid #C9A227;border-radius:12px;padding:4px 14px;margin-inline-end:8px}
+  .cNav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .cNb{background:none;border:0;color:inherit;font-size:1.8rem;padding:0 12px;cursor:pointer}
+  .cGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center;font-weight:400}
+  .cGrid .wd{font-size:.72rem;opacity:.7;font-weight:700}
+  .cGrid .d{border-radius:10px;padding:4px 0;line-height:1.2}
+  .cGrid .d b{display:block;font-size:1rem}
+  .cGrid .d i{font-style:normal;font-size:.72rem;opacity:.7}
+  .cGrid .d.h1 i{color:#C9A227;opacity:1;font-weight:800}
+  .cGrid .d.today{background:#2ECC8A;color:#06140d}.cGrid .d.today i{color:#06140d;opacity:.9}
+  .cLeg{font-size:.75rem;opacity:.7;font-weight:400;margin-top:6px}
   .calTile{display:block;text-align:center;font-weight:800;line-height:1.8;padding:14px;border-radius:16px;background:var(--sf);border:1.5px solid rgba(201,162,39,.45);color:var(--tx);text-decoration:none;margin-top:10px}
   .city .chg{color:inherit;font-size:.85em;opacity:.85;text-decoration:underline}
   .tdate{text-align:center;font-weight:800;font-size:.95rem;line-height:1.7;margin:2px 0 6px}
@@ -433,7 +442,7 @@
   <div class="card2">
     <div class="times2" id="times"></div>
     <div class="meta" id="ptMeta"></div>
-    <button class="iqpill" id="iqSet" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
+    <button class="iqpill" id="iqSet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
     <button class="iqpill" id="psetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span id="psetBtnT"></span></button>
   </div>
 
@@ -443,7 +452,12 @@
     <button class="tile tl" id="adhkarBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
   </div>
   <div class="secT" id="calSecT"></div>
-  <a class="calTile" id="calTile" data-ga="hijri_open" href="/hijri/"></a>
+  <div class="calTile" id="calBox">
+    <div class="cNav"><button type="button" class="cNb" id="cPrev">‹</button><div><b id="cGT"></b><br><span id="cHT"></span></div><button type="button" class="cNb" id="cNext">›</button></div>
+    <div class="cGrid" id="cGrid"></div>
+    <div class="cLeg" id="cLeg"></div>
+  </div>
+  <button class="iqpill" id="calTools" type="button" data-ga="hijri_tools" onclick="location.href='/hijri/#tools'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span id="calToolsT"></span></button>
   <div class="secT" id="rewT"></div>
   <div class="tiles2" style="margin-top:10px">
     <a class="tile tl" id="rewardsBtn" data-ga="rewards_open" href="/rewards/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 7-7c0 4 3 6 7 7 0 4-3 7-7 10z"/><path d="M12 21V11"/></svg></span><span data-t="rwT"></span></a>
@@ -490,11 +504,6 @@
     <p class="pwarn" id="psetWarn"></p>
     <div class="tiles2">
     <button class="tile tl" id="calcSet" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span id="calcSetT"></span></button>
-    </div>
-    <label class="optRow"><span id="trL"></span><select id="trSel"><option value="auto"></option><option value="on"></option><option value="off"></option></select></label>
-    <div class="trRules" id="trRules"></div>
-    <div class="tiles2">
-    <a class="tile tl" id="travelBtn" data-ga="travel_open" href="/travel/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1"/></svg></span><span data-t="travelT"></span></a>
     </div>
     <button class="wideBtn" id="notifBtn" type="button"></button>
     <button class="wideBtn" id="fastBtn" type="button"></button>
@@ -1019,7 +1028,8 @@ const IQ_DEFAULT = 20;
 let userIq = {};
 try { userIq = JSON.parse(localStorage.getItem("iq") || "{}") || {}; } catch(_){ userIq = {}; }
 let saudi = true;
-const iqDelay = k => saudi ? IQ_SA[k] : (+userIq[k] || IQ_DEFAULT);
+const iqDef = k => saudi ? IQ_SA[k] : IQ_DEFAULT;
+const iqDelay = k => userIq[k] != null && userIq[k] !== "" ? +userIq[k] : iqDef(k);
 function isRamadan(d){
   try {
     const p = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric"}).formatToParts(d);
@@ -1110,18 +1120,6 @@ async function lookupCity(la, lo, k){
   try { localStorage.setItem("cityCache", JSON.stringify(cityCache)); } catch(_){}
   if (ptArgs) prayerTimes(...ptArgs);
 }
-// Section 15: travel mode. Home = first saved place (change it on /travel/). Mode: auto | on | off.
-function travelNow(lat, lng, labelKey){
-  let m = "auto", h = null; try { m = localStorage.getItem("travel") || "auto"; h = JSON.parse(localStorage.getItem("home") || "null"); } catch(_){}
-  if (m === "on") return true; if (m === "off" || labelKey !== "byLoc") return false;
-  if (!h || !isFinite(h.lat)) { try { localStorage.setItem("home", JSON.stringify({lat: +lat.toFixed(4), lng: +lng.toFixed(4)})); } catch(_){} return false; }
-  return km(h.lat, h.lng, lat, lng) >= 80;
-}
-function travelLine(k, tr){
-  if (!tr || !k) return "";
-  const r = L().trRule || T.en.trRule, fri = new Date().getDay() === 5;
-  return `<a class="city" href="/travel/" data-ga="travel_banner" style="display:block;color:#2ECC8A;text-decoration:none">${L().trOn ?? T.en.trOn}: ${fri && k === "dhuhr" ? r.jumua : r[k]} <b>${L().trMore ?? T.en.trMore}</b></a>`;
-}
 function prayerTimes(lat, lng, labelKey){
   if (!window.adhan) return;
   ptArgs = [lat, lng, labelKey];
@@ -1137,11 +1135,8 @@ function prayerTimes(lat, lng, labelKey){
   const mt = uc.m ? {m: uc.m, hanafi: mt0.hanafi} : mt0;
   ptCountryM = mt0.m;
   saudi = labelKey !== "byLoc" || deviceTZ() === "Asia/Riyadh";
-  $("iqSet").hidden = saudi;
   // Calendar export (section 14): same place as the prayer table
   $("calBtn").href = labelKey === "byLoc" ? `/cal/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}` : "/cal/";
-  const trav = travelNow(lat, lng, labelKey);
-  $("travelBtn").href = labelKey === "byLoc" ? `/travel/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}` : "/travel/";
   let params;
   if (mt.m === "France15" || mt.m === "UOIF12") { const a = mt.m === "UOIF12" ? 12 : 15; params = adhan.CalculationMethod.Other(); params.fajrAngle = a; params.ishaAngle = a; }
   else params = adhan.CalculationMethod[mt.m]();
@@ -1216,8 +1211,8 @@ function prayerTimes(lat, lng, labelKey){
     let hj2 = ""; try { hj2 = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale)+"-u-ca-islamic-umalqura",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
     const gr2 = n.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale + "-u-ca-gregory", {day:"numeric",month:"long",year:"numeric", timeZone: viewTZ()});
     const dates = `<div class="tdate">${hj2}<br>${gr2}</div><a class="calOpen" href="/hijri/">📅 ${ak2 ? "افتح التقويم" : "Open the calendar"}</a>`;
-    $("calTile").innerHTML = `${hj2}<br>${gr2}<br>📅 ${ak2 ? "افتح التقويم ›" : "Open the calendar ›"}`;
-    $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : "Change city"}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + travelLine(hl, trav) + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
+    drawCal();
+    $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : "Change city"}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
       ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>` +
         // Sunrise after Fajr (no iqama)
         (k === "fajr" && today.sunrise ? `<div class="r"><span>${nameOf("sunrise")}</span><span>${fmt(today.sunrise)}</span><span>—</span></div>` : "")).join("");
@@ -1226,7 +1221,7 @@ function prayerTimes(lat, lng, labelKey){
     try { $("dHijri").textContent = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale)+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
     $("dGreg").textContent = n.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale + "-u-ca-gregory", {day:"numeric",month:"long",year:"numeric"});
     const mLbl = lang === "ar" ? "طريقة الحساب المعتمدة:" : lang === "en" ? "Calculation method:" : L().method;
-    $("ptMeta").innerHTML = esc(gr2) + "<br>" + esc(mLbl + " " + L().methods[mt.m]) + (labelKey === "byRiyadhHint" ? "<br>" + esc(L()[labelKey]) : "");
+    $("ptMeta").innerHTML = (hj2 ? "<b>" + esc(hj2) + "</b><br>" : "") + "<b>" + esc(gr2) + "</b><br>" + esc(mLbl + " " + L().methods[mt.m]) + (labelKey === "byRiyadhHint" ? "<br>" + esc(L()[labelKey]) : "");
   };
   render();
   clearInterval(ptTimer); ptTimer = setInterval(render, 1000);
@@ -1236,7 +1231,7 @@ function prayerTimes(lat, lng, labelKey){
 const IQ_OPTS = [5,10,15,20,25,30,40];
 function openIq(){
   $("iqRows").innerHTML = IQ_KEYS.map(k => `<div class="iqrow"><span>${L().names[k]}</span>
-    <select data-k="${k}">${IQ_OPTS.map(v => `<option value="${v}" ${v === (+userIq[k] || IQ_DEFAULT) ? "selected" : ""}>${v} ${L().min}</option>`).join("")}</select></div>`).join("");
+    <select data-k="${k}">${IQ_OPTS.map(v => `<option value="${v}" ${v === iqDelay(k) ? "selected" : ""}>${v} ${L().min}</option>`).join("")}</select></div>`).join("");
   $("iqModal").hidden = false;
 }
 $("iqSet").addEventListener("click", openIq);
@@ -1282,22 +1277,15 @@ function psetTexts(){
   $("rewT").textContent = a ? "فضائل وأجور" : "Virtues and rewards";
   $("radT").textContent = a ? "الإذاعات" : "Radio";
   $("calSecT").textContent = a ? "التقويم" : "Calendar";
+  $("calToolsT").textContent = a ? "أدوات التقويم" : "Calendar tools";
   $("setT").textContent = a ? "الإعدادات" : "Settings";
   $("shareT").textContent = a ? "مشاركة" : "Share";
   $("psetWarn").textContent = a ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
-  $("trL").textContent = a ? "🧳 صلاة المسافر" : "🧳 Travelling";
-  const o = $("trSel").options;
-  o[0].text = a ? "تلقائي (أكثر من ٨٠ كم)" : "Auto (over 80 km)"; o[1].text = a ? "أنا مسافر الآن" : "I am travelling"; o[2].text = a ? "أنا مقيم" : "I am at home";
-  let m = "auto"; try { m = localStorage.getItem("travel") || "auto"; } catch(_){}
-  $("trSel").value = m;
-  $("trRules").innerHTML = (a ? "<b>القصر:</b> الظهر والعصر والعشاء ركعتان. <b>الجمع:</b> الظهر مع العصر، والمغرب مع العشاء، تقديمًا أو تأخيرًا. الفجر والمغرب بلا قصر."
-    : "<b>Shorten:</b> Dhuhr, Asr and Isha are 2 rak'ahs. <b>Combine:</b> Dhuhr with Asr, Maghrib with Isha (early or late). Fajr and Maghrib are not shortened.");
 }
 $("psetBtn").addEventListener("click", () => $("psetModal").hidden = false);
 $("psetX").addEventListener("click", () => $("psetModal").hidden = true);
 // Link with #qr opens the QR code to print (used by the app)
 if (location.hash === "#qr") setTimeout(() => { const q = $("qrModal"); if (q) q.hidden = false; }, 300);
-$("trSel").addEventListener("change", e => { try { localStorage.setItem("travel", e.target.value); } catch(_){} if (ptArgs) prayerTimes(...ptArgs); toast(L().saved); });
 function calcTexts(){
   try { psetTexts(); } catch(_){}
   $("calcSetT").textContent = ar() ? "طريقة الحساب وتعديل الدقائق" : "Calculation method and minutes";
@@ -1426,6 +1414,33 @@ function showNeedLoc(waiting){
 let locAt = 0;
 // Hijri date fix by the user (-2..+2 days), set on the calendar page
 function hijriDay(d){ let a = 0; try { a = +localStorage.getItem("hijriAdj") || 0; } catch(_){} return new Date(d.getTime() + a * 86400000); }
+// Calendar section: the month table shown directly (big number Gregorian, small Hijri)
+let calM = new Date(); calM = new Date(calM.getFullYear(), calM.getMonth(), 1, 12);
+let calKey = "";
+function drawCal(force){
+  const a = lang === "ar", key = lang + calM.getTime() + new Date().toDateString() + hijriDay(new Date(0)).getTime();
+  if (!force && key === calKey) return; calKey = key;
+  const HMa = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+  const HMe = ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Shaban","Ramadan","Shawwal","Dhul-Qadah","Dhul-Hijjah"];
+  const HM = a ? HMa : HMe, num = n => a ? n.toLocaleString("ar-SA", {useGrouping:false}) : String(n), ah = a ? "هـ" : "AH";
+  const fH = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {day:"numeric", month:"numeric", year:"numeric"});
+  const hij = d => { const p = fH.formatToParts(hijriDay(d)), g = t => parseInt(p.find(x => x.type === t).value); return {d: g("day"), m: g("month"), y: g("year")}; };
+  const last = new Date(calM.getFullYear(), calM.getMonth() + 1, 0, 12), h1 = hij(calM), h2 = hij(last);
+  $("cGT").textContent = calM.toLocaleDateString(a ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {month:"long", year:"numeric"});
+  $("cHT").textContent = h1.m === h2.m ? `${HM[h1.m-1]} ${num(h1.y)} ${ah}` : `${HM[h1.m-1]} – ${HM[h2.m-1]} ${num(h2.y)} ${ah}`;
+  const loc = a ? "ar-SA" : "en-US", today = new Date(); today.setHours(12,0,0,0);
+  let h = [...Array(7)].map((_, i) => `<div class="wd">${new Date(2024, 0, 7 + i).toLocaleDateString(loc, {weekday:"short"})}</div>`).join("") + "<div></div>".repeat(calM.getDay());
+  for (let i = 1; i <= last.getDate(); i++) {
+    const d = new Date(calM.getFullYear(), calM.getMonth(), i, 12), hh = hij(d);
+    h += `<div class="d${d.getTime() === today.getTime() ? " today" : ""}${hh.d === 1 ? " h1" : ""}"><b>${i}</b><i>${hh.d === 1 ? HM[hh.m-1] : num(hh.d)}</i></div>`;
+  }
+  $("cGrid").innerHTML = h;
+  $("cPrev").textContent = a ? "›" : "‹"; $("cNext").textContent = a ? "‹" : "›";
+  $("cLeg").textContent = a ? "الرقم الكبير ميلادي، والصغير هجري" : "Big number: Gregorian · small: Hijri";
+}
+$("cPrev").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1, 12); drawCal(true); };
+$("cNext").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1, 12); drawCal(true); };
+setTimeout(() => { try { drawCal(); } catch(_){} }, 0);
 function manualLoc(){ try { return JSON.parse(localStorage.getItem("manualLoc") || "null"); } catch(_) { return null; } }
 function locLine(){
   const ml = manualLoc(), ak = lang === "ar";

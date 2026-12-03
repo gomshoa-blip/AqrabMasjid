@@ -277,9 +277,6 @@ class MainActivity : Activity() {
             Ga.ev(this, "main", "suqya", "tap"); startActivity(Intent(this, SuqyaActivity::class.java)) }
         // Calculation method and extra minutes (in More)
         calcBtn = moreBtn(L.t("⚙️ طريقة الحساب وتعديل الدقائق  ›", "⚙️ Calculation method and minutes  ›")) { calcDialog() }
-        // Section 15: travel (qasr and jam')
-        travelBtn = moreBtn(L.t("🧳 صلاة المسافر: القصر والجمع  ›", "🧳 Prayer when travelling  ›")) {
-            startActivity(Intent(this, TravelActivity::class.java)) }
         // Section 16: virtues and rewards
         addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "🕌 Add a mosque  ›")) { addMosqueDialog() }
         rewardsBtn = moreBtn(L.t("🌿 فضائل وأجور: أحاديث صحيحة  ›", "🌿 Virtues and rewards: authentic hadith  ›")) {
@@ -480,6 +477,9 @@ class MainActivity : Activity() {
     }
 
     private fun renderTimes() {
+        // Calendar section: the month table, shown directly (no need to open it)
+        val calKey = L.lang + "|" + PrayerCalc.hijriAdj + "|" + calMonth.timeInMillis + "|" + java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)
+        if (calKey != lastCalKey) { lastCalKey = calKey; fillCalendar() }
         val (lat, lng) = Prefs.location(this) ?: run {
             tvHeroLabel.text = L.t("حدد موقعك لعرض المواقيت 📍", "Choose your location to see prayer times 📍")
             tvHeroLabel.setOnClickListener { startActivity(MapPickActivity.intent(this)) }
@@ -507,8 +507,7 @@ class MainActivity : Activity() {
 
         // Rebuild the table only when something in it changed (saves battery)
         val city = Prefs.city(this, lat, lng)
-        val trav = Travel.now(this, lat, lng)
-        val tableKey = L.lang + "|" + city + "|" + Prefs.manualCity(this) + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + trav + Travel.mode(this) + "|" + day.list.joinToString { "${p(it)}" }
+        val tableKey = L.lang + "|" + city + "|" + Prefs.manualCity(this) + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + day.list.joinToString { "${p(it)}" }
         if (tableKey == lastTableKey && layoutTimes.childCount > 0) return
         lastTableKey = tableKey
         layoutTimes.removeAllViews()
@@ -576,9 +575,6 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { Prefs.setManual(this@MainActivity, null, null); lastTableKey = ""; refresh() }
         }, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
-        // Calendar section (own section after Quran and adhkar): today's Hijri and Gregorian date
-        calTile.text = PrayerCalc.hijriText(now) + "\n" + java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) +
-            L.t("\n📅 افتح التقويم  ›", "\n📅 Open the calendar  ›")
         layoutTimes.addView(row(L.t("الصلاة", "Prayer"), L.t("الأذان", "Adhan"), L.t("الإقامة", "Iqama"), header = true, highlight = false))
         for (p in day.list) {
             layoutTimes.addView(
@@ -591,45 +587,16 @@ class MainActivity : Activity() {
                 layoutTimes.addView(row(L.t("الشروق", "Sunrise"), PrayerCalc.fmtTime(sr), "—", header = false, highlight = false))
             }
         }
-        // Section 15: "Are you travelling?" now lives in "More" next to «صلاة المسافر»
-        travelBox.removeAllViews()
-        travelBox.addView(LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            setBackgroundResource(R.drawable.bg_station_idle)
-            addView(TextView(this@MainActivity).apply {
-                text = L.t("هل أنت مسافر؟", "Are you travelling?")
-                textSize = 17f; gravity = android.view.Gravity.CENTER
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setTextColor(getColor(R.color.title_text))
-            })
-            val ans = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
-            fun pick(label: String, on: Boolean, mode: String) = TextView(this@MainActivity).apply {
-                text = label; textSize = 16f; gravity = android.view.Gravity.CENTER
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setPadding(dp(8), dp(10), dp(8), dp(10))
-                setTextColor(getColor(if (on) R.color.title_text else R.color.text_primary))
-                setBackgroundResource(if (on) R.drawable.bg_station_sel else R.drawable.bg_station_idle)
-                isClickable = true
-                setOnClickListener {
-                    Travel.save(this@MainActivity, mode, null, null)
-                    Ga.ev(this@MainActivity, "times", "travel", mode)
-                    lastTableKey = ""; renderTimes()
-                }
-            }
-            ans.addView(pick(L.t("نعم", "Yes"), trav, "on"), LinearLayout.LayoutParams(0, -2, 1f).also { it.marginEnd = dp(6) })
-            ans.addView(pick(L.t("لا", "No"), !trav, "off"), LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(6) })
-            addView(ans, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(8) })
-            if (trav) addView(TextView(this@MainActivity).apply {
-                text = Travel.rule(st.time) + L.t("  التفاصيل ›", "  Details ›")
-                textSize = 15f; gravity = android.view.Gravity.CENTER
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setTextColor(getColor(R.color.title_text))
-                setPadding(dp(4), dp(10), dp(4), 0)
-                isClickable = true
-                setOnClickListener { startActivity(Intent(this@MainActivity, TravelActivity::class.java)) }
-            })
-        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        // Hijri date, Gregorian date, then the calculation method (before the iqama button)
+        fun dateLine(t: String, size: Float, color: Int, bold: Boolean) = TextView(this).apply {
+            text = t; textSize = size; gravity = android.view.Gravity.CENTER
+            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(color))
+        }
+        layoutTimes.addView(dateLine(PrayerCalc.hijriText(now), 16f, R.color.title_text, true), LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        layoutTimes.addView(dateLine(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", ""), 15f, R.color.text_primary, true))
+        layoutTimes.addView(dateLine(L.t("طريقة الحساب المعتمدة: ${day.methodName}", "Calculation method: ${day.methodName}"), 13f, R.color.text_secondary, false),
+            LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
         // Change the iqama time (minutes after adhan) for each prayer
         layoutTimes.addView(iconPill(R.drawable.ic_timer, L.t("تعديل وقت الإقامة", "Change iqama time")) { iqamaDialog() },
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
@@ -660,18 +627,16 @@ class MainActivity : Activity() {
         })
     }
 
-    /** Calendar section: today's date, tap to open the calendar. */
-    private val calTile: TextView by lazy {
-        TextView(this).apply {
-            text = L.t("📅 افتح التقويم  ›", "📅 Open the calendar  ›")
-            textSize = 16f; gravity = android.view.Gravity.CENTER; setLineSpacing(0f, 1.3f)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(getColor(R.color.title_text))
-            setPadding(dp(12), dp(14), dp(12), dp(14))
-            setBackgroundResource(R.drawable.bg_station_idle)
-            isClickable = true
-            setOnClickListener { startActivity(Intent(this@MainActivity, CalendarActivity::class.java)) }
-        }
+    /** Calendar section on the main screen: the month table, then a «أدوات التقويم» button. */
+    private val calBox: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL } }
+    private val calMonth = java.util.Calendar.getInstance().apply { set(java.util.Calendar.DAY_OF_MONTH, 1); set(java.util.Calendar.HOUR_OF_DAY, 12) }
+    private var lastCalKey = ""
+    private fun fillCalendar() {
+        calBox.removeAllViews()
+        calBox.addView(MonthGrid.build(this, calMonth) { lastCalKey = ""; renderTimes() })
+        calBox.addView(iconPill(R.drawable.ic_sliders, L.t("أدوات التقويم", "Calendar tools")) {
+            startActivity(Intent(this@MainActivity, CalendarActivity::class.java))
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
     }
 
     /** Prayer settings and alerts page (made in [orderHome], shown full screen). */
@@ -2194,9 +2159,11 @@ class MainActivity : Activity() {
             pickers[p] = np
             box.addView(r)
         }
+        // In a scroll view: with 5 pickers, Isha was cut off on small screens
+        val sc = android.widget.ScrollView(this).apply { addView(box) }
         AlertDialog.Builder(this)
             .setTitle(L.t("وقت الإقامة بعد الأذان", "Iqama time after adhan"))
-            .setView(box)
+            .setView(sc)
             .setPositiveButton(L.t("حفظ", "Save")) { _, _ ->
                 pickers.forEach { (p, np) -> Prefs.setIqama(this, p, np.value) }
                 renderTimes(); Alerts.scheduleNext(this)
@@ -2292,12 +2259,10 @@ class MainActivity : Activity() {
 
     private lateinit var reminderBtn: TextView
     private lateinit var suqyaBtn: TextView
-    private lateinit var travelBtn: TextView
     private lateinit var calcBtn: TextView
     private lateinit var rewardsBtn: TextView
     private lateinit var addMosqueBtn: TextView
     private lateinit var widgetsBtn: TextView
-    private val travelBox: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL } }
 
     /** Section title, same look as «المساجد» / «مركز الدعم والتواصل». */
     private fun groupTitle(t: String) = TextView(this).apply {
@@ -2308,7 +2273,7 @@ class MainActivity : Activity() {
     /**
      * Order of the full app (under «كل الخدمات»):
      * times → Quran & adhkar → calendar → mosques → «المزيد»:
-     * recommended apps (incl. water) → travel → virtues → widgets → settings →
+     * recommended apps (incl. water) → virtues → widgets → settings →
      * support (WhatsApp, Telegram, email) → report / suggest → calendar share, share app → the rest.
      */
     private fun orderHome() {
@@ -2353,12 +2318,12 @@ class MainActivity : Activity() {
         // Mosques section removed (map of mosques and cemeteries): kept hidden only
         holder.addView(mosqTitle); holder.addView(mosqRow)
         // 1. City and prayer table (the radio is put first, below)
-        home.addView(layoutTimes, lp(18)); home.addView(tvMethod)
+        home.addView(layoutTimes, lp(18)); tvMethod.visibility = View.GONE
         // 2. Quran and adhkar
         home.addView(quranRow, lp(14))
         // 3. Calendar
         home.addView(groupTitle(L.t("التقويم", "Calendar")), tlp())
-        detach(calTile); home.addView(calTile, lp(10))
+        detach(calBox); home.addView(calBox, lp(10))
         // 4. Virtues and rewards, add a mosque, water for mosques
         home.addView(groupTitle(L.t("فضائل وأجور", "Virtues and rewards")), tlp())
         home.addView(rewardsBtn, lp(10))
@@ -2413,15 +2378,6 @@ class MainActivity : Activity() {
             textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#E67E6E"))
         })
         pg.addView(calcBtn, lp(12))
-        pg.addView(groupTitle(L.t("صلاة المسافر", "Prayer when travelling")), tlp())
-        pg.addView(travelBox, lp(10))
-        pg.addView(TextView(this).apply {
-            text = L.t("القصر: الظهر والعصر والعشاء ركعتان. الجمع: الظهر مع العصر، والمغرب مع العشاء، تقديمًا أو تأخيرًا. الفجر والمغرب بلا قصر.",
-                "Shorten: Dhuhr, Asr and Isha are 2 rak'ahs. Combine: Dhuhr with Asr, Maghrib with Isha (early or late). Fajr and Maghrib are not shortened.")
-            textSize = 14f; setLineSpacing(0f, 1.25f); setTextColor(getColor(R.color.text_primary))
-            setBackgroundResource(R.drawable.bg_surface); setPadding(dp(14), dp(12), dp(14), dp(12))
-        }, lp(10))
-        pg.addView(travelBtn, lp(10))
         pg.addView(groupTitle(L.t("التنبيهات", "Alerts")), tlp())
         alertViews.forEach { v -> detach(v); pg.addView(v, lp(10)) }
         // Gentle alerts (Duha, last hour of Friday, last third of the night)

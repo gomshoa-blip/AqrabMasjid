@@ -145,12 +145,12 @@ struct ContentView: View {
                     .background(t.prayer == hl ? Color.rowOn : Color.clear)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
-                Text(Self.gregFmt.string(from: now) + " م").font(.caption.bold()).foregroundColor(.primary).padding(.top, 4)
+                // Hijri date, Gregorian date, then the calculation method (before the iqama button)
+                Text(PrayerCalc.hijriText(now)).font(.subheadline.bold()).foregroundColor(.brandGreen).padding(.top, 6)
+                Text(Self.gregFmt.string(from: now) + " م").font(.subheadline.bold()).foregroundColor(.primary)
                 Text("طريقة الحساب المعتمدة: \(day.methodName)").font(.caption.bold()).foregroundColor(.secondary)
-                if !PrayerCalc.isSaudi(lat: l.lat, lng: l.lng) {
-                    Button("⚙️ وقت الإقامة لكل صلاة") { showIqama = true }
-                        .font(.footnote).foregroundColor(.brandGreen)
-                }
+                Button("⏱ تعديل وقت الإقامة") { showIqama = true }
+                    .font(.footnote.bold()).foregroundColor(.brandGreen).padding(.top, 4)
             }
         }
         .padding(10)
@@ -295,7 +295,7 @@ struct BigButton: View {
     }
 }
 
-// MARK: - Iqama settings (outside Saudi Arabia)
+// MARK: - Iqama settings
 
 struct IqamaSettings: View {
     var onSave: () -> Void
@@ -309,7 +309,7 @@ struct IqamaSettings: View {
                 Section(footer: Text("كم دقيقة بعد الأذان تقام الصلاة في مسجدك؟")) {
                     ForEach(Prayer.allCases) { p in
                         Picker(p.ar, selection: Binding(
-                            get: { values[p] ?? Prefs.iqama(p) ?? PrayerCalc.defaultIqama },
+                            get: { values[p] ?? Prefs.iqama(p) ?? PrayerCalc.iqamaMinutes(p, lat: Prefs.location?.lat ?? 24.7, lng: Prefs.location?.lng ?? 46.7) },
                             set: { values[p] = $0 })) {
                             ForEach(options, id: \.self) { Text("\($0) د").tag($0) }
                         }

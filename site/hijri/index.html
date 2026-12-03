@@ -67,7 +67,7 @@
 <main>
   <h1 id="h1"></h1>
 
-  <div class="card">
+  <div class="card" id="monthCard">
     <div class="nav">
       <button class="nb" id="prev"></button>
       <div class="t"><b id="gT"></b><span id="hT"></span></div>
@@ -206,6 +206,11 @@ $("adj").onclick = e => {
 };
 function drawAll(){ drawMonth(); drawOcc(); drawAdj(); g2h(); h2g(); }
 drawAll();
+// Opened from «أدوات التقويم» on the main screen: the month table is already there, show the tools only
+if (location.hash === "#tools") {
+  $("monthCard").style.display = "none"; $("toolsH").style.display = "none";
+  $("h1").textContent = T("🧰 أدوات التقويم", "🧰 Calendar tools");
+}
 </script>
 </body>
 </html>
