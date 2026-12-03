@@ -510,31 +510,35 @@ class MainActivity : Activity() {
         if (tableKey == lastTableKey && layoutTimes.childCount > 0) return
         lastTableKey = tableKey
         layoutTimes.removeAllViews()
-        // Title: the city the times are for
+        // Title: the city the times are for — one modern pill: pin, city name, round pen button
         layoutTimes.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER
-            addView(TextView(this@MainActivity).apply {
-                text = if (city != null) "📍 $city" else L.t("لم نعرف اسم مكانك", "Place name not found")
-                textSize = 19f
-                isClickable = true; setOnClickListener { cityDialog() }   // tap the city to change it
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setTextColor(getColor(R.color.title_text))
-                setPadding(dp(14), dp(6), dp(14), dp(6))
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+                setPaddingRelative(dp(14), dp(6), dp(6), dp(6))
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dp(12).toFloat(); setColor(Color.TRANSPARENT)
-                    setStroke(dp(2), getColor(R.color.jami_gold)) }
-            })
-            addView(TextView(this@MainActivity).apply {
-                text = L.t("✏️ غيّر", "✏️ Change")
-                textSize = 15f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setTextColor(Color.parseColor("#1B1606"))
-                setPadding(dp(12), dp(4), dp(12), dp(4))
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dp(999).toFloat(); setColor(Color.parseColor("#C9A227")) }
-                layoutParams = LinearLayout.LayoutParams(-2, -2).also { it.marginStart = dp(8) }
-                isClickable = true
-                setOnClickListener { cityDialog() }
+                    cornerRadius = dp(999).toFloat(); setColor(Color.parseColor("#1FC9A227"))
+                    setStroke(dp(1), Color.parseColor("#80C9A227")) }
+                isClickable = true; setOnClickListener { cityDialog() }   // tap anywhere to change the city
+                contentDescription = L.t("غيّر المدينة", "Change city")
+                addView(android.widget.ImageView(this@MainActivity).apply {
+                    setImageResource(R.drawable.ic_pin)
+                    imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.jami_gold))
+                }, LinearLayout.LayoutParams(dp(20), dp(20)))
+                addView(TextView(this@MainActivity).apply {
+                    text = city ?: L.t("لم نعرف اسم مكانك", "Place name not found")
+                    textSize = 18f; maxLines = 1
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setTextColor(getColor(R.color.title_text))
+                    setPadding(dp(8), 0, dp(10), 0)
+                })
+                addView(android.widget.ImageView(this@MainActivity).apply {
+                    setImageResource(R.drawable.ic_edit)
+                    imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#1B1606"))
+                    setPadding(dp(7), dp(7), dp(7), dp(7))
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#C9A227")) }
+                }, LinearLayout.LayoutParams(dp(32), dp(32)))
             })
             setPadding(0, 0, 0, dp(4))
         })
@@ -625,29 +629,33 @@ class MainActivity : Activity() {
             })
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         // Change the iqama time (minutes after adhan) for each prayer
-        layoutTimes.addView(TextView(this).apply {
-            text = L.t("⏱️ تعديل وقت الإقامة", "⏱️ Change iqama time")
-            textSize = 16f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(getColor(R.color.title_text))
-            gravity = android.view.Gravity.CENTER
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            setBackgroundResource(R.drawable.bg_station_idle)
-            isClickable = true
-            setOnClickListener { iqamaDialog() }
-        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        layoutTimes.addView(iconPill(R.drawable.ic_timer, L.t("تعديل وقت الإقامة", "Change iqama time")) { iqamaDialog() },
+            LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         // Everything about prayer and alerts, on its own page
-        layoutTimes.addView(TextView(this).apply {
-            text = L.t("⚙️ إعدادات الصلاة والتنبيهات", "⚙️ Prayer settings and alerts")
-            textSize = 16f
+        layoutTimes.addView(iconPill(R.drawable.ic_sliders, L.t("إعدادات الصلاة والتنبيهات", "Prayer settings and alerts")) { showPrayerPage() },
+            LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+    }
+
+    /** Modern button: a line icon in a round green badge, then the words (centered together). */
+    private fun iconPill(icon: Int, label: String, click: () -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER
+        setPadding(dp(12), dp(8), dp(12), dp(8))
+        setBackgroundResource(R.drawable.bg_station_idle)
+        isClickable = true; setOnClickListener { click() }
+        contentDescription = label
+        addView(android.widget.ImageView(this@MainActivity).apply {
+            setImageResource(icon)
+            imageTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+            setPadding(dp(7), dp(7), dp(7), dp(7))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(getColor(R.color.green)) }
+        }, LinearLayout.LayoutParams(dp(34), dp(34)))
+        addView(TextView(this@MainActivity).apply {
+            text = label; textSize = 16f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(getColor(R.color.title_text))
-            gravity = android.view.Gravity.CENTER
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            setBackgroundResource(R.drawable.bg_station_idle)
-            isClickable = true
-            setOnClickListener { showPrayerPage() }
-        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+            setPaddingRelative(dp(10), 0, 0, 0)
+        })
     }
 
     /** Calendar section: today's date, tap to open the calendar. */
@@ -1990,10 +1998,12 @@ class MainActivity : Activity() {
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(8), dp(8), dp(8))
+            setPaddingRelative(dp(18), dp(10), dp(12), dp(14))
             elevation = dp(8).toFloat()
+            // Pinned to the bottom edge (full width), rounded on top only
             background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(28).toFloat(); setColor(Color.parseColor("#0A4A37"))
+                val r = dp(20).toFloat()
+                cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f); setColor(Color.parseColor("#0A4A37"))
                 setStroke(dp(2), Color.parseColor("#F6D46B"))
             }
             visibility = View.GONE
@@ -2017,13 +2027,12 @@ class MainActivity : Activity() {
             }
             setOnClickListener { onClick(); radioLastShown = ""; showRadioBar(); handler.removeCallbacks(ringTick); handler.post(ringTick) }
         }
-        floatPlay = btn { RadioService.toggle(this) }
-        bar.addView(floatPlay, LinearLayout.LayoutParams(dp(46), dp(46)).also { it.marginStart = dp(8) })
+        // Shown only while the radio plays, so one stop button is enough (no pause)
         bar.addView(btn { RadioService.stop(this) }.apply { text = "⏹"; contentDescription = L.t("إيقاف الإذاعة", "Stop radio") },
             LinearLayout.LayoutParams(dp(46), dp(46)).also { it.marginStart = dp(8) })
         findViewById<android.widget.FrameLayout>(R.id.rootFrame).addView(bar,
             android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.BOTTOM).also {
-                it.setMargins(dp(14), 0, dp(14), dp(24))
+                it.setMargins(-dp(2), 0, -dp(2), -dp(2))   // hide the side and bottom edge lines
             })
         floatBar = bar
         sv.viewTreeObserver.addOnScrollChangedListener { updateFloat() }
@@ -2035,9 +2044,14 @@ class MainActivity : Activity() {
         val card = findViewById<View>(R.id.radioBar)
         val r = android.graphics.Rect()
         val cardSeen = card.isShown && card.getGlobalVisibleRect(r) && r.height() > card.height / 3
-        val show = cur != null && !cardSeen
+        // Only while the radio is playing, and the radio card is off screen
+        val show = cur != null && !RadioService.paused && !cardSeen
         val want = if (show) View.VISIBLE else View.GONE
-        if (bar.visibility != want) bar.visibility = want
+        if (bar.visibility != want) {
+            bar.visibility = want
+            // Room under the content so the pinned bar never covers it
+            findViewById<View>(R.id.rootScroll).let { it.setPadding(it.paddingLeft, it.paddingTop, it.paddingRight, dp(if (show) 96 else 24)) }
+        }
         if (!show) return
         val playing = !RadioService.paused
         val key = "$cur|$playing|${L.lang}"
@@ -2346,13 +2360,6 @@ class MainActivity : Activity() {
         }, lp(10))   // QR code under the share section
         endViews.forEach { detach(it); home.addView(it, lp(10)) }
         home.addView(holder)
-        // More radio stations: the Atheer app (mp3quran)
-        findViewById<LinearLayout>(R.id.radioSection)?.addView(TextView(this).apply {
-            text = L.t("📻 إذاعات أكثر في تطبيق أثير  ›", "📻 More stations in the Atheer app  ›"); textSize = 14f
-            setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.accent_text))
-            setPadding(dp(8), dp(10), dp(8), dp(10)); isClickable = true
-            setOnClickListener { openStore(null, "Atheer Radio MP3Quran") }
-        })
         // The radio section is the first section inside «كل الخدمات»
         findViewById<ViewGroup>(R.id.radioSection)?.let { rs ->
             detach(rs); rs.setPadding(0, 0, 0, 0)
@@ -2405,7 +2412,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.tvMode).visibility = View.GONE
         findViewById<android.widget.ImageView>(R.id.icMode).apply {
             // Closed: 4 big squares (there is more below). Open: arrow down, two lines, arrow up.
-            setImageResource(if (drive) R.drawable.ic_chevron_down else R.drawable.ic_chevron_up)   // Apple-style chevron
+            setImageResource(if (drive) R.drawable.ic_grid else R.drawable.ic_close)   // 4 squares = open, X = close
             imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.jami_gold))
             contentDescription = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
             layoutParams = layoutParams.also { val s = dp(44); it.width = s; it.height = s }

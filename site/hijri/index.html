@@ -51,6 +51,9 @@
   html.day .occ .left{color:#8C6A0E}
   html.day input,html.day select{background:#fff;color:#16231C;border-color:rgba(0,0,0,.2)}
   html.day .out{color:#0F6B4F}
+  .toolsH{text-align:center;font-size:1.25rem;margin:22px 0 8px}
+  .toolLink{display:block;text-align:center;font-weight:800;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);color:inherit;text-decoration:none;margin-bottom:12px}
+  html.day .toolLink{background:rgba(0,0,0,.07)}
 </style>
 <script>
 (function(){ var lk = "auto"; try { lk = localStorage.getItem("look") || "auto"; } catch(_){}
@@ -78,6 +81,9 @@
     <h2 id="occH"></h2>
     <div id="occ"></div>
   </div>
+
+  <h2 class="toolsH" id="toolsH"></h2>
+  <a class="toolLink" id="calExp" href="/cal/" data-ga="hijri_cal_export"></a>
 
   <div class="card">
     <h2 id="cvH"></h2>
@@ -141,6 +147,8 @@ function drawMonth(){
 }
 $("prev").onclick = () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1, 12); drawMonth(); };
 $("next").onclick = () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1, 12); drawMonth(); };
+$("toolsH").textContent = T("🧰 أدوات التقويم", "🧰 Calendar tools");
+$("calExp").textContent = T("📤 أضف الأذان والإقامة إلى التقويم", "📤 Add adhan and iqama to the calendar");
 $("legend").textContent = T("الرقم الكبير ميلادي، والصغير هجري", "Big number: Gregorian · small: Hijri");
 
 // ---- Coming occasions (no weekly Monday/Thursday fast: it has its own reminder) ----

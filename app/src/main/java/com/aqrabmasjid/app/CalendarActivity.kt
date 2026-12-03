@@ -62,10 +62,13 @@ class CalendarActivity : Activity() {
             addView(text(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", ""),
                 16f, R.color.text_secondary, false).apply { gravity = Gravity.CENTER })
         })
+        occasions()
+        // Calendar tools: export to the phone calendar, convert a date, fix the Hijri date
+        root.addView(text(L.t("🧰 أدوات التقويم", "🧰 Calendar tools"), 20f, R.color.title_text, true).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(18), 0, dp(4)) })
         root.addView(chip(L.t("📤 أضف الأذان والإقامة إلى التقويم", "📤 Add adhan and iqama to the calendar")) {
             startActivity(android.content.Intent(this, CalExportActivity::class.java))
         })
-        occasions()
         converter()
         fixRow()
     }

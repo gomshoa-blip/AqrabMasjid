@@ -326,6 +326,7 @@
   /* Iqama button under the prayer table */
   .iqpill{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 2px;padding:10px 20px;border:1.5px solid var(--bd);border-radius:999px;background:var(--sf);color:var(--tx);font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
   .iqpill[hidden]{display:none}
+  .iqpill svg{box-sizing:border-box;width:32px !important;height:32px !important;padding:6px;border-radius:50%;background:var(--green);stroke:#fff !important}
   .iqpill svg{width:20px;height:20px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   /* Manual city warning */
   .manw{text-align:center;font-size:13px;font-weight:800;margin:-2px 0 8px;padding:8px;border-radius:12px;background:rgba(230,126,34,.15);border:1px solid rgba(230,126,34,.6);color:#E67E22;line-height:1.8}
@@ -358,6 +359,18 @@
   /* City: tap the name or "change" to pick another city */
   .cityBox{cursor:pointer;color:inherit;text-decoration:none}
   .city .chg{display:inline-block;background:#C9A227;color:#1B1606;opacity:1;text-decoration:none;border-radius:999px;padding:3px 12px;font-size:.85em;font-weight:800}
+  /* City: one modern pill — pin, name, round pen button */
+  .cityPill{display:inline-flex;align-items:center;gap:8px;padding:5px;padding-inline-start:14px;border-radius:999px;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.5);color:inherit;text-decoration:none;font-weight:800}
+  .cityPill svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .cityPill .cpin{width:20px;height:20px;color:#C9A227}
+  .cityEd{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#C9A227;color:#1B1606}
+  .cityEd svg{width:18px;height:18px}
+  /* Radio: bar pinned to the bottom edge, only while a station plays and the radio card is off screen */
+  #rMini{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#0A4A37;color:#fff;border-top:2px solid #F6D46B;border-radius:20px 20px 0 0;font-weight:800;cursor:pointer;box-shadow:0 -4px 14px rgba(0,0,0,.25)}
+  #rMini[hidden]{display:none}
+  #rMiniN{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rMiniStop{width:46px;height:46px;border-radius:50%;border:0;background:#F6D46B;color:#1B1606;font-size:20px;cursor:pointer}
+  body.rMiniOn{padding-bottom:84px}
   /* Radio card, 3 rows: play/stop + name, the 3 favorites, recordings */
   .rPlay{border-radius:18px !important}
   .rBar.st-connecting .rPlay::after,.rBar.st-lost .rPlay::after{border-radius:22px !important;border-color:#F6D46B;animation:blink .8s infinite}
@@ -418,8 +431,8 @@
   <div class="card2">
     <div class="times2" id="times"></div>
     <div class="meta" id="ptMeta"></div>
-    <button class="iqpill" id="iqSet" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><span data-t="iqSet"></span></button>
-    <button class="iqpill" id="psetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span id="psetBtnT"></span></button>
+    <button class="iqpill" id="iqSet" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
+    <button class="iqpill" id="psetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span id="psetBtnT"></span></button>
   </div>
 
     <div class="secT" data-t="grpQuran"></div>
@@ -611,6 +624,7 @@
       <label class="optRow"><span>2️⃣</span><select id="fav1"></select></label>
       <label class="optRow"><span>3️⃣</span><select id="fav2"></select></label></div>
     <audio id="radioAudio" preload="none"></audio>
+    <div id="rMini" hidden><span id="rMiniN"></span><button type="button" id="rMiniStop" aria-label="Stop">⏹</button></div>
     <div class="msg" id="radioMsg"></div>
     <div class="two"><button type="button" class="big alt" id="radioStop" data-t="radioStop"></button><button type="button" class="big alt" id="radioClose" data-t="close"></button></div>
   </div>
@@ -1042,6 +1056,10 @@ addEventListener("resize", () => fitName());
 // Mode: driving shows only the car part; the round button shows where it takes you
 const CHEV_DOWN = `<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5l8 8 8-8"/></svg>`;
 const MODE_TOGGLE = `<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5l8-8 8 8"/></svg>`;
+const GRID4 = `<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>`;
+const CLOSE_X = `<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+const PIN_SVG = `<svg class="cpin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>`;
+const PEN_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3zM13.5 8.5l3 3"/></svg>`;
 const MODE_OLD = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M12 1.8V8.4M8.7 5.3L12 8.6l3.3-3.3M3.5 10.6h17M3.5 13.4h17M12 22.2v-6.6M8.7 18.7L12 15.4l3.3 3.3"/></svg>`;
 const MODE_UP = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" stroke-width="2.4"/></svg>`;
 const MODE_IC = {drive:`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" stroke="none" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>`, full:`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 6.5A2.5 2.5 0 0 1 6.5 4h2A2.5 2.5 0 0 1 11 6.5v2A2.5 2.5 0 0 1 8.5 11h-2A2.5 2.5 0 0 1 4 8.5zM13 6.5A2.5 2.5 0 0 1 15.5 4h2A2.5 2.5 0 0 1 20 6.5v2a2.5 2.5 0 0 1-2.5 2.5h-2A2.5 2.5 0 0 1 13 8.5zM4 15.5A2.5 2.5 0 0 1 6.5 13h2a2.5 2.5 0 0 1 2.5 2.5v2A2.5 2.5 0 0 1 8.5 20h-2A2.5 2.5 0 0 1 4 17.5zM13 15.5a2.5 2.5 0 0 1 2.5-2.5h2a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1-2.5 2.5h-2a2.5 2.5 0 0 1-2.5-2.5z"/></svg>`};
@@ -1050,7 +1068,7 @@ function setMode(drive){
   try { localStorage.setItem("drive", drive ? "1" : "0"); } catch(_){}
   // Main view = car part only; "More" opens the rest, "Hide" closes it
   const b = $("modeBtn");
-  b.innerHTML = drive ? CHEV_DOWN: MODE_TOGGLE;
+  b.innerHTML = drive ? GRID4 : CLOSE_X;
   b.setAttribute("aria-label", drive ? L().moreT : L().hideT); b.title = b.getAttribute("aria-label");
   fitName();
 }
@@ -1197,7 +1215,7 @@ function prayerTimes(lat, lng, labelKey){
     const gr2 = n.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale + "-u-ca-gregory", {day:"numeric",month:"long",year:"numeric", timeZone: viewTZ()});
     const dates = `<div class="tdate">${hj2}<br>${gr2}</div><a class="calOpen" href="/hijri/">📅 ${ak2 ? "افتح التقويم" : "Open the calendar"}</a>`;
     $("calTile").innerHTML = `${hj2}<br>${gr2}<br>📅 ${ak2 ? "افتح التقويم ›" : "Open the calendar ›"}`;
-    $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityBox">📍 ${cn}</a> ${chg}</div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + travelLine(hl, trav) + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
+    $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : "Change city"}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + travelLine(hl, trav) + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
       ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>` +
         // Sunrise after Fajr (no iqama)
         (k === "fajr" && today.sunrise ? `<div class="r"><span>${nameOf("sunrise")}</span><span>${fmt(today.sunrise)}</span><span>—</span></div>` : "")).join("");
@@ -1986,7 +2004,17 @@ function drawRadio(){
   else if (rState === "idle") { m.textContent = ""; m.className = "msg"; }
   else { m.textContent = $("rStTxt").textContent; m.className = "msg" + (rState === "lost" ? " err" : ""); }
 }
-function rSet(st){ rState = st; drawRadioBar(); drawRadio(); }
+function rSet(st){ rState = st; drawRadioBar(); drawRadio(); rMiniDraw(); }
+let rCardSeen = true;
+function rMiniDraw(){
+  const m = $("rMini"); if (!m) return;
+  const show = radioOn !== null && !rCardSeen;
+  m.hidden = !show; document.body.classList.toggle("rMiniOn", show);
+  if (show) $("rMiniN").textContent = "📻 " + rLabel(L(), RADIOS[radioOn].k);
+}
+try { new IntersectionObserver(es => { rCardSeen = es[0].isIntersecting; rMiniDraw(); }, {threshold: 0.3}).observe($("radioBar")); } catch(_){}
+$("rMini").addEventListener("click", e => { if (e.target.id === "rMiniStop") { radioClose(); rMiniDraw(); return; }
+  $("radioBar").scrollIntoView({behavior: "smooth", block: "center"}); });
 // Lock screen / car / headphone controls (Android and iPhone)
 function rMedia(){
   if (!("mediaSession" in navigator)) return;
