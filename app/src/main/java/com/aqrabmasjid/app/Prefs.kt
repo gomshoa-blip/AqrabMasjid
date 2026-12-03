@@ -113,13 +113,13 @@ object Prefs {
     fun setTheme(c: Context, t: String) = p(c).edit().putString("theme", t).apply()
 
     /** Favorite radio stations (at most 3) shown in the quick player. */
-    const val MAX_FAV = 2
+    const val MAX_FAV = 3
     fun favRadios(c: Context): List<String> {
         val ok = RadioService.STATIONS.map { it.id }
         val saved = p(c).getString("fav_radios", null)
         val list = if (saved != null) saved.split(",").filter { it.isNotBlank() }
             else listOf(p(c).getString("fav_radio_0", null) ?: "quran",
-                        p(c).getString("fav_radio_1", null) ?: "sunnah")
+                        p(c).getString("fav_radio_1", null) ?: "sunnah", "sabah")
         return list.filter { it in ok }.distinct().take(MAX_FAV)
     }
     fun setFavRadios(c: Context, ids: List<String>) =

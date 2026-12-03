@@ -1483,10 +1483,8 @@ class MainActivity : Activity() {
                 txt?.text = L.t("تعذر التشغيل · اضغط للمحاولة", "Could not play · tap to retry") + code }
             else -> { dot?.setBackgroundResource(R.drawable.dot_grey); txt?.text = L.t("جاهز للتشغيل", "Ready to play") }
         }
-        findViewById<TextView>(R.id.radioName)?.text = when (st) {
-            RadioService.Status.PLAYING -> L.t("$name تعمل الآن", "$name is playing now")
-            else -> name
-        }
+        // Row 1: the station that is on now (also one that is not a favorite)
+        findViewById<TextView>(R.id.radioName)?.text = name
     }
 
     // ---- Radio clips: save the last 3 minutes, keep the last 5 ----
@@ -1687,7 +1685,7 @@ class MainActivity : Activity() {
         val t = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
-            minimumHeight = dp(if (small) 92 else 86)
+            minimumHeight = dp(if (small) 72 else 86)
             setPadding(dp(6), dp(8), dp(6), dp(8))
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
@@ -1702,12 +1700,12 @@ class MainActivity : Activity() {
         }
         t.addView(TextView(this).apply {
             text = stn.short
-            textSize = if (small) 18f else 17f; maxLines = 2; gravity = android.view.Gravity.CENTER
+            textSize = if (small) 15f else 17f; maxLines = 2; gravity = android.view.Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(getColor(if (mine) R.color.title_text else R.color.text_primary))
             outline(this)
         }, LinearLayout.LayoutParams(-1, -2))
-        if (stn.label != stn.short) t.addView(TextView(this).apply {
+        if (!small && stn.label != stn.short) t.addView(TextView(this).apply {
             text = stn.label
             textSize = 12f; maxLines = 2; gravity = android.view.Gravity.CENTER
             setTextColor(getColor(R.color.text_secondary))
@@ -1732,7 +1730,7 @@ class MainActivity : Activity() {
     /** Quick player: 2 favorites on the sides, play / stop in the middle (tap = play / stop, long press = remove). */
     private fun fillFavRow(cur: String?, st: RadioService.Status) {
         val favs = Prefs.favRadios(this).mapNotNull { RadioService.station(it) }
-        for ((i, slotId) in listOf(R.id.favSlot0, R.id.favSlot1).withIndex()) {
+        for ((i, slotId) in listOf(R.id.favSlot0, R.id.favSlot1, R.id.favSlot2).withIndex()) {
             val slot = findViewById<android.widget.FrameLayout>(slotId) ?: continue
             slot.removeAllViews()
             val stn = favs.getOrNull(i)
@@ -1802,7 +1800,7 @@ class MainActivity : Activity() {
                 .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
             favs.size < Prefs.MAX_FAV -> { favs.add(id); Prefs.setFavRadios(this, favs); done(L.t("أضيفت للمفضلة: ", "Added to favorites: ") + name) }
             else -> AlertDialog.Builder(this)   // already 3: choose which one to replace
-                .setTitle(L.t("المفضلة إذاعتان فقط. اختر واحدة تستبدلها", "Only 2 favorites. Choose one to replace"))
+                .setTitle(L.t("المفضلة 3 إذاعات فقط. اختر واحدة تستبدلها", "Only 3 favorites. Choose one to replace"))
                 .setItems(favs.map { RadioService.station(it)?.label ?: it }.toTypedArray()) { _, i ->
                     favs[i] = id; Prefs.setFavRadios(this, favs); done(L.t("أضيفت للمفضلة: ", "Added to favorites: ") + name) }
                 .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
@@ -2190,7 +2188,7 @@ class MainActivity : Activity() {
         b(R.id.tvRecommended, "تطبيقات ومواقع ننصح بها", "Recommended apps and sites")
         b(R.id.btnPrivacy, "سياسة الخصوصية", "Privacy policy")
         b(R.id.btnAbout, "عن أقرب مسجد", "About Aqrab Masjid")
-        b(R.id.radioLabel, "الإذاعة المفضلة", "Favorite radio")
+        b(R.id.radioLabel, "الإذاعة", "Radio")
         b(R.id.radioRecs, "تسجيلاتي", "My clips")
         run {
             val head = L.t("📻 الإذاعات", "📻 Radio stations")
