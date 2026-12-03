@@ -22,6 +22,17 @@ import java.util.concurrent.Executors
 object LocationHelper {
     private val exec = Executors.newSingleThreadExecutor()
 
+    /** Last real fix (has speed and heading when driving). */
+    @Volatile var lastFix: Location? = null
+
+    /** Driving direction in degrees, or null if not moving (under ~10 km/h) or old. */
+    fun heading(): Float? {
+        val l = lastFix ?: return null
+        if (System.currentTimeMillis() - l.time > 2 * 60 * 1000) return null
+        if (!l.hasBearing() || !l.hasSpeed() || l.speed < 3f) return null
+        return l.bearing
+    }
+
     fun hasPermission(c: Context): Boolean =
         ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -45,6 +56,7 @@ object LocationHelper {
             if (done) return
             done = true
             if (loc != null) {
+                lastFix = loc
                 Prefs.saveLocation(app, loc.latitude, loc.longitude)
                 updateCountry(app, loc.latitude, loc.longitude)
                 CalendarExport.onLocation(app, loc.latitude, loc.longitude)

@@ -20,6 +20,7 @@ struct ContentView: View {
     @State private var searchFailed = false
     @State private var alertsOn = Prefs.alertsOn
     @State private var showIqama = false
+    @State private var showNear = false
     @State private var lastSearch: CLLocation?
 
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -68,6 +69,13 @@ struct ContentView: View {
         }
         .onChange(of: phase) { p in
             if p == .active { lm.refresh(); Task { await Alerts.reschedule(nearest: mosques?.first) } }
+        }
+        .sheet(isPresented: $showNear) {
+            if let l = loc {
+                NearSheet(mosques: mosques ?? [], here: lm.location, lat: l.lat, lng: l.lng,
+                          go: { m in showNear = false; navigate(to: m) },
+                          searchInMaps: { showNear = false; searchInMaps() })
+            }
         }
         .sheet(isPresented: $showIqama) {
             IqamaSettings { Task { await Alerts.reschedule(nearest: mosques?.first) } }
@@ -244,7 +252,8 @@ struct ContentView: View {
     }
 
     private func goNearest() {
-        if let m = mosques?.first { navigate(to: m) } else { searchInMaps() }
+        // Our list first (driving minutes, ahead / behind), then the maps app
+        if let l = mosques, !l.isEmpty { showNear = true } else { searchInMaps() }
     }
 
     private func navigate(to m: Mosque) {

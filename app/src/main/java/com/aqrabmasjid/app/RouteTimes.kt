@@ -1,0 +1,60 @@
+package com.aqrabmasjid.app
+
+import android.os.Handler
+import android.os.Looper
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+
+/** Driving time and road distance to each mosque (free OSRM service), plus ahead / behind. */
+data class RouteInfo(val minutes: Int?, val roadKm: Double?, val ahead: Boolean?)
+
+object RouteTimes {
+    private val exec = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+
+    /** cb runs on the main thread. Each list item matches the mosque at the same index. */
+    fun get(lat: Double, lng: Double, heading: Float?, list: List<Mosque>, cb: (List<RouteInfo>) -> Unit) {
+        exec.execute {
+            var mins: List<Int?> = list.map { null }
+            var kms: List<Double?> = list.map { null }
+            try {
+                val pts = (listOf(lat to lng) + list.map { it.lat to it.lng })
+                    .joinToString(";") { "${it.second},${it.first}" }
+                val url = "https://router.project-osrm.org/table/v1/driving/$pts?sources=0&annotations=duration,distance"
+                val con = URL(url).openConnection() as HttpURLConnection
+                con.connectTimeout = 6000; con.readTimeout = 8000
+                con.setRequestProperty("User-Agent", "AqrabMasjid-Android/1.0")
+                val body = try { con.inputStream.bufferedReader().readText() } finally { con.disconnect() }
+                val o = JSONObject(body)
+                if (o.optString("code") == "Ok") {
+                    val d = o.getJSONArray("durations").getJSONArray(0)
+                    val m = o.getJSONArray("distances").getJSONArray(0)
+                    mins = list.indices.map { i ->
+                        if (d.isNull(i + 1)) null else maxOf(1, Math.round(d.getDouble(i + 1) / 60.0).toInt())
+                    }
+                    kms = list.indices.map { i -> if (m.isNull(i + 1)) null else m.getDouble(i + 1) / 1000.0 }
+                }
+            } catch (_: Exception) {
+            }
+            val out = list.indices.map { i ->
+                RouteInfo(mins[i], kms[i], heading?.let { isAhead(lat, lng, list[i].lat, list[i].lng, it) })
+            }
+            main.post { cb(out) }
+        }
+    }
+
+    private fun isAhead(lat: Double, lng: Double, lat2: Double, lng2: Double, heading: Float): Boolean {
+        val p1 = Math.toRadians(lat); val p2 = Math.toRadians(lat2)
+        val dl = Math.toRadians(lng2 - lng)
+        val b = Math.toDegrees(atan2(sin(dl) * cos(p2), cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(dl)))
+        var diff = abs(((b + 360) % 360) - heading)
+        if (diff > 180) diff = 360 - diff
+        return diff <= 90
+    }
+}
