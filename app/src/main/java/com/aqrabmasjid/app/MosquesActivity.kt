@@ -150,9 +150,21 @@ class MosquesActivity : Activity() {
                     list.addView(mapsButton())
                     return@nearby
                 }
-                status.text = ""
-                for (m in result.take(10)) list.addView(row(m))
+                val top = result.take(10)
+                status.text = L.t("جاري حساب الوقت بالسيارة...", "Working out driving time...")
+                for (m in top) list.addView(row(m, null))
                 list.addView(mapsButton())
+                // Driving time on real roads, fastest first, with ahead / behind
+                RouteTimes.get(loc.first, loc.second, LocationHelper.heading(), top) { info ->
+                    if (isFinishing) return@get
+                    status.text = if (info.any { it.minutes != null })
+                        L.t("مرتّبة حسب وقت الوصول بالسيارة", "Sorted by driving time") else ""
+                    val pairs = top.zip(info).sortedWith(compareBy(
+                        { it.second.minutes ?: Int.MAX_VALUE }, { it.first.distKm }))
+                    list.removeAllViews()
+                    for ((m, r) in pairs) list.addView(row(m, r))
+                    list.addView(mapsButton())
+                }
                 // From the home screen widget: one tap = go straight to the nearest mosque.
                 // The list stays open behind Google Maps, so the user can come back and pick another.
                 if (intent.getBooleanExtra(EXTRA_GO_FIRST, false)) {
@@ -163,7 +175,7 @@ class MosquesActivity : Activity() {
         }
     }
 
-    private fun row(m: Mosque): View {
+    private fun row(m: Mosque, r: RouteInfo?): View {
         val item = LinearLayout(this)
         item.orientation = LinearLayout.HORIZONTAL
         item.gravity = Gravity.CENTER_VERTICAL
@@ -179,7 +191,15 @@ class MosquesActivity : Activity() {
         name.setTypeface(null, Typeface.BOLD)
         name.setTextColor(getColor(R.color.text_primary))
         val dist = TextView(this)
-        dist.text = MosqueRepo.fmtDistance(m.distKm) + m.extras().let { if (it.isEmpty()) "" else "  ·  $it" }
+        val parts = mutableListOf<String>()
+        r?.minutes?.let { parts.add(L.t("$it دقيقة", "$it min")) }
+        parts.add(MosqueRepo.fmtDistance(r?.roadKm ?: m.distKm))
+        when (r?.ahead) {
+            true -> parts.add(L.t("⬆️ أمامك", "⬆️ Ahead"))
+            false -> parts.add(L.t("⬇️ خلفك", "⬇️ Behind"))
+            null -> {}
+        }
+        dist.text = parts.joinToString("  ·  ") + m.extras().let { if (it.isEmpty()) "" else "  ·  $it" }
         dist.textSize = 15f
         dist.setTextColor(getColor(R.color.text_secondary))
         text.addView(name)
