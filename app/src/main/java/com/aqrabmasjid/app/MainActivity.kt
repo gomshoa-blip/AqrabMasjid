@@ -1086,7 +1086,11 @@ class MainActivity : Activity() {
     private var addPhotoInfo: PhotoCheck.Info? = null
     private var addPhotoView: TextView? = null
 
-    private fun addMosqueDialog() {
+    /** Add a mosque: opens our Google Form (reviewed by the admin). */
+    private fun addMosqueDialog() { openUrl(Config.ADD_MOSQUE_FORM) }
+
+    @Suppress("unused")
+    private fun addMosqueDialogOld() {
         addPhoto = null; addPhotoInfo = null
         val scroll = android.widget.ScrollView(this)
         val box = LinearLayout(this)

@@ -1697,7 +1697,10 @@ async function countryOf(la, lo){
 }
 function fMsg(key, cls){ const m = $("fMsg"); m.textContent = key ? L()[key] : ""; m.className = "msg" + (cls ? " " + cls : ""); }
 function resetLoc(){ pinSet = false; $("fLat").value = ""; $("fLng").value = ""; const b = $("fLoc"); b.classList.remove("done"); b.textContent = L().fLoc; }
-function openAdd(){
+// Add a mosque: our Google Form (type, name, Google Maps link) — reviewed by the admin
+const ADD_FORM = "https://forms.gle/x7dxa6TpwfuavvsFA";
+function openAdd(){ try { gtag && gtag('event','add_mosque_form'); } catch(_){} const w = window.open(ADD_FORM, "_blank", "noopener"); if (!w) location.href = ADD_FORM; }
+function openAddOld(){
   $("addForm").reset(); resetLoc(); fMsg(""); $("fSend").disabled = false; $("fSend").textContent = L().fSend;
   photo = null; photoExif = null; $("fPhMsg").textContent = tx("fPhotoHint");
   $("addModal").hidden = false;
