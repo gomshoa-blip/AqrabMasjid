@@ -842,6 +842,7 @@ class MainActivity : Activity() {
      * The ring shows only in the last 30 min before adhan (gold) and between adhan and iqama (green).
      */
     private var heroNameBig = false
+    private var heroLayoutHook: View.OnLayoutChangeListener? = null
 
     /** Prayer name size: fills the card width when there is no ring, normal size with the ring. */
     private fun sizeHeroName() {
@@ -855,7 +856,24 @@ class MainActivity : Activity() {
         val p = android.graphics.Paint(tvHeroName.paint)
         p.textSize = 100f
         val w = p.measureText(tvHeroName.text.toString()).coerceAtLeast(1f)
-        val px = (100f * avail / w * 0.95f).coerceAtMost(cap)
+        var px = (100f * avail / w * 0.95f).coerceAtMost(cap)
+        // Also fit the card height, so the adhan / iqama lines and the date always show under the name
+        val hero = findViewById<View>(R.id.hero)
+        if (hero.height > 0) {
+            val row = findViewById<View>(R.id.heroRow)
+            val dateV = findViewById<View>(R.id.heroDate)
+            var used = row.paddingTop + row.paddingBottom + tvHeroLabel.height + tvHeroAdhan.height + dp(16)
+            if (tvIqamaLeft.visibility == View.VISIBLE) used += tvIqamaLeft.height
+            if (dateV.visibility == View.VISIBLE && dateV.parent === row) used += dateV.height + dp(8)
+            if (ringOn) used += ring.height + dp(8)
+            val maxByH = (hero.height - used) / 1.2f
+            px = px.coerceAtMost(maxByH).coerceAtLeast(dp(28).toFloat())
+        }
+        if (heroLayoutHook == null) {
+            heroLayoutHook = View.OnLayoutChangeListener { _, _, t, _, b, _, ot, _, ob ->
+                if (b - t != ob - ot) tvHeroName.post { sizeHeroName() } }
+            hero.addOnLayoutChangeListener(heroLayoutHook)
+        }
         if (kotlin.math.abs(tvHeroName.textSize - px) > 1f)
             tvHeroName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px)
     }
