@@ -170,7 +170,7 @@ class MainActivity : Activity() {
             // "Hide": the same slow glide back to the top.
             sv.post {
                 android.animation.ObjectAnimator.ofInt(sv, "scrollY",
-                    if (open) findViewById<View>(R.id.radioSection).top else 0).apply {
+                    if (open) findViewById<View>(R.id.homeSection).top else 0).apply {
                     duration = 2000L
                     interpolator = android.view.animation.AccelerateDecelerateInterpolator()
                     start()
@@ -1405,12 +1405,16 @@ class MainActivity : Activity() {
         fillRadioList(cur, st)
 
         // Middle button: pause while sound is wanted, play otherwise; spinner while connecting / retrying
-        findViewById<TextView>(R.id.radioPlay)?.let { pb ->
-            pb.text = if (wantSound) L.t("إيقاف", "Stop") else L.t("تشغيل", "Play")
-            val ic = getDrawable(if (wantSound) R.drawable.ic_stop else R.drawable.ic_play)?.mutate()
-            ic?.setTint(0xFF1B1606.toInt())
-            ic?.setBounds(0, 0, dp(30), dp(30))
-            pb.setCompoundDrawablesRelative(ic, null, null, null)
+        findViewById<android.widget.ImageView>(R.id.radioPlay)?.let { pb ->
+            pb.contentDescription = if (wantSound) L.t("إيقاف الإذاعة", "Stop radio") else L.t("تشغيل الإذاعة", "Play radio")
+            // Playing: green circle with gold frame; stopped: gold circle
+            pb.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Color.parseColor(if (wantSound) "#0A4A37" else "#F6D46B"))
+                setStroke(dp(3), Color.parseColor(if (wantSound) "#F6D46B" else "#FFFFFF"))
+            }
+            pb.imageTintList = android.content.res.ColorStateList.valueOf(
+                Color.parseColor(if (wantSound) "#F6D46B" else "#1B1606"))
         }
         val spin = findViewById<android.widget.ProgressBar>(R.id.radioSpin)
         spin?.visibility = if (st == RadioService.Status.LOADING || st == RadioService.Status.LOST) View.VISIBLE else View.GONE
@@ -1684,25 +1688,34 @@ class MainActivity : Activity() {
     /** Order of the station squares. */
     private val stationOrder = listOf("quran", "sunnah", "sabah", "masa", "mukhtasar", "siyra", "anbiya", "urdu", "spanish", "french")
 
-    /** Quick player: the 3 favorites side by side (tap = play / stop, long press = remove). */
+    /** Quick player: 2 favorites on the sides, play / stop in the middle (tap = play / stop, long press = remove). */
     private fun fillFavRow(cur: String?, st: RadioService.Status) {
-        val row = findViewById<LinearLayout>(R.id.radioFavRow) ?: return
-        row.removeAllViews()
         val favs = Prefs.favRadios(this).mapNotNull { RadioService.station(it) }
-        for (i in 0 until Prefs.MAX_FAV) {
-            val lp = LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(3); it.marginEnd = dp(3) }
+        for ((i, slotId) in listOf(R.id.favSlot0, R.id.favSlot1).withIndex()) {
+            val slot = findViewById<android.widget.FrameLayout>(slotId) ?: continue
+            slot.removeAllViews()
             val stn = favs.getOrNull(i)
-            if (stn != null) row.addView(stationTile(stn, cur, st, true), lp)
-            else row.addView(TextView(this).apply {   // empty place: tells how to add
-                text = L.t("أضف من القائمة بالأسفل", "Add from the list below")
+            if (stn != null) slot.addView(stationTile(stn, cur, st, true), android.widget.FrameLayout.LayoutParams(-1, -2))
+            else slot.addView(TextView(this).apply {   // empty place: tells how to add
+                text = L.t("أضف من «كل الخدمات»", "Add from All services")
                 textSize = 13f; gravity = android.view.Gravity.CENTER; minHeight = dp(84)
                 setTextColor(getColor(R.color.text_secondary))
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = dp(18).toFloat(); setStroke(dp(2), getColor(R.color.station_idle_stroke), dp(6).toFloat(), dp(4).toFloat())
                 }
-                setOnClickListener { findViewById<View>(R.id.radioSection)?.let { v ->
-                    findViewById<android.widget.ScrollView>(R.id.rootScroll).smoothScrollTo(0, v.top) } }
-            }, lp)
+                setOnClickListener { goToStations() }
+            }, android.widget.FrameLayout.LayoutParams(-1, -2))
+        }
+    }
+
+    /** Open «كل الخدمات» if closed, then glide down to the radio stations. */
+    private fun goToStations() {
+        val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
+        if (getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) setMode(false)
+        sv.post {
+            var v: View = findViewById(R.id.radioSection); var y = 0
+            while (v.parent is View && v.parent !== sv) { y += v.top; v = v.parent as View }
+            sv.smoothScrollTo(0, (y - dp(12)).coerceAtLeast(0))
         }
     }
 
@@ -1748,7 +1761,7 @@ class MainActivity : Activity() {
                 .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
             favs.size < Prefs.MAX_FAV -> { favs.add(id); Prefs.setFavRadios(this, favs); done(L.t("أضيفت للمفضلة: ", "Added to favorites: ") + name) }
             else -> AlertDialog.Builder(this)   // already 3: choose which one to replace
-                .setTitle(L.t("المفضلة ٣ فقط. اختر واحدة تستبدلها", "Only 3 favorites. Choose one to replace"))
+                .setTitle(L.t("المفضلة إذاعتان فقط. اختر واحدة تستبدلها", "Only 2 favorites. Choose one to replace"))
                 .setItems(favs.map { RadioService.station(it)?.label ?: it }.toTypedArray()) { _, i ->
                     favs[i] = id; Prefs.setFavRadios(this, favs); done(L.t("أضيفت للمفضلة: ", "Added to favorites: ") + name) }
                 .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
@@ -2140,7 +2153,7 @@ class MainActivity : Activity() {
         b(R.id.radioRecs, "تسجيلاتي", "My clips")
         run {
             val head = L.t("📻 الإذاعات", "📻 Radio stations")
-            val hint = L.t("اضغط مرة للتشغيل، ومطولاً للإضافة إلى المفضلة (٣ فقط)", "Tap to play, long press to add to favorites (3 only)")
+            val hint = L.t("اضغط مرة للتشغيل، ومطولاً للإضافة إلى المفضلة (اثنتان فقط)", "Tap to play, long press to add to favorites (2 only)")
             val sp = android.text.SpannableString("$head   $hint")
             sp.setSpan(android.text.style.RelativeSizeSpan(0.66f), head.length, sp.length, 0)
             sp.setSpan(android.text.style.ForegroundColorSpan(getColor(R.color.text_secondary)), head.length, sp.length, 0)
@@ -2282,6 +2295,12 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(10), dp(8), dp(10)); isClickable = true
             setOnClickListener { openStore(null, "Atheer Radio MP3Quran") }
         })
+        // The whole radio section lives inside «كل الخدمات», at the bottom (above about / privacy)
+        findViewById<ViewGroup>(R.id.radioSection)?.let { rs ->
+            detach(rs); rs.setPadding(0, 0, 0, 0)
+            val at = endViews.map { home.indexOfChild(it) }.filter { it >= 0 }.minOrNull() ?: home.childCount
+            home.addView(rs, at, lp(24))
+        }
 
         // Prayer settings and alerts page
         val pg = prayerPage
@@ -2328,8 +2347,8 @@ class MainActivity : Activity() {
         // One icon only: ⊞ (4 squares) opens all services, the two arrows close them
         findViewById<TextView>(R.id.tvMode).visibility = View.GONE
         findViewById<android.widget.ImageView>(R.id.icMode).apply {
-            setImageResource(if (drive) R.drawable.ic_grid else R.drawable.ic_collapse)
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.text_primary))
+            setImageResource(R.drawable.ic_toggle_menu)
+            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.jami_gold))
             contentDescription = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
             layoutParams = layoutParams.also { it.width = dp(30); it.height = dp(30) }
             (parent as View).apply {
