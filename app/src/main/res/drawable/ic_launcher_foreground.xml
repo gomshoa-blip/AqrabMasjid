@@ -1,19 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Mosque with dome inside a location pin (gold outline) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- base -->
-    <path android:fillColor="#FFFFFF" android:pathData="M28,78 h52 v-5 h-52 z" />
-    <!-- body -->
-    <path android:fillColor="#FFFFFF" android:pathData="M35,73 h34 v-15 h-34 z" />
-    <!-- dome -->
-    <path android:fillColor="#FFFFFF" android:pathData="M35,58 C35,47 44,40 52,36 C60,40 69,47 69,58 Z" />
-    <!-- spire -->
-    <path android:fillColor="#C9A227" android:pathData="M51,36 h2 v-7 h-2 z" />
-    <!-- minaret -->
-    <path android:fillColor="#FFFFFF" android:pathData="M73,73 h6 v-31 l-3,-6 l-3,6 z" />
-    <!-- door -->
-    <path android:fillColor="#0F6B4F" android:pathData="M48,73 v-8 a4,4 0 0,1 8,0 v8 z" />
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.68" android:scaleY="0.68">
+        <path android:fillColor="#FFFFFF" android:strokeColor="#C9A227" android:strokeWidth="3.5" android:strokeLineJoin="round"
+            android:pathData="M54,9c-18,0 -32,14 -32,32c0,23 32,58 32,58s32,-35 32,-58c0,-18 -14,-32 -32,-32z" />
+        <path android:fillColor="#0F6B4F" android:pathData="M33,63h42v-5.5H33z M38,58h32V44.5H38z M38,45c0,-9 8,-14 16,-18c8,4 16,9 16,18z M53,27h2v-8h-2z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M50,58v-6a4,4 0,0 1,8,0v6z" />
+    </group>
 </vector>
