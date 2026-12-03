@@ -1461,9 +1461,17 @@ class MainActivity : Activity() {
         // Middle button: pause while sound is wanted, play otherwise; spinner while connecting / retrying
         findViewById<android.widget.ImageView>(R.id.radioPlay)?.let { pb ->
             pb.contentDescription = if (wantSound) L.t("إيقاف الإذاعة", "Stop radio") else L.t("تشغيل الإذاعة", "Play radio")
-            // Playing: green circle with gold frame; stopped: gold circle
+            // Square on phones, wide rectangle on big screens (tablet, car). Playing: green with gold frame; stopped: gold
+            val wide = resources.configuration.smallestScreenWidthDp >= 600
+            (pb.parent as? View)?.let { box ->
+                val w = dp(if (wide) 186 else 84)
+                if (box.layoutParams.width != w) { box.layoutParams.width = w; box.requestLayout() }
+                pb.layoutParams.width = dp(if (wide) 180 else 78)
+                findViewById<View>(R.id.radioSpin)?.layoutParams?.width = w
+            }
             pb.background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
+                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                cornerRadius = dp(18).toFloat()
                 setColor(Color.parseColor(if (wantSound) "#0A4A37" else "#F6D46B"))
                 setStroke(dp(3), Color.parseColor(if (wantSound) "#F6D46B" else "#FFFFFF"))
             }

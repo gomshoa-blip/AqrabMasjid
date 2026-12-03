@@ -373,6 +373,8 @@
   body.rMiniOn{padding-bottom:84px}
   /* Radio card, 3 rows: play/stop + name, the 3 favorites, recordings */
   .rPlay{border-radius:18px !important}
+  /* Big screens (tablet, car): wide rectangle play/stop button */
+  @media (min-width:600px){.rPlay{width:180px;height:72px}}
   .rBar.st-connecting .rPlay::after,.rBar.st-lost .rPlay::after{border-radius:22px !important;border-color:#F6D46B;animation:blink .8s infinite}
   .rBar.st-lost .rPlay::after{border-color:#FF4D4D}
   .rRec{display:block;width:100%;margin-top:10px;min-height:48px;border-radius:16px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
