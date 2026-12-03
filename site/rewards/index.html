@@ -47,9 +47,25 @@
   .dua{background:rgba(246,212,107,.08);border-inline-start:3px solid #F6D46B;border-radius:8px;padding:8px;margin:6px 0}
   .note{font-size:.82rem;opacity:.75;margin-top:10px}
   #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#2ECC8A;color:#06140d;font-weight:800;padding:10px 16px;border-radius:999px;z-index:9}
+  /* Light look (app light mode, or the phone in light mode) */
+  html.light,html.light body{background:#F7F5EF;color:#05110B}
+  html.light #close{background:#EAF2EC;color:#05110B}
+  html.light .card{background:#fff;border-color:#DCE6DF}
+  html.light .card h2,html.light th,html.light .st b{color:#6B4F00}
+  html.light .chip,html.light .btn,html.light .tg{background:#EAF2EC;color:#05110B}
+  html.light .chip[aria-pressed=true],html.light .tg[aria-pressed=true]{background:#0F6B4F;color:#fff}
+  html.light th,html.light td{border-bottom-color:rgba(0,0,0,.08)}
+  html.light .num{background:#fff;color:#05110B;border-color:rgba(0,0,0,.2)}
+  html.light .st,html.light details{background:#EAF2EC}
+  html.light .big,html.light .up{color:#0F6B4F}
+  html.light .ref{color:#0F6B4F}
+  html.light .dua{background:#FFF7DD;border-inline-start-color:#B8901A}
+  html.light .bar{background:rgba(0,0,0,.08)}
+  html.light .bar span{background:#0F6B4F}
   [hidden]{display:none!important}
   .card:not([data-ga-sec=rewards_fadl]){display:none!important}
 </style>
+<script>(function(){var q=new URLSearchParams(location.search).get('theme');var l=q?q==='light':!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(l){document.documentElement.classList.add('light');var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#F7F5EF'}})()</script>
 <script defer src="/ga.js"></script>
 </head>
 <body>

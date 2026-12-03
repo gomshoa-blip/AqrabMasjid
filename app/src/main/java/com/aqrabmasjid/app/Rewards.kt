@@ -123,7 +123,10 @@ class RewardsActivity : Activity() {
         CrashLog.install(this)
         L.init(this)
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#0B100D"))
+        // Same look as the app: light, dark, or the phone's choice
+        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        web.setBackgroundColor(Color.parseColor(if (night) "#0B100D" else "#F7F5EF"))
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.addJavascriptInterface(Bridge(), "App")
@@ -137,7 +140,7 @@ class RewardsActivity : Activity() {
         }
         setContentView(web)
         val b = { v: Boolean -> if (v) "1" else "0" }
-        web.loadUrl(Config.SITE_URL + "/rewards/?app=1&lang=" + (if (L.en) "en" else "ar") +
+        web.loadUrl(Config.SITE_URL + "/rewards/?app=1&theme=" + (if (night) "dark" else "light") + "&lang=" + (if (L.en) "en" else "ar") +
             "&ev=" + b(Rewards.evOn(this)) + "&evt=" + Rewards.evTime(this) +
             "&fri=" + b(Rewards.friOn(this)) + "&raw=" + b(Rewards.rawOn(this)))
     }

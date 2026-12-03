@@ -193,7 +193,7 @@ class MainActivity : Activity() {
                 Toast.makeText(this, L.t("قناة التليجرام قريبًا إن شاء الله", "The Telegram channel is coming soon"), Toast.LENGTH_LONG).show()
             else openUrl(Config.TELEGRAM_URL)
         }
-        findViewById<View>(R.id.tileIslam).setOnClickListener { discoverIslamDialog() }
+        findViewById<View>(R.id.tileIslam).setOnClickListener { openUrl(Config.DISCOVER_ISLAM_URL) }
         findViewById<View>(R.id.tileShare).setOnClickListener { share() }
         findViewById<View>(R.id.tileGcal).setOnClickListener { startActivity(Intent(this, CalExportActivity::class.java)) }
         findViewById<View>(R.id.btnEmail).setOnClickListener {
@@ -202,7 +202,7 @@ class MainActivity : Activity() {
             try { startActivity(i) } catch (_: Exception) { toast(Config.CONTACT_EMAIL) }
         }
         findViewById<View>(R.id.btnAtheer).setOnClickListener { openStore(null, "Atheer Radio MP3Quran") }
-        findViewById<View>(R.id.btnHisn).setOnClickListener { openStore(null, "حصن المسلم") }
+        findViewById<View>(R.id.btnHisn).setOnClickListener { openStore(Config.HISN_PKG, null) }
         // The alerts switch is gone: alerts are set per prayer on the alerts page, so keep them on
         getSharedPreferences("ui", MODE_PRIVATE).let { ui ->
             if (!ui.getBoolean("alertsSwitchGone", false)) {
@@ -282,7 +282,7 @@ class MainActivity : Activity() {
         rewardsBtn = moreBtn(L.t("🌿 فضائل وأجور: أحاديث صحيحة  ›", "🌿 Virtues and rewards: authentic hadith  ›")) {
             startActivity(Intent(this, RewardsActivity::class.java)) }
         // Home-screen widgets: own section
-        widgetsBtn = moreBtn(L.t("الشكل والإضافة إلى الشاشة الرئيسية  ›", "Look and add to the home screen  ›")) {
+        widgetsBtn = moreBtn(L.t("إعدادات الشاشة والعناصر المصغّرة  ›", "Screen and widgets settings  ›")) {
             startActivity(WidgetLookActivity.intent(this)) }
 
         // Car: riding dua and morning/evening adhkar when the phone connects to the car (Bluetooth)
@@ -569,16 +569,6 @@ class MainActivity : Activity() {
             setTextColor(getColor(R.color.text_primary))
             setPadding(dp(8), dp(4), dp(8), dp(4))
         })
-        layoutTimes.addView(TextView(this).apply {
-            text = L.t("📅 افتح التقويم", "📅 Open the calendar")
-            textSize = 15f; gravity = android.view.Gravity.CENTER
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(getColor(R.color.title_text))
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-            setBackgroundResource(R.drawable.bg_station_idle)
-            isClickable = true
-            setOnClickListener { startActivity(Intent(this@MainActivity, CalendarActivity::class.java)) }
-        }, LinearLayout.LayoutParams(-2, -2).also { it.gravity = android.view.Gravity.CENTER_HORIZONTAL; it.bottomMargin = dp(10); it.topMargin = dp(4) })
         layoutTimes.addView(row(L.t("الصلاة", "Prayer"), L.t("الأذان", "Adhan"), L.t("الإقامة", "Iqama"), header = true, highlight = false))
         for (p in day.list) {
             layoutTimes.addView(
@@ -653,6 +643,16 @@ class MainActivity : Activity() {
             setBackgroundResource(R.drawable.bg_station_idle)
             isClickable = true
             setOnClickListener { showPrayerPage() }
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        layoutTimes.addView(TextView(this).apply {
+            text = L.t("📅 افتح التقويم", "📅 Open the calendar")
+            textSize = 16f; gravity = android.view.Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(R.color.title_text))
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setBackgroundResource(R.drawable.bg_station_idle)
+            isClickable = true
+            setOnClickListener { startActivity(Intent(this@MainActivity, CalendarActivity::class.java)) }
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
     }
 
@@ -952,10 +952,12 @@ class MainActivity : Activity() {
         val market = if (pkg != null) "market://details?id=$pkg" else "market://search?q=$q&c=apps"
         val web = if (pkg != null) "https://play.google.com/store/apps/details?id=$pkg"
                   else "https://play.google.com/store/search?q=$q&c=apps"
+        // Open inside the Play Store app; if it is missing, open the store page in the browser
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(market)))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(market)).setPackage("com.android.vending")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: Exception) {
-            openUrl(web)
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(market))) } catch (_: Exception) { openUrl(web) }
         }
     }
 
@@ -972,6 +974,35 @@ class MainActivity : Activity() {
         val text = L.t("السلام عليكم، أحتاج مساعدة في تطبيق أقرب مسجد:\n", "Hello, I need help with the Aqrab Masjid app:\n") +
             "\n\n(" + Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE + " · " + ver + ")"
         openUrl(Config.WHATSAPP_URL + "?text=" + Uri.encode(text))
+    }
+
+    /** QR code of the app, with a short text about it, to print or share. */
+    private fun qrDialog() {
+        val about = L.t("تطبيق مجاني يذكرك بالصلاة ويدلك على أقرب مسجد وأنت تسوق. شاركه والدال على الخير كفاعله",
+            "A free app that reminds you of prayer and guides you to the nearest mosque while you drive. Share it: who guides to good gets its reward.")
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(8), dp(22), 0)
+        }
+        box.addView(TextView(this).apply {
+            text = about; textSize = 16f; gravity = android.view.Gravity.CENTER; setLineSpacing(0f, 1.25f)
+            setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
+        })
+        box.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.qr_app); setBackgroundColor(Color.WHITE)
+            setPadding(dp(8), dp(8), dp(8), dp(8)); contentDescription = "QR"
+        }, LinearLayout.LayoutParams(dp(230), dp(230)).also { it.topMargin = dp(14) })
+        box.addView(TextView(this).apply {
+            text = Config.SITE_URL; textSize = 14f; gravity = android.view.Gravity.CENTER
+            setTextColor(getColor(R.color.text_secondary))
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(6) })
+        AlertDialog.Builder(this)
+            .setTitle(L.t("🔳 رمز QR للطباعة", "🔳 QR code to print"))
+            .setView(box)
+            .setPositiveButton(L.t("🖨️ ملف للطباعة", "🖨️ File to print")) { _, _ -> openUrl(Config.SITE_URL + "/print/aqrab-masjid-qr-card.pdf") }
+            .setNeutralButton(L.t("📤 شارك", "📤 Share")) { _, _ -> share() }
+            .setNegativeButton(L.t("إغلاق", "Close"), null)
+            .show()
     }
 
     /** Discover Islam: QR to show a friend, open the page, or share the link. */
@@ -1150,10 +1181,17 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.btnTheme)?.text = L.t("🎨 المظهر: ", "🎨 Look: ") + Look.label(Prefs.theme(this)) + "  ›"
         // Support center: icons only (the name is read aloud for blind users)
         for ((id, ic, ar, en) in listOf(Quad(R.id.btnWaHelp, R.drawable.ic_whatsapp, "واتساب للمساعدة", "WhatsApp help"),
-                Quad(R.id.btnTelegram, R.drawable.ic_telegram, "قناة تليجرام", "Telegram channel"), Quad(R.id.btnEmail, R.drawable.ic_mail, "البريد الإلكتروني", "Email")))
+                Quad(R.id.btnTelegram, R.drawable.ic_telegram, "تليجرام", "Telegram"), Quad(R.id.btnEmail, R.drawable.ic_mail, "البريد الإلكتروني", "Email")))
             findViewById<TextView>(id)?.apply {
-                text = ""; contentDescription = L.t(ar, en); tooltipText = L.t(ar, en); minHeight = dp(64)
-                setCompoundDrawablesRelativeWithIntrinsicBounds(0, ic, 0, 0); compoundDrawablePadding = 0
+                text = ""; contentDescription = L.t(ar, en); tooltipText = L.t(ar, en)
+                setCompoundDrawablesRelative(null, null, null, null); setPadding(0, 0, 0, 0)
+                layoutParams = layoutParams.also { it.height = dp(76) }
+                // Box + icon (44dp) drawn exactly in the middle
+                val box = getDrawable(R.drawable.bg_surface)!!.mutate()
+                val icon = getDrawable(ic)!!.mutate()
+                background = android.graphics.drawable.LayerDrawable(arrayOf(box, icon)).apply {
+                    setLayerGravity(1, android.view.Gravity.CENTER); setLayerSize(1, dp(44), dp(44))
+                }
             }
     }
 
@@ -2144,7 +2182,7 @@ class MainActivity : Activity() {
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
         findViewById<View>(R.id.tvServices).visibility = View.GONE
         b(R.id.tvGrpMosques, "المساجد", "Mosques")
-        b(R.id.tvGrpContact, "مركز الدعم", "Support center")
+        b(R.id.tvGrpContact, "مركز الدعم والتواصل", "Support and contact center")
         b(R.id.tileIslamText, "تعرّف على الإسلام", "Discover Islam")
         b(R.id.tvRecommended, "تطبيقات ومواقع ننصح بها", "Recommended apps and sites")
         b(R.id.btnPrivacy, "سياسة الخصوصية", "Privacy policy")
@@ -2169,7 +2207,7 @@ class MainActivity : Activity() {
         b(R.id.tileQiratText, "قيراط", "Qirat")
         b(R.id.btnQibla, "القبلة", "Qibla")
         b(R.id.tileShareText, "شارك التطبيق", "Share the app")
-        b(R.id.tileGcalText, "مشاركة الأذان والإقامة عبر التقويم", "Share adhan & iqama via calendar")
+        b(R.id.tileGcalText, "شارك أوقات الأذان والإقامة عبر التقويم", "Share adhan & iqama times via calendar")
         b(R.id.btnAtheerText, "إذاعة أثير", "Atheer Radio")
         b(R.id.btnHisnText, "حصن المسلم", "Hisn al-Muslim")
         b(R.id.tileAddText, "أضف مسجد", "Add a mosque")
@@ -2257,6 +2295,9 @@ class MainActivity : Activity() {
         home.addView(layoutTimes, lp(18)); home.addView(tvMethod)
         // 3. Quran and adhkar
         home.addView(quranRow, lp(14))
+        // 5. Virtues and rewards
+        home.addView(groupTitle(L.t("فضائل وأجور", "Virtues and rewards")), tlp())
+        home.addView(rewardsBtn, lp(10))
         // 4. Recommended apps and sites: Tarteel, Wahy, Hisn al-Muslim, Discover Islam (2 in a row)
         home.addView(recTitle)
         for (pair in recTiles.chunked(2)) {
@@ -2265,9 +2306,6 @@ class MainActivity : Activity() {
             if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
             home.addView(row, lp(8))
         }
-        // 5. Virtues and rewards
-        home.addView(groupTitle(L.t("فضائل وأجور", "Virtues and rewards")), tlp())
-        home.addView(rewardsBtn, lp(10))
         // 6. Settings: look, widgets, car
         home.addView(groupTitle(L.t("الإعدادات", "Settings")), tlp())
         themeV?.let { detach(it); home.addView(it, lp(10)) }
@@ -2278,14 +2316,20 @@ class MainActivity : Activity() {
         home.addView(contactTitle, tlp()); detach(contactRow); home.addView(contactRow, lp(10))
         // 8. Share: calendar, the app, QR code to print
         shareRow.findViewById<View>(R.id.tileGcal).let { g -> shareRow.removeView(g); shareRow.addView(g, 0) }
+        shareRow.findViewById<TextView>(R.id.tileGcalText)?.maxLines = 4
         home.addView(groupTitle(L.t("مشاركة", "Share")), tlp())
         detach(shareRow); home.addView(shareRow, lp(10))
-        home.addView(TextView(this).apply {
-            text = L.t("🔳 رمز QR للطباعة  ›", "🔳 QR code to print  ›"); textSize = 14f
-            setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
-            setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
-            setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Config.SITE_URL + "/#qr"))) } catch (_: Exception) {} }
-        }, lp(10))
+        shareRow.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
+            setBackgroundResource(R.drawable.bg_tile); minimumHeight = dp(112)
+            setPadding(dp(10), dp(10), dp(10), dp(10)); isClickable = true; isFocusable = true
+            addView(TextView(this@MainActivity).apply {
+                text = L.t("رمز QR للطباعة", "QR code to print"); textSize = 16f; maxLines = 2
+                gravity = android.view.Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
+                setTextColor(getColor(R.color.text_primary))
+            })
+            setOnClickListener { qrDialog() }
+        }, LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(10) })
         endViews.forEach { detach(it); home.addView(it, lp(10)) }
         home.addView(holder)
         // More radio stations: the Atheer app (mp3quran)

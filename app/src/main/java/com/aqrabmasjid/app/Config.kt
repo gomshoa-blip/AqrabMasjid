@@ -45,7 +45,7 @@ object Config {
      * Telegram channel for news and updates (support center).
      * Put the channel link here, e.g. "https://t.me/aqrabmasjid". Empty = the button says "coming soon".
      */
-    const val TELEGRAM_URL = ""
+    const val TELEGRAM_URL = "https://t.me/+966556633204"
 
     /** Discover Islam (many languages): link and QR in the support center. */
     const val DISCOVER_ISLAM_URL = "https://byenah.com/en/discover-islam"
@@ -66,6 +66,7 @@ object Config {
     /** Recommended Quran apps. */
     const val TARTEEL_PKG = "com.mmmoussa.iqra"
     const val WAHY_PKG = "com.logicdev.quran_reader"
+    const val HISN_PKG = "com.arabiait.hisnmuslim"
 
     /** Minutes after adhan for the iqama alert. */
     const val IQAMA_ALERT_AFTER_MIN = 7
