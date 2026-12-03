@@ -470,6 +470,8 @@ class MainActivity : Activity() {
                 tvStatus.setOnClickListener { startActivity(MapPickActivity.intent(this)) }
                 return@get
             }
+            // Get the nearby mosques ready now, so «أقرب مسجد» opens fast
+            MosqueRepo.nearby(this, loc.first, loc.second) { l -> if (!l.isNullOrEmpty()) RouteTimes.warm(loc.first, loc.second, l.take(10)) }
             tvStatus.text = ""
             tvStatus.setOnClickListener(null)
             renderTimes()

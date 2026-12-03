@@ -134,11 +134,23 @@ class MosquesActivity : Activity() {
     private fun load() {
         status.text = L.t("جاري البحث عن المساجد القريبة...", "Finding nearby mosques...")
         list.removeAllViews()
+        // Fast: show the list for the last saved place right away, then update with the fresh GPS
+        var shownAt: Pair<Double, Double>? = null
+        Prefs.location(this)?.let { saved -> shownAt = saved; show(saved, quick = true) }
         LocationHelper.get(this) { loc ->
             if (loc == null) {
-                status.text = L.t("اسمح للتطبيق بالموقع من الإعدادات", "Allow location for the app in Settings")
+                if (shownAt == null) status.text = L.t("اسمح للتطبيق بالموقع من الإعدادات", "Allow location for the app in Settings")
                 return@get
             }
+            val s0 = shownAt
+            // Same place and not driving: keep what is on screen
+            if (s0 != null && LocationHelper.heading() == null &&
+                MosqueRepo.distanceKm(loc.first, loc.second, s0.first, s0.second) < 0.3) return@get
+            show(loc, quick = false)
+        }
+    }
+
+    private fun show(loc: Pair<Double, Double>, quick: Boolean) {
             MosqueRepo.nearby(this, loc.first, loc.second) { result ->
                 if (isFinishing) return@nearby
                 list.removeAllViews()
@@ -173,7 +185,6 @@ class MosquesActivity : Activity() {
                 }
             }
         }
-    }
 
     private fun row(m: Mosque, r: RouteInfo?): View {
         val item = LinearLayout(this)

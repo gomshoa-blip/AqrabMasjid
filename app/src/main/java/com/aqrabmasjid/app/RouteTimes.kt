@@ -18,8 +18,22 @@ object RouteTimes {
     private val exec = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
+    // Last answer, reused when you are still near the same place (under 300 m) and it is fresh
+    @Volatile private var memo: Triple<Pair<Double, Double>, Long, Map<String, Pair<Int?, Double?>>>? = null
+
+    /** Get the times ready in the background (no screen). */
+    fun warm(lat: Double, lng: Double, list: List<Mosque>) = get(lat, lng, null, list) {}
+
     /** cb runs on the main thread. Each list item matches the mosque at the same index. */
     fun get(lat: Double, lng: Double, heading: Float?, list: List<Mosque>, cb: (List<RouteInfo>) -> Unit) {
+        val m0 = memo
+        if (m0 != null && System.currentTimeMillis() - m0.second < 3 * 60 * 1000 &&
+            MosqueRepo.distanceKm(lat, lng, m0.first.first, m0.first.second) < 0.3 &&
+            list.all { m0.third.containsKey("${it.lat},${it.lng}") }) {
+            cb(list.map { val v = m0.third["${it.lat},${it.lng}"]!!
+                RouteInfo(v.first, v.second, heading?.let { h -> isAhead(lat, lng, it.lat, it.lng, h) }) })
+            return
+        }
         exec.execute {
             var mins: List<Int?> = list.map { null }
             var kms: List<Double?> = list.map { null }
@@ -39,6 +53,8 @@ object RouteTimes {
                         if (d.isNull(i + 1)) null else maxOf(1, Math.round(d.getDouble(i + 1) / 60.0).toInt())
                     }
                     kms = list.indices.map { i -> if (m.isNull(i + 1)) null else m.getDouble(i + 1) / 1000.0 }
+                    memo = Triple(lat to lng, System.currentTimeMillis(),
+                        list.indices.associate { i -> "${list[i].lat},${list[i].lng}" to (mins[i] to kms[i]) })
                 }
             } catch (_: Exception) {
             }

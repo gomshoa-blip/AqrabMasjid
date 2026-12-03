@@ -1415,48 +1415,14 @@ function draw(fit){
 }
 
 // ---------- Nearest mosques page (before Google Maps) ----------
-let nearPos = null;
-function nearOpen(e){
-  e.preventDefault();
-  const a = lang === "ar";
-  $("nearH").textContent = a ? "🕌 أقرب المساجد" : "🕌 Nearest mosques";
-  $("nearClose").textContent = a ? "إغلاق" : "Close";
-  $("nearGm").textContent = a ? "🔎 ابحث في خرائط Google" : "🔎 Search in Google Maps";
-  $("nearGm").href = $("goNearest").href;
-  $("nearList").innerHTML = "";
-  $("nearSt").textContent = a ? "جاري البحث عن المساجد القريبة..." : "Finding nearby mosques...";
-  $("nearModal").hidden = false;
-  const run = (lat, lng, hd) => nearLoad(lat, lng, hd).catch(() => { $("nearSt").textContent = a ? "ما قدرنا نجيب المساجد الحين." : "Could not load mosques now."; });
-  const ml = manualLoc();
-  if (ml || !navigator.geolocation) { if (me) run(me[0], me[1], null); else $("nearSt").textContent = L().needLoc; return; }
-  navigator.geolocation.getCurrentPosition(p => {
-    const c = p.coords, hd = (c.heading != null && !isNaN(c.heading) && (c.speed || 0) >= 3) ? c.heading : null;
-    run(c.latitude, c.longitude, hd);
-  }, () => { if (me) run(me[0], me[1], null); else $("nearSt").textContent = L().needLoc; },
-  {enableHighAccuracy:true, timeout:10000, maximumAge:0});
-}
-function bearing(a, b, c, d){ const t = x => x*Math.PI/180, dl = t(d-b);
-  return (Math.atan2(Math.sin(dl)*Math.cos(t(c)), Math.cos(t(a))*Math.sin(t(c)) - Math.sin(t(a))*Math.cos(t(c))*Math.cos(dl))*180/Math.PI + 360) % 360; }
-async function nearLoad(lat, lng, hd){
-  const a = lang === "ar";
+// Fast: the list is fetched as soon as we know the location, and reused when you are still near the same place
+let nearCache = null;   // {lat, lng, t, list}
+const nearFresh = (lat, lng) => nearCache && Date.now() - nearCache.t < 180000 && km(lat, lng, nearCache.lat, nearCache.lng) < 0.3;
+async function nearFetch(lat, lng){
+  if (nearFresh(lat, lng)) return nearCache.list;
   let list = [];
   for (const r of [3000, 10000]) { list = await overpass(lat, lng, r); if (list.length >= 3) break; }
   list = list.sort((x,y)=>x.d-y.d).slice(0,10);
-  if (!list.length) { $("nearSt").textContent = a ? "ما لقينا مساجد قريبة." : "No mosques found nearby."; return; }
-  const show = () => {
-    $("nearList").innerHTML = list.map(m => {
-      const parts = [];
-      if (m.min != null) parts.push(a ? m.min + " دقيقة" : m.min + " min");
-      parts.push(distTxt(m.rk ?? m.d));
-      if (isJamiName(m)) parts.push("🕌 " + L().jamiTag);
-      if (hd != null) { let df = Math.abs(bearing(lat, lng, m.lat, m.lng) - hd); if (df > 180) df = 360 - df;
-        parts.push(df <= 90 ? (a ? "⬆️ أمامك" : "⬆️ Ahead") : (a ? "⬇️ خلفك" : "⬇️ Behind")); }
-      return `<div class="card"><div class="info"><h3>${esc(nm(m))}</h3><div class="d">${parts.join(" · ")}</div></div>
-        <a class="go" href="${dir(m)}" target="_blank" rel="noopener">${L().go}</a></div>`;
-    }).join("");
-  };
-  $("nearSt").textContent = a ? "جاري حساب الوقت بالسيارة..." : "Working out driving time...";
-  show();
   try {
     const pts = [[lat,lng], ...list.map(m => [m.lat, m.lng])].map(p => p[1] + "," + p[0]).join(";");
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 9000);
@@ -1466,10 +1432,52 @@ async function nearLoad(lat, lng, hd){
       if (du != null) m.min = Math.max(1, Math.round(du/60));
       if (ds != null) m.rk = ds/1000;
     });
-    list.sort((x,y) => (x.min ?? 1e9) - (y.min ?? 1e9) || x.d - y.d);
-    $("nearSt").textContent = list.some(m => m.min != null) ? (a ? "مرتّبة حسب وقت الوصول بالسيارة" : "Sorted by driving time") : "";
-  } catch(_) { $("nearSt").textContent = ""; }
-  show();
+  } catch(_) {}
+  list.sort((x,y) => (x.min ?? 1e9) - (y.min ?? 1e9) || x.d - y.d);
+  if (list.length) nearCache = {lat, lng, t: Date.now(), list};
+  return list;
+}
+function nearPrefetch(lat, lng){ if (!nearFresh(lat, lng)) nearFetch(lat, lng).catch(() => {}); }
+function bearing(a, b, c, d){ const t = x => x*Math.PI/180, dl = t(d-b);
+  return (Math.atan2(Math.sin(dl)*Math.cos(t(c)), Math.cos(t(a))*Math.sin(t(c)) - Math.sin(t(a))*Math.cos(t(c))*Math.cos(dl))*180/Math.PI + 360) % 360; }
+function nearShow(list, lat, lng, hd){
+  const a = lang === "ar";
+  if (!list.length) { $("nearSt").textContent = a ? "ما لقينا مساجد قريبة." : "No mosques found nearby."; $("nearList").innerHTML = ""; return; }
+  $("nearSt").textContent = list.some(m => m.min != null) ? (a ? "مرتّبة حسب وقت الوصول بالسيارة" : "Sorted by driving time") : "";
+  $("nearList").innerHTML = list.map(m => {
+    const parts = [];
+    if (m.min != null) parts.push(a ? m.min + " دقيقة" : m.min + " min");
+    parts.push(distTxt(m.rk ?? m.d));
+    if (isJamiName(m)) parts.push("🕌 " + L().jamiTag);
+    if (hd != null) { let df = Math.abs(bearing(lat, lng, m.lat, m.lng) - hd); if (df > 180) df = 360 - df;
+      parts.push(df <= 90 ? (a ? "⬆️ أمامك" : "⬆️ Ahead") : (a ? "⬇️ خلفك" : "⬇️ Behind")); }
+    return `<div class="card"><div class="info"><h3>${esc(nm(m))}</h3><div class="d">${parts.join(" · ")}</div></div>
+      <a class="go" href="${dir(m)}" target="_blank" rel="noopener">${L().go}</a></div>`;
+  }).join("");
+}
+function nearOpen(e){
+  e.preventDefault();
+  const a = lang === "ar";
+  $("nearH").textContent = a ? "🕌 أقرب المساجد والجوامع" : "🕌 Nearest mosques";
+  $("nearClose").textContent = a ? "إغلاق" : "Close";
+  $("nearGm").textContent = a ? "🔎 ابحث في خرائط Google" : "🔎 Search in Google Maps";
+  $("nearGm").href = $("goNearest").href;
+  $("nearList").innerHTML = "";
+  $("nearSt").textContent = a ? "جاري البحث عن المساجد القريبة..." : "Finding nearby mosques...";
+  $("nearModal").hidden = false;
+  const err = () => { if (!$("nearList").innerHTML) $("nearSt").textContent = a ? "ما قدرنا نجيب المساجد الحين." : "Could not load mosques now."; };
+  const run = (lat, lng, hd) => nearFetch(lat, lng).then(l => nearShow(l, lat, lng, hd)).catch(err);
+  // 1) Show right away from the last known place
+  if (me) run(me[0], me[1], null);
+  const ml = manualLoc();
+  if (ml || !navigator.geolocation) { if (!me) $("nearSt").textContent = L().needLoc; return; }
+  // 2) Then a fresh position: update only if you moved or are driving (for ahead / behind)
+  navigator.geolocation.getCurrentPosition(p => {
+    const c = p.coords, hd = (c.heading != null && !isNaN(c.heading) && (c.speed || 0) >= 3) ? c.heading : null;
+    if (me && hd == null && km(c.latitude, c.longitude, me[0], me[1]) < 0.3) return;
+    run(c.latitude, c.longitude, hd);
+  }, () => { if (!me) $("nearSt").textContent = L().needLoc; },
+  {enableHighAccuracy:true, timeout:8000, maximumAge:15000});
 }
 $("goNearest").addEventListener("click", nearOpen);
 $("nearClose").onclick = () => $("nearModal").hidden = true;
@@ -1545,6 +1553,7 @@ function got(lat, lng, at){
   $("goJami").href = `https://www.google.com/maps/search/%D8%AC%D8%A7%D9%85%D8%B9/@${lat},${lng},14z`;
   prayerTimes(lat, lng, "byLoc");
   setStatus("stOk");
+  setTimeout(() => nearPrefetch(lat, lng), 1500);   // get «أقرب مسجد» ready
   try { const s = savedLoc(); if (!s || Math.abs(s.lat - lat) > 1e-4 || Math.abs(s.lng - lng) > 1e-4) localStorage.setItem("myLoc", JSON.stringify({lat, lng, t: Date.now()})); } catch(_){}
   $("qiblaBtn").href = `/qibla/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}`;
 }
