@@ -1,1 +1,74 @@
-[]
+[
+ {
+  "id": "makkah",
+  "ar": "أذان الحرم المكي",
+  "en": "Makkah adhan",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Makkah.mp3"
+ },
+ {
+  "id": "alafasi",
+  "ar": "مشاري العفاسي",
+  "en": "Mishary Alafasy",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Mishary%20Alafasi.mp3"
+ },
+ {
+  "id": "zahrani",
+  "ar": "منصور الزهراني",
+  "en": "Mansour Al-Zahrani",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Mansoor%20Az-Zahrani.mp3"
+ },
+ {
+  "id": "qatami",
+  "ar": "ناصر القطامي",
+  "en": "Nasser Al-Qatami",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Nasser%20Alqatami.mp3"
+ },
+ {
+  "id": "hamathani",
+  "ar": "ماجد الحمداني",
+  "en": "Majed Al-Hamathani",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Majed%20Al-hamathani.mp3"
+ },
+ {
+  "id": "malki",
+  "ar": "حمدان المالكي",
+  "en": "Hamdan Al-Malki",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Hamdan%20Almalki.mp3"
+ },
+ {
+  "id": "arkani",
+  "ar": "إبراهيم الأركاني",
+  "en": "Ibrahim Al-Arkani",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Ibrahim%20Al-Arkani.mp3"
+ },
+ {
+  "id": "deghreri",
+  "ar": "حمد الدغريري",
+  "en": "Hamad Al-Deghreri",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Hamad%20Deghreri.mp3"
+ },
+ {
+  "id": "refaat",
+  "ar": "محمد رفعت",
+  "en": "Mohammad Refaat",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Mohammad%20Ref3at.mp3"
+ },
+ {
+  "id": "abdulbasit",
+  "ar": "عبد الباسط عبد الصمد",
+  "en": "Abdul Basit",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Abed%20Albase6.mp3"
+ },
+ {
+  "id": "minshawi",
+  "ar": "محمد صديق المنشاوي",
+  "en": "Mohammad Al-Minshawi",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Mohammad%20Almenshawy.mp3"
+ },
+ {
+  "id": "fajr_chebae",
+  "ar": "أذان الفجر (مالك شيبة)",
+  "en": "Fajr adhan (Malek Chebae)",
+  "url": "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Al-fajer%20-%20Malek%20chebae.mp3"
+ }
+]

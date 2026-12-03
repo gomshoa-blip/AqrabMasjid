@@ -279,6 +279,7 @@ class MainActivity : Activity() {
         travelBtn = moreBtn(L.t("🧳 صلاة المسافر: القصر والجمع  ›", "🧳 Prayer when travelling  ›")) {
             startActivity(Intent(this, TravelActivity::class.java)) }
         // Section 16: virtues and rewards
+        addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "🕌 Add a mosque  ›")) { addMosqueDialog() }
         rewardsBtn = moreBtn(L.t("🌿 فضائل وأجور: أحاديث صحيحة  ›", "🌿 Virtues and rewards: authentic hadith  ›")) {
             startActivity(Intent(this, RewardsActivity::class.java)) }
         // Home-screen widgets: own section
@@ -512,14 +513,17 @@ class MainActivity : Activity() {
         layoutTimes.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER
             addView(TextView(this@MainActivity).apply {
-                text = if (city != null) "📍 " + city
-                    else L.t("📍 لم نعرف اسم مكانك", "📍 Place name not found")
+                text = city ?: L.t("لم نعرف اسم مكانك", "Place name not found")
                 textSize = 19f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setTextColor(getColor(R.color.title_text))
+                setPadding(dp(14), dp(6), dp(14), dp(6))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat(); setColor(Color.TRANSPARENT)
+                    setStroke(dp(2), getColor(R.color.jami_gold)) }
             })
             addView(TextView(this@MainActivity).apply {
-                text = L.t("  ·  ✏️ غيّر", "  ·  ✏️ Change")
+                text = L.t("✏️ غيّر", "✏️ Change")
                 textSize = 15f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setTextColor(getColor(R.color.accent_text))
@@ -561,14 +565,9 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { Prefs.setManual(this@MainActivity, null, null); lastTableKey = ""; refresh() }
         }, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
-        // Hijri and Gregorian date, and the calendar (occasions, convert a date, fix the Hijri date)
-        layoutTimes.addView(TextView(this).apply {
-            text = PrayerCalc.hijriText(now) + "\n" + java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now))
-            textSize = 15f; gravity = android.view.Gravity.CENTER; setLineSpacing(0f, 1.2f)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(getColor(R.color.text_primary))
-            setPadding(dp(8), dp(4), dp(8), dp(4))
-        })
+        // Calendar section (own section after Quran and adhkar): today's Hijri and Gregorian date
+        calTile.text = PrayerCalc.hijriText(now) + "\n" + java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) +
+            L.t("\n📅 افتح التقويم  ›", "\n📅 Open the calendar  ›")
         layoutTimes.addView(row(L.t("الصلاة", "Prayer"), L.t("الأذان", "Adhan"), L.t("الإقامة", "Iqama"), header = true, highlight = false))
         for (p in day.list) {
             layoutTimes.addView(
@@ -644,16 +643,20 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { showPrayerPage() }
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-        layoutTimes.addView(TextView(this).apply {
-            text = L.t("📅 افتح التقويم", "📅 Open the calendar")
-            textSize = 16f; gravity = android.view.Gravity.CENTER
+    }
+
+    /** Calendar section: today's date, tap to open the calendar. */
+    private val calTile: TextView by lazy {
+        TextView(this).apply {
+            text = L.t("📅 افتح التقويم  ›", "📅 Open the calendar  ›")
+            textSize = 16f; gravity = android.view.Gravity.CENTER; setLineSpacing(0f, 1.3f)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(getColor(R.color.title_text))
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setPadding(dp(12), dp(14), dp(12), dp(14))
             setBackgroundResource(R.drawable.bg_station_idle)
             isClickable = true
             setOnClickListener { startActivity(Intent(this@MainActivity, CalendarActivity::class.java)) }
-        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        }
     }
 
     /** Prayer settings and alerts page (made in [orderHome], shown full screen). */
@@ -2237,6 +2240,7 @@ class MainActivity : Activity() {
     private lateinit var travelBtn: TextView
     private lateinit var calcBtn: TextView
     private lateinit var rewardsBtn: TextView
+    private lateinit var addMosqueBtn: TextView
     private lateinit var widgetsBtn: TextView
     private val travelBox: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL } }
 
@@ -2289,15 +2293,20 @@ class MainActivity : Activity() {
         hideViews.forEach { detach(it); holder.addView(it) }
         tvMore.visibility = View.GONE   // no "More" word above the recommended apps
 
-        // 1. Mosques (with water for mosques)
-        home.addView(mosqTitle); home.addView(mosqRow); home.addView(suqyaBtn, lp(10))
-        // 2. City, date and prayer table
+        // Mosques section removed (map of mosques and cemeteries): kept hidden only
+        holder.addView(mosqTitle); holder.addView(mosqRow)
+        // 1. City and prayer table (the radio is put first, below)
         home.addView(layoutTimes, lp(18)); home.addView(tvMethod)
-        // 3. Quran and adhkar
+        // 2. Quran and adhkar
         home.addView(quranRow, lp(14))
-        // 5. Virtues and rewards
+        // 3. Calendar
+        home.addView(groupTitle(L.t("التقويم", "Calendar")), tlp())
+        detach(calTile); home.addView(calTile, lp(10))
+        // 4. Virtues and rewards, add a mosque, water for mosques
         home.addView(groupTitle(L.t("فضائل وأجور", "Virtues and rewards")), tlp())
         home.addView(rewardsBtn, lp(10))
+        home.addView(addMosqueBtn, lp(10))
+        home.addView(suqyaBtn, lp(10))
         // 4. Recommended apps and sites: Tarteel, Wahy, Hisn al-Muslim, Discover Islam (2 in a row)
         home.addView(recTitle)
         for (pair in recTiles.chunked(2)) {
@@ -2339,11 +2348,10 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(10), dp(8), dp(10)); isClickable = true
             setOnClickListener { openStore(null, "Atheer Radio MP3Quran") }
         })
-        // The whole radio section lives inside «كل الخدمات», at the bottom (above about / privacy)
+        // The radio section is the first section inside «كل الخدمات»
         findViewById<ViewGroup>(R.id.radioSection)?.let { rs ->
             detach(rs); rs.setPadding(0, 0, 0, 0)
-            val at = endViews.map { home.indexOfChild(it) }.filter { it >= 0 }.minOrNull() ?: home.childCount
-            home.addView(rs, at, lp(24))
+            home.addView(rs, 0, lp(16))
         }
 
         // Prayer settings and alerts page
@@ -2391,14 +2399,15 @@ class MainActivity : Activity() {
         // One icon only: ⊞ (4 squares) opens all services, the two arrows close them
         findViewById<TextView>(R.id.tvMode).visibility = View.GONE
         findViewById<android.widget.ImageView>(R.id.icMode).apply {
-            setImageResource(R.drawable.ic_toggle_menu)
+            // Closed: 4 big squares (there is more below). Open: arrow down, two lines, arrow up.
+            setImageResource(if (drive) R.drawable.ic_grid else R.drawable.ic_toggle_menu)
             imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.jami_gold))
             contentDescription = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
-            layoutParams = layoutParams.also { it.width = dp(30); it.height = dp(30) }
+            layoutParams = layoutParams.also { val s = if (drive) dp(44) else dp(30); it.width = s; it.height = s }
             (parent as View).apply {
                 visibility = View.VISIBLE
                 background = null
-                layoutParams = layoutParams.also { it.width = dp(48); it.height = dp(48) }
+                layoutParams = layoutParams.also { val s = if (drive) dp(58) else dp(48); it.width = s; it.height = s }
             }
         }
         // The top part (green card, buttons) keeps the same size whether the services are open or not

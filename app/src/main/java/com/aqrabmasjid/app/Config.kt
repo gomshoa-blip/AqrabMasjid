@@ -45,7 +45,7 @@ object Config {
      * Telegram channel for news and updates (support center).
      * Put the channel link here, e.g. "https://t.me/aqrabmasjid". Empty = the button says "coming soon".
      */
-    const val TELEGRAM_URL = "https://t.me/+966556633204"
+    const val TELEGRAM_URL = "https://t.me/Aqrabmasjid"
 
     /** Discover Islam (many languages): link and QR in the support center. */
     const val DISCOVER_ISLAM_URL = "https://byenah.com/en/discover-islam"
