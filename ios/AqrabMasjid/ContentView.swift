@@ -31,7 +31,7 @@ struct ContentView: View {
         ScrollView {
             VStack(spacing: 12) {
                 topCard
-                BigButton(title: "🧭 خذني لأقرب مسجد", style: .gold) { goNearest() }
+                BigButton(title: "🧭 أقرب مسجد - جامع", style: .gold) { goNearest() }
                 BigButton(title: "📍 حدّث موقعي", style: .outline) { lm.refresh() }
                 if inRiyadh {
                     BigButton(title: "🤲 قيراط – مواقع الجنائز والمقابر في الرياض", style: .outline) {

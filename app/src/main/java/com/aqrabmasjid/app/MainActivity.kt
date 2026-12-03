@@ -183,7 +183,8 @@ class MainActivity : Activity() {
         // Nearest mosque / Jami: open Google Maps search
         // Nearest mosque: our list first (driving minutes, ahead / behind), then Google Maps
         findViewById<View>(R.id.btnGo).setOnClickListener { startActivity(Intent(this, MosquesActivity::class.java)) }
-        findViewById<View>(R.id.btnJami).setOnClickListener { MapsSearch.jami(this) }
+        // One button for mosques and Jami: the Jami button is hidden
+        findViewById<View>(R.id.btnJami).visibility = View.GONE
         // Services
         findViewById<View>(R.id.tileQuran).setOnClickListener { startActivity(Intent(this, QuranActivity::class.java)) }
         findViewById<View>(R.id.tileAdhkar).setOnClickListener { startActivity(Intent(this, AdhkarActivity::class.java)) }
@@ -2204,7 +2205,7 @@ class MainActivity : Activity() {
             View.LAYOUT_DIRECTION_RTL  // same layout in every language
         fun b(id: Int, ar: String, en: String) { findViewById<TextView>(id).text = L.t(ar, en) }
         findViewById<TextView>(R.id.btnLang).text = L.code()
-        b(R.id.btnGoText, "أقرب مسجد", "Nearest mosque")
+        b(R.id.btnGoText, "أقرب مسجد - جامع", "Nearest mosque - Jami")
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
         findViewById<View>(R.id.tvServices).visibility = View.GONE
         b(R.id.tvGrpMosques, "المساجد", "Mosques")
