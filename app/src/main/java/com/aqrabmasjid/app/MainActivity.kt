@@ -2576,18 +2576,31 @@ class MainActivity : Activity() {
         // Main screen = car part only. "More" opens the rest; "Hide" closes it.
         // Closed: the words «كل الخدمات». Open: only the "hide" icon (two arrows pointing in).
         // One icon only: ⊞ (4 squares) opens all services, the two arrows close them
-        findViewById<TextView>(R.id.tvMode).visibility = View.GONE
+        // Big, clear gold button: icon + words «كل الخدمات» / «إخفاء الخدمات»
+        findViewById<TextView>(R.id.tvMode).apply {
+            visibility = View.VISIBLE
+            text = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
+            textSize = 22f; setTextColor(Color.parseColor("#2A1E00")); typeface = royalFont
+        }
         findViewById<android.widget.ImageView>(R.id.icMode).apply {
-            // Closed: 4 big squares (there is more below). Open: arrow down, two lines, arrow up.
             setImageResource(if (drive) R.drawable.ic_grid else R.drawable.ic_close)   // 4 squares = open, X = close
-            imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#F6D46B"))
+            imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#0B3D2E"))
             contentDescription = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
-            layoutParams = layoutParams.also { val s = dp(44); it.width = s; it.height = s }
+            layoutParams = layoutParams.also { val s = dp(36); it.width = s; it.height = s }
             (parent as View).apply {
                 visibility = View.VISIBLE
                 background = null
-                layoutParams = layoutParams.also { val s = dp(58); it.width = s; it.height = s }
+                layoutParams = layoutParams.also { val s = dp(44); it.width = s; it.height = s }
             }
+        }
+        findViewById<View>(R.id.btnMode).apply {
+            layoutParams = layoutParams.also { it.height = dp(72) }
+            background = android.graphics.drawable.LayerDrawable(arrayOf(
+                android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setColor(Color.parseColor("#6E5005")) },
+                android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(Color.parseColor("#FFF3B0"), Color.parseColor("#F7D560"), Color.parseColor("#E5B321"), Color.parseColor("#C8920F"))).apply {
+                    cornerRadius = dp(20).toFloat(); setStroke(dp(1), Color.parseColor("#A97A08")) }
+            )).apply { setLayerInset(1, 0, 0, 0, dp(5)) }
         }
         // The top part (green card, buttons) keeps the same size whether the services are open or not
         val big = true

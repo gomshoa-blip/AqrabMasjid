@@ -491,6 +491,33 @@
   html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
   button,a,.tile,.rTog{touch-action:manipulation}
   @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  /* Top half fits the screen by itself: card shrinks or grows, the rest stays visible */
+  body .carPanel{height:calc(100dvh - var(--soonH,0px));min-height:520px}
+  body .carPanel .wrap2{min-height:0;padding-bottom:10px}
+  body .hero2{flex:1 1 0;min-height:250px;overflow:hidden}
+  body .heroRow{flex-wrap:nowrap;padding-top:40px;padding-bottom:12px;min-height:0}
+  /* Short screens: smaller radio box so the prayer card keeps its room */
+  /* Compact radio box in the top half */
+  body #radioBar{padding:8px 12px 10px;margin-top:10px}
+  body #radioBar .rPlay{width:56px;height:56px;min-height:0}
+  body #radioBar .rNameRow{min-height:0}
+  body #radioBar .rName{font-size:1.15rem}
+  body #radioBar .rCtl{margin-top:8px;padding:6px}
+  body #radioBar .rSt{min-height:44px;height:44px;font-size:.95rem}
+  body #radioBar .rRec{min-height:40px;margin-top:8px}
+  @media (max-height:860px){body #radioBar .rRec{display:none}}
+  @media (max-height:700px){body #radioBar .rCtl,body .hdate{display:none}}
+  @media (max-height:700px){body .cta2{height:84px} body .modeBtn{height:58px}}
+  body .cta2{height:clamp(84px,14dvh,140px);flex:none;margin-top:10px}
+  body #radioBar{flex:none}
+  /* Big, clear «كل الخدمات / إخفاء الخدمات» button */
+  .modeRow{margin-top:10px;flex:none}
+  body .modeBtn{width:100%;height:68px;border-radius:20px;gap:14px;justify-content:center;
+    background:linear-gradient(180deg,#FFF3B0 0%,#F7D560 30%,#E5B321 62%,#C8920F 100%);color:#2A1E00;border:1.5px solid #A97A08;
+    box-shadow:0 5px 0 #6E5005,0 10px 18px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.8);color-scheme:only light}
+  body .modeBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #6E5005,0 4px 8px rgba(0,0,0,.3)}
+  body .modeBtn svg.i.chev{width:40px;height:40px;color:#0B3D2E}
+  body .modeBtn .mbT{font-size:1.45rem;font-weight:700;color:#2A1E00}
   /* Stop the browser night mode (Brave/Chrome) from painting the gold button black */
   :root{color-scheme:light dark only}
   body .go2.gold,body .go2.gold *{color-scheme:only light}
@@ -1193,12 +1220,15 @@ function fitName(){
   if (ptArgs) heroReady();
   const drive = document.body.classList.contains("drive");
   const ringOn = !$("ringWrap").hidden;
-  const cap = ringOn ? (drive ? 64 : 46) : (drive ? 130 : 84);
+  let cap = ringOn ? (drive ? 64 : 46) : (drive ? 130 : 84);
+  const hh = ($("hero") || {}).clientHeight || 0; if (hh) cap = Math.min(cap, Math.max(40, hh * (ringOn ? .14 : .26)));
   el.style.fontSize = "100px";
   const w = el.scrollWidth || 1, avail = box.clientWidth || 1;
   el.style.fontSize = Math.max(28, Math.min(cap, 100 * avail / w * 0.95)) + "px";
 }
-addEventListener("resize", () => fitName());
+function soonFit(){ const c = $("carSection"); if (c) document.documentElement.style.setProperty("--soonH", c.offsetTop + "px"); }
+addEventListener("resize", () => { soonFit(); fitName(); });
+addEventListener("load", () => { soonFit(); fitName(); });
 // Mode: driving shows only the car part; the round button shows where it takes you
 const CHEV_DOWN = `<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5l8 8 8-8"/></svg>`;
 const MODE_TOGGLE = `<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5l8-8 8 8"/></svg>`;
@@ -1214,7 +1244,8 @@ function setMode(drive){
   try { localStorage.setItem("drive", drive ? "1" : "0"); } catch(_){}
   // Main view = car part only; "More" opens the rest, "Hide" closes it
   const b = $("modeBtn");
-  b.innerHTML = drive ? GRID4 : CLOSE_X;
+  const lbl = lang === "ar" ? (drive ? "كل الخدمات" : "إخفاء الخدمات") : (drive ? L().moreT : L().hideT);
+  b.innerHTML = (drive ? GRID4 : CLOSE_X) + `<span class="mbT">${lbl}</span>`;
   b.setAttribute("aria-label", drive ? L().moreT : L().hideT); b.title = b.getAttribute("aria-label");
   fitName();
 }

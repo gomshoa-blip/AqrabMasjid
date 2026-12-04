@@ -46,9 +46,18 @@ struct ContentView: View {
                     withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) { showAll.toggle() }
                     if showAll { DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { withAnimation { proxy.scrollTo("cards", anchor: .top) } } }
                 } label: {
-                    Image(systemName: showAll ? "xmark.circle.fill" : "square.grid.2x2.fill")
-                        .font(.system(size: 40)).foregroundColor(.brandGold)
-                        .frame(width: 58, height: 58)
+                    // Big, clear gold button with words
+                    HStack(spacing: 14) {
+                        Image(systemName: showAll ? "xmark.circle.fill" : "square.grid.2x2.fill")
+                            .font(.system(size: 30, weight: .bold))
+                        Text(showAll ? "إخفاء الخدمات" : "كل الخدمات").font(.custom("ReemKufi-Bold", size: 24))
+                    }
+                    .foregroundColor(Color(red: 0.16, green: 0.12, blue: 0))
+                    .frame(maxWidth: .infinity, minHeight: 72)
+                    .background(LinearGradient(colors: [Color(red: 1, green: 0.95, blue: 0.69), Color(red: 0.97, green: 0.84, blue: 0.38), Color(red: 0.9, green: 0.7, blue: 0.13), Color(red: 0.78, green: 0.57, blue: 0.06)], startPoint: .top, endPoint: .bottom))
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color(red: 0.66, green: 0.48, blue: 0.03), lineWidth: 1.5))
+                    .shadow(color: Color(red: 0.43, green: 0.31, blue: 0.02), radius: 0, y: 5)
                 }
                 .accessibilityLabel(showAll ? "إخفاء الخدمات" : "كل الخدمات")
                 if showAll {
