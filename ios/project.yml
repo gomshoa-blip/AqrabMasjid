@@ -38,3 +38,4 @@ targets:
         LSApplicationQueriesSchemes: [comgooglemaps]
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [ReemKufi-Bold.ttf]
+        UIBackgroundModes: [audio]

@@ -31,6 +31,9 @@ struct ContentView: View {
     @State private var showAll = false
     // Accordion: one card open, the others closed
     @State private var openCard: String? = "times"
+    @StateObject private var radio = RadioPlayer()
+    @State private var adhkarTab: Int?
+    @State private var web: WebPage?
 
     var body: some View {
         GeometryReader { geo in
@@ -83,6 +86,8 @@ struct ContentView: View {
         .onChange(of: phase) { p in
             if p == .active { lm.refresh(); Task { await Alerts.reschedule(nearest: mosques?.first) } }
         }
+        .fullScreenCover(item: $web) { p in SafariView(url: p.url).ignoresSafeArea() }
+        .sheet(item: Binding(get: { adhkarTab.map { AdhkarSheetID(tab: $0) } }, set: { adhkarTab = $0?.tab })) { a in AdhkarView(tab: a.tab) }
         .sheet(isPresented: $showNear) {
             if let l = loc {
                 NearSheet(mosques: mosques ?? [], here: lm.location, lat: l.lat, lng: l.lng,
@@ -191,11 +196,14 @@ struct ContentView: View {
 
     private struct Tab { let id: String; let icon: String; let title: String; let color: Color }
     private let tabs: [Tab] = [
-        Tab(id: "times", icon: "🕰️", title: "أوقات الصلاة", color: Color(red: 0.30, green: 0.64, blue: 0.35)),
-        Tab(id: "mosques", icon: "🕌", title: "المساجد", color: Color(red: 0.48, green: 0.24, blue: 0.37)),
-        Tab(id: "alerts", icon: "🔔", title: "التنبيهات", color: Color(red: 0.66, green: 0.47, blue: 0.77)),
-        Tab(id: "rewards", icon: "🌿", title: "فضائل وأجور", color: Color(red: 0.35, green: 0.39, blue: 0.90)),
-        Tab(id: "contact", icon: "💬", title: "تواصل معنا", color: Color(red: 0.88, green: 0.52, blue: 0.23)),
+        Tab(id: "radio", icon: "", title: "الإذاعات", color: .clear),
+        Tab(id: "times", icon: "", title: "أوقات الصلاة", color: .clear),
+        Tab(id: "quran", icon: "", title: "القرآن والأذكار", color: .clear),
+        Tab(id: "calendar", icon: "", title: "التقويم", color: .clear),
+        Tab(id: "rewards", icon: "", title: "فضائل وأجور", color: .clear),
+        Tab(id: "recommended", icon: "", title: "تطبيقات ومواقع ننصح بها", color: .clear),
+        Tab(id: "settings", icon: "", title: "الإعدادات", color: .clear),
+        Tab(id: "contact", icon: "", title: "تواصل معنا", color: .clear),
     ]
 
     /// Royal tab: deep green with gold line and gold words; gold when open.
@@ -225,10 +233,7 @@ struct ContentView: View {
         case "times":
             VStack(spacing: 12) {
                 timesCard
-                BigButton(title: "📍 حدّث موقعي", style: .outline) { lm.refresh() }
-                if inRiyadh {
-                    BigButton(title: "🤲 قيراط – مواقع الجنائز والمقابر في الرياض", style: .outline) { openURL(Config.qiratURL) }
-                }
+                SubTab(title: "حدّث موقعي") { lm.refresh() }
                 if lm.failed {
                     Text("اسمح للتطبيق بالموقع من الإعدادات لعرض المواقيت الدقيقة وأقرب المساجد.")
                         .font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
@@ -237,17 +242,51 @@ struct ContentView: View {
                     }
                 }
             }
-        case "mosques": mosquesSection
-        case "alerts": alertsSection
+        case "radio": RadioList(radio: radio)
+        case "quran":
+            VStack(spacing: 10) {
+                SubTab(title: "القرآن الكريم") { web = WebPage(url: Links.quran) }
+                SubTab(title: "أذكار الصباح") { adhkarTab = 0 }
+                SubTab(title: "أذكار المساء") { adhkarTab = 1 }
+                SubTab(title: "الأذكار بعد الصلاة") { adhkarTab = 2 }
+            }
+        case "calendar":
+            VStack(spacing: 10) {
+                SubTab(title: "التقويم الهجري والميلادي") { web = WebPage(url: Links.calendar) }
+            }
         case "rewards":
-            VStack(spacing: 12) {
-                BigButton(title: "➕ أضف مسجداً", style: .outline) { openURL(Config.addMosqueURL) }
-                BigButton(title: "💚 تبرّع عبر منصة إحسان", style: .outline) { openURL(Config.donateURL) }
+            VStack(spacing: 10) {
+                SubTab(title: "فضائل وأجور") { web = WebPage(url: Links.rewards) }
+                SubTab(title: "أضف مسجداً") { openURL(Links.addMosque) }
+                SubTab(title: "تبرّع عبر منصة إحسان") { openURL(Config.donateURL) }
                 Text("منصة إحسان الرسمية للعمل الخيري. التطبيق لا يجمع أي تبرعات.")
                     .font(.caption).foregroundColor(.secondary)
             }
+        case "recommended":
+            VStack(spacing: 10) {
+                SubTab(title: "سقيا المساجد: تبرع بالماء لمسجد") { web = WebPage(url: Links.suqya) }
+                SubTab(title: "ترتيل") { openURL(Links.tarteel) }
+                SubTab(title: "وحي") { openURL(Links.wahy) }
+                SubTab(title: "حصن المسلم") { web = WebPage(url: Links.hisn) }
+                SubTab(title: "تعرّف على الإسلام") { web = WebPage(url: Links.islam) }
+                if inRiyadh { SubTab(title: "قيراط – الجنائز والمقابر في الرياض") { openURL(Config.qiratURL) } }
+            }
+        case "settings":
+            VStack(spacing: 10) {
+                alertsSection
+                SubTab(title: "إعدادات التطبيق في الآيفون") {
+                    if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) }
+                }
+            }
         default:
-            BigButton(title: "📤 شارك التطبيق - الدال على الخير كفاعله", style: .green) { share() }
+            VStack(spacing: 10) {
+                SubTab(title: "واتساب") { openURL(Links.whatsapp) }
+                SubTab(title: "تيليجرام") { openURL(Links.telegram) }
+                SubTab(title: "البريد الإلكتروني") { openURL(Links.email) }
+                SubTab(title: "شارك التطبيق - الدال على الخير كفاعله") { share() }
+                SubTab(title: "عن أقرب مسجد") { web = WebPage(url: Links.about) }
+                SubTab(title: "سياسة الخصوصية") { web = WebPage(url: Links.privacy) }
+            }
         }
     }
 
@@ -413,3 +452,5 @@ struct IqamaSettings: View {
         }
     }
 }
+
+private struct AdhkarSheetID: Identifiable { let tab: Int; var id: Int { tab } }

@@ -1,0 +1,157 @@
+import SwiftUI
+import AVFoundation
+import SafariServices
+
+// MARK: - Links (same as the Android app and the site)
+enum Links {
+    static let quran = URL(string: "https://masjid.gomshoa.com/quran/")!
+    static let calendar = URL(string: "https://masjid.gomshoa.com/hijri/")!
+    static let rewards = URL(string: "https://masjid.gomshoa.com/rewards/")!
+    static let suqya = URL(string: "https://masjid.gomshoa.com/suqya/")!
+    static let addMosque = URL(string: "https://forms.gle/x7dxa6TpwfuavvsFA")!
+    static let tarteel = URL(string: "https://apps.apple.com/sa/app/id1391009396")!
+    static let wahy = URL(string: "https://apps.apple.com/sa/app/id1615454207")!
+    static let hisn = URL(string: "https://www.hisnmuslim.com/")!
+    static let islam = URL(string: "https://byenah.com/en/discover-islam")!
+    static let whatsapp = URL(string: "https://wa.me/966556512678")!
+    static let telegram = URL(string: "https://t.me/Aqrabmasjid")!
+    static let email = URL(string: "mailto:aqrabmasjid.app@gmail.com")!
+    static let about = URL(string: "https://masjid.gomshoa.com/about/")!
+    static let privacy = URL(string: "https://masjid.gomshoa.com/privacy/")!
+}
+
+// MARK: - Royal colors and font
+extension Color {
+    static let royalGreen = Color(red: 0.04, green: 0.24, blue: 0.18)
+    static let royalCream = Color(red: 0.96, green: 0.91, blue: 0.69)
+}
+extension Font {
+    static func royal(_ size: CGFloat) -> Font { .custom("ReemKufi-Bold", size: size) }
+}
+
+/// Sub tab: cream with a thin gold line, formal font, no icon.
+struct SubTab: View {
+    let title: String
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(.royal(19)).foregroundColor(.royalGreen)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold.opacity(0.6), lineWidth: 1.5))
+        }
+    }
+}
+
+// MARK: - Radio (same stations as the site)
+struct Station: Identifiable { let id: Int; let name: String; let url: URL }
+
+final class RadioPlayer: ObservableObject {
+    static let stations: [Station] = [
+        ("إذاعة القرآن الكريم – السعودية", "https://stream.radiojar.com/0tpy1h0kxtzuv"),
+        ("إذاعة السنة – السعودية", "https://radiosunna.radioca.st/stream"),
+        ("أذكار الصباح", "https://backup.qurango.net/radio/athkar_sabah"),
+        ("أذكار المساء", "https://backup.qurango.net/radio/athkar_masa"),
+        ("المختصر في تفسير القرآن", "https://backup.qurango.net/radio/mukhtasartafsir"),
+        ("في ظلال السيرة النبوية", "https://backup.qurango.net/radio/fi_zilal_alsiyra"),
+        ("قصص الأنبياء", "https://backup.qurango.net/radio/alanbiya"),
+        ("ترجمة معاني القرآن بالأوردية", "https://backup.qurango.net/radio/translation_quran_urdu_basit"),
+        ("ترجمة معاني القرآن بالإسبانية", "https://backup.qurango.net/radio/translation_quran_spanish_afs"),
+        ("ترجمة معاني القرآن بالفرنسية", "https://backup.qurango.net/radio/translation_quran_french"),
+    ].enumerated().map { Station(id: $0.offset, name: $0.element.0, url: URL(string: $0.element.1)!) }
+
+    @Published var playing: Int?
+    private var player: AVPlayer?
+
+    func toggle(_ i: Int) {
+        if playing == i { stop(); return }
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        player = AVPlayer(url: Self.stations[i].url)
+        player?.play()
+        playing = i
+    }
+    func stop() { player?.pause(); player = nil; playing = nil }
+}
+
+struct RadioList: View {
+    @ObservedObject var radio: RadioPlayer
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(RadioPlayer.stations) { s in
+                let on = radio.playing == s.id
+                Button { radio.toggle(s.id) } label: {
+                    HStack {
+                        Text(s.name).font(.royal(17)).foregroundColor(on ? .royalGreen : .royalGreen)
+                        Spacer()
+                        Image(systemName: on ? "stop.fill" : "play.fill").foregroundColor(on ? .royalGreen : .brandGold)
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(on ? Color.brandGold.opacity(0.35) : Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold.opacity(0.6), lineWidth: 1.5))
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Adhkar (Hisn Al-Muslim, works without internet)
+struct AdhkarView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State var tab: Int
+    @State private var left: [Int: Int] = [:]
+    private var list: [Dhikr] { [AdhkarData.morning, AdhkarData.evening, AdhkarData.afterPrayer][tab] }
+
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 10) {
+                Picker("", selection: $tab) {
+                    Text("الصباح").tag(0); Text("المساء").tag(1); Text("بعد الصلاة").tag(2)
+                }
+                .pickerStyle(.segmented).padding(.horizontal)
+                .onChange(of: tab) { _ in left = [:] }
+                ScrollView {
+                    VStack(spacing: 10) {
+                        ForEach(Array(list.enumerated()), id: \.offset) { i, d in
+                            let n = left[i] ?? d.count
+                            Button { if n > 0 { left[i] = n - 1; UIImpactFeedbackGenerator(style: .light).impactOccurred() } } label: {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text(d.text).font(.title3).foregroundColor(.primary)
+                                        .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                                    Text(n > 0 ? "اضغط للعد · بقي \(n)" : "✓ تم").font(.royal(15))
+                                        .foregroundColor(n > 0 ? .brandGold : .royalGreen)
+                                }
+                                .padding(14)
+                                .background(n > 0 ? Color.white : Color.brandGold.opacity(0.2))
+                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold.opacity(0.5), lineWidth: 1))
+                            }
+                        }
+                        Text("المصدر: حصن المسلم").font(.caption).foregroundColor(.secondary)
+                    }
+                    .padding()
+                }
+            }
+            .background(Color.brandBg.ignoresSafeArea())
+            .navigationTitle("الأذكار").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark.circle.fill") } } }
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+    }
+}
+
+// MARK: - In-app web page (Quran, calendar, rewards…)
+struct WebPage: Identifiable { let id = UUID(); let url: URL }
+
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let c = SFSafariViewController(url: url)
+        c.preferredControlTintColor = UIColor(red: 0.04, green: 0.24, blue: 0.18, alpha: 1)
+        return c
+    }
+    func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}
+}
