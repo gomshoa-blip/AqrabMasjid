@@ -2361,13 +2361,14 @@ class MainActivity : Activity() {
         if (v is TextView && v !is android.widget.Button && v.id != R.id.layoutTimes) { v.typeface = royalFont }
         if (v is ViewGroup && v.id != R.id.layoutTimes && v !== calBox) for (i in 0 until v.childCount) royalText(v.getChildAt(i))
     }
-    /** The open card fills the screen, leaving a small gap that shows a bit of the cards above and below. */
+    /** The open card is only as tall as its content (max 60% of the screen), so the other cards stay in view. */
     private fun accFit() {
         val sv = findViewById<View>(R.id.rootScroll)
         sv.post {
-            val head = accCards.firstOrNull()?.head?.height ?: dp(64)
-            val avail = (sv.height - sv.paddingTop - sv.paddingBottom - head - dp(34) * 2 - dp(18)).coerceAtLeast(dp(220))
-            accCards.forEach { c -> if (c.box.maxH != avail) { c.box.maxH = avail; c.box.minimumHeight = avail; c.box.requestLayout() } }
+            // The open card takes only the space it needs (at most 60% of the screen); longer content scrolls with a visible bar.
+            val avail = ((sv.height - sv.paddingTop - sv.paddingBottom) * 0.6).toInt().coerceAtLeast(dp(220))
+            accCards.forEach { c -> if (c.box.maxH != avail || c.box.minimumHeight != 0) { c.box.maxH = avail; c.box.minimumHeight = 0
+                c.box.isVerticalScrollBarEnabled = true; c.box.isScrollbarFadingEnabled = false; c.box.requestLayout() } }
         }
     }
 

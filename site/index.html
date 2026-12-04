@@ -391,7 +391,8 @@
   .rTog{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:24px 0 4px;padding:14px;border-radius:16px;background:var(--sf);border:1.5px solid rgba(201,162,39,.45);color:var(--tx);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
   .rTog .chv{color:#C9A227;transition:transform .2s}.rTog[aria-expanded="true"] .chv{transform:rotate(180deg)}
   #radSec[hidden],.fold[hidden]{display:none}
-  .fold{margin-top:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .fold{margin-top:8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#C9A227 transparent}
+  .fold::-webkit-scrollbar{width:6px}.fold::-webkit-scrollbar-thumb{background:#C9A227;border-radius:6px}.fold::-webkit-scrollbar-track{background:transparent}
   #acc .rTog{margin:10px 0 0}
   /* X inside a circle (like Gboard) */
   .xc{width:1.35em;height:1.35em;vertical-align:middle;display:inline-block}
@@ -2367,9 +2368,11 @@ $("rMore").addEventListener("click", () => { drawRadio(); drawFav(); $("radioMod
 const ACC = [...document.querySelectorAll("#acc > .rTog[data-fold]")];
 function accFit(){
   const b = ACC.find(x => !$(x.dataset.fold).hidden); if (!b) return;
-  const o = $(b.dataset.fold), PEEK = 34;   // small gap: shows a bit of the cards above and below
-  const h = Math.max(220, window.innerHeight - b.offsetHeight - PEEK * 2 - 8);
-  o.style.height = h + "px"; o.style.maxHeight = h + "px"; o.style.overflowY = "auto";
+  const o = $(b.dataset.fold);
+  // The open card takes only the space it needs (at most 60% of the screen),
+  // so the other cards stay in view. Longer content scrolls with a visible bar.
+  const h = Math.max(220, Math.round(window.innerHeight * 0.6));
+  o.style.height = ""; o.style.maxHeight = h + "px"; o.style.overflowY = "auto";
 }
 function accOpen(id, scroll){
   ACC.forEach(b => { const s = $(b.dataset.fold), on = b.dataset.fold === id && s.hidden;
