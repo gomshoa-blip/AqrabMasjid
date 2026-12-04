@@ -46,6 +46,11 @@ object MosqueRepo {
     private val RX_ROOM = Regex("مصلى|مصلي|مصلّى|prayer\\s*room|musall?a|surau|mescit|namazgah", RegexOption.IGNORE_CASE)
     private val RX_JAMI = Regex("جامع|jami|jame|cami\\b|grand mosque|friday", RegexOption.IGNORE_CASE)
 
+    // Backup search has no religion tag: keep only names that look Muslim
+    private val RX_MUSLIM = Regex("مسجد|جامع|مصل|masjid|masjed|mosque|musall?a|jami|jame|cami|mescit|surau|islam|moschee|mosquée|mezquita", RegexOption.IGNORE_CASE)
+    private val RX_OTHER = Regex("church|chapel|cathedral|kingdom hall|jehovah|temple|synagogue|gurdwara|mandir|buddh|hindu|parish|kirche|église|iglesia|كنيسة|معبد|كاتدرائية", RegexOption.IGNORE_CASE)
+    fun isMuslimName(name: String) = RX_MUSLIM.containsMatchIn(name) && !RX_OTHER.containsMatchIn(name)
+
     fun kindOf(name: String, tags: JSONObject?): String? {
         fun t(k: String) = tags?.optString(k).orEmpty()
         if (RX_WOMEN.containsMatchIn(name) || t("female") == "yes" || t("women") == "yes" || t("gender") == "female") return "women"
@@ -207,7 +212,8 @@ object MosqueRepo {
             val lo = c.optDouble(0)
             val la = c.optDouble(1)
             if (la.isNaN() || lo.isNaN()) continue
-            val name = f.optJSONObject("properties")?.optString("name")?.takeIf { it.isNotBlank() } ?: "مسجد"
+            val name = f.optJSONObject("properties")?.optString("name")?.takeIf { it.isNotBlank() } ?: continue
+            if (!isMuslimName(name)) continue
             out += Mosque(name, la, lo, distanceKm(lat, lng, la, lo))
         }
         return out
@@ -221,7 +227,8 @@ object MosqueRepo {
             val lo = o.optString("lon").toDoubleOrNull() ?: continue
             val name = o.optString("name").takeIf { it.isNotBlank() }
                 ?: o.optString("display_name").substringBefore(",").takeIf { it.isNotBlank() }
-                ?: "مسجد"
+                ?: continue
+            if (!isMuslimName(name)) continue
             out += Mosque(name, la, lo, distanceKm(lat, lng, la, lo))
         }
         return out
