@@ -22,6 +22,7 @@ class QuranActivity : Activity() {
 
     private lateinit var web: WebView
     private lateinit var audio: QuranAudio
+    private lateinit var mic: QuranMic
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +41,9 @@ class QuranActivity : Activity() {
         // Saved recitation (listen without internet)
         audio = QuranAudio(this, web)
         web.addJavascriptInterface(audio, "AqrabAudio")
+        // «صحّح تلاوتي» (trial): speech to text for the mushaf page
+        mic = QuranMic(this, web)
+        web.addJavascriptInterface(mic, "AqrabMic")
         // Tafsir text (the phone gets it, no browser limits) and sharing an ayah
         web.addJavascriptInterface(QuranNet(this, web), "AqrabNet")
         // Reading progress for the khatma widget
@@ -96,6 +100,17 @@ class QuranActivity : Activity() {
         }
     }
 
+    override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
+        super.onRequestPermissionsResult(code, perms, res)
+        if (code == QuranMic.REQ) mic.onPermission(res.isNotEmpty() && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED)
+    }
+
+    // Leaving the screen stops the microphone (and gives the sound back)
+    override fun onPause() {
+        super.onPause()
+        if (mic.pause()) try { web.evaluateJavascript("window.micStop && micStop()", null) } catch (_: Exception) {}
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
@@ -103,6 +118,7 @@ class QuranActivity : Activity() {
 
     override fun onDestroy() {
         audio.cancel()
+        mic.end()
         web.destroy()
         super.onDestroy()
     }

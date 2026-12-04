@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Mushaf «صحّح تلاوتي» (trial): listen to the reader -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Quran radio keeps playing with the screen off -->
@@ -29,6 +31,10 @@
     <!-- So the widget can check that Google Maps is installed -->
     <queries>
         <package android:name="com.google.android.apps.maps" />
+        <!-- Speech to text for «صحّح تلاوتي» -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
     </queries>
 
     <application

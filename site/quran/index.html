@@ -338,6 +338,19 @@
   /* Auto scroll bar */
   #aspill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:6px;border:2px solid var(--gold);border-radius:999px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
   #aspill[hidden]{display:none}
+  #micpill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:7;width:min(94vw,440px);display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;border:2px solid var(--gold);border-radius:18px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  #micpill[hidden]{display:none}
+  body.mic #toast{bottom:150px}
+  #micDot{width:14px;height:14px;border-radius:50%;background:#aaa;flex:none}
+  #micDot.on{background:#C0392B;animation:micb 1.2s infinite}
+  @keyframes micb{50%{opacity:.3}}
+  #micT{flex:1;font:800 16px system-ui,sans-serif;color:var(--green)}
+  #micX{border:0;border-radius:12px;background:var(--gold);color:#fff;font:800 15px system-ui,sans-serif;padding:9px 14px}
+  #micpill small{width:100%;text-align:center;color:#B9770E;font-weight:800;font-size:13px}
+  #micpill #micH{color:var(--soft);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  :is(#sheet,.scopy) .mok{position:absolute;z-index:1;pointer-events:none;border-bottom:3px solid #2E9E5B}
+  :is(#sheet,.scopy) .mbad{position:absolute;z-index:1;border-radius:6px;pointer-events:none;background:rgba(192,57,43,.28);box-shadow:0 0 0 2px #C0392B}
+  :is(#sheet,.scopy) .mnow{position:absolute;z-index:1;border-radius:6px;pointer-events:none;box-shadow:0 0 0 2px var(--gold)}
   #aspill{transition:top .35s ease,bottom .35s ease}
   #aspill.up{bottom:auto;top:calc(env(safe-area-inset-top) + 14px)}
   #aspill button{min-width:46px;height:46px;border-radius:999px;border:0;background:var(--btn);color:var(--btnt);font:800 22px system-ui,sans-serif;padding:0 12px}
@@ -362,13 +375,21 @@
   <div class="mhd"><b>المزيد</b><button id="optsX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
   <section class="mc">
     <div class="mt"><i></i>الإعدادات</div>
-    <button id="bSound" class="tg"></button>
     <button id="bAwake" class="tg"></button>
     <button id="bWord" class="tg"></button>
+  </section>
+  <section class="mc">
+    <div class="mt"><i></i>التحميلات</div>
+    <button id="bDl" class="tg">⬇️ التحميلات: القراءة والاستماع بدون إنترنت</button>
+  </section>
+  <section class="mc">
+    <div class="mt"><i></i>تجريبي</div>
+    <button id="bMic" class="tg">🎤 صحّح تلاوتي (ميزة تجريبية)</button>
   </section>
   <div hidden><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button></div>
 </div></div>
 <div id="aspill" hidden><button id="asSlow" aria-label="أبطأ">−</button><span id="asLbl"></span><button id="asFast" aria-label="أسرع">+</button><button id="asGo" aria-label="إيقاف"></button></div>
+<div id="micpill" hidden><span id="micDot"></span><span id="micT"></span><button id="micX" aria-label="إيقاف">إيقاف</button><small>ميزة تجريبية، وقد لا تعطي النتائج المرجوة</small><small id="micH"></small></div>
 <div id="view"><div id="sheet"></div><button id="nextp">الصفحة التالية ←</button><div id="msg">جاري التحميل…</div></div>
 <div id="nav">
   <button id="bList"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 7h9M8 12h9M8 17h9"/><circle cx="5" cy="7" r=".6"/><circle cx="5" cy="12" r=".6"/><circle cx="5" cy="17" r=".6"/></svg></span><small>الفهرس</small><small id="pno" hidden></small></button>
@@ -468,6 +489,8 @@ function loadFont(name){
   if (fonts[name]) return fonts[name];
   const file = name + (name === HDR ? "" : "_W") + ".woff2";
   fonts[name] = (async () => {
+    // Saved for reading without internet (التحميلات)?
+    try { if ("caches" in window) { const r = await caches.match(CDN[0] + file); if (r) { const f = new FontFace(name, await r.arrayBuffer()); await f.load(); document.fonts.add(f); return; } } } catch(_){}
     for (const base of CDN) {
       try { const f = new FontFace(name, `url(${base}${file})`); await f.load(); document.fonts.add(f); return; } catch(_){}
     }
@@ -607,7 +630,10 @@ const STEPS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4];
 $("zIn").onclick = e => { e.stopPropagation(); setScale(STEPS.find(x => x > scale + 0.01) || SMAX); };
 $("zOut").onclick = e => { e.stopPropagation(); setScale([...STEPS].reverse().find(x => x < scale - 0.01) || SMIN); };
 $("nextp").onclick = e => { e.stopPropagation(); turn(1); };
-function go(p){ p = Math.min(604, Math.max(1, p)); if (p !== page) { page = p; render(); } }
+// While the recitation plays, the page being read stays on screen: no turning by hand
+function locked(){ return active && cur && !surahMode() && (!player.paused || player.ended); }
+function lockMsg(){ toast("🔒 الصفحة تتبع التلاوة. أوقف التلاوة لتقليب الصفحات"); }
+function go(p, force){ p = Math.min(604, Math.max(1, p)); if (p === page) return true; if (!force && locked()) { lockMsg(); return false; } page = p; render(); return true; }
 
 // ---- Night mode ----
 let theme = store.get("qtheme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -755,7 +781,7 @@ function place(c, p, v){
   const old = allMarks()[c];
   const put = () => {
     setMark(c, {p, v: v || "", t: Date.now()});
-    buzz(40); paperSound(0.35);
+    buzz(40);
     toast(MC[c][2] + " " + (v ? ayaName(v) : "صفحة " + AR(p)));
     $("gomark").hidden = true;
     showMarks();
@@ -893,7 +919,9 @@ function fillList(){
       return `<div class="s${+h === cur ? " cur" : ""}" data-p="${pg}"><span class="no"><i>${AR(h)}</i></span><span class="nm2">الحزب ${AR(h)}<small>الجزء ${AR(x[1])} · سورة ${D.s[x[2]-1][0]}</small></span><span>صفحة ${AR(pg)}</span></div>`; }).join("");
   } else if (tab === "r") {
     html = rcBox() + `<div class="rh">اختر القارئ</div>` + [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<div class="s${id === reciter ? " on" : ""}" data-r="${id}"><span>${n}</span><span>${id === reciter ? "✓ المختار" : ""}</span></div>`).join("")
-      + `` + dlBox();
+      + `<div class="dlb"><button class="dlbtn" data-dl="open">⬇️ التحميلات: الاستماع والقراءة بدون إنترنت</button></div>`;
+  } else if (tab === "d") {
+    html = `<div class="dlb"><h2 style="font-size:20px!important">⬇️ التحميلات</h2><div class="dlt">ما تحمّله هنا يعمل بدون إنترنت</div></div>` + pgBox() + dlBox() + savedBox();
   } else { fillMarks($("slist")); return; }
   $("slist").innerHTML = html;
 }
@@ -970,7 +998,6 @@ let lastTurn = null;
 function endTurn(t, done){
   if (t.ending) return; t.ending = true;
   const from = t.p, to = done ? 1 : 0, start = performance.now(), dur = 520 * Math.abs(to - from) + 160;
-  if (done && !t.sounded) paperSound(0.9);
   const step = now => {
     const k = Math.min(1, (now - start) / dur);
     const e = from === 0 && to === 1 ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);   // a finger let go: keep going, slow down at the end
@@ -980,58 +1007,6 @@ function endTurn(t, done){
     t.el.box.remove();
   };
   requestAnimationFrame(step);
-}
-
-// ---- Paper sound (made in the browser, no file to download) ----
-let actx = null, soundOn = store.get("qsound", "1") === "1";
-function audio(){
-  if (!soundOn) return null;
-  try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === "suspended") actx.resume();
-    return actx;
-  } catch(_) { return null; }
-}
-// Thin mushaf paper: a soft, warm "swish" with a light touch of paper at the end (no hiss).
-// The sound is made once, then played again with a tiny change each time so it never sounds the same.
-let paperBuf = null;
-function makePaper(ac){
-  const sr = ac.sampleRate, len = 0.55, n = Math.floor(sr * len);
-  const buf = ac.createBuffer(1, n, sr), d = buf.getChannelData(0);
-  let b0 = 0, b1 = 0, b2 = 0, lp = 0, lp2 = 0;
-  for (let i = 0; i < n; i++) {
-    const x = i / n, tm = i / sr;
-    // pink noise (soft, not sharp)
-    const w = Math.random() * 2 - 1;
-    b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527;
-    let s = (b0 + b1 + b2 + w * 0.1848) * 0.18;
-    // the page slides: rises gently, then fades out
-    const swish = tm < 0.14 ? Math.pow(tm / 0.14, 1.6) : Math.pow(Math.max(0, 1 - (tm - 0.14) / 0.36), 2.2);
-    // a light touch when the page lands (low and short)
-    lp += 0.06 * (w - lp); lp2 += 0.06 * (lp - lp2);
-    const land = tm > 0.3 && tm < 0.4 ? Math.sin((tm - 0.3) / 0.1 * Math.PI) : 0;
-    // a few very small, quiet paper grains
-    const grain = Math.random() < 0.0025 ? (Math.random() - 0.5) * 0.25 * swish : 0;
-    d[i] = s * swish + lp2 * 2.2 * land + grain;
-    if (x > 0.97) d[i] *= (1 - x) / 0.03;
-  }
-  return buf;
-}
-function paperSound(v){
-  const ac = audio(); if (!ac) return;
-  try {
-    if (!paperBuf) paperBuf = makePaper(ac);
-    const t0 = ac.currentTime;
-    const src = ac.createBufferSource(); src.buffer = paperBuf;
-    src.playbackRate.value = 0.92 + Math.random() * 0.16;
-    // warm band of the paper sound: cut the low rumble and the sharp hiss
-    const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280;
-    const bp = ac.createBiquadFilter(); bp.type = "peaking"; bp.frequency.value = 1800; bp.Q.value = 0.8; bp.gain.value = 4;
-    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(3200, t0); lp.frequency.linearRampToValueAtTime(5200, t0 + 0.15); lp.frequency.linearRampToValueAtTime(2600, t0 + 0.5);
-    const g = ac.createGain(); g.gain.value = 0.1 * (v || 1);
-    src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(g); g.connect(ac.destination);
-    src.start(t0);
-  } catch(_) {}
 }
 
 function startTurn(dir){
@@ -1044,12 +1019,12 @@ function startTurn(dir){
   return t;
 }
 // Buttons and arrow keys also turn the page
-function turn(dir){
+function turn(dir, force){
+  if (!force && locked()) { lockMsg(); return; }
   if (lastTurn && !lastTurn.ending) endTurn(lastTurn, true);
   const t = startTurn(dir); if (t) endTurn(t, true);
 }
 view.addEventListener("touchstart", e => {
-  audio();
   // A turn left half-way (touch lost): finish it now
   if (lastTurn && !lastTurn.ending && !(T && T.mode === "turn")) endTurn(lastTurn, lastTurn.p > 0.25);
   if (!$("list").hidden || marking) { T = null; return; }
@@ -1082,12 +1057,11 @@ addEventListener("touchmove", e => {
     const dir = dx > 0 ? 1 : -1;
     // Zoomed: turn only from the edge of the page, else the finger moves the page
     const atEdge = dir > 0 ? T.ed.left : T.ed.right;
-    if (horiz && active && !player.paused) { if (!T.warned) { T.warned = 1; toast("🔒 الصفحة تتقلب مع التلاوة"); } T.mode = "pan"; return; }
+    if (horiz && locked()) { if (!T.warned) { T.warned = 1; lockMsg(); } T.mode = "pan"; return; }
     if (horiz && atEdge && !(lastTurn && !lastTurn.ending)) {
       const t = startTurn(dir);
       if (!t) { T.mode = "pan"; return; }
       T.mode = "turn"; T.t = t; T.x0 = x;
-      paperSound(0.9); t.sounded = true;
     } else { T.mode = "pan"; return; }
   }
   if (T.mode === "turn") {
@@ -1111,7 +1085,7 @@ addEventListener("touchend", e => {
   T = null;
 });
 addEventListener("touchcancel", () => { if (T && T.mode === "turn") endTurn(T.t, T.t.p > 0.5); if (T && T.mode === "pinch") { $("sheet").style.transform = ""; } T = null; });
-addEventListener("keydown", e => { if (active && !player.paused) return; if (e.key === "ArrowLeft") turn(1); if (e.key === "ArrowRight") turn(-1); });
+addEventListener("keydown", e => { if (locked()) return; if (e.key === "ArrowLeft") turn(1); if (e.key === "ArrowRight") turn(-1); });
 $("bList").onclick = () => { if (tab === "m") tab = "s"; fillList(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
 $("bMarks").onclick = () => { tab = "m"; fillList(); $("list").hidden = false; };
 $("q").addEventListener("input", fillList);
@@ -1135,9 +1109,6 @@ document.addEventListener("visibilitychange", readAwake);
 readAwake();
 $("close").onclick = () => $("list").hidden = true;
 new MutationObserver(() => { if ($("list").hidden) $("list").classList.remove("solo"); }).observe($("list"), {attributes: true, attributeFilter: ["hidden"]});
-function soundBtn(){ $("bSound").textContent = soundOn ? "🔊 صوت تقليب الورق: يعمل" : "🔇 صوت تقليب الورق: متوقف"; }
-$("bSound").onclick = () => { soundOn = !soundOn; store.set("qsound", soundOn ? "1" : "0"); soundBtn(); if (soundOn) paperSound(0.8); };
-soundBtn();
 // Turning the phone: redraw to fit the new screen
 let rt; const relayout = () => { clearTimeout(rt); rt = setTimeout(() => { if (D && $("msg").style.display === "none") layout(); }, 150); };
 addEventListener("resize", relayout);
@@ -1197,16 +1168,18 @@ let dlNow = null;   // {label, done, total}
 function kbps(){ const m = reciter.match(/(\d+)kbps/i); return m ? +m[1] : 128; }
 function fullMB(){ return Math.round(kbps() * 7.9); }   // about 18 hours of recitation
 function dlBox(){
-  if (surahMode()) return `<div class="dlb"><h2>⬇️ الاستماع بدون إنترنت</h2><div class="empty">التحميل غير متاح لهذا القارئ حاليًا.</div></div>`;
-  if (!NAT) return `<div class="dlb"><h2>⬇️ الاستماع بدون إنترنت</h2><div class="empty">تحميل السور متاح في تطبيق «أقرب مسجد» على الجوال.</div></div>`;
+  if (surahMode()) return `<div class="dlb"><h2>🎧 التلاوة الصوتية</h2><div class="empty">التحميل غير متاح لهذا القارئ حاليًا. اختر قارئًا آخر من «التلاوة».</div></div>`;
+  if (!NAT) return `<div class="dlb"><h2>🎧 التلاوة الصوتية</h2><div class="empty">تحميل التلاوة الصوتية متاح في تطبيق «أقرب مسجد» على الجوال.</div></div>`;
   const mb = NAT.sizeMB(reciter), busy = NAT.busy();
-  let h = `<div class="dlb"><h2>⬇️ الاستماع بدون إنترنت – ${recName()}</h2>`;
+  let h = `<div class="dlb"><h2>🎧 التلاوة الصوتية – ${recName()}</h2>`;
   if (busy && dlNow) h += `<div class="dlp"><div style="width:${Math.round(dlNow.done / Math.max(1, dlNow.total) * 100)}%"></div></div><div class="dlt">${dlNow.label}: ${AR(dlNow.done)} من ${AR(dlNow.total)}</div><button class="dlbtn" data-dl="stop">⏹ إيقاف التحميل</button>`;
   else h += `<button class="dlbtn" data-dl="cur">⬇️ تحميل السورة الحالية (${"سورة " + D.s[(cur ? +cur.split(":")[0] : D.p[page-1][2]) - 1][0]})</button>` +
     `<button class="dlbtn" data-dl="pick">⬇️ اختر سورة للتحميل</button>` +
     `<button class="dlbtn" data-dl="all">⬇️ تحميل القارئ كاملًا (تقريبًا ${AR(fullMB())} ميجابايت)</button>`;
   h += `<div class="dlt">المحفوظ في الجوال لهذا القارئ: ${AR(mb)} ميجابايت</div>`;
   if (mb > 0 && !busy) h += `<button class="dlbtn red" data-dl="del">🗑 حذف تحميلات هذا القارئ</button>`;
+  if (!busy) h += `<div class="dlt">لتحميل قارئ آخر اختره هنا:</div><select id="dlRec" style="width:100%;min-height:46px;border:2px solid var(--gold);border-radius:12px;font:700 16px system-ui,sans-serif;background:var(--panel);color:var(--green)">` +
+    RECITERS.filter(r => !r[0].startsWith("SURAH:")).map(([id, n]) => `<option value="${id}"${id === reciter ? " selected" : ""}>${n}</option>`).join("") + `</select>`;
   return h + `</div>`;
 }
 function startDl(surahs, label){
@@ -1216,13 +1189,13 @@ function startDl(surahs, label){
   if (!ok) { toast("تعذر بدء التحميل"); return; }
   dlNow = {label, done: 0, total: 1};
   toast("⬇️ بدأ التحميل: " + label);
-  if (!$("list").hidden && tab === "r") fillList();
+  if (!$("list").hidden && tab === "d") fillList();
 }
-window.dlProgress = (done, total, failed) => { if (dlNow) { dlNow.done = done; dlNow.total = total; } if (!$("list").hidden && tab === "r") fillList(); };
+window.dlProgress = (done, total, failed) => { if (dlNow) { dlNow.done = done; dlNow.total = total; } if (!$("list").hidden && tab === "d") fillList(); };
 window.dlDone = (stopped, failed) => {
   const l = dlNow ? dlNow.label : ""; dlNow = null;
   toast(stopped ? "⏹ توقف التحميل" : failed ? "اكتمل التحميل، وتعذر " + AR(failed) + " ملف. أعد المحاولة لاحقًا" : "✅ اكتمل تحميل " + l + " – تقدر تسمعه بدون إنترنت");
-  if (!$("list").hidden && tab === "r") fillList();
+  if (!$("list").hidden && tab === "d") fillList();
 };
 function pickSurah(){
   const rows = D.s.map(([n], i) => {
@@ -1239,6 +1212,11 @@ document.addEventListener("click", e => {
     if (k === "cur") startDl([s0], "سورة " + D.s[s0 - 1][0]);
     else if (k === "pick") pickSurah();
     else if (k === "back") fillList();
+    else if (k === "open") openDl();
+    else if (k === "pgget") pgGet();
+    else if (k === "pgstop") pg.stop = true;
+    else if (k === "pgdel") ask("حذف صفحات المصحف المحفوظة؟\nستحتاج الإنترنت للقراءة بعدها.", [["نعم، احذف", "red", () => caches.delete(OFF).then(() => { pg.have = 0; toast("🗑 حُذفت صفحات المصحف"); fillList(); })], ["لا", "", null]]);
+    else if (k.startsWith("rm:")) { const id = k.slice(3); ask("حذف تحميلات صوت " + RECITERS.find(r => r[0] === id)[1] + "؟", [["نعم، احذف", "red", () => { NAT.remove(id, 0); toast("🗑 حُذفت التحميلات"); fillList(); }], ["لا", "", null]]); }
     else if (k === "stop") NAT && NAT.cancel();
     else if (k === "all") ask("تحميل كل القرآن بصوت " + recName() + "\nالحجم تقريبًا " + AR(fullMB()) + " ميجابايت.\nيفضل على شبكة واي فاي، واترك صفحة المصحف مفتوحة حتى ينتهي.",
       [["نعم، حمّل الكل", "gold", () => startDl(AYAS.map((_, i) => i + 1), "القرآن كاملًا")], ["لا", "", null]]);
@@ -1246,7 +1224,7 @@ document.addEventListener("click", e => {
     return;
   }
   const d = e.target.closest("[data-dls]");
-  if (d) { e.stopPropagation(); const n = +d.dataset.dls; startDl([n], "سورة " + D.s[n - 1][0]); tab = "r"; fillList(); }
+  if (d) { e.stopPropagation(); const n = +d.dataset.dls; startDl([n], "سورة " + D.s[n - 1][0]); tab = "d"; fillList(); }
 }, true);
 
 // Number of ayahs in each surah
@@ -1260,7 +1238,7 @@ function pageOfV(v){
 function goAyah(v){
   if (!v) return;
   const p = pageOfV(v);
-  if (p !== page) { go(p); setTimeout(() => playAyah(v), 350); } else playAyah(v);
+  if (p !== page) { go(p, true); setTimeout(() => playAyah(v), 350); } else playAyah(v);
 }
 function stepAyah(d){
   if (!cur) return null;
@@ -1282,6 +1260,7 @@ function ayahsOn(p){
   return out;
 }
 function showPlaying(){
+  try { micDraw(); } catch(_){}
   const sheet = $("sheet");
   sheet.querySelectorAll(".pl").forEach(e => e.remove());
   if (cur && active && !surahMode()) colorAyah(sheet, cur, "pl");
@@ -1392,13 +1371,13 @@ player.addEventListener("ended", () => {
   }
   if (!n) { stopAudio(); toast("صدق الله العظيم"); return; }
   if (n.p !== page) {
-    // Turn the page only when the reader is on the page being recited
-    if (page === pageOfV(cur) && n.p === page + 1) { turn(1); setTimeout(() => playAyah(n.v), 350); }
-    else playAyah(n.v);
+    // The next ayah is on another page: always show the page being read
+    if (n.p === page + 1) turn(1, true); else go(n.p, true);
+    setTimeout(() => playAyah(n.v), 350);
   }
   else playAyah(n.v);
 });
-player.addEventListener("play", barInfo);
+player.addEventListener("play", () => { barInfo(); if (cur && !surahMode()) { const p = pageOfV(cur); if (p !== page) go(p, true); } });
 player.addEventListener("pause", barInfo);
 player.addEventListener("error", () => { if (active && player.getAttribute("src")) { toast("تعذر تشغيل التلاوة. تأكد من الإنترنت"); player.pause(); barInfo(); } });
 function setReciter(id){
@@ -1577,7 +1556,7 @@ function share(text){
 let QT = null, qtLoading = null;
 function loadText(){
   if (QT) return Promise.resolve(QT);
-  if (!qtLoading) qtLoading = fetch("text.json").then(r => r.json()).then(j => { QT = j; return j; }).catch(e => { qtLoading = null; throw e; });
+  if (!qtLoading) qtLoading = getJSON("text.json").then(j => { QT = j; return j; }).catch(e => { qtLoading = null; throw e; });
   return qtLoading;
 }
 async function ayahText(v){ const [s, a] = v.split(":").map(Number); try { await loadText(); return QT[s-1][a-1] || ""; } catch(_) { return ""; } }
@@ -1800,7 +1779,7 @@ setInterval(() => {
   if (!D || !active || !cur || surahMode() || player.paused || Date.now() - lastTouch < 6000) return;
   if (["list", "opts", "ask", "amenu", "tafs", "repd"].some(id => !$(id).hidden) || T || (lastTurn && !lastTurn.ending)) return;
   const p = pageOfV(cur);
-  if (p !== page) { go(p); return; }
+  if (p !== page) { go(p, true); return; }
   const el = $("sheet").querySelector(".wd") || $("sheet").querySelector(".pl");
   if (!el) return;
   const vb = view.getBoundingClientRect(), b = el.getBoundingClientRect();
@@ -1923,7 +1902,182 @@ function pageShown(){
 }
 function khFirst(){ const r = khRead(); for (let p = 1; p <= 604; p++) if (!r.has(p)) return p; return 1; }
 
-fetch("mushaf.json").then(r => r.json()).then(j => { D = j; render(); setTimeout(offerMark, 800); })
+// ================= Downloads: read and listen without internet =================
+function getJSON(f){
+  const u = new URL(f, location.href).href;
+  return fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); })
+    .catch(() => ("caches" in window ? caches.match(u) : Promise.resolve(null)).then(r => { if (!r) throw new Error("offline"); return r.json(); }));
+}
+const OFF = "quran-offline";
+let pg = {busy: false, stop: false, done: 0, total: 0, have: null};
+function pgList(){
+  const f = [...new Set(D.p.map(x => x[0]))].sort((a, b) => a - b).map(n => CDN[0] + fontName(n) + "_W.woff2");
+  return f.concat([CDN[0] + HDR + ".woff2", new URL("mushaf.json", location.href).href, new URL("text.json", location.href).href, location.origin + location.pathname]);
+}
+async function pgCount(){
+  try { const c = await caches.open(OFF), k = new Set((await c.keys()).map(r => r.url)); pg.have = pgList().filter(u => k.has(u)).length; }
+  catch(_) { pg.have = 0; }
+  if (!$("list").hidden && tab === "d") fillList();
+}
+function pgBox(){
+  let h = `<div class="dlb"><h2>📖 صفحات المصحف</h2>`;
+  if (!("caches" in window)) return h + `<div class="empty">هذا المتصفح لا يدعم حفظ الصفحات.</div></div>`;
+  const total = pgList().length;
+  if (pg.have === null) { pgCount(); return h + `<div class="dlt">…</div></div>`; }
+  if (pg.busy) h += `<div class="dlp"><div style="width:${Math.round(pg.done / Math.max(1, pg.total) * 100)}%"></div></div><div class="dlt">${AR(pg.done)} من ${AR(pg.total)}</div><button class="dlbtn" data-dl="pgstop">⏹ إيقاف التحميل</button>`;
+  else if (pg.have >= total) h += `<div class="dlt">✅ المصحف كاملًا محفوظ – تقدر تقرأ بدون إنترنت</div><button class="dlbtn red" data-dl="pgdel">🗑 حذف صفحات المصحف</button>`;
+  else h += `<button class="dlbtn" data-dl="pgget">⬇️ تحميل المصحف كاملًا (تقريبًا ٣٨ ميجابايت)</button>` + (pg.have ? `<div class="dlt">المحفوظ: ${AR(pg.have)} من ${AR(total)} ملف</div><button class="dlbtn red" data-dl="pgdel">🗑 حذف المحفوظ</button>` : "");
+  return h + `</div>`;
+}
+async function pgGet(){
+  if (pg.busy) return;
+  const list = pgList();
+  pg = {busy: true, stop: false, done: 0, total: list.length, have: pg.have};
+  toast("⬇️ بدأ تحميل المصحف"); fillList();
+  let failed = 0;
+  try {
+    const c = await caches.open(OFF);
+    for (const u of list) {
+      if (pg.stop) break;
+      if (!(await c.match(u))) {
+        try { const r = await fetch(u, {cache: "no-cache"}); if (r.ok) await c.put(u, r); else failed++; } catch(_) { failed++; }
+      }
+      pg.done++;
+      if (!$("list").hidden && tab === "d") fillList();
+    }
+  } catch(_) { failed++; }
+  const st = pg.stop; pg.busy = false; pg.have = null;
+  toast(st ? "⏹ توقف التحميل" : failed ? "تعذر تحميل " + AR(failed) + " ملف. تأكد من الإنترنت وأعد المحاولة" : "✅ اكتمل تحميل المصحف – تقدر تقرأ بدون إنترنت");
+  fillList();
+}
+function savedBox(){
+  if (!NAT) return "";
+  const rows = RECITERS.filter(r => !r[0].startsWith("SURAH:")).map(([id, n]) => [id, n, NAT.sizeMB(id)]).filter(x => x[2] > 0);
+  if (!rows.length) return "";
+  return `<div class="dlb"><h2>💾 المحفوظ في الجوال</h2>` + rows.map(([id, n, mb]) =>
+    `<div class="s"><span>🎧 ${n}<small style="display:block;color:#888">${AR(mb)} ميجابايت</small></span><button class="dlbtn red" style="width:auto;min-height:40px;margin:0;padding:0 14px" data-dl="rm:${id}">🗑 حذف</button></div>`).join("") + `</div>`;
+}
+function openDl(){ tab = "d"; pg.have = null; $("opts").hidden = true; $("list").classList.add("solo"); fillList(); $("list").hidden = false; $("slist").scrollTop = 0; }
+$("bDl").onclick = openDl;
+document.addEventListener("change", e => { if (e.target.id === "dlRec") { setReciter(e.target.value); fillList(); } });
+if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch(_){} }
+
+// ================= Correct my recitation (trial): the microphone listens and checks the words =================
+// The phone turns speech into text (Arabic), then we compare it with the words of the ayah.
+// It checks the words only (missing, wrong, extra), not tajweed.
+const MIC_NAT = window.AqrabMic || null;
+const MIC_WEB = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let MIC = null;   // {v, words, plain, st: [0 wait | 1 ok | 2 wrong], i, miss, rec, res: {v: st}}
+const micNorm = t => plain(t).replace(/[^ء-ي ]/g, "").replace(/ا/g, "").replace(/ه$/, "");
+function micSim(a, b){
+  a = micNorm(a); b = micNorm(b);
+  if (!a || !b) return 0; if (a === b) return 1;
+  const m = a.length, n = b.length, d = [...Array(n + 1).keys()];
+  for (let i = 1; i <= m; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= n; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } }
+  return 1 - d[n] / Math.max(m, n);
+}
+// Ayahs of separate letters (الم، طه، يس…): read letter by letter, so they are not checked
+const MUQ = new Set(["2:1","3:1","7:1","19:1","20:1","26:1","28:1","29:1","30:1","31:1","32:1","36:1","40:1","41:1","42:1","42:2","43:1","44:1","45:1","46:1"]);
+async function micAyah(v){
+  if (MUQ.has(v)) { const n = nextAyah(v); MIC.res[v] = [1]; if (n) return micAyah(n.v); }
+  const t = await ayahText(v);
+  const words = t.split(/\s+/).filter(Boolean);
+  MIC.v = v; MIC.words = words; MIC.i = 0; MIC.st = MIC.res[v] = words.map(() => 0);
+  const nx = nextAyah(v); MIC.next = nx ? (await ayahText(nx.v)).split(/\s+/)[0] : "";
+  const p = pageOfV(v); if (p !== page) go(p, true);
+  micUI(); micDraw();
+}
+function micDraw(){
+  const sh = $("sheet"); if (!sh) return;
+  sh.querySelectorAll(".mok,.mbad,.mnow").forEach(e => e.remove());
+  if (!MIC) return;
+  Object.keys(MIC.res).forEach(v => {
+    const st = MIC.res[v], ws = [...sh.querySelectorAll(`span[data-v="${v}"]`)].slice(0, -1);
+    if (!ws.length) return;
+    if (ws.length === st.length) st.forEach((x, i) => { if (x) boxWord(ws[i], x === 1 ? "mok" : "mbad"); });
+    else if (st.every(x => x)) colorAyah(sh, v, st.includes(2) ? "mbad" : "mok");   // written differently: color the whole ayah
+  });
+  const ws = [...sh.querySelectorAll(`span[data-v="${MIC.v}"]`)].slice(0, -1);
+  if (ws.length === MIC.words.length && ws[MIC.i]) boxWord(ws[MIC.i], "mnow");
+}
+function micUI(heard){
+  if (!MIC) return;
+  const bad = MIC.st.filter(x => x === 2).length;
+  $("micT").textContent = "🎤 اقرأ: " + ayaName(MIC.v) + (bad ? " · أخطاء " + AR(bad) : "");
+  if (heard !== undefined) $("micH").textContent = heard ? "سمعت: " + heard : "";
+  $("micDot").classList.toggle("on", !!MIC.listen);
+}
+function micWord(r){
+  // Find the heard word in the next few words of the ayah. Words heard that are not in the ayah
+  // (like the basmala, or noise) are left out; a word is wrong only when the reader went past it.
+  for (let j = MIC.i; j < Math.min(MIC.words.length, MIC.i + 4); j++) if (micSim(r, MIC.words[j]) >= 0.7) {
+    for (let k = MIC.i; k < j; k++) MIC.st[k] = 2;
+    MIC.st[j] = 1; MIC.i = j + 1; return 0;
+  }
+  // Near the end of the ayah, the reader may already be on the next ayah
+  if (MIC.i >= MIC.words.length - 2 && MIC.next && micSim(r, MIC.next) >= 0.7) { for (let k = MIC.i; k < MIC.words.length; k++) MIC.st[k] = 2; MIC.i = MIC.words.length; return 1; }
+  return 0;
+}
+async function micHeard(text){
+  if (!MIC || !text) return;
+  for (const r of text.split(/\s+/).filter(Boolean)) {
+    if (!MIC) return;
+    const jumped = micWord(r);
+    if (MIC.i >= MIC.words.length) {
+      const bad = MIC.st.filter(x => x === 2).length;
+      buzz(bad ? 120 : 30);
+      toast(bad ? "✖ " + ayaName(MIC.v) + ": " + AR(bad) + " خطأ" : "✔ " + ayaName(MIC.v) + " صحيحة");
+      const n = nextAyah(MIC.v);
+      if (!n) { micStop(); toast("صدق الله العظيم"); return; }
+      await micAyah(n.v);
+      if (jumped && MIC) { MIC.st[0] = 1; MIC.i = 1; }
+    }
+  }
+  micUI(text); micDraw();
+}
+function micListen(){
+  if (!MIC) return;
+  if (MIC_NAT) { MIC_NAT.start("ar-SA"); return; }
+  const r = new MIC_WEB(); MIC.rec = r;
+  r.lang = "ar-SA"; r.continuous = true; r.interimResults = false;
+  r.onstart = () => { if (MIC) { MIC.listen = true; micUI(); } };
+  r.onresult = e => { for (let k = e.resultIndex; k < e.results.length; k++) if (e.results[k].isFinal) micHeard(e.results[k][0].transcript); };
+  r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { micStop(); toast("🎤 اسمح باستخدام الميكروفون من إعدادات المتصفح"); } };
+  r.onend = () => { if (MIC && MIC.rec === r) { MIC.listen = false; micUI(); setTimeout(() => MIC && MIC.rec === r && micListen(), 300); } };
+  try { r.start(); } catch(_) {}
+}
+// Answers from the app (Android)
+window.micText = t => micHeard(t);
+window.micState = s => {
+  if (!MIC) return;
+  if (s === "denied") { micStop(); toast("🎤 اسمح للتطبيق باستخدام الميكروفون"); return; }
+  if (s === "none") { micStop(); toast("التعرف على الكلام غير متاح في هذا الجوال"); return; }
+  MIC.listen = s === "listening"; micUI();
+};
+function micStart(){
+  if (!MIC_NAT && !MIC_WEB) { toast("الميزة غير مدعومة في هذا المتصفح. جرّب Chrome أو Safari"); return; }
+  if (active) stopAudio();
+  const m = getMark(), list = ayahsOn(page);
+  const v = m && m.p === page && m.v && list.includes(m.v) ? m.v : list[0];
+  MIC = {res: {}, listen: false};
+  $("opts").hidden = true; $("micpill").hidden = false; document.body.classList.add("mic"); $("micH").textContent = "";
+  micAyah(v).then(micListen);
+  toast("🎤 ابدأ القراءة من " + ayaName(v));
+}
+function micStop(){
+  if (!MIC) return;
+  const r = MIC.rec; MIC = null;
+  try { r && r.abort(); } catch(_) {}
+  try { MIC_NAT && MIC_NAT.stop(); } catch(_) {}
+  $("micpill").hidden = true; document.body.classList.remove("mic"); micDraw();
+}
+$("bMic").onclick = () => { $("opts").hidden = true; micAsk(); };
+const micAsk = () => ask("🎤 صحّح تلاوتي\n\n⚠️ تنبيه: هذه ميزة في طور التجربة، وقد لا تعطي النتائج المرجوة.\n\nتكشف الكلمات الناقصة أو الخطأ فقط، ولا تصحح أحكام التجويد. تحتاج إلى الإنترنت وإذن الميكروفون.\n\nستبدأ من أول آية في هذه الصفحة (أو من فاصل التلاوة إن كان فيها). اقرأ بصوت واضح في مكان هادئ.\n\n🟩 خط أخضر = صحيحة · 🟥 أحمر = خطأ أو ناقصة",
+  [["ابدأ", "gold", micStart], ["إلغاء", "", null]]);
+$("micX").onclick = () => { micStop(); toast("⏹ توقف التصحيح"); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && MIC) micStop(); });
+
+getJSON("mushaf.json").then(j => { D = j; render(); setTimeout(offerMark, 800); })
   .catch(() => { $("msg").innerHTML = "تعذر تحميل المصحف.<br>تأكد من الإنترنت."; });
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "64638759a27a4c02b5d728643dfec736"}'></script><!-- End Cloudflare Web Analytics -->
