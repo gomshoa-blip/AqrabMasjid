@@ -248,7 +248,6 @@
   #repd .ok{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#fff;font:800 18px system-ui,sans-serif;margin-top:6px}
   #abar #aInfo small.rec{cursor:pointer;color:var(--green);text-decoration:underline dotted}
   #abar #aInfo small.rp{color:var(--gold)}
-  /* Daily wird */
   .wdc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
   .wdc button{min-height:50px;border:2px solid var(--line);border-radius:12px;background:var(--btn);color:var(--btnt);font:800 15px system-ui,sans-serif;padding:2px}
   .wdc button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
@@ -331,6 +330,8 @@
   /* Auto scroll bar */
   #aspill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:6px;border:2px solid var(--gold);border-radius:999px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
   #aspill[hidden]{display:none}
+  #aspill{transition:top .35s ease,bottom .35s ease}
+  #aspill.up{bottom:auto;top:calc(env(safe-area-inset-top) + 14px)}
   #aspill button{min-width:46px;height:46px;border-radius:999px;border:0;background:var(--btn);color:var(--btnt);font:800 22px system-ui,sans-serif;padding:0 12px}
   #aspill #asGo{background:var(--gold);color:#fff;font-size:16px}
   #aspill span{font:800 16px system-ui,sans-serif;color:var(--green);padding:0 4px}
@@ -352,12 +353,6 @@
 <div id="opts" hidden><div class="card">
   <div class="mhd"><b>المزيد</b><button id="optsX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
   <section class="mc">
-    <div class="mt"><i></i>وردي اليومي</div>
-    <div id="wdInfo" class="khinfo"></div>
-    <div class="khbar"><i id="wdFill"></i></div>
-    <div class="wdc" id="wdPick"><button data-w="1">صفحة</button><button data-w="2">صفحتان</button><button data-w="5">٥ صفحات</button><button data-w="10">نصف جزء</button><button data-w="20">جزء كامل</button><button data-w="0">بدون ورد</button></div>
-  </section>
-  <section class="mc">
     <div class="mt"><i></i>ختمتي</div>
     <div id="khInfo" class="khinfo"></div>
     <div class="khbar"><i id="khFill"></i></div>
@@ -368,7 +363,6 @@
     <button id="bSound" class="tg"></button>
     <button id="bAwake" class="tg"></button>
     <button id="bWord" class="tg"></button>
-    <button id="bStop" class="tg"></button>
   </section>
   <div hidden><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button></div>
 </div></div>
@@ -389,8 +383,8 @@
   <div class="grab" aria-hidden="true"><i></i></div>
   <div class="amh"><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
   <div class="amg">
-    <button class="amr" data-mk="g"><span class="dot g"></span><span class="tx">علامة الورد اليومي<small id="amSg"></small></span></button>
-    <button class="amr" data-mk="b"><span class="dot b"></span><span class="tx">علامة الختمة<small id="amSb"></small></span></button>
+    <button class="amr" data-mk="g"><span class="dot g"></span><span class="tx">أضف فاصل تلاوة<small id="amSg"></small></span></button>
+    <button class="amr" data-mk="b"><span class="dot b"></span><span class="tx">أضف فاصل ختمة<small id="amSb"></small></span></button>
   </div>
   <div class="amg">
     <button class="amr" id="amPlay"><span class="ic">▶</span><span class="tx">تلاوة من هذه الآية</span></button>
@@ -444,6 +438,7 @@
   <div id="tabs" style="clear:both;padding-top:8px">
     <button data-t="s" class="on">السور</button>
     <button data-t="j">الأجزاء</button>
+    <button data-t="h">الأحزاب</button>
     <button data-t="m">🔖 العلامات</button>
   </div>
   <div id="find"><input id="q" type="search" placeholder="🔍 سورة، أو كلمة، أو آية مثل ٢:٢٥٥" autocomplete="off"><span class="pg"><input id="qp" type="number" inputmode="numeric" min="1" max="604" placeholder="صفحة"><button id="qgo">اذهب</button></span></div>
@@ -626,7 +621,7 @@ applyTheme();
 // Drag a ribbon from the top corner and drop it on the ayah (its number). If that color is
 // already used somewhere else, we ask first: move it here (and remove it from there)?
 // Press and hold on an ayah: choose a color from a small window (easy for everyone).
-const MC = {g: ["#1E9A72", "علامة الورد اليومي", "🟢"], b: ["#2F6FD6", "علامة الختمة", "🔵"]};
+const MC = {g: ["#1E9A72", "فاصل التلاوة", "🟢"], b: ["#2F6FD6", "فاصل الختمة", "🔵"]};
 let marking = false;   // kept for old code paths
 function allMarks(){
   let m = {};
@@ -668,6 +663,14 @@ function asDraw(){
   d.className = "asl"; d.style.cssText = `top:${r.offsetTop}px;height:${r.offsetHeight}px`;
   sh.appendChild(d);
   if ($("view").classList.contains("scroll")) r.scrollIntoView({block: "center", behavior: "smooth"});
+  asPlace(d); setTimeout(() => asPlace(d), 600);
+}
+// The speed bar floats: if the gold line is under it, it goes to the top of the screen (and back)
+function asPlace(d){
+  const pb = $("aspill"); if (pb.hidden || !d || !d.isConnected) return;
+  const r = d.getBoundingClientRect(), h = pb.offsetHeight + 40;
+  if (!pb.classList.contains("up") && r.bottom > innerHeight - h - 30) pb.classList.add("up");
+  else if (pb.classList.contains("up") && r.top < h + 30) pb.classList.remove("up");
 }
 function asTick(){
   clearTimeout(AS.t); if (!AS.on) return;
@@ -678,7 +681,7 @@ function asTick(){
     asTick();
   }, AS_SEC[AS.lv - 1] * 1000);
 }
-function asStart(){ AS.on = true; AS.p = page; AS.i = 0; asDraw(); asTick(); keepAwake(true); asUI(); hideChrome(); }
+function asStart(){ AS.on = true; AS.p = page; AS.i = 0; $("aspill").classList.remove("up"); asUI(); asDraw(); asTick(); keepAwake(true); hideChrome(); }
 function asStop(){ AS.on = false; clearTimeout(AS.t); asDraw(); asUI(); if (!active) keepAwake(false); }
 $("asGo").onclick = () => { asStop(); toast("⏸ توقف التمرير"); };
 $("bAuto").onclick = e => { e.stopPropagation(); if (AS.on) { asStop(); return; } asStart(); toast("⏬ بدأ التمرير التلقائي"); };
@@ -753,17 +756,17 @@ function place(c, p, v){
     $("gomark").hidden = true;
     showMarks();
   };
-  if (old && old.p === p && (old.v || "") === (v || "")) { toast(MC[c][2] + " العلامة موجودة هنا"); return; }
+  if (old && old.p === p && (old.v || "") === (v || "")) { toast(MC[c][2] + " الفاصل موجود هنا"); return; }
   if (old && old.p) {
     buzz([30, 60, 30]);
-    ask("" + MC[c][1] + " موجودة الآن في:\n" + markName(old) + "\n\nهل تريد إزالتها من هناك ووضعها هنا؟",
-      [["نعم، انقلها إلى هنا", "gold", put], ["لا، اتركها مكانها", "", null]]);
+    ask("" + MC[c][1] + " موجود الآن في:\n" + markName(old) + "\n\nهل تريد إزالته من هناك ووضعه هنا؟",
+      [["نعم، انقله إلى هنا", "gold", put], ["لا، اتركه مكانه", "", null]]);
   } else put();
 }
 function removeMark(c){
   const x = allMarks()[c]; if (!x) return;
   ask("هل تريد إزالة " + MC[c][1] + "؟\n" + markName(x),
-    [["نعم، أزلها", "red", () => { setMark(c, null); toast("حُذفت " + MC[c][1]); showMarks(); if (!$("list").hidden) fillList(); }], ["لا", "", null]]);
+    [["نعم، أزله", "red", () => { setMark(c, null); toast("حُذف " + MC[c][1]); showMarks(); if (!$("list").hidden) fillList(); }], ["لا", "", null]]);
 }
 // ---- Drag from the tray ----
 let drag = null;
@@ -805,15 +808,15 @@ document.querySelectorAll("#tray .rb").forEach(rb => {
     $("sheet").querySelectorAll(".hov,.ring.tmp").forEach(x => x.remove());
     if (!d.moved) {   // just a tap
       const x = allMarks()[d.c];
-      if (x && x.p) ask("" + MC[d.c][1] + ":\n" + markName(x), [["اذهب إليها", "gold", () => go(x.p)], ["أزل العلامة", "red", () => removeMark(d.c)], ["إغلاق", "", null]]);
-      else toast("اسحب " + MC[d.c][1] + " وضعها على رقم الآية");
+      if (x && x.p) ask("" + MC[d.c][1] + ":\n" + markName(x), [["اذهب إليها", "gold", () => go(x.p)], ["أزل الفاصل", "red", () => removeMark(d.c)], ["إغلاق", "", null]]);
+      else toast("اسحب " + MC[d.c][1] + " وضعه على رقم الآية");
       return;
     }
     if (e.type === "pointercancel") return;
     drag = d; const hit = hoverAt(dropPoint(e)); drag = null; $("sheet").querySelectorAll(".hov,.ring.tmp").forEach(x => x.remove());
     if (hit.w) place(d.c, page, hit.w.dataset.v);
     else if (hit.inPage) place(d.c, page, "");
-    else toast("ضع العلامة على الآية في الصفحة");
+    else toast("ضع الفاصل على الآية في الصفحة");
   };
   rb.addEventListener("pointerup", end);
   rb.addEventListener("pointercancel", end);
@@ -824,7 +827,7 @@ function putMark(v){   // press and hold on an ayah: color it, then ask which bo
   const m = allMarks();
   clearSel(); colorAyah($("sheet"), v, "sel");
   const btn = c => [MC[c][2] + " " + (m[c] && m[c].p ? "انقل " : "ضع ") + MC[c][1] + " هنا", "", () => place(c, page, v)];
-  ask("العلامة على:\n" + ayaName(v), [btn("g"), btn("b"), ["إلغاء", "", null]]);
+  ask("الفاصل على:\n" + ayaName(v), [btn("g"), btn("b"), ["إلغاء", "", null]]);
 }
 // Press and hold on an ayah
 let holdT = null, hx = 0, hy = 0;
@@ -845,7 +848,7 @@ function offerMark(){ return;   // the chip is not wanted any more
   if (st && st.p && (!m || (st.t || 0) > (m.t || 0))) m = {p: st.p, stop: 1};
   if (!m || m.p === page) return;
   const b = $("gomark");
-  b.textContent = m.stop ? "📍 أكمل من موضع التوقف: صفحة " + AR(m.p) : "🔖 أكمل من العلامة: " + markName(m);
+  b.textContent = m.stop ? "📍 أكمل من موضع التوقف: صفحة " + AR(m.p) : "🔖 أكمل من الفاصل: " + markName(m);
   b.hidden = false;
   b.onclick = () => { b.hidden = true; go(m.p); };
   clearTimeout(offerMark.t); offerMark.t = setTimeout(() => b.hidden = true, 9000);
@@ -857,7 +860,7 @@ function fillMarks(el){
     return `<div class="bm3"><span class="dot" style="background:${MC[c][0]}"></span>` +
       (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button><button data-del="${c}"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>`
                : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط مطولًا على الآية</small></span>`) + `</div>`;
-  }).join("") + `<div class="empty">اضغط مطولًا على أي آية، ثم اختر:<br>🟢 علامة الورد اليومي، أو 🔵 علامة الختمة.</div>`;
+  }).join("") + `<div class="empty">اضغط مطولًا على أي آية، ثم اختر:<br>🟢 أضف فاصل تلاوة، أو 🔵 أضف فاصل ختمة.</div>`;
 }
 
 // ---- Index: surahs, parts, bookmarks ----
@@ -878,6 +881,12 @@ function fillList(){
   else if (tab === "j") {
     const first = {}; D.p.forEach((x, i) => { if (!first[x[1]]) first[x[1]] = i + 1; });
     html = Object.keys(first).map(j => `<div class="s" data-p="${first[j]}"><span>الجزء ${AR(j)}</span><span>صفحة ${AR(first[j])}</span></div>`).join("");
+  } else if (tab === "h") {
+    // 60 hizb: first page of each, with its juz and surah
+    const first = {}; HIZB.forEach((r, i) => { const h = Math.ceil(r / 4); if (!first[h]) first[h] = i + 1; });
+    const cur = Math.ceil(HIZB[page-1] / 4);
+    html = Object.keys(first).map(h => { const pg = first[h], x = D.p[pg-1];
+      return `<div class="s${+h === cur ? " cur" : ""}" data-p="${pg}"><span class="no"><i>${AR(h)}</i></span><span class="nm2">الحزب ${AR(h)}<small>الجزء ${AR(x[1])} · سورة ${D.s[x[2]-1][0]}</small></span><span>صفحة ${AR(pg)}</span></div>`; }).join("");
   } else if (tab === "r") {
     html = `<div class="rh">اختر القارئ</div><button class="rgo" data-start="1">▶ ابدأ التلاوة من هذه الصفحة</button>` + [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<div class="s${id === reciter ? " on" : ""}" data-r="${id}"><span>${n}</span><span>${id === reciter ? "✓ المختار" : ""}</span></div>`).join("")
       + `` + dlBox();
@@ -1476,7 +1485,7 @@ function ayahMenu(v){
   const [s, a] = v.split(":");
   $("amT").textContent = D.s[s-1][0] + ": " + AR(a);
   const m = allMarks();
-  ["g", "b"].forEach(c => { const x = m[c]; $("amS" + c).textContent = x && x.p ? (x.v === v ? "✓ هنا الآن" : "الآن في: " + markName(x) + " – اضغط لنقلها هنا") : "اضغط لوضعها هنا"; });
+  ["g", "b"].forEach(c => { const x = m[c]; $("amS" + c).textContent = x && x.p ? (x.v === v ? "✓ هنا الآن" : "الآن في: " + markName(x) + " – اضغط لنقله هنا") : "اضغط لوضعه هنا"; });
   clearSel(); colorAyah($("sheet"), v, "sel");
   $("amenu").hidden = false;
   amPlace();
@@ -1509,13 +1518,8 @@ function amY(y){
     h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
   });
 })();
-// Long press: the daily bookmark goes on this ayah right away (no questions), then the panel opens
-function quickMark(v){
-  setMark("g", {p: page, v, t: Date.now()});
-  paperSound(0.35); $("gomark").hidden = true; showMarks();
-  toast("🟢 وُضعت علامة الورد اليومي");
-  ayahMenu(v);
-}
+// Long press: open the panel (add recitation bookmark / khatma bookmark)
+function quickMark(v){ ayahMenu(v); }
 function amClose(){ $("amenu").hidden = true; clearSel(); }
 $("amX").onclick = () => { amClose(); showChrome(); };
 $("amenu").addEventListener("click", e => { if (e.target === $("amenu")) amClose(); });
@@ -1776,7 +1780,7 @@ async function hlWords(v, q){
 }
 
 // ================= Where I stopped: a line you drag on the side of the page =================
-let stopOn = store.get("qstopon", "1") === "1";
+let stopOn = false;   // the side stop marker was removed
 function getStop(){ try { return JSON.parse(store.get("qstop", "null")); } catch(_) { return null; } }
 function rows(sheet){ return [...sheet.children].filter(e => e.classList.contains("ln") || e.classList.contains("hd")); }
 function yOf(list, l){
@@ -1836,55 +1840,17 @@ function drawStop(){
   k.addEventListener("pointerup", end);
   k.addEventListener("pointercancel", end);
 }
-function stopBtn(){ $("bStop").textContent = "📍 فاصل موضع التوقف على جانب الصفحة: " + (stopOn ? "يظهر" : "مخفي"); }
-$("bStop").onclick = () => { stopOn = !stopOn; store.set("qstopon", stopOn ? "1" : "0"); stopBtn(); drawStop(); };
-stopBtn();
 
-// ================= Daily wird =================
+// ================= Day log (pages read each day) =================
 const dkey = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 const today = () => dkey(new Date());
-function wirdGet(){ try { const w = JSON.parse(store.get("qwird", "null")); return w && w.n ? w : null; } catch(_) { return null; } }
 function dayLog(){ try { return JSON.parse(store.get("qkhd", "{}")) || {}; } catch(_) { return {}; } }
 function logPage(){
   const L = dayLog(), k = today();
   L[k] = (L[k] || 0) + 1;
   const keys = Object.keys(L); if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(x => delete L[x]);
   store.set("qkhd", JSON.stringify(L));
-  const w = wirdGet();
-  if (w && L[k] === w.n) toast("✅ أتممت وردك اليوم، تقبّل الله منك");
 }
-// Pages missed on the days before today (since the wird started)
-function wirdBehind(w){
-  const L = dayLog(), d = new Date(w.start), now = new Date(); d.setHours(0, 0, 0, 0); now.setHours(0, 0, 0, 0);
-  let need = 0, done = 0, i = 0;
-  while (d < now && i++ < 400) { need += w.n; done += L[dkey(d)] || 0; d.setDate(d.getDate() + 1); }
-  return Math.max(0, need - done);
-}
-function wirdShow(){
-  const w = wirdGet(), t = dayLog()[today()] || 0;
-  document.querySelectorAll("#wdPick button").forEach(b => b.classList.toggle("on", +b.dataset.w === (w ? w.n : 0)));
-  if (!w) { $("wdInfo").textContent = "اختر عدد الصفحات كل يوم:"; $("wdFill").style.width = "0"; return; }
-  const pc = Math.min(100, Math.floor(t * 100 / w.n)), b = wirdBehind(w);
-  $("wdInfo").innerHTML = `اليوم: قرأت ${AR(Math.min(t, 999))} من ${AR(w.n)} ${w.n > 2 ? "صفحات" : "صفحة"} (${AR(pc)}٪)` + (b ? `<br><span style="color:#C0392B">فاتك ${AR(b)} صفحة من الأيام الماضية</span>` : "");
-  $("wdFill").style.width = pc + "%";
-}
-$("wdPick").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  const n = +b.dataset.w;
-  if (n) { store.set("qwird", JSON.stringify({n, start: Date.now()})); toast("📅 وردك اليومي: " + b.textContent); }
-  else store.set("qwird", "null");
-  wirdShow(); nativeSync();
-};
-$("bOpts").addEventListener("click", wirdShow);
-// Opening the mushaf with pages missed: remind once a day
-function wirdNag(){
-  const w = wirdGet(); if (!w) return;
-  const b = wirdBehind(w);
-  if (!b || store.get("qwnag", "") === today()) return;
-  store.set("qwnag", today());
-  ask("📖 فاتك من وردك " + AR(b) + " صفحة\nأكمل الآن من صفحة " + AR(khFirst()), [["أكمل الآن", "gold", () => go(khFirst())], ["لاحقًا", "", null]]);
-}
-
 // ================= Khatma: pages read =================
 // A page counts as read after 20 seconds on it. 604 pages = one khatma.
 function khRead(){ try { return new Set(JSON.parse(store.get("qkh", "[]"))); } catch(_) { return new Set(); } }
@@ -1895,8 +1861,8 @@ function nativeSync(){
   if (!window.AqrabWidget) return;
   clearTimeout(nsT);
   nsT = setTimeout(() => { try {
-    const w = wirdGet(), r = khRead();
-    AqrabWidget.sync(JSON.stringify({ n: w ? w.n : 0, t: dayLog()[today()] || 0, day: today(), behind: w ? wirdBehind(w) : 0,
+    const r = khRead();
+    AqrabWidget.sync(JSON.stringify({ n: 0, t: dayLog()[today()] || 0, day: today(), behind: 0,
       page, kh: Math.floor(r.size * 100 / 604), done: +store.get("qkhn", "0") }));
   } catch(_){} }, 400);
 }
@@ -1928,7 +1894,7 @@ $("khGo").onclick = () => { $("opts").hidden = true; go(khFirst()); };
 $("khNew").onclick = () => ask("بدء ختمة جديدة؟\nستبدأ الصفحات المقروءة من الصفر (تبقى الختمات المكتملة محفوظة).",
   [["نعم، ختمة جديدة", "gold", () => { khSave(new Set()); khShow(); toast("📖 بدأت ختمة جديدة"); }], ["لا", "", null]]);
 
-fetch("mushaf.json").then(r => r.json()).then(j => { D = j; render(); setTimeout(offerMark, 800); setTimeout(wirdNag, 1600); })
+fetch("mushaf.json").then(r => r.json()).then(j => { D = j; render(); setTimeout(offerMark, 800); })
   .catch(() => { $("msg").innerHTML = "تعذر تحميل المصحف.<br>تأكد من الإنترنت."; });
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "64638759a27a4c02b5d728643dfec736"}'></script><!-- End Cloudflare Web Analytics -->

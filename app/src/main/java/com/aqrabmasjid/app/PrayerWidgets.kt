@@ -19,7 +19,7 @@ import android.widget.RemoteViews
  * - MiniPrayerWidget: small box, next prayer + big counter (1x1 to 3x2).
  * - RoundPrayerWidget: a circle with the next prayer + big counter.
  * - StripPrayerWidget: wide light strip, the five prayers in one row.
- * - KhatmaWidget: today's wird and the khatma, tap to open the mushaf where you stopped.
+ * - KhatmaWidget: khatma progress, tap to open the mushaf where you stopped.
  * Look (style, light/dark, color, text size) comes from WidgetLook, chosen in WidgetLookActivity.
  * The round widget has a progress ring that empties as the time to adhan / iqama runs out.
  * The countdown is a Chronometer, so it ticks by itself without waking the app.
@@ -314,22 +314,11 @@ object PrayerWidgets {
         v.setOnClickPendingIntent(R.id.kGo, open)
         v.setTextViewText(R.id.kGo, L.t("▶ أكمل من صفحة ${num(k.page)}", "▶ Continue from page ${k.page}"))
         v.setTextViewText(R.id.kKh, L.t("الختمة ${num(k.khPct)}٪ · ختمات ${num(k.done)}", "Khatma ${k.khPct}% · done ${k.done}"))
-        if (k.n <= 0) {
-            v.setTextViewText(R.id.kPct, L.t("الختمة ${num(k.khPct)}٪", "${k.khPct}%"))
-            v.setProgressBar(R.id.kBar, 100, k.khPct, false)
-            v.setTextViewText(R.id.kLeft, L.t("اختر وردك اليومي من المصحف", "Pick your daily wird in the mushaf"))
-            return v
-        }
-        val pct = minOf(100, k.today * 100 / k.n)
-        v.setTextViewText(R.id.kPct, L.t("${num(pct)}٪", "$pct%"))
-        v.setProgressBar(R.id.kBar, 100, pct, false)
-        val left = maxOf(0, k.n - k.today)
-        v.setTextViewText(R.id.kLeft, when {
-            left == 0 && k.behind == 0 -> L.t("✅ أتممت وردك اليوم", "✅ Today's wird is done")
-            left == 0 -> L.t("فاتك ${num(k.behind)} صفحة من الأيام الماضية", "${k.behind} pages missed on past days")
-            k.behind > 0 -> L.t("باقي ${num(left)} صفحة اليوم + ${num(k.behind)} فاتت", "$left pages left today + ${k.behind} missed")
-            else -> L.t("باقي ${num(left)} من ${num(k.n)} صفحات اليوم", "$left of ${k.n} pages left today")
-        })
+        // Khatma only (the daily wird was removed)
+        v.setTextViewText(R.id.kPct, L.t("${num(k.khPct)}٪", "${k.khPct}%"))
+        v.setProgressBar(R.id.kBar, 100, k.khPct, false)
+        v.setTextViewText(R.id.kLeft, L.t("نسبة الختمة", "Khatma progress"))
+        v.setTextViewText(R.id.kKh, L.t("الختمات المكتملة: ${num(k.done)}", "Completed: ${k.done}"))
         return v
     }
 

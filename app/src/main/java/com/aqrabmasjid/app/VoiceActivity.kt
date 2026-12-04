@@ -92,18 +92,13 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
             "wird" -> {
                 val k = Khatma.read(this)
                 startActivity(Intent(this, QuranActivity::class.java).putExtra("page", k.page))
-                if (k.n <= 0) return null
-                val left = maxOf(0, k.n - k.today) + k.behind
-                return if (left == 0) L.t("✅ أتممت وردك اليوم", "✅ Today's wird is done")
-                else L.t("📖 باقي من وردك $left صفحة", "📖 $left pages left in your wird")
+                return null
             }
             "hijri" -> {
-                val k = Khatma.read(this)
                 var s = "📅 " + PrayerCalc.hijriText(now)
                 Occasions.upcoming().firstOrNull { it.first.id != "monthu" }?.let { (o, d) ->
                     s += "\n" + o.title + " · " + when (d) { 0 -> L.t("اليوم", "today"); 1 -> L.t("غدًا", "tomorrow"); else -> L.t("بعد $d يوم", "in $d days") }
                 }
-                if (k.n > 0) s += "\n" + L.t("📖 باقي من الورد ", "📖 Wird left: ") + (maxOf(0, k.n - k.today) + k.behind)
                 return s
             }
         }

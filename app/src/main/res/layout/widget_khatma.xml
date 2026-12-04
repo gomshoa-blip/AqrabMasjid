@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Khatma widget: today's wird, pages left, khatma percent, tap to open where you stopped. -->
+<!-- Khatma widget: khatma percent, tap to open where you stopped. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/kRoot"
     android:layout_width="match_parent"

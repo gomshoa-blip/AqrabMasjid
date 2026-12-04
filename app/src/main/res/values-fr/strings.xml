@@ -16,7 +16,7 @@
     <string name="widget_mini_desc">Prochaine prière et compteur</string>
     <string name="widget_round_desc">Un cercle avec la prochaine prière</string>
     <string name="widget_strip_desc">Les cinq prières sur une ligne</string>
-    <string name="widget_khatma_name">Ma khatma – wird quotidien</string>
-    <string name="widget_khatma_desc">Ton wird quotidien et l\'avancement de la khatma ; touche pour continuer</string>
-    <string name="w_khatma_title">📖 Wird quotidien</string>
+    <string name="widget_khatma_name">Ma khatma</string>
+    <string name="widget_khatma_desc">Avancement de la khatma ; touche pour continuer</string>
+    <string name="w_khatma_title">📖 Ma khatma</string>
 </resources>
