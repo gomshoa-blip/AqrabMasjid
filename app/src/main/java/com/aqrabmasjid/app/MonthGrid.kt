@@ -17,8 +17,9 @@ object MonthGrid {
             text = t; textSize = size; setTextColor(c.getColor(color)); gravity = Gravity.CENTER
             if (bold) setTypeface(typeface, Typeface.BOLD)
         }
-        fun nav(t: String, click: () -> Unit) = TextView(c).apply {
-            text = t; textSize = 26f; setTextColor(c.getColor(R.color.accent_text)); setPadding(dp(16), 0, dp(16), 0)
+        fun nav(icon: Int, desc: String, click: () -> Unit) = android.widget.ImageView(c).apply {
+            setImageResource(icon); imageTintList = android.content.res.ColorStateList.valueOf(c.getColor(R.color.accent_text))
+            setPadding(dp(14), dp(10), dp(14), dp(10)); contentDescription = desc
             isClickable = true; setOnClickListener { click() }
         }
         fun cell() = GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED, 1f), GridLayout.spec(GridLayout.UNDEFINED, 1f)).apply { width = 0 }
@@ -36,13 +37,13 @@ object MonthGrid {
             "${PrayerCalc.hijriMonthName(hm1)}${if (hy1 != hy2) " $hy1" else ""} – ${PrayerCalc.hijriMonthName(hm2)} $hy2"
         card.addView(LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            addView(nav(L.t("›", "‹")) { month.add(Calendar.MONTH, -1); onChange() })
+            addView(nav(R.drawable.ic_chev_prev, L.t("الشهر السابق", "Previous month")) { month.add(Calendar.MONTH, -1); onChange() })
             addView(LinearLayout(c).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(text(java.text.SimpleDateFormat("MMMM yyyy", L.locale).format(month.time), 18f, R.color.title_text, true))
                 addView(text(hTitle + L.t(" هـ", " AH"), 14f, R.color.text_secondary, false))
             }, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(nav(L.t("‹", "›")) { month.add(Calendar.MONTH, 1); onChange() })
+            addView(nav(R.drawable.ic_chev_next, L.t("الشهر التالي", "Next month")) { month.add(Calendar.MONTH, 1); onChange() })
         })
         val grid = GridLayout(c).apply { columnCount = 7; layoutDirection = if (L.en) View.LAYOUT_DIRECTION_LTR else View.LAYOUT_DIRECTION_RTL }
         val wk = Calendar.getInstance().apply { set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY) }

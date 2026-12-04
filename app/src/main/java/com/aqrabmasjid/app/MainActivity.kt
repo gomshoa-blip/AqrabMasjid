@@ -2280,6 +2280,30 @@ class MainActivity : Activity() {
     private lateinit var addMosqueBtn: TextView
     private lateinit var widgetsBtn: TextView
 
+    /** Closed section: a title button; tap it to open or close the views under it (keeps the page short). */
+    private fun foldSection(home: ViewGroup, title: String, views: List<View>) {
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
+        views.forEach { v -> (v.parent as? ViewGroup)?.removeView(v)
+            body.addView(v, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) }) }
+        val head = TextView(this).apply {
+            textSize = 17f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
+            gravity = android.view.Gravity.CENTER; setBackgroundResource(R.drawable.bg_btn_outline)
+            setPadding(dp(14), dp(14), dp(14), dp(14)); isClickable = true; isFocusable = true
+        }
+        fun draw() { val open = body.visibility == View.VISIBLE; head.text = "$title   " + if (open) "▴" else "▾"
+            head.contentDescription = title + L.t(if (open) " — مفتوح" else " — مغلق", if (open) " — open" else " — closed") }
+        draw()
+        head.setOnClickListener { body.visibility = if (body.visibility == View.VISIBLE) View.GONE else View.VISIBLE; draw() }
+        home.addView(head, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(20) })
+        home.addView(body, LinearLayout.LayoutParams(-1, -2))
+    }
+
+    private fun moreBtnTxt(label: String, click: () -> Unit) = TextView(this).apply {
+        text = label; textSize = 15f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+        setTypeface(typeface, Typeface.BOLD); setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true; isFocusable = true
+        setOnClickListener { click() }
+    }
+
     /** Section title, same look as «المساجد» / «مركز الدعم والتواصل». */
     private fun groupTitle(t: String) = TextView(this).apply {
         text = t; textSize = 17f; setTypeface(typeface, Typeface.BOLD)
@@ -2337,27 +2361,32 @@ class MainActivity : Activity() {
         home.addView(layoutTimes, lp(18)); tvMethod.visibility = View.GONE
         // 2. Quran and adhkar
         home.addView(quranRow, lp(14))
-        // 3. Calendar
-        home.addView(groupTitle(L.t("التقويم", "Calendar")), tlp())
-        detach(calBox); home.addView(calBox, lp(10))
+        findViewById<View>(R.id.tileAdhkar)?.visibility = View.GONE   // adhkar now has its own section below
+        // 3. Adhkar (closed): morning, evening, after prayer
+        fun dk(label: String, tab: Int) = moreBtnTxt(label) { Ga.ev(this, "main", "adhkar", "tab$tab")
+            startActivity(Intent(this, AdhkarActivity::class.java).putExtra("tab", tab)) }
+        foldSection(home, L.t("📿 الأذكار", "📿 Adhkar"), listOf(
+            dk(L.t("🌅 أذكار الصباح  ›", "🌅 Morning adhkar  ›"), 0),
+            dk(L.t("🌙 أذكار المساء  ›", "🌙 Evening adhkar  ›"), 1),
+            dk(L.t("🕌 الأذكار بعد الصلاة  ›", "🕌 Adhkar after prayer  ›"), 2)))
+        // 4. Calendar (closed)
+        foldSection(home, L.t("🗓️ التقويم", "🗓️ Calendar"), listOf(calBox))
         // 4. Virtues and rewards, add a mosque, water for mosques
         home.addView(groupTitle(L.t("فضائل وأجور", "Virtues and rewards")), tlp())
         home.addView(rewardsBtn, lp(10))
         home.addView(addMosqueBtn, lp(10))
         // 4. Recommended apps and sites: Tarteel, Wahy, Hisn al-Muslim, Discover Islam (2 in a row)
-        home.addView(recTitle)
-        home.addView(suqyaBtn, lp(10))   // water for mosques is in the recommended sites
+        holder.addView(recTitle)   // the closed section below has its own title
+        val recViews = mutableListOf<View>(suqyaBtn)   // water for mosques is in the recommended sites
         for (pair in recTiles.chunked(2)) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             for (v in pair) row.addView(v, LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
             if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-            home.addView(row, lp(8))
+            recViews += row
         }
-        // 6. Settings: look, widgets, car
-        home.addView(groupTitle(L.t("الإعدادات", "Settings")), tlp())
-        themeV?.let { detach(it); home.addView(it, lp(10)) }
-        home.addView(widgetsBtn, lp(10))
-        detach(carBoxV); home.addView(carBoxV, lp(10))
+        foldSection(home, L.t("⭐ تطبيقات ومواقع ننصح بها", "⭐ Recommended apps and sites"), recViews)
+        // 6. Settings (closed): look, screen and widgets, car connection
+        foldSection(home, L.t("⚙️ الإعدادات", "⚙️ Settings"), listOfNotNull(themeV, widgetsBtn, carBoxV))
         // 7. Support center: icons only (WhatsApp, Telegram, email)
 
         home.addView(contactTitle, tlp()); detach(contactRow); home.addView(contactRow, lp(10))

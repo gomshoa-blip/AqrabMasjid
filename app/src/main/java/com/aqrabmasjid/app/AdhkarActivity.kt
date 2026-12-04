@@ -127,7 +127,12 @@ class AdhkarActivity : Activity() {
 
         // Open the right set for the time of day
         val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-        if (h in 3..11) select(0, morning) else select(1, evening)
+        when (intent.getIntExtra("tab", -1)) {
+            0 -> select(0, morning)
+            1 -> select(1, evening)
+            2 -> select(2, afterPrayer)
+            else -> if (h in 3..11) select(0, morning) else select(1, evening)
+        }
     }
 
     private fun select(index: Int, items: List<Dhikr>) {
