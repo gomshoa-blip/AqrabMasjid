@@ -435,6 +435,26 @@
   /* Sub tabs inside: soft cream with a thin gold line */
   #acc .fold .tile{border:1.5px solid rgba(201,162,39,.55);border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
   #acc .fold .tile .ti{background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:#F6D46B;border-radius:50%}
+  /* Royal radio list: deep green panel, clear cream rows with gold edge, modern play / stop */
+  #acc #radSec{background:linear-gradient(170deg,#0B3D2E,#0F5A42);border-color:#C9A227;padding:12px 12px 14px}
+  #acc #radSec .rList{gap:10px;margin-top:0}
+  #acc #radSec .rGrp{display:flex;align-items:center;gap:10px;margin:14px 2px 2px;color:#F6D46B;opacity:1;font-family:"Reem Kufi",sans-serif;font-size:1.05rem}
+  #acc #radSec .rGrp:first-child{margin-top:2px}
+  #acc #radSec .rGrp::before,#acc #radSec .rGrp::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#C9A227,transparent)}
+  #acc #radSec .rRow{min-height:68px;padding:8px 16px 8px 10px;border-radius:16px;background:#FFFDF5;border:1.5px solid rgba(201,162,39,.55);border-inline-start:6px solid #C9A227;color:#0B3D2E;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .15s,box-shadow .2s}
+  #acc #radSec .rRow:active{transform:scale(.985)}
+  #acc #radSec .rRow .nm{font-family:"Reem Kufi",sans-serif;font-weight:700;font-size:1.15rem;color:#0B3D2E}
+  #acc #radSec .rRow .st{color:#B3261E;font-size:.85rem}
+  #acc #radSec .rRow.on{background:linear-gradient(135deg,#FFF6D6,#F7E3A0);border-color:#8C6A0E;box-shadow:0 0 0 2px #F6D46B,0 6px 16px rgba(201,146,15,.45)}
+  #acc #radSec .rRow .pb{width:54px;height:54px;font-size:0;background:radial-gradient(circle at 35% 30%,#1A7A5C,#0B3D2E 70%);color:#F6D46B;box-shadow:0 0 0 2.5px #C9A227,0 4px 10px rgba(0,0,0,.3)}
+  #acc #radSec .rRow .pb svg{width:26px;height:26px}
+  #acc #radSec .rRow.on .pb{background:radial-gradient(circle at 35% 30%,#FFF1A8,#E5B321 55%,#A97A08);color:#0B3D2E;box-shadow:0 0 0 2.5px #0B3D2E,0 0 16px rgba(246,212,107,.8)}
+  #acc #radSec .spin{animation:rspin 1s linear infinite}@keyframes rspin{to{transform:rotate(360deg)}}
+  #acc #radSec .eq{display:flex;align-items:flex-end;gap:3px;height:22px;margin-inline-end:4px}
+  #acc #radSec .eq i{width:4px;border-radius:2px;background:#0F5A42;animation:req .9s ease-in-out infinite}
+  #acc #radSec .eq i:nth-child(2){animation-delay:.2s}#acc #radSec .eq i:nth-child(3){animation-delay:.4s}#acc #radSec .eq i:nth-child(4){animation-delay:.1s}
+  @keyframes req{0%,100%{height:5px}50%{height:22px}}
+  #acc #radSec .rMore{margin-top:14px;border-radius:14px;background:transparent;border:1.5px solid #C9A227;color:#F6D46B;font-family:"Reem Kufi",sans-serif;font-size:1.05rem}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -2137,11 +2157,15 @@ function drawRadioBar(){
       return head + rowHtml(i);
     }).join("");
     function rowHtml(i){
+      const RB_PLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L10 4.74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>`,
+        RB_STOP = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor"/></svg>`,
+        RB_WAIT = `<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="34 50" stroke-linecap="round"/></svg>`;
       const mine = radioOn === i, busy = mine && (rState === "connecting" || rState === "lost"), live = mine && rState === "live";
       const st = live ? t.rLiveNow : busy ? t.stConn : "";
       return `<button type="button" class="rRow ${mine ? "on" : ""}" data-rl="${i}" aria-label="${rLabel(t, RADIOS[i].k)}">` +
         `<span class="tx"><span class="nm">${rLabel(t, RADIOS[i].k)}</span>` +
-        (st ? `<span class="st">${st}</span>` : "") + `</span><span class="pb">${busy ? "⏳" : mine ? "⏸" : "▶"}</span></button>`;
+        (st ? `<span class="st">${st}</span>` : "") + `</span>` + (live ? `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>` : "") +
+        `<span class="pb">${busy ? RB_WAIT : mine ? RB_STOP : RB_PLAY}</span></button>`;
     }
   }
   const sk = lang + "|" + sel + "|" + rState + "|" + radioOn;

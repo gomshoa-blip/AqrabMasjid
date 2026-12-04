@@ -297,7 +297,7 @@ class MainActivity : Activity() {
         val swDua = findViewById<Switch>(R.id.switchCarDua)
         val swAdhkar = findViewById<Switch>(R.id.switchCarAdhkar)
         swDua.text = L.t("🚗 دعاء الركوب", "🚗 Riding dua")
-        swAdhkar.text = L.t("🌅 أذكار الصباح والمساء", "Morning and evening adhkar")
+        swAdhkar.text = L.t("أذكار الصباح والمساء", "Morning and evening adhkar")
         swDua.isChecked = CarVoice.duaOn(this) && CarVoice.hasBtPermission(this)
         swAdhkar.isChecked = CarVoice.adhkarOn(this) && CarVoice.hasBtPermission(this)
         val carListener = android.widget.CompoundButton.OnCheckedChangeListener { b, on ->
@@ -1703,6 +1703,55 @@ class MainActivity : Activity() {
      * Station square: short name big, full name small under it, moving wave while it plays.
      * Playing = green frame, favorite = gold frame. Tap = play / stop, long press = favorite.
      */
+    /** Royal station row: clear cream card with a gold edge, name in the formal font, round play / stop. */
+    private fun royalStationRow(stn: RadioService.Station, cur: String?, st: RadioService.Status): View {
+        val mine = stn.id == cur && !RadioService.paused
+        val loading = mine && (st == RadioService.Status.LOADING || st == RadioService.Status.LOST)
+        val live = mine && st == RadioService.Status.PLAYING
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+            minimumHeight = dp(70); setPadding(dp(16), dp(8), dp(10), dp(8)); elevation = dp(3).toFloat()
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(Color.parseColor(if (mine) "#F7E3A0" else "#FFFDF5"))
+                setStroke(dp(if (mine) 3 else 2), Color.parseColor(if (mine) "#8C6A0E" else "#C9A227"))
+            }
+            isClickable = true; isFocusable = true; contentDescription = stn.label
+        }
+        row.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(TextView(this@MainActivity).apply {
+                text = stn.label; textSize = 18f; typeface = royalFont; maxLines = 2
+                setTextColor(Color.parseColor("#0B3D2E"))
+            })
+            if (live || loading) addView(TextView(this@MainActivity).apply {
+                text = if (live) L.t("🔴 مباشر – يعمل الآن", "🔴 Live – playing now") else L.t("جاري الاتصال…", "Connecting…")
+                textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#B3261E"))
+            })
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        if (live) row.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.anim_wave)
+            imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#0F5A42"))
+            post { (drawable as? android.graphics.drawable.AnimationDrawable)?.start() }
+        }, LinearLayout.LayoutParams(dp(40), dp(18)).also { it.marginEnd = dp(8) })
+        // Round button: green with gold ring (play) / gold with green ring (stop)
+        row.addView(android.widget.ImageView(this).apply {
+            setImageResource(if (mine) R.drawable.ic_stop else R.drawable.ic_play)
+            imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor(if (mine) "#0B3D2E" else "#F6D46B"))
+            scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE; setPadding(dp(14), dp(14), dp(14), dp(14))
+            elevation = dp(4).toFloat()
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                if (mine) intArrayOf(Color.parseColor("#FFF1A8"), Color.parseColor("#E5B321"), Color.parseColor("#A97A08"))
+                else intArrayOf(Color.parseColor("#1A7A5C"), Color.parseColor("#0B3D2E"))).apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setStroke(dp(3), Color.parseColor(if (mine) "#0B3D2E" else "#C9A227")) }
+            alpha = if (loading) 0.6f else 1f
+        }, LinearLayout.LayoutParams(dp(56), dp(56)))
+        row.setOnClickListener { tapStation(stn.id, cur, st) }
+        row.setOnLongClickListener { toggleFav(stn.id); true }
+        return row
+    }
+
     private fun stationTile(stn: RadioService.Station, cur: String?, st: RadioService.Status, small: Boolean): View {
         val mine = stn.id == cur && !RadioService.paused
         val loading = mine && (st == RadioService.Status.LOADING || st == RadioService.Status.LOST)
@@ -1787,7 +1836,7 @@ class MainActivity : Activity() {
         val list = findViewById<View>(R.id.radioList) ?: return
         val open = list.visibility == View.VISIBLE
         val tv = findViewById<TextView>(R.id.tvStations)
-        tv.text = L.t("📻 الإذاعات", "Radio stations") + "   " + if (open) "▴" else "▾"
+        tv.text = L.t("الإذاعات", "Radio stations") + "   " + if (open) "▴" else "▾"
         tv.gravity = android.view.Gravity.CENTER
         tv.setBackgroundResource(R.drawable.bg_btn_outline)
         tv.setPadding(dp(14), dp(14), dp(14), dp(14))
@@ -1805,28 +1854,35 @@ class MainActivity : Activity() {
     private fun fillRadioList(cur: String?, st: RadioService.Status) {
         val box = findViewById<LinearLayout>(R.id.radioList) ?: return
         box.removeAllViews()
+        // Royal panel: deep green with a gold line
+        box.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.parseColor("#0B3D2E"), Color.parseColor("#0F5A42"))).apply {
+            cornerRadius = dp(16).toFloat(); setStroke(dp(2), Color.parseColor("#C9A227")) }
+        box.setPadding(dp(12), dp(10), dp(12), dp(12))
         // Sorted by type, with a small title for each type
         val groups = listOf(
-            L.t("📖 القرآن الكريم", "Holy Quran") to listOf("quran"),
-            L.t("📜 التفسير والسنة والسيرة", "📜 Tafsir, Sunnah and Seerah") to listOf("mukhtasar", "sunnah", "siyra", "anbiya"),
-            L.t("🌅 الأذكار", "Adhkar") to listOf("sabah", "masa"),
-            L.t("🌍 ترجمات معاني القرآن", "🌍 Quran translations") to listOf("urdu", "spanish", "french"))
+            L.t("القرآن الكريم", "Holy Quran") to listOf("quran"),
+            L.t("التفسير والسنة والسيرة", "Tafsir, Sunnah and Seerah") to listOf("mukhtasar", "sunnah", "siyra", "anbiya"),
+            L.t("الأذكار", "Adhkar") to listOf("sabah", "masa"),
+            L.t("ترجمات معاني القرآن", "Quran translations") to listOf("urdu", "spanish", "french"))
         val used = groups.flatMap { it.second }.toSet()
-        val all = groups + listOf(L.t("📻 أخرى", "Other") to RadioService.STATIONS.map { it.id }.filter { it !in used })
+        val all = groups + listOf(L.t("أخرى", "Other") to RadioService.STATIONS.map { it.id }.filter { it !in used })
         for ((title, ids) in all) {
             val list = ids.mapNotNull { RadioService.station(it) }
             if (list.isEmpty()) continue
-            box.addView(TextView(this).apply {
-                text = title; textSize = 14f; setTypeface(typeface, Typeface.BOLD)
-                setTextColor(getColor(R.color.jami_gold)); setPadding(dp(6), dp(6), dp(6), dp(4))
-            })
-            for (pair in list.chunked(2)) {
-                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                for (stn in pair) row.addView(stationTile(stn, cur, st, false),
-                    LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
-                if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-                box.addView(row, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
-            }
+            // Group title: gold words between two thin gold lines
+            box.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+                fun line() = View(this@MainActivity).apply { setBackgroundColor(Color.parseColor("#99C9A227")) }
+                addView(line(), LinearLayout.LayoutParams(0, dp(1), 1f))
+                addView(TextView(this@MainActivity).apply {
+                    text = title; textSize = 16f; typeface = royalFont
+                    setTextColor(Color.parseColor("#F6D46B")); setPadding(dp(10), 0, dp(10), 0)
+                })
+                addView(line(), LinearLayout.LayoutParams(0, dp(1), 1f))
+            }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10); it.bottomMargin = dp(8) })
+            for (stn in list) box.addView(royalStationRow(stn, cur, st),
+                LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(10) })
         }
     }
 
