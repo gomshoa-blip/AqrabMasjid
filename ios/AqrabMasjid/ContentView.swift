@@ -55,13 +55,14 @@ struct ContentView: View {
                     VStack(spacing: 10) {
                         // Royal tabs, one per row; the open tab shows its sub tabs under it
                         ForEach(tabs, id: \.id) { t in
-                            tabButton(t)
+                            tabButton(t).id("tab_" + t.id)
                             if openCard == t.id {
                                 ViewThatFits(in: .vertical) {
                                     cardBody(t.id)
                                     ScrollView { cardBody(t.id) }
                                 }
-                                .frame(maxHeight: max(200, geo.size.height - CGFloat(tabs.count) * 74 - 40))
+                                // Fills the screen with a small gap showing the cards above and below
+                                .frame(minHeight: max(220, geo.size.height - 64 - 34 * 2 - 18), maxHeight: max(220, geo.size.height - 64 - 34 * 2 - 18), alignment: .top)
                                 .transition(.move(edge: .top).combined(with: .opacity))
                             }
                         }
@@ -71,6 +72,12 @@ struct ContentView: View {
                 }
             }
             .padding(16)
+        }
+        .onChange(of: openCard) { id in
+            guard let id = id else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                withAnimation { proxy.scrollTo("tab_" + id, anchor: UnitPoint(x: 0.5, y: 0.04)) }
+            }
         }
         }
         }

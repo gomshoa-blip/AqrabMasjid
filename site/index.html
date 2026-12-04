@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F6B4F" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A4A37" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light dark only">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -477,6 +477,10 @@
   body .go2.gold .gi svg.i{width:38px;height:38px;stroke-width:2.2}
   body .go2.gold .tx{flex:1;align-items:center}
   body .go2.gold b{font-size:1.7rem;color:#2A1E00;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+  /* Stop the browser night mode (Brave/Chrome) from painting the gold button black */
+  :root{color-scheme:light dark only}
+  body .go2.gold,body .go2.gold *{color-scheme:only light}
+  body .go2.gold::before{display:none}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -2362,17 +2366,18 @@ $("rMore").addEventListener("click", () => { drawRadio(); drawFav(); $("radioMod
 // All card titles stay on screen; the open card scrolls inside itself.
 const ACC = [...document.querySelectorAll("#acc > .rTog[data-fold]")];
 function accFit(){
-  const o = ACC.map(b => $(b.dataset.fold)).find(s => !s.hidden); if (!o) return;
-  o.style.maxHeight = ""; o.style.overflowY = "";
-  const hh = $("acc").offsetHeight - o.offsetHeight;
-  const avail = Math.max(180, window.innerHeight - hh - 24);
-  if (o.scrollHeight > avail){ o.style.maxHeight = avail + "px"; o.style.overflowY = "auto"; }
+  const b = ACC.find(x => !$(x.dataset.fold).hidden); if (!b) return;
+  const o = $(b.dataset.fold), PEEK = 34;   // small gap: shows a bit of the cards above and below
+  const h = Math.max(220, window.innerHeight - b.offsetHeight - PEEK * 2 - 8);
+  o.style.height = h + "px"; o.style.maxHeight = h + "px"; o.style.overflowY = "auto";
 }
 function accOpen(id, scroll){
   ACC.forEach(b => { const s = $(b.dataset.fold), on = b.dataset.fold === id && s.hidden;
     s.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false"); s.scrollTop = 0; });
   accFit();
-  if (scroll && !document.body.classList.contains("drive")) $("acc").scrollIntoView({behavior:"smooth", block:"start"});
+  const b = ACC.find(x => x.dataset.fold === id);
+  if (scroll && b && b.getAttribute("aria-expanded") === "true" && !document.body.classList.contains("drive"))
+    window.scrollTo({top: b.getBoundingClientRect().top + window.scrollY - 34, behavior:"smooth"});
 }
 ACC.forEach(b => b.addEventListener("click", () => {
   const o = $(b.dataset.fold).hidden; accOpen(b.dataset.fold, true);

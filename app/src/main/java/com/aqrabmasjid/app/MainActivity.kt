@@ -2361,14 +2361,13 @@ class MainActivity : Activity() {
         if (v is TextView && v !is android.widget.Button && v.id != R.id.layoutTimes) { v.typeface = royalFont }
         if (v is ViewGroup && v.id != R.id.layoutTimes && v !== calBox) for (i in 0 until v.childCount) royalText(v.getChildAt(i))
     }
-    /** The open card gets the screen height minus all card titles (all titles stay on screen). */
+    /** The open card fills the screen, leaving a small gap that shows a bit of the cards above and below. */
     private fun accFit() {
         val sv = findViewById<View>(R.id.rootScroll)
         sv.post {
-            var heads = 0
-            accCards.forEach { c -> heads += c.head.height + dp(10) }
-            val avail = (sv.height - sv.paddingTop - sv.paddingBottom - heads - dp(20)).coerceAtLeast(dp(180))
-            accCards.forEach { c -> if (c.box.maxH != avail) { c.box.maxH = avail; c.box.requestLayout() } }
+            val head = accCards.firstOrNull()?.head?.height ?: dp(64)
+            val avail = (sv.height - sv.paddingTop - sv.paddingBottom - head - dp(34) * 2 - dp(18)).coerceAtLeast(dp(220))
+            accCards.forEach { c -> if (c.box.maxH != avail) { c.box.maxH = avail; c.box.minimumHeight = avail; c.box.requestLayout() } }
         }
     }
 
@@ -2395,7 +2394,9 @@ class MainActivity : Activity() {
         accFit()
         if (scroll && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) {
             val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
-            sv.post { sv.smoothScrollTo(0, findViewById<View>(R.id.homeSection).top) }
+            if (c != null && c.box.visibility == View.VISIBLE) sv.postDelayed({
+                val r = android.graphics.Rect(); c.head.getDrawingRect(r); sv.offsetDescendantRectToMyCoords(c.head, r)
+                sv.smoothScrollTo(0, (r.top - dp(34)).coerceAtLeast(0)) }, 60)
         }
     }
 
