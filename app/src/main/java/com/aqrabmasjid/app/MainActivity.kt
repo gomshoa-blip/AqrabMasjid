@@ -338,6 +338,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        AppShortcuts.update(this)
         updateAlertBanner()
         // Count app users once a day (Google Analytics, nothing personal)
         handler.postDelayed({ if (!isFinishing) AppPing.maybeSend(this) }, 3_000)

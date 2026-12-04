@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Section 17: "Hey Google, <feature> in Aqrab Masjid" (App Actions OPEN_APP_FEATURE) and app-icon long-press shortcuts.
+<!-- Section 17: "Hey Google, <feature> in Aqrab Masjid" (App Actions OPEN_APP_FEATURE) App-icon long-press shortcuts are set in code (AppShortcuts.kt) so they follow the app language.
      Each shortcut opens VoiceActivity, which shows and says the answer. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <capability android:name="actions.intent.OPEN_APP_FEATURE">
@@ -7,36 +7,4 @@
             <parameter android:name="feature" android:key="feature" />
         </intent>
     </capability>
-    <shortcut android:shortcutId="next" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_next" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="next" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_next" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="mosque" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_mosque" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="mosque" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_mosque" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="map" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_map" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="map" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_map" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="radio" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_radio" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="radio" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_radio" />
-        </capability-binding>
-    </shortcut>
 </shortcuts>
