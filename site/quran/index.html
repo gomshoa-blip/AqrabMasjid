@@ -343,14 +343,14 @@
   <span class="sp"></span>
   <button id="bAuto" aria-label="التمرير التلقائي">⏬</button>
   <button id="bDay" aria-label="ليل أو نهار">🌙</button>
-  <a href="/" aria-label="رجوع">✕</a>
+  <a href="/" aria-label="رجوع"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></a>
 </div>
 <div id="ghost" hidden><svg viewBox="0 0 30 80" aria-hidden="true"><path d="M0 0h30v80l-15-14L0 80z"/></svg></div>
 <!-- Small window for questions (move bookmark? / which bookmark?) -->
 <div id="ask" hidden><div class="card"><div id="askT"></div><div id="askB"></div></div></div>
 <!-- Reading options -->
 <div id="opts" hidden><div class="card">
-  <div class="mhd"><b>المزيد</b><button id="optsX" aria-label="إغلاق">✕</button></div>
+  <div class="mhd"><b>المزيد</b><button id="optsX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
   <section class="mc">
     <div class="mt"><i></i>وردي اليومي</div>
     <div id="wdInfo" class="khinfo"></div>
@@ -400,7 +400,7 @@
 </div></div>
 <!-- Al-Mukhtasar in Tafsir -->
 <div id="tafs" hidden><div class="card">
-  <div class="th"><b>📖 المختصر في تفسير القرآن الكريم</b><button id="tfX" aria-label="إغلاق">✕</button></div>
+  <div class="th"><b>📖 المختصر في تفسير القرآن الكريم</b><button id="tfX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
   <div id="tfName" class="tn"></div>
   <div id="tfAyah" class="ta"></div>
   <div id="tfText" class="tt"></div>
@@ -440,7 +440,7 @@
 </div>
 
 <div id="list" hidden>
-  <button id="close">✕</button>
+  <button id="close"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>
   <div id="tabs" style="clear:both;padding-top:8px">
     <button data-t="s" class="on">السور</button>
     <button data-t="j">الأجزاء</button>
@@ -855,7 +855,7 @@ function fillMarks(el){
   el.innerHTML = Object.keys(MC).map(c => {
     const x = m[c];
     return `<div class="bm3"><span class="dot" style="background:${MC[c][0]}"></span>` +
-      (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button><button data-del="${c}">✕</button>`
+      (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button><button data-del="${c}"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>`
                : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط مطولًا على الآية</small></span>`) + `</div>`;
   }).join("") + `<div class="empty">اضغط مطولًا على أي آية، ثم اختر:<br>🟢 علامة الورد اليومي، أو 🔵 علامة الختمة.</div>`;
 }

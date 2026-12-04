@@ -660,7 +660,7 @@ class MainActivity : Activity() {
                     setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.title_text))
                 }, LinearLayout.LayoutParams(0, -2, 1f))
                 addView(TextView(this@MainActivity).apply {
-                    text = "✕"; textSize = 22f; setTextColor(getColor(R.color.text_primary)); setPadding(dp(14), dp(6), dp(14), dp(6))
+                    setCompoundDrawablesRelative(XIcon.get(this@MainActivity, getColor(R.color.text_primary), dp(30)), null, null, null); setPadding(dp(14), dp(6), dp(14), dp(6))
                     isClickable = true; contentDescription = L.t("إغلاق", "Close"); setOnClickListener { d.dismiss() }
                 })
             })
@@ -1779,6 +1779,26 @@ class MainActivity : Activity() {
     }
 
     /** Bottom half: every station as a square, 2 in each row, no groups. */
+    /** «الإذاعات» section: closed by default, tap the title to open or close the list (keeps the page short). */
+    private fun drawStationsHead() {
+        val list = findViewById<View>(R.id.radioList) ?: return
+        val open = list.visibility == View.VISIBLE
+        val tv = findViewById<TextView>(R.id.tvStations)
+        tv.text = L.t("📻 الإذاعات", "📻 Radio stations") + "   " + if (open) "▴" else "▾"
+        tv.gravity = android.view.Gravity.CENTER
+        tv.setBackgroundResource(R.drawable.bg_btn_outline)
+        tv.setPadding(dp(14), dp(14), dp(14), dp(14))
+        tv.contentDescription = L.t(if (open) "إخفاء الإذاعات" else "عرض الإذاعات", if (open) "Hide radio stations" else "Show radio stations")
+        val hint = findViewById<TextView>(R.id.tvStationsHint)
+        hint.text = L.t("اضغط مرة للتشغيل، ومطولاً للإضافة إلى المفضلة", "Tap to play, long press to add to favorites")
+        hint.gravity = android.view.Gravity.CENTER
+        hint.visibility = if (open) View.VISIBLE else View.GONE
+        tv.setOnClickListener {
+            list.visibility = if (list.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            drawStationsHead()
+        }
+    }
+
     private fun fillRadioList(cur: String?, st: RadioService.Status) {
         val box = findViewById<LinearLayout>(R.id.radioList) ?: return
         box.removeAllViews()
@@ -2218,15 +2238,7 @@ class MainActivity : Activity() {
         b(R.id.btnAbout, "عن أقرب مسجد", "About Aqrab Masjid")
         b(R.id.radioLabel, "الإذاعة", "Radio")
         b(R.id.radioRecs, "تسجيلاتي", "My clips")
-        run {
-            val head = L.t("📻 الإذاعات", "📻 Radio stations")
-            val hint = L.t("اضغط مرة للتشغيل، ومطولاً للإضافة إلى المفضلة (اثنتان فقط)", "Tap to play, long press to add to favorites (2 only)")
-            val sp = android.text.SpannableString("$head   $hint")
-            sp.setSpan(android.text.style.RelativeSizeSpan(0.66f), head.length, sp.length, 0)
-            sp.setSpan(android.text.style.ForegroundColorSpan(getColor(R.color.text_secondary)), head.length, sp.length, 0)
-            findViewById<TextView>(R.id.tvStations).text = sp
-            findViewById<View>(R.id.tvStationsHint).visibility = View.GONE
-        }
+        drawStationsHead()
         // Night look: clear edge around the main texts
         for (id in listOf(R.id.tvHeroLabel, R.id.tvHeroName, R.id.tvHeroAdhan, R.id.tvIqamaLeft, R.id.btnGoText,
                 R.id.btnJamiText, R.id.tvMode, R.id.radioName, R.id.radioStatus, R.id.tvStations))

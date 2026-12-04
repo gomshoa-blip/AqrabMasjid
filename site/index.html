@@ -387,6 +387,19 @@
   .rBar.st-connecting .rPlay::after,.rBar.st-lost .rPlay::after{border-radius:22px !important;border-color:#F6D46B;animation:blink .8s infinite}
   .rBar.st-lost .rPlay::after{border-color:#FF4D4D}
   .rRec{display:block;width:100%;margin-top:10px;min-height:48px;border-radius:16px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+  /* «الإذاعات» section: closed by default, tap to open */
+  .rTog{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:24px 0 4px;padding:14px;border-radius:16px;background:var(--sf);border:1.5px solid rgba(201,162,39,.45);color:var(--tx);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+  .rTog .chv{color:#C9A227;transition:transform .2s}.rTog[aria-expanded="true"] .chv{transform:rotate(180deg)}
+  #radSec[hidden]{display:none}
+  /* X inside a circle (like Gboard) */
+  .xc{width:1.35em;height:1.35em;vertical-align:middle;display:inline-block}
+  /* Royal shiny gold on «أقرب مسجد» and «جامع» buttons */
+  .go2.gold{position:relative;overflow:hidden;background:linear-gradient(160deg,#FFF1A8 0%,#F7D560 22%,#E5B321 50%,#C8920F 78%,#A97A08 100%);color:#2A1E00;border:1.5px solid #8C6A0E;box-shadow:0 6px 18px rgba(201,146,15,.45),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(120,85,0,.35)}
+  .go2.gold::before{content:"";position:absolute;inset:0 0 52% 0;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+  .go2.gold .gi{background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px rgba(140,106,14,.35)}
+  .go2.plainB{background:linear-gradient(160deg,rgba(247,213,96,.16),rgba(201,146,15,.06));border:2.5px solid #D4A017;box-shadow:0 0 0 1px rgba(255,241,168,.35) inset,0 4px 14px rgba(201,146,15,.25)}
+  .go2.plainB .gi{background:linear-gradient(160deg,#FFF1A8,#E5B321);color:#2A1E00}
+  @media (prefers-color-scheme: dark){.go2.plainB{color:#FFE08A;border-color:#F2C94C}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -433,8 +446,8 @@
   <a id="gmaps" style="display:none"></a>
   <button id="retry" style="display:none"></button>
 
-  <div class="secT" id="radT"></div>
-  <div class="rBar st-idle" id="radSec"><div class="rList" id="rList"></div><button type="button" class="rMore" id="rMore" data-t="rFavBtn"></button></div>
+  <button type="button" class="rTog" id="radTog" aria-expanded="false" aria-controls="radSec"><span id="radT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="rBar st-idle" id="radSec" hidden><div class="rList" id="rList"></div><button type="button" class="rMore" id="rMore" data-t="rFavBtn"></button></div>
   <div hidden>
     <a class="tile tl" id="mapBtn" href="/map/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span data-t="mapT"></span></a>
   </div>
@@ -499,7 +512,7 @@
 <!-- Iqama settings (outside Saudi Arabia) -->
 <div class="modal" id="psetModal" hidden>
   <div class="sheet">
-    <div style="display:flex;align-items:center;justify-content:space-between"><h2 id="psetH" style="margin:0"></h2><button class="big alt" id="psetX" style="width:auto;margin:0;padding:8px 14px">✕</button></div>
+    <div style="display:flex;align-items:center;justify-content:space-between"><h2 id="psetH" style="margin:0"></h2><button class="big alt" id="psetX" style="width:auto;margin:0;padding:8px 14px" aria-label="إغلاق"><svg class="xc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
   <div class="pset">
     <p class="pwarn" id="psetWarn"></p>
     <div class="tiles2">
@@ -1288,7 +1301,7 @@ function psetTexts(){
   $("psetH").textContent = $("psetBtnT").textContent = a ? "إعدادات الصلاة والتنبيهات" : "Prayer settings and alerts";
   $("hisnT").textContent = a ? "حصن المسلم" : "Hisn al-Muslim";
   $("rewT").textContent = a ? "فضائل وأجور" : "Virtues and rewards";
-  $("radT").textContent = a ? "الإذاعات" : "Radio";
+  $("radT").textContent = a ? "📻 الإذاعات" : "📻 Radio";
   $("calSecT").textContent = a ? "التقويم" : "Calendar";
   $("calToolsT").textContent = a ? "أدوات التقويم" : "Calendar tools";
   $("setT").textContent = a ? "الإعدادات" : "Settings";
@@ -1797,7 +1810,7 @@ async function countryOf(la, lo){
 function fMsg(key, cls){ const m = $("fMsg"); m.textContent = key ? L()[key] : ""; m.className = "msg" + (cls ? " " + cls : ""); }
 function resetLoc(){ pinSet = false; $("fLat").value = ""; $("fLng").value = ""; const b = $("fLoc"); b.classList.remove("done"); b.textContent = L().fLoc; }
 // Add a mosque: our Google Form (type, name, Google Maps link) — reviewed by the admin
-const ADD_FORM = "https://forms.gle/x7dxa6TpwfuavvsFA";
+const ADD_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdANI9qCeeqVszr2_4jF8vAd7WAoFgpJnjYIf2Wi7mDCr2y0Q/viewform";
 function openAdd(){ try { gtag && gtag('event','add_mosque_form'); } catch(_){} const w = window.open(ADD_FORM, "_blank", "noopener"); if (!w) location.href = ADD_FORM; }
 function openAddOld(){
   $("addForm").reset(); resetLoc(); fMsg(""); $("fSend").disabled = false; $("fSend").textContent = L().fSend;
@@ -2245,6 +2258,7 @@ rRecText();
 $("rPlay").addEventListener("click", () => { if (radioOn !== null) radioClose(); else radioPlay(radioSel); });
 $("rMore").addEventListener("click", () => { drawRadio(); drawFav(); $("radioModal").hidden = false; });
 // List: tap a row = play it; tap the playing row = stop
+$("radTog").addEventListener("click", () => { const s = $("radSec"), o = s.hidden; s.hidden = !o; $("radTog").setAttribute("aria-expanded", o ? "true" : "false"); track(o ? "radio_list_open" : "radio_list_close"); });
 $("rList").addEventListener("click", e => { const b = e.target.closest("[data-rl]"); if (!b) return;
   const i = +b.dataset.rl; if (radioOn === i) radioClose(); else radioPlay(i); });
 // Strip: tap a station = play it now. Arrows: previous / next station

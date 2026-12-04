@@ -71,7 +71,7 @@
   <form class="row" id="sf" autocomplete="off">
     <input id="q" type="search" enterkeyhint="search">
     <button id="go" class="ib" type="submit">🔍</button>
-    <a id="close" class="ib" href="/">✕</a>
+    <a id="close" class="ib" href="/"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></a>
   </form>
   <div id="res" hidden></div>
   <div class="chips" id="chips"></div>
@@ -477,7 +477,7 @@ async function showTimes(lat, lng, title){
     rows += `<tr class="${k === next ? "nx" : ""}"><td>${nm}</td><td>${fmt(pt[k])}</td><td>${iq}</td></tr>`;
   }
   const head = esc(title || where || T.here);
-  card.innerHTML = `<button class="x" type="button" id="cx">✕</button><h3>${T.timesFor} ${head}</h3>` +
+  card.innerHTML = `<button class="x" type="button" id="cx"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button><h3>${T.timesFor} ${head}</h3>` +
     `<div class="sub">${tz ? esc(tz.replace(/_/g, " ")) + " · " : ""}${T.method}${METHOD_NAME[m] || m}</div>` +
     `<table><tr><th>${T.prayer}</th><th>${T.adhan}</th><th>${T.iqama}</th></tr>${rows}</table>` +
     `<div class="note">${saudi ? T.iqNoteSA : T.iqNoteX(+userIq.dhuhr || 20)}${tz ? "" : " " + T.approx}</div>`;

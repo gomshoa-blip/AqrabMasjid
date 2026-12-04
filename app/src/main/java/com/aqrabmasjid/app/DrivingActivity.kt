@@ -59,7 +59,9 @@ class DrivingActivity : Activity() {
 
         // Exit button (top): a clear rounded pill, easy to tap
         val exit = Button(this)
-        exit.text = L.t("✕   خروج", "✕   Exit")
+        exit.text = L.t("✕   خروج", "✕   Exit").replace("✕", "").trim()
+        exit.setCompoundDrawablesRelative(XIcon.get(this, Color.WHITE, (26 * resources.displayMetrics.density).toInt()), null, null, null)
+        exit.compoundDrawablePadding = (10 * resources.displayMetrics.density).toInt()
         exit.isAllCaps = false
         exit.textSize = 18f
         exit.setTypeface(null, Typeface.BOLD)

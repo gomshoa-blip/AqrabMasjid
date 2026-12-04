@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Royal shiny gold: rich gradient, dark gold edge, light shine on the top half -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33000000">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="315" android:startColor="#E2BE4E" android:endColor="#C79A22" />
-            <stroke android:width="1.5dp" android:color="@color/card_border" />
+            <gradient android:angle="290" android:type="linear" android:startColor="#FFE98A" android:centerColor="#E5B321" android:endColor="#A97A08" />
+            <stroke android:width="1.5dp" android:color="#8C6A0E" />
             <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <item android:bottom="38dp" android:left="2dp" android:right="2dp" android:top="2dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#88FFFFFF" android:endColor="#00FFFFFF" />
+            <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" />
         </shape>
     </item>
 </ripple>

@@ -336,7 +336,7 @@ class RadioService : Service() {
             .setOngoing(true)
             .setSilent(true)
             .addAction(if (paused) R.drawable.ic_play else R.drawable.ic_pause, playLabel, svc(ACTION_TOGGLE, 503))
-            .addAction(R.drawable.ic_close, L.t("✕ إغلاق", "✕ Close"), svc(ACTION_STOP, 501))
+            .addAction(R.drawable.ic_close, L.t("✕ إغلاق", "✕ Close").replace("✕", "ⓧ"), svc(ACTION_STOP, 501))
             .build()
     }
 

@@ -118,7 +118,7 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
         root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
 
         // Close button (tapping the screen no longer closes it by mistake)
-        val close = pill("✕", 18f)
+        val close = pill("", 18f).apply { setCompoundDrawablesRelative(XIcon.get(context, android.graphics.Color.WHITE, (26 * d).toInt()), null, null, null) }
         close.setOnClickListener { finish() }
         root.addView(close, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
             setMargins((12 * d).toInt(), (24 * d).toInt(), (12 * d).toInt(), 0)
