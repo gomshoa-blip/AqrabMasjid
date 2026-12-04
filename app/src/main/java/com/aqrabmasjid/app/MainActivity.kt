@@ -2361,12 +2361,12 @@ class MainActivity : Activity() {
         if (v is TextView && v !is android.widget.Button && v.id != R.id.layoutTimes) { v.typeface = royalFont }
         if (v is ViewGroup && v.id != R.id.layoutTimes && v !== calBox) for (i in 0 until v.childCount) royalText(v.getChildAt(i))
     }
-    /** The open card is only as tall as its content (max 60% of the screen), so the other cards stay in view. */
+    /** The open card is only as tall as its content (max 70% of the screen), so the other cards stay in view. */
     private fun accFit() {
         val sv = findViewById<View>(R.id.rootScroll)
         sv.post {
-            // The open card takes only the space it needs (at most 60% of the screen); longer content scrolls with a visible bar.
-            val avail = ((sv.height - sv.paddingTop - sv.paddingBottom) * 0.6).toInt().coerceAtLeast(dp(220))
+            // The open card takes only the space it needs (at most 70% of the screen); longer content scrolls with a visible bar.
+            val avail = ((sv.height - sv.paddingTop - sv.paddingBottom) * 0.7).toInt().coerceAtLeast(dp(220))
             accCards.forEach { c -> if (c.box.maxH != avail || c.box.minimumHeight != 0) { c.box.maxH = avail; c.box.minimumHeight = 0
                 c.box.isVerticalScrollBarEnabled = true; c.box.isScrollbarFadingEnabled = false; c.box.requestLayout() } }
         }
@@ -2408,7 +2408,11 @@ class MainActivity : Activity() {
             body.addView(v, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) }) }
         royalText(body)
         val box = MaxScroll(this).apply { isNestedScrollingEnabled = true; isVerticalScrollBarEnabled = true
-            visibility = if (open) View.VISIBLE else View.GONE; addView(body, ViewGroup.LayoutParams(-1, -2)) }
+            visibility = if (open) View.VISIBLE else View.GONE; addView(body, ViewGroup.LayoutParams(-1, -2))
+            // Clear gold frame around the open card
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(getColor(R.color.surface)); setStroke(dp(3), 0xFFC9A227.toInt())
+                cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, dp(16).toFloat(), dp(16).toFloat(), dp(16).toFloat(), dp(16).toFloat()) }
+            setPadding(dp(10), 0, dp(10), dp(4)) }
         val head = TextView(this).apply {
             // Royal tab: deep green with a gold line and gold words (gold when open), formal font
             textSize = 20f; typeface = royalFont
