@@ -15,9 +15,11 @@
     <string-array name="vs_p_isha"><item>أذان العشاء</item><item>إقامة العشاء</item><item>صلاة العشاء</item><item>isha</item><item>isha adhan</item><item>isha iqama</item></string-array>
     <string name="v_mosque">أقرب مسجد</string>
     <string-array name="vs_mosque"><item>أقرب مسجد</item><item>أقرب جامع</item><item>خذني لأقرب مسجد</item><item>nearest mosque</item><item>take me to a mosque</item></string-array>
+    <string name="v_map">خريطة المساجد</string>
+    <string-array name="vs_map"><item>خريطة المساجد</item><item>الخريطة</item><item>mosques map</item><item>map</item></string-array>
     <string name="v_qibla">القبلة</string>
     <string-array name="vs_qibla"><item>القبلة</item><item>اتجاه القبلة</item><item>qibla</item><item>qibla direction</item></string-array>
-    <string name="v_radio">الإذاعة</string>
+    <string name="v_radio">تشغيل الإذاعة</string>
     <string-array name="vs_radio"><item>الإذاعة</item><item>إذاعة القرآن</item><item>شغل الإذاعة</item><item>radio</item><item>quran radio</item></string-array>
     <string name="v_wird">المصحف</string>
     <string-array name="vs_wird"><item>الورد</item><item>وردي</item><item>كم باقي من الورد</item><item>المصحف</item><item>wird</item><item>quran</item><item>pages left</item></string-array>

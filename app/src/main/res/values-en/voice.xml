@@ -8,8 +8,9 @@
     <string name="v_p_maghrib">Maghrib time</string>
     <string name="v_p_isha">Isha time</string>
     <string name="v_mosque">Nearest mosque</string>
+    <string name="v_map">Mosques map</string>
     <string name="v_qibla">Qibla</string>
-    <string name="v_radio">Radio</string>
+    <string name="v_radio">Play radio</string>
     <string name="v_wird">Mushaf</string>
     <string name="v_adhkar">Adhkar</string>
     <string name="v_dua">Riding dua</string>

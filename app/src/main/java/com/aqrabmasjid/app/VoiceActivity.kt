@@ -64,6 +64,7 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
         return when {
             p != null -> "p_" + p.first
             x.startsWith("p_") -> x
+            x == "map" || x.contains("map") || s.contains("خريطة") -> "map"
             x.contains("mosque") || s.contains("مسجد") || s.contains("جامع") -> "mosque"
             x.contains("qibla") || s.contains("قبلة") || s.contains("القبلة") -> "qibla"
             x.contains("radio") || s.contains("إذاعة") || s.contains("اذاعة") -> "radio"
@@ -79,14 +80,15 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
     private fun answer(f: String): String? {
         val now = System.currentTimeMillis()
         when (f) {
-            "mosque" -> { MapsSearch.mosques(this); return null }
+            "mosque" -> { startActivity(Intent(this, MosquesActivity::class.java)); return null }
+            "map" -> { startActivity(MosquesMapActivity.intent(this)); return null }
             "qibla" -> { startActivity(Intent(this, QiblaActivity::class.java)); return null }
             "adhkar" -> { startActivity(Intent(this, AdhkarActivity::class.java)); return null }
             "radio" -> {
                 val id = Prefs.favRadio(this, 0)
                 RadioService.play(this, id)
                 val st = RadioService.station(id)
-                return L.t("📻 تشغيل ", "📻 Playing ") + (st?.let { if (L.en) it.en else it.ar } ?: "")
+                return L.t("تشغيل ", "Playing ") + (st?.let { if (L.en) it.en else it.ar } ?: "")
             }
             "dua" -> return AdhkarData.RIDING_DUA
             "wird" -> {
@@ -95,7 +97,7 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
                 return null
             }
             "hijri" -> {
-                var s = "📅 " + PrayerCalc.hijriText(now)
+                var s = "" + PrayerCalc.hijriText(now)
                 Occasions.upcoming().firstOrNull { it.first.id != "monthu" }?.let { (o, d) ->
                     s += "\n" + o.title + " · " + when (d) { 0 -> L.t("اليوم", "today"); 1 -> L.t("غدًا", "tomorrow"); else -> L.t("بعد $d يوم", "in $d days") }
                 }
@@ -111,11 +113,11 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
         t ?: return null
         val name = if (t.isJumuah) L.t("الجمعة", "Jumuah") else t.prayer.ar
         return when {
-            now < t.adhan -> L.t("🕌 أذان $name الساعة ${PrayerCalc.fmtTime(t.adhan)}، بعد ${PrayerCalc.fmtLeft(t.adhan - now)}.\nالإقامة ${PrayerCalc.fmtTime(t.iqama)}.",
-                "🕌 $name adhan at ${PrayerCalc.fmtTime(t.adhan)}, in ${PrayerCalc.fmtLeft(t.adhan - now)}.\nIqama ${PrayerCalc.fmtTime(t.iqama)}.")
-            now < t.iqama -> L.t("🕌 دخل وقت $name. باقي على الإقامة ${PrayerCalc.fmtLeft(t.iqama - now)} (${PrayerCalc.fmtTime(t.iqama)}).",
-                "🕌 $name time has started. Iqama in ${PrayerCalc.fmtLeft(t.iqama - now)} (${PrayerCalc.fmtTime(t.iqama)}).")
-            else -> L.t("🕌 أقيمت صلاة $name.", "🕌 $name prayer has started.")
+            now < t.adhan -> L.t("أذان $name الساعة ${PrayerCalc.fmtTime(t.adhan)}، بعد ${PrayerCalc.fmtLeft(t.adhan - now)}.\nالإقامة ${PrayerCalc.fmtTime(t.iqama)}.",
+                "$name adhan at ${PrayerCalc.fmtTime(t.adhan)}, in ${PrayerCalc.fmtLeft(t.adhan - now)}.\nIqama ${PrayerCalc.fmtTime(t.iqama)}.")
+            now < t.iqama -> L.t("دخل وقت $name. باقي على الإقامة ${PrayerCalc.fmtLeft(t.iqama - now)} (${PrayerCalc.fmtTime(t.iqama)}).",
+                "$name time has started. Iqama in ${PrayerCalc.fmtLeft(t.iqama - now)} (${PrayerCalc.fmtTime(t.iqama)}).")
+            else -> L.t("أقيمت صلاة $name.", "$name prayer has started.")
         }
     }
 }

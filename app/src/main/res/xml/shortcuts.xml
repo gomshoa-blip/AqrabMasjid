@@ -23,92 +23,20 @@
             <parameter-binding android:key="feature" android:value="@array/vs_mosque" />
         </capability-binding>
     </shortcut>
+    <shortcut android:shortcutId="map" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_map" android:enabled="true">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
+            <extra android:name="f" android:value="map" />
+        </intent>
+        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
+            <parameter-binding android:key="feature" android:value="@array/vs_map" />
+        </capability-binding>
+    </shortcut>
     <shortcut android:shortcutId="radio" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_radio" android:enabled="true">
         <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
             <extra android:name="f" android:value="radio" />
         </intent>
         <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
             <parameter-binding android:key="feature" android:value="@array/vs_radio" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="wird" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_wird" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="wird" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_wird" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="qibla" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_qibla" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="qibla" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_qibla" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="p_fajr" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_p_fajr" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="p_fajr" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_p_fajr" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="p_dhuhr" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_p_dhuhr" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="p_dhuhr" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_p_dhuhr" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="p_asr" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_p_asr" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="p_asr" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_p_asr" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="p_maghrib" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_p_maghrib" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="p_maghrib" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_p_maghrib" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="p_isha" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_p_isha" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="p_isha" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_p_isha" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="adhkar" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_adhkar" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="adhkar" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_adhkar" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="dua" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_dua" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="dua" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_dua" />
-        </capability-binding>
-    </shortcut>
-    <shortcut android:shortcutId="hijri" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/v_hijri" android:enabled="true">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.aqrabmasjid.app" android:targetClass="com.aqrabmasjid.app.VoiceActivity">
-            <extra android:name="f" android:value="hijri" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding android:key="feature" android:value="@array/vs_hijri" />
         </capability-binding>
     </shortcut>
 </shortcuts>
