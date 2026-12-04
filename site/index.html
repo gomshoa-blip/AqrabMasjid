@@ -1473,7 +1473,9 @@ function nearOpen(e){
   if (ml || !navigator.geolocation) { if (!me) $("nearSt").textContent = L().needLoc; return; }
   // 2) Then a fresh position: update only if you moved or are driving (for ahead / behind)
   navigator.geolocation.getCurrentPosition(p => {
-    const c = p.coords, hd = (c.heading != null && !isNaN(c.heading) && (c.speed || 0) >= 3) ? c.heading : null;
+    const c = p.coords; let hd = (c.heading != null && !isNaN(c.heading) && (c.speed || 0) >= 3) ? c.heading : null;
+    try { if (hd != null) localStorage.setItem("moveHd", JSON.stringify([hd, Date.now()]));
+      else { const s = JSON.parse(localStorage.getItem("moveHd") || "null"); if (s && Date.now() - s[1] < 600000) hd = s[0]; } } catch (e) {}
     if (me && hd == null && km(c.latitude, c.longitude, me[0], me[1]) < 0.3) return;
     run(c.latitude, c.longitude, hd);
   }, () => { if (!me) $("nearSt").textContent = L().needLoc; },

@@ -24,13 +24,21 @@ object LocationHelper {
 
     /** Last real fix (has speed and heading when driving). */
     @Volatile var lastFix: Location? = null
+        set(v) {
+            field = v
+            // Remember the last driving direction, so «أمامك / خلفك» still works at a red light
+            if (v != null && v.hasBearing() && v.hasSpeed() && v.speed >= 3f) { moveBearing = v.bearing; moveTime = System.currentTimeMillis() }
+        }
+    @Volatile private var moveBearing: Float? = null
+    @Volatile private var moveTime = 0L
 
     /** Driving direction in degrees, or null if not moving (under ~10 km/h) or old. */
     fun heading(): Float? {
-        val l = lastFix ?: return null
-        if (System.currentTimeMillis() - l.time > 2 * 60 * 1000) return null
-        if (!l.hasBearing() || !l.hasSpeed() || l.speed < 3f) return null
-        return l.bearing
+        val l = lastFix
+        if (l != null && System.currentTimeMillis() - l.time < 2 * 60 * 1000 &&
+            l.hasBearing() && l.hasSpeed() && l.speed >= 3f) return l.bearing
+        // Stopped for a short time: use the last driving direction (10 min)
+        return if (System.currentTimeMillis() - moveTime < 10 * 60 * 1000) moveBearing else null
     }
 
     fun hasPermission(c: Context): Boolean =

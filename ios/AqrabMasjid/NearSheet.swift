@@ -57,7 +57,12 @@ struct NearSheet: View {
         let list = Array(mosques.prefix(10))
         // Driving direction only when moving (over ~10 km/h) and fresh
         var heading: Double? = nil
-        if let h = here, h.course >= 0, h.speed >= 3, Date().timeIntervalSince(h.timestamp) < 120 { heading = h.course }
+        if let h = here, h.course >= 0, h.speed >= 3, Date().timeIntervalSince(h.timestamp) < 120 {
+            heading = h.course
+            UserDefaults.standard.set(h.course, forKey: "moveBearing"); UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "moveTime")
+        } else if Date().timeIntervalSince1970 - UserDefaults.standard.double(forKey: "moveTime") < 600 {
+            heading = UserDefaults.standard.double(forKey: "moveBearing") // stopped at a light: last driving direction
+        }
         rows = list.map { m in Row(m: m, min: nil, km: nil, ahead: heading.map { isAhead(m, $0) }) }
         let pts = ([(lat, lng)] + list.map { ($0.lat, $0.lng) }).map { "\($0.1),\($0.0)" }.joined(separator: ";")
         guard let url = URL(string: "https://router.project-osrm.org/table/v1/driving/\(pts)?sources=0&annotations=duration,distance") else { status = ""; return }
