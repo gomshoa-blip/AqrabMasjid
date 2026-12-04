@@ -92,6 +92,13 @@ class MosquesActivity : Activity() {
         hint.setTextColor(getColor(R.color.text_secondary))
         root.addView(hint)
 
+        prayerLine = TextView(this)
+        prayerLine.textSize = 17f
+        prayerLine.setTypeface(null, Typeface.BOLD)
+        prayerLine.setTextColor(getColor(R.color.title_text))
+        prayerLine.setPadding(0, dp(10), 0, 0)
+        root.addView(prayerLine)
+
         status = TextView(this)
         status.textSize = 16f
         status.setTextColor(getColor(R.color.text_primary))
@@ -150,7 +157,28 @@ class MosquesActivity : Activity() {
         }
     }
 
+    private lateinit var prayerLine: TextView
+    private var iqamaAt = 0L
+
+    /** Top line: minutes to adhan or to iqama of the next prayer. */
+    private fun updatePrayer(loc: Pair<Double, Double>) {
+        try {
+            val now = System.currentTimeMillis()
+            val pt = PrayerCalc.status(this, loc.first, loc.second, now).time
+            val name = if (pt.isJumuah) L.t("الجمعة", "Jumuah") else pt.prayer.ar
+            iqamaAt = pt.iqama
+            prayerLine.text = when {
+                now < pt.adhan -> L.t("🕌 $name: الأذان بعد ${PrayerCalc.fmtLeft(pt.adhan - now)} · الإقامة بعد ${PrayerCalc.fmtLeft(pt.iqama - now)}",
+                    "🕌 $name: adhan in ${PrayerCalc.fmtLeft(pt.adhan - now)} · iqama in ${PrayerCalc.fmtLeft(pt.iqama - now)}")
+                now < pt.iqama -> L.t("🕌 $name: الإقامة بعد ${PrayerCalc.fmtLeft(pt.iqama - now)}",
+                    "🕌 $name: iqama in ${PrayerCalc.fmtLeft(pt.iqama - now)}")
+                else -> { iqamaAt = 0L; L.t("🕌 $name: أقيمت الصلاة", "🕌 $name: prayer has started") }
+            }
+        } catch (_: Exception) { prayerLine.text = ""; iqamaAt = 0L }
+    }
+
     private fun show(loc: Pair<Double, Double>, quick: Boolean) {
+            updatePrayer(loc)
             MosqueRepo.nearby(this, loc.first, loc.second) { result ->
                 if (isFinishing) return@nearby
                 list.removeAllViews()
@@ -215,6 +243,22 @@ class MosquesActivity : Activity() {
         dist.setTextColor(getColor(R.color.text_secondary))
         text.addView(name)
         text.addView(dist)
+        // Will you reach before iqama?
+        val mins = r?.minutes
+        if (mins != null && iqamaAt > System.currentTimeMillis() && iqamaAt - System.currentTimeMillis() < 60 * 60000L) {
+            val spare = ((iqamaAt - System.currentTimeMillis()) / 60000L - mins).toInt()
+            val catchT = TextView(this)
+            catchT.textSize = 15f
+            catchT.setTypeface(null, Typeface.BOLD)
+            if (spare >= 0) {
+                catchT.text = L.t("✅ تلحق الإقامة (قبلها بـ $spare د)", "✅ You reach before iqama ($spare min early)")
+                catchT.setTextColor(0xFF2E9E5B.toInt())
+            } else {
+                catchT.text = L.t("⏱️ تتأخر عن الإقامة ${-spare} د", "⏱️ ${-spare} min late for iqama")
+                catchT.setTextColor(0xFFE0A030.toInt())
+            }
+            text.addView(catchT)
+        }
         item.addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
 
         val go = Button(this)
