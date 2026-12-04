@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Pin box on the gold button: light raised square -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#59FFFFFF" />
-    <corners android:radius="12dp" />
+    <gradient android:angle="270" android:startColor="#FFFBE6" android:endColor="#F3D77A" />
+    <stroke android:width="1.2dp" android:color="#B8890F" />
+    <corners android:radius="16dp" />
 </shape>

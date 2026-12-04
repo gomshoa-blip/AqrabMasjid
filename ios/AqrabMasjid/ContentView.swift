@@ -41,7 +41,7 @@ struct ContentView: View {
         ScrollView {
             VStack(spacing: 12) {
                 topCard
-                BigButton(title: "🧭 أقرب مسجد - جامع", style: .gold) { goNearest() }
+                BigButton(title: "أقرب مسجد / جامع", style: .gold) { goNearest() }
                 Button {
                     withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) { showAll.toggle() }
                     if showAll { DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { withAnimation { proxy.scrollTo("cards", anchor: .top) } } }
@@ -108,35 +108,47 @@ struct ContentView: View {
         VStack(spacing: 8) {
             if let l = loc, let st = PrayerCalc.status(lat: l.lat, lng: l.lng, now: now) {
                 Text(st.isCurrent ? "حان الآن وقت" : "الصلاة القادمة")
-                    .font(.title3.weight(.semibold)).foregroundColor(.white.opacity(0.9))
+                    .font(.royal(20)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79))
                 Text(st.time.prayer.ar)
-                    .font(.system(size: 64, weight: .heavy)).foregroundColor(.white)
+                    .font(.royal(64))
+                    .foregroundStyle(LinearGradient(colors: [Color(red: 1, green: 0.96, blue: 0.78), Color(red: 0.96, green: 0.83, blue: 0.42), Color(red: 0.78, green: 0.57, blue: 0.06)], startPoint: .top, endPoint: .bottom))
+                    .shadow(color: .black.opacity(0.45), radius: 2, y: 2)
                     .minimumScaleFactor(0.6).lineLimit(1)
                 if st.isCurrent {
                     let toIqama = st.time.iqama.timeIntervalSince(now)
                     Text(toIqama > 0 ? "الإقامة بعد \(PrayerCalc.fmtLeft(toIqama))" : "أُقيمت الصلاة")
-                        .font(.system(size: 40, weight: .bold)).foregroundColor(.brandGold)
+                        .font(.royal(40)).foregroundColor(.brandGold)
                         .minimumScaleFactor(0.6).lineLimit(1)
                 } else {
                     Text("بعد \(PrayerCalc.fmtLeft(st.time.adhan.timeIntervalSince(now)))")
-                        .font(.system(size: 48, weight: .bold)).foregroundColor(.brandGold)
+                        .font(.royal(48)).foregroundColor(.brandGold)
                         .minimumScaleFactor(0.6).lineLimit(1)
                 }
                 HStack(spacing: 18) {
                     labelTime("الأذان", st.time.adhan)
-                    Rectangle().fill(Color.white.opacity(0.4)).frame(width: 1, height: 36)
+                    Rectangle().fill(Color.brandGold.opacity(0.7)).frame(width: 1, height: 36)
                     labelTime("الإقامة", st.time.iqama)
                 }
                 .padding(.top, 4)
-                Text(PrayerCalc.hijriText(now)).font(.footnote).foregroundColor(.white.opacity(0.75))
+                Text(PrayerCalc.hijriText(now)).font(.royal(15)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79).opacity(0.85))
             } else {
-                Text("حدّث موقعك لعرض المواقيت").font(.title2.bold()).foregroundColor(.white)
+                Text("حدّث موقعك لعرض المواقيت").font(.royal(24)).foregroundColor(.white)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 26).padding(.horizontal, 16)
-        .background(Color.brandGreen)
-        .clipShape(RoundedRectangle(cornerRadius: 22))
+        .padding(.top, 44).padding(.bottom, 28).padding(.horizontal, 20)
+        .background(
+            RadialGradient(colors: [Color(red: 0.10, green: 0.56, blue: 0.41), Color(red: 0.04, green: 0.29, blue: 0.22), Color(red: 0.02, green: 0.14, blue: 0.10)],
+                           center: .top, startRadius: 10, endRadius: 420))
+        .overlay(alignment: .top) {
+            Text("۞").font(.system(size: 28)).foregroundColor(.brandGold).padding(.top, 10)
+                .shadow(color: Color.brandGold.opacity(0.5), radius: 6).accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 26))
+        .overlay(RoundedRectangle(cornerRadius: 26).stroke(Color(red: 0.83, green: 0.69, blue: 0.22), lineWidth: 2.5))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.brandGold, lineWidth: 1.5).padding(7))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.brandGold.opacity(0.6), style: StrokeStyle(lineWidth: 0.9, dash: [6, 4])).padding(11))
+        .shadow(color: .black.opacity(0.3), radius: 12, y: 8)
         .accessibilityElement(children: .combine)
     }
 
@@ -147,8 +159,8 @@ struct ContentView: View {
 
     private func labelTime(_ title: String, _ d: Date) -> some View {
         VStack(spacing: 2) {
-            Text(title).font(.subheadline).foregroundColor(.white.opacity(0.8))
-            Text(PrayerCalc.fmtTime(d)).font(.title2.bold()).foregroundColor(.white)
+            Text(title).font(.royal(15)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79).opacity(0.85))
+            Text(PrayerCalc.fmtTime(d)).font(.royal(24)).foregroundColor(.white)
         }
     }
 
@@ -405,16 +417,63 @@ struct BigButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(style == .outline ? .body : (style == .gold ? .title3.bold() : .body.bold()))
-                .foregroundColor(style == .gold ? Color(white: 0.12) : (style == .green ? .white : .brandGreen))
-                .frame(maxWidth: .infinity, minHeight: style == .gold ? 64 : 54)
-                .background(style == .gold ? Color.brandGold : (style == .green ? Color.brandGreen : Color.white))
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14)
-                    .stroke(style == .outline ? Color.brandGreen : Color.clear, lineWidth: 1.5))
+            if style == .gold { goldLabel } else { plainLabel }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Press3D(on: style == .gold))
+    }
+
+    /// 3D royal gold: big pin in a raised square on the side, words beside it, dark gold base under the face
+    private var goldLabel: some View {
+        let edge = Color(red: 0.66, green: 0.48, blue: 0.03)
+        return HStack(spacing: 14) {
+            Image(systemName: "mappin.and.ellipse")
+                .font(.system(size: 30, weight: .bold)).foregroundColor(Color(red: 0.16, green: 0.12, blue: 0))
+                .frame(width: 60, height: 60)
+                .background(LinearGradient(colors: [Color(red: 1, green: 0.98, blue: 0.90), Color(red: 0.95, green: 0.84, blue: 0.48)], startPoint: .top, endPoint: .bottom))
+                .clipShape(RoundedRectangle(cornerRadius: 17))
+                .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color(red: 0.72, green: 0.54, blue: 0.06), lineWidth: 1.2))
+                .shadow(color: edge.opacity(0.4), radius: 3, y: 2)
+                .accessibilityHidden(true)
+            Text(title.replacingOccurrences(of: "🧭 ", with: ""))
+                .font(.royal(28)).foregroundColor(Color(red: 0.16, green: 0.12, blue: 0))
+                .shadow(color: .white.opacity(0.55), radius: 0, y: 1)
+                .minimumScaleFactor(0.6).lineLimit(1)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, minHeight: 84)
+        .background(LinearGradient(colors: [Color(red: 1, green: 0.95, blue: 0.69), Color(red: 0.97, green: 0.84, blue: 0.38), Color(red: 0.90, green: 0.70, blue: 0.13), Color(red: 0.78, green: 0.57, blue: 0.06)],
+                                   startPoint: .top, endPoint: .bottom))
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .overlay(RoundedRectangle(cornerRadius: 24).stroke(edge, lineWidth: 1.5))
+    }
+
+    private var plainLabel: some View {
+        Text(title)
+            .font(style == .outline ? .body : .body.bold())
+            .foregroundColor(style == .green ? .white : .brandGreen)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(style == .green ? Color.brandGreen : Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14)
+                .stroke(style == .outline ? Color.brandGreen : Color.clear, lineWidth: 1.5))
+    }
+}
+
+/// Raised button: dark gold base shows 7 pt under the face; pressing pushes the face down
+private struct Press3D: ButtonStyle {
+    let on: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        let down: CGFloat = configuration.isPressed ? 5 : 0
+        if on {
+            configuration.label
+                .offset(y: down)
+                .background(RoundedRectangle(cornerRadius: 24).fill(Color(red: 0.43, green: 0.31, blue: 0.02)).offset(y: 7))
+                .padding(.bottom, 7)
+                .shadow(color: .black.opacity(0.35), radius: 10, y: 10)
+        } else {
+            configuration.label
+        }
     }
 }
 

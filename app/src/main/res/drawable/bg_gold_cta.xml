@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Royal shiny gold: rich gradient, dark gold edge, light shine on the top half -->
+<!-- 3D royal gold button: dark gold base under a raised shiny face -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33000000">
     <item>
         <shape android:shape="rectangle">
-            <gradient android:angle="290" android:type="linear" android:startColor="#FFE98A" android:centerColor="#E5B321" android:endColor="#A97A08" />
-            <stroke android:width="1.5dp" android:color="#8C6A0E" />
-            <corners android:radius="22dp" />
+            <solid android:color="#6E5005" />
+            <corners android:radius="24dp" />
         </shape>
     </item>
-    <item android:bottom="38dp" android:left="2dp" android:right="2dp" android:top="2dp">
+    <item android:bottom="7dp">
         <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="#88FFFFFF" android:endColor="#00FFFFFF" />
-            <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" />
+            <gradient android:angle="270" android:startColor="#FFF3B0" android:centerColor="#F2CB45" android:endColor="#C8920F" />
+            <stroke android:width="1.5dp" android:color="#A97A08" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item android:top="3dp" android:left="4dp" android:right="4dp" android:bottom="42dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#99FFFFFF" android:endColor="#00FFFFFF" />
+            <corners android:topLeftRadius="21dp" android:topRightRadius="21dp" />
         </shape>
     </item>
 </ripple>

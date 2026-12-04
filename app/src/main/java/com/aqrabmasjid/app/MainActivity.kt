@@ -121,6 +121,8 @@ class MainActivity : Activity() {
         // Urdu and Bengali letters are not in the Arabic font: use the phone's font
         if (L.systemFont) setTheme(R.style.AppTheme_SystemFont)
         setContentView(R.layout.activity_main)
+        // Royal top half: same formal font as the bottom tabs (not for Urdu / Bengali)
+        if (!L.systemFont) royalAll(findViewById(R.id.carSection))
         for (id in listOf(R.id.btnTone, R.id.btnPreMin, R.id.btnTheme, R.id.btnWaHelp, R.id.btnTelegram, R.id.btnEmail))
             findViewById<View>(id)?.let { keptViews[id] = it }
         applyLanguage()
@@ -2286,7 +2288,7 @@ class MainActivity : Activity() {
             View.LAYOUT_DIRECTION_RTL  // same layout in every language
         fun b(id: Int, ar: String, en: String) { findViewById<TextView>(id).text = L.t(ar, en) }
         findViewById<TextView>(R.id.btnLang).text = L.code()
-        b(R.id.btnGoText, "أقرب مسجد - جامع", "Nearest mosque - Jami")
+        b(R.id.btnGoText, "أقرب مسجد / جامع", "Nearest mosque / Jami")
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
         findViewById<View>(R.id.tvServices).visibility = View.GONE
         b(R.id.tvGrpMosques, "المساجد", "Mosques")
@@ -2350,6 +2352,10 @@ class MainActivity : Activity() {
     private class AccCard(val head: TextView, val box: MaxScroll, val title: String)
     private val accCards = mutableListOf<AccCard>()
     private val royalFont: Typeface by lazy { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.reem_kufi_bold) ?: Typeface.DEFAULT_BOLD }
+    private fun royalAll(v: View) {
+        if (v is TextView) v.typeface = royalFont
+        if (v is ViewGroup) for (i in 0 until v.childCount) royalAll(v.getChildAt(i))
+    }
     /** Sub tabs: same formal font, words centered. */
     private fun royalText(v: View) {
         if (v is TextView && v !is android.widget.Button && v.id != R.id.layoutTimes) { v.typeface = royalFont }
@@ -2568,7 +2574,7 @@ class MainActivity : Activity() {
         findViewById<android.widget.ImageView>(R.id.icMode).apply {
             // Closed: 4 big squares (there is more below). Open: arrow down, two lines, arrow up.
             setImageResource(if (drive) R.drawable.ic_grid else R.drawable.ic_close)   // 4 squares = open, X = close
-            imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.jami_gold))
+            imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#F6D46B"))
             contentDescription = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
             layoutParams = layoutParams.also { val s = dp(44); it.width = s; it.height = s }
             (parent as View).apply {
@@ -2597,12 +2603,10 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.ctaRow).layoutParams = findViewById<View>(R.id.ctaRow).layoutParams.also {
             it.height = if (big) dp(100) else ViewGroup.LayoutParams.WRAP_CONTENT
         }
-        for (id in listOf(R.id.btnGo, R.id.btnJami)) {
-            val b = findViewById<LinearLayout>(id)
-            b.orientation = LinearLayout.VERTICAL
-            b.gravity = android.view.Gravity.CENTER
-        }
-        findViewById<LinearLayout>(R.id.btnGoTexts).gravity = android.view.Gravity.CENTER_HORIZONTAL
+        // 3D gold button: big pin in a square on the side, words beside it (like the reference picture)
+        findViewById<LinearLayout>(R.id.btnGo).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        findViewById<LinearLayout>(R.id.btnGoTexts).gravity = android.view.Gravity.CENTER
+        findViewById<View>(R.id.btnGoIcon).layoutParams = findViewById<View>(R.id.btnGoIcon).layoutParams.also { val s = dp(if (big) 66 else 54); it.width = s; it.height = s }
         // Card: in driving mode the info is on top and a bigger ring sits under it
         val row = findViewById<LinearLayout>(R.id.heroRow)
         val infoV = findViewById<View>(R.id.heroInfo)
@@ -2631,7 +2635,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.tvIqamaLeft).textSize = if (big) 20f else 15f
         for (id in listOf(R.id.btnGo, R.id.btnJami)) {
             val v = findViewById<View>(id)
-            v.layoutParams = v.layoutParams.also { it.height = if (big) ViewGroup.LayoutParams.MATCH_PARENT else dp(62) }
+            v.layoutParams = v.layoutParams.also { it.height = if (big) ViewGroup.LayoutParams.MATCH_PARENT else dp(80) }
         }
         // Mosque button words shrink by themselves to fit on one line (no cut text)
         for (id in listOf(R.id.btnGoText, R.id.btnJamiText))

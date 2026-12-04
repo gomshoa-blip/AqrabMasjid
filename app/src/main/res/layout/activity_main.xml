@@ -274,26 +274,29 @@
                 android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp">
+                android:paddingStart="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="7dp">
 
                 <FrameLayout
-                    android:visibility="gone"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:id="@+id/btnGoIcon"
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
                     android:background="@drawable/bg_icon_gold">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
                         android:layout_gravity="center"
+                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_pin"
-                        android:tint="#1B1606" />
+                        android:tint="#2A1E00" />
                 </FrameLayout>
 
                 <LinearLayout
                     android:id="@+id/btnGoTexts"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:orientation="vertical">
@@ -376,7 +379,7 @@
             android:layout_marginTop="16dp"
             android:gravity="center"
             android:lineSpacingMultiplier="1.35"
-            android:textColor="@color/text_primary"
+            android:textColor="#F3E6C0"
             android:textSize="21sp"
             android:textStyle="bold" />
 
