@@ -545,19 +545,15 @@ struct GoldScroll<Content: View>: View {
     @ViewBuilder var content: Content
     @State private var offset: CGFloat = 0
     @State private var contentH: CGFloat = 1
-    private struct Key: PreferenceKey {
-        static var defaultValue: [CGFloat] = [0, 1]
-        static func reduce(value: inout [CGFloat], nextValue: () -> [CGFloat]) { value = nextValue() }
-    }
     var body: some View {
         GeometryReader { outer in
             ScrollView(showsIndicators: false) {
                 content.background(GeometryReader { g in
-                    Color.clear.preference(key: Key.self, value: [g.frame(in: .named("goldScroll")).minY, g.size.height])
+                    Color.clear.preference(key: GoldScrollKey.self, value: [g.frame(in: .named("goldScroll")).minY, g.size.height])
                 })
             }
             .coordinateSpace(name: "goldScroll")
-            .onPreferenceChange(Key.self) { v in offset = -v[0]; contentH = max(1, v[1]) }
+            .onPreferenceChange(GoldScrollKey.self) { v in offset = -v[0]; contentH = max(1, v[1]) }
             .overlay(alignment: .topTrailing) {
                 let viewH = outer.size.height
                 let maxOff = contentH - viewH
@@ -574,4 +570,9 @@ struct GoldScroll<Content: View>: View {
             }
         }
     }
+}
+
+private struct GoldScrollKey: PreferenceKey {
+    static var defaultValue: [CGFloat] = [0, 1]
+    static func reduce(value: inout [CGFloat], nextValue: () -> [CGFloat]) { value = nextValue() }
 }
