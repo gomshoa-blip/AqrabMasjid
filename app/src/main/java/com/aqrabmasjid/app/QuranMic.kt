@@ -66,7 +66,7 @@ class QuranMic(private val act: Activity, private val web: WebView) {
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)   // light each word as it is read
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
         try { sr?.startListening(i) } catch (_: Exception) { again(800) }
@@ -111,7 +111,10 @@ class QuranMic(private val act: Activity, private val web: WebView) {
         override fun onRmsChanged(v: Float) {}
         override fun onBufferReceived(b: ByteArray?) {}
         override fun onEndOfSpeech() {}
-        override fun onPartialResults(b: Bundle?) {}
+        override fun onPartialResults(b: Bundle?) {
+            val t = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+            if (t.isNotBlank()) js("window.micPart && micPart(${JSONObject.quote(t)})")
+        }
         override fun onEvent(t: Int, b: Bundle?) {}
     }
 
