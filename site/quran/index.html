@@ -323,6 +323,14 @@
   #opts .tg:last-child{border-bottom:0}
   /* Reciter window (from "التلاوة") */
   #list.solo #tabs,#list.solo #find{display:none}
+  #lhead{position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:3;background:var(--panel);margin:calc(-10px - env(safe-area-inset-top)) -12px 0;padding:calc(env(safe-area-inset-top) + 10px) 12px 6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}
+  #lhead::after{content:"";display:block;clear:both}
+  #lhead #close{position:static}
+  .rcb{background:var(--btn);border:1.5px solid var(--gold);border-radius:14px;padding:10px;margin:4px 0 10px}
+  .rcb .rr2{display:flex;align-items:center;gap:8px;margin:6px 0;font:700 16px system-ui,sans-serif;color:var(--btnt)}
+  .rcb .rr2 b{flex:0 0 74px}
+  .rcb select{flex:1;min-width:0;font:700 17px system-ui,sans-serif;padding:9px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+  .rcb .hint{font:600 13px system-ui,sans-serif;color:#888;margin-top:2px}
   #list .rh{font:800 20px system-ui,sans-serif;color:var(--green);padding:14px 6px 8px;clear:both}
   #list .rgo{display:block;width:100%;min-height:56px;margin:4px 0 10px;border:0;border-radius:14px;background:var(--gold);color:#fff;font:800 18px system-ui,sans-serif}
   /* Floating player at the top when the ayah is low on the page */
@@ -352,12 +360,6 @@
 <!-- Reading options -->
 <div id="opts" hidden><div class="card">
   <div class="mhd"><b>المزيد</b><button id="optsX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
-  <section class="mc">
-    <div class="mt"><i></i>ختمتي</div>
-    <div id="khInfo" class="khinfo"></div>
-    <div class="khbar"><i id="khFill"></i></div>
-    <div class="r2"><button id="khGo" class="wide gold"></button><button id="khNew" class="wide">ختمة جديدة</button></div>
-  </section>
   <section class="mc">
     <div class="mt"><i></i>الإعدادات</div>
     <button id="bSound" class="tg"></button>
@@ -434,6 +436,7 @@
 </div>
 
 <div id="list" hidden>
+<div id="lhead">
   <button id="close"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>
   <div id="tabs" style="clear:both;padding-top:8px">
     <button data-t="s" class="on">السور</button>
@@ -442,6 +445,7 @@
     <button data-t="m">🔖 العلامات</button>
   </div>
   <div id="find"><input id="q" type="search" placeholder="🔍 سورة، أو كلمة، أو آية مثل ٢:٢٥٥" autocomplete="off"><span class="pg"><input id="qp" type="number" inputmode="numeric" min="1" max="604" placeholder="صفحة"><button id="qgo">اذهب</button></span></div>
+</div>
   <div id="slist"></div>
   <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)</div>
 </div>
@@ -888,7 +892,7 @@ function fillList(){
     html = Object.keys(first).map(h => { const pg = first[h], x = D.p[pg-1];
       return `<div class="s${+h === cur ? " cur" : ""}" data-p="${pg}"><span class="no"><i>${AR(h)}</i></span><span class="nm2">الحزب ${AR(h)}<small>الجزء ${AR(x[1])} · سورة ${D.s[x[2]-1][0]}</small></span><span>صفحة ${AR(pg)}</span></div>`; }).join("");
   } else if (tab === "r") {
-    html = `<div class="rh">اختر القارئ</div><button class="rgo" data-start="1">▶ ابدأ التلاوة من هذه الصفحة</button>` + [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<div class="s${id === reciter ? " on" : ""}" data-r="${id}"><span>${n}</span><span>${id === reciter ? "✓ المختار" : ""}</span></div>`).join("")
+    html = rcBox() + `<div class="rh">اختر القارئ</div>` + [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<div class="s${id === reciter ? " on" : ""}" data-r="${id}"><span>${n}</span><span>${id === reciter ? "✓ المختار" : ""}</span></div>`).join("")
       + `` + dlBox();
   } else { fillMarks($("slist")); return; }
   $("slist").innerHTML = html;
@@ -901,7 +905,7 @@ $("slist").addEventListener("click", e => {
   if (g) { go(+g.dataset.go); $("list").hidden = true; return; }
   const av = e.target.closest("[data-av]");
   if (av) { showAyah(av.dataset.av, av.dataset.q || ""); $("list").hidden = true; return; }
-  if (e.target.closest("[data-start]")) { $("list").hidden = true; startPlay(); return; }
+  if (e.target.closest("[data-start]")) { $("list").hidden = true; rcStart(); return; }
   const rc = e.target.closest("[data-r]");
   if (rc) { setReciter(rc.dataset.r); fillList(); return; }
   const r = e.target.closest(".s,.bm"); if (r) { go(+r.dataset.p); $("list").hidden = true; }
@@ -1336,7 +1340,7 @@ const SLEEP = [["15", "١٥ دقيقة"], ["30", "٣٠ دقيقة"], ["60", "س�
 function sleepUI(){
   const on = !!sleep;
   $("aSleep").classList.toggle("on", on);
-  $("aSleepT").textContent = !on ? "" : sleep.t ? AR(Math.max(1, Math.ceil((sleep.t - Date.now()) / 60000))) + " د" : SLEEP.find(x => x[0] === sleep.m)[1];
+  $("aSleepT").textContent = !on ? "" : sleep.t ? AR(Math.max(1, Math.ceil((sleep.t - Date.now()) / 60000))) + " د" : sleep.m === "v" ? "الآية " + AR(sleep.v.split(":")[1]) : SLEEP.find(x => x[0] === sleep.m)[1];
   $("aRepT").textContent = rep.m !== "off" ? repName() : "";
 }
 setInterval(() => { if (sleep && sleep.t) sleepUI(); }, 30000);
@@ -1354,7 +1358,7 @@ function sleepEnd(){
   let stop = surahMode();
   if (!stop) {
     const [s, a] = cur.split(":").map(Number), n = nextAyah(cur);
-    stop = sleep.m === "a" || (sleep.m === "p" && (!n || n.p !== pageOfV(cur))) || (sleep.m === "s" && a === AYAS[s - 1]);
+    stop = (sleep.m === "v" && cur === sleep.v) || sleep.m === "a" || (sleep.m === "p" && (!n || n.p !== pageOfV(cur))) || (sleep.m === "s" && a === AYAS[s - 1]);
   }
   if (stop) { sleep = null; stopAudio(); toast("⏱ توقفت التلاوة"); sleepUI(); }
   return stop;
@@ -1407,8 +1411,43 @@ function startPlay(){
   const m = getMark(), list = ayahsOn(page);
   playAyah(m && m.p === page && m.v && list.includes(m.v) ? m.v : list[0]);
 }
+// Choose where the recitation starts and ends: surah, from ayah, to ayah
+let rc = null;
+function rcInit(){
+  const m = getMark(), list = ayahsOn(page);
+  const v = m && m.p === page && m.v && list.includes(m.v) ? m.v : list[0];
+  const [s, a] = v.split(":").map(Number);
+  rc = {s, f: a, t: AYAS[s-1]};
+}
+function rcOpts(n, sel, from){ let o = ""; for (let i = from || 1; i <= n; i++) o += `<option value="${i}"${i === sel ? " selected" : ""}>${AR(i)}</option>`; return o; }
+function rcBox(){
+  if (!rc) rcInit();
+  const sOpt = D.s.map((x, i) => `<option value="${i + 1}"${i + 1 === rc.s ? " selected" : ""}>${AR(i + 1)}. ${x[0]}</option>`).join("");
+  return `<div class="rh">حدد التلاوة</div><div class="rcb">
+    <div class="rr2"><b>السورة</b><select id="rcS">${sOpt}</select></div>
+    <div class="rr2"><b>من الآية</b><select id="rcF">${rcOpts(AYAS[rc.s-1], rc.f)}</select></div>
+    <div class="rr2"><b>إلى الآية</b><select id="rcT">${rcOpts(AYAS[rc.s-1], rc.t, rc.f)}</select></div>
+    <button class="rgo" data-start="1">▶ ابدأ التلاوة</button>
+    <div class="hint">تتوقف التلاوة تلقائيًا عند آخر آية تختارها.</div></div>`;
+}
+$("slist").addEventListener("change", e => {
+  const id = e.target.id; if (!/^rc[SFT]$/.test(id)) return;
+  const v = +e.target.value;
+  if (id === "rcS") rc = {s: v, f: 1, t: AYAS[v-1]};
+  else if (id === "rcF") { rc.f = v; if (rc.t < v) rc.t = v; }
+  else rc.t = v;
+  fillList();
+});
+function rcStart(){
+  if (!rc) rcInit();
+  const s = rc.s, f = Math.min(rc.f, rc.t), t = Math.max(rc.f, rc.t);
+  clearTimeout(sleepT); sleep = t < AYAS[s-1] || f === t ? {m: "v", v: s + ":" + t} : {m: "s"}; sleepUI();
+  if (active && player.paused === false) player.pause();
+  goAyah(s + ":" + f);
+  toast("▶ سورة " + D.s[s-1][0] + " من " + AR(f) + " إلى " + AR(t));
+}
 // "التلاوة": choose the reciter first; the recitation starts only with the ▶ button
-function openRecite(){ tab = "r"; $("list").classList.add("solo"); fillList(); $("list").hidden = false; }
+function openRecite(){ rcInit(); tab = "r"; $("list").classList.add("solo"); fillList(); $("list").hidden = false; }
 $("bPlay").onclick = () => {
   if (!D) return;
   if (active) { $("abar").hidden = false; if (aMini) $("aMin").click(); return; }
@@ -1883,16 +1922,6 @@ function pageShown(){
   }, 20000);
 }
 function khFirst(){ const r = khRead(); for (let p = 1; p <= 604; p++) if (!r.has(p)) return p; return 1; }
-function khShow(){
-  const r = khRead(), n = +store.get("qkhn", "0"), pc = Math.floor(r.size * 100 / 604);
-  $("khInfo").innerHTML = `قرأت ${AR(r.size)} من ٦٠٤ صفحة (${AR(pc)}٪)` + (n ? `<br>الختمات المكتملة: ${AR(n)}` : "");
-  $("khFill").style.width = (r.size * 100 / 604) + "%";
-  $("khGo").textContent = "← أكمل من صفحة " + AR(khFirst());
-}
-$("bOpts").addEventListener("click", khShow);
-$("khGo").onclick = () => { $("opts").hidden = true; go(khFirst()); };
-$("khNew").onclick = () => ask("بدء ختمة جديدة؟\nستبدأ الصفحات المقروءة من الصفر (تبقى الختمات المكتملة محفوظة).",
-  [["نعم، ختمة جديدة", "gold", () => { khSave(new Set()); khShow(); toast("📖 بدأت ختمة جديدة"); }], ["لا", "", null]]);
 
 fetch("mushaf.json").then(r => r.json()).then(j => { D = j; render(); setTimeout(offerMark, 800); })
   .catch(() => { $("msg").innerHTML = "تعذر تحميل المصحف.<br>تأكد من الإنترنت."; });
