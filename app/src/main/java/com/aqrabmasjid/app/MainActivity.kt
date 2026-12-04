@@ -168,6 +168,11 @@ class MainActivity : Activity() {
             val open = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)
             val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
             setMode(!open)
+            if (open) {
+                accFit()
+                findViewById<View>(R.id.homeSection).apply { translationY = dp(60).toFloat(); alpha = 0f
+                    animate().translationY(0f).alpha(1f).setDuration(550).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
+            }
             // Opening "All services": a slow glide (about 2 seconds) down to the rest of the app.
             // "Hide": the same slow glide back to the top.
             sv.post {
@@ -179,7 +184,8 @@ class MainActivity : Activity() {
                 }
             }
         }
-        setMode(getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true))
+        // Always open on the top part only; the 4 squares open the rest
+        setMode(true)
         // Nearest mosque / Jami: open Google Maps search
         // Nearest mosque: our list first (driving minutes, ahead / behind), then Google Maps
         findViewById<View>(R.id.btnGo).setOnClickListener { startActivity(Intent(this, MosquesActivity::class.java)) }
@@ -278,10 +284,10 @@ class MainActivity : Activity() {
         suqyaBtn = moreBtn(L.t("💧 سقيا الماء للمساجد  ›", "💧 Water for mosques  ›")) {
             Ga.ev(this, "main", "suqya", "tap"); startActivity(Intent(this, SuqyaActivity::class.java)) }
         // Calculation method and extra minutes (in More)
-        calcBtn = moreBtn(L.t("⚙️ طريقة الحساب وتعديل الدقائق  ›", "⚙️ Calculation method and minutes  ›")) { calcDialog() }
+        calcBtn = moreBtn(L.t("⚙️ طريقة الحساب وتعديل الدقائق  ›", "Calculation method and minutes  ›")) { calcDialog() }
         // Section 16: virtues and rewards
-        addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "🕌 Add a mosque  ›")) { addMosqueDialog() }
-        rewardsBtn = moreBtn(L.t("🌿 فضائل وأجور: أحاديث صحيحة  ›", "🌿 Virtues and rewards: authentic hadith  ›")) {
+        addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "Add a mosque  ›")) { addMosqueDialog() }
+        rewardsBtn = moreBtn(L.t("🌿 فضائل وأجور: أحاديث صحيحة  ›", "Virtues and rewards: authentic hadith  ›")) {
             startActivity(Intent(this, RewardsActivity::class.java)) }
         // Home-screen widgets: own section
         widgetsBtn = moreBtn(L.t("إعدادات الشاشة والعناصر المصغّرة  ›", "Screen and widgets settings  ›")) {
@@ -291,7 +297,7 @@ class MainActivity : Activity() {
         val swDua = findViewById<Switch>(R.id.switchCarDua)
         val swAdhkar = findViewById<Switch>(R.id.switchCarAdhkar)
         swDua.text = L.t("🚗 دعاء الركوب", "🚗 Riding dua")
-        swAdhkar.text = L.t("🌅 أذكار الصباح والمساء", "🌅 Morning and evening adhkar")
+        swAdhkar.text = L.t("🌅 أذكار الصباح والمساء", "Morning and evening adhkar")
         swDua.isChecked = CarVoice.duaOn(this) && CarVoice.hasBtPermission(this)
         swAdhkar.isChecked = CarVoice.adhkarOn(this) && CarVoice.hasBtPermission(this)
         val carListener = android.widget.CompoundButton.OnCheckedChangeListener { b, on ->
@@ -915,12 +921,12 @@ class MainActivity : Activity() {
             // Daytime of a Ramadan day: iftar is today's Maghrib (before the next Fajr)
             maghrib != null && PrayerCalc.isRamadan(maghrib.adhan) && (fajr == null || maghrib.adhan < fajr.adhan) -> {
                 val left = maghrib.adhan - now
-                L.t("🌙 الإفطار ${PrayerCalc.fmtTime(maghrib.adhan)}", "🌙 Iftar ${PrayerCalc.fmtTime(maghrib.adhan)}") +
+                L.t("🌙 الإفطار ${PrayerCalc.fmtTime(maghrib.adhan)}", "Iftar ${PrayerCalc.fmtTime(maghrib.adhan)}") +
                     if (left <= 6 * 3600_000L) L.t(" · باقي ${CountdownRing.clock(left)}", " · in ${CountdownRing.clock(left)}") else ""
             }
             // Night before a fasting day: suhoor ends at Fajr
             fajr != null && PrayerCalc.isRamadan(fajr.adhan + 3 * 3600_000L) ->
-                L.t("🌙 ينتهي السحور ${PrayerCalc.fmtTime(fajr.adhan)} (أذان الفجر)", "🌙 Suhoor ends ${PrayerCalc.fmtTime(fajr.adhan)} (Fajr)")
+                L.t("🌙 ينتهي السحور ${PrayerCalc.fmtTime(fajr.adhan)} (أذان الفجر)", "Suhoor ends ${PrayerCalc.fmtTime(fajr.adhan)} (Fajr)")
             else -> null
         }
         if (txt == null) { tv.visibility = View.GONE; return }
@@ -1080,8 +1086,8 @@ class MainActivity : Activity() {
         fun radio(t: String, on: Boolean = false) = android.widget.RadioButton(this).apply {
             id = View.generateViewId(); text = t; textSize = 15f; isChecked = on; setTextColor(getColor(R.color.text_primary))
         }
-        val kMosque = radio(L.t("🕌 مسجد", "🕌 Mosque"), true)
-        val kJami = radio(L.t("🕌 جامع (فيه جمعة)", "🕌 Jami (Friday prayer)"))
+        val kMosque = radio(L.t("🕌 مسجد", "Mosque"), true)
+        val kJami = radio(L.t("🕌 جامع (فيه جمعة)", "Jami (Friday prayer)"))
         val kWomen = radio(L.t("👩 مصلى نساء", "👩 Women's prayer room"))
         val kRoom = radio(L.t("🛍️ مصلى في مول أو مستشفى أو محطة", "🛍️ Prayer room in a mall, hospital or station"))
         listOf(kMosque, kJami, kWomen, kRoom).forEach { kind.addView(it) }
@@ -1278,7 +1284,7 @@ class MainActivity : Activity() {
                 if (isFinishing) return@runOnUiThread
                 if (voices.isEmpty()) {
                     AlertDialog.Builder(this)
-                        .setTitle(L.t("🕌 الأذان بصوت المؤذن", "🕌 Full adhan"))
+                        .setTitle(L.t("🕌 الأذان بصوت المؤذن", "Full adhan"))
                         .setMessage(L.t("لا توجد أصوات أذان متاحة الآن. تأكد من الإنترنت، أو جرّب لاحقًا.\n\nيمكنك الآن اختيار ملف أذان من جوالك: «نغمة من جهازي» ← «ملف صوتي».",
                             "No adhan voices are available now. Check the internet, or try later.\n\nYou can pick an adhan file from your phone: “Sound from my phone” → “Audio file”."))
                         .setPositiveButton(L.t("حسنًا", "OK"), null)
@@ -1771,11 +1777,8 @@ class MainActivity : Activity() {
     private fun goToStations() {
         val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
         if (getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) setMode(false)
-        sv.post {
-            var v: View = findViewById(R.id.radioSection); var y = 0
-            while (v.parent is View && v.parent !== sv) { y += v.top; v = v.parent as View }
-            sv.smoothScrollTo(0, (y - dp(12)).coerceAtLeast(0))
-        }
+        radioCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, false) else accFit() }
+        sv.post { sv.smoothScrollTo(0, findViewById<View>(R.id.homeSection).top) }
     }
 
     /** Bottom half: every station as a square, 2 in each row, no groups. */
@@ -1784,7 +1787,7 @@ class MainActivity : Activity() {
         val list = findViewById<View>(R.id.radioList) ?: return
         val open = list.visibility == View.VISIBLE
         val tv = findViewById<TextView>(R.id.tvStations)
-        tv.text = L.t("📻 الإذاعات", "📻 Radio stations") + "   " + if (open) "▴" else "▾"
+        tv.text = L.t("📻 الإذاعات", "Radio stations") + "   " + if (open) "▴" else "▾"
         tv.gravity = android.view.Gravity.CENTER
         tv.setBackgroundResource(R.drawable.bg_btn_outline)
         tv.setPadding(dp(14), dp(14), dp(14), dp(14))
@@ -1804,12 +1807,12 @@ class MainActivity : Activity() {
         box.removeAllViews()
         // Sorted by type, with a small title for each type
         val groups = listOf(
-            L.t("📖 القرآن الكريم", "📖 Holy Quran") to listOf("quran"),
+            L.t("📖 القرآن الكريم", "Holy Quran") to listOf("quran"),
             L.t("📜 التفسير والسنة والسيرة", "📜 Tafsir, Sunnah and Seerah") to listOf("mukhtasar", "sunnah", "siyra", "anbiya"),
-            L.t("🌅 الأذكار", "🌅 Adhkar") to listOf("sabah", "masa"),
+            L.t("🌅 الأذكار", "Adhkar") to listOf("sabah", "masa"),
             L.t("🌍 ترجمات معاني القرآن", "🌍 Quran translations") to listOf("urdu", "spanish", "french"))
         val used = groups.flatMap { it.second }.toSet()
-        val all = groups + listOf(L.t("📻 أخرى", "📻 Other") to RadioService.STATIONS.map { it.id }.filter { it !in used })
+        val all = groups + listOf(L.t("📻 أخرى", "Other") to RadioService.STATIONS.map { it.id }.filter { it !in used })
         for ((title, ids) in all) {
             val list = ids.mapNotNull { RadioService.station(it) }
             if (list.isEmpty()) continue
@@ -1855,7 +1858,7 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(14), dp(16), dp(14))
             setBackgroundResource(R.drawable.bg_station_idle)
             addView(TextView(this@MainActivity).apply {
-                text = L.t("🌿 تذكيرات لطيفة", "🌿 Gentle reminders"); textSize = 17f
+                text = L.t("🌿 تذكيرات لطيفة", "Gentle reminders"); textSize = 17f
                 setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.title_text))
             })
             addView(TextView(this@MainActivity).apply {
@@ -1923,7 +1926,7 @@ class MainActivity : Activity() {
 
     private fun suhoorLabel(sw: Switch) {
         val t = suhoorTime(Prefs.suhoorMin(this))
-        sw.text = L.t("🌙 تنبيه السحور: قبل الفجر بـ $t", "🌙 Suhoor alert: $t before Fajr")
+        sw.text = L.t("🌙 تنبيه السحور: قبل الفجر بـ $t", "Suhoor alert: $t before Fajr")
     }
 
     /** How long before Fajr for the suhoor alert: 5 minutes to 4 hours. */
@@ -2105,7 +2108,7 @@ class MainActivity : Activity() {
         })
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val cur = Prefs.theme(this)
-        for ((id, ar, en) in listOf(Triple("day", "☀️ فاتح", "☀️ Light"), Triple("night", "🌙 داكن", "🌙 Dark"),
+        for ((id, ar, en) in listOf(Triple("day", "☀️ فاتح", "☀️ Light"), Triple("night", "داكن", "Dark"),
                 Triple("auto", "📱 تلقائي", "📱 Auto"))) {
             val on = id == cur
             row.addView(TextView(this).apply {
@@ -2278,24 +2281,84 @@ class MainActivity : Activity() {
     private lateinit var calcBtn: TextView
     private lateinit var rewardsBtn: TextView
     private lateinit var addMosqueBtn: TextView
+    private var radioCard: AccCard? = null
     private lateinit var widgetsBtn: TextView
 
-    /** Closed section: a title button; tap it to open or close the views under it (keeps the page short). */
-    private fun foldSection(home: ViewGroup, title: String, views: List<View>) {
-        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
+    /** Card body: scrolls inside itself when it is taller than the free space. */
+    private class MaxScroll(c: android.content.Context) : android.widget.ScrollView(c) {
+        var maxH = Int.MAX_VALUE
+        override fun onMeasure(w: Int, h: Int) {
+            super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST))
+        }
+    }
+    private class AccCard(val head: TextView, val box: MaxScroll, val title: String)
+    private val accCards = mutableListOf<AccCard>()
+    private val royalFont: Typeface by lazy { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.reem_kufi_bold) ?: Typeface.DEFAULT_BOLD }
+    /** Sub tabs: same formal font, words centered. */
+    private fun royalText(v: View) {
+        if (v is TextView && v !is android.widget.Button && v.id != R.id.layoutTimes) { v.typeface = royalFont }
+        if (v is ViewGroup && v.id != R.id.layoutTimes && v !== calBox) for (i in 0 until v.childCount) royalText(v.getChildAt(i))
+    }
+    /** The open card gets the screen height minus all card titles (all titles stay on screen). */
+    private fun accFit() {
+        val sv = findViewById<View>(R.id.rootScroll)
+        sv.post {
+            var heads = 0
+            accCards.forEach { c -> heads += c.head.height + dp(10) }
+            val avail = (sv.height - sv.paddingTop - sv.paddingBottom - heads - dp(20)).coerceAtLeast(dp(180))
+            accCards.forEach { c -> if (c.box.maxH != avail) { c.box.maxH = avail; c.box.requestLayout() } }
+        }
+    }
+
+    private fun accDraw(c: AccCard) {
+        val open = c.box.visibility == View.VISIBLE
+        c.head.text = c.title + if (open) "  ▴" else "  ▾"
+        c.head.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            if (open) intArrayOf(Color.parseColor("#C8920F"), Color.parseColor("#F7D560"), Color.parseColor("#A97A08"))
+            else intArrayOf(Color.parseColor("#0B3D2E"), Color.parseColor("#0F5A42"), Color.parseColor("#0B3D2E"))).apply {
+            cornerRadius = dp(16).toFloat(); setStroke(dp(2), Color.parseColor(if (open) "#8C6A0E" else "#C9A227")) }
+        c.head.setTextColor(Color.parseColor(if (open) "#2A1E00" else "#F6E7B0"))
+        c.head.contentDescription = c.title + L.t(if (open) " — مفتوح" else " — مغلق", if (open) " — open" else " — closed")
+    }
+
+    /** Accordion: open one card, close the others. Tapping the open card closes it. */
+    private fun accOpen(c: AccCard?, scroll: Boolean) {
+        accCards.forEach { x ->
+            val on = x === c && x.box.visibility != View.VISIBLE
+            x.box.visibility = if (on) View.VISIBLE else View.GONE
+            if (on) x.box.scrollTo(0, 0)
+            accDraw(x)
+        }
+        accFit()
+        if (scroll && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) {
+            val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
+            sv.post { sv.smoothScrollTo(0, findViewById<View>(R.id.homeSection).top) }
+        }
+    }
+
+    /** One card: a title button and its body under it (closed at start). */
+    private fun foldSection(home: ViewGroup, title: String, views: List<View>, open: Boolean = false): AccCard {
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(8)) }
         views.forEach { v -> (v.parent as? ViewGroup)?.removeView(v)
             body.addView(v, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) }) }
+        royalText(body)
+        val box = MaxScroll(this).apply { isNestedScrollingEnabled = true; isVerticalScrollBarEnabled = true
+            visibility = if (open) View.VISIBLE else View.GONE; addView(body, ViewGroup.LayoutParams(-1, -2)) }
         val head = TextView(this).apply {
-            textSize = 17f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
-            gravity = android.view.Gravity.CENTER; setBackgroundResource(R.drawable.bg_btn_outline)
-            setPadding(dp(14), dp(14), dp(14), dp(14)); isClickable = true; isFocusable = true
+            // Royal tab: deep green with a gold line and gold words (gold when open), formal font
+            textSize = 20f; typeface = royalFont
+            gravity = android.view.Gravity.CENTER
+            minHeight = dp(64); maxLines = 2; elevation = dp(4).toFloat()
+            setPadding(dp(16), dp(10), dp(16), dp(10)); isClickable = true; isFocusable = true
         }
-        fun draw() { val open = body.visibility == View.VISIBLE; head.text = "$title   " + if (open) "▴" else "▾"
-            head.contentDescription = title + L.t(if (open) " — مفتوح" else " — مغلق", if (open) " — open" else " — closed") }
-        draw()
-        head.setOnClickListener { body.visibility = if (body.visibility == View.VISIBLE) View.GONE else View.VISIBLE; draw() }
-        home.addView(head, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(20) })
-        home.addView(body, LinearLayout.LayoutParams(-1, -2))
+        val c = AccCard(head, box, title)
+        accCards += c
+        accDraw(c)
+        head.setOnClickListener { accOpen(c, true) }
+        home.addView(head, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        home.addView(box, LinearLayout.LayoutParams(-1, -2))
+        return c
     }
 
     private fun moreBtnTxt(label: String, click: () -> Unit) = TextView(this).apply {
@@ -2357,45 +2420,45 @@ class MainActivity : Activity() {
 
         // Mosques section removed (map of mosques and cemeteries): kept hidden only
         holder.addView(mosqTitle); holder.addView(mosqRow)
-        // 1. City and prayer table (the radio is put first, below)
-        home.addView(layoutTimes, lp(18)); tvMethod.visibility = View.GONE
-        // 2. Quran and adhkar
-        home.addView(quranRow, lp(14))
-        findViewById<View>(R.id.tileAdhkar)?.visibility = View.GONE   // adhkar now has its own section below
-        // 3. Adhkar (closed): morning, evening, after prayer
+        // Cards (accordion): one card open, the others closed. Order:
+        // radio → prayer times (open at start) → Quran & adhkar → calendar → virtues →
+        // recommended apps → settings → contact us
+        accCards.clear()
+        tvMethod.visibility = View.GONE
+        // 1. Radio
+        val rs = findViewById<ViewGroup>(R.id.radioSection)
+        if (rs != null) { rs.setPadding(0, 0, 0, 0); radioCard = foldSection(home, L.t("الإذاعات", "Radio"), listOf(rs)) }
+        // 2. Prayer times (open at start)
+        foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes), open = true)
+        // 3. Quran and adhkar: the Quran, then morning, evening, after prayer
+        findViewById<View>(R.id.tileAdhkar)?.visibility = View.GONE
         fun dk(label: String, tab: Int) = moreBtnTxt(label) { Ga.ev(this, "main", "adhkar", "tab$tab")
             startActivity(Intent(this, AdhkarActivity::class.java).putExtra("tab", tab)) }
-        foldSection(home, L.t("📿 الأذكار", "📿 Adhkar"), listOf(
-            dk(L.t("🌅 أذكار الصباح  ›", "🌅 Morning adhkar  ›"), 0),
-            dk(L.t("🌙 أذكار المساء  ›", "🌙 Evening adhkar  ›"), 1),
-            dk(L.t("🕌 الأذكار بعد الصلاة  ›", "🕌 Adhkar after prayer  ›"), 2)))
-        // 4. Calendar (closed)
-        foldSection(home, L.t("🗓️ التقويم", "🗓️ Calendar"), listOf(calBox))
-        // 4. Virtues and rewards, add a mosque, water for mosques
-        home.addView(groupTitle(L.t("فضائل وأجور", "Virtues and rewards")), tlp())
-        home.addView(rewardsBtn, lp(10))
-        home.addView(addMosqueBtn, lp(10))
-        // 4. Recommended apps and sites: Tarteel, Wahy, Hisn al-Muslim, Discover Islam (2 in a row)
-        holder.addView(recTitle)   // the closed section below has its own title
-        val recViews = mutableListOf<View>(suqyaBtn)   // water for mosques is in the recommended sites
+        foldSection(home, L.t("القرآن والأذكار", "Quran and adhkar"), listOf(quranRow,
+            dk(L.t("أذكار الصباح  ›", "Morning adhkar  ›"), 0),
+            dk(L.t("أذكار المساء  ›", "Evening adhkar  ›"), 1),
+            dk(L.t("الأذكار بعد الصلاة  ›", "Adhkar after prayer  ›"), 2)))
+        // 4. Calendar
+        foldSection(home, L.t("التقويم", "Calendar"), listOf(calBox))
+        // 5. Virtues and rewards, add a mosque
+        foldSection(home, L.t("فضائل وأجور", "Virtues and rewards"), listOf(rewardsBtn, addMosqueBtn))
+        // 6. Recommended apps and sites (water for mosques first, then 2 in a row)
+        holder.addView(recTitle)
+        val recViews = mutableListOf<View>(suqyaBtn)
         for (pair in recTiles.chunked(2)) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             for (v in pair) row.addView(v, LinearLayout.LayoutParams(0, -2, 1f).also { it.marginStart = dp(4); it.marginEnd = dp(4) })
             if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
             recViews += row
         }
-        foldSection(home, L.t("⭐ تطبيقات ومواقع ننصح بها", "⭐ Recommended apps and sites"), recViews)
-        // 6. Settings (closed): look, screen and widgets, car connection
-        foldSection(home, L.t("⚙️ الإعدادات", "⚙️ Settings"), listOfNotNull(themeV, widgetsBtn, carBoxV))
-        // 7. Support center: icons only (WhatsApp, Telegram, email)
-
-        home.addView(contactTitle, tlp()); detach(contactRow); home.addView(contactRow, lp(10))
-        // 8. Share: calendar, the app, QR code to print
+        foldSection(home, L.t("تطبيقات ومواقع ننصح بها", "Recommended apps and sites"), recViews)
+        // 7. Settings: look, screen and widgets, car connection
+        foldSection(home, L.t("الإعدادات", "Settings"), listOfNotNull(themeV, widgetsBtn, carBoxV))
+        // 8. Contact us: WhatsApp, Telegram, email, then share and QR code, about, privacy
+        detach(contactTitle); holder.addView(contactTitle)
         shareRow.findViewById<View>(R.id.tileGcal).let { g -> shareRow.removeView(g); shareRow.addView(g, 0) }
         shareRow.findViewById<TextView>(R.id.tileGcalText)?.maxLines = 4
-        home.addView(groupTitle(L.t("مشاركة", "Share")), tlp())
-        detach(shareRow); home.addView(shareRow, lp(10))
-        home.addView(LinearLayout(this).apply {
+        val qrTile = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
             setBackgroundResource(R.drawable.bg_tile); minimumHeight = dp(72)
             setPadding(dp(10), dp(10), dp(10), dp(10)); isClickable = true; isFocusable = true
@@ -2405,14 +2468,11 @@ class MainActivity : Activity() {
                 setTextColor(getColor(R.color.text_primary))
             })
             setOnClickListener { qrDialog() }
-        }, lp(10))   // QR code under the share section
-        endViews.forEach { detach(it); home.addView(it, lp(10)) }
-        home.addView(holder)
-        // The radio section is the first section inside «كل الخدمات»
-        findViewById<ViewGroup>(R.id.radioSection)?.let { rs ->
-            detach(rs); rs.setPadding(0, 0, 0, 0)
-            home.addView(rs, 0, lp(16))
         }
+        foldSection(home, L.t("تواصل معنا", "Contact us"),
+            listOf(contactRow, groupTitle(L.t("مشاركة", "Share")), shareRow, qrTile) + endViews)
+        home.addView(holder)
+        accFit()
 
         // Prayer settings and alerts page
         val pg = prayerPage
@@ -2427,7 +2487,7 @@ class MainActivity : Activity() {
         alertViews.forEach { v -> detach(v); pg.addView(v, lp(10)) }
         // Gentle alerts (Duha, last hour of Friday, last third of the night)
         pg.addView(TextView(this).apply {
-            text = L.t("🌿 تنبيهات: الضحى، آخر ساعة من الجمعة، الثلث الأخير  ›", "🌿 Alerts: Duha, last hour of Friday, last third  ›")
+            text = L.t("🌿 تنبيهات: الضحى، آخر ساعة من الجمعة، الثلث الأخير  ›", "Alerts: Duha, last hour of Friday, last third  ›")
             textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
             setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
             setOnClickListener { gentleDialog() }

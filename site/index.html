@@ -391,7 +391,8 @@
   .rTog{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:24px 0 4px;padding:14px;border-radius:16px;background:var(--sf);border:1.5px solid rgba(201,162,39,.45);color:var(--tx);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
   .rTog .chv{color:#C9A227;transition:transform .2s}.rTog[aria-expanded="true"] .chv{transform:rotate(180deg)}
   #radSec[hidden],.fold[hidden]{display:none}
-  .fold{margin-top:8px}
+  .fold{margin-top:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #acc .rTog{margin:10px 0 0}
   /* X inside a circle (like Gboard) */
   .xc{width:1.35em;height:1.35em;vertical-align:middle;display:inline-block}
   /* Royal shiny gold on «أقرب مسجد» and «جامع» buttons */
@@ -401,6 +402,39 @@
   .go2.plainB{background:linear-gradient(160deg,rgba(247,213,96,.16),rgba(201,146,15,.06));border:2.5px solid #D4A017;box-shadow:0 0 0 1px rgba(255,241,168,.35) inset,0 4px 14px rgba(201,146,15,.25)}
   .go2.plainB .gi{background:linear-gradient(160deg,#FFF1A8,#E5B321);color:#2A1E00}
   @media (prefers-color-scheme: dark){.go2.plainB{color:#FFE08A;border-color:#F2C94C}}
+  /* Formal font for the tabs and sub tabs (no icons) */
+  @font-face{font-family:"Reem Kufi";font-weight:700;font-display:swap;src:url(/fonts/reem-kufi-700.woff2) format("woff2")}
+  @font-face{font-family:"Reem Kufi";font-weight:400;font-display:swap;src:url(/fonts/reem-kufi-400.woff2) format("woff2")}
+  #acc .rTog.tab,#acc .fold .tile,#acc .fold .secT{font-family:"Reem Kufi",sans-serif}
+  #acc button.rTog.tab{justify-content:center;font-size:1.5rem;font-weight:700}
+  #acc .rTog.tab>span:first-child{flex:1;text-align:center}
+  #acc .rTog.tab .chv{position:absolute;inset-inline-end:16px}
+  #acc .fold .tiles2:not(.sup) .tile .ti{display:none}
+  #homeSection #acc .fold .tiles2:not(.sup) .tile span{font-size:1.3rem;font-family:"Reem Kufi",sans-serif}
+  #homeSection #acc .fold .tiles2:not(.sup) .tile{justify-content:center;text-align:center;font-size:1.3rem}
+  /* Royal tabs: one per row, deep green with gold, the open tab shows its sub tabs under it */
+  #homeSection{animation:none}
+  body:not(.drive) #homeSection{animation:slideUp .55s cubic-bezier(.2,.8,.2,1)}
+  @keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+  #acc{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  #acc .rTog.tab{position:relative;overflow:hidden;margin:0;justify-content:flex-start;gap:14px;min-height:64px;padding:10px 16px;border-radius:16px;
+    background:linear-gradient(135deg,#0B3D2E 0%,#0F5A42 55%,#0B3D2E 100%);border:1.5px solid #C9A227;color:#F6E7B0;font-size:1.08rem;letter-spacing:.2px;
+    box-shadow:0 6px 16px rgba(6,40,30,.35),inset 0 1px 0 rgba(255,241,168,.25);transition:transform .15s, box-shadow .2s}
+  #acc .rTog.tab::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,241,168,.18) 48%,transparent 66%);transform:translateX(-120%);transition:transform .9s}
+  #acc .rTog.tab:hover::after,#acc .rTog.tab[aria-expanded="true"]::after{transform:translateX(120%)}
+  #acc .rTog.tab:active{transform:scale(.985)}
+  #acc .rTog.tab .ai{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;
+    background:radial-gradient(circle at 35% 30%,#FFF1A8,#E5B321 55%,#A97A08);box-shadow:0 0 0 2px rgba(11,61,46,.6),0 2px 6px rgba(0,0,0,.3)}
+  #acc .rTog.tab>span:nth-child(2){flex:1;font-weight:800}
+  #acc .rTog.tab .chv{color:#E5B321;width:22px;height:22px}
+  #acc .rTog.tab[aria-expanded="true"]{background:linear-gradient(135deg,#C8920F,#F7D560 45%,#E5B321 70%,#A97A08);color:#2A1E00;border-color:#8C6A0E}
+  #acc .rTog.tab[aria-expanded="true"] .ai{background:#0B3D2E;box-shadow:0 0 0 2px #FFF1A8}
+  #acc .rTog.tab[aria-expanded="true"] .chv{color:#2A1E00}
+  #acc>.fold{margin-top:-4px;padding:12px 10px;border-radius:0 0 16px 16px;background:var(--sf);border:1.5px solid rgba(201,162,39,.45);border-top:0;animation:subIn .35s ease}
+  @keyframes subIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  /* Sub tabs inside: soft cream with a thin gold line */
+  #acc .fold .tile{border:1.5px solid rgba(201,162,39,.55);border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+  #acc .fold .tile .ti{background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:#F6D46B;border-radius:50%}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -447,31 +481,25 @@
   <a id="gmaps" style="display:none"></a>
   <button id="retry" style="display:none"></button>
 
-  <button type="button" class="rTog" id="radTog" aria-expanded="false" aria-controls="radSec"><span id="radT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="rBar st-idle" id="radSec" hidden><div class="rList" id="rList"></div><button type="button" class="rMore" id="rMore" data-t="rFavBtn"></button></div>
-  <div hidden>
-    <a class="tile tl" id="mapBtn" href="/map/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span data-t="mapT"></span></a>
-  </div>
-
-  <div class="card2">
+  <div id="acc">
+  <button type="button" class="rTog tab c0" data-fold="radSec" aria-expanded="false" aria-controls="radSec"><span id="radT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="rBar st-idle fold" id="radSec" hidden><div class="rList" id="rList"></div><button type="button" class="rMore" id="rMore" data-t="rFavBtn"></button></div>
+  <button type="button" class="rTog tab c1" data-fold="timesSec" aria-expanded="false" aria-controls="timesSec"><span id="timesSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="fold" id="timesSec" hidden><div class="card2">
     <div class="times2" id="times"></div>
     <div class="meta" id="ptMeta"></div>
     <button class="iqpill" id="iqSet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
     <button class="iqpill" id="psetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span id="psetBtnT"></span></button>
-  </div>
-
-    <div class="secT" data-t="grpQuran"></div>
-  <div class="tiles2">
+  </div></div>
+  <button type="button" class="rTog tab c2" data-fold="dkSec" aria-expanded="false" aria-controls="dkSec"><span id="dkSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="fold" id="dkSec" hidden><div class="tiles2">
     <a class="tile tl" id="quranBtn" href="/quran/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="quranT"></span></a>
     <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
-  </div>
-<button type="button" class="rTog" data-fold="dkSec" aria-expanded="false" aria-controls="dkSec"><span id="dkSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold" id="dkSec" hidden><div class="tiles2">
     <button class="tile tl" type="button" data-dk="الصباح" style="grid-column:1/-1"><span class="ti">🌅</span><span id="dkMorT"></span></button>
     <button class="tile tl" type="button" data-dk="المساء" style="grid-column:1/-1"><span class="ti">🌙</span><span id="dkEveT"></span></button>
     <button class="tile tl" type="button" data-dk="بعد الصلاة" style="grid-column:1/-1"><span class="ti">🕌</span><span id="dkAftT"></span></button>
   </div></div>
-  <button type="button" class="rTog" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="calSec" hidden>
   <div class="calTile" id="calBox">
     <div class="cNav"><button type="button" class="cNb" id="cPrev">‹</button><div><b id="cGT"></b><br><span id="cHT"></span></div><button type="button" class="cNb" id="cNext">›</button></div>
@@ -480,12 +508,12 @@
   </div>
   <button class="iqpill" id="calTools" type="button" data-ga="hijri_tools" onclick="location.href='/hijri/#tools'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span id="calToolsT"></span></button>
   </div>
-  <div class="secT" id="rewT"></div>
-  <div class="tiles2" style="margin-top:10px">
+  <button type="button" class="rTog tab c4" data-fold="rewSec" aria-expanded="false" aria-controls="rewSec"><span id="rewT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="fold" id="rewSec" hidden><div class="tiles2">
     <a class="tile tl" id="rewardsBtn" data-ga="rewards_open" href="/rewards/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-3-7-6-7-10a7 7 0 0 1 7-7c0 4 3 6 7 7 0 4-3 7-7 10z"/><path d="M12 21V11"/></svg></span><span data-t="rwT"></span></a>
     <button class="tile tl" style="grid-column:1/-1" id="addBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span data-t="addT"></span></button>
-  </div>
-  <button type="button" class="rTog" data-fold="recSec" aria-expanded="false" aria-controls="recSec"><span data-t="recT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div></div>
+  <button type="button" class="rTog tab c5" data-fold="recSec" aria-expanded="false" aria-controls="recSec"><span data-t="recT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="recSec" hidden><div class="tiles2">
     <a class="tile tl" style="grid-column:1/-1" id="suqyaBtn" data-ga="suqya_open" href="/suqya/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg></span><span data-t="sqT"></span></a>
     <a class="tile tl" id="tarteel" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="tarteel2"></span></a>
@@ -495,20 +523,20 @@
     <a class="tile tl" id="goQirat" href="https://qirat.gomshoa.com" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-6l-3-4 2-2 4 4v8"/><path d="M17 21v-6l3-4-2-2-4 4v8"/></svg></span><span data-t="qiratT"></span></a>
     <a class="tile tl" id="goRajhi" href="https://t.me/s/janaeez" target="_blank" rel="noopener"><span class="ti">📋</span><span data-t="rajhiT"></span></a>
   </div></div>
-  <button type="button" class="rTog" data-fold="setSec" aria-expanded="false" aria-controls="setSec"><span id="setT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="rTog tab c6" data-fold="setSec" aria-expanded="false" aria-controls="setSec"><span id="setT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="setSec" hidden>
   <label class="optRow"><span data-t="lookL"></span><select id="lookSel"><option value="auto" data-t="lookAuto"></option><option value="day" data-t="lookDay"></option><option value="night" data-t="lookNight"></option></select></label>
   <div class="tiles">
     <button class="tile" id="instBtn" type="button" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></span><span data-t="instT"></span></button>
   </div>
   </div>
-  <div class="secT" data-t="grpContact"></div>
+  <button type="button" class="rTog tab c7" data-fold="conSec" aria-expanded="false" aria-controls="conSec"><span id="conSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="fold" id="conSec" hidden>
   <div class="tiles2 sup sup3">
     <a class="tile tl" id="waContact" href="https://wa.me/966556512678" target="_blank" rel="noopener" aria-label="WhatsApp"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="#25D366" d="M12 1.5A10.5 10.5 0 0 0 2.9 17.2L1.5 22.5l5.4-1.4A10.5 10.5 0 1 0 12 1.5z"/><path fill="#fff" d="M8.6 6.6c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.3 3.7 5.7 5 2.8 1.1 3.4.9 4 .8.6-.1 2-.8 2.2-1.6.3-.8.3-1.5.2-1.6-.1-.1-.3-.2-.7-.4-.4-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.4-.9 1.1-1.1 1.3-.2.2-.4.3-.7.1-.4-.2-1.5-.6-2.9-1.8-1.1-1-1.8-2.1-2-2.5-.2-.4 0-.6.2-.8.2-.2.4-.4.5-.7.2-.2.2-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.7-1.9-1-2.6z"/></svg></span><span data-t="waHelpT"></span></a>
     <a class="tile tl" id="tgBtn" href="#" target="_blank" rel="noopener" aria-label="Telegram"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#29A9EB"/><path fill="#fff" d="M5.2 11.7l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1.1.5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.3-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z"/></svg></span><span data-t="tgT"></span></a>
     <a class="tile tl" id="mailBtn" href="mailto:aqrabmasjid.app@gmail.com?subject=%D8%A3%D9%82%D8%B1%D8%A8%20%D9%85%D8%B3%D8%AC%D8%AF" aria-label="Email"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#C9A227"/><path fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M6 8h12v8H6zM6 8l6 4.5L18 8"/></svg></span></a>
   </div>
-  <a id="bugBtn" hidden></a><a class="tile" id="waBtn" hidden style="display:none" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/></svg></span><span data-t="waShareT"></span></a><a id="suggestBtn" hidden></a>
   <div class="secT" id="shareT"></div>
   <div class="tiles2">
     <a class="tile tl" id="calBtn" data-ga="calendar_open" href="/cal/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span data-t="calT"></span></a>
@@ -517,6 +545,12 @@
   <div class="tiles2" style="margin-top:10px">
     <button class="tile tl" id="qrBtn" style="grid-column:1/-1" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/></svg></span><span data-t="qrT"></span></button>
   </div>
+  </div>
+  </div>
+  <div hidden>
+    <a class="tile tl" id="mapBtn" href="/map/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span data-t="mapT"></span></a>
+  </div>
+  <a id="bugBtn" hidden></a><a class="tile" id="waBtn" hidden style="display:none" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/></svg></span><span data-t="waShareT"></span></a><a id="suggestBtn" hidden></a>
   <div class="safe2">🚗 <b data-t="safeB"></b> <span data-t="safe"></span></div>
 </div>
 
@@ -1312,11 +1346,13 @@ function psetTexts(){
   $("psetH").textContent = $("psetBtnT").textContent = a ? "إعدادات الصلاة والتنبيهات" : "Prayer settings and alerts";
   $("hisnT").textContent = a ? "حصن المسلم" : "Hisn al-Muslim";
   $("rewT").textContent = a ? "فضائل وأجور" : "Virtues and rewards";
-  $("radT").textContent = a ? "📻 الإذاعات" : "📻 Radio";
-  $("calSecT").textContent = a ? "🗓️ التقويم" : "🗓️ Calendar";
+  $("timesSecT").textContent = a ? "أوقات الصلاة" : "Prayer times";
+  $("conSecT").textContent = a ? "تواصل معنا" : "Contact us";
+  $("radT").textContent = a ? "الإذاعات" : "Radio";
+  $("calSecT").textContent = a ? "التقويم" : "Calendar";
   $("calToolsT").textContent = a ? "أدوات التقويم" : "Calendar tools";
-  $("setT").textContent = a ? "⚙️ الإعدادات" : "⚙️ Settings";
-  $("dkSecT").textContent = a ? "📿 الأذكار" : "📿 Adhkar";
+  $("setT").textContent = a ? "الإعدادات" : "Settings";
+  $("dkSecT").textContent = a ? "القرآن والأذكار" : "Quran and adhkar";
   $("dkMorT").textContent = a ? "أذكار الصباح" : "Morning adhkar";
   $("dkEveT").textContent = a ? "أذكار المساء" : "Evening adhkar";
   $("dkAftT").textContent = a ? "الأذكار بعد الصلاة" : "Adhkar after prayer";
@@ -2275,12 +2311,28 @@ rRecText();
 $("rPlay").addEventListener("click", () => { if (radioOn !== null) radioClose(); else radioPlay(radioSel); });
 $("rMore").addEventListener("click", () => { drawRadio(); drawFav(); $("radioModal").hidden = false; });
 // List: tap a row = play it; tap the playing row = stop
-document.querySelectorAll(".rTog[data-fold]").forEach(b => b.addEventListener("click", () => {
-  const s = $(b.dataset.fold), o = s.hidden; s.hidden = !o; b.setAttribute("aria-expanded", o ? "true" : "false");
+// Cards work like an accordion: one card open, the others closed.
+// All card titles stay on screen; the open card scrolls inside itself.
+const ACC = [...document.querySelectorAll("#acc > .rTog[data-fold]")];
+function accFit(){
+  const o = ACC.map(b => $(b.dataset.fold)).find(s => !s.hidden); if (!o) return;
+  o.style.maxHeight = ""; o.style.overflowY = "";
+  const hh = $("acc").offsetHeight - o.offsetHeight;
+  const avail = Math.max(180, window.innerHeight - hh - 24);
+  if (o.scrollHeight > avail){ o.style.maxHeight = avail + "px"; o.style.overflowY = "auto"; }
+}
+function accOpen(id, scroll){
+  ACC.forEach(b => { const s = $(b.dataset.fold), on = b.dataset.fold === id && s.hidden;
+    s.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false"); s.scrollTop = 0; });
+  accFit();
+  if (scroll && !document.body.classList.contains("drive")) $("acc").scrollIntoView({behavior:"smooth", block:"start"});
+}
+ACC.forEach(b => b.addEventListener("click", () => {
+  const o = $(b.dataset.fold).hidden; accOpen(b.dataset.fold, true);
   track(o ? "section_open" : "section_close", {section: b.dataset.fold});
 }));
-document.querySelectorAll("[data-dk]").forEach(b => b.addEventListener("click", () => { dkShow(b.dataset.dk); $("dkModal").hidden = false; track("adhkar_open", {tab: b.dataset.dk}); }));
-$("radTog").addEventListener("click", () => { const s = $("radSec"), o = s.hidden; s.hidden = !o; $("radTog").setAttribute("aria-expanded", o ? "true" : "false"); track(o ? "radio_list_open" : "radio_list_close"); });
+window.addEventListener("resize", accFit);
+accOpen("timesSec", false);
 $("rList").addEventListener("click", e => { const b = e.target.closest("[data-rl]"); if (!b) return;
   const i = +b.dataset.rl; if (radioOn === i) radioClose(); else radioPlay(i); });
 // Strip: tap a station = play it now. Arrows: previous / next station
@@ -2310,10 +2362,10 @@ $("langList").addEventListener("click", e => {
 $("modeBtn").addEventListener("click", () => {
   const open = document.body.classList.contains("drive");
   setMode(!open); track(open ? "more_open" : "more_close");
-  if (open) setTimeout(() => $("homeSection").scrollIntoView({behavior:"smooth"}), 50);
+  if (open) setTimeout(() => { accFit(); $("acc").scrollIntoView({behavior:"smooth"}); }, 50);
 });
 document.body.classList.add("drive");
-try { if (localStorage.getItem("drive") === "0") document.body.classList.remove("drive"); } catch(_){}
+// Always open on the top part only; the 4 squares open the rest
 { const s = savedLoc(); if (s) prayerTimes(s.lat, s.lng, "byLoc"); else showNeedLoc(true); }
 apply();
 if (lang !== "ar") track("open_lang_" + lang);   // which languages are used (one event per visit)

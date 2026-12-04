@@ -27,36 +27,49 @@ struct ContentView: View {
 
     private var loc: (lat: Double, lng: Double)? { Prefs.location }
 
+    // Main screen: top part only at start. The 4 squares open the cards (never saved, so always closed at start).
+    @State private var showAll = false
+    // Accordion: one card open, the others closed
+    @State private var openCard: String? = "times"
+
     var body: some View {
+        GeometryReader { geo in
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 12) {
                 topCard
                 BigButton(title: "🧭 أقرب مسجد - جامع", style: .gold) { goNearest() }
-                BigButton(title: "📍 حدّث موقعي", style: .outline) { lm.refresh() }
-                if inRiyadh {
-                    BigButton(title: "🤲 قيراط – مواقع الجنائز والمقابر في الرياض", style: .outline) {
-                        openURL(Config.qiratURL)
-                    }
+                Button {
+                    withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) { showAll.toggle() }
+                    if showAll { DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { withAnimation { proxy.scrollTo("cards", anchor: .top) } } }
+                } label: {
+                    Image(systemName: showAll ? "xmark.circle.fill" : "square.grid.2x2.fill")
+                        .font(.system(size: 40)).foregroundColor(.brandGold)
+                        .frame(width: 58, height: 58)
                 }
-                timesCard
-                mosquesSection
-                alertsSection
-                BigButton(title: "📤 شارك التطبيق - الدال على الخير كفاعله", style: .green) { share() }
-                BigButton(title: "➕ أضف مسجداً", style: .outline) { openURL(Config.addMosqueURL) }
-                VStack(spacing: 4) {
-                    BigButton(title: "💚 تبرّع عبر منصة إحسان", style: .outline) { openURL(Config.donateURL) }
-                    Text("منصة إحسان الرسمية للعمل الخيري. التطبيق لا يجمع أي تبرعات.")
-                        .font(.caption).foregroundColor(.secondary)
-                }
-                if lm.failed {
-                    Text("اسمح للتطبيق بالموقع من الإعدادات لعرض المواقيت الدقيقة وأقرب المساجد.")
-                        .font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
-                    BigButton(title: "⚙️ فتح الإعدادات", style: .outline) {
-                        if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) }
+                .accessibilityLabel(showAll ? "إخفاء الخدمات" : "كل الخدمات")
+                if showAll {
+                    VStack(spacing: 10) {
+                        // Royal tabs, one per row; the open tab shows its sub tabs under it
+                        ForEach(tabs, id: \.id) { t in
+                            tabButton(t)
+                            if openCard == t.id {
+                                ViewThatFits(in: .vertical) {
+                                    cardBody(t.id)
+                                    ScrollView { cardBody(t.id) }
+                                }
+                                .frame(maxHeight: max(200, geo.size.height - CGFloat(tabs.count) * 74 - 40))
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                            }
+                        }
                     }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .id("cards")
                 }
             }
             .padding(16)
+        }
+        }
         }
         .background(Color.brandBg.ignoresSafeArea())
         .onAppear { start() }
@@ -175,6 +188,68 @@ struct ContentView: View {
     }
 
     // MARK: - Mosques
+
+    private struct Tab { let id: String; let icon: String; let title: String; let color: Color }
+    private let tabs: [Tab] = [
+        Tab(id: "times", icon: "🕰️", title: "أوقات الصلاة", color: Color(red: 0.30, green: 0.64, blue: 0.35)),
+        Tab(id: "mosques", icon: "🕌", title: "المساجد", color: Color(red: 0.48, green: 0.24, blue: 0.37)),
+        Tab(id: "alerts", icon: "🔔", title: "التنبيهات", color: Color(red: 0.66, green: 0.47, blue: 0.77)),
+        Tab(id: "rewards", icon: "🌿", title: "فضائل وأجور", color: Color(red: 0.35, green: 0.39, blue: 0.90)),
+        Tab(id: "contact", icon: "💬", title: "تواصل معنا", color: Color(red: 0.88, green: 0.52, blue: 0.23)),
+    ]
+
+    /// Royal tab: deep green with gold line and gold words; gold when open.
+    private func tabButton(_ t: Tab) -> some View {
+        let open = openCard == t.id
+        let gold = LinearGradient(colors: [Color(red: 0.78, green: 0.57, blue: 0.06), Color(red: 0.97, green: 0.84, blue: 0.38), Color(red: 0.66, green: 0.48, blue: 0.03)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        let green = LinearGradient(colors: [Color(red: 0.04, green: 0.24, blue: 0.18), Color(red: 0.06, green: 0.35, blue: 0.26), Color(red: 0.04, green: 0.24, blue: 0.18)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        return Button { withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { openCard = open ? nil : t.id } } label: {
+            HStack(spacing: 14) {
+                Text(t.title).font(.custom("ReemKufi-Bold", size: 22))
+                    .foregroundColor(open ? Color(red: 0.16, green: 0.12, blue: 0) : Color(red: 0.96, green: 0.91, blue: 0.69))
+                    .frame(maxWidth: .infinity)
+                Image(systemName: open ? "chevron.up" : "chevron.down")
+                    .foregroundColor(open ? Color(red: 0.16, green: 0.12, blue: 0) : .brandGold)
+            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(open ? gold : green)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.brandGold, lineWidth: 1.5))
+            .shadow(color: .black.opacity(0.3), radius: 6, y: 4)
+        }
+    }
+
+    @ViewBuilder private func cardBody(_ id: String) -> some View {
+        switch id {
+        case "times":
+            VStack(spacing: 12) {
+                timesCard
+                BigButton(title: "📍 حدّث موقعي", style: .outline) { lm.refresh() }
+                if inRiyadh {
+                    BigButton(title: "🤲 قيراط – مواقع الجنائز والمقابر في الرياض", style: .outline) { openURL(Config.qiratURL) }
+                }
+                if lm.failed {
+                    Text("اسمح للتطبيق بالموقع من الإعدادات لعرض المواقيت الدقيقة وأقرب المساجد.")
+                        .font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
+                    BigButton(title: "⚙️ فتح الإعدادات", style: .outline) {
+                        if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) }
+                    }
+                }
+            }
+        case "mosques": mosquesSection
+        case "alerts": alertsSection
+        case "rewards":
+            VStack(spacing: 12) {
+                BigButton(title: "➕ أضف مسجداً", style: .outline) { openURL(Config.addMosqueURL) }
+                BigButton(title: "💚 تبرّع عبر منصة إحسان", style: .outline) { openURL(Config.donateURL) }
+                Text("منصة إحسان الرسمية للعمل الخيري. التطبيق لا يجمع أي تبرعات.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+        default:
+            BigButton(title: "📤 شارك التطبيق - الدال على الخير كفاعله", style: .green) { share() }
+        }
+    }
 
     private var mosquesSection: some View {
         VStack(alignment: .leading, spacing: 8) {

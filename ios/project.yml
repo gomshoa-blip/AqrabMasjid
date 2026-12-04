@@ -37,3 +37,4 @@ targets:
         NSLocationWhenInUseUsageDescription: "نستخدم موقعك لحساب مواقيت الصلاة وإيجاد أقرب مسجد لك."
         LSApplicationQueriesSchemes: [comgooglemaps]
         ITSAppUsesNonExemptEncryption: false
+        UIAppFonts: [ReemKufi-Bold.ttf]
