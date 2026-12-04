@@ -40,6 +40,15 @@ class QuranMic(private val act: Activity, private val web: WebView) {
         }
     }
 
+    /** Vibrate when a word is read wrong (the WebView may not vibrate by itself). */
+    @JavascriptInterface
+    fun vibrate(ms: Int) {
+        try {
+            val v = act.getSystemService(android.os.Vibrator::class.java) ?: return
+            v.vibrate(android.os.VibrationEffect.createOneShot(ms.coerceIn(20, 600).toLong(), android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+        } catch (_: Exception) {}
+    }
+
     @JavascriptInterface
     fun stop() { act.runOnUiThread { end() } }
 
