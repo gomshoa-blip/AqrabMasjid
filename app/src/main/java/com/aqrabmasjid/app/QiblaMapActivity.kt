@@ -51,6 +51,7 @@ class QiblaMapActivity : Activity() {
             }
         }
         setContentView(web)
+        Edge.fit(this)
 
         var url = Config.SITE_URL + "/qibla/map/?app=1&lang=" + (if (L.en) "en" else "ar")
         Prefs.location(this)?.let { (lat, lng) -> url += "&lat=$lat&lng=$lng" }

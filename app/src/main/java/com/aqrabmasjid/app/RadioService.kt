@@ -330,7 +330,7 @@ class RadioService : Service() {
         val playLabel = if (paused) L.t("▶ تشغيل", "▶ Play") else L.t("⏸ إيقاف مؤقت", "⏸ Pause")
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_mosque)
-            .setContentTitle("📻 " + st.label)
+            .setContentTitle(st.label)
             .setContentText(statusText())
             .setContentIntent(openPi)
             .setOngoing(true)

@@ -144,6 +144,7 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
             setMargins((24 * d).toInt(), 0, (24 * d).toInt(), 0)
         })
         setContentView(root)
+        Edge.fit(this)
 
         // A compass needs the magnetic sensor. Some screens (car screens like Axiom, some tablets)
         // have a rotation sensor without it: it turns, but does not know north. Do not trust it.

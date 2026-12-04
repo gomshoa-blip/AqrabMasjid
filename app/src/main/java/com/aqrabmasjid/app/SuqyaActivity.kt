@@ -42,6 +42,7 @@ class SuqyaActivity : Activity() {
             }
         }
         setContentView(web)
+        Edge.fit(this)
         web.loadUrl(Config.SITE_URL + "/suqya/?app=1&lang=" + (if (L.en) "en" else "ar"))
     }
 

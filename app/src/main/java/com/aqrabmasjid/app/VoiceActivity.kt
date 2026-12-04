@@ -44,6 +44,7 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
         })
         box.setOnClickListener { finish() }
         setContentView(box)
+        Edge.fit(this)
         tts = TextToSpeech(this, this)
     }
 

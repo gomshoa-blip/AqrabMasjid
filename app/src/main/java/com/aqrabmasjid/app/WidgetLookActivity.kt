@@ -48,6 +48,7 @@ class WidgetLookActivity : Activity() {
         }
         val scroll = ScrollView(this).apply { setBackgroundColor(getColor(R.color.bg)); addView(box) }
         setContentView(scroll)
+        Edge.fit(this)
         build()
     }
 

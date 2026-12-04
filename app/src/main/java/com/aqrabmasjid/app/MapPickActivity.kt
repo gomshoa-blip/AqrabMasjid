@@ -59,6 +59,7 @@ class MapPickActivity : Activity() {
             }
         }
         setContentView(web)
+        Edge.fit(this)
 
         val lang = if (L.en) "en" else "ar"
         var url = Config.SITE_URL + "/pick/?lang=" + lang

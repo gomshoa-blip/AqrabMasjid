@@ -65,6 +65,7 @@ class MosquesMapActivity : Activity() {
             }
         }
         setContentView(web)
+        Edge.fit(this)
 
         var url = Config.MAP_URL + "?app=1&lang=" + (if (L.en) "en" else "ar")
         Prefs.location(this)?.let { (lat, lng) -> url += "&lat=$lat&lng=$lng" }

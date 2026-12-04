@@ -30,7 +30,7 @@ struct ContentView: View {
     // Main screen: top part only at start. The 4 squares open the cards (never saved, so always closed at start).
     @State private var showAll = false
     // Accordion: one card open, the others closed
-    @State private var openCard: String? = "times"
+    @State private var openCard: String? = nil   // all cards closed at start
     @StateObject private var radio = RadioPlayer()
     @State private var adhkarTab: Int?
     @State private var web: WebPage?
@@ -48,7 +48,7 @@ struct ContentView: View {
                 } label: {
                     // Big, clear gold button with words
                     HStack(spacing: 14) {
-                        Image(systemName: showAll ? "xmark.circle.fill" : "square.grid.2x2.fill")
+                        Image(systemName: showAll ? "chevron.up" : "square.grid.2x2.fill")
                             .font(.system(size: 30, weight: .bold))
                         Text(showAll ? "إخفاء الخدمات" : "كل الخدمات").font(.custom("ReemKufi-Bold", size: 24))
                     }
@@ -74,7 +74,7 @@ struct ContentView: View {
                             if openCard == t.id {
                                 ViewThatFits(in: .vertical) {
                                     cardBody(t.id)
-                                    ScrollView { cardBody(t.id) }
+                                    GoldScroll { cardBody(t.id) }
                                 }
                                 // Fills the screen with a small gap showing the cards above and below
                                 .frame(minHeight: max(220, geo.size.height - 64 - 34 * 2 - 18), maxHeight: max(220, geo.size.height - 64 - 34 * 2 - 18), alignment: .top)
@@ -234,7 +234,6 @@ struct ContentView: View {
         Tab(id: "times", icon: "", title: "أوقات الصلاة", color: .clear),
         Tab(id: "quran", icon: "", title: "القرآن والأذكار", color: .clear),
         Tab(id: "calendar", icon: "", title: "التقويم", color: .clear),
-        Tab(id: "rewards", icon: "", title: "فضائل وأجور", color: .clear),
         Tab(id: "recommended", icon: "", title: "تطبيقات ومواقع ننصح بها", color: .clear),
         Tab(id: "settings", icon: "", title: "الإعدادات", color: .clear),
         Tab(id: "contact", icon: "", title: "تواصل معنا", color: .clear),
@@ -288,14 +287,6 @@ struct ContentView: View {
             VStack(spacing: 10) {
                 SubTab(title: "التقويم الهجري والميلادي") { web = WebPage(url: Links.calendar) }
             }
-        case "rewards":
-            VStack(spacing: 10) {
-                SubTab(title: "فضائل وأجور") { web = WebPage(url: Links.rewards) }
-                SubTab(title: "أضف مسجداً") { openURL(Links.addMosque) }
-                SubTab(title: "تبرّع عبر منصة إحسان") { openURL(Config.donateURL) }
-                Text("منصة إحسان الرسمية للعمل الخيري. التطبيق لا يجمع أي تبرعات.")
-                    .font(.caption).foregroundColor(.secondary)
-            }
         case "recommended":
             VStack(spacing: 10) {
                 SubTab(title: "سقيا المساجد: تبرع بالماء لمسجد") { web = WebPage(url: Links.suqya) }
@@ -304,6 +295,9 @@ struct ContentView: View {
                 SubTab(title: "حصن المسلم") { web = WebPage(url: Links.hisn) }
                 SubTab(title: "تعرّف على الإسلام") { web = WebPage(url: Links.islam) }
                 if inRiyadh { SubTab(title: "قيراط – الجنائز والمقابر في الرياض") { openURL(Config.qiratURL) } }
+                SubTab(title: "تبرّع عبر منصة إحسان") { openURL(Config.donateURL) }
+                Text("منصة إحسان الرسمية للعمل الخيري. التطبيق لا يجمع أي تبرعات.")
+                    .font(.caption).foregroundColor(.secondary)
             }
         case "settings":
             VStack(spacing: 10) {
@@ -317,6 +311,7 @@ struct ContentView: View {
                 SubTab(title: "واتساب") { openURL(Links.whatsapp) }
                 SubTab(title: "تيليجرام") { openURL(Links.telegram) }
                 SubTab(title: "البريد الإلكتروني") { openURL(Links.email) }
+                SubTab(title: "أضف مسجداً") { openURL(Links.addMosque) }
                 SubTab(title: "شارك التطبيق - الدال على الخير كفاعله") { share() }
                 SubTab(title: "عن أقرب مسجد") { web = WebPage(url: Links.about) }
                 SubTab(title: "سياسة الخصوصية") { web = WebPage(url: Links.privacy) }
@@ -437,11 +432,20 @@ struct BigButton: View {
     let style: Style
     let action: () -> Void
 
+    @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Button(action: action) {
             if style == .gold { goldLabel } else { plainLabel }
         }
         .buttonStyle(Press3D(on: style == .gold))
+        // Gold button: soft, slow pulse so the eye finds it
+        .scaleEffect(style == .gold && pulse ? 1.03 : 1)
+        .onAppear {
+            guard style == .gold, !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { pulse = true }
+        }
     }
 
     /// 3D royal gold: big pin in a raised square on the side, words beside it, dark gold base under the face
@@ -535,3 +539,39 @@ struct IqamaSettings: View {
 }
 
 private struct AdhkarSheetID: Identifiable { let tab: Int; var id: Int { tab } }
+
+/// Card body that scrolls with a short, thick gold handle on the side (no long thin bar).
+struct GoldScroll<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var offset: CGFloat = 0
+    @State private var contentH: CGFloat = 1
+    private struct Key: PreferenceKey {
+        static var defaultValue: [CGFloat] = [0, 1]
+        static func reduce(value: inout [CGFloat], nextValue: () -> [CGFloat]) { value = nextValue() }
+    }
+    var body: some View {
+        GeometryReader { outer in
+            ScrollView(showsIndicators: false) {
+                content.background(GeometryReader { g in
+                    Color.clear.preference(key: Key.self, value: [g.frame(in: .named("goldScroll")).minY, g.size.height])
+                })
+            }
+            .coordinateSpace(name: "goldScroll")
+            .onPreferenceChange(Key.self) { v in offset = -v[0]; contentH = max(1, v[1]) }
+            .overlay(alignment: .topTrailing) {
+                let viewH = outer.size.height
+                let maxOff = contentH - viewH
+                if maxOff > 4 {
+                    let p = min(1, max(0, offset / maxOff))
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(LinearGradient(colors: [Color(red: 0.97, green: 0.84, blue: 0.38), Color(red: 0.78, green: 0.57, blue: 0.06)], startPoint: .top, endPoint: .bottom))
+                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color(red: 0.55, green: 0.42, blue: 0.05), lineWidth: 1.5))
+                        .frame(width: 8, height: 48)
+                        .offset(x: -3, y: 6 + p * (viewH - 60))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+}

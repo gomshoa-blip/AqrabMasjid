@@ -197,6 +197,7 @@ class MainActivity : Activity() {
         // Nearest mosque / Jami: open Google Maps search
         // Nearest mosque: our list first (driving minutes, ahead / behind), then Google Maps
         findViewById<View>(R.id.btnGo).setOnClickListener { startActivity(Intent(this, MosquesActivity::class.java)) }
+        goPulse()
         // One button for mosques and Jami: the Jami button is hidden
         findViewById<View>(R.id.btnJami).visibility = View.GONE
         // Services
@@ -295,8 +296,6 @@ class MainActivity : Activity() {
         calcBtn = moreBtn(L.t("⚙️ طريقة الحساب وتعديل الدقائق  ›", "Calculation method and minutes  ›")) { calcDialog() }
         // Section 16: virtues and rewards
         addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "Add a mosque  ›")) { addMosqueDialog() }
-        rewardsBtn = moreBtn(L.t("🌿 فضائل وأجور: أحاديث صحيحة  ›", "Virtues and rewards: authentic hadith  ›")) {
-            startActivity(Intent(this, RewardsActivity::class.java)) }
         // Home-screen widgets: own section
         widgetsBtn = moreBtn(L.t("إعدادات الشاشة والعناصر المصغّرة  ›", "Screen and widgets settings  ›")) {
             startActivity(WidgetLookActivity.intent(this)) }
@@ -1475,6 +1474,7 @@ class MainActivity : Activity() {
         // Middle button: pause while sound is wanted, play otherwise; spinner while connecting / retrying
         findViewById<android.widget.ImageView>(R.id.radioPlay)?.let { pb ->
             pb.contentDescription = if (wantSound) L.t("إيقاف الإذاعة", "Stop radio") else L.t("تشغيل الإذاعة", "Play radio")
+            pb.setImageResource(if (wantSound) R.drawable.ic_stop else R.drawable.ic_play)   // one clear shape: ▶ or ■
             // Square on phones, wide rectangle on big screens (tablet, car). Playing: green with gold frame; stopped: gold
             val wide = resources.configuration.smallestScreenWidthDp >= 600
             (pb.parent as? View)?.let { box ->
@@ -1854,6 +1854,7 @@ class MainActivity : Activity() {
         hint.text = L.t("اضغط مرة للتشغيل، ومطولاً للإضافة إلى المفضلة", "Tap to play, long press to add to favorites")
         hint.gravity = android.view.Gravity.CENTER
         hint.visibility = if (open) View.VISIBLE else View.GONE
+        if (radioCard != null) { tv.visibility = View.GONE; list.visibility = View.VISIBLE; hint.visibility = View.VISIBLE }
         tv.setOnClickListener {
             list.visibility = if (list.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             drawStationsHead()
@@ -2339,12 +2340,28 @@ class MainActivity : Activity() {
         }
     }
 
+    /** «أقرب مسجد / جامع»: soft, slow pulse so the eye finds it (off when the phone asks for less motion). */
+    private fun goPulse() {
+        val b = findViewById<View>(R.id.btnGo) ?: return
+        val scale = android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        if (scale == 0f) return
+        val sx = android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.03f)
+        val sy = android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.03f)
+        android.animation.ObjectAnimator.ofPropertyValuesHolder(b, sx, sy).apply {
+            duration = 1200; repeatCount = android.animation.ValueAnimator.INFINITE; repeatMode = android.animation.ValueAnimator.REVERSE
+            interpolator = android.view.animation.AccelerateDecelerateInterpolator(); start()
+        }
+        val ic = findViewById<View>(R.id.btnGoIcon) ?: return
+        android.animation.ObjectAnimator.ofFloat(ic, View.TRANSLATION_Y, 0f, -4 * resources.displayMetrics.density, 0f).apply {
+            duration = 1600; startDelay = 400; repeatCount = android.animation.ValueAnimator.INFINITE; start()
+        }
+    }
+
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
     private lateinit var reminderBtn: TextView
     private lateinit var suqyaBtn: TextView
     private lateinit var calcBtn: TextView
-    private lateinit var rewardsBtn: TextView
     private lateinit var addMosqueBtn: TextView
     private var radioCard: AccCard? = null
     private lateinit var widgetsBtn: TextView
@@ -2352,8 +2369,28 @@ class MainActivity : Activity() {
     /** Card body: scrolls inside itself when it is taller than the free space. */
     private class MaxScroll(c: android.content.Context) : android.widget.ScrollView(c) {
         var maxH = Int.MAX_VALUE
+        private val dn = c.resources.displayMetrics.density
+        private val thumb = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        private val edge = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE; strokeWidth = 1.5f * c.resources.displayMetrics.density; color = 0xFF8C6A0E.toInt() }
         override fun onMeasure(w: Int, h: Int) {
             super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST))
+        }
+        // No long thin bar: a short, thick gold handle on the side shows where you are
+        override fun awakenScrollBars(): Boolean { invalidate(); return false }
+        override fun onScrollChanged(l: Int, t: Int, ol: Int, ot: Int) { super.onScrollChanged(l, t, ol, ot); invalidate() }
+        override fun draw(canvas: android.graphics.Canvas) {
+            super.draw(canvas)
+            val child = getChildAt(0) ?: return
+            val max = child.height - height
+            if (max <= 4) return
+            val w = 8 * dn; val h = 48 * dn; val m = 6 * dn
+            val top = scrollY + m + (scrollY.toFloat() / max) * (height - h - 2 * m)
+            val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
+            val x = if (rtl) scrollX + 3 * dn else scrollX + width - w - 3 * dn
+            thumb.shader = android.graphics.LinearGradient(0f, top, 0f, top + h, 0xFFF7D560.toInt(), 0xFFC8920F.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            val r = android.graphics.RectF(x, top, x + w, top + h)
+            canvas.drawRoundRect(r, w, w, thumb); canvas.drawRoundRect(r, w, w, edge)
         }
     }
     private class AccCard(val head: TextView, val box: MaxScroll, val title: String)
@@ -2375,7 +2412,7 @@ class MainActivity : Activity() {
             // The open card takes only the space it needs (at most 70% of the screen); longer content scrolls with a visible bar.
             val avail = ((sv.height - sv.paddingTop - sv.paddingBottom) * 0.7).toInt().coerceAtLeast(dp(220))
             accCards.forEach { c -> if (c.box.maxH != avail || c.box.minimumHeight != 0) { c.box.maxH = avail; c.box.minimumHeight = 0
-                c.box.isVerticalScrollBarEnabled = true; c.box.isScrollbarFadingEnabled = false; c.box.requestLayout() } }
+                c.box.isVerticalScrollBarEnabled = false; c.box.requestLayout() } }
         }
     }
 
@@ -2414,7 +2451,7 @@ class MainActivity : Activity() {
         views.forEach { v -> (v.parent as? ViewGroup)?.removeView(v)
             body.addView(v, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) }) }
         royalText(body)
-        val box = MaxScroll(this).apply { isNestedScrollingEnabled = true; isVerticalScrollBarEnabled = true
+        val box = MaxScroll(this).apply { isNestedScrollingEnabled = true; isVerticalScrollBarEnabled = false; setWillNotDraw(false)
             visibility = if (open) View.VISIBLE else View.GONE; addView(body, ViewGroup.LayoutParams(-1, -2))
             // Clear gold frame around the open card
             background = android.graphics.drawable.GradientDrawable().apply { setColor(getColor(R.color.surface)); setStroke(dp(3), 0xFFC9A227.toInt())
@@ -2502,9 +2539,12 @@ class MainActivity : Activity() {
         tvMethod.visibility = View.GONE
         // 1. Radio
         val rs = findViewById<ViewGroup>(R.id.radioSection)
-        if (rs != null) { rs.setPadding(0, 0, 0, 0); radioCard = foldSection(home, L.t("الإذاعات", "Radio"), listOf(rs)) }
+        if (rs != null) { rs.setPadding(0, 0, 0, 0)
+            findViewById<View>(R.id.radioList)?.visibility = View.VISIBLE
+            findViewById<View>(R.id.tvStations)?.visibility = View.GONE
+            radioCard = foldSection(home, L.t("الإذاعات", "Radio"), listOf(rs)) }
         // 2. Prayer times (open at start)
-        foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes), open = true)
+        foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes))
         // 3. Quran and adhkar: the Quran, then morning, evening, after prayer
         findViewById<View>(R.id.tileAdhkar)?.visibility = View.GONE
         fun dk(label: String, tab: Int) = moreBtnTxt(label) { Ga.ev(this, "main", "adhkar", "tab$tab")
@@ -2515,8 +2555,6 @@ class MainActivity : Activity() {
             dk(L.t("الأذكار بعد الصلاة  ›", "Adhkar after prayer  ›"), 2)))
         // 4. Calendar
         foldSection(home, L.t("التقويم", "Calendar"), listOf(calBox))
-        // 5. Virtues and rewards, add a mosque
-        foldSection(home, L.t("فضائل وأجور", "Virtues and rewards"), listOf(rewardsBtn, addMosqueBtn))
         // 6. Recommended apps and sites (water for mosques first, then 2 in a row)
         holder.addView(recTitle)
         val recViews = mutableListOf<View>(suqyaBtn)
@@ -2545,7 +2583,7 @@ class MainActivity : Activity() {
             setOnClickListener { qrDialog() }
         }
         foldSection(home, L.t("تواصل معنا", "Contact us"),
-            listOf(contactRow, groupTitle(L.t("مشاركة", "Share")), shareRow, qrTile) + endViews)
+            listOf(contactRow, addMosqueBtn, groupTitle(L.t("مشاركة", "Share")), shareRow, qrTile) + endViews)
         home.addView(holder)
         accFit()
 
@@ -2590,7 +2628,7 @@ class MainActivity : Activity() {
             textSize = 22f; setTextColor(Color.parseColor("#2A1E00")); typeface = royalFont
         }
         findViewById<android.widget.ImageView>(R.id.icMode).apply {
-            setImageResource(if (drive) R.drawable.ic_grid else R.drawable.ic_close)   // 4 squares = open, X = close
+            setImageResource(if (drive) R.drawable.ic_grid else R.drawable.ic_chevron_up)   // 4 squares = open, arrow up = close
             imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#0B3D2E"))
             contentDescription = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
             layoutParams = layoutParams.also { val s = dp(36); it.width = s; it.height = s }

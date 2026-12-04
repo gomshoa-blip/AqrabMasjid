@@ -85,10 +85,18 @@ struct RadioList: View {
                     HStack {
                         Text(s.name).font(.royal(17)).foregroundColor(on ? .royalGreen : .royalGreen)
                         Spacer()
-                        Image(systemName: on ? "stop.fill" : "play.fill").foregroundColor(on ? .royalGreen : .brandGold)
+                        // One clear round button: ▶ to play, ■ to stop
+                        Image(systemName: on ? "stop.fill" : "play.fill")
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundColor(on ? .royalGreen : .brandGold)
+                            .frame(width: 52, height: 52)
+                            .background(Circle().fill(on ? Color.brandGold : Color.royalGreen))
+                            .overlay(Circle().stroke(on ? Color.royalGreen : Color.brandGold, lineWidth: 2.5))
+                            .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
+                            .accessibilityLabel(on ? "إيقاف" : "تشغيل")
                     }
                     .padding(.horizontal, 14)
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 66)
                     .background(on ? Color.brandGold.opacity(0.35) : Color.white)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold.opacity(0.6), lineWidth: 1.5))
