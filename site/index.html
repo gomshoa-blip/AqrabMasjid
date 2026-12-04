@@ -2441,6 +2441,13 @@ ACC.forEach(b => b.addEventListener("click", () => {
   track(o ? "section_open" : "section_close", {section: b.dataset.fold});
 }));
 window.addEventListener("resize", accFit);
+// Scrolling back up to the top part closes all the tabs
+function accCloseAll(){ ACC.forEach(b => { const s = $(b.dataset.fold); if (!s.hidden){ s.hidden = true; b.setAttribute("aria-expanded","false"); } }); }
+let accLastY = window.scrollY;
+window.addEventListener("scroll", () => {
+  const y = window.scrollY, up = y < accLastY; accLastY = y;
+  if (up && $("acc").offsetParent && $("acc").getBoundingClientRect().top > window.innerHeight) accCloseAll();
+}, {passive: true});
 accOpen("timesSec", false);
 $("rList").addEventListener("click", e => { const b = e.target.closest("[data-rl]"); if (!b) return;
   const i = +b.dataset.rl; if (radioOn === i) radioClose(); else radioPlay(i); });

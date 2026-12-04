@@ -165,6 +165,12 @@ class MainActivity : Activity() {
                 }
                 .show()
         }
+        // Scrolling back up to the top part closes all the tabs
+        findViewById<android.widget.ScrollView>(R.id.rootScroll).setOnScrollChangeListener { v, _, y, _, oldY ->
+            val home = findViewById<View>(R.id.homeSection)
+            if (y < oldY && home.visibility == View.VISIBLE && y + v.height < home.top + dp(40) && accCards.any { it.box.visibility == View.VISIBLE })
+                accCards.forEach { c -> c.box.visibility = View.GONE; accDraw(c) }
+        }
         // Mode: driving shows only the car part; home shows the full app
         findViewById<View>(R.id.btnMode).setOnClickListener {
             val open = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)

@@ -62,6 +62,12 @@ struct ContentView: View {
                 .accessibilityLabel(showAll ? "إخفاء الخدمات" : "كل الخدمات")
                 if showAll {
                     VStack(spacing: 10) {
+                        // Scrolling back up to the top part closes all the tabs
+                        GeometryReader { g in
+                            Color.clear.onChange(of: g.frame(in: .global).minY > geo.size.height + 40) { below in
+                                if below && openCard != nil { openCard = nil }
+                            }
+                        }.frame(height: 0)
                         // Royal tabs, one per row; the open tab shows its sub tabs under it
                         ForEach(tabs, id: \.id) { t in
                             tabButton(t).id("tab_" + t.id)
