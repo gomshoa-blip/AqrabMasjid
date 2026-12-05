@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Top row: deep green band with a gold line under it -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#E2C064"/><corners android:radius="20dp"/></shape></item>
+    <item android:bottom="3dp"><shape><solid android:color="#0B4A34"/><corners android:radius="20dp"/></shape></item>
+</layer-list>

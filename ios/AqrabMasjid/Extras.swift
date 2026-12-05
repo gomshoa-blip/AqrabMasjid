@@ -17,6 +17,7 @@ enum Links {
     static let telegram = URL(string: "https://t.me/Aqrabmasjid")!
     static let email = URL(string: "mailto:aqrabmasjid.app@gmail.com")!
     static let about = URL(string: "https://masjid.gomshoa.com/about/")!
+    static let qibla = URL(string: "https://masjid.gomshoa.com/qibla/")!
     static let privacy = URL(string: "https://masjid.gomshoa.com/privacy/")!
 }
 
