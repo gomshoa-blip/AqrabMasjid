@@ -17,6 +17,7 @@ struct ContentView: View {
     @State private var now = Date()
     @State private var mosques: [Mosque]?
     @State private var searching = false
+    @State private var searchStart = Date()
     @State private var searchFailed = false
     @State private var alertsOn = Prefs.alertsOn
     @State private var showIqama = false
@@ -397,7 +398,10 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("أقرب المساجد").font(.title3.bold()).foregroundColor(.brandGreen).frame(maxWidth: .infinity, alignment: .center)
             if searching && mosques == nil {
-                HStack { ProgressView(); Text("جاري البحث...").foregroundColor(.secondary) }
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    let left = max(0, 30 - Int(ctx.date.timeIntervalSince(searchStart)))
+                    HStack { ProgressView(); Text("جاري البحث عن أقرب مسجد...  \(left)").foregroundColor(.secondary) }
+                }
             } else if let list = mosques, !list.isEmpty {
                 ForEach(list.prefix(3)) { m in
                     HStack {
@@ -461,7 +465,7 @@ struct ContentView: View {
 
     private func loadMosques() async {
         guard let l = loc else { return }
-        searching = true; searchFailed = false
+        searching = true; searchFailed = false; searchStart = Date()
         let result = await MosqueRepo.nearby(lat: l.lat, lng: l.lng)
         searching = false
         if let r = result { mosques = r } else { searchFailed = true; mosques = nil }

@@ -1575,7 +1575,7 @@ class MainActivity : Activity() {
 
     private var clipPlayer: android.media.MediaPlayer? = null
 
-    private fun mmss(sec: Long) = String.format(L.locale, "%d:%02d", sec / 60, sec % 60)
+    private fun mmss(sec: Long) = L.latin(String.format(L.locale, "%d:%02d", sec / 60, sec % 60))
 
     /** "Record" button: shows the time while recording. Stops by itself if the radio stops. */
     private fun showSaveButton() {
@@ -1631,7 +1631,7 @@ class MainActivity : Activity() {
             setTextColor(Color.parseColor("#F6D46B")); textSize = 20f; setTypeface(typeface, Typeface.BOLD)
         }
         val sub = TextView(this).apply {
-            text = L.t("آخر ٥ تسجيلات – محفوظة في جوالك فقط", "Last 5 clips – saved on your phone only")
+            text = L.t("آخر 5 تسجيلات – محفوظة في جوالك فقط", "Last 5 clips – saved on your phone only")
             setTextColor(Color.parseColor("#C3CBE6")); textSize = 13f
         }
         root.addView(title); root.addView(sub)
@@ -1651,7 +1651,7 @@ class MainActivity : Activity() {
             val files = RadioRecorder.list(this)
             if (files.isEmpty()) {
                 list.addView(TextView(this).apply {
-                    text = L.t("لا توجد تسجيلات.\nأثناء تشغيل الإذاعة اضغط «⏺ احفظ آخر ٣ دقائق» ليُحفظ ما سمعته الآن.",
+                    text = L.t("لا توجد تسجيلات.\nأثناء تشغيل الإذاعة اضغط «⏺ احفظ آخر 3 دقائق» ليُحفظ ما سمعته الآن.",
                         "No clips yet.\nWhile the radio plays, press \"⏺ Save last 3 min\" to keep what you just heard.")
                     setTextColor(Color.WHITE); textSize = 15f; gravity = Gravity.CENTER; setPadding(dp(8), dp(24), dp(8), dp(24))
                 })
@@ -2010,7 +2010,7 @@ class MainActivity : Activity() {
                 }, h, m, false).show()
             }
         })
-        sw(L.t("صلاة الضحى (بعد الشروق بـ ٢٠ دقيقة)", "Duha prayer (20 min after sunrise)"), Gentle.duhaOn(this)) { Gentle.set(this, "g_duha", it) }
+        sw(L.t("صلاة الضحى (بعد الشروق بـ 20 دقيقة)", "Duha prayer (20 min after sunrise)"), Gentle.duhaOn(this)) { Gentle.set(this, "g_duha", it) }
         sw(L.t("آخر ساعة من يوم الجمعة (للدعاء)", "Last hour of Friday (for du'a)"), Gentle.friHourOn(this)) { Gentle.set(this, "g_frihour", it) }
         sw(L.t("الثلث الأخير من الليل", "The last third of the night"), Gentle.thirdOn(this)) { Gentle.set(this, "g_third", it) }
         sw(L.t("التبكير للجمعة (صباح الجمعة)", "Go early to Jumuah (Friday morning)"), Rewards.friOn(this)) {
@@ -2034,7 +2034,7 @@ class MainActivity : Activity() {
         val h = m / 60; val mm = m % 60
         val hs = when (h) { 0 -> ""; 1 -> L.t("ساعة", "1 h"); 2 -> L.t("ساعتين", "2 h"); else -> L.t("$h ساعات", "$h h") }
         val ms = if (mm == 0) "" else L.t("$mm دقيقة", "$mm min")
-        return listOf(hs, ms).filter { it.isNotEmpty() }.joinToString(L.t(" و", " ")).ifEmpty { L.t("٥ دقائق", "5 min") }
+        return listOf(hs, ms).filter { it.isNotEmpty() }.joinToString(L.t(" و", " ")).ifEmpty { L.t("5 دقائق", "5 min") }
     }
 
     private fun suhoorLabel(sw: Switch) {

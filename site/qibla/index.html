@@ -285,7 +285,7 @@ function draw(){
   if (qibla == null) {
     msg = locBusy ? "جاري تحديد موقعك…" : "حدد موقعك أولًا";
   } else if (heading == null) {
-    msg = walk ? "امشِ للأمام ١٥ خطوة والجوال أمامك" : "جاري قراءة البوصلة… حرّك الجوال قليلًا";
+    msg = walk ? "امشِ للأمام 15 خطوة والجوال أمامك" : "جاري قراءة البوصلة… حرّك الجوال قليلًا";
   } else {
     const diff = ((qibla - heading + 540) % 360) - 180, half = fov/2, ok = Math.abs(diff) < 4;
     col = ok ? "#2ECC8A" : "#F6D46B";

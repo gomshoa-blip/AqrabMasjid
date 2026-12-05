@@ -562,7 +562,7 @@
                     android:background="@drawable/bg_pill_soft"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="⏺ احفظ آخر ٣ دقائق"
+                    android:text="⏺ احفظ آخر 3 دقائق"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />

@@ -115,12 +115,12 @@ object L {
         "sw" -> Locale("sw")
         "fa" -> Locale("fa")
         "ms" -> Locale("ms")
-        else -> Locale("ar")
+        else -> Locale.forLanguageTag("ar-SA-u-nu-latn") // Arabic words, 0-9 digits
     }
 
     /** ICU locale name for the Hijri date. */
     val icu: String get() = when (lang) {
-        "ar" -> "ar_SA"
+        "ar" -> "ar_SA@numbers=latn"
         "ur" -> "ur"
         "id" -> "id"
         "bn" -> "bn"
@@ -134,4 +134,7 @@ object L {
         "ms" -> "ms"
         else -> "en"
     }
+
+    /** Always 0-9 digits (never ٠-٩). */
+    fun latin(t: String): String = buildString(t.length) { for (c in t) append(if (c in '\u0660'..'\u0669') '0' + (c - '\u0660') else if (c in '\u06F0'..'\u06F9' && lang == "ar") '0' + (c - '\u06F0') else c) }
 }

@@ -60,7 +60,7 @@ enum PrayerCalc {
     static func hijriText(_ date: Date) -> String {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .islamicUmmAlQura)
-        f.locale = Locale(identifier: "ar_SA")
+        f.locale = Locale(identifier: "ar_SA@numbers=latn")
         f.dateFormat = "d MMMM y"
         return f.string(from: date) + " هـ"
     }
@@ -120,7 +120,7 @@ enum PrayerCalc {
 
     static func fmtTime(_ d: Date) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "ar")
+        f.locale = Locale(identifier: "ar@numbers=latn")
         f.dateFormat = "h:mm a"
         return f.string(from: d)
     }

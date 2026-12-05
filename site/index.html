@@ -943,8 +943,8 @@ const T = {
   nearest:(n,d)=>"أقرب مسجد: " + n + " — " + d, nearestTag:"الأقرب لك", go:"🧭 اذهب",
   locFail:"ما قدرنا نحدد موقعك. فعّل الموقع (GPS)، أو حدد موقعك على الخريطة.", pickMap:"📍 حدد موقعك على الخريطة", needLoc:"حدد موقعك لعرض مواقيت الصلاة واتجاه القبلة", locSaved:"نعرض حسب آخر موقع محفوظ. فعّل الموقع (GPS) لتحديثه.",
   byLoc:"حسب موقعك الحالي", byRiyadh:"حسب مدينة الرياض", byRiyadhHint:"حسب مدينة الرياض (فعّل الموقع لمواقيت أدق)",
-  m:"م", km:"كم", mosque:"مسجد", locale:"ar-SA", method:"طريقة:",
-  methods:{France15:"فرنسا ١٥°", UOIF12:"فرنسا UOIF ١٢°", MoonsightingCommittee:"لجنة رؤية الهلال", UmmAlQura:"أم القرى", Egyptian:"الهيئة المصرية", Dubai:"دبي", Kuwait:"الكويت", Qatar:"قطر", Turkey:"تركيا (ديانت)",
+  m:"م", km:"كم", mosque:"مسجد", locale:"ar-SA-u-nu-latn", method:"طريقة:",
+  methods:{France15:"فرنسا 15°", UOIF12:"فرنسا UOIF 12°", MoonsightingCommittee:"لجنة رؤية الهلال", UmmAlQura:"أم القرى", Egyptian:"الهيئة المصرية", Dubai:"دبي", Kuwait:"الكويت", Qatar:"قطر", Turkey:"تركيا (ديانت)",
    Karachi:"جامعة كراتشي", Tehran:"طهران", Singapore:"سنغافورة", NorthAmerica:"أمريكا الشمالية (ISNA)", MuslimWorldLeague:"رابطة العالم الإسلامي"},
   waMsg:"🕌 *أقرب مسجد*\n\nدخل وقت الصلاة وأنت في الطريق؟\nاضغط الرابط ويطلع لك:\n✅ أقرب مسجد لك وطريق الوصول\n✅ مواقيت الصلاة ووقت الإقامة حسب موقعك\n\n📲 أضفه لشاشة جوالك من زر «تثبيت» عشان تفتحه بضغطة وحدة.\n\nhttps://masjid.gomshoa.com\n\nانشره للسواقين وأهلك المسافرين، والدال على الخير كفاعله 🤍",
   steps:{ios:["اضغط زر المشاركة ⬆️ أسفل الشاشة في Safari.","اختر «إضافة إلى الشاشة الرئيسية» ➕.","اضغط «إضافة»."],
@@ -1232,7 +1232,7 @@ const ORDER = ["fajr","dhuhr","asr","maghrib","isha"];
 const RIYADH = [24.7136, 46.6753];
 const $ = id => document.getElementById(id);
 const pad2 = v => String(v).padStart(2, "0");
-const digits = t => lang === "ar" ? t.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]) : t;
+const digits = t => String(t).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632); // always 0-9
 const clk = parts => { while (parts.length > 2 && parts[0] === 0) parts = parts.slice(1);
   return `<bdi class="clk" dir="ltr">${digits(parts.map((v, i) => i === 0 ? String(v) : pad2(v)).join(":"))}</bdi>`; };
 // Times are shown in the time zone of the chosen city (a city chosen by hand may be in another zone)
@@ -1466,7 +1466,7 @@ function prayerTimes(lat, lng, labelKey){
     $("ayah").textContent = AYAH[hl] || "";
     const ml = manualLoc(), cn = ml ? ml.name : cityName(lat, lng, labelKey), cfail = labelKey === "byLoc" && !cn && cityFail[cityKey(lat, lng)];
     const ak2 = lang === "ar", chg = `<a href="#" onclick="openCity();return false" class="chg">${ak2 ? "✏️ غيّر" : "✏️ Change"}</a>`;
-    let hj2 = ""; try { hj2 = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale)+"-u-ca-islamic-umalqura",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
+    let hj2 = ""; try { hj2 = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale.replace("-u-nu-latn",""))+"-u-ca-islamic-umalqura"+(lang==="ar"?"-nu-latn":""),{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
     const gr2 = n.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale + "-u-ca-gregory", {day:"numeric",month:"long",year:"numeric", timeZone: viewTZ()});
     const dates = `<div class="tdate">${hj2}<br>${gr2}</div><a class="calOpen" href="/hijri/">📅 ${ak2 ? "افتح التقويم" : "Open the calendar"}</a>`;
     drawCal();
@@ -1476,7 +1476,7 @@ function prayerTimes(lat, lng, labelKey){
         (k === "fajr" && today.sunrise ? `<div class="r"><span>${nameOf("sunrise")}</span><span>${fmt(today.sunrise)}</span><span>—</span></div>` : "")).join("");
     $("dDay").textContent = n.toLocaleDateString(L().locale, {weekday:"long"});
     $("dClock").textContent = fmt(n);
-    try { $("dHijri").textContent = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale)+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
+    try { $("dHijri").textContent = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale.replace("-u-nu-latn",""))+"-u-ca-islamic-umalqura"+(lang==="ar"?"-nu-latn":""),{day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
     $("dGreg").textContent = n.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale + "-u-ca-gregory", {day:"numeric",month:"long",year:"numeric"});
     const mLbl = lang === "ar" ? "طريقة الحساب المعتمدة:" : lang === "en" ? "Calculation method:" : L().method;
     $("ptMeta").innerHTML = (hj2 ? "<b>" + esc(hj2) + "</b><br>" : "") + "<b>" + esc(gr2) + "</b><br>" + esc(mLbl + " " + L().methods[mt.m]) + (labelKey === "byRiyadhHint" ? "<br>" + esc(L()[labelKey]) : "");
@@ -1617,9 +1617,16 @@ async function overpass(lat, lng, r, f = ""){
   return Promise.any(ENDPOINTS.map(one));
 }
 const nm = m => m[lang] || m.ar || m.en || L().mosque;
+/** Countdown 30 → 0 next to a "searching" text; stops when the text changes. */
+function cd30(el, base){
+  clearInterval(el._cd); let n = 30;
+  const put = () => { el.textContent = base + "  " + n; };
+  put();
+  el._cd = setInterval(() => { if (!el.textContent.startsWith(base) || --n < 0) { clearInterval(el._cd); return; } put(); }, 1000);
+}
 function setStatus(k, ...a){ statusKey = [k, ...a]; const v = L()[k]; $("status").textContent = typeof v === "function" ? v(...a) : v; }
 async function findMosques(){
-  setStatus("searching");
+  setStatus("searching"); cd30($("status"), L().searching);
   let list = [];
   try{
     for (const r of [2500, 7000, 20000]) { list = await overpass(me[0], me[1], r); if (list.length >= 3) break; }
@@ -1714,7 +1721,7 @@ function nearOpen(e){
   $("nearGm").textContent = a ? "🔎 ابحث في خرائط Google" : "🔎 Search in Google Maps";
   $("nearGm").href = $("goNearest").href;
   $("nearList").innerHTML = "";
-  $("nearSt").textContent = a ? "جاري البحث عن المساجد القريبة..." : "Finding nearby mosques...";
+  cd30($("nearSt"), a ? "جاري البحث عن المساجد القريبة..." : "Finding nearby mosques...");
   $("nearModal").hidden = false;
   const err = () => { if (!$("nearList").innerHTML) $("nearSt").textContent = a ? "ما قدرنا نجيب المساجد الحين." : "Could not load mosques now."; };
   const run = (lat, lng, hd) => nearFetch(lat, lng).then(l => nearShow(l, lat, lng, hd)).catch(err);
@@ -1764,13 +1771,13 @@ function drawCal(force){
   if (!force && key === calKey) return; calKey = key;
   const HMa = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
   const HMe = ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Shaban","Ramadan","Shawwal","Dhul-Qadah","Dhul-Hijjah"];
-  const HM = a ? HMa : HMe, num = n => a ? n.toLocaleString("ar-SA", {useGrouping:false}) : String(n), ah = a ? "هـ" : "AH";
+  const HM = a ? HMa : HMe, num = n => a ? n.toLocaleString("ar-SA-u-nu-latn", {useGrouping:false}) : String(n), ah = a ? "هـ" : "AH";
   const fH = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {day:"numeric", month:"numeric", year:"numeric"});
   const hij = d => { const p = fH.formatToParts(hijriDay(d)), g = t => parseInt(p.find(x => x.type === t).value); return {d: g("day"), m: g("month"), y: g("year")}; };
   const last = new Date(calM.getFullYear(), calM.getMonth() + 1, 0, 12), h1 = hij(calM), h2 = hij(last);
   $("cGT").textContent = calM.toLocaleDateString(a ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {month:"long", year:"numeric"});
   $("cHT").textContent = h1.m === h2.m ? `${HM[h1.m-1]} ${num(h1.y)} ${ah}` : `${HM[h1.m-1]} – ${HM[h2.m-1]} ${num(h2.y)} ${ah}`;
-  const loc = a ? "ar-SA" : "en-US", today = new Date(); today.setHours(12,0,0,0);
+  const loc = a ? "ar-SA-u-nu-latn" : "en-US", today = new Date(); today.setHours(12,0,0,0);
   let h = [...Array(7)].map((_, i) => `<div class="wd">${new Date(2024, 0, 7 + i).toLocaleDateString(loc, {weekday:"short"})}</div>`).join("") + "<div></div>".repeat(calM.getDay());
   for (let i = 1; i <= last.getDate(); i++) {
     const d = new Date(calM.getFullYear(), calM.getMonth(), i, 12), hh = hij(d);
@@ -1791,9 +1798,9 @@ function locLine(){
   if (ml) return `<div class="manw">⚠️ ${ak ? "مدينة مختارة يدويًا" : "City chosen by hand"}: <b>${esc(ml.name)}</b><br><a href="#" onclick="openCity();return false">${ak ? "غيّر" : "Change"}</a> · <a href="#" onclick="clearCity();return false">${ak ? "📍 ارجع لموقعي الحالي" : "📍 Back to my location"}</a></div>`;
   if (!locAt) return "";
   const d = new Date(locAt), ar = lang === "ar";
-  const tm = d.toLocaleTimeString(ar ? "ar-SA-u-nu-arab" : "en-US", {hour:"numeric", minute:"2-digit"});
+  const tm = d.toLocaleTimeString(ar ? "ar-SA-u-nu-latn" : "en-US", {hour:"numeric", minute:"2-digit"});
   const today = new Date().toDateString() === d.toDateString();
-  const dt = today ? (ar ? "اليوم" : "today") : d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-arab" : "en-US", {day:"numeric", month:"short"});
+  const dt = today ? (ar ? "اليوم" : "today") : d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-US", {day:"numeric", month:"short"});
   return `<div style="text-align:center;font-size:13px;opacity:.8;margin:-2px 0 8px">${ar ? "🕒 آخر تحديث للموقع: " : "🕒 Location updated: "}${dt} ${tm} · <a href="#" onclick="locate();return false" style="color:inherit;font-weight:800">${ar ? "حدّث" : "Update"}</a></div>`;
 }
 function locate(){
@@ -1934,7 +1941,7 @@ function fastBtnText(){
   const b = $("fastBtn"); if (!b) return;
   const on = fastOn && notifOK() && Notification.permission === "granted", a = lang === "ar";
   b.textContent = on ? (a ? "🌙 إيقاف تذكير صيام الإثنين والخميس" : "🌙 Turn off Monday & Thursday fasting reminder")
-                     : (a ? "🌙 تذكير بصيام الإثنين والخميس (الساعة ٩ مساءً في الليلة التي قبله)" : "🌙 Monday & Thursday fasting reminder (9 pm the night before)");
+                     : (a ? "🌙 تذكير بصيام الإثنين والخميس (الساعة 9 مساءً في الليلة التي قبله)" : "🌙 Monday & Thursday fasting reminder (9 pm the night before)");
 }
 async function toggleFast(){
   if (!notifOK()) { toast(L().nNo); return; }
@@ -1943,7 +1950,7 @@ async function toggleFast(){
   if (p === "default") { try { p = await Notification.requestPermission(); } catch(_){} }
   if (p !== "granted") { toast(L().nDenied); fastBtnText(); return; }
   fastOn = true; try { localStorage.setItem("fastRem", "1"); } catch(_){}
-  fastBtnText(); toast(lang === "ar" ? "✅ سيصلك التذكير ليلة الإثنين وليلة الخميس الساعة ٩ مساءً" : "✅ Reminder on: Sunday and Wednesday at 9 pm");
+  fastBtnText(); toast(lang === "ar" ? "✅ سيصلك التذكير ليلة الإثنين وليلة الخميس الساعة 9 مساءً" : "✅ Reminder on: Sunday and Wednesday at 9 pm");
   try { if (window.gtag) gtag("event", "fast_reminder_on"); } catch(_){}
 }
 function fastTick(){

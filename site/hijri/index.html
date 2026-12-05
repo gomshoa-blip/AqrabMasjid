@@ -110,7 +110,7 @@ const ar = lang === "ar", T = (a, e) => ar ? a : e;
 const $ = id => document.getElementById(id);
 const DAY = 86400000;
 let adj = 0; try { adj = +localStorage.getItem("hijriAdj") || 0; } catch(_){}
-const loc = ar ? "ar-SA" : "en-US";
+const loc = ar ? "ar-SA-u-nu-latn" : "en-US";
 const HM = ar ? ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"]
   : ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Shaban","Ramadan","Shawwal","Dhul-Qadah","Dhul-Hijjah"];
 // Hijri day, month, year of a date (with the user's fix)
@@ -120,7 +120,7 @@ function hij(d){
   return {d: g("day"), m: g("month"), y: parseInt(p.find(x => x.type === "year").value)};
 }
 const noon = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
-const num = n => ar ? n.toLocaleString("ar-SA", {useGrouping: false}) : String(n);
+const num = n => ar ? n.toLocaleString("ar-SA-u-nu-latn", {useGrouping: false}) : String(n);
 const hText = h => `${num(h.d)} ${HM[h.m - 1]} ${num(h.y)} ${T("هـ", "AH")}`;
 
 $("h1").textContent = T("📅 التقويم الهجري والميلادي", "📅 Hijri & Gregorian calendar");
@@ -162,7 +162,7 @@ function drawOcc(){
   for (let k = 0; k < 400 && out.length < 9; k++) {
     const d = new Date(start.getTime() + k * DAY), h = hij(d);
     for (const [m, dd, name] of EV) if (h.m === m && h.d === dd) out.push([name, d, k]);
-    if (!white && h.d === 13) { white = true; out.push([T("الأيام البيض (١٣–١٥)", "White days (13–15)"), d, k]); }
+    if (!white && h.d === 13) { white = true; out.push([T("الأيام البيض (13–15)", "White days (13–15)"), d, k]); }
   }
   out.sort((a, b) => a[2] - b[2]);
   $("occ").innerHTML = out.map(([n, d, k]) => `<div class="occ"><div>${n}<small>${hText(hij(d))} · ${d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {day:"numeric", month:"long"})}</small></div>

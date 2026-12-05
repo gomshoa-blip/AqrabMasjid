@@ -139,7 +139,17 @@ class MosquesActivity : Activity() {
     }
 
     private fun load() {
-        status.text = L.t("جاري البحث عن المساجد القريبة...", "Finding nearby mosques...")
+        val base = L.t("جاري البحث عن المساجد القريبة...", "Finding nearby mosques...")
+        status.text = "$base  30"
+        // Countdown 30 → 0; stops when the status text changes
+        var n = 30
+        val tick = object : Runnable {
+            override fun run() {
+                if (!status.text.toString().startsWith(base) || n <= 0) return
+                n--; status.text = "$base  $n"; status.postDelayed(this, 1000)
+            }
+        }
+        status.postDelayed(tick, 1000)
         list.removeAllViews()
         // Fast: show the list for the last saved place right away, then update with the fresh GPS
         var shownAt: Pair<Double, Double>? = null
