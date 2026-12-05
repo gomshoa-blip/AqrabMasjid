@@ -881,7 +881,7 @@
   </div>
 </div>
 
-<footer><span data-t="f1"></span><br><span data-t="f2"></span><br><a href="/about/" style="color:inherit" data-t="aboutT"></a> · <a href="/privacy/" style="color:inherit" data-t="privT"></a></footer>
+<footer><span data-t="f1"></span><br><span data-t="f2"></span><br><a href="/about/" style="color:inherit" data-t="aboutT"></a> · <a href="/privacy/" style="color:inherit" data-t="privT"></a><br><span id="verLine" style="opacity:.7;font-size:.9em"></span></footer>
 
 <script src="adhan.js"></script>
 <script>
@@ -2257,9 +2257,11 @@ closeOnBackdrop("dkModal");
 $("tarteel").href = isIOS ? "https://apps.apple.com/sa/app/id1391009396" : "https://play.google.com/store/apps/details?id=com.mmmoussa.iqra";
 $("wahy").href = isIOS ? "https://apps.apple.com/sa/app/id1615454207" : "https://play.google.com/store/apps/details?id=com.logicdev.quran_reader";
 
+const SITE_VER = "1.1", SITE_BUILD = "2026.12.04";
 function apply(){
   document.documentElement.lang = lang; document.documentElement.dir = "rtl"; // same layout in every language
   try { calcTexts(); } catch(_){}
+  try { $("verLine").textContent = lang === "ar" ? "الإصدار " + SITE_VER + " (تحديث " + SITE_BUILD + ")" : "Version " + SITE_VER + " (update " + SITE_BUILD + ")"; } catch(_){}
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = L()[e.dataset.t] ?? T.en[e.dataset.t]);
   try { rRecText(); fastBtnText(); waLinks(); [...$("preSel").options].forEach(o => o.textContent = o.value + " " + L().minW); if (!$("radioModal").hidden) drawFav(); } catch(_){}
   $("langBtn").textContent = "🌐 " + lang.toUpperCase();

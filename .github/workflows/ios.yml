@@ -31,7 +31,7 @@ jobs:
           set +e
           xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
+            -derivedDataPath build CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
           code=$?
           grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | head -n 60
           if [ $code -ne 0 ]; then tail -n 40 build.log; fi

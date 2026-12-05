@@ -331,6 +331,7 @@ class MainActivity : Activity() {
         }
 
         orderHome()
+        addVersionLine()
         askPermissions()
         CrashLog.showIfAny(this)
     }
@@ -2492,6 +2493,20 @@ class MainActivity : Activity() {
      * recommended apps (incl. water) → virtues → widgets → settings →
      * support (WhatsApp, Telegram, email) → report / suggest → calendar share, share app → the rest.
      */
+    /** Version shown to the user at the bottom of «كل الخدمات», e.g. «الإصدار 1.1 (بناء 340)». */
+    private fun addVersionLine() {
+        val home = findViewById<ViewGroup>(R.id.homeSection) ?: return
+        val (name, code) = try {
+            val pi = packageManager.getPackageInfo(packageName, 0)
+            (pi.versionName ?: "") to (if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong())
+        } catch (_: Exception) { "" to 0L }
+        home.addView(TextView(this).apply {
+            text = L.t("الإصدار $name (بناء $code)", "Version $name (build $code)")
+            textSize = 14f; typeface = clearFont; gravity = android.view.Gravity.CENTER
+            setTextColor(getColor(R.color.text_hint)); setPadding(0, dp(18), 0, dp(24))
+        }, LinearLayout.LayoutParams(-1, -2))
+    }
+
     private fun orderHome() {
         val home = findViewById<ViewGroup>(R.id.homeSection)
         val tvMore = findViewById<View>(R.id.tvMore)

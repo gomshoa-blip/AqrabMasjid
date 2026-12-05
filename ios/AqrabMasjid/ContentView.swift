@@ -321,6 +321,8 @@ struct ContentView: View {
                 SubTab(title: "شارك التطبيق - الدال على الخير كفاعله") { share() }
                 SubTab(title: "عن أقرب مسجد") { web = WebPage(url: Links.about) }
                 SubTab(title: "سياسة الخصوصية") { web = WebPage(url: Links.privacy) }
+                Text("الإصدار \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") (بناء \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""))")
+                    .font(.clear(14)).foregroundColor(.secondary).frame(maxWidth: .infinity).padding(.top, 6)
             }
         }
     }
