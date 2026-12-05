@@ -211,6 +211,12 @@ class MosquesActivity : Activity() {
                         L.t("مرتّبة حسب وقت الوصول بالسيارة", "Sorted by driving time") else ""
                     val pairs = top.zip(info).sortedWith(compareBy(
                         { it.second.minutes ?: Int.MAX_VALUE }, { it.first.distKm }))
+                    // The fastest one is shown inside the widget's «أقرب مسجد» button
+                    pairs.firstOrNull()?.let { (m, r) ->
+                        Prefs.saveNearest(this, m)
+                        Prefs.saveNearestRoute(this, loc.first, loc.second, r.minutes, r.roadKm)
+                        PrayerWidgets.updateAll(this)
+                    }
                     list.removeAllViews()
                     for ((m, r) in pairs) list.addView(row(m, r))
                     list.addView(mapsButton())

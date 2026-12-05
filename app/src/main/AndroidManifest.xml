@@ -244,17 +244,6 @@
                 android:resource="@xml/widget_mini_info" />
         </receiver>
         <receiver
-            android:name=".RoundPrayerWidget"
-            android:exported="false"
-            android:label="@string/widget_round_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_round_info" />
-        </receiver>
-        <receiver
             android:name=".StripPrayerWidget"
             android:exported="false"
             android:label="@string/widget_strip_name">
@@ -264,17 +253,6 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_strip_info" />
-        </receiver>
-        <receiver
-            android:name=".KhatmaWidget"
-            android:exported="false"
-            android:label="@string/widget_khatma_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_khatma_info" />
         </receiver>
 
         <receiver

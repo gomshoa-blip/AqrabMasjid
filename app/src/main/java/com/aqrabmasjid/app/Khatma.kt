@@ -52,6 +52,5 @@ class KhatmaBridge(private val c: Context) {
     @JavascriptInterface
     fun sync(json: String) {
         Khatma.save(c, json)
-        PrayerWidgets.updateKhatma(c)
     }
 }

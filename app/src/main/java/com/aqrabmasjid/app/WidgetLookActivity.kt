@@ -110,11 +110,9 @@ class WidgetLookActivity : Activity() {
         title(L.t("أضف ودجت إلى الشاشة", "Add a widget to the screen"))
         val list = listOf(
             MiniPrayerWidget::class.java to L.t("صغير: الصلاة القادمة والعداد", "Small: next prayer and counter"),
-            NextPrayerWidget::class.java to L.t("متوسط: الصلاة القادمة والتاريخ وأقرب مسجد", "Medium: next prayer, date, nearest mosque"),
+            NextPrayerWidget::class.java to L.t("متوسط: الصلاة القادمة وزر أقرب مسجد", "Medium: next prayer and nearest mosque button"),
             DayPrayerWidget::class.java to L.t("كبير: مواقيت اليوم كاملة", "Large: all of today's times"),
-            RoundPrayerWidget::class.java to L.t("حلقة التقدم: دائرة تنقص حتى الأذان والإقامة", "Progress ring: empties until adhan and iqama"),
-            StripPrayerWidget::class.java to L.t("شريط: الصلوات الخمس في سطر", "Strip: five prayers in one row"),
-            KhatmaWidget::class.java to L.t("ختمتي: الورد اليومي ونسبة الختمة", "My khatma: daily wird and progress")
+            StripPrayerWidget::class.java to L.t("شريط: الصلوات الخمس في سطر", "Strip: five prayers in one row")
         )
         val wm = AppWidgetManager.getInstance(this)
         val canPin = wm.isRequestPinAppWidgetSupported
