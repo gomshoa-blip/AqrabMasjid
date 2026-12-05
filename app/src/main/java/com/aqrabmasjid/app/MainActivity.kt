@@ -842,7 +842,7 @@ class MainActivity : Activity() {
         val nameRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER }
         nameRow.addView(tvHeroName, LinearLayout.LayoutParams(wrap, wrap))
         nameRow.addView(View(this).apply { setBackgroundColor(0x80F6D46B.toInt()) },
-            LinearLayout.LayoutParams(dp(2), dp(58)).also { it.marginStart = dp(16); it.marginEnd = dp(16) })
+            LinearLayout.LayoutParams(dp(2), ViewGroup.LayoutParams.MATCH_PARENT).also { it.marginStart = dp(16); it.marginEnd = dp(16) })
         nameRow.addView(tvHeroAdhan, LinearLayout.LayoutParams(wrap, wrap))
         tvHeroAdhan.textDirection = View.TEXT_DIRECTION_LTR
         tvHeroName.setTextColor(Color.WHITE)
@@ -886,9 +886,27 @@ class MainActivity : Activity() {
             val pn = android.graphics.Paint(tvHeroName.paint).also { it.textSize = dp(58).toFloat() }
             val pt = android.graphics.Paint(tvHeroAdhan.paint).also { it.textSize = dp(50).toFloat() }
             val w = pn.measureText(tvHeroName.text.toString()) + pt.measureText(tvHeroAdhan.text.toString())
-            val k = if (w > avail) avail / w * 0.95f else 1f
-            tvHeroName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(58) * k)
-            tvHeroAdhan.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(50) * k)
+            var k = if (w > avail) avail / w * 0.95f else 1f
+            // Also fit the card height, so the name, time and countdown are never cut off
+            val hero = findViewById<View>(R.id.hero)
+            val row = findViewById<View>(R.id.heroRow)
+            if (hero.height > 0) {
+                val used = row.paddingTop + row.paddingBottom + tvHeroLabel.height + tvCountdown.height + dp(10 + 14 + 12)
+                val kH = (hero.height - used) / (dp(58) * 1.3f)
+                k = k.coerceAtMost(kH).coerceAtLeast(0.5f)
+            }
+            val namePx = dp(58) * k
+            if (kotlin.math.abs(tvHeroName.textSize - namePx) > 1f) {
+                tvHeroName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, namePx)
+                tvHeroAdhan.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(50) * k)
+            }
+            // Still no room (small screen): let the top part grow and scroll instead of cutting the card
+            row.post { fitHeroHeight() }
+            if (heroLayoutHook == null) {
+                heroLayoutHook = View.OnLayoutChangeListener { _, _, t, _, b, _, ot, _, ob ->
+                    if (b - t != ob - ot) tvHeroName.post { sizeHeroName() } }
+                hero.addOnLayoutChangeListener(heroLayoutHook)
+            }
             return
         }
         val drive = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)
@@ -921,6 +939,23 @@ class MainActivity : Activity() {
         }
         if (kotlin.math.abs(tvHeroName.textSize - px) > 1f)
             tvHeroName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px)
+    }
+
+    /** If the card is shorter than its content, give it the full height it needs. */
+    private fun fitHeroHeight() {
+        val hero = findViewById<View>(R.id.hero)
+        val row = findViewById<View>(R.id.heroRow)
+        val info = findViewById<View>(R.id.heroInfo)
+        if (hero.height <= 0 || info.width <= 0) return
+        info.measure(View.MeasureSpec.makeMeasureSpec(info.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val need = info.measuredHeight + row.paddingTop + row.paddingBottom + dp(12)
+        if (hero.height >= need) return
+        (hero.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+            lp.height = need; lp.weight = 0f; hero.layoutParams = lp
+        }
+        val car = findViewById<View>(R.id.carSection)
+        car.layoutParams = car.layoutParams.also { it.height = ViewGroup.LayoutParams.WRAP_CONTENT }
     }
 
     private fun fillHero(lat: Double, lng: Double, now: Long) {
