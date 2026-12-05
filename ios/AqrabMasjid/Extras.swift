@@ -26,7 +26,10 @@ extension Color {
     static let royalCream = Color(red: 0.96, green: 0.91, blue: 0.69)
 }
 extension Font {
+    /// Formal font: only big titles (prayer name, card titles)
     static func royal(_ size: CGFloat) -> Font { .custom("ReemKufi-Bold", size: size) }
+    /// Clear, sharp font for all normal texts and numbers
+    static func clear(_ size: CGFloat) -> Font { .custom("Tajawal-Bold", size: size) }
 }
 
 /// Sub tab: cream with a thin gold line, formal font, no icon.
@@ -35,7 +38,7 @@ struct SubTab: View {
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title).font(.royal(19)).foregroundColor(.royalGreen)
+            Text(title).font(.clear(19)).foregroundColor(.royalGreen)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(Color.white)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
@@ -83,7 +86,7 @@ struct RadioList: View {
                 let on = radio.playing == s.id
                 Button { radio.toggle(s.id) } label: {
                     HStack {
-                        Text(s.name).font(.royal(17)).foregroundColor(on ? .royalGreen : .royalGreen)
+                        Text(s.name).font(.clear(17)).foregroundColor(on ? .royalGreen : .royalGreen)
                         Spacer()
                         // One clear round button: ▶ to play, ■ to stop
                         Image(systemName: on ? "stop.fill" : "play.fill")
@@ -109,43 +112,56 @@ struct RadioList: View {
 // MARK: - Adhkar (Hisn Al-Muslim, works without internet)
 struct AdhkarView: View {
     @Environment(\.dismiss) private var dismiss
-    @State var tab: Int
+    let tab: Int
     @State private var left: [Int: Int] = [:]
-    private var list: [Dhikr] { [AdhkarData.morning, AdhkarData.evening, AdhkarData.afterPrayer][tab] }
+    @State private var player: AVPlayer?
+    private static let titles = ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "دعاء الركوب"]
+    /// Recordings: morning / evening (MP3Quran adhkar radios), after prayer and riding (Hisn Al-Muslim)
+    private static let audio = ["https://backup.qurango.net/radio/athkar_sabah", "https://backup.qurango.net/radio/athkar_masa",
+        "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3", "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3"]
+    private var list: [Dhikr] { [AdhkarData.morning, AdhkarData.evening, AdhkarData.afterPrayer, AdhkarData.riding][min(max(tab, 0), 3)] }
 
     var body: some View {
         NavigationView {
-            VStack(spacing: 10) {
-                Picker("", selection: $tab) {
-                    Text("الصباح").tag(0); Text("المساء").tag(1); Text("بعد الصلاة").tag(2)
-                }
-                .pickerStyle(.segmented).padding(.horizontal)
-                .onChange(of: tab) { _ in left = [:] }
-                ScrollView {
-                    VStack(spacing: 10) {
-                        ForEach(Array(list.enumerated()), id: \.offset) { i, d in
-                            let n = left[i] ?? d.count
-                            Button { if n > 0 { left[i] = n - 1; UIImpactFeedbackGenerator(style: .light).impactOccurred() } } label: {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Text(d.text).font(.title3).foregroundColor(.primary)
-                                        .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-                                    Text(n > 0 ? "اضغط للعد · بقي \(n)" : "✓ تم").font(.royal(15))
-                                        .foregroundColor(n > 0 ? .brandGold : .royalGreen)
-                                }
-                                .padding(14)
-                                .background(n > 0 ? Color.white : Color.brandGold.opacity(0.2))
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold.opacity(0.5), lineWidth: 1))
-                            }
+            ScrollView {
+                VStack(spacing: 10) {
+                    Button {
+                        if let p = player { p.pause(); player = nil }
+                        else if let u = URL(string: Self.audio[min(max(tab, 0), 3)]) {
+                            try? AVAudioSession.sharedInstance().setCategory(.playback); try? AVAudioSession.sharedInstance().setActive(true)
+                            let p = AVPlayer(url: u); player = p; p.play()
                         }
-                        Text("المصدر: حصن المسلم").font(.caption).foregroundColor(.secondary)
+                    } label: {
+                        Text(player == nil ? "استمع للأذكار" : "إيقاف الاستماع").font(.clear(19))
+                            .foregroundColor(player == nil ? .royalGreen : .royalCream)
+                            .frame(maxWidth: .infinity, minHeight: 54)
+                            .background(player == nil ? AnyView(LinearGradient(colors: [Color(red: 1, green: 0.96, blue: 0.82), Color(red: 0.96, green: 0.84, blue: 0.49), Color(red: 0.89, green: 0.71, blue: 0.29)], startPoint: .top, endPoint: .bottom)) : AnyView(Color.royalGreen))
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold, lineWidth: 1.5))
                     }
-                    .padding()
+                    ForEach(Array(list.enumerated()), id: \.offset) { i, d in
+                        let n = left[i] ?? d.count
+                        Button { if n > 0 { left[i] = n - 1; UIImpactFeedbackGenerator(style: .light).impactOccurred() } } label: {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(d.text).font(.custom("Tajawal-Bold", size: 19)).lineSpacing(6).foregroundColor(.primary)
+                                    .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                                Text(n > 0 ? "اضغط للعد · بقي \(n)" : "تم").font(.clear(15))
+                                    .foregroundColor(.royalGreen)
+                            }
+                            .padding(14)
+                            .background(n > 0 ? Color.white : Color.brandGold.opacity(0.2))
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold.opacity(0.5), lineWidth: 1))
+                        }
+                    }
+                    Text("المصدر: حصن المسلم").font(.caption).foregroundColor(.secondary)
                 }
+                .padding()
             }
             .background(Color.brandBg.ignoresSafeArea())
-            .navigationTitle("الأذكار").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark.circle.fill") } } }
+            .navigationTitle(Self.titles[min(max(tab, 0), 3)]).navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { player?.pause(); player = nil; dismiss() } label: { Image(systemName: "xmark.circle.fill") } } }
+            .onDisappear { player?.pause(); player = nil }
         }
         .environment(\.layoutDirection, .rightToLeft)
     }

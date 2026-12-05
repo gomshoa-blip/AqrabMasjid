@@ -10,7 +10,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,8 +28,56 @@ class AdhkarActivity : Activity() {
     private val evening get() = AdhkarData.evening
     private val afterPrayer get() = AdhkarData.afterPrayer
 
+    private val riding get() = listOf(Dhikr(AdhkarData.RIDING_DUA, 1))
+
     private lateinit var list: LinearLayout
-    private val tabs = mutableListOf<Button>()
+    private lateinit var playBtn: TextView
+    private var player: android.media.MediaPlayer? = null
+
+    companion object {
+        /** Recordings: morning / evening (MP3Quran adhkar radios), after prayer and riding (Hisn Al-Muslim). */
+        val AUDIO = listOf(
+            "https://backup.qurango.net/radio/athkar_sabah",
+            "https://backup.qurango.net/radio/athkar_masa",
+            "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3",
+            "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3")
+    }
+
+    private fun tajawal(bold: Boolean): Typeface? = try {
+        androidx.core.content.res.ResourcesCompat.getFont(this, if (bold) R.font.tajawal_bold else R.font.tajawal_medium)
+    } catch (_: Exception) { null }
+
+    private fun showPlay(on: Boolean) {
+        playBtn.text = if (on) L.t("إيقاف الاستماع", "Stop listening") else L.t("استمع للأذكار", "Listen")
+        playBtn.setBackgroundResource(if (on) R.drawable.bg_btn_green else R.drawable.bg_circle_gold_rect)
+        playBtn.setTextColor(if (on) 0xFFFFF6D2.toInt() else 0xFF0B3D2E.toInt())
+    }
+
+    private fun stopPlay() {
+        try { player?.release() } catch (_: Exception) {}
+        player = null; showPlay(false)
+    }
+
+    private fun togglePlay(url: String) {
+        if (player != null) { stopPlay(); return }
+        try { startService(android.content.Intent(this, RadioService::class.java).setAction(RadioService.ACTION_STOP)) } catch (_: Exception) {}
+        val mp = android.media.MediaPlayer()
+        player = mp; showPlay(true)
+        try {
+            mp.setAudioAttributes(android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            mp.setDataSource(url)
+            mp.setOnPreparedListener { it.start() }
+            mp.setOnCompletionListener { stopPlay() }
+            mp.setOnErrorListener { _, _, _ ->
+                android.widget.Toast.makeText(this, L.t("تعذر التشغيل. تأكد من الإنترنت", "Could not play. Check the internet"), android.widget.Toast.LENGTH_LONG).show()
+                stopPlay(); true }
+            mp.prepareAsync()
+        } catch (_: Exception) { stopPlay() }
+    }
+
+    override fun onDestroy() { stopPlay(); super.onDestroy() }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
@@ -48,54 +95,28 @@ class AdhkarActivity : Activity() {
         root.setPadding(pad, pad, pad, pad)
         scroll.addView(root)
 
-        // Header
+        val tab = intent.getIntExtra("tab", -1).let { t ->
+            if (t in 0..3) t else if (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) in 3..11) 0 else 1 }
+        val titles = listOf(L.t("أذكار الصباح", "Morning adhkar"), L.t("أذكار المساء", "Evening adhkar"),
+            L.t("أذكار بعد الصلاة", "Adhkar after prayer"), L.t("دعاء الركوب", "Riding dua"))
+        // Header: only this group's name (no tabs, no other groups)
         val head = TextView(this)
-        head.text = "📿 الأذكار"
+        head.text = titles[tab]
         head.textSize = 26f
-        head.setTypeface(null, Typeface.BOLD)
+        head.typeface = tajawal(true)
         head.setTextColor(getColor(R.color.title_text))
         head.gravity = Gravity.CENTER
         root.addView(head)
 
-        // Read the adhkar on Atheer Radio's site, and their app
-        fun link(label: String, url: String, gold: Boolean) {
-            val b = TextView(this)
-            b.text = label
-            b.textSize = if (gold) 17f else 14f
-            b.setTypeface(null, Typeface.BOLD)
-            b.gravity = Gravity.CENTER
-            b.setTextColor(if (gold) 0xFF1B1606.toInt() else getColor(R.color.title_text))
-            b.setPadding(dp(12), dp(12), dp(12), dp(12))
-            b.setBackgroundResource(if (gold) R.drawable.bg_circle_gold_rect else R.drawable.bg_station_idle)
-            b.isClickable = true
-            b.setOnClickListener {
-                try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } catch (_: Exception) {}
-            }
-            root.addView(b, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = dp(10) })
+        // Listen to the recording of this group
+        playBtn = TextView(this).apply {
+            textSize = 18f; typeface = tajawal(true); gravity = Gravity.CENTER
+            setPadding(dp(12), dp(14), dp(12), dp(14))
+            setOnClickListener { togglePlay(AUDIO[tab]) }
         }
-        link(L.t("📖 قراءة الأذكار", "📖 Read the adhkar"), Config.ATHEER_ADHKAR_URL, true)
-        link(L.t("📲 تطبيق إذاعة أثير: قرآن وتلاوات ومحاضرات", "📲 Atheer Radio app: Quran, recitations, lectures"), Config.ATHEER_APP_URL, false)
-
-        // Tabs
-        val tabRow = LinearLayout(this)
-        tabRow.orientation = LinearLayout.HORIZONTAL
-        root.addView(tabRow, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
-        val sets = listOf("الصباح" to morning, "المساء" to evening, "بعد الصلاة" to afterPrayer)
-        sets.forEachIndexed { i, (name, items) ->
-            val b = Button(this)
-            b.text = name
-            b.isAllCaps = false
-            b.textSize = 16f
-            b.setTypeface(null, Typeface.BOLD)
-            b.stateListAnimator = null
-            b.setOnClickListener { select(i, items) }
-            tabs += b
-            tabRow.addView(b, LinearLayout.LayoutParams(0, dp(50), 1f).apply {
-                marginStart = if (i == 0) 0 else dp(6)
-            })
-        }
+        root.addView(playBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = dp(12) })
+        showPlay(false)
 
         list = LinearLayout(this)
         list.orientation = LinearLayout.VERTICAL
@@ -125,26 +146,10 @@ class AdhkarActivity : Activity() {
             insets
         }
 
-        // Open the right set for the time of day
-        val h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-        when (intent.getIntExtra("tab", -1)) {
-            0 -> select(0, morning)
-            1 -> select(1, evening)
-            2 -> select(2, afterPrayer)
-            else -> if (h in 3..11) select(0, morning) else select(1, evening)
-        }
+        select(listOf(morning, evening, afterPrayer, riding)[tab])
     }
 
-    private fun select(index: Int, items: List<Dhikr>) {
-        tabs.forEachIndexed { i, b ->
-            if (i == index) {
-                b.setBackgroundResource(R.drawable.bg_btn_green)
-                b.setTextColor(0xFFFFFFFF.toInt())
-            } else {
-                b.setBackgroundResource(R.drawable.bg_btn_outline)
-                b.setTextColor(getColor(R.color.accent_text))
-            }
-        }
+    private fun select(items: List<Dhikr>) {
         list.removeAllViews()
         for (d in items) list.addView(card(d))
     }
@@ -158,14 +163,15 @@ class AdhkarActivity : Activity() {
 
         val t = TextView(this)
         t.text = d.text
-        t.textSize = 19f
-        t.setLineSpacing(0f, 1.35f)
+        t.textSize = 20f
+        t.typeface = tajawal(false)
+        t.setLineSpacing(0f, 1.45f)
         t.setTextColor(getColor(R.color.text_primary))
         c.addView(t)
 
         val counter = TextView(this)
         counter.textSize = 16f
-        counter.setTypeface(null, Typeface.BOLD)
+        counter.typeface = tajawal(true)
         counter.gravity = Gravity.CENTER
         counter.setPadding(0, dp(8), 0, dp(8))
         counter.setBackgroundResource(R.drawable.bg_btn_outline)
@@ -178,7 +184,7 @@ class AdhkarActivity : Activity() {
             if (left > 0) {
                 counter.text = if (d.count == 1) "مرة واحدة · اضغط عند الانتهاء" else "المتبقي: $left من ${d.count} · اضغط للعد"
             } else {
-                counter.text = "✓ تم"
+                counter.text = "تم"
                 counter.setBackgroundResource(R.drawable.bg_btn_green)
                 counter.setTextColor(0xFFFFFFFF.toInt())
             }

@@ -553,7 +553,7 @@ class MainActivity : Activity() {
                 })
                 addView(android.widget.ImageView(this@MainActivity).apply {
                     setImageResource(R.drawable.ic_edit)
-                    imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#1B1606"))
+                    imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#0B3D2E"))
                     setPadding(dp(7), dp(7), dp(7), dp(7))
                     background = android.graphics.drawable.GradientDrawable().apply {
                         shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#C9A227")) }
@@ -1490,7 +1490,7 @@ class MainActivity : Activity() {
                 setStroke(dp(3), Color.parseColor(if (wantSound) "#F6D46B" else "#FFFFFF"))
             }
             pb.imageTintList = android.content.res.ColorStateList.valueOf(
-                Color.parseColor(if (wantSound) "#F6D46B" else "#1B1606"))
+                Color.parseColor(if (wantSound) "#F6D46B" else "#0B3D2E"))
         }
         val spin = findViewById<android.widget.ProgressBar>(R.id.radioSpin)
         spin?.visibility = if (st == RadioService.Status.LOADING || st == RadioService.Status.LOST) View.VISIBLE else View.GONE
@@ -1730,7 +1730,7 @@ class MainActivity : Activity() {
         row.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(TextView(this@MainActivity).apply {
-                text = stn.label; textSize = 18f; typeface = royalFont; maxLines = 2
+                text = stn.label; textSize = 18f; typeface = clearFont; maxLines = 2
                 setTextColor(Color.parseColor("#0B3D2E"))
             })
             if (live || loading) addView(TextView(this@MainActivity).apply {
@@ -1864,10 +1864,8 @@ class MainActivity : Activity() {
     private fun fillRadioList(cur: String?, st: RadioService.Status) {
         val box = findViewById<LinearLayout>(R.id.radioList) ?: return
         box.removeAllViews()
-        // Royal panel: deep green with a gold line
-        box.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(Color.parseColor("#0B3D2E"), Color.parseColor("#0F5A42"))).apply {
-            cornerRadius = dp(16).toFloat(); setStroke(dp(2), Color.parseColor("#C9A227")) }
+        // Same light panel and dark green words as the prayer times card
+        box.setBackgroundResource(R.drawable.bg_surface)
         box.setPadding(dp(12), dp(10), dp(12), dp(12))
         // Sorted by type, with a small title for each type
         val groups = listOf(
@@ -1886,8 +1884,8 @@ class MainActivity : Activity() {
                 fun line() = View(this@MainActivity).apply { setBackgroundColor(Color.parseColor("#99C9A227")) }
                 addView(line(), LinearLayout.LayoutParams(0, dp(1), 1f))
                 addView(TextView(this@MainActivity).apply {
-                    text = title; textSize = 16f; typeface = royalFont
-                    setTextColor(Color.parseColor("#F6D46B")); setPadding(dp(10), 0, dp(10), 0)
+                    text = title; textSize = 16f; typeface = clearFont
+                    setTextColor(getColor(R.color.title_text)); setPadding(dp(10), 0, dp(10), 0)
                 })
                 addView(line(), LinearLayout.LayoutParams(0, dp(1), 1f))
             }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10); it.bottomMargin = dp(8) })
@@ -2117,7 +2115,7 @@ class MainActivity : Activity() {
         bar.addView(floatName, LinearLayout.LayoutParams(0, -2, 1f))
         fun btn(onClick: () -> Unit) = TextView(this).apply {
             textSize = 20f; gravity = android.view.Gravity.CENTER
-            setTextColor(Color.parseColor("#1B1606"))
+            setTextColor(Color.parseColor("#0B3D2E"))
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#F6D46B"))
             }
@@ -2396,15 +2394,18 @@ class MainActivity : Activity() {
     private class AccCard(val head: TextView, val box: MaxScroll, val title: String)
     private val accCards = mutableListOf<AccCard>()
     private val royalFont: Typeface by lazy { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.reem_kufi_bold) ?: Typeface.DEFAULT_BOLD }
+    /** Clear, sharp font for all normal texts and numbers (Reem Kufi only for big titles). */
+    private val clearFont: Typeface by lazy { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.tajawal_bold) ?: Typeface.DEFAULT_BOLD }
     private fun royalAll(v: View) {
-        if (v is TextView) v.typeface = royalFont
+        if (v is TextView) v.typeface = if (v.id == R.id.tvHeroName) royalFont else clearFont
         if (v is ViewGroup) for (i in 0 until v.childCount) royalAll(v.getChildAt(i))
     }
     /** Sub tabs: same formal font, words centered. */
     private fun royalText(v: View) {
-        if (v is TextView && v !is android.widget.Button && v.id != R.id.layoutTimes) { v.typeface = royalFont }
+        if (v is TextView && v !is android.widget.Button && v.id != R.id.layoutTimes) { v.typeface = clearFont }
         if (v is ViewGroup && v.id != R.id.layoutTimes && v !== calBox) for (i in 0 until v.childCount) royalText(v.getChildAt(i))
     }
+    private fun forClear(v: View) { if (v is TextView) v.typeface = clearFont; if (v is ViewGroup) for (i in 0 until v.childCount) forClear(v.getChildAt(i)) }
     /** The open card is only as tall as its content (max 70% of the screen), so the other cards stay in view. */
     private fun accFit() {
         val sv = findViewById<View>(R.id.rootScroll)
@@ -2418,13 +2419,13 @@ class MainActivity : Activity() {
 
     private fun accDraw(c: AccCard) {
         val open = c.box.visibility == View.VISIBLE
-        c.head.text = c.title + if (open) "  ▴" else "  ▾"
+        c.head.text = c.title
         c.head.background = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-            if (open) intArrayOf(Color.parseColor("#C8920F"), Color.parseColor("#F7D560"), Color.parseColor("#A97A08"))
+            if (open) intArrayOf(Color.parseColor("#E2B54A"), Color.parseColor("#F4D77E"), Color.parseColor("#C99A2E"))
             else intArrayOf(Color.parseColor("#0B3D2E"), Color.parseColor("#0F5A42"), Color.parseColor("#0B3D2E"))).apply {
-            cornerRadius = dp(16).toFloat(); setStroke(dp(2), Color.parseColor(if (open) "#8C6A0E" else "#C9A227")) }
-        c.head.setTextColor(Color.parseColor(if (open) "#2A1E00" else "#F6E7B0"))
+            cornerRadius = dp(16).toFloat(); setStroke(dp(2), Color.parseColor(if (open) "#B58A1E" else "#C9A227")) }
+        c.head.setTextColor(Color.parseColor(if (open) "#0B3D2E" else "#F6E7B0"))
         c.head.contentDescription = c.title + L.t(if (open) " — مفتوح" else " — مغلق", if (open) " — open" else " — closed")
     }
 
@@ -2547,12 +2548,22 @@ class MainActivity : Activity() {
         foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes))
         // 3. Quran and adhkar: the Quran, then morning, evening, after prayer
         findViewById<View>(R.id.tileAdhkar)?.visibility = View.GONE
-        fun dk(label: String, tab: Int) = moreBtnTxt(label) { Ga.ev(this, "main", "adhkar", "tab$tab")
-            startActivity(Intent(this, AdhkarActivity::class.java).putExtra("tab", tab)) }
-        foldSection(home, L.t("القرآن والأذكار", "Quran and adhkar"), listOf(quranRow,
-            dk(L.t("أذكار الصباح  ›", "Morning adhkar  ›"), 0),
-            dk(L.t("أذكار المساء  ›", "Evening adhkar  ›"), 1),
-            dk(L.t("الأذكار بعد الصلاة  ›", "Adhkar after prayer  ›"), 2)))
+        fun dk(label: String, tab: Int) = TextView(this).apply {
+            text = label; textSize = 19f; typeface = clearFont; gravity = android.view.Gravity.CENTER
+            setTextColor(Color.parseColor("#F8E7B0")); setPadding(dp(8), dp(8), dp(8), dp(8)); isClickable = true; isFocusable = true
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor("#0F5A42"), Color.parseColor("#0B3D2E"))).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(2), Color.parseColor("#C9A227")) }
+            setOnClickListener { Ga.ev(this@MainActivity, "main", "adhkar", "tab$tab")
+                startActivity(Intent(this@MainActivity, AdhkarActivity::class.java).putExtra("tab", tab)) }
+        }
+        val sq = dp(140)
+        fun dkRow(a: View, b: View) = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
+            addView(a, LinearLayout.LayoutParams(0, sq, 1f).also { it.marginEnd = dp(5) })
+            addView(b, LinearLayout.LayoutParams(0, sq, 1f).also { it.marginStart = dp(5) }) }
+        val dkSec = foldSection(home, L.t("القرآن والأذكار", "Quran and adhkar"), listOf(quranRow,
+            dkRow(dk(L.t("أذكار الصباح", "Morning adhkar"), 0), dk(L.t("أذكار المساء", "Evening adhkar"), 1)),
+            dkRow(dk(L.t("أذكار بعد الصلاة", "After prayer"), 2), dk(L.t("دعاء الركوب", "Riding dua"), 3))))
+        dkSec.box.post { forClear(dkSec.box) }
         // 4. Calendar
         foldSection(home, L.t("التقويم", "Calendar"), listOf(calBox))
         // 6. Recommended apps and sites (water for mosques first, then 2 in a row)
@@ -2625,7 +2636,7 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.tvMode).apply {
             visibility = View.VISIBLE
             text = if (drive) L.t("كل الخدمات", "All services") else L.t("إخفاء الخدمات", "Hide services")
-            textSize = 22f; setTextColor(Color.parseColor("#2A1E00")); typeface = royalFont
+            textSize = 22f; setTextColor(Color.parseColor("#0B3D2E")); typeface = clearFont
         }
         findViewById<android.widget.ImageView>(R.id.icMode).apply {
             setImageResource(if (drive) R.drawable.ic_grid else R.drawable.ic_chevron_up)   // 4 squares = open, arrow up = close

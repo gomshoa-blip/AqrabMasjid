@@ -65,7 +65,11 @@ object L {
     private val third: Boolean get() = lang == "ru" || lang == "sw" || lang == "fa" || lang == "ms"
 
     /** Pick the text in the app language. */
-    fun t(ar: String, english: String): String {
+    /** No icons or emoji, and no small arrows beside titles, anywhere in the app texts. */
+    private val NO_ICON = Regex("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{FE0F}\\x{200D}\\x{203A}\\x{25BE}\\x{25B4}]\\s?")
+    fun t(ar: String, english: String): String = clean(tRaw(ar, english))
+    fun clean(s: String): String = if (s.isEmpty()) s else s.replace(NO_ICON, "")
+    private fun tRaw(ar: String, english: String): String {
         if (lang == "ar") return ar
         val i = idx()
         if (i < 0) return english

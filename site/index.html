@@ -533,19 +533,69 @@
   #acc>.fold::-webkit-scrollbar{display:none}
   .accThumb{position:absolute;inset-inline-end:3px;width:8px;height:48px;border-radius:8px;background:linear-gradient(180deg,#F7D560,#C8920F);box-shadow:0 0 0 1.5px #8C6A0E,0 2px 6px rgba(0,0,0,.3);pointer-events:none;z-index:3;transition:opacity .2s}
   body{padding-top:env(safe-area-inset-top)}
+
+  /* ===== 4 Dec polish: clear fonts, more room, one look for all cards, no icons ===== */
+  @font-face{font-family:"Tajawal";font-weight:500;font-display:swap;src:url(/fonts/tajawal-ar-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+  @font-face{font-family:"Tajawal";font-weight:500;font-display:swap;src:url(/fonts/tajawal-la-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+  @font-face{font-family:"Tajawal";font-weight:800;font-display:swap;src:url(/fonts/tajawal-ar-800.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+  @font-face{font-family:"Tajawal";font-weight:800;font-display:swap;src:url(/fonts/tajawal-la-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+  :root{--ink2:#0B3D2E;--gold2:#E9C46A;--goldL:#F8E7B0}
+  html:not([lang=ur]):not([lang=bn]) body,html:not([lang=ur]):not([lang=bn]) #carSection,html:not([lang=ur]):not([lang=bn]) #carSection *,#acc .fold .tile,#acc .fold .secT,#acc #radSec .rRow .nm,#acc #radSec .rGrp,#acc #radSec .rMore,#homeSection #acc .fold .tiles2:not(.sup) .tile span{font-family:"Tajawal",system-ui,sans-serif}
+  *{font-synthesis:none;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  /* Formal font only for the big titles, real bold, no blur */
+  html:not([lang=ur]):not([lang=bn]) #carSection .pn,#acc .rTog.tab,#acc .rTog.tab>span{font-family:"Reem Kufi","Tajawal",sans-serif!important;font-weight:700!important}
+  .info .pn{filter:none;text-shadow:none;line-height:1.25}
+  /* Green card: more room, less crowded */
+  body .heroRow{padding-top:44px;padding-bottom:26px;gap:4px;justify-content:space-evenly}
+  body .hero2 .info .pn{font-size:clamp(2.8rem,7.5dvh,5.2rem)}
+  .info{gap:6px}
+  .info .lbl{font-size:1.1rem;font-weight:500;letter-spacing:.3px;color:var(--goldL);margin:0}
+  @media (max-height:900px){body .hd2{font-size:.95rem}}
+  .info .ln{font-size:1.25rem;font-weight:800;line-height:1.3;color:#FFFFFF;text-shadow:none}
+  .info #pAdhan{color:var(--gold2)}
+  .hsep{margin:4px auto}
+  .hd,.hd2{font-weight:500;line-height:1.35;font-size:1.05rem;color:#F3EAD0;text-shadow:none}
+  .langP,.qiblaP{font-weight:800}
+  .qiblaP svg,.iqpill svg,.tile .ti,.rTog .chv,#acc .rTog.tab .ai,.hero2 .orn{display:none!important}
+  /* Gold: softer gold, deep green text instead of black */
+  body .go2.gold{background:linear-gradient(180deg,#FFF6D2 0%,#F4D77E 38%,#E2B54A 75%,#C99A2E 100%);border-color:#B58A1E;box-shadow:0 6px 0 #8A6512,0 12px 22px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.85)}
+  body .go2.gold b{font-family:"Tajawal",sans-serif!important;font-weight:800;font-size:1.75rem;color:var(--ink2);text-shadow:none;letter-spacing:.2px}
+  body .go2.gold .gi{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#FFFDF3,#F6E3A6);border:1.5px solid #C99A2E;display:flex;align-items:center;justify-content:center}
+  body .go2.gold .gi svg.pin{width:46px;height:46px;filter:drop-shadow(0 2px 2px rgba(11,61,46,.35))}
+  body .modeBtn,body .modeBtn .mbT{color:var(--ink2)}
+  body .modeBtn{background:linear-gradient(180deg,#FFF6D2 0%,#F4D77E 38%,#E2B54A 75%,#C99A2E 100%);border-color:#B58A1E;box-shadow:0 5px 0 #8A6512,0 10px 18px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.85)}
+  body .modeBtn .mbT{font-family:"Tajawal",sans-serif!important;font-weight:800}
+  #acc .rTog.tab[aria-expanded="true"]{background:linear-gradient(180deg,#FFF6D2,#F4D77E 45%,#E2B54A);color:var(--ink2);border-color:#B58A1E}
+  #acc .rTog.tab{color:var(--goldL)}
+  .heroNeed .hnBtn{color:var(--ink2)}
+  /* Radio and prayer times: same light panel, same dark green text */
+  #acc>.fold,#acc #radSec{background:#FBF8EF;border-color:#C9A227}
+  #acc #radSec .rGrp{color:var(--ink2);font-weight:800}
+  #acc #radSec .rMore{color:var(--ink2);background:#fff}
+  #acc #radSec .rRow{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+  #acc #radSec .rRow .nm{font-weight:800;color:var(--ink2)}
+  #timesSec .card2{background:#fff;color:var(--ink2)}
+  /* Adhkar: 4 squares next to each other */
+  .dkGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .dkSq{aspect-ratio:1/1;min-height:0;border-radius:18px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:var(--goldL);font:800 1.35rem/1.4 "Tajawal",sans-serif;padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 12px rgba(6,40,30,.25);cursor:pointer}
+  .dkSq:active{transform:scale(.97)}
+  #dkModal h2{text-align:center;font:800 1.5rem "Tajawal",sans-serif;color:var(--ink2);margin:4px 0 10px}
+  .dkPlay{display:block;width:100%;margin:0 0 12px;padding:14px;border-radius:14px;border:1.5px solid #B58A1E;background:linear-gradient(180deg,#FFF6D2,#F4D77E 45%,#E2B54A);color:var(--ink2);font:800 1.2rem "Tajawal",sans-serif;cursor:pointer}
+  .dkPlay.on{background:var(--ink2);color:#FFF6D2}
+  .dk p{font-family:"Tajawal",sans-serif;font-weight:500;font-size:1.15rem;line-height:2}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
 </head>
 <body>
 <span id="instTop" hidden></span>
-<div class="soon" id="soonBox">🚀 <b data-t="soonT"></b> <span data-t="soonS"></span> <a id="soonC" href="https://wa.me/966556512678" target="_blank" rel="noopener" data-t="soonC"></a></div>
+<div class="soon" id="soonBox"><b data-t="soonT"></b> <span data-t="soonS"></span> <a id="soonC" href="https://wa.me/966556512678" target="_blank" rel="noopener" data-t="soonC"></a></div>
 <!-- Part 1: in the car -->
 <div class="carPanel" id="carSection"><div class="wrap2">
   <div class="hero2" id="hero">
     <button class="langP" id="langBtn">English</button>
     <a class="qiblaP" id="qiblaBtn" href="/qibla/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-t="qiblaT"></span></a>
-    <div class="orn" aria-hidden="true">۞</div>
+    
     <div class="heroRow" id="heroRow">
       <div class="ring2" id="ringWrap" hidden>
         <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="54"/><circle class="arc" id="arc" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>
@@ -566,7 +616,7 @@
     </div>
   </div>
   <div class="cta2" id="ctaRow">
-    <a class="go2 gold" id="goNearest" href="https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B3%D8%AC%D8%AF" target="_blank" rel="noopener"><span class="gi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="tx"><b data-t="mosqueT"></b></span></a>
+    <a class="go2 gold" id="goNearest" href="https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B3%D8%AC%D8%AF" target="_blank" rel="noopener"><span class="gi"><svg class="pin" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A8E69"/><stop offset="1" stop-color="#0B3D2E"/></linearGradient></defs><path d="M24 46c-1 0-15-14.5-15-25.5a15 15 0 0 1 30 0C39 31.5 25 46 24 46z" fill="url(#pg)" stroke="#F6D46B" stroke-width="1.6"/><path d="M15.5 28V22c0-4.2 3.8-7.2 8.5-9 4.7 1.8 8.5 4.8 8.5 9v6z" fill="#FFF6D6"/><path d="M24 10.5v2.6" stroke="#FFF6D6" stroke-width="1.6" stroke-linecap="round"/><path d="M21.6 28v-3.4a2.4 2.4 0 0 1 4.8 0V28z" fill="#0B3D2E"/><path d="M13.5 28.6h21" stroke="#F6D46B" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="tx"><b data-t="mosqueT"></b></span></a>
     <a class="go2 plainB" id="goJami" hidden style="display:none" href="https://www.google.com/maps/search/?api=1&query=%D8%AC%D8%A7%D9%85%D8%B9" target="_blank" rel="noopener"><span class="gi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11a7 7 0 0 1 14 0v9"/><path d="M3 20h18"/><path d="M12 4V2"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg></span><span class="tx"><b data-t="jamiT"></b></span></a>
   </div>
   <div class="ayah2" id="ayah" hidden></div>
@@ -595,10 +645,7 @@
   <div class="fold" id="dkSec" hidden><div class="tiles2">
     <a class="tile tl" id="quranBtn" href="/quran/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="quranT"></span></a>
     <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
-    <button class="tile tl" type="button" data-dk="الصباح" style="grid-column:1/-1"><span class="ti">🌅</span><span id="dkMorT"></span></button>
-    <button class="tile tl" type="button" data-dk="المساء" style="grid-column:1/-1"><span class="ti">🌙</span><span id="dkEveT"></span></button>
-    <button class="tile tl" type="button" data-dk="بعد الصلاة" style="grid-column:1/-1"><span class="ti">🕌</span><span id="dkAftT"></span></button>
-  </div></div>
+  </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="الركوب"><span id="dkRideT"></span></button></div></div>
   <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="calSec" hidden>
   <div class="calTile" id="calBox">
@@ -784,9 +831,9 @@
 
 <div class="modal" id="dkModal" hidden>
   <div class="sheet">
-    <h2>📿 الأذكار</h2>
-    <a href="https://www.atheer-radio.com/library/2/10904" target="_blank" rel="noopener" style="display:block;text-align:center;margin:6px 0 10px;padding:12px;border-radius:14px;background:#F6D46B;color:#1B1606;font-weight:800;text-decoration:none">📖 قراءة الأذكار</a>
-    <div class="tabs" id="dkTabs"></div>
+    <h2 id="dkTitle"></h2>
+    <button type="button" class="dkPlay" id="dkPlay"></button>
+    <audio id="dkAudio" preload="none"></audio>
     <div id="dkList"></div>
     <div class="dkSrc">المصدر: حصن المسلم</div>
     <button class="big alt" id="dkClose" data-t="close"></button>
@@ -1456,9 +1503,10 @@ function psetTexts(){
   $("calToolsT").textContent = a ? "أدوات التقويم" : "Calendar tools";
   $("setT").textContent = a ? "الإعدادات" : "Settings";
   $("dkSecT").textContent = a ? "القرآن والأذكار" : "Quran and adhkar";
-  $("dkMorT").textContent = a ? "أذكار الصباح" : "Morning adhkar";
-  $("dkEveT").textContent = a ? "أذكار المساء" : "Evening adhkar";
-  $("dkAftT").textContent = a ? "الأذكار بعد الصلاة" : "Adhkar after prayer";
+  $("dkMorT").textContent = a ? "أذكار الصباح" : "Morning";
+  $("dkEveT").textContent = a ? "أذكار المساء" : "Evening";
+  $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";
+  $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
   $("shareT").textContent = a ? "مشاركة" : "Share";
   $("psetWarn").textContent = a ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
 }
@@ -2165,10 +2213,18 @@ const DK = {
    ["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، اللهم لا مانع لما أعطيت، ولا معطي لما منعت، ولا ينفع ذا الجد منك الجد",1],
    ["سبحان الله",33],["الحمد لله",33],["الله أكبر",33],
    ["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",1],[AK,1],
-   ["قراءة سورة الإخلاص والفلق والناس (ثلاث مرات بعد الفجر والمغرب)",1]]
+   ["قراءة سورة الإخلاص والفلق والناس (ثلاث مرات بعد الفجر والمغرب)",1]],
+  "الركوب":[["بسم الله، والحمد لله، سبحان الذي سخر لنا هذا وما كنا له مقرنين، وإنا إلى ربنا لمنقلبون. الحمد لله، الحمد لله، الحمد لله، الله أكبر، الله أكبر، الله أكبر، سبحانك اللهم إني ظلمت نفسي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت",1]]
 };
+const DK_T = {"الصباح":["أذكار الصباح","Morning adhkar"],"المساء":["أذكار المساء","Evening adhkar"],"بعد الصلاة":["أذكار بعد الصلاة","Adhkar after prayer"],"الركوب":["دعاء الركوب","Riding dua"]};
+const DK_A = {"الصباح":"https://backup.qurango.net/radio/athkar_sabah","المساء":"https://backup.qurango.net/radio/athkar_masa",
+  "بعد الصلاة":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3","الركوب":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3"};
+let dkCur = "الصباح";
+function dkPlayTxt(){ const on = !$("dkAudio").paused; $("dkPlay").textContent = lang === "ar" ? (on ? "إيقاف الاستماع" : "استمع للأذكار") : (on ? "Stop listening" : "Listen"); $("dkPlay").classList.toggle("on", on); }
+function dkStop(){ const au = $("dkAudio"); try { au.pause(); au.removeAttribute("src"); au.load(); } catch(_){} dkPlayTxt(); }
 function dkShow(name){
-  document.querySelectorAll("#dkTabs button").forEach(b => b.classList.toggle("on", b.textContent === name));
+  if (dkCur !== name) dkStop();
+  dkCur = name; $("dkTitle").textContent = DK_T[name][lang === "ar" ? 0 : 1]; dkPlayTxt();
   const box = $("dkList"); box.innerHTML = "";
   DK[name].forEach(([txt, cnt]) => {
     let left = cnt;
@@ -2180,14 +2236,21 @@ function dkShow(name){
     show(); c.appendChild(p); c.appendChild(k); box.appendChild(c);
   });
 }
-$("dkTabs").innerHTML = Object.keys(DK).map(k => `<button type="button">${k}</button>`).join("");
-document.querySelectorAll("#dkTabs button").forEach(b => b.addEventListener("click", () => dkShow(b.textContent)));
+document.querySelectorAll("[data-dk]").forEach(b => b.addEventListener("click", () => { dkShow(b.dataset.dk); $("dkModal").hidden = false; track("adhkar_open_" + b.dataset.dk); }));
+$("dkPlay").addEventListener("click", () => {
+  const au = $("dkAudio");
+  if (!au.paused) { dkStop(); return; }
+  try { if (radioOn !== null) radioClose(); } catch(_){}
+  au.src = DK_A[dkCur]; au.play().then(dkPlayTxt).catch(() => { toast(lang === "ar" ? "تعذر التشغيل. تأكد من الإنترنت" : "Could not play. Check the internet"); dkPlayTxt(); });
+  track("adhkar_listen");
+});
+$("dkAudio").addEventListener("ended", dkPlayTxt); $("dkAudio").addEventListener("pause", dkPlayTxt);
 $("adhkarBtn").addEventListener("click", () => {
   const h = new Date().getHours();
   dkShow(h >= 3 && h < 12 ? "الصباح" : "المساء");
   $("dkModal").hidden = false; track("adhkar_open");
 });
-$("dkClose").addEventListener("click", () => $("dkModal").hidden = true);
+$("dkClose").addEventListener("click", () => { dkStop(); $("dkModal").hidden = true; });
 closeOnBackdrop("dkModal");
 
 // ---------- Recommended Quran apps: App Store on iPhone, Google Play elsewhere ----------
@@ -2528,6 +2591,14 @@ document.addEventListener("click", e => {
   <button id="movedOk" type="button" style="width:100%;border:2px solid #C9A227;border-radius:12px;padding:12px;font:800 17px system-ui,sans-serif;background:#fff;color:#0F6B4F">حسناً · OK</button>
  </div>
 </div>
-<script>(function(){try{var u=new URL(location.href);if(u.searchParams.get("moved")!=="1")return;u.searchParams.delete("moved");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);var n=document.getElementById("movedNote");n.style.display="flex";document.getElementById("movedOk").onclick=function(){n.style.display="none"};document.getElementById("movedCopy").onclick=function(){var t="masjid.gomshoa.com";try{navigator.clipboard.writeText(t)}catch(e){}this.textContent="✅ تم النسخ · Copied"};}catch(e){}})();</script>
+<script>(function(){try{var u=new URL(location.href);if(u.searchParams.get("moved")!=="1")return;u.searchParams.delete("moved");history.replaceState(null,"",u.pathname+(u.search||"")+u.hash);var n=document.getElementById("movedNote");n.style.display="flex";document.getElementById("movedOk").onclick=function(){n.style.display="none"};document.getElementById("movedCopy").onclick=function(){var t="masjid.gomshoa.com";try{navigator.clipboard.writeText(t)}catch(e){}this.textContent="✅ تم النسخ · Copied"};}catch(e){}})();
+// No icons or emoji anywhere in the texts (play/stop shapes stay)
+(function(){
+  const RX = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{1F1E6}-\u{1F1FF}]\s?/gu;
+  const clean = n => { if (n.nodeType === 3) { if (RX.test(n.nodeValue)) { RX.lastIndex = 0; n.nodeValue = n.nodeValue.replace(RX, ""); } RX.lastIndex = 0; } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|SVG|TEXTAREA|INPUT)$/i.test(n.nodeName)) n.childNodes.forEach(clean); };
+  const run = () => clean(document.body);
+  run(); new MutationObserver(ms => ms.forEach(m => { if (m.type === "characterData") clean(m.target); else m.addedNodes.forEach(clean); })).observe(document.body, {childList:true, subtree:true, characterData:true});
+})();
+</script>
 </body>
 </html>

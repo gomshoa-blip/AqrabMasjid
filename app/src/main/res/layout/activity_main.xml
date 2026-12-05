@@ -72,7 +72,7 @@
                 android:layout_margin="12dp"
                 android:background="@drawable/bg_pill_gold_frame"
                 android:clickable="true"
-                android:drawableStart="@drawable/ic_compass"
+                
                 android:drawablePadding="6dp"
                 android:drawableTint="#FFFFFF"
                 android:elevation="2dp"
@@ -285,12 +285,11 @@
                     android:background="@drawable/bg_icon_gold">
 
                     <ImageView
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_pin"
-                        android:tint="#2A1E00" />
+                        android:src="@drawable/ic_mosque_pin" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -311,7 +310,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:text="أقرب مسجد"
-                        android:textColor="#1B1606"
+                        android:textColor="#0B3D2E"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -321,7 +320,7 @@
                         android:layout_height="wrap_content"
                         android:text="يفتح خرائط Google"
                         android:visibility="gone"
-                        android:textColor="#991B1606"
+                        android:textColor="#990B3D2E"
                         android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -456,7 +455,7 @@
                             android:focusable="true"
                             android:padding="20dp"
                             android:src="@drawable/ic_play_pause"
-                            android:tint="#1B1606" />
+                            android:tint="#0B3D2E" />
 
                         <ProgressBar
                             android:id="@+id/radioSpin"
@@ -599,7 +598,7 @@
                     android:layout_height="22dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_toggle_menu"
-                    android:tint="#1B1606" />
+                    android:tint="#0B3D2E" />
             </FrameLayout>
 
             <TextView

@@ -50,9 +50,9 @@ struct ContentView: View {
                     HStack(spacing: 14) {
                         Image(systemName: showAll ? "chevron.up" : "square.grid.2x2.fill")
                             .font(.system(size: 30, weight: .bold))
-                        Text(showAll ? "إخفاء الخدمات" : "كل الخدمات").font(.custom("ReemKufi-Bold", size: 24))
+                        Text(showAll ? "إخفاء الخدمات" : "كل الخدمات").font(.clear(24))
                     }
-                    .foregroundColor(Color(red: 0.16, green: 0.12, blue: 0))
+                    .foregroundColor(Color.royalGreen)
                     .frame(maxWidth: .infinity, minHeight: 72)
                     .background(LinearGradient(colors: [Color(red: 1, green: 0.95, blue: 0.69), Color(red: 0.97, green: 0.84, blue: 0.38), Color(red: 0.9, green: 0.7, blue: 0.13), Color(red: 0.78, green: 0.57, blue: 0.06)], startPoint: .top, endPoint: .bottom))
                     .clipShape(RoundedRectangle(cornerRadius: 20))
@@ -130,7 +130,7 @@ struct ContentView: View {
         VStack(spacing: 8) {
             if let l = loc, let st = PrayerCalc.status(lat: l.lat, lng: l.lng, now: now) {
                 Text(st.isCurrent ? "حان الآن وقت" : "الصلاة القادمة")
-                    .font(.royal(20)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79))
+                    .font(.clear(20)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79))
                 Text(st.time.prayer.ar)
                     .font(.royal(64))
                     .foregroundStyle(LinearGradient(colors: [Color(red: 1, green: 0.96, blue: 0.78), Color(red: 0.96, green: 0.83, blue: 0.42), Color(red: 0.78, green: 0.57, blue: 0.06)], startPoint: .top, endPoint: .bottom))
@@ -139,11 +139,11 @@ struct ContentView: View {
                 if st.isCurrent {
                     let toIqama = st.time.iqama.timeIntervalSince(now)
                     Text(toIqama > 0 ? "الإقامة بعد \(PrayerCalc.fmtLeft(toIqama))" : "أُقيمت الصلاة")
-                        .font(.royal(40)).foregroundColor(.brandGold)
+                        .font(.clear(32)).foregroundColor(.brandGold)
                         .minimumScaleFactor(0.6).lineLimit(1)
                 } else {
                     Text("بعد \(PrayerCalc.fmtLeft(st.time.adhan.timeIntervalSince(now)))")
-                        .font(.royal(48)).foregroundColor(.brandGold)
+                        .font(.clear(38)).foregroundColor(.brandGold)
                         .minimumScaleFactor(0.6).lineLimit(1)
                 }
                 HStack(spacing: 18) {
@@ -152,9 +152,9 @@ struct ContentView: View {
                     labelTime("الإقامة", st.time.iqama)
                 }
                 .padding(.top, 4)
-                Text(PrayerCalc.hijriText(now)).font(.royal(15)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79).opacity(0.85))
+                Text(PrayerCalc.hijriText(now)).font(.clear(15)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79).opacity(0.85))
             } else {
-                Text("حدّث موقعك لعرض المواقيت").font(.royal(24)).foregroundColor(.white)
+                Text("حدّث موقعك لعرض المواقيت").font(.clear(22)).foregroundColor(.white)
             }
         }
         .frame(maxWidth: .infinity)
@@ -181,8 +181,8 @@ struct ContentView: View {
 
     private func labelTime(_ title: String, _ d: Date) -> some View {
         VStack(spacing: 2) {
-            Text(title).font(.royal(15)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79).opacity(0.85))
-            Text(PrayerCalc.fmtTime(d)).font(.royal(24)).foregroundColor(.white)
+            Text(title).font(.clear(15)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79).opacity(0.85))
+            Text(PrayerCalc.fmtTime(d)).font(.clear(22)).foregroundColor(.white)
         }
     }
 
@@ -242,15 +242,13 @@ struct ContentView: View {
     /// Royal tab: deep green with gold line and gold words; gold when open.
     private func tabButton(_ t: Tab) -> some View {
         let open = openCard == t.id
-        let gold = LinearGradient(colors: [Color(red: 0.78, green: 0.57, blue: 0.06), Color(red: 0.97, green: 0.84, blue: 0.38), Color(red: 0.66, green: 0.48, blue: 0.03)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        let gold = LinearGradient(colors: [Color(red: 1, green: 0.96, blue: 0.82), Color(red: 0.96, green: 0.84, blue: 0.49), Color(red: 0.89, green: 0.71, blue: 0.29)], startPoint: .top, endPoint: .bottom)
         let green = LinearGradient(colors: [Color(red: 0.04, green: 0.24, blue: 0.18), Color(red: 0.06, green: 0.35, blue: 0.26), Color(red: 0.04, green: 0.24, blue: 0.18)], startPoint: .topLeading, endPoint: .bottomTrailing)
         return Button { withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { openCard = open ? nil : t.id } } label: {
             HStack(spacing: 14) {
                 Text(t.title).font(.custom("ReemKufi-Bold", size: 22))
-                    .foregroundColor(open ? Color(red: 0.16, green: 0.12, blue: 0) : Color(red: 0.96, green: 0.91, blue: 0.69))
+                    .foregroundColor(open ? Color.royalGreen : Color(red: 0.96, green: 0.91, blue: 0.69))
                     .frame(maxWidth: .infinity)
-                Image(systemName: open ? "chevron.up" : "chevron.down")
-                    .foregroundColor(open ? Color(red: 0.16, green: 0.12, blue: 0) : .brandGold)
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 64)
@@ -270,7 +268,7 @@ struct ContentView: View {
                 if lm.failed {
                     Text("اسمح للتطبيق بالموقع من الإعدادات لعرض المواقيت الدقيقة وأقرب المساجد.")
                         .font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
-                    BigButton(title: "⚙️ فتح الإعدادات", style: .outline) {
+                    BigButton(title: "فتح الإعدادات", style: .outline) {
                         if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) }
                     }
                 }
@@ -279,9 +277,17 @@ struct ContentView: View {
         case "quran":
             VStack(spacing: 10) {
                 SubTab(title: "القرآن الكريم") { web = WebPage(url: Links.quran) }
-                SubTab(title: "أذكار الصباح") { adhkarTab = 0 }
-                SubTab(title: "أذكار المساء") { adhkarTab = 1 }
-                SubTab(title: "الأذكار بعد الصلاة") { adhkarTab = 2 }
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    ForEach(Array(["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "دعاء الركوب"].enumerated()), id: \.offset) { i, t in
+                        Button { adhkarTab = i } label: {
+                            Text(t).font(.clear(20)).foregroundColor(.royalCream).multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fit)
+                                .background(LinearGradient(colors: [Color(red: 0.06, green: 0.35, blue: 0.26), .royalGreen], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                .clipShape(RoundedRectangle(cornerRadius: 18))
+                                .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.brandGold, lineWidth: 1.5))
+                        }
+                    }
+                }
             }
         case "calendar":
             VStack(spacing: 10) {
@@ -345,7 +351,7 @@ struct ContentView: View {
                 Text(searchFailed ? "ما قدرنا نجيب المساجد الحين. اضغط «حدّث موقعي» للمحاولة مرة ثانية."
                                   : "ما لقينا مساجد قريبة. اعرضها في الخرائط، أو أضف مسجداً.")
                     .font(.footnote).foregroundColor(.secondary)
-                BigButton(title: "🔎 اعرض المساجد القريبة في الخرائط", style: .outline) { searchInMaps() }
+                BigButton(title: "اعرض المساجد القريبة في الخرائط", style: .outline) { searchInMaps() }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -452,17 +458,15 @@ struct BigButton: View {
     private var goldLabel: some View {
         let edge = Color(red: 0.66, green: 0.48, blue: 0.03)
         return HStack(spacing: 14) {
-            Image(systemName: "mappin.and.ellipse")
-                .font(.system(size: 30, weight: .bold)).foregroundColor(Color(red: 0.16, green: 0.12, blue: 0))
+            MosquePin().frame(width: 44, height: 44)
                 .frame(width: 60, height: 60)
                 .background(LinearGradient(colors: [Color(red: 1, green: 0.98, blue: 0.90), Color(red: 0.95, green: 0.84, blue: 0.48)], startPoint: .top, endPoint: .bottom))
-                .clipShape(RoundedRectangle(cornerRadius: 17))
-                .overlay(RoundedRectangle(cornerRadius: 17).stroke(Color(red: 0.72, green: 0.54, blue: 0.06), lineWidth: 1.2))
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color(red: 0.72, green: 0.54, blue: 0.06), lineWidth: 1.2))
                 .shadow(color: edge.opacity(0.4), radius: 3, y: 2)
                 .accessibilityHidden(true)
-            Text(title.replacingOccurrences(of: "🧭 ", with: ""))
-                .font(.royal(28)).foregroundColor(Color(red: 0.16, green: 0.12, blue: 0))
-                .shadow(color: .white.opacity(0.55), radius: 0, y: 1)
+            Text(title.replacingOccurrences(of: "\u{1F9ED} ", with: ""))
+                .font(.clear(28)).foregroundColor(Color.royalGreen)
                 .minimumScaleFactor(0.6).lineLimit(1)
                 .frame(maxWidth: .infinity)
         }
@@ -575,4 +579,44 @@ struct GoldScroll<Content: View>: View {
 private struct GoldScrollKey: PreferenceKey {
     static var defaultValue: [CGFloat] = [0, 1]
     static func reduce(value: inout [CGFloat], nextValue: () -> [CGFloat]) { value = nextValue() }
+}
+
+
+/// Main button pin: mosque dome inside a green pin with a gold edge
+struct MosquePin: View {
+    var body: some View {
+        GeometryReader { g in
+            let k = min(g.size.width, g.size.height) / 48
+            ZStack {
+                PinShape().fill(LinearGradient(colors: [Color(red: 0.10, green: 0.56, blue: 0.41), .royalGreen], startPoint: .top, endPoint: .bottom))
+                PinShape().stroke(Color.brandGold, lineWidth: 1.6 * k)
+                Path { p in
+                    p.move(to: CGPoint(x: 15.5 * k, y: 28 * k)); p.addLine(to: CGPoint(x: 15.5 * k, y: 22 * k))
+                    p.addQuadCurve(to: CGPoint(x: 24 * k, y: 13 * k), control: CGPoint(x: 16 * k, y: 15.5 * k))
+                    p.addQuadCurve(to: CGPoint(x: 32.5 * k, y: 22 * k), control: CGPoint(x: 32 * k, y: 15.5 * k))
+                    p.addLine(to: CGPoint(x: 32.5 * k, y: 28 * k)); p.closeSubpath()
+                }.fill(Color(red: 1, green: 0.96, blue: 0.84))
+                Path { p in p.move(to: CGPoint(x: 24 * k, y: 10.5 * k)); p.addLine(to: CGPoint(x: 24 * k, y: 13 * k)) }
+                    .stroke(Color(red: 1, green: 0.96, blue: 0.84), style: StrokeStyle(lineWidth: 1.6 * k, lineCap: .round))
+                Path { p in p.addRoundedRect(in: CGRect(x: 21.6 * k, y: 22.2 * k, width: 4.8 * k, height: 5.8 * k), cornerSize: CGSize(width: 2.4 * k, height: 2.4 * k)) }
+                    .fill(Color.royalGreen)
+                Path { p in p.move(to: CGPoint(x: 13.5 * k, y: 28.6 * k)); p.addLine(to: CGPoint(x: 34.5 * k, y: 28.6 * k)) }
+                    .stroke(Color.brandGold, style: StrokeStyle(lineWidth: 1.6 * k, lineCap: .round))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct PinShape: Shape {
+    func path(in r: CGRect) -> Path {
+        let k = min(r.width, r.height) / 48
+        var p = Path()
+        p.move(to: CGPoint(x: 24 * k, y: 46 * k))
+        p.addCurve(to: CGPoint(x: 9 * k, y: 20.5 * k), control1: CGPoint(x: 22 * k, y: 44 * k), control2: CGPoint(x: 9 * k, y: 30 * k))
+        p.addArc(center: CGPoint(x: 24 * k, y: 20.5 * k), radius: 15 * k, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+        p.addCurve(to: CGPoint(x: 24 * k, y: 46 * k), control1: CGPoint(x: 39 * k, y: 30 * k), control2: CGPoint(x: 26 * k, y: 44 * k))
+        p.closeSubpath()
+        return p
+    }
 }

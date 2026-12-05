@@ -34,9 +34,9 @@ struct NearSheet: View {
                             .buttonStyle(.plain)
                     }
                 }
-                Button("🔎 ابحث في الخرائط") { searchInMaps() }
+                Button("ابحث في الخرائط") { searchInMaps() }
             }
-            .navigationTitle("🕌 أقرب المساجد")
+            .navigationTitle("أقرب المساجد")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { dismiss() } } }
         }
@@ -48,8 +48,8 @@ struct NearSheet: View {
         var p: [String] = []
         if let m = r.min { p.append("\(m) دقيقة") }
         p.append(MosqueRepo.fmtDistance(r.km ?? r.m.distKm))
-        if r.m.name.contains("جامع") { p.append("🕌 جامع") }
-        if let a = r.ahead { p.append(a ? "⬆️ أمامك" : "⬇️ خلفك") }
+        if r.m.name.contains("جامع") { p.append("جامع") }
+        if let a = r.ahead { p.append(a ? "أمامك" : "خلفك") }
         return p.joined(separator: " · ")
     }
 

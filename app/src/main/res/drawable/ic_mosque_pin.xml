@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main button pin: mosque dome inside a green pin with a gold edge -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#0F5A42" android:strokeColor="#E2B54A" android:strokeWidth="1.6"
+        android:pathData="M24,46C23,46 9,31.5 9,20.5A15,15 0,0 1,39 20.5C39,31.5 25,46 24,46Z"/>
+    <path android:fillColor="#FFF6D6" android:pathData="M15.5,28V22C15.5,17.8 19.3,14.8 24,13C28.7,14.8 32.5,17.8 32.5,22V28Z"/>
+    <path android:strokeColor="#FFF6D6" android:strokeWidth="1.6" android:strokeLineCap="round" android:pathData="M24,10.5V13.1"/>
+    <path android:fillColor="#0B3D2E" android:pathData="M21.6,28V24.6A2.4,2.4 0,0 1,26.4 24.6V28Z"/>
+    <path android:strokeColor="#E2B54A" android:strokeWidth="1.6" android:strokeLineCap="round" android:pathData="M13.5,28.6H34.5"/>
+</vector>
