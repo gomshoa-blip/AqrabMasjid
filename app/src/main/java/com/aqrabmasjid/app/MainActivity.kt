@@ -57,7 +57,7 @@ class MainActivity : Activity() {
             var delay = 30_000L
             Prefs.location(this@MainActivity)?.let { (lat, lng) ->
                 fillHero(lat, lng, now)
-                if (ring.visibility == View.VISIBLE) delay = 1_000L
+                if (true) delay = 1_000L
                 else heroStatus?.let { st ->
                     // Wake up just when the 30-minute countdown should start
                     if (!st.isCurrent) {
@@ -827,11 +827,70 @@ class MainActivity : Activity() {
      * Prayer card: name, adhan and iqama times.
      * The ring shows only in the last 30 min before adhan (gold) and between adhan and iqama (green).
      */
+    private lateinit var tvCountdown: TextView
+    private var heroNewDone = false
+    private var cdRed: Boolean? = null
+
+    /** Build the new card once: name and time in one row, countdown box under them. */
+    private fun heroNewCard() {
+        if (heroNewDone) return
+        heroNewDone = true
+        val info = findViewById<LinearLayout>(R.id.heroInfo)
+        (tvHeroName.parent as? ViewGroup)?.removeView(tvHeroName)
+        (tvHeroAdhan.parent as? ViewGroup)?.removeView(tvHeroAdhan)
+        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+        val nameRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER }
+        nameRow.addView(tvHeroName, LinearLayout.LayoutParams(wrap, wrap))
+        nameRow.addView(View(this).apply { setBackgroundColor(0x80F6D46B.toInt()) },
+            LinearLayout.LayoutParams(dp(2), dp(58)).also { it.marginStart = dp(16); it.marginEnd = dp(16) })
+        nameRow.addView(tvHeroAdhan, LinearLayout.LayoutParams(wrap, wrap))
+        tvHeroAdhan.textDirection = View.TEXT_DIRECTION_LTR
+        tvHeroName.setTextColor(Color.WHITE)
+        tvHeroAdhan.setTextColor(0xFFF6D46B.toInt())
+        info.addView(nameRow, 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap).also { it.topMargin = dp(10) })
+        tvCountdown = TextView(this).apply {
+            gravity = android.view.Gravity.CENTER; textSize = 21f; maxLines = 1
+            typeface = tvHeroLabel.typeface; setTypeface(typeface, Typeface.BOLD)
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+        }
+        info.addView(tvCountdown, 2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap).also { it.topMargin = dp(14) })
+        tvHeroLabel.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat(); setColor(0x33000000); setStroke(dp(2), 0xB3F6D46B.toInt()) }
+        tvHeroLabel.setPadding(dp(14), dp(4), dp(14), dp(4))
+        tvHeroLabel.setTextColor(0xFFFFF1C9.toInt())
+        tvIqamaLeft.visibility = View.GONE
+        cdStyle(false)
+    }
+
+    /** Countdown box: white before adhan, red after adhan. */
+    private fun cdStyle(red: Boolean) {
+        if (cdRed == red) return
+        cdRed = red
+        tvCountdown.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat()
+            setColor(if (red) 0x2EAA141E else 0x14FFFFFF)
+            setStroke(dp(2), if (red) 0xFFFF5A5F.toInt() else 0x99F6D46B.toInt())
+        }
+        tvCountdown.setTextColor(if (red) 0xFFFF4D4F.toInt() else Color.WHITE)
+    }
+
     private var heroNameBig = false
     private var heroLayoutHook: View.OnLayoutChangeListener? = null
 
     /** Prayer name size: fills the card width when there is no ring, normal size with the ring. */
     private fun sizeHeroName() {
+        if (heroNewDone) {
+            val info = findViewById<View>(R.id.heroInfo)
+            val avail = info.width.toFloat() - dp(40)
+            if (avail <= 0) { tvHeroName.post { sizeHeroName() }; return }
+            val pn = android.graphics.Paint(tvHeroName.paint).also { it.textSize = dp(58).toFloat() }
+            val pt = android.graphics.Paint(tvHeroAdhan.paint).also { it.textSize = dp(50).toFloat() }
+            val w = pn.measureText(tvHeroName.text.toString()) + pt.measureText(tvHeroAdhan.text.toString())
+            val k = if (w > avail) avail / w * 0.95f else 1f
+            tvHeroName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(58) * k)
+            tvHeroAdhan.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(50) * k)
+            return
+        }
         val drive = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)
         val ringOn = ring.visibility == View.VISIBLE
         val info = findViewById<View>(R.id.heroInfo)
@@ -865,48 +924,37 @@ class MainActivity : Activity() {
     }
 
     private fun fillHero(lat: Double, lng: Double, now: Long) {
+        heroNewCard()
         val st = statusNow(lat, lng, now)
         val t = st.time
         val nameBefore = tvHeroName.text.toString()
         val ringBefore = ring.visibility
-        // Left side: next prayer, then adhan and iqama times (always)
+        // Name on the right, adhan time on the left, countdown box under them
         setIf(tvHeroName, t.pname)
         heroNameBig = false
-        setIf(tvHeroAdhan, L.t("الأذان ${PrayerCalc.fmtTime(t.adhan)}", "Adhan ${PrayerCalc.fmtTime(t.adhan)}"))
-        if (!st.isCurrent) {
-            setIf(tvIqamaLeft, if (t.isJumuah) L.t("خطبة الجمعة · بكّر بالحضور", "Jumuah khutbah · go early")
-                else L.t("الإقامة ${PrayerCalc.fmtTime(t.iqama)}", "Iqama ${PrayerCalc.fmtTime(t.iqama)}"))
-            tvIqamaLeft.setTextColor(0xFFFFFFFF.toInt())
+        val tm = PrayerCalc.fmtTime(t.adhan)
+        if (tvHeroAdhan.text.toString() != tm) {
+            val sp = android.text.SpannableString(tm)
+            val cut = tm.indexOfFirst { !(it.isDigit() || it == ':' || it == ' ') }
+            if (cut > 0) sp.setSpan(android.text.style.RelativeSizeSpan(0.45f), cut, tm.length, 0)
+            tvHeroAdhan.text = sp
         }
-        // Big yellow counter: 60 min before adhan it counts down to the adhan,
-        // after adhan it counts down to the iqama, then "أقيمت الصلاة" for 10 min
-        val w = 60 * 60_000L
+        ring.visibility = View.GONE
+        tvIqamaLeft.visibility = View.GONE
+        val lrm = { c: String -> "\u2066" + c + "\u2069" }
         if (!st.isCurrent) {
-            val left = t.adhan - now
             setIf(tvHeroLabel, L.t("الصلاة القادمة", "Next prayer"))
-            if (left in 1..w) {
-                ring.visibility = View.VISIBLE
-                ring.update("", "", CountdownRing.clock(left), L.t("تبقى على الأذان", "to adhan"), left.toFloat() / w, false)
-            } else ring.visibility = View.GONE
+            cdStyle(false)
+            setIf(tvCountdown, L.t("متبقي على الأذان", "Time to adhan") + "    " + lrm(CountdownRing.clock(t.adhan - now)))
         } else {
             val toIq = t.iqama - now
-            if (toIq > 0) {
-                setIf(tvHeroLabel, L.t("دخل وقت صلاة", "It is now time for"))
-                ring.visibility = View.VISIBLE
-                val span = (t.iqama - t.adhan).coerceAtLeast(1L)
-                ring.update("", "", CountdownRing.clock(toIq),
-                    if (t.isJumuah) L.t("خطبة الجمعة", "Jumuah khutbah") else L.t("تبقى على الإقامة", "to iqama"),
-                    toIq.toFloat() / span, true)
-            } else {
-                setIf(tvHeroLabel, L.t("أقيمت الصلاة", "Prayer has started"))
-                ring.visibility = View.GONE
-            }
-            // Under the name: live time left to iqama (not for Jumuah: there is a khutbah)
-            if (t.isJumuah) setIf(tvIqamaLeft, L.t("خطبة الجمعة", "Jumuah khutbah"))
-            else if (toIq > 0) setIf(tvIqamaLeft, L.t("تبقى على الإقامة ${CountdownRing.clock(toIq)}", "Iqama in ${CountdownRing.clock(toIq)}"))
-            else setIf(tvIqamaLeft, L.t("أقيمت الصلاة · الإقامة ${PrayerCalc.fmtTime(t.iqama)}", "Prayer started · iqama ${PrayerCalc.fmtTime(t.iqama)}"))
-            // After adhan the iqama line turns yellow; after the iqama it turns red
-            tvIqamaLeft.setTextColor(if (t.isJumuah || toIq > 0) 0xFFFFD43B.toInt() else 0xFFFF6B6B.toInt())
+            setIf(tvHeroLabel, L.t("دخل وقت صلاة", "It is now time for"))
+            cdStyle(true)
+            setIf(tvCountdown, when {
+                t.isJumuah -> L.t("خطبة الجمعة", "Jumuah khutbah")
+                toIq > 0 -> L.t("تبقى على الإقامة", "Time to iqama") + "    " + lrm(CountdownRing.clock(toIq))
+                else -> L.t("أقيمت الصلاة", "Prayer has started")
+            })
         }
         // Measure the big name again only when the name or the ring changed
         if (nameBefore != tvHeroName.text.toString() || ringBefore != ring.visibility || tvHeroName.tag != "sized") {
@@ -2294,7 +2342,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.rootFrame).layoutDirection =
             View.LAYOUT_DIRECTION_RTL  // same layout in every language
         fun b(id: Int, ar: String, en: String) { findViewById<TextView>(id).text = L.t(ar, en) }
-        findViewById<TextView>(R.id.btnLang).text = L.code()
+        findViewById<TextView>(R.id.btnLang).text = L.code() + " ▾"
+        b(R.id.tvAppName, "أقرب مسجد", "Aqrab Masjid")
         b(R.id.btnGoText, "أقرب مسجد / جامع", "Nearest mosque / Jami")
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
         findViewById<View>(R.id.tvServices).visibility = View.GONE
@@ -2707,22 +2756,17 @@ class MainActivity : Activity() {
         for ((tv, bigSz, smallSz) in listOf(Triple(tvWeekday, 24f, 15f), Triple(tvClock, 24f, 15f),
                 Triple(tvHijri, 20f, 13f), Triple(tvGregorian, 20f, 13f)))
             tv.textSize = if (big) bigSz else smallSz
-        // Info on top, then the straight countdown line (full width), then the date
+        // New card (Dec 2026): label, then name | adhan time, then the countdown box
         row.orientation = LinearLayout.VERTICAL
-        row.gravity = android.view.Gravity.CENTER_HORIZONTAL
+        row.gravity = android.view.Gravity.CENTER
         row.addView(infoV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        ring.barDp = if (big) 84 else 64
-        row.addView(ring, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.topMargin = dp(8) })
-        if (big) row.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
-        row.addView(dateV, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).also {
-            it.gravity = android.view.Gravity.CENTER_HORIZONTAL; it.topMargin = dp(8) })
+        heroNewCard()
         findViewById<View>(R.id.heroRow).layoutParams = findViewById<View>(R.id.heroRow).layoutParams.also {
             it.height = if (big) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
         }
         findViewById<TextView>(R.id.btnTasbih).textSize = if (big) 24f else 21f
         // Prayer (adhan) time is bigger than the iqama line
-        findViewById<TextView>(R.id.tvHeroAdhan).textSize = if (big) 36f else 28f
-        findViewById<TextView>(R.id.tvIqamaLeft).textSize = if (big) 20f else 15f
+                findViewById<TextView>(R.id.tvIqamaLeft).textSize = if (big) 20f else 15f
         for (id in listOf(R.id.btnGo, R.id.btnJami)) {
             val v = findViewById<View>(id)
             v.layoutParams = v.layoutParams.also { it.height = if (big) ViewGroup.LayoutParams.MATCH_PARENT else dp(80) }

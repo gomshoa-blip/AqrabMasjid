@@ -125,53 +125,116 @@ struct ContentView: View {
 
     // MARK: - Top card
 
-    /// Driver-first: one big card with only the coming prayer, readable at a glance.
+    /// Top row: qibla on the right, name + gold pin logo in the middle.
+    private var topBar: some View {
+        HStack {
+            Button { web = WebPage(url: Links.qibla) } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "location.fill").font(.system(size: 14, weight: .bold)).scaleEffect(x: -1, y: 1)
+                    Text("القبلة").font(.clear(16))
+                }
+                .foregroundColor(.white).padding(.horizontal, 13).frame(height: 38)
+                .background(Capsule().fill(Color.black.opacity(0.25)))
+                .overlay(Capsule().stroke(Color(red: 0.89, green: 0.75, blue: 0.39), lineWidth: 1.5))
+            }
+            Spacer(minLength: 4)
+            HStack(spacing: 6) {
+                VStack(spacing: 4) {
+                    Text("أقرب مسجد").font(.clear(24)).foregroundColor(.white).lineLimit(1)
+                    LinearGradient(colors: [.clear, .brandGold, .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(height: 3).clipShape(Capsule())
+                }.fixedSize()
+                MosquePin().frame(width: 36, height: 40)
+            }
+            Spacer(minLength: 4)
+            Color.clear.frame(width: 84, height: 38)
+        }
+        .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 14)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Color(red: 0.04, green: 0.29, blue: 0.20)))
+        .overlay(alignment: .bottom) { Capsule().fill(Color(red: 0.89, green: 0.75, blue: 0.39)).frame(height: 3).padding(.horizontal, 6) }
+    }
+
+    /// Prayer card: name on the right, adhan time on the left, countdown box under them.
     private var topCard: some View {
-        VStack(spacing: 8) {
-            if let l = loc, let st = PrayerCalc.status(lat: l.lat, lng: l.lng, now: now) {
-                Text(st.isCurrent ? "حان الآن وقت" : "الصلاة القادمة")
-                    .font(.clear(20)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79))
-                Text(st.time.prayer.ar)
-                    .font(.royal(64))
-                    .foregroundStyle(LinearGradient(colors: [Color(red: 1, green: 0.96, blue: 0.78), Color(red: 0.96, green: 0.83, blue: 0.42), Color(red: 0.78, green: 0.57, blue: 0.06)], startPoint: .top, endPoint: .bottom))
-                    .shadow(color: .black.opacity(0.45), radius: 2, y: 2)
-                    .minimumScaleFactor(0.6).lineLimit(1)
-                if st.isCurrent {
-                    let toIqama = st.time.iqama.timeIntervalSince(now)
-                    Text(toIqama > 0 ? "الإقامة بعد \(PrayerCalc.fmtLeft(toIqama))" : "أُقيمت الصلاة")
-                        .font(.clear(32)).foregroundColor(.brandGold)
-                        .minimumScaleFactor(0.6).lineLimit(1)
+        VStack(spacing: 12) {
+            topBar
+            VStack(spacing: 12) {
+                if let l = loc, let st = PrayerCalc.status(lat: l.lat, lng: l.lng, now: now) {
+                    nameRow(isCurrent: st.isCurrent, name: st.time.prayer.ar, adhan: st.time.adhan)
+                    countdownBox(isCurrent: st.isCurrent, adhan: st.time.adhan, iqama: st.time.iqama)
                 } else {
-                    Text("بعد \(PrayerCalc.fmtLeft(st.time.adhan.timeIntervalSince(now)))")
-                        .font(.clear(38)).foregroundColor(.brandGold)
-                        .minimumScaleFactor(0.6).lineLimit(1)
+                    Text("حدّث موقعك لعرض المواقيت").font(.clear(22)).foregroundColor(.white)
                 }
-                HStack(spacing: 18) {
-                    labelTime("الأذان", st.time.adhan)
-                    Rectangle().fill(Color.brandGold.opacity(0.7)).frame(width: 1, height: 36)
-                    labelTime("الإقامة", st.time.iqama)
-                }
-                .padding(.top, 4)
-                Text(PrayerCalc.hijriText(now)).font(.clear(15)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79).opacity(0.85))
-            } else {
-                Text("حدّث موقعك لعرض المواقيت").font(.clear(22)).foregroundColor(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(16)
+            .background(LinearGradient(colors: [Color(red: 0.05, green: 0.35, blue: 0.25), Color(red: 0.03, green: 0.22, blue: 0.15), Color(red: 0.02, green: 0.16, blue: 0.11)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing))
+            .clipShape(RoundedRectangle(cornerRadius: 22))
+            .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.brandGold.opacity(0.55), lineWidth: 1.5))
+            .shadow(color: .black.opacity(0.3), radius: 12, y: 8)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Label tag, then the prayer name and its adhan time in one row.
+    private func nameRow(isCurrent: Bool, name: String, adhan: Date) -> some View {
+        let tag = RoundedRectangle(cornerRadius: 12)
+        let cream = Color(red: 1, green: 0.95, blue: 0.79)
+        return VStack(spacing: 12) {
+            Text(isCurrent ? "دخل وقت صلاة" : "الصلاة القادمة")
+                .font(.clear(17)).foregroundColor(cream)
+                .padding(.horizontal, 14).padding(.vertical, 4)
+                .background(tag.fill(Color.black.opacity(0.2)))
+                .overlay(tag.stroke(Color.brandGold.opacity(0.7), lineWidth: 1.5))
+            HStack(spacing: 16) {
+                Text(name).font(.royal(60)).foregroundColor(.white).minimumScaleFactor(0.5).lineLimit(1)
+                Rectangle().fill(Color.brandGold.opacity(0.5)).frame(width: 1.5, height: 60)
+                timeText(adhan)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 44).padding(.bottom, 28).padding(.horizontal, 20)
-        .background(
-            RadialGradient(colors: [Color(red: 0.10, green: 0.56, blue: 0.41), Color(red: 0.04, green: 0.29, blue: 0.22), Color(red: 0.02, green: 0.14, blue: 0.10)],
-                           center: .top, startRadius: 10, endRadius: 420))
-        .overlay(alignment: .top) {
-            Text("۞").font(.system(size: 28)).foregroundColor(.brandGold).padding(.top, 10)
-                .shadow(color: Color.brandGold.opacity(0.5), radius: 6).accessibilityHidden(true)
+    }
+
+    /// Countdown box: white to the adhan, red to the iqama.
+    private func countdownBox(isCurrent: Bool, adhan: Date, iqama: Date) -> some View {
+        let red: Bool = isCurrent
+        let toIq: TimeInterval = iqama.timeIntervalSince(now)
+        let label: String
+        let value: String
+        if !red { label = "متبقي على الأذان"; value = clock(adhan.timeIntervalSince(now)) }
+        else if toIq > 0 { label = "تبقى على الإقامة"; value = clock(toIq) }
+        else { label = "أقيمت الصلاة"; value = "" }
+        let fg: Color = red ? Color(red: 1, green: 0.30, blue: 0.31) : Color.white
+        let bg: Color = red ? Color(red: 0.67, green: 0.08, blue: 0.12).opacity(0.18) : Color.white.opacity(0.08)
+        let edge: Color = red ? Color(red: 1, green: 0.35, blue: 0.37) : Color.brandGold.opacity(0.6)
+        let shape = RoundedRectangle(cornerRadius: 12)
+        return HStack(spacing: 16) {
+            Text(label)
+            if !value.isEmpty { Text(value).environment(\.layoutDirection, .leftToRight) }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 26))
-        .overlay(RoundedRectangle(cornerRadius: 26).stroke(Color(red: 0.83, green: 0.69, blue: 0.22), lineWidth: 2.5))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.brandGold, lineWidth: 1.5).padding(7))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.brandGold.opacity(0.6), style: StrokeStyle(lineWidth: 0.9, dash: [6, 4])).padding(11))
-        .shadow(color: .black.opacity(0.3), radius: 12, y: 8)
-        .accessibilityElement(children: .combine)
+        .font(.clear(22)).monospacedDigit().foregroundColor(fg)
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity).padding(.vertical, 8)
+        .background(shape.fill(bg))
+        .overlay(shape.stroke(edge, lineWidth: 1.5))
+    }
+
+    /// Adhan time in gold, with a small ص / م.
+    private func timeText(_ d: Date) -> some View {
+        let s = PrayerCalc.fmtTime(d)
+        let parts = s.split(separator: " ", maxSplits: 1).map(String.init)
+        return HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(parts.first ?? s).font(.clear(52))
+            if parts.count > 1 { Text(parts[1]).font(.clear(24)) }
+        }
+        .foregroundColor(.brandGold).lineLimit(1).minimumScaleFactor(0.5)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    /// h:mm:ss countdown.
+    private func clock(_ t: TimeInterval) -> String {
+        let s = max(0, Int(t)), h = s / 3600, m = (s / 60) % 60, x = s % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, x) : String(format: "%02d:%02d", m, x)
     }
 
     private static let gregFmt: DateFormatter = {
@@ -188,6 +251,18 @@ struct ContentView: View {
 
     // MARK: - Times table
 
+    private func timeRow(_ t: PrayerTime, on: Bool) -> some View {
+        let bg: Color = on ? Color.rowOn : Color.clear
+        return HStack {
+            cell(t.prayer.ar, bold: on)
+            cell(PrayerCalc.fmtTime(t.adhan), bold: on)
+            cell(PrayerCalc.fmtTime(t.iqama), bold: on)
+        }
+        .padding(.vertical, 8)
+        .background(bg)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+    }
+
     private var timesCard: some View {
         VStack(spacing: 6) {
             if let l = loc, let day = PrayerCalc.day(lat: l.lat, lng: l.lng, day: now) {
@@ -195,16 +270,7 @@ struct ContentView: View {
                 HStack {
                     cell("الصلاة", header: true); cell("الأذان", header: true); cell("الإقامة", header: true)
                 }
-                ForEach(day.list) { t in
-                    HStack {
-                        cell(t.prayer.ar, bold: t.prayer == hl)
-                        cell(PrayerCalc.fmtTime(t.adhan), bold: t.prayer == hl)
-                        cell(PrayerCalc.fmtTime(t.iqama), bold: t.prayer == hl)
-                    }
-                    .padding(.vertical, 8)
-                    .background(t.prayer == hl ? Color.rowOn : Color.clear)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
+                ForEach(day.list) { t in timeRow(t, on: t.prayer == hl) }
                 // Hijri date, Gregorian date, then the calculation method (before the iqama button)
                 Text(PrayerCalc.hijriText(now)).font(.subheadline.bold()).foregroundColor(.brandGreen).padding(.top, 6)
                 Text(Self.gregFmt.string(from: now) + " م").font(.subheadline.bold()).foregroundColor(.primary)

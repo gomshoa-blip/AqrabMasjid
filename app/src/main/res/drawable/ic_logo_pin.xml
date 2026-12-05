@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gold pin with a mosque dome and minaret (top row logo) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="58dp" android:viewportWidth="48" android:viewportHeight="58">
+    <path android:pathData="M24,56C22,56 4,38 4,23a20,20 0,0 1,40 0c0,15 -18,33 -20,33z">
+        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
+            <gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="56">
+                <item android:offset="0" android:color="#FFFBE59A"/>
+                <item android:offset="1" android:color="#FFB8901E"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#0B4A34" android:pathData="M24,8a15,15 0,1 1,0 30a15,15 0,1 1,0 -30z"/>
+    <path android:fillColor="#F6D46B" android:pathData="M14,33v-5a8,8 0,0 1,16 0v5z"/>
+    <path android:fillColor="#F6D46B" android:pathData="M21.5,15h1.5v5h-1.5z"/>
+    <path android:fillColor="#F6D46B" android:pathData="M31,17h3v16h-3z"/>
+    <path android:fillColor="#F6D46B" android:pathData="M30.5,17h4l-2,-5z"/>
+</vector>
