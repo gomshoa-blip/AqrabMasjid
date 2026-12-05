@@ -171,25 +171,7 @@ struct ContentView: View {
                         Rectangle().fill(Color.brandGold.opacity(0.5)).frame(width: 1.5, height: 60)
                         timeText(st.time.adhan)
                     }
-                    let red = st.isCurrent
-                    let toIq = st.time.iqama.timeIntervalSince(now)
-                    HStack(spacing: 16) {
-                        if !red {
-                            Text("متبقي على الأذان")
-                            Text(clock(st.time.adhan.timeIntervalSince(now))).environment(\.layoutDirection, .leftToRight)
-                        } else if toIq > 0 {
-                            Text("تبقى على الإقامة")
-                            Text(clock(toIq)).environment(\.layoutDirection, .leftToRight)
-                        } else {
-                            Text("أقيمت الصلاة")
-                        }
-                    }
-                    .font(.clear(22)).monospacedDigit()
-                    .foregroundColor(red ? Color(red: 1, green: 0.30, blue: 0.31) : .white)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity).padding(.vertical, 8)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(red ? Color(red: 0.67, green: 0.08, blue: 0.12).opacity(0.18) : Color.white.opacity(0.08)))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(red ? Color(red: 1, green: 0.35, blue: 0.37) : Color.brandGold.opacity(0.6), lineWidth: 1.5))
+                    countdownBox(isCurrent: st.isCurrent, adhan: st.time.adhan, iqama: st.time.iqama)
                 } else {
                     Text("حدّث موقعك لعرض المواقيت").font(.clear(22)).foregroundColor(.white)
                 }
@@ -203,6 +185,30 @@ struct ContentView: View {
             .shadow(color: .black.opacity(0.3), radius: 12, y: 8)
             .accessibilityElement(children: .combine)
         }
+    }
+
+    /// Countdown box: white to the adhan, red to the iqama.
+    private func countdownBox(isCurrent: Bool, adhan: Date, iqama: Date) -> some View {
+        let red: Bool = isCurrent
+        let toIq: TimeInterval = iqama.timeIntervalSince(now)
+        let label: String
+        let value: String
+        if !red { label = "متبقي على الأذان"; value = clock(adhan.timeIntervalSince(now)) }
+        else if toIq > 0 { label = "تبقى على الإقامة"; value = clock(toIq) }
+        else { label = "أقيمت الصلاة"; value = "" }
+        let fg: Color = red ? Color(red: 1, green: 0.30, blue: 0.31) : Color.white
+        let bg: Color = red ? Color(red: 0.67, green: 0.08, blue: 0.12).opacity(0.18) : Color.white.opacity(0.08)
+        let edge: Color = red ? Color(red: 1, green: 0.35, blue: 0.37) : Color.brandGold.opacity(0.6)
+        let shape = RoundedRectangle(cornerRadius: 12)
+        return HStack(spacing: 16) {
+            Text(label)
+            if !value.isEmpty { Text(value).environment(\.layoutDirection, .leftToRight) }
+        }
+        .font(.clear(22)).monospacedDigit().foregroundColor(fg)
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity).padding(.vertical, 8)
+        .background(shape.fill(bg))
+        .overlay(shape.stroke(edge, lineWidth: 1.5))
     }
 
     /// Adhan time in gold, with a small ص / م.
