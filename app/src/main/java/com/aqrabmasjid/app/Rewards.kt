@@ -76,7 +76,7 @@ object Rewards {
                 L.t("من راح في الساعة الأولى فكأنما قرّب بدنة. اغتسل، والبس أحسن ثيابك، واقرأ سورة الكهف.",
                     "Who goes in the first hour is as if he offered a camel. Take a bath, wear your best, read Surah Al-Kahf.")
             "raw" -> L.t("🤲 السنن الرواتب", "🤲 Sunnah prayers") to
-                L.t("١٢ ركعة في اليوم والليلة: بيت في الجنة. لا تنسَ ركعتين بعد الظهر.",
+                L.t("12 ركعة في اليوم والليلة: بيت في الجنة. لا تنسَ ركعتين بعد الظهر.",
                     "12 rak'ahs a day: a house in Paradise. Don't forget 2 after Dhuhr.")
             else -> L.t("🌿 سجّل أجور يومك", "🌿 Log today's rewards") to
                 L.t("دقيقة واحدة: صلواتك في المسجد، الرواتب، القرآن، الأذكار.",

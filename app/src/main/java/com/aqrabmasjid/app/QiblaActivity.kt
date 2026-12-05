@@ -623,7 +623,7 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
             val msg = when {
                 q == null && locating -> L.t("جاري تحديد موقعك…", "Finding your location…")
                 q == null -> L.t("حدد موقعك أولًا", "Choose your location first")
-                walk && !hasHeading -> L.t("امشِ للأمام ١٥ خطوة والجوال أمامك", "Walk forward 15 steps, phone in front")
+                walk && !hasHeading -> L.t("امشِ للأمام 15 خطوة والجوال أمامك", "Walk forward 15 steps, phone in front")
                 compassMode == 0 && !walk -> L.t("جهازك بدون بوصلة", "This device has no compass")
                 !hasHeading -> L.t("جاري قراءة البوصلة…", "Reading the compass…")
                 aligned -> L.t("أنت باتجاه القبلة ✓", "You are facing the Qibla ✓")

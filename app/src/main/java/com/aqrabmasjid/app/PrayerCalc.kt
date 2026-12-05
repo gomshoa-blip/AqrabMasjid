@@ -94,7 +94,7 @@ object PrayerCalc {
     fun hijriText(millis: Long): String {
         val f = android.icu.text.DateFormat.getDateInstance(
             android.icu.text.DateFormat.LONG,
-            ULocale(L.icu + "@calendar=islamic-umalqura")
+            ULocale(L.icu + (if ('@' in L.icu) ";" else "@") + "calendar=islamic-umalqura")
         )
         return f.format(Date(adj(millis)))
     }
@@ -112,8 +112,8 @@ object PrayerCalc {
         Calc("QATAR", "قطر", "Qatar") { CalculationMethod.QATAR.parameters },
         Calc("SINGAPORE", "سنغافورة", "Singapore") { CalculationMethod.SINGAPORE.parameters },
         Calc("MOONSIGHTING", "لجنة رؤية الهلال", "Moonsighting Committee") { CalculationMethod.MOON_SIGHTING_COMMITTEE.parameters },
-        Calc("FR15", "فرنسا ١٥°", "France 15°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 15.0; it.ishaAngle = 15.0 } },
-        Calc("UOIF12", "فرنسا UOIF ١٢°", "France UOIF 12°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 12.0; it.ishaAngle = 12.0 } }
+        Calc("FR15", "فرنسا 15°", "France 15°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 15.0; it.ishaAngle = 15.0 } },
+        Calc("UOIF12", "فرنسا UOIF 12°", "France UOIF 12°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 12.0; it.ishaAngle = 12.0 } }
     )
     /** The method of the user's country (the default). */
     fun countryKey(c: Context, lat: Double, lng: Double): String {
@@ -185,8 +185,8 @@ object PrayerCalc {
 
     /** Time zone of a city chosen by hand (null = the phone's zone). */
     @Volatile var viewTz: java.util.TimeZone? = null
-    fun fmtTime(millis: Long): String =
-        SimpleDateFormat("h:mm a", L.locale).also { f -> viewTz?.let { f.timeZone = it } }.format(Date(millis))
+    fun fmtTime(millis: Long): String = L.latin(
+        SimpleDateFormat("h:mm a", L.locale).also { f -> viewTz?.let { f.timeZone = it } }.format(Date(millis)))
 
     fun fmtLeft(ms: Long): String {
         val totalMin = ((ms + MIN - 1) / MIN).coerceAtLeast(0)
