@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Big gold «أقرب مسجد» button of the prayer widget (raised look: darker edge at the bottom) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#B8892E" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+    <item android:bottom="3dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#FBE29A" android:endColor="#E9BE52" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+</layer-list>

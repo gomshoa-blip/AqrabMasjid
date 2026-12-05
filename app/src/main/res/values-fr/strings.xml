@@ -11,12 +11,7 @@
     <string name="w_left">restant</string>
     <string name="w_go">🕌 Mosquée la plus proche</string>
     <string name="widget_mini_name">Prochaine prière – petit</string>
-    <string name="widget_round_name">Cercle de prière</string>
     <string name="widget_strip_name">Aujourd\'hui – bande</string>
     <string name="widget_mini_desc">Prochaine prière et compteur</string>
-    <string name="widget_round_desc">Un cercle avec la prochaine prière</string>
     <string name="widget_strip_desc">Les cinq prières sur une ligne</string>
-    <string name="widget_khatma_name">Ma khatma</string>
-    <string name="widget_khatma_desc">Avancement de la khatma ; touche pour continuer</string>
-    <string name="w_khatma_title">📖 Ma khatma</string>
 </resources>

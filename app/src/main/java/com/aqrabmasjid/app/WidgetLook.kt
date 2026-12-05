@@ -2,14 +2,10 @@ package com.aqrabmasjid.app
 
 import android.content.Context
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RectF
 
 /**
  * Widget look, chosen by the user (Section 7):
- * style: simple / glass / geo (Islamic geometric). The progress ring is the round widget.
+ * style: simple / glass / geo (Islamic geometric).
  * mode: auto / dark / light. accent: gold / green / white / blue. big: bigger text.
  */
 object WidgetLook {
@@ -54,36 +50,10 @@ object WidgetLook {
         }
     }
 
-    /** Background of the round widget. */
-    fun roundBg(c: Context): Int {
-        val d = dark(c)
-        return when (style(c)) {
-            "glass" -> if (d) R.drawable.widget_round_glass_dark else R.drawable.widget_round_glass_light
-            else -> if (d) R.drawable.widget_round_bg else R.drawable.widget_round_light
-        }
-    }
 
     fun rowOn(c: Context): Int = if (dark(c)) R.drawable.widget_row_on else R.drawable.widget_row_on_light
 
     /** Text size: normal or 20% bigger. */
     fun sp(c: Context, base: Float): Float = if (big(c)) base * 1.2f else base
 
-    /** The progress ring: full = all the time left, empty = time is up. */
-    fun ring(c: Context, frac: Float): Bitmap {
-        val s = 300
-        val b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
-        val cv = Canvas(b)
-        val acc = pal(c).accent
-        val w = 18f
-        val r = RectF(w, w, s - w, s - w)
-        val pt = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; strokeWidth = w; strokeCap = Paint.Cap.ROUND
-        }
-        pt.color = (acc and 0x00FFFFFF) or 0x40000000
-        cv.drawArc(r, 0f, 360f, false, pt)
-        pt.color = acc
-        val f = frac.coerceIn(0f, 1f)
-        if (f > 0f) cv.drawArc(r, -90f, 360f * f, false, pt)
-        return b
-    }
 }

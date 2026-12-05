@@ -135,6 +135,35 @@ object Prefs {
             .apply()
     }
 
+    /**
+     * Driving time and road distance to the nearest mosque (fastest by car), for the prayer widget.
+     * Saved with the place it was worked out from, so the widget only uses it while you are still there.
+     */
+    fun saveNearestRoute(c: Context, lat: Double, lng: Double, minutes: Int?, roadKm: Double?) {
+        p(c).edit()
+            .putString("nr_lat", lat.toString()).putString("nr_lng", lng.toString())
+            .putInt("nr_min", minutes ?: -1)
+            .putString("nr_km", roadKm?.toString() ?: "")
+            .putLong("nr_t", System.currentTimeMillis())
+            .apply()
+    }
+
+    /** (minutes, road km) if worked out within 300 m of [lat],[lng] in the last 2 hours. */
+    fun nearestRoute(c: Context, lat: Double, lng: Double): Pair<Int?, Double?>? {
+        val sp = p(c)
+        if (System.currentTimeMillis() - sp.getLong("nr_t", 0L) > 2 * 60 * 60 * 1000L) return null
+        val la = sp.getString("nr_lat", null)?.toDoubleOrNull() ?: return null
+        val ln = sp.getString("nr_lng", null)?.toDoubleOrNull() ?: return null
+        if (MosqueRepo.distanceKm(lat, lng, la, ln) > 0.3) return null
+        val m = sp.getInt("nr_min", -1).takeIf { it > 0 }
+        val km = sp.getString("nr_km", "")?.toDoubleOrNull()
+        return m to km
+    }
+
+    /** When the widget last searched for the nearest mosque by itself. */
+    fun widgetSearchTime(c: Context): Long = p(c).getLong("nr_ws", 0L)
+    fun setWidgetSearchTime(c: Context) = p(c).edit().putLong("nr_ws", System.currentTimeMillis()).apply()
+
     fun nearest(c: Context): Mosque? {
         val sp = p(c)
         val name = sp.getString("n_name", null) ?: return null

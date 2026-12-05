@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home screen widget, two columns:
-     - first column (right in Arabic, about 60%): next prayer, adhan + iqama, live countdown
-     - second column: clock, day and dates, "nearest mosque" button (opens Google Maps)
+<!-- Prayer widget, two halves:
+     - first half (right in Arabic): ONE prayer — name, adhan time, iqama time, countdown
+       (counts to the adhan, then switches by itself to count to the iqama)
+     - second half: a big «أقرب مسجد» button with the distance and driving time inside it
      Texts grow and shrink with the widget size (autoSize). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/wRoot"
@@ -10,41 +11,27 @@
     android:background="@drawable/widget_bg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="10dp"
-    android:paddingEnd="10dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:padding="8dp">
 
-    <!-- Next prayer -->
+    <!-- Half 1: the prayer -->
     <LinearLayout
+        android:id="@+id/wPrayer"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="3"
+        android:layout_weight="1"
         android:gravity="center"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/wLabel"
-            android:text="@string/w_label"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="20sp"
-            android:autoSizeMinTextSize="11sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#F6D46B"
-            android:textStyle="bold" />
+        android:orientation="vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
 
         <TextView
             android:id="@+id/wName"
             android:text="@string/w_name"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="2.8"
-            android:autoSizeMaxTextSize="72sp"
-            android:autoSizeMinTextSize="22sp"
+            android:layout_weight="2.4"
+            android:autoSizeMaxTextSize="44sp"
+            android:autoSizeMinTextSize="18sp"
             android:autoSizeTextType="uniform"
             android:gravity="center"
             android:includeFontPadding="false"
@@ -53,12 +40,12 @@
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/wTimes"
-            android:text="@string/w_times"
+            android:id="@+id/wAdhan"
+            android:text="@string/w_adhan"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1.2"
-            android:autoSizeMaxTextSize="20sp"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="17sp"
             android:autoSizeMinTextSize="10sp"
             android:autoSizeTextType="uniform"
             android:gravity="center"
@@ -66,33 +53,43 @@
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
 
-        <LinearLayout
-            android:id="@+id/wLeftRow"
+        <TextView
+            android:id="@+id/wIqama"
+            android:text="@string/w_iqama"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1.8"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="17sp"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeTextType="uniform"
             android:gravity="center"
-            android:orientation="horizontal">
+            android:maxLines="1"
+            android:textColor="#CFE8DC"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/wLeftLabel"
-                android:text="@string/w_left"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:textColor="#F6D46B"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+        <TextView
+            android:id="@+id/wLeftLabel"
+            android:text="@string/w_left"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="2dp"
+            android:autoSizeMaxTextSize="15sp"
+            android:autoSizeMinTextSize="9sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#F6D46B"
+            android:textStyle="bold" />
 
-            <Chronometer
-                android:id="@+id/wChrono"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:textColor="#F6D46B"
-                android:textSize="30sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <Chronometer
+            android:id="@+id/wChrono"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:textColor="#F6D46B"
+            android:textSize="26sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <!-- Divider. Widgets only allow some view types: FrameLayout is allowed, a plain View is not -->
@@ -101,89 +98,61 @@
         android:layout_height="match_parent"
         android:layout_marginStart="6dp"
         android:layout_marginEnd="6dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
         android:background="@drawable/widget_divider" />
 
-    <!-- Clock, dates, nearest mosque -->
+    <!-- Half 2: big «أقرب مسجد» button, distance and time inside it -->
     <LinearLayout
+        android:id="@+id/wGo"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="2"
+        android:layout_weight="1"
+        android:background="@drawable/widget_go"
         android:gravity="center"
-        android:orientation="vertical">
-
-        <TextClock
-            android:id="@+id/wClock"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="2"
-            android:autoSizeMaxTextSize="44sp"
-            android:autoSizeMinTextSize="16sp"
-            android:autoSizeTextType="uniform"
-            android:format12Hour="h:mm"
-            android:format24Hour="H:mm"
-            android:gravity="center"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+        android:orientation="vertical"
+        android:padding="8dp">
 
         <TextView
-            android:id="@+id/wDay"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="16sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#CFE8DC"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/wHijri"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="15sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#F6D46B" />
-
-        <TextView
-            android:id="@+id/wGreg"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="14sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#CFE8DC" />
-
-        <TextView
-            android:id="@+id/wGo"
+            android:id="@+id/wGoTitle"
             android:text="@string/w_go"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="2"
-            android:layout_marginTop="4dp"
+            android:layout_weight="1.6"
+            android:autoSizeMaxTextSize="24sp"
+            android:autoSizeMinTextSize="12sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#0A3A2B"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/wGoDist"
+            android:text="@string/w_go_dist"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:autoSizeMaxTextSize="18sp"
             android:autoSizeMinTextSize="10sp"
             android:autoSizeTextType="uniform"
-            android:background="@drawable/widget_pill"
             android:gravity="center"
             android:maxLines="1"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
-            android:textColor="#0A4A37"
+            android:textColor="#0A3A2B"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/wGoTime"
+            android:text="@string/w_go_time"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="18sp"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#0A3A2B"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

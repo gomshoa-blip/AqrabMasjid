@@ -13,15 +13,13 @@ import android.view.View
 import android.widget.RemoteViews
 
 /**
- * Home screen widgets (5 shapes and sizes):
- * - NextPrayerWidget: next prayer, adhan + iqama, live countdown, "nearest mosque" button.
+ * Home screen widgets (3 shapes and sizes):
+ * - NextPrayerWidget: two halves — one prayer (name, adhan, iqama, countdown that moves from
+ *   adhan to iqama by itself) and a big «أقرب مسجد» button with distance and driving time inside.
  * - DayPrayerWidget: today's five prayers, the coming one highlighted.
  * - MiniPrayerWidget: small box, next prayer + big counter (1x1 to 3x2).
- * - RoundPrayerWidget: a circle with the next prayer + big counter.
  * - StripPrayerWidget: wide light strip, the five prayers in one row.
- * - KhatmaWidget: khatma progress, tap to open the mushaf where you stopped.
  * Look (style, light/dark, color, text size) comes from WidgetLook, chosen in WidgetLookActivity.
- * The round widget has a progress ring that empties as the time to adhan / iqama runs out.
  * The countdown is a Chronometer, so it ticks by itself without waking the app.
  * The widgets are refreshed at each adhan / iqama (alarm below), and every 30 minutes by Android.
  */
@@ -39,28 +37,16 @@ object PrayerWidgets {
             val nextIds = wm.getAppWidgetIds(ComponentName(app, NextPrayerWidget::class.java))
             val dayIds = wm.getAppWidgetIds(ComponentName(app, DayPrayerWidget::class.java))
             val miniIds = wm.getAppWidgetIds(ComponentName(app, MiniPrayerWidget::class.java))
-            val roundIds = wm.getAppWidgetIds(ComponentName(app, RoundPrayerWidget::class.java))
             val stripIds = wm.getAppWidgetIds(ComponentName(app, StripPrayerWidget::class.java))
-            val khIds = wm.getAppWidgetIds(ComponentName(app, KhatmaWidget::class.java))
-            if (khIds.isNotEmpty()) wm.updateAppWidget(khIds, khatmaViews(app))
-            if (nextIds.isEmpty() && dayIds.isEmpty() && miniIds.isEmpty() && roundIds.isEmpty() && stripIds.isEmpty()) return
-            if (nextIds.isNotEmpty()) wm.updateAppWidget(nextIds, nextViews(app))
+            if (nextIds.isEmpty() && dayIds.isEmpty() && miniIds.isEmpty() && stripIds.isEmpty()) return
+            if (nextIds.isNotEmpty()) {
+                wm.updateAppWidget(nextIds, nextViews(app))
+                refreshNearest(app)
+            }
             if (dayIds.isNotEmpty()) wm.updateAppWidget(dayIds, dayViews(app))
             if (miniIds.isNotEmpty()) wm.updateAppWidget(miniIds, counterViews(app, R.layout.widget_mini, R.id.mRoot, R.id.mLabel, R.id.mName, R.id.mChrono, R.id.mTime))
-            if (roundIds.isNotEmpty()) wm.updateAppWidget(roundIds, counterViews(app, R.layout.widget_round, R.id.rRoot, R.id.rLabel, R.id.rName, R.id.rChrono, R.id.rTime))
             if (stripIds.isNotEmpty()) wm.updateAppWidget(stripIds, stripViews(app))
-            scheduleTick(app, roundIds.isNotEmpty())
-        } catch (_: Exception) {
-        }
-    }
-
-    /** Only the khatma widget (called by the mushaf page after each page read). */
-    fun updateKhatma(c: Context) {
-        try {
-            val app = c.applicationContext
-            val wm = AppWidgetManager.getInstance(app)
-            val ids = wm.getAppWidgetIds(ComponentName(app, KhatmaWidget::class.java))
-            if (ids.isNotEmpty()) wm.updateAppWidget(ids, khatmaViews(app))
+            scheduleTick(app)
         } catch (_: Exception) {
         }
     }
@@ -79,11 +65,11 @@ object PrayerWidgets {
         return if (!st.isCurrent) {
             // Friday: the khutbah starts with the Jumuah adhan
             Now(L.t("الصلاة القادمة", "Next prayer"), t.pname, t.adhan, t.iqama,
-                t.adhan, if (t.isJumuah) L.t("متبقي للخطبة", "to khutbah") else L.t("متبقي للأذان", "to adhan"),
+                t.adhan, if (t.isJumuah) L.t("متبقي على الخطبة", "Time left to khutbah") else L.t("متبقي على الأذان", "Time left to adhan"),
                 t.prayer, t.adhan)
         } else if (t.iqama > now) {
             Now(L.t("دخل وقت صلاة", "It is now time for"), t.pname, t.adhan, t.iqama,
-                t.iqama, L.t("تبقى على الإقامة", "to iqama"), t.prayer, t.iqama)
+                t.iqama, L.t("تبقى على الإقامة", "Time left to iqama"), t.prayer, t.iqama)
         } else {
             Now(L.t("أقيمت الصلاة", "Prayer has started"), t.pname, t.adhan, t.iqama,
                 null, "", t.prayer, maxOf(t.adhan, t.iqama) + 10 * MIN)
@@ -95,13 +81,38 @@ object PrayerWidgets {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
-    /** One tap: Google Maps opens straight on the mosques around the user (search "مسجد"). */
-    private fun openMosques(c: Context): PendingIntent {
-        val geo = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("geo:0,0?q=" + android.net.Uri.encode("مسجد")))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val maps = Intent(geo).setPackage("com.google.android.apps.maps")
-        val i = if (maps.resolveActivity(c.packageManager) != null) maps else geo
-        return PendingIntent.getActivity(c, 402, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    /** One tap: the «أقرب مسجد» page (mosques sorted by driving minutes; tap one to open Google Maps). */
+    private fun openMosques(c: Context): PendingIntent = PendingIntent.getActivity(
+        c, 402, Intent(c, MosquesActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    /**
+     * Keeps the distance / time in the widget button fresh without opening the app:
+     * at most every 20 minutes, look up the mosques near the saved place and the fastest one by car.
+     */
+    @Volatile private var searching = false
+    private fun refreshNearest(c: Context) {
+        val loc = Prefs.location(c) ?: return
+        if (searching || Prefs.nearestRoute(c, loc.first, loc.second) != null) return
+        if (System.currentTimeMillis() - Prefs.widgetSearchTime(c) < 20 * MIN) return
+        Prefs.setWidgetSearchTime(c)
+        searching = true
+        try {
+            MosqueRepo.nearby(c, loc.first, loc.second) { result ->
+                if (result.isNullOrEmpty()) { searching = false; return@nearby }
+                val top = result.take(10)
+                RouteTimes.get(loc.first, loc.second, null, top) { info ->
+                    searching = false
+                    val best = top.zip(info).minWithOrNull(compareBy(
+                        { it.second.minutes ?: Int.MAX_VALUE }, { it.first.distKm })) ?: return@get
+                    Prefs.saveNearest(c, best.first)
+                    Prefs.saveNearestRoute(c, loc.first, loc.second, best.second.minutes, best.second.roadKm)
+                    updateAll(c)
+                }
+            }
+        } catch (_: Exception) { searching = false }
     }
 
     private fun setChrono(v: RemoteViews, id: Int, target: Long?) {
@@ -120,7 +131,6 @@ object PrayerWidgets {
         acc.forEach { v.setTextColor(it, p.accent) }
     }
 
-    private fun num(n: Int): String = java.text.NumberFormat.getIntegerInstance(L.locale).format(n)
 
     private fun size(v: RemoteViews, c: Context, id: Int, base: Float) =
         v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, WidgetLook.sp(c, base))
@@ -128,37 +138,55 @@ object PrayerWidgets {
     fun nextViews(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_next)
         v.setInt(R.id.wRoot, "setBackgroundResource", WidgetLook.bg(c))
-        paint(v, c, main = intArrayOf(R.id.wName, R.id.wTimes, R.id.wClock),
-            soft = intArrayOf(R.id.wDay, R.id.wGreg),
-            acc = intArrayOf(R.id.wLabel, R.id.wLeftLabel, R.id.wChrono, R.id.wHijri))
-        size(v, c, R.id.wChrono, 30f)
-        v.setOnClickPendingIntent(R.id.wRoot, openApp(c))
+        paint(v, c, main = intArrayOf(R.id.wName, R.id.wAdhan), soft = intArrayOf(R.id.wIqama))
+        size(v, c, R.id.wChrono, 26f)
+        v.setOnClickPendingIntent(R.id.wPrayer, openApp(c))
         v.setOnClickPendingIntent(R.id.wGo, openMosques(c))
-        v.setTextViewText(R.id.wGo, L.t("🕌 أقرب مسجد", "🕌 Nearest mosque"))
-        // Day, Hijri and Gregorian dates (the clock is a TextClock and ticks by itself)
-        val nowMs = System.currentTimeMillis()
-        v.setTextViewText(R.id.wDay, java.text.SimpleDateFormat("EEEE", L.locale).format(java.util.Date(nowMs)))
-        v.setTextViewText(R.id.wHijri, PrayerCalc.hijriText(nowMs))
-        v.setTextViewText(R.id.wGreg, java.text.SimpleDateFormat("d MMMM yyyy", L.locale).format(java.util.Date(nowMs)))
+        v.setTextViewText(R.id.wGoTitle, L.t("أقرب مسجد", "Nearest mosque"))
+        nearestInButton(v, c)
         val n = now(c)
         if (n == null) {
-            v.setTextViewText(R.id.wLabel, L.t("أقرب مسجد", "Aqrab Masjid"))
             v.setTextViewText(R.id.wName, L.t("أقرب مسجد", "Aqrab Masjid"))
-            v.setTextViewText(R.id.wTimes, L.t("افتح التطبيق لتحديد موقعك", "Open the app to set your location"))
-            v.setViewVisibility(R.id.wLeftRow, View.GONE)
+            v.setTextViewText(R.id.wAdhan, L.t("افتح التطبيق", "Open the app"))
+            v.setTextViewText(R.id.wIqama, L.t("لتحديد موقعك", "to set your location"))
+            v.setViewVisibility(R.id.wLeftLabel, View.GONE)
+            v.setViewVisibility(R.id.wChrono, View.GONE)
             return v
         }
-        v.setTextViewText(R.id.wLabel, n.label)
         v.setTextViewText(R.id.wName, n.name)
-        v.setTextViewText(R.id.wTimes, L.t(
-            "الأذان ${PrayerCalc.fmtTime(n.adhan)} · الإقامة ${PrayerCalc.fmtTime(n.iqama)}",
-            "Adhan ${PrayerCalc.fmtTime(n.adhan)} · Iqama ${PrayerCalc.fmtTime(n.iqama)}"))
-        if (n.countTo != null) {
-            v.setViewVisibility(R.id.wLeftRow, View.VISIBLE)
-            v.setTextViewText(R.id.wLeftLabel, n.countLabel)
-        } else v.setViewVisibility(R.id.wLeftRow, View.GONE)
+        v.setTextViewText(R.id.wAdhan, L.t("الأذان ${PrayerCalc.fmtTime(n.adhan)}", "Adhan ${PrayerCalc.fmtTime(n.adhan)}"))
+        v.setTextViewText(R.id.wIqama, L.t("الإقامة ${PrayerCalc.fmtTime(n.iqama)}", "Iqama ${PrayerCalc.fmtTime(n.iqama)}"))
+        v.setViewVisibility(R.id.wLeftLabel, View.VISIBLE)
+        // Before adhan: counts to the adhan (main color). After adhan: counts to the iqama (red).
+        // After the iqama: «أقيمت الصلاة» for 10 minutes, then the next prayer.
+        val pal = WidgetLook.pal(c)
+        val toIqama = n.countTo != null && n.countTo == n.iqama && n.adhan <= System.currentTimeMillis()
+        val color = if (toIqama) 0xFFE5484D.toInt() else pal.main
+        v.setTextColor(R.id.wLeftLabel, color)
+        v.setTextColor(R.id.wChrono, color)
+        v.setTextViewText(R.id.wLeftLabel, if (n.countTo != null) n.countLabel else n.label)
         setChrono(v, R.id.wChrono, n.countTo)
         return v
+    }
+
+    /** Distance and driving time of the nearest mosque, inside the gold button. */
+    private fun nearestInButton(v: RemoteViews, c: Context) {
+        val loc = Prefs.location(c)
+        val m = Prefs.nearest(c)
+        if (loc == null || m == null) {
+            v.setTextViewText(R.id.wGoDist, L.t("اضغط للبحث", "Tap to search"))
+            v.setViewVisibility(R.id.wGoTime, View.GONE)
+            return
+        }
+        val route = Prefs.nearestRoute(c, loc.first, loc.second)
+        val km = route?.second ?: m.distKm
+        // No road time yet: rough guess from the straight distance (about 30 km/h in town)
+        val min = route?.first ?: maxOf(1, Math.round(m.distKm * 1.3 / 30.0 * 60).toInt())
+        val approx = route?.first == null
+        v.setTextViewText(R.id.wGoDist, MosqueRepo.fmtDistance(km))
+        v.setTextViewText(R.id.wGoTime, (if (approx) "≈ " else "") +
+            L.t("$min ${if (min in 3..10) "دقائق" else "دقيقة"} بالسيارة", "$min min by car"))
+        v.setViewVisibility(R.id.wGoTime, View.VISIBLE)
     }
 
     private val rowIds = intArrayOf(R.id.dRow0, R.id.dRow1, R.id.dRow2, R.id.dRow3, R.id.dRow4)
@@ -201,17 +229,15 @@ object PrayerWidgets {
     }
 
     /**
-     * Small and round widgets: the same big counter as the app.
+     * Small widget: the same big counter as the app.
      * Red in the last 30 min before adhan (counts down), green for 30 min after adhan (counts up).
      */
     private fun counterViews(c: Context, layout: Int, root: Int, label: Int, name: Int, chrono: Int, time: Int): RemoteViews {
         val v = RemoteViews(c.packageName, layout)
         v.setOnClickPendingIntent(root, openApp(c))
-        val round = layout == R.layout.widget_round
-        v.setInt(root, "setBackgroundResource", if (round) WidgetLook.roundBg(c) else WidgetLook.bg(c))
+        v.setInt(root, "setBackgroundResource", WidgetLook.bg(c))
         paint(v, c, main = intArrayOf(name), soft = intArrayOf(time), acc = intArrayOf(label, chrono))
         size(v, c, chrono, 22f)
-        if (round) v.setViewVisibility(R.id.rRing, View.GONE)
         val loc = Prefs.location(c)
         if (loc == null) {
             v.setTextViewText(label, L.t("أقرب مسجد", "Aqrab Masjid"))
@@ -226,17 +252,6 @@ object PrayerWidgets {
         v.setTextViewText(name, t.pname)
         v.setViewVisibility(chrono, View.VISIBLE)
         val yellow = WidgetLook.pal(c).accent; val red = yellow; val green = yellow; val gold = yellow
-        // Round widget: the ring shows the time left (last 60 min before adhan, then adhan to iqama)
-        if (round) {
-            val frac = when {
-                !st.isCurrent && t.adhan - now <= 60L * MIN -> (t.adhan - now) / (60f * MIN)
-                st.isCurrent && t.iqama > now -> (t.iqama - now).toFloat() / maxOf(1L, t.iqama - t.adhan)
-                st.isCurrent -> 0f
-                else -> 1f
-            }
-            v.setImageViewBitmap(R.id.rRing, WidgetLook.ring(c, frac))
-            v.setViewVisibility(R.id.rRing, View.VISIBLE)
-        }
         val base = SystemClock.elapsedRealtime() + (t.adhan - now)
         if (!st.isCurrent) {
             // The counter starts 60 min before adhan (Friday: counts to the start of the khutbah)
@@ -297,33 +312,8 @@ object PrayerWidgets {
         return v
     }
 
-    /** Khatma widget: data sent by the mushaf page (QuranActivity → WidgetLook prefs "kh_*"). */
-    fun khatmaViews(c: Context): RemoteViews {
-        L.init(c.applicationContext)
-        val v = RemoteViews(c.packageName, R.layout.widget_khatma)
-        v.setInt(R.id.kRoot, "setBackgroundResource", WidgetLook.bg(c))
-        paint(v, c, main = intArrayOf(R.id.kPct, R.id.kLeft), soft = intArrayOf(R.id.kKh), acc = intArrayOf(R.id.kTitle))
-        size(v, c, R.id.kLeft, 13f); size(v, c, R.id.kKh, 12f)
-        val k = Khatma.read(c)
-        val open = PendingIntent.getActivity(
-            c, 404, Intent(c, QuranActivity::class.java).putExtra("page", k.page)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        v.setOnClickPendingIntent(R.id.kRoot, open)
-        v.setOnClickPendingIntent(R.id.kGo, open)
-        v.setTextViewText(R.id.kGo, L.t("▶ أكمل من صفحة ${num(k.page)}", "▶ Continue from page ${k.page}"))
-        v.setTextViewText(R.id.kKh, L.t("الختمة ${num(k.khPct)}٪ · ختمات ${num(k.done)}", "Khatma ${k.khPct}% · done ${k.done}"))
-        // Khatma only (the daily wird was removed)
-        v.setTextViewText(R.id.kPct, L.t("${num(k.khPct)}٪", "${k.khPct}%"))
-        v.setProgressBar(R.id.kBar, 100, k.khPct, false)
-        v.setTextViewText(R.id.kLeft, L.t("نسبة الختمة", "Khatma progress"))
-        v.setTextViewText(R.id.kKh, L.t("الختمات المكتملة: ${num(k.done)}", "Completed: ${k.done}"))
-        return v
-    }
-
     /** Refresh the widgets at the next change (adhan, iqama, end of prayer). */
-    private fun scheduleTick(c: Context, ring: Boolean = false) {
+    private fun scheduleTick(c: Context) {
         val n = now(c) ?: return
         val am = c.getSystemService(AlarmManager::class.java)
         val pi = PendingIntent.getBroadcast(
@@ -335,9 +325,6 @@ object PrayerWidgets {
         val red = n.adhan - 60L * MIN
         val change = if (red > nowMs && red < n.nextChange) red else n.nextChange
         var at = maxOf(change + 2_000, nowMs + 60_000)
-        // The ring moves: refresh every 5 minutes while it counts (last 60 min before adhan, until iqama)
-        val counting = (n.adhan - nowMs in 1..60L * MIN) || (nowMs >= n.adhan && n.iqama > nowMs)
-        if (ring && counting) at = minOf(at, nowMs + 5 * MIN)
         try {
             if (Alerts.canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, pi)
             else am.setAndAllowWhileIdle(AlarmManager.RTC, at, pi)
@@ -362,14 +349,8 @@ class MiniPrayerWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, wm: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(c)
 }
 
-class RoundPrayerWidget : AppWidgetProvider() {
-    override fun onUpdate(c: Context, wm: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(c)
-}
 
 class StripPrayerWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, wm: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(c)
 }
 
-class KhatmaWidget : AppWidgetProvider() {
-    override fun onUpdate(c: Context, wm: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(c)
-}

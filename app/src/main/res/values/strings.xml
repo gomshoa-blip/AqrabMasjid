@@ -3,20 +3,19 @@
     <string name="app_name">أقرب مسجد</string>
     <string name="widget_next_name">الصلاة القادمة</string>
     <string name="widget_day_name">مواقيت اليوم</string>
-    <string name="widget_next_desc">الصلاة القادمة والوقت المتبقي، وزر أقرب مسجد</string>
+    <string name="widget_next_desc">الصلاة القادمة والعداد، وزر أقرب مسجد مع المسافة والوقت</string>
     <string name="widget_day_desc">مواقيت الصلوات الخمس اليوم، والقادمة ملوّنة</string>
     <string name="w_label">الصلاة القادمة</string>
     <string name="w_name">العصر</string>
     <string name="w_times">الأذان 3:15 م · الإقامة 3:35 م</string>
     <string name="w_left">متبقي</string>
-    <string name="w_go">🕌 أقرب مسجد</string>
+    <string name="w_go">أقرب مسجد</string>
+    <string name="w_adhan">الأذان 3:15 م</string>
+    <string name="w_iqama">الإقامة 3:35 م</string>
+    <string name="w_go_dist">1.2 كم</string>
+    <string name="w_go_time">4 دقائق بالسيارة</string>
     <string name="widget_mini_name">الصلاة القادمة – صغير</string>
-    <string name="widget_round_name">دائرة الصلاة</string>
     <string name="widget_strip_name">مواقيت اليوم – شريط</string>
     <string name="widget_mini_desc">الصلاة القادمة والعداد في مربع صغير</string>
-    <string name="widget_round_desc">دائرة فيها الصلاة القادمة والعداد</string>
     <string name="widget_strip_desc">الصلوات الخمس في سطر واحد</string>
-    <string name="widget_khatma_name">ختمتي</string>
-    <string name="widget_khatma_desc">نسبة الختمة والمس لتكمل من موضع توقفك</string>
-    <string name="w_khatma_title">📖 ختمتي</string>
 </resources>
