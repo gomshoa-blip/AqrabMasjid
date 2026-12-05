@@ -906,10 +906,10 @@ class MainActivity : Activity() {
         val hero = findViewById<View>(R.id.hero)
         if (hero.height > 0) {
             val row = findViewById<View>(R.id.heroRow)
-            val dateV = findViewById<View>(R.id.heroDate)
+            val dateV: View? = findViewById(R.id.heroDate)
             var used = row.paddingTop + row.paddingBottom + tvHeroLabel.height + tvHeroAdhan.height + dp(16)
             if (tvIqamaLeft.visibility == View.VISIBLE) used += tvIqamaLeft.height
-            if (dateV.visibility == View.VISIBLE && dateV.parent === row) used += dateV.height + dp(8)
+            if (dateV != null && dateV.visibility == View.VISIBLE && dateV.parent === row) used += dateV.height + dp(8)
             if (ringOn) used += ring.height + dp(8)
             val maxByH = (hero.height - used) / 1.2f
             px = px.coerceAtMost(maxByH).coerceAtLeast(dp(28).toFloat())
@@ -2750,9 +2750,9 @@ class MainActivity : Activity() {
         val row = findViewById<LinearLayout>(R.id.heroRow)
         val infoV = findViewById<View>(R.id.heroInfo)
         // Date + time: at the bottom of the card (big) in the short view, under the times in the full view
-        val dateV = findViewById<LinearLayout>(R.id.heroDate)
+        val dateV: View? = findViewById(R.id.heroDate)   // null after the first call (already taken off)
         row.removeAllViews()
-        (dateV.parent as? ViewGroup)?.removeView(dateV)
+        (dateV?.parent as? ViewGroup)?.removeView(dateV)
         for ((tv, bigSz, smallSz) in listOf(Triple(tvWeekday, 24f, 15f), Triple(tvClock, 24f, 15f),
                 Triple(tvHijri, 20f, 13f), Triple(tvGregorian, 20f, 13f)))
             tv.textSize = if (big) bigSz else smallSz
@@ -2775,7 +2775,7 @@ class MainActivity : Activity() {
         for (id in listOf(R.id.btnGoText, R.id.btnJamiText))
             androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
                 findViewById(id), 12, if (big) 30 else 24, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-        findViewById<View>(R.id.ring).requestLayout()
+        ring.requestLayout()   // ring is off the screen now: use the field, findViewById gives null
         tvHeroName.post { sizeHeroName() }
         // Keep the screen on while the short (car) view is shown
         if (drive) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
