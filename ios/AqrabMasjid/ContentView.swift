@@ -237,6 +237,11 @@ struct ContentView: View {
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, x) : String(format: "%02d:%02d", m, x)
     }
 
+    private static let gregFmt: DateFormatter = {
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "ar_SA@numbers=latn"); f.dateFormat = "d MMMM yyyy"; return f
+    }()
+
     private func labelTime(_ title: String, _ d: Date) -> some View {
         VStack(spacing: 2) {
             Text(title).font(.clear(15)).foregroundColor(Color(red: 1, green: 0.95, blue: 0.79).opacity(0.85))
