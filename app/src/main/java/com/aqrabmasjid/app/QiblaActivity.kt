@@ -382,9 +382,7 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
         if (e.sensor.type == Sensor.TYPE_GAME_ROTATION_VECTOR) {
             // Walking / driving mode: turning sensor plus the GPS direction
             SensorManager.getRotationMatrixFromVector(rot, e.values)
-            SensorManager.remapCoordinateSystem(rot, SensorManager.AXIS_X, SensorManager.AXIS_Z, remap)
-            SensorManager.getOrientation(remap, ori)
-            gyroAz = Math.toDegrees(ori[0].toDouble()).toFloat()
+            gyroAz = headingOf(rot)
             if (!walk || gyroOff.isNaN()) return
             val az = (gyroAz + gyroOff + 720f) % 360f
             smooth = if (smooth.isNaN()) az else {
@@ -411,10 +409,8 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
             }
             else -> return
         }
-        // Phone held upright, camera looking forward
-        SensorManager.remapCoordinateSystem(rot, SensorManager.AXIS_X, SensorManager.AXIS_Z, remap)
-        SensorManager.getOrientation(remap, ori)
-        var az = Math.toDegrees(ori[0].toDouble()).toFloat() + declination
+        // Works flat, tilted or upright (old upright-only remap was wrong when the phone lies flat)
+        var az = headingOf(rot) + declination
         az = (az + 720f) % 360f
         // Smooth the reading so the marker does not shake
         smooth = if (smooth.isNaN()) az else {
@@ -433,6 +429,14 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
             val v = getSystemService(Vibrator::class.java) ?: return
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE))
         } catch (_: Exception) {}
+    }
+
+    // Direction the phone points to, from north. Uses the top edge (Y) when flat and the
+    // camera (-Z) when upright; Y - Z covers every tilt with no jump.
+    private fun headingOf(r: FloatArray): Float {
+        val east = r[1] - r[2]
+        val north = r[4] - r[5]
+        return ((Math.toDegrees(atan2(east.toDouble(), north.toDouble())) + 360.0) % 360.0).toFloat()
     }
 
     private fun bearingToKaaba(lat: Double, lng: Double): Float {
