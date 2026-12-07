@@ -564,6 +564,9 @@
   .hd,.hd2{font-weight:500;line-height:1.35;font-size:1.05rem;color:#F3EAD0;text-shadow:none}
   .langP,.qiblaP{font-weight:800}
   .qiblaP svg,.iqpill svg,.tile .ti,.rTog .chv,#acc .rTog.tab .ai,.hero2 .orn{display:none!important}
+  /* Contact row (WhatsApp, Telegram, email) is icons only: keep its icons. Share title readable on the light card */
+  .tiles2.sup .tile .ti{display:flex!important;background:none}
+  #acc #shareT{color:#0B3D2E;opacity:1}
   /* Gold: softer gold, deep green text instead of black */
   body .go2.gold{background:linear-gradient(180deg,#FFF6D2 0%,#F4D77E 38%,#E2B54A 75%,#C99A2E 100%);border-color:#B58A1E;box-shadow:0 6px 0 #8A6512,0 12px 22px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.85)}
   body .go2.gold b{font-family:"Tajawal",sans-serif!important;font-weight:800;font-size:1.75rem;color:var(--ink2);text-shadow:none;letter-spacing:.2px}
@@ -1232,6 +1235,8 @@ const NEW_T = {
  es:{grpContact:"Ayuda y contacto", waHelpT:"Ayuda por WhatsApp", tgT:"Canal de Telegram", islamT:"Descubre el islam", mapT:"Mapa de mezquitas", rajhiT:"Funerales Al-Rajhi"}
 };
 for (const k in NEW_T) if (T[k]) Object.assign(T[k], NEW_T[k]);
+// Indonesian texts that were still in English
+Object.assign(T.id, {soonN:"🔔 Beri tahu saya di WhatsApp saat rilis",soonOther:"Lainnya…",soonSend:"Beri tahu saya",radioT:"Radio",iqSet:"Ubah waktu iqamah",sqT:"Air untuk masjid: sumbangkan air ke masjid",calT:"Tambahkan azan dan iqamah ke kalender Anda",safeB:"Tetap aman:",safe:"Jangan gunakan ponsel saat mengemudi. Hentikan mobil dulu, atau minta penumpang membuka peta.",iqH:"Waktu iqamah setelah azan",iqP:"Pilih berapa menit masjid Anda menunggu antara azan dan iqamah. Jika tidak memilih, kami pakai 20 menit.",fTypeJ:"🕌 Masjid Jami (shalat Jumat)",fTypeP:"🛍️ Musala (mal, rumah sakit, SPBU)",fWomen:"👩 Tempat shalat wanita",fUnk:"Tidak tahu",fYes:"Ya",fPark:"🅿️ Parkir mobil",fStroll:"Pintu masuk cocok untuk kereta bayi atau kursi roda?",fPhoto:"📷 Foto baru masjid (opsional)",fPhotoHint:"Ambil dengan kamera ponsel di masjid. Kami memeriksa lokasi dan tanggal foto secara otomatis.",islamH:"🤍 Mengenal Islam",islamP:"Halaman yang memperkenalkan Islam dalam banyak bahasa. Tunjukkan kodenya kepada teman non-Muslim untuk dipindai, atau kirim tautannya.",islamOpen:"Buka halaman",islamSend:"Kirim tautan",qrH:"Cetak kodenya dan pasang di masjid atau SPBU",qrP:"Siapa pun yang memindainya dengan kamera ponsel langsung membuka situs.",qrDl:"⬇️ Unduh poster untuk dicetak",qrPdf:"📄 PDF untuk dicetak",gmH:"Tambahkan masjid di Google Maps",gmP:"Setelah disetujui Google, masjid muncul untuk semua orang di Masjid Terdekat.",gmGo:"Buka Google Maps",instH:"Tambahkan “Masjid Terdekat” ke layar utama Anda"});
 const tx = k => (L()[k] ?? T.en[k]);
 // Telegram channel link: put it here when the channel is ready (empty = "coming soon")
 const TG_URL = "https://t.me/Aqrabmasjid";
@@ -1551,7 +1556,7 @@ function psetTexts(){
   $("dkEveT").textContent = a ? "أذكار المساء" : "Evening";
   $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";
   $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
-  $("shareT").textContent = a ? "مشاركة" : "Share";
+  $("shareT").textContent = a ? "مشاركة" : lang === "id" ? "Bagikan" : "Share";
   $("psetWarn").textContent = a ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
 }
 $("psetBtn").addEventListener("click", () => $("psetModal").hidden = false);
