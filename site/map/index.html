@@ -171,7 +171,7 @@ const LAY = {
   mosque: L.layerGroup().addTo(map), women: L.layerGroup().addTo(map),
   grave: L.layerGroup(), funeral: L.layerGroup(), qibla: L.layerGroup()
 };
-const CHIPS = [["mosque", T.cMosque, true], ["women", T.cWomen, true], ["funeral", T.cFuneral, false], ["grave", T.cGrave, false], ["qibla", T.cQibla, false]];
+const CHIPS = [["mosque", T.cMosque, true], ["women", T.cWomen, true], ["grave", T.cGrave, false], ["qibla", T.cQibla, false]];
 const on = {};
 for (const [k, label, def] of CHIPS) {
   on[k] = def;
@@ -267,7 +267,6 @@ function popupHtml(p){
   return `<div class="pop"><b>${esc(p.name)}</b><div class="k">${KIND_LABEL[p.kind]}${dist}${p.ours ? " · " + T.ours : ""}</div>` +
     (ex ? `<div class="ex">${ex}</div>` : "") +
     `<div class="pb"><a class="g" href="${dir}" target="_blank" rel="noopener" data-ev="map_go">${T.go}</a>` +
-    `<button type="button" data-act="times" data-id="${p.id}">${T.times}</button>` +
     (p.kind !== "grave" ? `<a href="/suqya/?mlat=${p.lat.toFixed(6)}&mlng=${p.lng.toFixed(6)}&mname=${encodeURIComponent(p.name)}&lang=${lang}${inApp ? "&app=1" : ""}" data-ev="map_suqya">${lang === "ar" ? "💧 سقيا" : "💧 Water"}</a>` : "") +
     (p.phone ? `<a href="tel:${p.phone}" data-ev="map_call">${T.call}</a>` : "") +
     (p.kind !== "grave" ? `<button type="button" data-act="yes" data-id="${p.id}">${T.yes}</button><button type="button" data-act="no" data-id="${p.id}">${T.no}</button>` : "") +

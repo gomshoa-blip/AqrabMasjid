@@ -516,7 +516,6 @@ class MainActivity : Activity() {
         tvGregorian.text = java.text.SimpleDateFormat("d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", "")
         // Qirat (Riyadh funerals and cemeteries): only for people in Riyadh (about 70 km from the center)
         val inRiyadh = MosqueRepo.distanceKm(lat, lng, 24.7136, 46.6753) <= 70
-        findViewById<View>(R.id.tileQirat)?.visibility = if (inRiyadh) View.VISIBLE else View.GONE
         rajhiBtn?.visibility = if (inRiyadh) View.VISIBLE else View.GONE
         fillHero(lat, lng, now)
         fillRamadan(lat, lng, now, day.ramadan)
