@@ -2812,8 +2812,11 @@ class MainActivity : Activity() {
                 findViewById(id), 12, if (big) 30 else 24, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         ring.requestLayout()   // ring is off the screen now: use the field, findViewById gives null
         tvHeroName.post { sizeHeroName() }
-        // Keep the screen on while the short (car) view is shown
-        if (drive) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Keep the screen on only in the car view AND while charging (phone in the car).
+        // Not on battery: the screen turns off as normal and the radio keeps playing (saves battery).
+        val charging = try { registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+            ?.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) ?: 0 } catch (_: Exception) { 0 }
+        if (drive && charging != 0) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
