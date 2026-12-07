@@ -291,6 +291,7 @@ function buildEvents(){
   const saudi = tz === "Asia/Riyadh";
   const m = TZ_METHOD[tz] || (tz.startsWith("America/") ? "NorthAmerica" : "MuslimWorldLeague");
   const params = adhan.CalculationMethod[m]();
+  if (m === "UmmAlQura") params.rounding = adhan.Rounding.Up; // like the Haram adhan
   if (tz === "Asia/Karachi") params.madhab = adhan.Madhab.Hanafi;
   let userIq = {}; try { userIq = JSON.parse(localStorage.getItem("iq") || "{}") || {}; } catch(_){}
   const iqMin = k => saudi ? IQ_SA[k] : (+userIq[k] || 20);

@@ -1394,6 +1394,7 @@ function prayerTimes(lat, lng, labelKey){
   let params;
   if (mt.m === "France15" || mt.m === "UOIF12") { const a = mt.m === "UOIF12" ? 12 : 15; params = adhan.CalculationMethod.Other(); params.fajrAngle = a; params.ishaAngle = a; }
   else params = adhan.CalculationMethod[mt.m]();
+  if (mt.m === "UmmAlQura") params.rounding = adhan.Rounding.Up; // like the Haram adhan
   const adj = uc.adj || {};
   ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].forEach(k => params.adjustments[k] = +adj[k] || 0);
   if (mt.hanafi) params.madhab = adhan.Madhab.Hanafi;

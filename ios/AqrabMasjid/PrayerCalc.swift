@@ -84,6 +84,8 @@ enum PrayerCalc {
         let (m, name) = method(lat: lat, lng: lng)
         var params = m.params
         params.madhab = .shafi
+        // Umm Al-Qura rounds seconds UP, like the Haram adhan (fixes "app 1 min early")
+        if m == .ummAlQura { params.rounding = .up }
         let ramadan = isRamadan(day)
         // Saudi: in Ramadan, Isha is 2 hours after Maghrib
         if m == .ummAlQura && ramadan { params.ishaInterval = 120 }
