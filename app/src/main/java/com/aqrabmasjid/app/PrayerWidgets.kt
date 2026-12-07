@@ -105,8 +105,7 @@ object PrayerWidgets {
                 val top = result.take(10)
                 RouteTimes.get(loc.first, loc.second, null, top) { info ->
                     searching = false
-                    val best = top.zip(info).minWithOrNull(compareBy(
-                        { it.second.minutes ?: Int.MAX_VALUE }, { it.first.distKm })) ?: return@get
+                    val best = top.zip(info).minWithOrNull(MosqueRepo.rank<RouteInfo> { it.minutes }) ?: return@get
                     Prefs.saveNearest(c, best.first)
                     Prefs.saveNearestRoute(c, loc.first, loc.second, best.second.minutes, best.second.roadKm)
                     updateAll(c)

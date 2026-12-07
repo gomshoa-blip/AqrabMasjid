@@ -1603,13 +1603,24 @@ $("iqSave").addEventListener("click", () => {
 // ---------- Mosques ----------
 function km(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
-const dir = m => `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=driving`;
+// Close mosques (500 m or less): walking directions
+const dir = m => `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=${m.d <= 0.5 ? "walking" : "driving"}`;
+const INSIDE_KM = 0.03, WALK_KM = 0.4;
+// Distance to the mosque AREA (0 when you stand inside it), not to its center pin
+function edgeKm(lat, lng, b, lt, lg){
+  if (!b) return km(lat, lng, lt, lg);
+  return km(lat, lng, Math.min(Math.max(lat, b.minlat), b.maxlat), Math.min(Math.max(lng, b.minlon), b.maxlon));
+}
+// Inside or close enough to walk: nearest by distance first; the rest by driving time
+const nearRank = (x, y) => { const wx = x.d <= WALK_KM, wy = y.d <= WALK_KM;
+  return wx !== wy ? (wx ? -1 : 1) : wx ? x.d - y.d : ((x.min ?? 1e9) - (y.min ?? 1e9) || x.d - y.d); };
+const walkMin = d => Math.max(1, Math.round(d * 1000 / 80));
 const distTxt = d => d < 1 ? Math.round(d*1000) + " " + L().m : d.toFixed(1) + " " + L().km;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 const ENDPOINTS = ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 async function overpass(lat, lng, r, f = ""){
-  const q = `[out:json][timeout:15];(node["amenity"="place_of_worship"]["religion"="muslim"]${f}(around:${r},${lat},${lng});way["amenity"="place_of_worship"]["religion"="muslim"]${f}(around:${r},${lat},${lng}););out center 80;`;
+  const q = `[out:json][timeout:15];(node["amenity"="place_of_worship"]["religion"="muslim"]${f}(around:${r},${lat},${lng});way["amenity"="place_of_worship"]["religion"="muslim"]${f}(around:${r},${lat},${lng});relation["amenity"="place_of_worship"]["religion"="muslim"]${f}(around:${r},${lat},${lng}););out bb 80;`;
   const one = async ep => {
     const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 12000);
     try{
@@ -1617,8 +1628,9 @@ async function overpass(lat, lng, r, f = ""){
       if (!res.ok) throw new Error(res.status);
       const j = await res.json();
       return j.elements.map(e => {
-        const lt = e.lat ?? e.center?.lat, lg = e.lon ?? e.center?.lon, t = e.tags || {};
-        return {lat:lt, lng:lg, ar: t["name:ar"] || t.name || "", en: t["name:en"] || t.name || "", d: km(lat,lng,lt,lg)};
+        const b = e.bounds, t = e.tags || {};
+        const lt = e.lat ?? (b && (b.minlat + b.maxlat) / 2), lg = e.lon ?? (b && (b.minlon + b.maxlon) / 2);
+        return {lat:lt, lng:lg, ar: t["name:ar"] || t.name || "", en: t["name:en"] || t.name || "", d: edgeKm(lat,lng,b,lt,lg)};
       }).filter(m => m.lat);
     } finally { clearTimeout(to); }
   };
@@ -1672,7 +1684,8 @@ function draw(fit){
   const n = mosques[0];
   go.href = dir(n);
   go.textContent = L().go1d(distTxt(n.d));
-  setStatus("nearest", nm(n), distTxt(n.d));
+  if (n.d < INSIDE_KM) $("status").textContent = (lang === "ar" ? "✅ أنت داخل المسجد: " : "✅ You are in the mosque: ") + nm(n);
+  else setStatus("nearest", nm(n), distTxt(n.d));
   $("list").innerHTML = mosques.map((m,i)=>`
     <div class="card ${i===0?'first':''}">
       <div class="info"><h3>${esc(nm(m))}</h3><div class="d">📍 ${distTxt(m.d)} ${i===0?'· '+L().nearestTag:''} ${isJamiName(m)?'· 🕌 '+L().jamiTag:''}</div></div>
@@ -1699,7 +1712,7 @@ async function nearFetch(lat, lng){
       if (ds != null) m.rk = ds/1000;
     });
   } catch(_) {}
-  list.sort((x,y) => (x.min ?? 1e9) - (y.min ?? 1e9) || x.d - y.d);
+  list.sort(nearRank);
   if (list.length) nearCache = {lat, lng, t: Date.now(), list};
   return list;
 }
@@ -1712,8 +1725,9 @@ function nearShow(list, lat, lng, hd){
   $("nearSt").textContent = list.some(m => m.min != null) ? (a ? "مرتّبة حسب وقت الوصول بالسيارة" : "Sorted by driving time") : "";
   $("nearList").innerHTML = list.map(m => {
     const parts = [];
-    if (m.min != null) parts.push(a ? m.min + " دقيقة" : m.min + " min");
-    parts.push(distTxt(m.rk ?? m.d));
+    if (m.d < INSIDE_KM) parts.push(a ? "✅ أنت داخل المسجد" : "✅ You are in the mosque");
+    else if (m.d <= WALK_KM) parts.push((a ? "🚶 " + walkMin(m.d) + " دقيقة مشي" : "🚶 " + walkMin(m.d) + " min walk"), distTxt(m.d));
+    else { if (m.min != null) parts.push(a ? m.min + " دقيقة" : m.min + " min"); parts.push(distTxt(m.rk ?? m.d)); }
     if (isJamiName(m)) parts.push("🕌 " + L().jamiTag);
     if (hd != null) { let df = Math.abs(bearing(lat, lng, m.lat, m.lng) - hd); if (df > 180) df = 360 - df;
       parts.push(df <= 90 ? (a ? "⬆️ أمامك" : "⬆️ Ahead") : (a ? "⬇️ خلفك" : "⬇️ Behind")); }

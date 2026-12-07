@@ -46,8 +46,9 @@ struct NearSheet: View {
 
     private func line(_ r: Row) -> String {
         var p: [String] = []
-        if let m = r.min { p.append("\(m) دقيقة") }
-        p.append(MosqueRepo.fmtDistance(r.km ?? r.m.distKm))
+        if r.m.inside { p.append("✅ أنت داخل المسجد") }
+        else if r.m.walkable { p.append("🚶 \(r.m.walkMin) دقيقة مشي"); p.append(MosqueRepo.fmtDistance(r.m.distKm)) }
+        else { if let m = r.min { p.append("\(m) دقيقة") }; p.append(MosqueRepo.fmtDistance(r.km ?? r.m.distKm)) }
         if r.m.name.contains("جامع") { p.append("جامع") }
         if let a = r.ahead { p.append(a ? "أمامك" : "خلفك") }
         return p.joined(separator: " · ")
@@ -75,7 +76,12 @@ struct NearSheet: View {
                     if let s = d[i + 1] as? Double { rows[i].min = max(1, Int((s / 60).rounded())) }
                     if let m = k[i + 1] as? Double { rows[i].km = m / 1000 }
                 }
-                rows.sort { ($0.min ?? Int.max, $0.m.distKm) < ($1.min ?? Int.max, $1.m.distKm) }
+                // Inside / walkable first by distance; the rest by driving time
+                rows.sort { x, y in
+                    if x.m.walkable != y.m.walkable { return x.m.walkable }
+                    if x.m.walkable { return x.m.distKm < y.m.distKm }
+                    return (x.min ?? Int.max, x.m.distKm) < (y.min ?? Int.max, y.m.distKm)
+                }
                 status = rows.contains { $0.min != nil } ? "مرتّبة حسب وقت الوصول بالسيارة" : ""
                 return
             }
