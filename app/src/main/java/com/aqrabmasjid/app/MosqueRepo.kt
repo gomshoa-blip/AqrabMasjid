@@ -19,8 +19,16 @@ data class Mosque(
     /** Women's prayer area / parking: true, false, or null (not known). From our reviewed list. */
     val women: Boolean? = null, val parking: Boolean? = null,
     /** null = mosque, "jami", "women" (women's prayer room), "room" (prayer room in a mall / hospital / station). */
-    val kind: String? = null, val stroller: Boolean? = null
+    val kind: String? = null, val stroller: Boolean? = null,
+    /** Area of a big mosque (minLat, minLng, maxLat, maxLng), so distance is to its edge, not its pin. */
+    val bb: DoubleArray? = null
 ) {
+    /** You are standing in it (distance to its area is about 0). */
+    val inside get() = distKm < MosqueRepo.INSIDE_KM
+    /** Close enough to walk. */
+    val walkable get() = distKm <= MosqueRepo.WALK_KM
+    val walkMin get() = maxOf(1, Math.round(distKm * 1000 / 80).toInt())
+
     /** Short line like "🕌 جامع · 🅿️ مواقف", or "" if nothing is known. */
     fun extras(): String = listOfNotNull(
         when (kind) {
@@ -41,6 +49,22 @@ data class Mosque(
  * Also adds your own list (Config.CUSTOM_MOSQUES_URL).
  */
 object MosqueRepo {
+    const val INSIDE_KM = 0.03
+    const val WALK_KM = 0.4
+    /** Distance to the mosque area (0 inside it). */
+    fun edgeKm(lat: Double, lng: Double, m: Mosque): Double {
+        val b = m.bb ?: return distanceKm(lat, lng, m.lat, m.lng)
+        return distanceKm(lat, lng, lat.coerceIn(b[0], b[2]), lng.coerceIn(b[1], b[3]))
+    }
+    /** Inside / walkable mosques first by distance; the rest by driving time. */
+    fun <R> rank(minutes: (R) -> Int?): Comparator<Pair<Mosque, R>> = Comparator { x, y ->
+        val wx = x.first.walkable; val wy = y.first.walkable
+        when {
+            wx != wy -> if (wx) -1 else 1
+            wx -> x.first.distKm.compareTo(y.first.distKm)
+            else -> compareValuesBy(x, y, { minutes(it.second) ?: Int.MAX_VALUE }, { it.first.distKm })
+        }
+    }
     // Kind of place from its name and map tags (same rules as the site map)
     private val RX_WOMEN = Regex("نساء|نسائي|للسيدات|سيدات|women|ladies|female|wanita|kadın", RegexOption.IGNORE_CASE)
     private val RX_ROOM = Regex("مصلى|مصلي|مصلّى|prayer\\s*room|musall?a|surau|mescit|namazgah", RegexOption.IGNORE_CASE)
@@ -82,7 +106,7 @@ object MosqueRepo {
     fun nearby(c: Context, lat: Double, lng: Double, cb: (List<Mosque>?) -> Unit) {
         val cached = cache
         if (cached != null && distanceKm(lat, lng, cached.first, cached.second) < 0.3) {
-            cb(cached.third.map { it.copy(distKm = distanceKm(lat, lng, it.lat, it.lng)) }.sortedBy { it.distKm })
+            cb(cached.third.map { it.copy(distKm = edgeKm(lat, lng, it)) }.sortedBy { it.distKm })
             return
         }
         val app = c.applicationContext
@@ -132,7 +156,8 @@ object MosqueRepo {
             "node[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]$a;" +
             "way[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]$a;" +
             "way[\"building\"=\"mosque\"]$a;" +
-            ");out center 80;"
+            "relation[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]$a;" +
+            ");out bb 80;"
         val query = "?data=" + URLEncoder.encode(q, "UTF-8")
         val left = (deadline - System.currentTimeMillis()).coerceAtLeast(3000L)
         val timeout = minOf(left, 12_000L).toInt()
@@ -239,16 +264,19 @@ object MosqueRepo {
         val els = root.optJSONArray("elements") ?: return out
         for (i in 0 until els.length()) {
             val e = els.getJSONObject(i)
-            val center = e.optJSONObject("center")
-            val la = if (e.has("lat")) e.optDouble("lat") else center?.optDouble("lat") ?: Double.NaN
-            val lo = if (e.has("lon")) e.optDouble("lon") else center?.optDouble("lon") ?: Double.NaN
+            val b = e.optJSONObject("bounds")
+            val bb = b?.let { doubleArrayOf(it.optDouble("minlat"), it.optDouble("minlon"), it.optDouble("maxlat"), it.optDouble("maxlon")) }
+                ?.takeIf { a -> a.none { it.isNaN() } }
+            val la = if (e.has("lat")) e.optDouble("lat") else bb?.let { (it[0] + it[2]) / 2 } ?: Double.NaN
+            val lo = if (e.has("lon")) e.optDouble("lon") else bb?.let { (it[1] + it[3]) / 2 } ?: Double.NaN
             if (la.isNaN() || lo.isNaN()) continue
             val tags = e.optJSONObject("tags")
             val name = tags?.optString("name:ar")?.takeIf { it.isNotBlank() }
                 ?: tags?.optString("name")?.takeIf { it.isNotBlank() }
                 ?: "مسجد"
             val tg = tags
-            out += Mosque(name, la, lo, distanceKm(lat, lng, la, lo), kind = kindOf(name, tg),
+            val m0 = Mosque(name, la, lo, 0.0, bb = bb)
+            out += m0.copy(distKm = edgeKm(lat, lng, m0), kind = kindOf(name, tg),
                 women = if (tg?.optString("female") == "yes") true else null,
                 stroller = if (tg?.optString("wheelchair") == "yes") true else null)
         }

@@ -478,10 +478,11 @@ struct ContentView: View {
     }
 
     private func navigate(to m: Mosque) {
-        if let g = URL(string: "comgooglemaps://?daddr=\(m.lat),\(m.lng)&directionsmode=driving"),
+        let walk = m.distKm <= 0.5   // close: walking directions
+        if let g = URL(string: "comgooglemaps://?daddr=\(m.lat),\(m.lng)&directionsmode=\(walk ? "walking" : "driving")"),
            UIApplication.shared.canOpenURL(g) {
             openURL(g)
-        } else if let a = URL(string: "http://maps.apple.com/?daddr=\(m.lat),\(m.lng)&dirflg=d") {
+        } else if let a = URL(string: "http://maps.apple.com/?daddr=\(m.lat),\(m.lng)&dirflg=\(walk ? "w" : "d")") {
             openURL(a)
         }
     }

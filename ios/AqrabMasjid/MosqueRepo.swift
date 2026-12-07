@@ -5,7 +5,14 @@ struct Mosque: Identifiable, Hashable {
     let lat: Double
     let lng: Double
     var distKm: Double
+    /// Area of a big mosque (minLat, minLng, maxLat, maxLng): distance is to its edge, not its pin
+    var bb: [Double]? = nil
     var id: String { "\(lat),\(lng)" }
+    /// You are standing in it
+    var inside: Bool { distKm < 0.03 }
+    /// Close enough to walk
+    var walkable: Bool { distKm <= 0.4 }
+    var walkMin: Int { max(1, Int((distKm * 1000 / 80).rounded())) }
 }
 
 /// Finds mosques from OpenStreetMap by place type (so مصلى and دار عبادة show too),
@@ -29,7 +36,8 @@ enum MosqueRepo {
             "node[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]\(a);" +
             "way[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]\(a);" +
             "way[\"building\"=\"mosque\"]\(a);" +
-            ");out center 80;"
+            "relation[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]\(a);" +
+            ");out bb 80;"
         guard let enc = q.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return nil }
 
         return await withTaskGroup(of: [Mosque]?.self) { group in
@@ -58,14 +66,24 @@ enum MosqueRepo {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let els = root["elements"] as? [[String: Any]] else { return nil }
         return els.compactMap { e in
-            let center = e["center"] as? [String: Any]
-            guard let la = (e["lat"] as? Double) ?? (center?["lat"] as? Double),
-                  let lo = (e["lon"] as? Double) ?? (center?["lon"] as? Double) else { return nil }
+            var bb: [Double]? = nil
+            if let b = e["bounds"] as? [String: Any], let a = b["minlat"] as? Double, let c = b["minlon"] as? Double,
+               let d = b["maxlat"] as? Double, let f = b["maxlon"] as? Double { bb = [a, c, d, f] }
+            guard let la = (e["lat"] as? Double) ?? bb.map({ ($0[0] + $0[2]) / 2 }),
+                  let lo = (e["lon"] as? Double) ?? bb.map({ ($0[1] + $0[3]) / 2 }) else { return nil }
             let tags = e["tags"] as? [String: Any]
             let name = (tags?["name:ar"] as? String).flatMap { $0.isEmpty ? nil : $0 }
                 ?? (tags?["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "مسجد"
-            return Mosque(name: name, lat: la, lng: lo, distKm: distanceKm(lat, lng, la, lo))
+            var m = Mosque(name: name, lat: la, lng: lo, distKm: 0, bb: bb)
+            m.distKm = edgeKm(lat, lng, m)
+            return m
         }
+    }
+
+    /// Distance to the mosque area (0 inside it)
+    static func edgeKm(_ lat: Double, _ lng: Double, _ m: Mosque) -> Double {
+        guard let b = m.bb else { return distanceKm(lat, lng, m.lat, m.lng) }
+        return distanceKm(lat, lng, min(max(lat, b[0]), b[2]), min(max(lng, b[1]), b[3]))
     }
 
     private static func queryCustom(lat: Double, lng: Double) async throws -> [Mosque] {

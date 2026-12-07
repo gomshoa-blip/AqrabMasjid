@@ -209,8 +209,7 @@ class MosquesActivity : Activity() {
                     if (isFinishing) return@get
                     status.text = if (info.any { it.minutes != null })
                         L.t("مرتّبة حسب وقت الوصول بالسيارة", "Sorted by driving time") else ""
-                    val pairs = top.zip(info).sortedWith(compareBy(
-                        { it.second.minutes ?: Int.MAX_VALUE }, { it.first.distKm }))
+                    val pairs = top.zip(info).sortedWith(MosqueRepo.rank<RouteInfo> { it.minutes })
                     // The fastest one is shown inside the widget's «أقرب مسجد» button
                     pairs.firstOrNull()?.let { (m, r) ->
                         Prefs.saveNearest(this, m)
@@ -247,8 +246,11 @@ class MosquesActivity : Activity() {
         name.setTextColor(getColor(R.color.text_primary))
         val dist = TextView(this)
         val parts = mutableListOf<String>()
-        r?.minutes?.let { parts.add(L.t("$it دقيقة", "$it min")) }
-        parts.add(MosqueRepo.fmtDistance(r?.roadKm ?: m.distKm))
+        when {
+            m.inside -> parts.add(L.t("✅ أنت داخل المسجد", "✅ You are in the mosque"))
+            m.walkable -> { parts.add(L.t("🚶 ${m.walkMin} دقيقة مشي", "🚶 ${m.walkMin} min walk")); parts.add(MosqueRepo.fmtDistance(m.distKm)) }
+            else -> { r?.minutes?.let { parts.add(L.t("$it دقيقة", "$it min")) }; parts.add(MosqueRepo.fmtDistance(r?.roadKm ?: m.distKm)) }
+        }
         when (r?.ahead) {
             true -> parts.add(L.t("⬆️ أمامك", "⬆️ Ahead"))
             false -> parts.add(L.t("⬇️ خلفك", "⬇️ Behind"))
@@ -316,7 +318,7 @@ class MosquesActivity : Activity() {
     }
 
     private fun navigate(m: Mosque) {
-        val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${m.lat},${m.lng}"))
+        val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${m.lat},${m.lng}" + if (m.distKm <= 0.5) "&mode=w" else ""))
         try {
             startActivity(nav)
         } catch (_: Exception) {
