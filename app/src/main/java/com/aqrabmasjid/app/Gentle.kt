@@ -64,6 +64,11 @@ object Gentle {
     fun dailyOn(c: Context) = sp(c).getBoolean("g_daily", true)
     fun dailyTime(c: Context) = sp(c).getString("g_daily_t", "10:00") ?: "10:00"
     fun duhaOn(c: Context) = sp(c).getBoolean("g_duha", true)
+    /** Duha = sunrise + these minutes (15 by default; the user can make it longer). */
+    fun duhaMin(c: Context) = sp(c).getInt("g_duha_min", 15)
+    /** Show the Sunrise / Duha row in the prayer table (on by default). */
+    fun duhaRow(c: Context) = sp(c).getBoolean("g_duha_row", true)
+    fun setDuhaMin(c: Context, m: Int) = sp(c).edit().putInt("g_duha_min", m).apply()
     fun friHourOn(c: Context) = sp(c).getBoolean("g_frihour", true)
     fun thirdOn(c: Context) = sp(c).getBoolean("g_third", false)
     fun set(c: Context, key: String, on: Boolean) { sp(c).edit().putBoolean(key, on).apply(); schedule(c) }
@@ -89,9 +94,9 @@ object Gentle {
         }
         val (lat, lng) = Prefs.location(app) ?: return
         val day = 24 * 60 * MIN
-        // Duha: 20 minutes after sunrise
+        // Duha: sunrise + the user's minutes (15 by default)
         if (duhaOn(app)) {
-            val t = listOf(0L, day).map { PrayerCalc.sunrise(app, lat, lng, now + it) + 20 * MIN }.firstOrNull { it > now + 2_000 }
+            val t = listOf(0L, day).map { PrayerCalc.sunrise(app, lat, lng, now + it) + duhaMin(app) * MIN }.firstOrNull { it > now + 2_000 }
             if (t != null) at(t, pu)
         }
         // Last hour of Friday: one hour before Maghrib

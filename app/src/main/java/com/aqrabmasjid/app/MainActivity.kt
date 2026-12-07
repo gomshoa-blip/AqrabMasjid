@@ -599,10 +599,20 @@ class MainActivity : Activity() {
                 row(p.pname, PrayerCalc.fmtTime(p.adhan), PrayerCalc.fmtTime(p.iqama),
                     header = false, highlight = p.prayer == st.time.prayer)
             )
-            // Sunrise after Fajr (no iqama)
-            if (p.prayer == Prayer.FAJR) {
+            // One row after Fajr: sunrise under adhan, Duha under iqama (tap to change Duha minutes)
+            if (p.prayer == Prayer.FAJR && Gentle.duhaRow(this)) {
                 val sr = PrayerCalc.sunrise(this, lat, lng, p.adhan)
-                layoutTimes.addView(row(L.t("الشروق", "Sunrise"), PrayerCalc.fmtTime(sr), "—", header = false, highlight = false))
+                layoutTimes.addView(row(L.t("الشروق / الضحى", "Sunrise / Duha"), PrayerCalc.fmtTime(sr),
+                    PrayerCalc.fmtTime(sr + Gentle.duhaMin(this) * MIN), header = false, highlight = false).apply {
+                    setOnClickListener {
+                        val opts = intArrayOf(15, 20, 25, 30)
+                        AlertDialog.Builder(this@MainActivity)
+                            .setTitle(L.t("الضحى بعد الشروق بـ", "Duha after sunrise by"))
+                            .setSingleChoiceItems(opts.map { L.t("$it دقيقة", "$it min") }.toTypedArray(), opts.indexOf(Gentle.duhaMin(this@MainActivity))) { d, i ->
+                                Gentle.setDuhaMin(this@MainActivity, opts[i]); Gentle.schedule(this@MainActivity); d.dismiss(); recreate()
+                            }.show()
+                    }
+                })
             }
         }
         // Hijri date, Gregorian date, then the calculation method (before the iqama button)
@@ -2044,7 +2054,8 @@ class MainActivity : Activity() {
                 }, h, m, false).show()
             }
         })
-        sw(L.t("صلاة الضحى (بعد الشروق بـ 20 دقيقة)", "Duha prayer (20 min after sunrise)"), Gentle.duhaOn(this)) { Gentle.set(this, "g_duha", it) }
+        sw(L.t("إظهار الشروق / الضحى في جدول الصلوات", "Show Sunrise / Duha in the prayer table"), Gentle.duhaRow(this)) { Gentle.set(this, "g_duha_row", it); recreate() }
+        sw(L.t("صلاة الضحى (بعد الشروق بـ ${Gentle.duhaMin(this)} دقيقة)", "Duha prayer (${Gentle.duhaMin(this)} min after sunrise)"), Gentle.duhaOn(this)) { Gentle.set(this, "g_duha", it) }
         sw(L.t("آخر ساعة من يوم الجمعة (للدعاء)", "Last hour of Friday (for du'a)"), Gentle.friHourOn(this)) { Gentle.set(this, "g_frihour", it) }
         sw(L.t("الثلث الأخير من الليل", "The last third of the night"), Gentle.thirdOn(this)) { Gentle.set(this, "g_third", it) }
         sw(L.t("التبكير للجمعة (صباح الجمعة)", "Go early to Jumuah (Friday morning)"), Rewards.friOn(this)) {
