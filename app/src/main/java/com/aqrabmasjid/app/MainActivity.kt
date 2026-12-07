@@ -603,7 +603,7 @@ class MainActivity : Activity() {
             if (p.prayer == Prayer.FAJR && Gentle.duhaRow(this)) {
                 val sr = PrayerCalc.sunrise(this, lat, lng, p.adhan)
                 layoutTimes.addView(row(L.t("الشروق / الضحى", "Sunrise / Duha"), PrayerCalc.fmtTime(sr),
-                    PrayerCalc.fmtTime(sr + Gentle.duhaMin(this) * MIN), header = false, highlight = false).apply {
+                    PrayerCalc.fmtTime(sr + Gentle.duhaMin(this) * 60_000L), header = false, highlight = false).apply {
                     setOnClickListener {
                         val opts = intArrayOf(15, 20, 25, 30)
                         AlertDialog.Builder(this@MainActivity)
