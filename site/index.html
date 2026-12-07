@@ -764,6 +764,7 @@
     <div class="iqrow"><span id="calcML"></span><select id="calcM"></select></div>
     <p id="calcAL" style="font-weight:800;margin:14px 0 4px"></p>
     <div id="calcRows"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 4px"><input type="checkbox" id="duhaShow" onchange="try{localStorage.setItem('duhaOff',this.checked?'':'1')}catch(_){};location.reload()"><span id="duhaShowT">الشروق / الضحى في جدول الصلوات</span></label>
     <div class="two">
       <button class="big" id="calcSave" data-t="save"></button>
       <button class="big alt" id="calcCancel" data-t="cancel"></button>
@@ -1240,6 +1241,10 @@ Object.assign(T.id, {soonN:"🔔 Beri tahu saya di WhatsApp saat rilis",soonOthe
 const tx = k => (L()[k] ?? T.en[k]);
 // Telegram channel link: put it here when the channel is ready (empty = "coming soon")
 const TG_URL = "https://t.me/Aqrabmasjid";
+// Duha = sunrise + minutes (15 by default). Tapping the row cycles 15 → 20 → 25 → 30.
+function duhaMin(){ try { return +localStorage.getItem("duhaMin") || 15; } catch(_) { return 15; } }
+function duhaShown(){ try { return !localStorage.getItem("duhaOff"); } catch(_) { return true; } }
+function duhaPick(){ const n = duhaMin() >= 30 ? 15 : duhaMin() + 5; try { localStorage.setItem("duhaMin", n); } catch(_){} location.reload(); }
 const ORDER = ["fajr","dhuhr","asr","maghrib","isha"];
 const RIYADH = [24.7136, 46.6753];
 const $ = id => document.getElementById(id);
@@ -1485,8 +1490,8 @@ function prayerTimes(lat, lng, labelKey){
     drawCal();
     $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : "Change city"}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
       ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>` +
-        // Sunrise after Fajr (no iqama)
-        (k === "fajr" && today.sunrise ? `<div class="r"><span>${nameOf("sunrise")}</span><span>${fmt(today.sunrise)}</span><span>—</span></div>` : "")).join("");
+        // One row after Fajr: sunrise under adhan, Duha (sunrise + 15 min, tap to change) under iqama
+        (k === "fajr" && today.sunrise && duhaShown() ? `<div class="r" onclick="duhaPick()" style="cursor:pointer"><span>${nameOf("sunrise")} / ${ak2 ? "الضحى" : lang === "id" ? "Dhuha" : "Duha"}</span><span>${fmt(today.sunrise)}</span><span>${fmt(new Date(+today.sunrise + duhaMin() * 60000))}</span></div>` : "")).join("");
     $("dDay").textContent = n.toLocaleDateString(L().locale, {weekday:"long"});
     $("dClock").textContent = fmt(n);
     try { $("dHijri").textContent = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale.replace("-u-nu-latn",""))+"-u-ca-islamic-umalqura"+(lang==="ar"?"-nu-latn":""),{day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
@@ -1556,6 +1561,7 @@ function psetTexts(){
   $("dkEveT").textContent = a ? "أذكار المساء" : "Evening";
   $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";
   $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
+  if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : "Show Sunrise / Duha in the prayer table"; }
   $("shareT").textContent = a ? "مشاركة" : lang === "id" ? "Bagikan" : "Share";
   $("psetWarn").textContent = a ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
 }
