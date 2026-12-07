@@ -140,6 +140,10 @@ object PrayerCalc {
         return p to key
     }
 
+    /** Umm Al-Qura rounds seconds UP (the Haram adhan). adhan-java 1.2.1 only rounds to nearest,
+     *  so move 0.125° west (= 30 s later): nearest(t + 30 s) == ceil(t). Fixes "app 1 min early". */
+    private fun roundUpLng(key: String, lng: Double) = if (key == "UMM_AL_QURA") lng - 0.125 else lng
+
     /** Prayer times for the day that contains [dayMillis]. */
     fun day(c: Context, lat: Double, lng: Double, dayMillis: Long): DayTimes {
         val (params, key) = params(c, lat, lng)
@@ -152,7 +156,7 @@ object PrayerCalc {
         val date = DateComponents(
             cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH)
         )
-        val pt = PrayerTimes(Coordinates(lat, lng), date, params)
+        val pt = PrayerTimes(Coordinates(lat, roundUpLng(key, lng)), date, params)
         val adhans = listOf(
             Prayer.FAJR to pt.fajr, Prayer.DHUHR to pt.dhuhr, Prayer.ASR to pt.asr,
             Prayer.MAGHRIB to pt.maghrib, Prayer.ISHA to pt.isha
@@ -165,10 +169,10 @@ object PrayerCalc {
 
     /** Sunrise (shuruq) for the day that contains [dayMillis]. */
     fun sunrise(c: Context, lat: Double, lng: Double, dayMillis: Long): Long {
-        val (params, _) = params(c, lat, lng)
+        val (params, key) = params(c, lat, lng)
         val cal = (viewTz?.let { Calendar.getInstance(it) } ?: Calendar.getInstance()).apply { timeInMillis = dayMillis }
         val date = DateComponents(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
-        return PrayerTimes(Coordinates(lat, lng), date, params).sunrise.time
+        return PrayerTimes(Coordinates(lat, roundUpLng(key, lng)), date, params).sunrise.time
     }
 
     /** Today + tomorrow, sorted. */
