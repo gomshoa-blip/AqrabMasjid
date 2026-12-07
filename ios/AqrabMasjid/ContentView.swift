@@ -367,7 +367,7 @@ struct ContentView: View {
                 SubTab(title: "وحي") { openURL(Links.wahy) }
                 SubTab(title: "حصن المسلم") { web = WebPage(url: Links.hisn) }
                 SubTab(title: "تعرّف على الإسلام") { web = WebPage(url: Links.islam) }
-                if inRiyadh { SubTab(title: "قيراط – الجنائز والمقابر في الرياض") { openURL(Config.qiratURL) } }
+                SubTab(title: "قيراط – الجنائز والمقابر في الرياض") { openURL(Config.qiratURL) }
                 SubTab(title: "تبرّع عبر منصة إحسان") { openURL(Config.donateURL) }
                 Text("منصة إحسان الرسمية للعمل الخيري. التطبيق لا يجمع أي تبرعات.")
                     .font(.caption).foregroundColor(.secondary)
