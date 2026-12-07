@@ -170,16 +170,21 @@ class MosquesActivity : Activity() {
     private lateinit var prayerLine: TextView
     private var iqamaAt = 0L
 
-    /** Top line: minutes to adhan or to iqama of the next prayer. */
+    private var tick: Runnable? = null
+
+    /** Top line: adhan countdown first; after adhan it switches to the iqama countdown. */
     private fun updatePrayer(loc: Pair<Double, Double>) {
+        // Refresh every 30 s so the line switches by itself at adhan time
+        tick?.let { prayerLine.removeCallbacks(it) }
+        tick = Runnable { if (!isFinishing) updatePrayer(loc) }.also { prayerLine.postDelayed(it, 30_000L) }
         try {
             val now = System.currentTimeMillis()
             val pt = PrayerCalc.status(this, loc.first, loc.second, now).time
             val name = if (pt.isJumuah) L.t("الجمعة", "Jumuah") else pt.prayer.ar
             iqamaAt = pt.iqama
             prayerLine.text = when {
-                now < pt.adhan -> L.t("🕌 $name: الأذان بعد ${PrayerCalc.fmtLeft(pt.adhan - now)} · الإقامة بعد ${PrayerCalc.fmtLeft(pt.iqama - now)}",
-                    "🕌 $name: adhan in ${PrayerCalc.fmtLeft(pt.adhan - now)} · iqama in ${PrayerCalc.fmtLeft(pt.iqama - now)}")
+                now < pt.adhan -> L.t("🕌 $name: الأذان بعد ${PrayerCalc.fmtLeft(pt.adhan - now)}",
+                    "🕌 $name: adhan in ${PrayerCalc.fmtLeft(pt.adhan - now)}")
                 now < pt.iqama -> L.t("🕌 $name: الإقامة بعد ${PrayerCalc.fmtLeft(pt.iqama - now)}",
                     "🕌 $name: iqama in ${PrayerCalc.fmtLeft(pt.iqama - now)}")
                 else -> { iqamaAt = 0L; L.t("🕌 $name: أقيمت الصلاة", "🕌 $name: prayer has started") }
