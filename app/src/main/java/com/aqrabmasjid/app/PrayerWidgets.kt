@@ -137,7 +137,7 @@ object PrayerWidgets {
     fun nextViews(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_next)
         v.setInt(R.id.wRoot, "setBackgroundResource", WidgetLook.bg(c))
-        paint(v, c, main = intArrayOf(R.id.wName, R.id.wAdhan), soft = intArrayOf(R.id.wIqama))
+        paint(v, c, main = intArrayOf(R.id.wName, R.id.wAdhan))
         size(v, c, R.id.wChrono, 26f)
         v.setOnClickPendingIntent(R.id.wPrayer, openApp(c))
         v.setOnClickPendingIntent(R.id.wGo, openMosques(c))
@@ -146,21 +146,19 @@ object PrayerWidgets {
         val n = now(c)
         if (n == null) {
             v.setTextViewText(R.id.wName, L.t("أقرب مسجد", "Aqrab Masjid"))
-            v.setTextViewText(R.id.wAdhan, L.t("افتح التطبيق", "Open the app"))
-            v.setTextViewText(R.id.wIqama, L.t("لتحديد موقعك", "to set your location"))
+            v.setTextViewText(R.id.wAdhan, L.t("افتح التطبيق لتحديد موقعك", "Open the app to set your location"))
             v.setViewVisibility(R.id.wLeftLabel, View.GONE)
             v.setViewVisibility(R.id.wChrono, View.GONE)
             return v
         }
         v.setTextViewText(R.id.wName, n.name)
         v.setTextViewText(R.id.wAdhan, L.t("الأذان ${PrayerCalc.fmtTime(n.adhan)}", "Adhan ${PrayerCalc.fmtTime(n.adhan)}"))
-        v.setTextViewText(R.id.wIqama, L.t("الإقامة ${PrayerCalc.fmtTime(n.iqama)}", "Iqama ${PrayerCalc.fmtTime(n.iqama)}"))
         v.setViewVisibility(R.id.wLeftLabel, View.VISIBLE)
         // Before adhan: counts to the adhan (main color). After adhan: counts to the iqama (red).
         // After the iqama: «أقيمت الصلاة» for 10 minutes, then the next prayer.
         val pal = WidgetLook.pal(c)
         val toIqama = n.countTo != null && n.countTo == n.iqama && n.adhan <= System.currentTimeMillis()
-        val color = if (toIqama) 0xFFE5484D.toInt() else pal.main
+        val color = if (toIqama) 0xFFFF8A80.toInt() else pal.main   // light red: easy to see on green
         v.setTextColor(R.id.wLeftLabel, color)
         v.setTextColor(R.id.wChrono, color)
         v.setTextViewText(R.id.wLeftLabel, if (n.countTo != null) n.countLabel else n.label)
@@ -168,25 +166,39 @@ object PrayerWidgets {
         return v
     }
 
-    /** Distance and driving time of the nearest mosque, inside the gold button. */
+    /** Nearest mosque in the yellow half: car cell (drive time, road km) and walk cell (walk time, km).
+     *  Tap car = drive directions, tap walk = walking directions. */
     private fun nearestInButton(v: RemoteViews, c: Context) {
         val loc = Prefs.location(c)
         val m = Prefs.nearest(c)
+        v.setOnClickPendingIntent(R.id.wGoTitle, openMosques(c))
         if (loc == null || m == null) {
-            v.setTextViewText(R.id.wGoDist, L.t("اضغط للبحث", "Tap to search"))
-            v.setViewVisibility(R.id.wGoTime, View.GONE)
+            v.setTextViewText(R.id.wCarMin, L.t("اضغط", "Tap")); v.setTextViewText(R.id.wCarDist, L.t("للبحث", "to search"))
+            v.setTextViewText(R.id.wWalkMin, ""); v.setTextViewText(R.id.wWalkDist, "")
+            v.setOnClickPendingIntent(R.id.wCar, openMosques(c)); v.setOnClickPendingIntent(R.id.wWalk, openMosques(c))
             return
         }
         val route = Prefs.nearestRoute(c, loc.first, loc.second)
         val km = route?.second ?: m.distKm
         // No road time yet: rough guess from the straight distance (about 30 km/h in town)
-        val min = route?.first ?: maxOf(1, Math.round(m.distKm * 1.3 / 30.0 * 60).toInt())
-        val approx = route?.first == null
-        v.setTextViewText(R.id.wGoDist, MosqueRepo.fmtDistance(km))
-        v.setTextViewText(R.id.wGoTime, (if (approx) "≈ " else "") +
-            L.t("$min ${if (min in 3..10) "دقائق" else "دقيقة"} بالسيارة", "$min min by car"))
-        v.setViewVisibility(R.id.wGoTime, View.VISIBLE)
+        val car = route?.first ?: maxOf(1, Math.round(m.distKm * 1.3 / 30.0 * 60).toInt())
+        val walkKm = m.distKm * 1.2            // streets are not straight lines
+        val walk = maxOf(1, Math.round(walkKm * 1000 / 80).toInt())   // about 80 m per minute
+        fun mins(n: Int) = L.t("$n ${if (n in 3..10) "دقائق" else "دقيقة"}", "$n min")
+        v.setTextViewText(R.id.wCarMin, (if (route?.first == null) "≈ " else "") + mins(car))
+        v.setTextViewText(R.id.wCarDist, MosqueRepo.fmtDistance(km))
+        v.setTextViewText(R.id.wWalkMin, mins(walk))
+        v.setTextViewText(R.id.wWalkDist, MosqueRepo.fmtDistance(walkKm))
+        v.setOnClickPendingIntent(R.id.wCar, nav(c, m, false))
+        v.setOnClickPendingIntent(R.id.wWalk, nav(c, m, true))
     }
+
+    private fun nav(c: Context, m: Mosque, walk: Boolean): PendingIntent = PendingIntent.getActivity(
+        c, if (walk) 404 else 403,
+        Intent(Intent.ACTION_VIEW, android.net.Uri.parse("google.navigation:q=${m.lat},${m.lng}&mode=${if (walk) "w" else "d"}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
 
     private val rowIds = intArrayOf(R.id.dRow0, R.id.dRow1, R.id.dRow2, R.id.dRow3, R.id.dRow4)
     private val nameIds = intArrayOf(R.id.dName0, R.id.dName1, R.id.dName2, R.id.dName3, R.id.dName4)
