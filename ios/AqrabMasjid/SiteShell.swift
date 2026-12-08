@@ -65,6 +65,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         webView = WKWebView(frame: .zero, configuration: cfg)
         super.init()
         cfg.userContentController.add(geo, name: "geo")
+        // Prayer alerts planned by the site (same times and settings the user sees on screen)
+        cfg.userContentController.add(AlertsBridge(), name: "alerts")
         geo.webView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -231,5 +233,24 @@ final class GeoBridge: NSObject, WKScriptMessageHandler, CLLocationManagerDelega
         for id in waiting + Array(watches) { js += "window.__geoErr(\(id),\(code),'\(msg)');" }
         waiting.removeAll(); watches.removeAll()
         DispatchQueue.main.async { self.webView?.evaluateJavaScript(js) }
+    }
+}
+
+
+/// The site sends the alert list: {on: Bool, items: [{t: ms, title, body, kind}]}.
+/// We keep it and plan the iPhone alerts from it, so they match the screen exactly.
+final class AlertsBridge: NSObject, WKScriptMessageHandler {
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any] else { return }
+        let on = body["on"] as? Bool ?? true
+        Prefs.alertsOn = on
+        if let items = body["items"] as? [[String: Any]],
+           let data = try? JSONSerialization.data(withJSONObject: items) {
+            UserDefaults.standard.set(data, forKey: "site_alerts")
+        }
+        Task {
+            if on { _ = await Alerts.requestPermission() }
+            await Alerts.reschedule(nearest: nil)
+        }
     }
 }
