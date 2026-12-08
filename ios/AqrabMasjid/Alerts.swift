@@ -7,7 +7,7 @@ import UserNotifications
 /// a reminder to open the app before the list ends, and a daily background refresh.
 enum Alerts {
     static let soundName = UNNotificationSoundName("prayer_chime.wav")
-    private static let maxPending = 62          // + 1 reminder, under Apple's 64
+    private static let maxPending = 62          // + renew reminder + day-5 reminder = Apple's 64
     private static let fullHours: Double = 24   // full alerts (adhan, iqama, watch) this far ahead
     private static let farDays = 0...14          // adhan-only alerts after that
 
@@ -106,6 +106,22 @@ enum Alerts {
                 c.sound = .default
                 let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
                 try? await center.add(UNNotificationRequest(identifier: "renew",
+                    content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+            }
+        }
+        // Day 5 without opening the app: one gentle "we miss you" reminder at 8 PM.
+        // Based on the last real open (not the daily background refresh), so it moves only when the user opens the app.
+        let lastOpen = UserDefaults.standard.double(forKey: "lastOpen")
+        if lastOpen > 0 {
+            let day5 = Calendar.current.date(byAdding: .day, value: 5, to: Date(timeIntervalSince1970: lastOpen))!
+            if let at = Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: day5), at > now.addingTimeInterval(3600) {
+                let c = UNMutableNotificationContent()
+                c.title = lang == "en" ? "We miss you 🤍" : "اشتقنا لك 🤍"
+                c.body = lang == "en" ? "Open Aqrab Masjid to see today's prayer times and the nearest mosque."
+                                      : "افتح أقرب مسجد لترى مواقيت اليوم وأقرب مسجد لك."
+                c.sound = .default
+                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                try? await center.add(UNNotificationRequest(identifier: "missYou",
                     content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
             }
         }
