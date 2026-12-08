@@ -41,6 +41,13 @@ object LocationHelper {
         return if (System.currentTimeMillis() - moveTime < 10 * 60 * 1000) moveBearing else null
     }
 
+    /** True when this point is a real GPS / network fix from the last 10 minutes (not an old saved place). */
+    fun isFresh(loc: Pair<Double, Double>): Boolean {
+        val l = lastFix ?: return false
+        val ageMs = (android.os.SystemClock.elapsedRealtimeNanos() - l.elapsedRealtimeNanos) / 1_000_000
+        return ageMs in 0..10 * 60 * 1000 && l.latitude == loc.first && l.longitude == loc.second
+    }
+
     fun hasPermission(c: Context): Boolean =
         ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
