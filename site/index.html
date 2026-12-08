@@ -1892,7 +1892,7 @@ $("retry").addEventListener("click", locate);
 
 // ---------- Share + install ----------
 let deferred = null;
-const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || /AqrabMasjidiOS/.test(navigator.userAgent);
 if (standalone) { $("instBtn").style.display = "none"; $("instTop").style.display = "none"; }
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
 addEventListener("appinstalled", () => { $("instBtn").style.display = "none"; $("instTop").style.display = "none"; });
