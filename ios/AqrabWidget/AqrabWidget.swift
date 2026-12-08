@@ -256,33 +256,17 @@ struct NearProvider: TimelineProvider {
         completion(NearEntry(date: now, state: WidgetData.state(at: now, in: all), mosque: Nearest.saved ?? sample().mosque))
     }
 
+    // No internet work inside the widget: it made iOS stop the widget (black box).
+    // The app finds the nearest mosque and tells the widget to redraw.
     func getTimeline(in context: Context, completion: @escaping (Timeline<NearEntry>) -> Void) {
-        Task {
-            let now = Date()
-            let loc = WidgetData.location()
-            var mosque = Nearest.saved
-            // Moved, or old: look up the nearest mosque again (about 10 seconds at most)
-            if let l = loc, !(mosque?.isFresh(lat: l.lat, lng: l.lng) ?? false) {
-                mosque = await withTimeout(20) { await Nearest.refresh(lat: l.lat, lng: l.lng) } ?? mosque
-            }
-            let all = WidgetData.times(now: now) ?? []
-            var entries = [NearEntry(date: now, state: WidgetData.state(at: now, in: all), mosque: mosque)]
-            for d in WidgetData.changePoints(after: now, in: all) {
-                entries.append(NearEntry(date: d, state: WidgetData.state(at: d.addingTimeInterval(1), in: all), mosque: mosque))
-            }
-            // Check the place again in 30 minutes (you may be driving)
-            completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(1800))))
+        let now = Date()
+        let mosque = Nearest.saved
+        let all = WidgetData.times(now: now) ?? []
+        var entries = [NearEntry(date: now, state: WidgetData.state(at: now, in: all), mosque: mosque)]
+        for d in WidgetData.changePoints(after: now, in: all) {
+            entries.append(NearEntry(date: d, state: WidgetData.state(at: d.addingTimeInterval(1), in: all), mosque: mosque))
         }
-    }
-
-    private func withTimeout<T>(_ sec: Double, _ work: @escaping () async -> T?) async -> T? {
-        await withTaskGroup(of: T?.self) { g in
-            g.addTask { await work() }
-            g.addTask { try? await Task.sleep(nanoseconds: UInt64(sec * 1_000_000_000)); return nil }
-            let first = await g.next() ?? nil
-            g.cancelAll()
-            return first
-        }
+        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(1800))))
     }
 
     private func sample() -> NearEntry {
