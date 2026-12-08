@@ -602,6 +602,9 @@
   .logo3{display:flex;align-items:center;gap:6px;min-width:0}
   .logo3 b{display:block;font:800 1.45rem "Tajawal",sans-serif!important;color:#fff;line-height:1.15;white-space:nowrap}
   .logo3 .sw3{display:block;height:3px;margin-top:5px;background:linear-gradient(90deg,transparent,#F6D46B 30%,#F6D46B 70%,transparent);border-radius:3px}
+  /* Header never pushes the language or Qibla button off small screens (iPhone) */
+  .hdr3 .pill3{flex:none}.hdr3 .logo3{flex:1 1 auto;justify-content:center}
+  @media (max-width:360px){.hdr3{padding-inline:8px;gap:4px}.hdr3 .pill3{padding:5px 9px;font-size:.85rem!important}.logo3 b{font-size:1.2rem!important}.pin3{width:30px;height:37px}}
   .pin3{flex:none;width:36px;height:44px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}
   .pcard3{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 14px;border-radius:22px;color:#fff;
     background:linear-gradient(160deg,#0E5A41 0%,#073826 55%,#052A1D 100%);border:1.5px solid rgba(246,212,107,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px rgba(0,0,0,.35)}
@@ -625,6 +628,7 @@
 <body>
 <span id="instTop" hidden></span>
 <div class="soon" id="soonBox"><b data-t="soonT"></b> <span data-t="soonS"></span> <a id="soonC" href="https://wa.me/966556512678" target="_blank" rel="noopener" data-t="soonC"></a><button type="button" id="soonN" class="soonN" data-t="soonN"></button><form id="soonF" class="soonF" hidden><select id="soonCC" aria-label="Country code"><option value="966">🇸🇦 +966</option><option value="971">🇦🇪 +971</option><option value="965">🇰🇼 +965</option><option value="974">🇶🇦 +974</option><option value="973">🇧🇭 +973</option><option value="968">🇴🇲 +968</option><option value="20">🇪🇬 +20</option><option value="962">🇯🇴 +962</option><option value="964">🇮🇶 +964</option><option value="967">🇾🇪 +967</option><option value="249">🇸🇩 +249</option><option value="92">🇵🇰 +92</option><option value="91">🇮🇳 +91</option><option value="880">🇧🇩 +880</option><option value="62">🇮🇩 +62</option><option value="63">🇵🇭 +63</option><option value="90">🇹🇷 +90</option><option value="44">🇬🇧 +44</option><option value="1">🇺🇸 +1</option><option value="" data-t="soonOther"></option></select><input id="soonCCx" type="tel" inputmode="numeric" placeholder="+" maxlength="4" hidden aria-label="Code"><input id="soonPh" type="tel" inputmode="numeric" dir="ltr" placeholder="5xxxxxxxx" maxlength="15" required aria-label="Phone"><button type="submit" data-t="soonSend"></button></form><span id="soonOk" hidden></span></div>
+<script>/* Inside the iPhone/Android app: no "coming to the stores" banner */if(/AqrabMasjid|; wv\)/.test(navigator.userAgent))document.getElementById("soonBox").style.display="none"</script>
 <!-- Part 1: in the car -->
 <div class="carPanel" id="carSection"><div class="wrap2">
   <div class="hdr3">
