@@ -136,6 +136,8 @@ class MosquesActivity : Activity() {
     companion object {
         /** Open from the widget: start navigation to the nearest mosque as soon as it is found. */
         const val EXTRA_GO_FIRST = "go_first"
+        /** With EXTRA_GO_FIRST: the walk button was tapped (else drive). */
+        const val EXTRA_WALK = "walk"
     }
 
     private fun load() {
@@ -160,9 +162,12 @@ class MosquesActivity : Activity() {
                 return@get
             }
             val s0 = shownAt
-            // Same place and not driving: keep what is on screen
+            // Same place and not driving: keep what is on screen (but still go, if asked)
             if (s0 != null && LocationHelper.heading() == null &&
-                MosqueRepo.distanceKm(loc.first, loc.second, s0.first, s0.second) < 0.3) return@get
+                MosqueRepo.distanceKm(loc.first, loc.second, s0.first, s0.second) < 0.3) {
+                if (intent.getBooleanExtra(EXTRA_GO_FIRST, false)) show(loc, quick = false)
+                return@get
+            }
             show(loc, quick = false)
         }
     }
@@ -227,9 +232,11 @@ class MosquesActivity : Activity() {
                 }
                 // From the home screen widget: one tap = go straight to the nearest mosque.
                 // The list stays open behind Google Maps, so the user can come back and pick another.
-                if (intent.getBooleanExtra(EXTRA_GO_FIRST, false)) {
+                // Only after a FRESH location: the saved place can be old (home, another city)
+                if (!quick && intent.getBooleanExtra(EXTRA_GO_FIRST, false)) {
+                    val walk = intent.getBooleanExtra(EXTRA_WALK, false)
                     intent.removeExtra(EXTRA_GO_FIRST)
-                    navigate(result[0])
+                    navigate(result[0], walk)
                 }
             }
         }
@@ -322,21 +329,28 @@ class MosquesActivity : Activity() {
         return b
     }
 
-    private fun navigate(m: Mosque) {
+    private fun navigate(m: Mosque, walkAsked: Boolean = false) {
         // Already at the mosque: Google Maps would send you around it to a far road
         if (m.near) {
             android.widget.Toast.makeText(this, L.t("أنت قريب من المسجد", "You are near the mosque"), android.widget.Toast.LENGTH_LONG).show()
             return
         }
-        val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${m.lat},${m.lng}" + if (m.distKm <= 0.5) "&mode=w" else ""))
+        val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${m.lat},${m.lng}&mode=" + navMode(m, walkAsked)))
         try {
             startActivity(nav)
         } catch (_: Exception) {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}")))
+                    Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=" +
+                        (if (navMode(m, walkAsked) == "w") "walking" else "driving"))))
             } catch (_: Exception) {
             }
         }
+    }
+
+    /** Walk only when asked, or the mosque is really close and we are not driving. Driving = always car. */
+    private fun navMode(m: Mosque, walkAsked: Boolean): String {
+        if (LocationHelper.heading() != null) return "d"
+        return if (walkAsked || m.distKm <= 0.5) "w" else "d"
     }
 }
