@@ -2376,7 +2376,7 @@ function apply(){
 const RADIOS = [{k:"radioQ", url:"https://stream.radiojar.com/0tpy1h0kxtzuv"}, {k:"radioS", url:"https://radiosunna.radioca.st/stream"},
   {k:"rSabah", url:"https://backup.qurango.net/radio/athkar_sabah"}, {k:"rMasa", url:"https://backup.qurango.net/radio/athkar_masa"},
   {k:"rUrdu", url:"https://backup.qurango.net/radio/translation_quran_urdu_basit"}, {k:"rEs", url:"https://backup.qurango.net/radio/translation_quran_spanish_afs"}, {k:"rFr", url:"https://backup.qurango.net/radio/translation_quran_french"},
-  {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}, {k:"rNidaa", url:"https://stream.radiojar.com/59096z743d0uv"}];
+  {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}, {k:"rNidaa", url:"https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8"}];
 // Station name in the page language (new stations may have only Arabic and English names)
 function rLabel(t, k){ return t[k] || (lang === "ar" ? T.ar[k] : T.en[k]) || T.ar[k] || ""; }
 const R_PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
@@ -2483,14 +2483,29 @@ function rConnect(st){
   const a = $("radioAudio"), g = ++rGen;
   clearTimeout(rRetry); rBusy = true; rSlow = false; rStartAt = Date.now(); rLastT = 0;
   rSet(st);                                // set state first, so the old stream's events are ignored
-  a.src = RADIOS[radioOn].url;
-  const p = a.play();
-  if (p && p.catch) p.catch(e => { if (g !== rGen || radioOn === null || (e && e.name === "AbortError")) return; rFail(); });
+  const url = RADIOS[radioOn].url;
+  const go = () => {
+    const p = a.play();
+    if (p && p.catch) p.catch(e => { if (g !== rGen || radioOn === null || (e && e.name === "AbortError")) return; rFail(); });
+  };
+  if (rHls) { try { rHls.destroy(); } catch(_){} rHls = null; }
+  // HLS stream (.m3u8) on a browser that can not play it by itself: use hls.js
+  if (/\.m3u8/.test(url) && !a.canPlayType("application/vnd.apple.mpegurl")) {
+    loadHls().then(H => { if (g !== rGen) return;
+      if (!H.isSupported()) { rFail(); return; }
+      rHls = new H(); rHls.loadSource(url); rHls.attachMedia(a); go();
+    }).catch(() => { if (g === rGen) rFail(); });
+  } else { a.src = url; go(); }
   if (!rTimer) rTimer = setInterval(rTick, 1000);
 }
+let rHls = null, hlsP = null;
+function loadHls(){ return hlsP || (hlsP = new Promise((res, rej) => { if (window.Hls) return res(window.Hls);
+  const js = document.createElement("script"); js.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
+  js.onload = () => window.Hls ? res(window.Hls) : rej(); js.onerror = () => { hlsP = null; rej(); }; document.head.appendChild(js); })); }
 // Stop the audio and drop the connection
 function rHalt(){
   const a = $("radioAudio"); rGen++; rBusy = false; clearTimeout(rRetry);
+  if (rHls) { try { rHls.destroy(); } catch(_){} rHls = null; }
   a.pause(); a.removeAttribute("src"); a.load();
 }
 // An attempt failed: retry if the stream was working before, else show an error

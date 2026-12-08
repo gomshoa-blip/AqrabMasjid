@@ -64,7 +64,7 @@ final class RadioPlayer: ObservableObject {
         ("ترجمة معاني القرآن بالأوردية", "https://backup.qurango.net/radio/translation_quran_urdu_basit"),
         ("ترجمة معاني القرآن بالإسبانية", "https://backup.qurango.net/radio/translation_quran_spanish_afs"),
         ("ترجمة معاني القرآن بالفرنسية", "https://backup.qurango.net/radio/translation_quran_french"),
-        ("إذاعة نداء الإسلام – مكة المكرمة", "https://stream.radiojar.com/59096z743d0uv"),
+        ("إذاعة نداء الإسلام – مكة المكرمة", "https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8"),
     ].enumerated().map { Station(id: $0.offset, name: $0.element.0, url: URL(string: $0.element.1)!) }
 
     @Published var playing: Int?
