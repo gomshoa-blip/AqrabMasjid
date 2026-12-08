@@ -1371,7 +1371,28 @@ const REMIND = {
   isha:["«من صلى العشاء في جماعة فكأنما قام نصف الليل» رواه مسلم","«لو يعلمون ما في العتمة والصبح لأتوهما ولو حبوًا» متفق عليه"]
 };
 // Prayer name: biggest size that fits; smaller while the ring shows
+// Long words (mostly English) must not touch or pass the edges: shrink only the text that does not fit
+function fitText(el, lim){
+  if (!el || !el.offsetParent) return;
+  el.style.removeProperty("font-size");
+  let fs = parseFloat(getComputedStyle(el).fontSize) || 16, n = 0;
+  const over = () => { const r = document.createRange(); r.selectNodeContents(el); const a = r.getBoundingClientRect(), b = lim();
+    return a.width > 0 && (a.left < b.l || a.right > b.r); };
+  while (over() && fs > 12 && n++ < 40) { fs -= 1; el.style.setProperty("font-size", fs + "px", "important"); }
+}
+function fitAll(){
+  try {
+    const box = (e, pad) => () => { const r = e.getBoundingClientRect(); return {l: r.left + pad, r: r.right - pad}; };
+    const tx = document.querySelector("#goNearest .tx"); if (tx) fitText(tx.querySelector("b"), box(tx, 2));
+    const hc = $("hero"); if (hc) fitText($("pName"), box(hc, 12));
+    const q = $("qiblaBtn"), g = $("langBtn"), t = document.querySelector(".logo3 b");
+    if (q && g && t) fitText(t, () => { const a = q.getBoundingClientRect(), c = g.getBoundingClientRect();
+      return {l: Math.min(a.right, c.right) + 6, r: Math.max(a.left, c.left) - 6}; });
+  } catch(_){}
+}
+setInterval(fitAll, 3000);
 function fitName(){
+  fitAll();
   const el = $("pName"), box = $("heroInfo"); if (!el || !box) return;
   if (ptArgs) heroReady();
   return; // new prayer card uses fixed CSS sizes
