@@ -16,6 +16,7 @@ targets:
       - path: AqrabMasjid
     dependencies:
       - package: Adhan
+      - target: AqrabWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app
@@ -39,3 +40,35 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [ReemKufi-Bold.ttf, Tajawal-Bold.ttf]
         UIBackgroundModes: [audio]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.aqrabmasjid.app
+            CFBundleURLSchemes: [aqrabmasjid]
+  # Home screen widget: next prayer + «أقرب مسجد» button
+  AqrabWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AqrabWidget
+      - path: AqrabMasjid/PrayerCalc.swift
+      - path: AqrabMasjid/Prefs.swift
+    dependencies:
+      - package: Adhan
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app.widget
+        PRODUCT_NAME: AqrabWidget
+        MARKETING_VERSION: "1.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+    info:
+      path: AqrabWidget/Info.plist
+      properties:
+        CFBundleDisplayName: "أقرب مسجد"
+        CFBundleDevelopmentRegion: ar
+        NSWidgetWantsLocation: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

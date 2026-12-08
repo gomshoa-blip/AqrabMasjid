@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHD95P9HE"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-5LHD95P9HE");</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أقرب مسجد – ومواقيت الصلاة</title>
 <link rel="canonical" href="https://masjid.gomshoa.com/">
 <meta name="description" content="أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك">
@@ -587,7 +587,7 @@
   .dkGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .dkSq{aspect-ratio:1/1;min-height:0;border-radius:18px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:var(--goldL);font:800 1.35rem/1.4 "Tajawal",sans-serif;padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 12px rgba(6,40,30,.25);cursor:pointer}
   .dkSq:active{transform:scale(.97)}
-  #toTop{position:fixed;bottom:24px;inset-inline-end:18px;width:52px;height:52px;border-radius:50%;background:#F4D77E;border:2px solid #0B3D2E;color:#0B3D2E;font:800 24px/1 sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:50;display:none;cursor:pointer}#toTop.on{display:block}
+  #toTop{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));inset-inline-end:18px;width:52px;height:52px;border-radius:50%;background:#F4D77E;border:2px solid #0B3D2E;color:#0B3D2E;font:800 24px/1 sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:50;display:none;cursor:pointer}#toTop.on{display:block}
   #suqyaBtn{justify-content:center;text-align:center}#suqyaBtn>span{text-align:center}
   .wT{font-size:.8em;opacity:.75;font-weight:600;margin-inline-start:4px}.wSw{color:inherit;text-decoration:underline dotted}
   .dkSq.qSq{aspect-ratio:auto;min-height:96px;text-decoration:none;font-size:1.5rem}
@@ -752,6 +752,7 @@
     <button class="wideBtn" id="notifBtn" type="button"></button>
     <button class="wideBtn" id="fastBtn" type="button"></button>
   <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
+  <label class="optRow" id="beepRow" hidden><span id="beepL"></span><input type="checkbox" id="beepChk" style="width:26px;height:26px"></label>
   </div>
   </div>
 </div>
@@ -1932,14 +1933,17 @@ $("instTop").addEventListener("click", install);
 $("closeM").addEventListener("click", ()=> $("modal").hidden = true);
 $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").hidden = true; });
 // ---------- Prayer alerts (10 min before adhan, and at adhan) ----------
+// iPhone app: alerts are native (work when the app is closed); the settings here are sent to the app
+const IOSAPP = /AqrabMasjidiOS/.test(navigator.userAgent) && !!window.AqrabIOS;
 function notifOK(){ return ("Notification" in window); }
+const notifGranted = () => IOSAPP || Notification.permission === "granted";
 var notifOn = false;
-try { notifOn = localStorage.getItem("notif") === "1"; } catch(_){}
+try { const v = localStorage.getItem("notif"); notifOn = v === "1" || (IOSAPP && v === null); } catch(_){}
 var notifSent = {};
 try { notifSent = JSON.parse(localStorage.getItem("notifSent") || "{}") || {}; } catch(_){ notifSent = {}; }
 function notifBtnText(){
   const b = $("notifBtn"); if (!b) return;
-  const on = notifOn && notifOK() && Notification.permission === "granted";
+  const on = notifOn && (IOSAPP || (notifOK() && notifGranted()));
   b.textContent = on ? L().nOff : L().nOn;
   b.title = L().nHint;
 }
@@ -1985,6 +1989,10 @@ function notifTick(key, t, cur, curT, n, nameOf){
   }
 }
 async function toggleNotif(){
+  if (IOSAPP) {
+    notifOn = !notifOn; try { localStorage.setItem("notif", notifOn ? "1" : "0"); } catch(_){}
+    notifBtnText(); iosSync(); if (notifOn) toast(L().nDone); return;
+  }
   if (!notifOK()) { toast(L().nNo); return; }
   if (notifOn && Notification.permission === "granted") {
     notifOn = false; try { localStorage.setItem("notif", "0"); } catch(_){}
@@ -2050,7 +2058,24 @@ applyLook(look);
 $("lookSel").value = look;
 $("lookSel").addEventListener("change", e => { look = e.target.value; try { localStorage.setItem("look", look); } catch(_){} applyLook(look); });
 $("preSel").value = String(preMin());
-$("preSel").addEventListener("change", e => { try { localStorage.setItem("preMin", e.target.value); } catch(_){} });
+$("preSel").addEventListener("change", e => { try { localStorage.setItem("preMin", e.target.value); } catch(_){} iosSync(); });
+// iPhone app: plain beeps 1-2-3-4 (1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama) + send settings to the app
+let iosLast = "";
+function iosSync(){
+  if (!IOSAPP) return;
+  let beeps = false; try { beeps = localStorage.getItem("beeps") === "1"; } catch(_){}
+  const iq = {}; IQ_KEYS.forEach(k => iq[k] = iqDelay(k));
+  const m = {op: "sync", alerts: !!notifOn, beeps: beeps, preMin: preMin(), iq: iq};
+  const j = JSON.stringify(m); if (j === iosLast) return; iosLast = j;
+  window.AqrabIOS.post(m);
+}
+if (IOSAPP) {
+  $("beepRow").hidden = false;
+  $("beepL").textContent = lang === "ar" ? "صفارة بسيطة بدل صوت التنبيه (1-2-3-4)" : "Plain beeps instead of alert sound (1-2-3-4)";
+  try { $("beepChk").checked = localStorage.getItem("beeps") === "1"; } catch(_){}
+  $("beepChk").addEventListener("change", e => { try { localStorage.setItem("beeps", e.target.checked ? "1" : "0"); } catch(_){} iosSync(); });
+  setTimeout(iosSync, 2500); setInterval(iosSync, 10000);
+}
 
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.js").catch(()=>{}); } catch(_){} }
 

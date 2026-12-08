@@ -18,12 +18,20 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        // Plain beeps, minutes before adhan etc. are set from the site settings (AppBridge)
         return true
     }
 
     /// Show the alert (with sound) even when the app is open.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([.banner, .sound, .list])
+        // App open: we play the sound ourselves so turning the phone face down stops it
+        let file = notification.request.content.userInfo["snd"] as? String ?? ""
+        if file.isEmpty {
+            completionHandler([.banner, .sound, .list])
+        } else {
+            AlertPlayer.shared.play(file)
+            completionHandler([.banner, .list])
+        }
     }
 }

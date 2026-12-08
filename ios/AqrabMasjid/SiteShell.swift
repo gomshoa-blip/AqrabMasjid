@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import CoreLocation
+import WidgetKit
 
 /// iPhone app main screen: shows the full أقرب مسجد site (same design and features as Android).
 /// Native parts stay: prayer alerts (work when the app is closed), Siri, location.
@@ -35,7 +36,9 @@ struct SiteShell: View {
         }
         .onAppear { startNative() }
         .onChange(of: phase) { p in if p == .active { startNative() } }
-        .onChange(of: lm.location) { _ in Task { await Alerts.reschedule(nearest: nil) } }
+        .onChange(of: lm.location) { _ in Task { await Alerts.reschedule(nearest: nil); await MosqueRate.maybeAsk() } }
+        // Widget «أقرب مسجد» button: aqrabmasjid://near
+        .onOpenURL { url in if url.host == "near" { model.openNearest() } }
     }
 
     /// Location + prayer alerts (native, so they ring even when the app is closed).
@@ -45,6 +48,7 @@ struct SiteShell: View {
             if Prefs.alertsOn { _ = await Alerts.requestPermission() }
             await Alerts.reschedule(nearest: nil)
         }
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }
 
@@ -53,6 +57,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     @Published var failed = false
     let webView: WKWebView
     private let geo = GeoBridge()
+    private let bridge = AppBridge()
+    private var pendingNear = false
 
     override init() {
         let cfg = WKWebViewConfiguration()
@@ -62,9 +68,11 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         cfg.websiteDataStore = .default()
         // Location from the iPhone (no second "site wants your location" question)
         cfg.userContentController.addUserScript(WKUserScript(source: GeoBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        cfg.userContentController.addUserScript(WKUserScript(source: AppBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView = WKWebView(frame: .zero, configuration: cfg)
         super.init()
         cfg.userContentController.add(geo, name: "geo")
+        cfg.userContentController.add(bridge, name: "app")
         geo.webView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -79,6 +87,14 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     func reload() {
         failed = false
         if webView.url == nil { webView.load(URLRequest(url: siteURL)) } else { webView.reload() }
+    }
+
+    /// Opens the nearest-mosque page (from the widget).
+    func openNearest() {
+        if webView.isLoading { pendingNear = true; return }
+        webView.evaluateJavaScript("(function(){var b=document.getElementById('goNearest'); if(b){b.click(); return true} return false})()") { r, _ in
+            if (r as? Bool) != true { self.pendingNear = true }
+        }
     }
 
     private func isOwn(_ url: URL) -> Bool {
@@ -112,7 +128,13 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         return nil
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { failed = false }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        failed = false
+        if pendingNear {
+            pendingNear = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { webView.evaluateJavaScript("var b=document.getElementById('goNearest'); if(b) b.click();") }
+        }
+    }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if (error as NSError).code != NSURLErrorCancelled { failed = true }
     }
