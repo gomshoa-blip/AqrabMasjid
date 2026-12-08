@@ -607,7 +607,7 @@ object Tr2 {
         "Walk forward 15 steps, phone in front" to arrayOf("Avancez de 15 pas, téléphone devant vous", "Cammina 15 passi avanti, telefono davanti", "Camina 15 pasos, con el teléfono delante"),
         "Share adhan & iqama times via calendar" to arrayOf("Partager les horaires via le calendrier", "Condividi gli orari tramite calendario", "Compartir horarios por el calendario"),
         "Play the radio first, then press Record" to arrayOf("Lancez la radio, puis appuyez sur Enregistrer", "Avvia la radio, poi premi Registra", "Pon la radio y luego pulsa Grabar"),
-        "Only 3 favorites. Choose one to replace" to arrayOf("3 favoris maximum. Choisissez-en un à remplacer", "Solo 3 preferiti. Scegline uno da sostituire", "Solo 3 favoritas. Elige una para cambiar"),
+        "Only 2 favorites. Choose one to replace" to arrayOf("2 favoris maximum. Choisissez-en un à remplacer", "Solo 2 preferiti. Scegline uno da sostituire", "Solo 2 favoritas. Elige una para cambiar"),
         "Show Sunrise / Duha in the prayer table" to arrayOf("Afficher Lever / Duha dans le tableau", "Mostra Alba / Duha nella tabella", "Mostrar Amanecer / Duha en la tabla"),
         "The Qibla is {}° from north." to arrayOf("La Qibla est à {}° du nord.", "La Qibla è a {}° da nord.", "La alquibla está a {}° del norte."),
         "🌍 Another city or a calendar file (.ics)" to arrayOf("🌍 Une autre ville ou un fichier calendrier (.ics)", "🌍 Un'altra città o un file calendario (.ics)", "🌍 Otra ciudad o un archivo de calendario (.ics)"),

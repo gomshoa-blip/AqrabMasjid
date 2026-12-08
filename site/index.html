@@ -627,6 +627,24 @@
   .cd3.red{background:rgba(170,20,30,.18);border-color:#FF5A5F}.cd3.red span,.cd3.red b{color:#FF4D4F}
   .cd3:empty,.cd3.off{display:none}
   #hero.need .prow3,#hero.need .cd3,#hero.need .tag3{display:none}
+  /* Royal radio player: station name, big gold round play in the middle with sound waves, 2 favorites */
+  body #radioBar{text-align:center}
+  body #radioBar .rName{text-align:center!important;margin:6px 0 4px!important;font:700 1.3rem "Reem Kufi","Tajawal",sans-serif!important;line-height:1.35}
+  body #radioBar .rNameRow{justify-content:center;gap:22px;margin-top:4px}
+  body #radioBar .rPlay{width:78px!important;height:78px!important;border-radius:50%!important;background:linear-gradient(180deg,#FBE59A,#E2B93F)!important;color:#0B3D2E!important;border:3px solid #FFF6D6!important;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  body #radioBar.st-connecting .rPlay::after,body #radioBar.st-lost .rPlay::after{border-radius:50%!important}
+  .rBig{display:flex;align-items:center;gap:4px;height:34px}
+  .rBig i{display:block;width:5px;height:40%;border-radius:3px;background:#F6D46B;opacity:.55}
+  .rBig i:nth-child(2),.rBig i:nth-child(3){height:80%}
+  #radioBar.st-live .rBig i{opacity:1;animation:rwave .9s ease-in-out infinite;transform-origin:center}
+  #radioBar.st-live .rBig i:nth-child(2){animation-delay:-.45s}#radioBar.st-live .rBig i:nth-child(3){animation-delay:-.2s}#radioBar.st-live .rBig i:nth-child(4){animation-delay:-.65s}
+  body #radioBar .rCtl{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;background:none!important;border:0!important;padding:0!important;margin:12px 0 2px!important}
+  body #radioBar .rSt{height:auto!important;min-height:48px!important;border-radius:16px!important;border:1.5px solid #E2C064!important;background:rgba(0,0,0,.18)!important;color:#FFF6D6!important;box-shadow:none!important;transform:none!important;font:700 1rem "Tajawal",sans-serif!important;padding:8px 6px}
+  body #radioBar .rSt[aria-pressed="true"]{background:linear-gradient(180deg,#FBE59A,#E2B93F)!important;color:#0B3D2E!important;border-color:#FFF6D6!important}
+  body #radioBar .rSt .rWave{display:none!important}
+  @media (max-height:760px){body #radioBar .rCtl{display:grid!important;margin-top:6px!important}.rBig{display:none}body #radioBar .rPlay{width:52px!important;height:52px!important}body #radioBar .rName{font-size:1.05rem!important;margin:2px 0!important}body #radioBar .rSt{min-height:38px!important;padding:4px!important;font-size:.92rem!important}body #radioBar .rNameRow{margin-top:0}}
+  @media (max-height:700px){body #radioBar .rPlay{width:44px!important;height:44px!important}body #radioBar .rSt{min-height:34px!important;padding:2px 4px!important}body #radioBar .rName{font-size:.98rem!important;margin:0!important}body #radioBar{padding-top:6px!important;padding-bottom:6px!important}body #radioBar .rCtl{margin-top:4px!important}}
+  @media (prefers-reduced-motion: reduce){#radioBar.st-live .rBig i{animation:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -664,7 +682,7 @@
     <a class="go2 plainB" id="goJami" hidden style="display:none" href="https://www.google.com/maps/search/?api=1&query=%D8%AC%D8%A7%D9%85%D8%B9" target="_blank" rel="noopener"><span class="gi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11a7 7 0 0 1 14 0v9"/><path d="M3 20h18"/><path d="M12 4V2"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg></span><span class="tx"><b data-t="jamiT"></b></span></a>
   </div>
   <div class="ayah2" id="ayah" hidden></div>
-  <div class="rBar st-idle" id="radioBar"><div class="rHead"><span class="rLbl"><span data-t="radioT"></span></span><span class="rStatus" id="rStatus" role="status" aria-live="polite"><span class="dot"></span><span id="rStTxt"></span></span></div><div class="rNameRow"><button type="button" class="rPlay" id="rPlay" aria-label="play/pause"></button><button type="button" class="rArr" id="rPrev" aria-label="previous" hidden style="display:none"></button><div class="rName" id="rName"></div><button type="button" class="rArr" id="rNext" aria-label="next" hidden style="display:none"></button></div><div class="rCtl"><button type="button" class="rSt" id="rSt0" aria-pressed="true"><span class="rStN" id="rStN0"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" class="rSt" id="rSt1" aria-pressed="false"><span class="rStN" id="rStN1"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" class="rSt" id="rSt2" aria-pressed="false"><span class="rStN" id="rStN2"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div><div class="rStrip" id="rStrip" hidden style="display:none"></div><button type="button" class="rRec" id="rRec">🎧 <span id="rRecT"></span></button></div>
+  <div class="rBar st-idle" id="radioBar"><div class="rHead"><span class="rLbl"><span data-t="radioT"></span></span><span class="rStatus" id="rStatus" role="status" aria-live="polite"><span class="dot"></span><span id="rStTxt"></span></span></div><div class="rName" id="rName"></div><div class="rNameRow"><span class="rBig" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button type="button" class="rArr" id="rPrev" aria-label="previous" hidden style="display:none"></button><button type="button" class="rPlay" id="rPlay" aria-label="play/pause"></button><button type="button" class="rArr" id="rNext" aria-label="next" hidden style="display:none"></button><span class="rBig" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><div class="rCtl"><button type="button" class="rSt" id="rSt0" aria-pressed="true"><span class="rStN" id="rStN0"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" class="rSt" id="rSt1" aria-pressed="false"><span class="rStN" id="rStN1"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div><div class="rStrip" id="rStrip" hidden style="display:none"></div><button type="button" class="rRec" id="rRec">🎧 <span id="rRecT"></span></button></div>
   <div class="modeRow"><button class="modeBtn" id="modeBtn" type="button"></button></div>
 </div></div>
 
@@ -894,8 +912,7 @@
     <div id="radioList" style="display:grid;gap:8px"></div>
     <div class="favBox"><div class="favH" data-t="favH"></div>
       <label class="optRow"><span>1️⃣</span><select id="fav0"></select></label>
-      <label class="optRow"><span>2️⃣</span><select id="fav1"></select></label>
-      <label class="optRow"><span>3️⃣</span><select id="fav2"></select></label></div>
+      <label class="optRow"><span>2️⃣</span><select id="fav1"></select></label></div>
     <audio id="radioAudio" preload="none"></audio>
     <div id="rMini" hidden><span id="rMiniN"></span><button type="button" id="rMiniStop" aria-label="Stop">⏹</button></div>
     <div class="msg" id="radioMsg"></div>
@@ -2469,7 +2486,7 @@ const R_PAUSE = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="tr
 const R_STALL = 3500, R_SLOW = 7000, R_TIMEOUT = 25000, R_RETRY_TIMEOUT = 12000, R_MAX_TRY = 6;
 let radioOn = null;                       // station index while the user wants sound, else null
 let radioSel = 0; try { radioSel = +(localStorage.getItem("radioSel") || 0) || 0; } catch(_){}
-let radioFav = [0, 1, 2]; try { const f = JSON.parse(localStorage.getItem("radioFav") || "null"); if (Array.isArray(f) && f.length === 2) f.push([0,1,2].find(x => !f.includes(x))); if (Array.isArray(f) && f.length === 3 && f.every(i => Number.isInteger(i) && i >= 0 && i < RADIOS.length)) radioFav = f; } catch(_){}
+let radioFav = [0, 1]; try { const f = JSON.parse(localStorage.getItem("radioFav") || "null"); if (Array.isArray(f) && f.length >= 2) { const g = f.slice(0, 2); if (g[0] !== g[1] && g.every(i => Number.isInteger(i) && i >= 0 && i < RADIOS.length)) radioFav = g; } } catch(_){}
 if (!RADIOS[radioSel]) radioSel = 0;
 let rState = "idle", rSlow = false, rOffline = false, rBusy = false, rLiveOnce = false;
 let rGen = 0, rTry = 0, rUrlI = 0, rStartAt = 0, rLastT = 0, rLastProg = 0, rTimer = null, rRetry = null;
@@ -2706,13 +2723,12 @@ function radioSelect(i){
 })();
 $("rSt0").addEventListener("click", () => radioSelect(radioFav[0]));
 $("rSt1").addEventListener("click", () => radioSelect(radioFav[1]));
-$("rSt2").addEventListener("click", () => radioSelect(radioFav[2]));
 function drawFav(){
   const t = L();
-  [0,1,2].forEach(i => { const el = $("fav" + i);
+  [0,1].forEach(i => { const el = $("fav" + i);
     el.innerHTML = RADIOS.map((r, j) => `<option value="${j}">${t[r.k]}</option>`).join(""); el.value = String(radioFav[i]); });
 }
-[0,1,2].forEach(i => $("fav" + i).addEventListener("change", e => {
+[0,1].forEach(i => $("fav" + i).addEventListener("change", e => {
   const v = +e.target.value, o = radioFav.indexOf(v);
   if (o >= 0 && o !== i) radioFav[o] = radioFav[i];   // same station twice: swap
   radioFav[i] = v;
