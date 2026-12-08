@@ -35,6 +35,7 @@ struct ContentView: View {
     // Accordion: one card open, the others closed
     @State private var openCard: String? = nil   // all cards closed at start
     @StateObject private var radio = RadioPlayer()
+    @StateObject private var weather = WeatherStore()
     @State private var adhkarTab: Int?
     @State private var web: WebPage?
 
@@ -260,7 +261,7 @@ struct ContentView: View {
     private func timeRow(_ t: PrayerTime, on: Bool) -> some View {
         let bg: Color = on ? Color.rowOn : Color.clear
         return HStack {
-            cell(t.prayer.ar, bold: on)
+            cell(weather.label(t.adhan).isEmpty ? t.prayer.ar : t.prayer.ar + "  " + weather.label(t.adhan), bold: on)
             cell(PrayerCalc.fmtTime(t.adhan), bold: on)
             cell(PrayerCalc.fmtTime(t.iqama), bold: on)
         }
@@ -336,6 +337,10 @@ struct ContentView: View {
         case "times":
             VStack(spacing: 12) {
                 timesCard
+                    .onAppear { if let l = loc { weather.load(lat: l.lat, lng: l.lng) } }
+                Button { weather.cycle(); if let l = loc { weather.load(lat: l.lat, lng: l.lng) } } label: {
+                    Text("درجة الحرارة: \(weather.modeName) · اضغط للتغيير").font(.footnote).foregroundColor(.secondary)
+                }
                 SubTab(title: "حدّث موقعي") { lm.refresh() }
                 if lm.failed {
                     Text("اسمح للتطبيق بالموقع من الإعدادات لعرض المواقيت الدقيقة وأقرب المساجد.")
