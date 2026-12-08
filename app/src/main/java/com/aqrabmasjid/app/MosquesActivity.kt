@@ -159,6 +159,12 @@ class MosquesActivity : Activity() {
         var shownAt: Pair<Double, Double>? = null
         Prefs.location(this)?.let { saved -> shownAt = saved; show(saved, quick = true) }
         LocationHelper.get(this) { loc ->
+            // From the widget: go ONLY from a fresh location. An old saved place
+            // (another city) sent users on a 2-hour route. No fresh fix: Google Maps searches near the phone.
+            if (intent.getBooleanExtra(EXTRA_GO_FIRST, false) && (loc == null || !LocationHelper.isFresh(loc))) {
+                intent.removeExtra(EXTRA_GO_FIRST)
+                MapsSearch.mosques(this)
+            }
             if (loc == null) {
                 if (shownAt == null) status.text = L.t("اسمح للتطبيق بالموقع من الإعدادات", "Allow location for the app in Settings")
                 return@get
@@ -238,7 +244,8 @@ class MosquesActivity : Activity() {
                 if (!quick && intent.getBooleanExtra(EXTRA_GO_FIRST, false)) {
                     val walk = intent.getBooleanExtra(EXTRA_WALK, false)
                     intent.removeExtra(EXTRA_GO_FIRST)
-                    navigate(result[0], walk)
+                    // Never send the user to a far place: the search looks within 10 km
+                    if (result[0].distKm <= 15.0) navigate(result[0], walk) else MapsSearch.mosques(this)
                 }
             }
         }
