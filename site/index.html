@@ -1264,6 +1264,8 @@ const XT = {"You are near the mosque": {"ur": "آپ مسجد کے قریب ہی�
 const X = (ar, en) => lang === "ar" ? ar : ((XT[en] || {})[lang] || en);
 // Inside the iPhone app the alerts are made by the phone itself (they ring with the app closed)
 const IOS_APP = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.alerts);
+// New iPhone app: the radio plays with Apple's own player (the web player can not play some stations there)
+const IOS_RADIO = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.radio);
 var iosReplan = () => {}, iosLast = "";
 function iosOn(){ try { return localStorage.getItem("notif") !== "0"; } catch(_){ return true; } }
 function iosPlan(make, plus){
@@ -2522,7 +2524,7 @@ $("rMini").addEventListener("click", e => { if (e.target.id === "rMiniStop") { r
   $("radioBar").scrollIntoView({behavior: "smooth", block: "center"}); });
 // Lock screen / car / headphone controls (Android and iPhone)
 function rMedia(){
-  if (!("mediaSession" in navigator)) return;
+  if (!("mediaSession" in navigator) || IOS_RADIO) return;   // the iPhone app shows the lock screen itself
   try {
     const ms = navigator.mediaSession;
     if (radioOn === null) { ms.playbackState = "none"; return; }
@@ -2563,6 +2565,12 @@ function rConnect(st){
   clearTimeout(rRetry); rBusy = true; rSlow = false; rStartAt = Date.now(); rLastT = 0;
   rSet(st);                                // set state first, so the old stream's events are ignored
   const st0 = RADIOS[radioOn], url = rUrlI && st0.alt ? st0.alt[rUrlI - 1] : st0.url;
+  if (IOS_RADIO) {                          // the app tries the station and its backup links itself
+    try { a.pause(); a.removeAttribute("src"); } catch(_){}
+    try { window.webkit.messageHandlers.radio.postMessage({cmd: "play", gen: g, urls: [st0.url].concat(st0.alt || []), title: rLabel(L(), st0.k), artist: L().title}); }
+    catch(_) { rError(); }
+    return;
+  }
   const go = () => {
     const p = a.play();
     if (p && p.catch) p.catch(e => { if (g !== rGen || radioOn === null || (e && e.name === "AbortError")) return; rFail(); });
@@ -2584,6 +2592,7 @@ function loadHls(){ return hlsP || (hlsP = new Promise((res, rej) => { if (windo
 // Stop the audio and drop the connection
 function rHalt(){
   const a = $("radioAudio"); rGen++; rBusy = false; clearTimeout(rRetry);
+  if (IOS_RADIO) try { window.webkit.messageHandlers.radio.postMessage({cmd: "stop"}); } catch(_){}
   if (rHls) { try { rHls.destroy(); } catch(_){} rHls = null; }
   a.pause(); a.removeAttribute("src"); a.load();
 }
@@ -2611,7 +2620,7 @@ function rError(){
 }
 // Runs every second and on every audio time update
 function rTick(){
-  if (radioOn === null) return;
+  if (radioOn === null || IOS_RADIO) return;
   const a = $("radioAudio"), now = Date.now(), t = a.currentTime || 0;
   if (t < rLastT) rLastT = t;
   if (t > rLastT + 0.05 && !a.paused && !rOffline) {   // new sound really arrived and is playing
@@ -2632,6 +2641,17 @@ function rTick(){
   if (since > (rState === "lost" ? R_RETRY_TIMEOUT : R_TIMEOUT)) rFail();
 }
 
+// Answers from the iPhone app player
+window.rNative = (ev, gen) => {
+  if (!IOS_RADIO) return;
+  if (ev === "stopped") { if (radioOn !== null) radioClose(); return; }
+  if (gen !== rGen || radioOn === null) return;
+  if (ev === "live") {
+    if (!rLiveOnce) track("radio_play", {station: RADIOS[radioOn].k});
+    rLiveOnce = true; rTry = 0; rBusy = true; clearTimeout(rRetry); rSet("live");
+  } else if (ev === "lost") { if (rState === "live") rSet("lost"); }
+  else if (ev === "error") rError();
+};
 function radioPlay(i){
   radioSel = i; try { localStorage.setItem("radioSel", i); } catch(_){}
   radioOn = i; rTry = 0; rUrlI = 0; rLiveOnce = false; rOffline = false;

@@ -55,6 +55,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     @Published var failed = false
     let webView: WKWebView
     private let geo = GeoBridge()
+    private let radio = RadioBridge()
 
     override init() {
         let cfg = WKWebViewConfiguration()
@@ -69,6 +70,9 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         cfg.userContentController.add(geo, name: "geo")
         // Prayer alerts planned by the site (same times and settings the user sees on screen)
         cfg.userContentController.add(AlertsBridge(), name: "alerts")
+        // Radio with Apple's own player (the web player can not play some stations on iPhone)
+        cfg.userContentController.add(radio, name: "radio")
+        radio.webView = webView
         geo.webView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self

@@ -39,3 +39,5 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [ReemKufi-Bold.ttf, Tajawal-Bold.ttf]
         UIBackgroundModes: [audio]
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsForMedia: true

@@ -1,4 +1,4 @@
-const C = "masjid-v66";
+const C = "masjid-v67";
 const KEEP = ["quran-offline"];   // the mushaf saved from «التحميلات»: never deleted on update
 const FILES = ["/", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest", "/adhan.js", "/qr.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
