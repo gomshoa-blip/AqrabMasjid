@@ -56,6 +56,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     let webView: WKWebView
     private let geo = GeoBridge()
     private let radio = RadioBridge()
+    private let compass = CompassBridge()
 
     override init() {
         let cfg = WKWebViewConfiguration()
@@ -73,6 +74,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         // Radio with Apple's own player (the web player can not play some stations on iPhone)
         cfg.userContentController.add(radio, name: "radio")
         radio.webView = webView
+        cfg.userContentController.add(compass, name: "compass")
+        compass.webView = webView
         geo.webView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -155,6 +158,10 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         return nil
     }
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        compass.userContentController(webView.configuration.userContentController, didReceiveStop: ())
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         failed = false
         syncMenuLang()
@@ -172,6 +179,14 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
                  decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         let own = ownHosts.contains { origin.host == $0 || origin.host.hasSuffix("." + $0) }
         decisionHandler(own && type == .camera ? .grant : .prompt)
+    }
+
+    // Motion sensors for the Qibla page (our own pages only): answer at once, no extra question
+    @available(iOS 15.0, *)
+    func webView(_ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        let own = ownHosts.contains { origin.host == $0 || origin.host.hasSuffix("." + $0) }
+        decisionHandler(own ? .grant : .prompt)
     }
 
     // Simple alert / confirm from the site

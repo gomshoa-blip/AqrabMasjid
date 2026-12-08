@@ -2,6 +2,7 @@ import AVFoundation
 import MediaPlayer
 import UIKit
 import WebKit
+import CoreLocation
 
 /// Radio with Apple's own player (AVPlayer) instead of the web player.
 /// The site sends {cmd:"play", gen, urls, title, artist} or {cmd:"stop"};
@@ -140,4 +141,33 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             return .success
         }
     }
+}
+
+/// Compass for the Qibla page from the iPhone itself (the web compass does not work inside the app).
+/// The page posts "start" / "stop"; we answer window.__heading(magnetic heading), like Safari's webkitCompassHeading.
+final class CompassBridge: NSObject, WKScriptMessageHandler, CLLocationManagerDelegate {
+    weak var webView: WKWebView?
+    private let manager = CLLocationManager()
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.headingFilter = 1
+    }
+
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard CLLocationManager.headingAvailable() else { return }
+        if (message.body as? String) == "stop" { manager.stopUpdatingHeading() } else { manager.startUpdatingHeading() }
+    }
+
+    /// Called when a new page opens: stop until the Qibla page asks again.
+    func userContentController(_ c: WKUserContentController, didReceiveStop: Void) { manager.stopUpdatingHeading() }
+
+    func locationManager(_ m: CLLocationManager, didUpdateHeading h: CLHeading) {
+        guard h.headingAccuracy >= 0 else { return }
+        let js = "window.__heading && window.__heading(\(h.magneticHeading));"
+        DispatchQueue.main.async { self.webView?.evaluateJavaScript(js) }
+    }
+
+    func locationManagerShouldDisplayHeadingCalibration(_ m: CLLocationManager) -> Bool { true }
 }
