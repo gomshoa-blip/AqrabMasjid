@@ -1,0 +1,235 @@
+import SwiftUI
+import WebKit
+import CoreLocation
+
+/// iPhone app main screen: shows the full أقرب مسجد site (same design and features as Android).
+/// Native parts stay: prayer alerts (work when the app is closed), Siri, location.
+let siteURL = URL(string: "https://masjid.gomshoa.com/")!
+private let ownHosts = ["masjid.gomshoa.com", "qirat.gomshoa.com", "gomshoa.com"]
+private let siteBg = Color(red: 10 / 255, green: 74 / 255, blue: 55 / 255)
+
+struct SiteShell: View {
+    @StateObject private var lm = LocationManager()
+    @StateObject private var model = WebModel()
+    @Environment(\.scenePhase) private var phase
+
+    var body: some View {
+        ZStack {
+            siteBg.ignoresSafeArea()
+            WebViewBox(model: model)
+            if model.failed {
+                VStack(spacing: 18) {
+                    Text("لا يوجد اتصال بالإنترنت").font(.title2.bold())
+                    Text("تأكد من الإنترنت ثم حاول مرة أخرى").font(.body)
+                    Button("حاول مرة أخرى") { model.reload() }
+                        .font(.title3.bold())
+                        .padding(.horizontal, 30).padding(.vertical, 12)
+                        .background(Color(red: 0.97, green: 0.84, blue: 0.38))
+                        .foregroundColor(siteBg)
+                        .cornerRadius(14)
+                }
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(siteBg.ignoresSafeArea())
+            }
+        }
+        .onAppear { startNative() }
+        .onChange(of: phase) { p in if p == .active { startNative() } }
+        .onChange(of: lm.location) { _ in Task { await Alerts.reschedule(nearest: nil) } }
+    }
+
+    /// Location + prayer alerts (native, so they ring even when the app is closed).
+    private func startNative() {
+        lm.refresh()
+        Task {
+            if Prefs.alertsOn { _ = await Alerts.requestPermission() }
+            await Alerts.reschedule(nearest: nil)
+        }
+    }
+}
+
+@MainActor
+final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
+    @Published var failed = false
+    let webView: WKWebView
+    private let geo = GeoBridge()
+
+    override init() {
+        let cfg = WKWebViewConfiguration()
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
+        cfg.applicationNameForUserAgent = "Mobile/15E148 AqrabMasjidiOS/1.1"
+        cfg.websiteDataStore = .default()
+        // Location from the iPhone (no second "site wants your location" question)
+        cfg.userContentController.addUserScript(WKUserScript(source: GeoBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        webView = WKWebView(frame: .zero, configuration: cfg)
+        super.init()
+        cfg.userContentController.add(geo, name: "geo")
+        geo.webView = webView
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
+        webView.allowsBackForwardNavigationGestures = true
+        webView.isOpaque = false
+        webView.backgroundColor = UIColor(red: 10 / 255, green: 74 / 255, blue: 55 / 255, alpha: 1)
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.bounces = false
+        webView.load(URLRequest(url: siteURL))
+    }
+
+    func reload() {
+        failed = false
+        if webView.url == nil { webView.load(URLRequest(url: siteURL)) } else { webView.reload() }
+    }
+
+    private func isOwn(_ url: URL) -> Bool {
+        guard let h = url.host?.lowercased() else { return false }
+        return ownHosts.contains(where: { h == $0 || h.hasSuffix("." + $0) })
+    }
+
+    // Our pages open inside the app; everything else (Maps, WhatsApp, forms, donations) opens outside.
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = action.request.url else { return decisionHandler(.allow) }
+        let scheme = url.scheme?.lowercased() ?? ""
+        if scheme == "about" || scheme == "blob" || scheme == "data" { return decisionHandler(.allow) }
+        if (scheme == "http" || scheme == "https") && isOwn(url) {
+            if action.targetFrame == nil { webView.load(URLRequest(url: url)); return decisionHandler(.cancel) }
+            return decisionHandler(.allow)
+        }
+        if action.targetFrame?.isMainFrame == false && (scheme == "http" || scheme == "https") {
+            return decisionHandler(.allow) // embedded frames (maps, video)
+        }
+        UIApplication.shared.open(url)
+        decisionHandler(.cancel)
+    }
+
+    // target=_blank links
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = action.request.url {
+            if isOwn(url) { webView.load(URLRequest(url: url)) } else { UIApplication.shared.open(url) }
+        }
+        return nil
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { failed = false }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if (error as NSError).code != NSURLErrorCancelled { failed = true }
+    }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+
+    // Simple alert / confirm from the site
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        present(message, cancel: false) { _ in completionHandler() }
+    }
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        present(message, cancel: true, completionHandler)
+    }
+    private func present(_ msg: String, cancel: Bool, _ done: @escaping (Bool) -> Void) {
+        let a = UIAlertController(title: nil, message: msg, preferredStyle: .alert)
+        if cancel { a.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in done(false) }) }
+        a.addAction(UIAlertAction(title: "تم", style: .default) { _ in done(true) })
+        let root = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
+        var top = root
+        while let p = top?.presentedViewController { top = p }
+        if let top { top.present(a, animated: true) } else { done(false) }
+    }
+}
+
+struct WebViewBox: UIViewRepresentable {
+    @ObservedObject var model: WebModel
+    func makeUIView(context: Context) -> WKWebView { model.webView }
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+}
+
+/// Gives the site the iPhone location through the app (replaces navigator.geolocation).
+final class GeoBridge: NSObject, WKScriptMessageHandler, CLLocationManagerDelegate {
+    weak var webView: WKWebView?
+    private let manager = CLLocationManager()
+    private var waiting: [Int] = []
+    private var watches = Set<Int>()
+
+    static let js = """
+    (function(){
+      var cbs = {}, n = 0;
+      window.__geoOk = function(id, lat, lng, acc, keep){ var c = cbs[id]; if(!c) return;
+        try { c.ok({coords:{latitude:lat, longitude:lng, accuracy:acc, altitude:null, altitudeAccuracy:null, heading:null, speed:null}, timestamp:Date.now()}); } catch(e){}
+        if(!keep) delete cbs[id]; };
+      window.__geoErr = function(id, code, msg){ var c = cbs[id]; if(!c) return;
+        if(c.err) try { c.err({code:code, message:msg, PERMISSION_DENIED:1, POSITION_UNAVAILABLE:2, TIMEOUT:3}); } catch(e){}
+        delete cbs[id]; };
+      var post = function(m){ window.webkit.messageHandlers.geo.postMessage(m); };
+      var g = {
+        getCurrentPosition: function(ok, err){ var id = ++n; cbs[id] = {ok:ok, err:err}; post({op:"get", id:id}); },
+        watchPosition: function(ok, err){ var id = ++n; cbs[id] = {ok:ok, err:err}; post({op:"watch", id:id}); return id; },
+        clearWatch: function(id){ delete cbs[id]; post({op:"clear", id:id}); }
+      };
+      try { Object.defineProperty(navigator, "geolocation", {get: function(){ return g; }, configurable: true}); } catch(e){}
+    })();
+    """
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+    }
+
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any], let op = body["op"] as? String,
+              let id = (body["id"] as? NSNumber)?.intValue else { return }
+        switch op {
+        case "clear":
+            watches.remove(id)
+            if watches.isEmpty { manager.stopUpdatingLocation() }
+            return
+        case "watch": watches.insert(id)
+        default: waiting.append(id)
+        }
+        switch manager.authorizationStatus {
+        case .denied, .restricted: fail(1, "denied")
+        case .notDetermined: manager.requestWhenInUseAuthorization()
+        default:
+            if let l = manager.location, Date().timeIntervalSince(l.timestamp) < 60, op == "get" { send(l) }
+            manager.startUpdatingLocation()
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
+        switch m.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
+            if !waiting.isEmpty || !watches.isEmpty { m.startUpdatingLocation() }
+        case .denied, .restricted: fail(1, "denied")
+        default: break
+        }
+    }
+
+    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
+        guard let l = locs.last else { return }
+        send(l)
+        if watches.isEmpty { m.stopUpdatingLocation() }
+    }
+
+    func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {
+        if (error as NSError).code == CLError.locationUnknown.rawValue { return }
+        fail(2, "unavailable")
+    }
+
+    private func send(_ l: CLLocation) {
+        let lat = l.coordinate.latitude, lng = l.coordinate.longitude, acc = l.horizontalAccuracy
+        Prefs.location = (lat, lng)
+        var js = ""
+        for id in waiting { js += "window.__geoOk(\(id),\(lat),\(lng),\(acc),false);" }
+        for id in watches { js += "window.__geoOk(\(id),\(lat),\(lng),\(acc),true);" }
+        waiting.removeAll()
+        DispatchQueue.main.async { self.webView?.evaluateJavaScript(js) }
+    }
+
+    private func fail(_ code: Int, _ msg: String) {
+        var js = ""
+        for id in waiting + Array(watches) { js += "window.__geoErr(\(id),\(code),'\(msg)');" }
+        waiting.removeAll(); watches.removeAll()
+        DispatchQueue.main.async { self.webView?.evaluateJavaScript(js) }
+    }
+}

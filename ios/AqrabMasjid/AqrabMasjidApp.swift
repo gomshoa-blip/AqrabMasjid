@@ -8,9 +8,8 @@ struct AqrabMasjidApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(\.layoutDirection, .rightToLeft)
-                .environment(\.locale, Locale(identifier: "ar@numbers=latn"))
+            // Same screens as the site and Android: the full site inside the app + native alerts
+            SiteShell()
         }
     }
 }
