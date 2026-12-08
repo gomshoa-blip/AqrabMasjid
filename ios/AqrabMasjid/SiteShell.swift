@@ -12,6 +12,8 @@ struct SiteShell: View {
     @StateObject private var lm = LocationManager()
     @StateObject private var model = WebModel()
     @Environment(\.scenePhase) private var phase
+    @State private var going: String?      // "searching" message while the widget button works
+    @State private var goMsg: String?
 
     var body: some View {
         ZStack {
@@ -31,6 +33,36 @@ struct SiteShell: View {
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(siteBg.ignoresSafeArea())
+            }
+        }
+        .overlay {
+            if let g = going {
+                VStack(spacing: 12) {
+                    ProgressView().tint(.white).scaleEffect(1.4)
+                    Text(g).font(.title3.bold()).foregroundColor(.white)
+                }
+                .padding(28)
+                .background(RoundedRectangle(cornerRadius: 18).fill(siteBg.opacity(0.95)))
+            }
+        }
+        .alert(goMsg ?? "", isPresented: Binding(get: { goMsg != nil }, set: { if !$0 { goMsg = nil } })) {
+            Button("حسناً", role: .cancel) {}
+        }
+        // Widget buttons: aqrabmasjid://go?mode=car | walk | list
+        .onOpenURL { url in
+            guard url.scheme == "aqrabmasjid", url.host == "go" else { return }
+            let mode = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "mode" })?.value ?? "list"
+            if mode == "list" {
+                QuickActions.pending = "mosque"
+                model.runQuickAction()
+                return
+            }
+            going = "جاري البحث عن أقرب مسجد..."
+            Task {
+                let msg = await NearestGo.go(walk: mode == "walk")
+                going = nil
+                goMsg = msg
             }
         }
         .onAppear { startNative() }
@@ -291,6 +323,7 @@ final class GeoBridge: NSObject, WKScriptMessageHandler, CLLocationManagerDelega
         let lat = l.coordinate.latitude, lng = l.coordinate.longitude, acc = l.horizontalAccuracy
         Prefs.location = (lat, lng)
         WidgetSync.reload()
+        Task { @MainActor in NearestGo.refreshInBackground(lat: lat, lng: lng) }
         var js = ""
         for id in waiting { js += "window.__geoOk(\(id),\(lat),\(lng),\(acc),false);" }
         for id in watches { js += "window.__geoOk(\(id),\(lat),\(lng),\(acc),true);" }

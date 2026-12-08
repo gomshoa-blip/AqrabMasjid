@@ -239,9 +239,156 @@ struct PrayerLockWidget: Widget {
     }
 }
 
+// MARK: - Nearest mosque widget (yellow button, car and walk) — same as Android
+
+struct NearEntry: TimelineEntry {
+    let date: Date
+    let state: WidgetState?
+    let mosque: SavedNearest?
+}
+
+struct NearProvider: TimelineProvider {
+    func placeholder(in context: Context) -> NearEntry { sample() }
+
+    func getSnapshot(in context: Context, completion: @escaping (NearEntry) -> Void) {
+        let now = Date()
+        guard let all = WidgetData.times(now: now) else { return completion(sample()) }
+        completion(NearEntry(date: now, state: WidgetData.state(at: now, in: all), mosque: Nearest.saved ?? sample().mosque))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<NearEntry>) -> Void) {
+        Task {
+            let now = Date()
+            let loc = WidgetData.location()
+            var mosque = Nearest.saved
+            // Moved, or old: look up the nearest mosque again (about 10 seconds at most)
+            if let l = loc, !(mosque?.isFresh(lat: l.lat, lng: l.lng) ?? false) {
+                mosque = await withTimeout(20) { await Nearest.refresh(lat: l.lat, lng: l.lng) } ?? mosque
+            }
+            let all = WidgetData.times(now: now) ?? []
+            var entries = [NearEntry(date: now, state: WidgetData.state(at: now, in: all), mosque: mosque)]
+            for d in WidgetData.changePoints(after: now, in: all) {
+                entries.append(NearEntry(date: d, state: WidgetData.state(at: d.addingTimeInterval(1), in: all), mosque: mosque))
+            }
+            // Check the place again in 30 minutes (you may be driving)
+            completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(1800))))
+        }
+    }
+
+    private func withTimeout<T>(_ sec: Double, _ work: @escaping () async -> T?) async -> T? {
+        await withTaskGroup(of: T?.self) { g in
+            g.addTask { await work() }
+            g.addTask { try? await Task.sleep(nanoseconds: UInt64(sec * 1_000_000_000)); return nil }
+            let first = await g.next() ?? nil
+            g.cancelAll()
+            return first
+        }
+    }
+
+    private func sample() -> NearEntry {
+        let a = Date().addingTimeInterval(40 * 60)
+        let t = PrayerTime(prayer: .asr, adhan: a, iqama: a.addingTimeInterval(20 * 60))
+        return NearEntry(date: Date(),
+                         state: WidgetState(name: t.prayer.ar, adhan: a, iqama: t.iqama, jumuah: false, phase: .normal, today: [t], nextIndex: 0),
+                         mosque: SavedNearest(name: "مسجد الحي", lat: 0, lng: 0, distKm: 0.6, carMin: 3, roadKm: 0.9,
+                                              fromLat: 0, fromLng: 0, time: 0))
+    }
+}
+
+private enum Go {
+    static let car = URL(string: "aqrabmasjid://go?mode=car")!
+    static let walk = URL(string: "aqrabmasjid://go?mode=walk")!
+    static let list = URL(string: "aqrabmasjid://go?mode=list")!
+    static let yellow = Color(red: 0.97, green: 0.84, blue: 0.38)
+}
+
+private struct GoCell: View {
+    let icon: String
+    let top: String
+    let bottom: String
+    var body: some View {
+        VStack(spacing: 1) {
+            Image(systemName: icon).font(.system(size: 17, weight: .bold))
+            Text(top).font(W.font(14)).lineLimit(1).minimumScaleFactor(0.6)
+            Text(bottom).font(W.font(11)).lineLimit(1).minimumScaleFactor(0.6).opacity(0.8)
+        }
+        .foregroundColor(W.deep)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.35)))
+    }
+}
+
+struct NearView: View {
+    let entry: NearEntry
+    var body: some View {
+        HStack(spacing: 8) {
+            // Prayer half
+            Group {
+                if let s = entry.state {
+                    VStack(spacing: 2) {
+                        Text(W.label(s)).font(W.font(11)).foregroundColor(W.cream.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(s.name).font(W.font(30)).foregroundColor(W.gold).lineLimit(1).minimumScaleFactor(0.6)
+                        Counter(s: s, size: 20)
+                        Text("الأذان \(PrayerCalc.fmtTime(s.adhan))").font(W.font(12)).foregroundColor(W.cream).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                } else {
+                    NoPlace()
+                }
+            }
+            // Yellow half: nearest mosque, car and walk
+            VStack(spacing: 5) {
+                Link(destination: Go.list) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "location.fill").font(.system(size: 12, weight: .bold))
+                        Text("أقرب مسجد").font(W.font(15))
+                    }
+                    .foregroundColor(W.deep)
+                    .frame(maxWidth: .infinity)
+                }
+                if let m = entry.mosque {
+                    if m.near {
+                        Link(destination: Go.list) {
+                            GoCell(icon: "checkmark.circle.fill", top: "أنت قريب", bottom: m.name)
+                        }
+                    } else {
+                        HStack(spacing: 5) {
+                            Link(destination: Go.car) {
+                                GoCell(icon: "car.fill", top: (m.carMin == nil ? "≈ " : "") + Nearest.mins(m.carGuess),
+                                       bottom: MosqueRepo.fmtDistance(m.roadKm ?? m.distKm))
+                            }
+                            Link(destination: Go.walk) {
+                                GoCell(icon: "figure.walk", top: Nearest.mins(m.walkMin),
+                                       bottom: MosqueRepo.fmtDistance(m.walkKm))
+                            }
+                        }
+                    }
+                } else {
+                    Link(destination: Go.car) { GoCell(icon: "magnifyingglass", top: "اضغط", bottom: "للبحث") }
+                }
+            }
+            .padding(6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 16).fill(Go.yellow))
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+        .widgetBackground(W.bg)
+    }
+}
+
+struct NearestMosqueWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "NearestMosque", provider: NearProvider()) { NearView(entry: $0) }
+            .configurationDisplayName("أقرب مسجد")
+            .description("الصلاة القادمة، وأقرب مسجد بالسيارة أو مشياً بضغطة.")
+            .supportedFamilies([.systemMedium])
+    }
+}
+
 @main
 struct AqrabWidgets: WidgetBundle {
     var body: some Widget {
+        NearestMosqueWidget()
         PrayerHomeWidget()
         PrayerLockWidget()
     }
