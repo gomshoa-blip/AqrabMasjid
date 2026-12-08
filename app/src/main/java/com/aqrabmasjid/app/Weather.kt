@@ -16,7 +16,7 @@ object Weather {
     fun mode(c: Context): String = c.getSharedPreferences(P, Context.MODE_PRIVATE).getString("mode", "c") ?: "c"
     fun setMode(c: Context, m: String) { c.getSharedPreferences(P, Context.MODE_PRIVATE).edit().putString("mode", m).apply(); ver++ }
 
-    /** "24°" for the hour of [t], or "" if off / not loaded. */
+    /** "24°C" for the hour of [t], or "" if off / not loaded. */
     fun at(c: Context, t: Long): String {
         val m = mode(c)
         if (m == "off") return ""
@@ -27,7 +27,7 @@ object Weather {
         for (i in hours.indices) { val d = Math.abs(hours[i] - s); if (d < bd) { bd = d; best = i } }
         if (best < 0 || bd > 3600) return ""
         val v = temps[best].let { if (m == "f") it * 9 / 5 + 32 else it }
-        return L.latin(Math.round(v).toString()) + "°" + if (m == "f") "F" else ""
+        return L.latin(Math.round(v).toString()) + "°" + if (m == "f") "F" else "C"
     }
 
     private fun load(c: Context) {
