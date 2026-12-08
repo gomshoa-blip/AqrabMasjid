@@ -47,6 +47,7 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         Task { @MainActor in
             Prefs.location = (loc.coordinate.latitude, loc.coordinate.longitude)
             self.location = loc
+            WidgetSync.reload()
             if let pm = try? await CLGeocoder().reverseGeocodeLocation(loc).first, let code = pm.isoCountryCode {
                 Prefs.country = code
             }

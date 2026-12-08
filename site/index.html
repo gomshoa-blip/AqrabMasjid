@@ -1322,7 +1322,16 @@ function iosPlan(make, plus){
     }
   }
   items.sort((a, b) => a.t - b.t);
-  const msg = {on: iosOn(), items: items.slice(0, 60)}, key = JSON.stringify(msg);
+  // Times for the iPhone widgets (same as this screen): yesterday to 3 days ahead
+  const times = [];
+  for (let i = -1; i < 4; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    const pt = make(d);
+    for (const k of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
+      const t = pt[k]; if (t instanceof Date) times.push({k: k, a: t.getTime(), i: plus(t, k).getTime()});
+    }
+  }
+  const msg = {on: iosOn(), items: items.slice(0, 60), times: times}, key = JSON.stringify(msg);
   if (key === iosLast) return;   // same plan already sent
   iosLast = key;
   try { window.webkit.messageHandlers.alerts.postMessage(msg); } catch(_){}

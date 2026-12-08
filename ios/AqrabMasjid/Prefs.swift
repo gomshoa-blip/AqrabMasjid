@@ -1,8 +1,8 @@
 import Foundation
 
-/// Small settings saved on the phone only.
+/// Small settings saved on the phone only (shared with the widgets).
 enum Prefs {
-    private static let d = UserDefaults.standard
+    private static var d: UserDefaults { Shared.defaults }
 
     static var location: (lat: Double, lng: Double)? {
         get {
