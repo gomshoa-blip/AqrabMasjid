@@ -75,6 +75,7 @@ struct SiteShell: View {
     /// Location + prayer alerts (native, so they ring even when the app is closed).
     private func startNative() {
         lm.refresh()
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "lastOpen")   // for the day-5 "we miss you" reminder
         Task {
             if Prefs.alertsOn { _ = await Alerts.requestPermission() }
             await Alerts.reschedule(nearest: nil)
