@@ -34,6 +34,7 @@ targets:
         CFBundleLocalizations: [ar, en]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: "نستخدم الكاميرا لعرض اتجاه القبلة على الصورة، ولالتقاط صورة المسجد عند إضافته."
         NSLocationWhenInUseUsageDescription: "نستخدم موقعك لحساب مواقيت الصلاة وإيجاد أقرب مسجد لك."
         LSApplicationQueriesSchemes: [comgooglemaps]
         ITSAppUsesNonExemptEncryption: false

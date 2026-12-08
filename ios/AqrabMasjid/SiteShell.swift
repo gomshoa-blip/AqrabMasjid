@@ -165,6 +165,15 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 
+    // Camera for the Qibla page (our own pages only): no second "site wants the camera" question
+    @available(iOS 15.0, *)
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        let own = ownHosts.contains { origin.host == $0 || origin.host.hasSuffix("." + $0) }
+        decisionHandler(own && type == .camera ? .grant : .prompt)
+    }
+
     // Simple alert / confirm from the site
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
