@@ -34,7 +34,9 @@ struct SiteShell: View {
             }
         }
         .onAppear { startNative() }
-        .onChange(of: phase) { p in if p == .active { startNative() } }
+        .onChange(of: phase) { p in
+            if p == .active { startNative(); model.runQuickAction() } else { model.syncMenuLang() }
+        }
         .onChange(of: lm.location) { _ in Task { await Alerts.reschedule(nearest: nil) } }
     }
 
@@ -76,6 +78,41 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.bounces = false
         webView.load(URLRequest(url: siteURL))
+        NotificationCenter.default.addObserver(forName: QuickActions.didRequest, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.runQuickAction() }
+        }
+    }
+
+    // MARK: App-icon long-press menu
+
+    /// Keep the menu labels in the app language (saved by the site).
+    func syncMenuLang() {
+        webView.evaluateJavaScript("(function(){try{return localStorage.getItem('lang')}catch(e){return null}})()") { v, _ in
+            QuickActions.update(lang: v as? String)
+        }
+    }
+
+    /// Run the menu item the user tapped, once the main page is ready.
+    func runQuickAction() {
+        guard let a = QuickActions.pending else { return }
+        if a == "map" {
+            QuickActions.pending = nil
+            webView.load(URLRequest(url: siteURL.appendingPathComponent("map/")))
+            return
+        }
+        let onMain = webView.url?.host == siteURL.host && (webView.url?.path ?? "/") == "/"
+        if !onMain { webView.load(URLRequest(url: siteURL)); return }   // runs after the page loads
+        if webView.isLoading { return }
+        QuickActions.pending = nil
+        let step: String
+        switch a {
+        case "mosque": step = "var b=document.getElementById('goNearest');if(!b)return false;b.click();"
+        case "radio": step = "var b=document.getElementById('rPlay');if(!b)return false;if(typeof radioOn!=='undefined'&&radioOn!==null)return true;b.click();"
+        default: step = "var m=document.getElementById('nearModal');if(m)m.hidden=true;"
+        }
+        // Wait until the page is set up (up to 10 s), then go to the top and do the action.
+        let js = "(function(){var n=0;(function go(){try{if(document.readyState==='complete'){window.scrollTo(0,0);if((function(){\(step)return true})()!==false)return}}catch(e){}if(++n<40)setTimeout(go,250)})()})()"
+        webView.evaluateJavaScript(js)
     }
 
     func reload() {
@@ -114,7 +151,11 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         return nil
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { failed = false }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        failed = false
+        syncMenuLang()
+        runQuickAction()
+    }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if (error as NSError).code != NSURLErrorCancelled { failed = true }
     }
