@@ -33,6 +33,8 @@ class MosquesActivity : Activity() {
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Coming back after Google Maps (page rebuilt by Android): do NOT start navigation again
+        if (savedInstanceState != null) intent.removeExtra(EXTRA_GO_FIRST)
         super.onCreate(savedInstanceState)
         CrashLog.install(this)
         L.init(this)
