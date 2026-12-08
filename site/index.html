@@ -649,6 +649,15 @@
   @media (max-height:760px){body #radioBar .rCtl{display:grid!important;margin-top:6px!important}.rBig{display:none}body #radioBar .rPlay{width:52px!important;height:52px!important}body #radioBar .rName{font-size:1.05rem!important;margin:2px 0!important}body #radioBar .rSt{min-height:38px!important;padding:4px!important;font-size:.92rem!important}body #radioBar .rNameRow{margin-top:0}}
   @media (max-height:700px){body #radioBar .rPlay{width:44px!important;height:44px!important}body #radioBar .rSt{min-height:34px!important;padding:2px 4px!important}body #radioBar .rName{font-size:.98rem!important;margin:0!important}body #radioBar{padding-top:6px!important;padding-bottom:6px!important}body #radioBar .rCtl{margin-top:4px!important}}
   @media (prefers-reduced-motion: reduce){#radioBar.st-live .rBig i{animation:none}}
+  /* Prayer times table: bigger rows with a gold line under each prayer */
+  body #times .r{padding:16px 6px;font-size:1.2rem;border-radius:0;border-bottom:1.5px solid rgba(201,162,39,.45);align-items:center}
+  body #times .r.h{padding:8px 6px 10px;font-size:.95rem;border-bottom:2.5px solid #C9A227}
+  body #times .r:last-child{border-bottom:0}
+  body #times .r.on{border-radius:14px;border-bottom-color:transparent;margin:4px 0}
+  body #times .r>span:first-child{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;line-height:1.4}
+  #times .wT{display:inline-flex!important;align-items:center;gap:2px;font-size:.85rem!important;padding:2px 8px 2px 6px!important;margin:0!important}
+  #times .wT svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  #times .wT bdi{direction:ltr;unicode-bidi:isolate}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -1435,6 +1444,7 @@ const GRID4 = `<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true" style=
 const CHEV_UP = `<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.6"><path d="M5 15.5l7-7 7 7"/></svg>`;
 const CLOSE_X = `<svg class="i chev" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 const PIN_SVG = `<svg class="cpin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>`;
+const THERMO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0z"/><circle cx="12" cy="16.5" r="1.6" fill="currentColor"/></svg>`;
 const PEN_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3zM13.5 8.5l3 3"/></svg>`;
 const MODE_OLD = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><path d="M12 1.8V8.4M8.7 5.3L12 8.6l3.3-3.3M3.5 10.6h17M3.5 13.4h17M12 22.2v-6.6M8.7 18.7L12 15.4l3.3 3.3"/></svg>`;
 const MODE_UP = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" stroke-width="2.4"/></svg>`;
@@ -1593,7 +1603,7 @@ function prayerTimes(lat, lng, labelKey){
     const dates = `<div class="tdate">${hj2}<br>${gr2}</div><a class="calOpen" href="/hijri/">📅 ${ak2 ? "افتح التقويم" : "Open the calendar"}</a>`;
     drawCal();
     $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : "Change city"}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
-      ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}${wAt(today[k]) ? " <small class=\"wT\">" + wAt(today[k]) + "</small>" : ""}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>` +
+      ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}${wAt(today[k]) ? " <small class=\"wT\">" + THERMO + "<bdi>" + wAt(today[k]) + "</bdi></small>" : ""}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>` +
         // One row after Fajr: sunrise under adhan, Duha (sunrise + 15 min, tap to change) under iqama
         (k === "fajr" && today.sunrise && duhaShown() ? `<div class="r" onclick="duhaPick()" style="cursor:pointer"><span>${nameOf("sunrise")} / ${ak2 ? "الضحى" : X("الضحى", "Duha")}</span><span>${fmt(today.sunrise)}</span><span>${fmt(new Date(+today.sunrise + duhaMin() * 60000))}</span></div>` : "")).join("");
     $("dDay").textContent = n.toLocaleDateString(L().locale, {weekday:"long"});
@@ -2594,7 +2604,7 @@ function wAt(d){
   wData.t.forEach((h, i) => { const x = Math.abs(h - s); if (x < bd) { bd = x; bi = i; } });
   if (bi < 0 || bd > 3600 || wData.v[bi] == null) return "";
   const v = wMode() === "f" ? wData.v[bi] * 9 / 5 + 32 : wData.v[bi];
-  return Math.round(v) + "°" + (wMode() === "f" ? "F" : "");
+  return Math.round(v) + "°" + (wMode() === "f" ? "F" : "C");
 }
 function wLoad(lat, lng){
   if (wMode() === "off" || wBusy || lat == null) return;
@@ -2758,7 +2768,8 @@ function accFit(){
   // The open card takes only the space it needs (at most 70% of the screen),
   // so the other cards stay in view. Longer content scrolls with a visible bar.
   const h = Math.max(220, Math.round(window.innerHeight * 0.7));
-  o.style.height = ""; o.style.maxHeight = h + "px"; o.style.overflowY = "auto"; requestAnimationFrame(() => accThumb(o));
+  o.style.height = "";
+  if (o.id === "timesSec") { o.style.maxHeight = "none"; o.style.overflowY = "visible"; requestAnimationFrame(() => accThumb(o)); return; } o.style.maxHeight = h + "px"; o.style.overflowY = "auto"; requestAnimationFrame(() => accThumb(o));
 }
 // Short gold handle on the side of the open card (instead of the long thin bar)
 function accThumb(o){
@@ -2819,7 +2830,10 @@ $("langList").addEventListener("click", e => {
 $("modeBtn").addEventListener("click", () => {
   const open = document.body.classList.contains("drive");
   setMode(!open); track(open ? "more_open" : "more_close");
-  if (open) setTimeout(() => { accFit(); $("acc").scrollIntoView({behavior:"smooth"}); }, 50);
+  // The top part shrinks for a moment after the tap, so aim again once it settles
+  const toAcc = () => { const y = Math.max(0, $("acc").getBoundingClientRect().top + window.scrollY - 12);
+    if (Math.abs(window.scrollY - y) > 3) window.scrollTo({top: y, behavior:"smooth"}); };
+  if (open) { setTimeout(accFit, 50); setTimeout(toAcc, 250); setTimeout(toAcc, 900); }
 });
 document.body.classList.add("drive");
 // Always open on the top part only; the 4 squares open the rest
