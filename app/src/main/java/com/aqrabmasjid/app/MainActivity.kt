@@ -1609,27 +1609,20 @@ class MainActivity : Activity() {
         findViewById<android.widget.ImageView>(R.id.radioPlay)?.let { pb ->
             pb.contentDescription = if (wantSound) L.t("إيقاف الإذاعة", "Stop radio") else L.t("تشغيل الإذاعة", "Play radio")
             pb.setImageResource(if (wantSound) R.drawable.ic_stop else R.drawable.ic_play)   // one clear shape: ▶ or ■
-            // Square on phones, wide rectangle on big screens (tablet, car). Playing: green with gold frame; stopped: gold
-            val wide = resources.configuration.smallestScreenWidthDp >= 600
-            (pb.parent as? View)?.let { box ->
-                val w = dp(if (wide) 186 else 84)
-                if (box.layoutParams.width != w) { box.layoutParams.width = w; box.requestLayout() }
-                pb.layoutParams.width = dp(if (wide) 180 else 78)
-                findViewById<View>(R.id.radioSpin)?.layoutParams?.width = w
-            }
-            pb.background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
-                cornerRadius = dp(18).toFloat()
-                setColor(Color.parseColor(if (wantSound) "#0A4A37" else "#F6D46B"))
-                setStroke(dp(3), Color.parseColor(if (wantSound) "#F6D46B" else "#FFFFFF"))
-            }
-            pb.imageTintList = android.content.res.ColorStateList.valueOf(
-                Color.parseColor(if (wantSound) "#F6D46B" else "#0B3D2E"))
+            // Royal player: always a round gold button with a light frame (same on phone, tablet and car)
+            pb.setBackgroundResource(R.drawable.bg_play_royal)
+            pb.imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#0B3D2E"))
+        }
+        // Sound waves on both sides move only while the radio plays
+        for (id in listOf(R.id.radioWaveL, R.id.radioWaveR)) findViewById<android.widget.ImageView>(id)?.let { w ->
+            val a = w.drawable as? android.graphics.drawable.AnimationDrawable
+            w.alpha = if (live) 1f else 0.45f
+            if (live) a?.start() else { a?.stop(); a?.selectDrawable(0) }
         }
         val spin = findViewById<android.widget.ProgressBar>(R.id.radioSpin)
         spin?.visibility = if (st == RadioService.Status.LOADING || st == RadioService.Status.LOST) View.VISIBLE else View.GONE
         spin?.indeterminateTintList = android.content.res.ColorStateList.valueOf(
-            if (st == RadioService.Status.LOST) 0xFFEF4444.toInt() else 0xFFE0B84A.toInt())
+            if (st == RadioService.Status.LOST) 0xFFEF4444.toInt() else 0xFFFFF6D6.toInt())
 
         // Status pill and line
         val dot = findViewById<View>(R.id.radioDot)
@@ -1655,7 +1648,7 @@ class MainActivity : Activity() {
         // Row 1: the station that is on now (also one that is not a favorite), clearly marked
         val on = RadioService.current != null && name.isNotEmpty()
         findViewById<TextView>(R.id.radioName)?.text = when {
-            on && !RadioService.paused -> L.t("يعمل الآن: ", "Now playing: ") + name
+            on && !RadioService.paused -> name
             name.isNotEmpty() -> name
             else -> L.t("اختر إذاعة", "Choose a station")
         }
@@ -1915,6 +1908,13 @@ class MainActivity : Activity() {
             setPadding(dp(6), dp(8), dp(6), dp(8))
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
+                if (small) {   // royal favorites: gold when chosen, dark with a gold line when not
+                    val sel = stn.id == (cur ?: Prefs.favRadio(this@MainActivity, 0))
+                    if (sel) { orientation = android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM
+                        colors = intArrayOf(Color.parseColor("#FBE59A"), Color.parseColor("#E2B93F")); setStroke(dp(2), Color.parseColor("#FFF6D6")) }
+                    else { setColor(Color.parseColor("#2E000000")); setStroke(dp(2), Color.parseColor("#E2C064")) }
+                    return@apply
+                }
                 setColor(getColor(if (mine) R.color.station_sel_bg else R.color.tonal))
                 setStroke(dp(if (mine || (fav && !small)) 3 else 2), getColor(when {
                     mine -> R.color.station_sel_stroke
@@ -1928,8 +1928,8 @@ class MainActivity : Activity() {
             text = stn.short
             textSize = if (small) 15f else 17f; maxLines = 2; gravity = android.view.Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(getColor(if (mine) R.color.title_text else R.color.text_primary))
-            outline(this)
+            if (small) setTextColor(Color.parseColor(if (stn.id == (cur ?: Prefs.favRadio(this@MainActivity, 0))) "#0B3D2E" else "#FFF6D6"))
+            else { setTextColor(getColor(if (mine) R.color.title_text else R.color.text_primary)); outline(this) }
         }, LinearLayout.LayoutParams(-1, -2))
         if (!small && stn.label != stn.short) t.addView(TextView(this).apply {
             text = stn.label
@@ -1956,7 +1956,7 @@ class MainActivity : Activity() {
     /** Quick player: 2 favorites on the sides, play / stop in the middle (tap = play / stop, long press = remove). */
     private fun fillFavRow(cur: String?, st: RadioService.Status) {
         val favs = Prefs.favRadios(this).mapNotNull { RadioService.station(it) }
-        for ((i, slotId) in listOf(R.id.favSlot0, R.id.favSlot1, R.id.favSlot2).withIndex()) {
+        for ((i, slotId) in listOf(R.id.favSlot0, R.id.favSlot1).withIndex()) {
             val slot = findViewById<android.widget.FrameLayout>(slotId) ?: continue
             slot.removeAllViews()
             val stn = favs.getOrNull(i)
@@ -2038,7 +2038,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Long press: add to favorites (3 at most) or remove from them. */
+    /** Long press: add to favorites (2 at most) or remove from them. */
     private fun toggleFav(id: String) {
         val favs = Prefs.favRadios(this).toMutableList()
         val name = RadioService.station(id)?.short ?: ""
@@ -2051,7 +2051,7 @@ class MainActivity : Activity() {
                 .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
             favs.size < Prefs.MAX_FAV -> { favs.add(id); Prefs.setFavRadios(this, favs); done(L.t("أضيفت للمفضلة: ", "Added to favorites: ") + name) }
             else -> AlertDialog.Builder(this)   // already 3: choose which one to replace
-                .setTitle(L.t("المفضلة 3 إذاعات فقط. اختر واحدة تستبدلها", "Only 3 favorites. Choose one to replace"))
+                .setTitle(L.t("المفضلة إذاعتان فقط. اختر واحدة تستبدلها", "Only 2 favorites. Choose one to replace"))
                 .setItems(favs.map { RadioService.station(it)?.label ?: it }.toTypedArray()) { _, i ->
                     favs[i] = id; Prefs.setFavRadios(this, favs); done(L.t("أضيفت للمفضلة: ", "Added to favorites: ") + name) }
                 .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
