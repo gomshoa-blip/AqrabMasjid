@@ -1,5 +1,6 @@
 import SwiftUI
 import AVFoundation
+import MediaPlayer
 import SafariServices
 
 // MARK: - Links (same as the Android app and the site)
@@ -76,8 +77,32 @@ final class RadioPlayer: ObservableObject {
         player = AVPlayer(url: Self.stations[i].url)
         player?.play()
         playing = i
+        lockScreen()
     }
-    func stop() { player?.pause(); player = nil; playing = nil }
+    func stop() { player?.pause(); player = nil; playing = nil; lockScreen() }
+    private var last: Int?
+    private var cmdsSet = false
+    /// Lock screen control: station name with play / pause
+    private func lockScreen() {
+        if let p = playing { last = p }
+        let c = MPNowPlayingInfoCenter.default()
+        if let p = playing {
+            c.nowPlayingInfo = [MPMediaItemPropertyTitle: Self.stations[p].name, MPMediaItemPropertyArtist: "أقرب مسجد",
+                                MPNowPlayingInfoPropertyIsLiveStream: true, MPNowPlayingInfoPropertyPlaybackRate: 1.0]
+        } else { c.nowPlayingInfo = nil }
+        guard !cmdsSet else { return }
+        cmdsSet = true
+        let rc = MPRemoteCommandCenter.shared()
+        rc.playCommand.addTarget { [weak self] _ in
+            guard let self = self, self.playing == nil, let l = self.last else { return .commandFailed }
+            DispatchQueue.main.async { self.toggle(l) }; return .success }
+        rc.pauseCommand.addTarget { [weak self] _ in
+            DispatchQueue.main.async { self?.stop() }; return .success }
+        rc.togglePlayPauseCommand.addTarget { [weak self] _ in
+            guard let self = self else { return .commandFailed }
+            DispatchQueue.main.async { if self.playing != nil { self.stop() } else if let l = self.last { self.toggle(l) } }
+            return .success }
+    }
 }
 
 struct RadioList: View {

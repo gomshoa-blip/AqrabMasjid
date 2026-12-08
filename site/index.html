@@ -579,16 +579,15 @@
   #acc .rTog.tab{color:var(--goldL)}
   .heroNeed .hnBtn{color:var(--ink2)}
   /* Radio and prayer times: same light panel, same dark green text */
-  #acc>.fold,#acc #radSec{background:#FBF8EF;border-color:#C9A227}
-  #acc #radSec .rGrp{color:var(--ink2);font-weight:800}
-  #acc #radSec .rMore{color:var(--ink2);background:#fff}
-  #acc #radSec .rRow{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.06)}
-  #acc #radSec .rRow .nm{font-weight:800;color:var(--ink2)}
+  /* Radio keeps its old deep green panel; the other cards are light */
+  #acc>.fold:not(#radSec){background:#FBF8EF;border-color:#C9A227}
+  #acc #radSec .rRow .nm{font-weight:800}
   #timesSec .card2{background:#fff;color:var(--ink2)}
   /* Adhkar: 4 squares next to each other */
   .dkGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .dkSq{aspect-ratio:1/1;min-height:0;border-radius:18px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:var(--goldL);font:800 1.35rem/1.4 "Tajawal",sans-serif;padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 12px rgba(6,40,30,.25);cursor:pointer}
   .dkSq:active{transform:scale(.97)}
+  .dkSq.qSq{aspect-ratio:auto;min-height:96px;text-decoration:none;font-size:1.5rem}
   #dkModal h2{text-align:center;font:800 1.5rem "Tajawal",sans-serif;color:var(--ink2);margin:4px 0 10px}
   .dkPlay{display:block;width:100%;margin:0 0 12px;padding:14px;border-radius:14px;border:1.5px solid #B58A1E;background:linear-gradient(180deg,#FFF6D2,#F4D77E 45%,#E2B54A);color:var(--ink2);font:800 1.2rem "Tajawal",sans-serif;cursor:pointer}
   .dkPlay.on{background:var(--ink2);color:#FFF6D2}
@@ -677,7 +676,7 @@
   </div></div>
   <button type="button" class="rTog tab c2" data-fold="dkSec" aria-expanded="false" aria-controls="dkSec"><span id="dkSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="dkSec" hidden><div class="tiles2">
-    <a class="tile tl" id="quranBtn" href="/quran/" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="quranT"></span></a>
+    <a class="dkSq qSq" id="quranBtn" href="/quran/" style="grid-column:1/-1"><span data-t="quranT"></span></a>
     <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
   </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="الركوب"><span id="dkRideT"></span></button></div></div>
   <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>

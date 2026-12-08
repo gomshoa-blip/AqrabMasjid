@@ -513,6 +513,16 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- Favorites label + long-press hint -->
+                <TextView
+                    android:id="@+id/radioFavLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:textColor="@color/title_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
                 <!-- Row 2: the 2 favorite stations -->
                 <LinearLayout
                     android:id="@+id/radioFavRow"

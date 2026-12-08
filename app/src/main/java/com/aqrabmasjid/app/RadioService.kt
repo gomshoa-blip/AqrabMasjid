@@ -330,8 +330,33 @@ class RadioService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val playLabel = if (paused) L.t("▶ تشغيل", "▶ Play") else L.t("⏸ إيقاف مؤقت", "⏸ Pause")
+        // Lock screen control: a media session shows the station with play / pause on the lock screen
+        val ms = session ?: android.support.v4.media.session.MediaSessionCompat(this, "AqrabRadio").also { m ->
+            m.setCallback(object : android.support.v4.media.session.MediaSessionCompat.Callback() {
+                fun send(a: String) { try { startService(Intent(this@RadioService, RadioService::class.java).setAction(a)) } catch (_: Exception) {} }
+                override fun onPlay() = send(ACTION_TOGGLE)
+                override fun onPause() = send(ACTION_TOGGLE)
+                override fun onStop() = send(ACTION_STOP)
+            })
+            m.isActive = true
+            session = m
+        }
+        try {
+            ms.setMetadata(android.support.v4.media.MediaMetadataCompat.Builder()
+                .putString(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_TITLE, st.label)
+                .putString(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_ARTIST, L.t("أقرب مسجد", "Aqrab Masjid"))
+                .build())
+            ms.setPlaybackState(android.support.v4.media.session.PlaybackStateCompat.Builder()
+                .setActions(android.support.v4.media.session.PlaybackStateCompat.ACTION_PLAY or android.support.v4.media.session.PlaybackStateCompat.ACTION_PAUSE or
+                    android.support.v4.media.session.PlaybackStateCompat.ACTION_PLAY_PAUSE or android.support.v4.media.session.PlaybackStateCompat.ACTION_STOP)
+                .setState(if (paused) android.support.v4.media.session.PlaybackStateCompat.STATE_PAUSED else android.support.v4.media.session.PlaybackStateCompat.STATE_PLAYING,
+                    android.support.v4.media.session.PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .build())
+        } catch (_: Exception) {}
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_mosque)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setStyle(androidx.media.app.NotificationCompat.MediaStyle().setMediaSession(ms.sessionToken).setShowActionsInCompactView(0, 1))
             .setContentTitle(st.label)
             .setContentText(statusText())
             .setContentIntent(openPi)
@@ -367,7 +392,12 @@ class RadioService : Service() {
         stopSelf()
     }
 
+    /** Lock screen control (media session). */
+    private var session: android.support.v4.media.session.MediaSessionCompat? = null
+
     override fun onDestroy() {
+        try { session?.isActive = false; session?.release() } catch (_: Exception) {}
+        session = null
         cancelRetry()
         releasePlayer()
         current = null

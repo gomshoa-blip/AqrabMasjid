@@ -61,6 +61,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     // Quran radio on the car screen (Android Auto)
     implementation("androidx.media3:media3-session:1.4.1")
+    // Lock screen radio control (MediaStyle notification)
+    implementation("androidx.media:media:1.7.0")
     // Qibla camera (CameraX works on more phones than the old camera API, e.g. Honor)
     implementation("androidx.activity:activity:1.10.1")
     implementation("androidx.camera:camera-camera2:1.4.2")
