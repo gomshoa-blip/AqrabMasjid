@@ -166,7 +166,20 @@ class MainActivity : Activity() {
                 .show()
         }
         // Scrolling back up to the top part closes all the tabs
+        // Back-to-top button: a round gold button at the bottom, shown after scrolling down
+        val topBtn = TextView(this).apply {
+            text = "↑"; textSize = 24f; gravity = android.view.Gravity.CENTER
+            setTextColor(Color.parseColor("#0B3D2E")); typeface = Typeface.DEFAULT_BOLD
+            contentDescription = L.t("الرجوع للأعلى", "Back to top")
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#F4D77E")); setStroke(dp(2), Color.parseColor("#0B3D2E")) }
+            elevation = dp(6).toFloat(); visibility = View.GONE
+            setOnClickListener { findViewById<android.widget.ScrollView>(R.id.rootScroll).smoothScrollTo(0, 0) }
+        }
+        findViewById<android.widget.FrameLayout>(android.R.id.content).addView(topBtn,
+            android.widget.FrameLayout.LayoutParams(dp(52), dp(52), android.view.Gravity.BOTTOM or android.view.Gravity.END).also { it.setMargins(dp(18), dp(18), dp(18), dp(28)) })
         findViewById<android.widget.ScrollView>(R.id.rootScroll).setOnScrollChangeListener { v, _, y, _, oldY ->
+            topBtn.visibility = if (y > v.height) View.VISIBLE else View.GONE
             val home = findViewById<View>(R.id.homeSection)
             if (y < oldY && home.visibility == View.VISIBLE && y + v.height < home.top + dp(40) && accCards.any { it.box.visibility == View.VISIBLE })
                 accCards.forEach { c -> c.box.visibility = View.GONE; accDraw(c) }
@@ -2548,6 +2561,11 @@ class MainActivity : Activity() {
             else intArrayOf(Color.parseColor("#0B3D2E"), Color.parseColor("#0F5A42"), Color.parseColor("#0B3D2E"))).apply {
             cornerRadius = dp(16).toFloat(); setStroke(dp(2), Color.parseColor(if (open) "#B58A1E" else "#C9A227")) }
         c.head.setTextColor(Color.parseColor(if (open) "#0B3D2E" else "#F6E7B0"))
+        // Open / close arrow at the end of every card title
+        val chev = getDrawable(if (open) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down)?.mutate()
+        chev?.setTint(Color.parseColor(if (open) "#0B3D2E" else "#E5B321"))
+        c.head.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, chev, null)
+        c.head.compoundDrawablePadding = dp(6)
         c.head.contentDescription = c.title + L.t(if (open) " — مفتوح" else " — مغلق", if (open) " — open" else " — closed")
     }
 
@@ -2713,6 +2731,9 @@ class MainActivity : Activity() {
         foldSection(home, L.t("التقويم", "Calendar"), listOf(calBox))
         // 6. Recommended apps and sites (water for mosques first, then 2 in a row)
         holder.addView(recTitle)
+        // Water for mosques: text in the center, no arrow
+        suqyaBtn.text = L.t("💧 سقيا الماء للمساجد  ›", "💧 Water for mosques  ›").removeSuffix("›").trim()
+        suqyaBtn.gravity = android.view.Gravity.CENTER; suqyaBtn.textAlignment = View.TEXT_ALIGNMENT_CENTER
         val recViews = mutableListOf<View>(suqyaBtn)
         for (pair in recTiles.chunked(2)) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
