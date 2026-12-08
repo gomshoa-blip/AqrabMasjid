@@ -142,11 +142,11 @@ struct AdhkarView: View {
     let tab: Int
     @State private var left: [Int: Int] = [:]
     @State private var player: AVPlayer?
-    private static let titles = ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "دعاء الركوب"]
+    private static let titles = ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "دعاء الركوب", "أذكار النوم"]
     /// Recordings: morning / evening (MP3Quran adhkar radios), after prayer and riding (Hisn Al-Muslim)
     private static let audio = ["https://backup.qurango.net/radio/athkar_sabah", "https://backup.qurango.net/radio/athkar_masa",
-        "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3", "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3"]
-    private var list: [Dhikr] { [AdhkarData.morning, AdhkarData.evening, AdhkarData.afterPrayer, AdhkarData.riding][min(max(tab, 0), 3)] }
+        "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3", "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3", "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3"]
+    private var list: [Dhikr] { [AdhkarData.morning, AdhkarData.evening, AdhkarData.afterPrayer, AdhkarData.riding, AdhkarData.sleep][min(max(tab, 0), 4)] }
 
     var body: some View {
         NavigationView {
@@ -154,7 +154,7 @@ struct AdhkarView: View {
                 VStack(spacing: 10) {
                     Button {
                         if let p = player { p.pause(); player = nil }
-                        else if let u = URL(string: Self.audio[min(max(tab, 0), 3)]) {
+                        else if let u = URL(string: Self.audio[min(max(tab, 0), 4)]) {
                             try? AVAudioSession.sharedInstance().setCategory(.playback); try? AVAudioSession.sharedInstance().setActive(true)
                             let p = AVPlayer(url: u); player = p; p.play()
                         }
@@ -186,7 +186,7 @@ struct AdhkarView: View {
                 .padding()
             }
             .background(Color.brandBg.ignoresSafeArea())
-            .navigationTitle(Self.titles[min(max(tab, 0), 3)]).navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(Self.titles[min(max(tab, 0), 4)]).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button { player?.pause(); player = nil; dismiss() } label: { Image(systemName: "xmark.circle.fill") } } }
             .onDisappear { player?.pause(); player = nil }
         }
