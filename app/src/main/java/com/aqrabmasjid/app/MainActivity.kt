@@ -270,14 +270,6 @@ class MainActivity : Activity() {
             setBackgroundResource(R.drawable.bg_surface); setPadding(dp(16), dp(15), dp(16), dp(15)); isClickable = true
             setOnClickListener { click() }
         }
-        findViewById<View>(R.id.tileQirat).let { t ->
-            val row = t.parent as ViewGroup
-            val parent = row.parent as ViewGroup
-            rajhiBtn = wideBtn(L.t("📋 جنائز الراجحي: عدد الجنائز اليوم  ›", "📋 Rajhi funerals: today's count  ›")) {
-                openUrl(Config.RAJHI_JANAIZ_URL)
-            }.also { it.visibility = View.GONE }
-            parent.addView(rajhiBtn, parent.indexOfChild(row) + 1, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-        }
         findViewById<View>(R.id.btnTarteel).setOnClickListener { openStore(Config.TARTEEL_PKG, null) }
         findViewById<View>(R.id.btnWahy).setOnClickListener { openStore(Config.WAHY_PKG, null) }
         val sw = findViewById<Switch>(R.id.switchAlerts)
