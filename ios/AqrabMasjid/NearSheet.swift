@@ -46,7 +46,7 @@ struct NearSheet: View {
 
     private func line(_ r: Row) -> String {
         var p: [String] = []
-        if r.m.inside { p.append("✅ أنت داخل المسجد") }
+        if r.m.near { p.append("✅ أنت قريب من المسجد") }
         else if r.m.walkable { p.append("🚶 \(r.m.walkMin) دقيقة مشي"); p.append(MosqueRepo.fmtDistance(r.m.distKm)) }
         else { if let m = r.min { p.append("\(m) دقيقة") }; p.append(MosqueRepo.fmtDistance(r.km ?? r.m.distKm)) }
         if r.m.name.contains("جامع") { p.append("جامع") }

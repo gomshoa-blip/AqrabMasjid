@@ -10,6 +10,8 @@ struct Mosque: Identifiable, Hashable {
     var id: String { "\(lat),\(lng)" }
     /// You are standing in it
     var inside: Bool { distKm < 0.03 }
+    /// Very close: no directions, just «أنت قريب من المسجد»
+    var near: Bool { distKm < 0.15 }
     /// Close enough to walk
     var walkable: Bool { distKm <= 0.4 }
     var walkMin: Int { max(1, Int((distKm * 1000 / 80).rounded())) }

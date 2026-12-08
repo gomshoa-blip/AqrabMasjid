@@ -193,7 +193,8 @@ object PrayerWidgets {
         v.setOnClickPendingIntent(R.id.wWalk, nav(c, m, true))
     }
 
-    private fun nav(c: Context, m: Mosque, walk: Boolean): PendingIntent = PendingIntent.getActivity(
+    // Already at the mosque: open our list (it says «أنت قريب من المسجد») instead of Google Maps
+    private fun nav(c: Context, m: Mosque, walk: Boolean): PendingIntent = if (m.near) openMosques(c) else PendingIntent.getActivity(
         c, if (walk) 404 else 403,
         Intent(Intent.ACTION_VIEW, android.net.Uri.parse("google.navigation:q=${m.lat},${m.lng}&mode=${if (walk) "w" else "d"}"))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
