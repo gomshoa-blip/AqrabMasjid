@@ -587,6 +587,10 @@
   .dkGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .dkSq{aspect-ratio:1/1;min-height:0;border-radius:18px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:var(--goldL);font:800 1.35rem/1.4 "Tajawal",sans-serif;padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 12px rgba(6,40,30,.25);cursor:pointer}
   .dkSq:active{transform:scale(.97)}
+  /* Bigger touch area for the small top buttons (Qibla, language) without changing their look */
+  .pill3{position:relative}.pill3::after{content:"";position:absolute;inset:-7px -3px}
+  /* Room at the page end so the round back-to-top button does not cover the last text */
+  body:not(.drive)::after{content:"";display:block;height:76px}
   #toTop{position:fixed;bottom:24px;inset-inline-end:18px;width:52px;height:52px;border-radius:50%;background:#F4D77E;border:2px solid #0B3D2E;color:#0B3D2E;font:800 24px/1 sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:50;display:none;cursor:pointer}#toTop.on{display:block}
   #suqyaBtn{justify-content:center;text-align:center}#suqyaBtn>span{text-align:center}
   .wT{font-size:.8em;opacity:.75;font-weight:600;margin-inline-start:4px}.wSw{color:inherit;text-decoration:underline dotted}
