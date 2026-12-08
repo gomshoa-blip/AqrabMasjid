@@ -309,6 +309,15 @@ class MainActivity : Activity() {
         calcBtn = moreBtn(L.t("⚙️ طريقة الحساب وتعديل الدقائق  ›", "Calculation method and minutes  ›")) { calcDialog() }
         // Section 16: virtues and rewards
         addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "Add a mosque  ›")) { addMosqueDialog() }
+        // Women's prayer room: same review form (choose «مصلى» and write «مصلى نساء» with its features); we approve it first
+        womenBtn = moreBtn(L.t("أضف مصلى نساء  ›", "Add a women's prayer room  ›")) {
+            android.app.AlertDialog.Builder(this)
+                .setTitle(L.t("أضف مصلى نساء", "Add a women's prayer room"))
+                .setMessage(L.t("في النموذج: اختر النوع «مصلى»، واكتب في الوصف «مصلى نساء» ومميزاته (مدخل خاص، دورة مياه، مكان الوضوء، الدور)، وأرفق صورة وموقع خرائط Google. نراجع الطلب قبل إضافته.",
+                    "In the form: choose type «Prayer room», write «Women's prayer room» and its features (own entrance, toilet, wudu area, floor) in the description, add a photo and the Google Maps location. We review it before adding."))
+                .setPositiveButton(L.t("فتح النموذج", "Open the form")) { _, _ -> addMosqueDialog() }
+                .setNegativeButton(L.t("إغلاق", "Close"), null).show()
+        }
         // Home-screen widgets: own section
         widgetsBtn = moreBtn(L.t("إعدادات الشاشة والعناصر المصغّرة  ›", "Screen and widgets settings  ›")) {
             startActivity(WidgetLookActivity.intent(this)) }
@@ -538,6 +547,8 @@ class MainActivity : Activity() {
 
         // Rebuild the table only when something in it changed (saves battery)
         val city = Prefs.city(this, lat, lng)
+        // After prayer at a mosque: ask once to rate it
+        MosqueRate.maybeAsk(this, lat, lng, day.list.map { it.adhan })
         val tableKey = L.lang + "|" + city + "|" + Prefs.manualCity(this) + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + day.list.joinToString { "${p(it)}" } + "|w" + Weather.ver + Weather.mode(this)
         // Temperature next to each prayer: download in the background, then redraw the table
         Weather.refresh(this, lat, lng) { runOnUiThread { lastTableKey = ""; renderTimes() } }
@@ -2496,6 +2507,7 @@ class MainActivity : Activity() {
     private lateinit var suqyaBtn: TextView
     private lateinit var calcBtn: TextView
     private lateinit var addMosqueBtn: TextView
+    private lateinit var womenBtn: TextView
     private var radioCard: AccCard? = null
     private lateinit var widgetsBtn: TextView
 
@@ -2760,7 +2772,7 @@ class MainActivity : Activity() {
             setOnClickListener { qrDialog() }
         }
         foldSection(home, L.t("تواصل معنا", "Contact us"),
-            listOf(contactRow, addMosqueBtn, groupTitle(L.t("مشاركة", "Share")), shareRow, qrTile) + endViews)
+            listOf(contactRow, addMosqueBtn, womenBtn, groupTitle(L.t("مشاركة", "Share")), shareRow, qrTile) + endViews)
         home.addView(holder)
         accFit()
 
