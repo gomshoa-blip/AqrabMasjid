@@ -1644,8 +1644,13 @@ function km(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 // Close mosques (500 m or less): walking directions
 // Very close (150 m or less): no directions, just «أنت قريب من المسجد»
-const dir = m => m.d < NEAR_KM ? "#nearmsg" : `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=${m.d <= 0.5 ? "walking" : "driving"}`;
+// Driving = always car directions. nearLocOk = false while the list is from the OLD saved place.
+let nearDriving = false, nearLocOk = true;
+const dir = m => m.d < NEAR_KM ? "#nearmsg" : `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=${m.d <= 0.5 && !nearDriving ? "walking" : "driving"}`;
 const INSIDE_KM = 0.03, NEAR_KM = 0.15, WALK_KM = 0.4;
+// The list from the old place can point to a far mosque: wait for the fresh location first
+document.addEventListener("click", e => { const a = e.target.closest('#nearList a.go');
+  if (a && !nearLocOk) { e.preventDefault(); e.stopPropagation(); toast(X("لحظة، نحدّث موقعك...", "One moment, updating your location...")); } }, true);
 document.addEventListener("click", e => { const a = e.target.closest('a[href="#nearmsg"]');
   if (a) { e.preventDefault(); toast(X("أنت قريب من المسجد", "You are near the mosque")); } }, true);
 // Distance to the mosque AREA (0 when you stand inside it), not to its center pin
@@ -1788,19 +1793,21 @@ function nearOpen(e){
   cd30($("nearSt"), a ? "جاري البحث عن المساجد القريبة..." : "Finding nearby mosques...");
   $("nearModal").hidden = false;
   const err = () => { if (!$("nearList").innerHTML) $("nearSt").textContent = a ? "ما قدرنا نجيب المساجد الحين." : "Could not load mosques now."; };
-  const run = (lat, lng, hd) => nearFetch(lat, lng).then(l => nearShow(l, lat, lng, hd)).catch(err);
+  const run = (lat, lng, hd) => { nearDriving = hd != null; return nearFetch(lat, lng).then(l => nearShow(l, lat, lng, hd)).catch(err); };
+  const ml = manualLoc();
+  nearLocOk = !!(ml || !navigator.geolocation);
   // 1) Show right away from the last known place
   if (me) run(me[0], me[1], null);
-  const ml = manualLoc();
   if (ml || !navigator.geolocation) { if (!me) $("nearSt").textContent = L().needLoc; return; }
   // 2) Then a fresh position: update only if you moved or are driving (for ahead / behind)
   navigator.geolocation.getCurrentPosition(p => {
     const c = p.coords; let hd = (c.heading != null && !isNaN(c.heading) && (c.speed || 0) >= 3) ? c.heading : null;
     try { if (hd != null) localStorage.setItem("moveHd", JSON.stringify([hd, Date.now()]));
       else { const s = JSON.parse(localStorage.getItem("moveHd") || "null"); if (s && Date.now() - s[1] < 600000) hd = s[0]; } } catch (e) {}
+    nearLocOk = true;
     if (me && hd == null && km(c.latitude, c.longitude, me[0], me[1]) < 0.3) return;
     run(c.latitude, c.longitude, hd);
-  }, () => { if (!me) $("nearSt").textContent = L().needLoc; },
+  }, () => { nearLocOk = true; if (!me) $("nearSt").textContent = L().needLoc; },
   {enableHighAccuracy:true, timeout:8000, maximumAge:15000});
 }
 $("goNearest").addEventListener("click", nearOpen);
