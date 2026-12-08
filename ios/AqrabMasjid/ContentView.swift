@@ -20,6 +20,7 @@ struct ContentView: View {
     @State private var searchStart = Date()
     @State private var searchFailed = false
     @State private var alertsOn = Prefs.alertsOn
+    @AppStorage("beeps") private var beeps = false
     @State private var showIqama = false
     @State private var showNear = false
     @State private var lastSearch: CLLocation?
@@ -432,7 +433,7 @@ struct ContentView: View {
 
     // MARK: - Alerts
 
-    private var alertsSection: some View {
+    @ViewBuilder private var alertsSection: some View {
         Toggle(isOn: $alertsOn) {
             Text("تنبيه عند الأذان، وبعده بـ 10 دقائق للإقامة").font(.body)
         }
@@ -444,6 +445,13 @@ struct ContentView: View {
                 if on { _ = await Alerts.requestPermission() }
                 await Alerts.reschedule(nearest: mosques?.first)
             }
+        }
+        if alertsOn {
+            Toggle(isOn: $beeps) {
+                Text("صفارة بسيطة بدون موسيقى (صفارتان عند الأذان، 3 للإقامة)").font(.body)
+            }
+            .tint(.brandGold)
+            .onChange(of: beeps) { _ in Task { await Alerts.reschedule(nearest: mosques?.first) } }
         }
     }
 
