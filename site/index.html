@@ -2078,13 +2078,14 @@ function notifTick(key, t, cur, curT, n, nameOf){
   if (cur && curT) {
     const since = n - curT;
     // 1) at adhan
-    if (since >= 0 && since < 5*60000) sendOnce("now-" + cur + "-" + curT.toDateString(), L().nNow(nameOf(cur)), lang === "ar" && REMIND[cur] ? REMIND[cur][new Date().getDate() % REMIND[cur].length] : "");
+    if (since >= 0 && since < 5*60000) sendOnce("now-" + cur + "-" + curT.toDateString(), L().nNow(nameOf(cur)));
     // 2) 7 minutes after adhan: iqama reminder; 3) at the iqama (not for Jumuah)
     const jumuah = n.getDay() === 5 && cur === "dhuhr";
     const iqm = iqDelay(cur);
     if (!jumuah && since >= 7*60000 && since < 12*60000 && since < iqm*60000) {
       const m = iqm - 7;
-      sendOnce("iq-" + cur + "-" + curT.toDateString(), m > 0 ? L().nIq(nameOf(cur), m) : L().nIqNow(nameOf(cur)));
+      sendOnce("iq-" + cur + "-" + curT.toDateString(), m > 0 ? L().nIq(nameOf(cur), m) : L().nIqNow(nameOf(cur)),
+        lang === "ar" && REMIND[cur] ? REMIND[cur][new Date().getDate() % REMIND[cur].length] : "");
     }
     if (!jumuah && iqm > 8 && since >= iqm*60000 && since < (iqm+5)*60000)
       sendOnce("iqnow-" + cur + "-" + curT.toDateString(), L().nIqNow(nameOf(cur)));
