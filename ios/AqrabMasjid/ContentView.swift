@@ -407,6 +407,10 @@ struct ContentView: View {
                 SubTab(title: "تيليجرام") { openURL(Links.telegram) }
                 SubTab(title: "البريد الإلكتروني") { openURL(Links.email) }
                 SubTab(title: "أضف مسجداً") { openURL(Links.addMosque) }
+                // Same reviewed form: choose «مصلى» and write «مصلى نساء» with its features
+                SubTab(title: "أضف مصلى نساء") { openURL(Links.addMosque) }
+                Text("في النموذج اختر «مصلى» واكتب «مصلى نساء» ومميزاته، وأرفق صورة والموقع. نراجعه قبل إضافته.")
+                    .font(.footnote).foregroundColor(.secondary).multilineTextAlignment(.center)
                 SubTab(title: "شارك التطبيق - الدال على الخير كفاعله") { share() }
                 SubTab(title: "عن أقرب مسجد") { web = WebPage(url: Links.about) }
                 SubTab(title: "سياسة الخصوصية") { web = WebPage(url: Links.privacy) }

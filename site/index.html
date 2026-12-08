@@ -717,6 +717,7 @@
   </div>
   <div class="tiles2" style="margin-top:10px">
     <button class="tile tl" style="grid-column:1/-1" id="addBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span data-t="addT"></span></button>
+    <button class="tile tl" style="grid-column:1/-1;justify-content:center" id="womenBtn" type="button"><span id="womenT"></span></button>
   </div>
   <div class="secT" id="shareT"></div>
   <div class="tiles2">
@@ -1583,6 +1584,7 @@ function psetTexts(){
   $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";
   $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
   $("dkSlpT").textContent = a ? "أذكار النوم" : "Sleep adhkar";
+  $("womenT").textContent = X("أضف مصلى نساء", "Add a women's prayer room");
   if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : "Show Sunrise / Duha in the prayer table"; }
   $("shareT").textContent = a ? "مشاركة" : X("مشاركة", "Share");
   $("psetWarn").textContent = a ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
@@ -2141,6 +2143,11 @@ function openGm(){
   track("add_mosque_google_open");
 }
 $("addBtn").addEventListener("click", openAdd);
+// Women's prayer room: same reviewed form, with a short note first
+$("womenBtn").addEventListener("click", () => {
+  if (confirm(X("في النموذج: اختر النوع «مصلى»، واكتب في الوصف «مصلى نساء» ومميزاته (مدخل خاص، دورة مياه، مكان الوضوء، الدور)، وأرفق صورة وموقع خرائط Google. نراجع الطلب قبل إضافته.\n\nفتح النموذج؟",
+    "In the form: choose type «Prayer room», write «Women's prayer room» and its features (own entrance, toilet, wudu area, floor) in the description, add a photo and the Google Maps location. We review it before adding.\n\nOpen the form?"))) openAdd();
+});
 // Opened from the app ("pick on the map"): /#add opens the form
 if (location.hash === "#add") setTimeout(openAdd, 300);
 $("gmClose").addEventListener("click", () => $("gmModal").hidden = true);

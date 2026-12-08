@@ -1,0 +1,24 @@
+name: Mosques KML for My Maps
+
+# Every change to our mosque list makes a fresh site/mosques.kml
+# (import it in Google My Maps: Layer → Import, or replace the layer).
+on:
+  push:
+    branches: [main]
+    paths: [site/mosques.json, tools/mosques_to_kml.py]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/mosques_to_kml.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add site/mosques.kml
+          git diff --cached --quiet || (git commit -m "Update mosques.kml from mosques.json" && git push)
