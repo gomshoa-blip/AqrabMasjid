@@ -55,7 +55,6 @@ object Config {
     const val MAP_URL = "$SITE_URL/map/"
 
     /** "Rajhi funerals": today's funeral count in Riyadh mosques (Rajhi first), public Telegram page. Riyadh only. */
-    const val RAJHI_JANAIZ_URL = "https://t.me/s/janaeez"
 
     /** Our simple mushaf page (King Fahd Complex text and Hafs font), shown full screen in the app. */
     const val QURAN_URL = "https://masjid.gomshoa.com/quran/"
