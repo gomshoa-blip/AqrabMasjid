@@ -49,7 +49,8 @@ targets:
             CFBundleURLSchemes: [aqrabmasjid]
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [ReemKufi-Bold.ttf, Tajawal-Bold.ttf]
-        UIBackgroundModes: [audio]
+        UIBackgroundModes: [audio, fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.aqrabmasjid.refresh]
         NSAppTransportSecurity:
           NSAllowsArbitraryLoadsForMedia: true
 
