@@ -6,7 +6,7 @@ object Config {
 
     /** Page where people suggest a missing mosque (Google Form or site form). */
     /** "Add a mosque" requests arrive by email at the app address. */
-    const val FORM_URL = "https://formsubmit.co/ajax/aqrabmasjid.app@gmail.com"
+    const val FORM_URL = "https://formsubmit.co/ajax/464125ee5a4034b0c2544da67eed0df3"
     const val ADD_MOSQUE_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdANI9qCeeqVszr2_4jF8vAd7WAoFgpJnjYIf2Wi7mDCr2y0Q/viewform"   // Google Form: type, name, Google Maps link
     const val CONTACT_EMAIL = "aqrabmasjid.app@gmail.com"
     const val ADD_MOSQUE_URL = "https://masjid.gomshoa.com/#add"
