@@ -252,7 +252,7 @@ class MosquesActivity : Activity() {
         val dist = TextView(this)
         val parts = mutableListOf<String>()
         when {
-            m.inside -> parts.add(L.t("✅ أنت داخل المسجد", "✅ You are in the mosque"))
+            m.near -> parts.add(L.t("✅ أنت قريب من المسجد", "✅ You are near the mosque"))
             m.walkable -> { parts.add(L.t("🚶 ${m.walkMin} دقيقة مشي", "🚶 ${m.walkMin} min walk")); parts.add(MosqueRepo.fmtDistance(m.distKm)) }
             else -> { r?.minutes?.let { parts.add(L.t("$it دقيقة", "$it min")) }; parts.add(MosqueRepo.fmtDistance(r?.roadKm ?: m.distKm)) }
         }
@@ -323,6 +323,11 @@ class MosquesActivity : Activity() {
     }
 
     private fun navigate(m: Mosque) {
+        // Already at the mosque: Google Maps would send you around it to a far road
+        if (m.near) {
+            android.widget.Toast.makeText(this, L.t("أنت قريب من المسجد", "You are near the mosque"), android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
         val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${m.lat},${m.lng}" + if (m.distKm <= 0.5) "&mode=w" else ""))
         try {
             startActivity(nav)

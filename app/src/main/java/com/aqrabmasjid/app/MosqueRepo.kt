@@ -25,6 +25,8 @@ data class Mosque(
 ) {
     /** You are standing in it (distance to its area is about 0). */
     val inside get() = distKm < MosqueRepo.INSIDE_KM
+    /** Very close (in or next to it): maps would only take you around it. */
+    val near get() = distKm < MosqueRepo.NEAR_KM
     /** Close enough to walk. */
     val walkable get() = distKm <= MosqueRepo.WALK_KM
     val walkMin get() = maxOf(1, Math.round(distKm * 1000 / 80).toInt())
@@ -50,6 +52,8 @@ data class Mosque(
  */
 object MosqueRepo {
     const val INSIDE_KM = 0.03
+    /** Closer than this: no directions, just «أنت قريب من المسجد». */
+    const val NEAR_KM = 0.15
     const val WALK_KM = 0.4
     /** Distance to the mosque area (0 inside it). */
     fun edgeKm(lat: Double, lng: Double, m: Mosque): Double {

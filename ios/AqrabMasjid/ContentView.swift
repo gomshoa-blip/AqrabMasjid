@@ -23,6 +23,7 @@ struct ContentView: View {
     @AppStorage("beeps") private var beeps = false
     @State private var showIqama = false
     @State private var showNear = false
+    @State private var nearMsg = false
     @State private var lastSearch: CLLocation?
 
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -112,10 +113,13 @@ struct ContentView: View {
         }
         .fullScreenCover(item: $web) { p in SafariView(url: p.url).ignoresSafeArea() }
         .sheet(item: Binding(get: { adhkarTab.map { AdhkarSheetID(tab: $0) } }, set: { adhkarTab = $0?.tab })) { a in AdhkarView(tab: a.tab) }
+        .alert("أنت قريب من المسجد", isPresented: $nearMsg) { Button("حسناً", role: .cancel) {} }
         .sheet(isPresented: $showNear) {
             if let l = loc {
                 NearSheet(mosques: mosques ?? [], here: lm.location, lat: l.lat, lng: l.lng,
-                          go: { m in showNear = false; navigate(to: m) },
+                          go: { m in showNear = false
+                              // wait for the sheet to close, then show the message or open maps
+                              DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { navigate(to: m) } },
                           searchInMaps: { showNear = false; searchInMaps() })
             }
         }
@@ -486,6 +490,8 @@ struct ContentView: View {
     }
 
     private func navigate(to m: Mosque) {
+        // Already at the mosque: maps would send you around it to a far road
+        if m.near { nearMsg = true; return }
         let walk = m.distKm <= 0.5   // close: walking directions
         if let g = URL(string: "comgooglemaps://?daddr=\(m.lat),\(m.lng)&directionsmode=\(walk ? "walking" : "driving")"),
            UIApplication.shared.canOpenURL(g) {
