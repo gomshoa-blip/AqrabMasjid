@@ -114,6 +114,13 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: img.size) { _ in img }
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        // Live radio: no 10-second skip buttons and no seek bar on the lock screen
+        let rc = MPRemoteCommandCenter.shared()
+        for c in [rc.skipForwardCommand, rc.skipBackwardCommand, rc.seekForwardCommand, rc.seekBackwardCommand,
+                  rc.changePlaybackPositionCommand, rc.nextTrackCommand, rc.previousTrackCommand] as [MPRemoteCommand] {
+            c.removeTarget(nil)
+            c.isEnabled = false
+        }
     }
 
     private func setupCommands() {
