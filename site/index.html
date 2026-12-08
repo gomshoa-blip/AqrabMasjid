@@ -627,6 +627,10 @@
   .cd3.red{background:rgba(170,20,30,.18);border-color:#FF5A5F}.cd3.red span,.cd3.red b{color:#FF4D4F}
   .cd3:empty,.cd3.off{display:none}
   #hero.need .prow3,#hero.need .cd3,#hero.need .tag3{display:none}
+  /* Temperature next to each prayer: a clear small pill, not faint text */
+  #times .wT{display:inline-block;font:800 .78rem "Tajawal",sans-serif!important;opacity:1!important;color:#7A5B00!important;background:#F6E7B0;border:1px solid #D9B648;border-radius:999px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle;line-height:1.5}
+  /* The open card's title stays fixed at the top while you scroll, so one tap closes it */
+  #acc .rTog.tab[aria-expanded="true"]{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:30}
   /* Royal radio player: station name, big gold round play in the middle with sound waves, 2 favorites */
   body #radioBar{text-align:center}
   body #radioBar .rName{text-align:center!important;margin:6px 0 4px!important;font:700 1.3rem "Reem Kufi","Tajawal",sans-serif!important;line-height:1.35}
