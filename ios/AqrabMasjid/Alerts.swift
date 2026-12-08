@@ -2,11 +2,14 @@ import Foundation
 import UserNotifications
 
 /// Two alerts per prayer: at adhan, and 10 minutes later for iqama (not for Jumuah).
-/// iPhone allows 64 waiting alerts, so we plan about 6 days ahead and refresh
-/// every time the app opens. Alerts work even when the app is closed.
+/// iPhone allows only 64 waiting alerts. Before, that was about 6 days, then alerts stopped.
+/// Now: full alerts for the next 24 hours, then adhan-only alerts for many days after,
+/// a reminder to open the app before the list ends, and a daily background refresh.
 enum Alerts {
     static let soundName = UNNotificationSoundName("prayer_chime.wav")
-    private static let maxPending = 60
+    private static let maxPending = 62          // + 1 reminder, under Apple's 64
+    private static let fullHours: Double = 24   // full alerts (adhan, iqama, watch) this far ahead
+    private static let farDays = 0...14          // adhan-only alerts after that
 
     static func requestPermission() async -> Bool {
         (try? await UNUserNotificationCenter.current()
@@ -19,11 +22,12 @@ enum Alerts {
         guard Prefs.alertsOn, let loc = Prefs.location else { return }
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
-        if await scheduleFromSite(center) { return }
-
         let now = Date()
+        var planned: [Planned] = sitePlan(now: now)
+        let fromSite = !planned.isEmpty
+
         var events: [(Date, String, PrayerTime)] = []
-        for t in PrayerCalc.around(lat: loc.lat, lng: loc.lng, now: now, days: 0...6) {
+        for t in PrayerCalc.around(lat: loc.lat, lng: loc.lng, now: now, days: 0...1) {
             events.append((t.adhan, "adhan", t))
             if !isJumuah(t) {
                 events.append((t.adhan.addingTimeInterval(Double(Config.iqamaAlertAfterMin) * 60), "iqama", t))
@@ -35,7 +39,13 @@ enum Alerts {
             }
         }
         events = events.filter { $0.0 > now.addingTimeInterval(5) }.sorted { $0.0 < $1.0 }
-        for (at, type, t) in events.prefix(maxPending) {
+        if !fromSite { planned = events.map { e in Planned(at: e.0, kind: e.1, content: content(e.1, e.2, e.0, nearest, loc)) } }
+        await schedule(center, planned, now: now, loc: loc)
+    }
+
+    struct Planned { let at: Date; let kind: String; let content: UNMutableNotificationContent }
+
+    private static func content(_ type: String, _ t: PrayerTime, _ at: Date, _ nearest: Mosque?, _ loc: (lat: Double, lng: Double)) -> UNMutableNotificationContent {
             let content = UNMutableNotificationContent()
             if type == "near" {
                 let left = Int((t.iqama.timeIntervalSince(at) / 60).rounded())
@@ -57,28 +67,63 @@ enum Alerts {
             let snd = beeps ? UNNotificationSoundName(type == "adhan" ? "tone_beep2.wav" : "tone_beep3.wav") : soundName
             content.sound = type == "near" ? nil : UNNotificationSound(named: snd)
             content.threadIdentifier = "prayer"
+            return content
+    }
 
-            let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: at)
+    /// Full alerts for 24 hours, then adhan-only alerts for later days, then one reminder.
+    private static func schedule(_ center: UNUserNotificationCenter, _ planned: [Planned], now: Date, loc: (lat: Double, lng: Double)) async {
+        let cut = now.addingTimeInterval(fullHours * 3600)
+        var list = planned.filter { $0.at > now.addingTimeInterval(5) && $0.at <= cut }
+        let lang = UserDefaults.standard.string(forKey: "appLang") ?? "ar"
+        let beeps = UserDefaults.standard.bool(forKey: "beeps")
+        for t in PrayerCalc.around(lat: loc.lat, lng: loc.lng, now: now, days: farDays) where t.adhan > cut {
+            let c = UNMutableNotificationContent()
+            let jum = isJumuah(t)
+            if lang == "en" {
+                c.title = jum ? "It is time for Jumuah" : "It is time for \(t.prayer.rawValue.capitalized) prayer"
+            } else {
+                c.title = jum ? "حان الآن وقت صلاة الجمعة" : "حان الآن وقت أذان \(t.prayer.ar)"
+            }
+            c.sound = UNNotificationSound(named: beeps ? UNNotificationSoundName("tone_beep2.wav") : soundName)
+            c.threadIdentifier = "prayer"
+            list.append(Planned(at: t.adhan, kind: "adhan", content: c))
+        }
+        list.sort { $0.at < $1.at }
+        let final = Array(list.prefix(maxPending))
+        for (n, p) in final.enumerated() {
+            let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: p.at)
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-            let id = "\(type)-\(t.prayer.rawValue)-\(Int(at.timeIntervalSince1970))"
-            try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+            try? await center.add(UNNotificationRequest(identifier: "\(p.kind)-\(n)-\(Int(p.at.timeIntervalSince1970))",
+                                                        content: p.content, trigger: trigger))
+        }
+        // Reminder one day before the list ends (the app was not opened for many days)
+        if let last = final.last?.at {
+            let at = last.addingTimeInterval(-24 * 3600)
+            if at > now.addingTimeInterval(3600) {
+                let c = UNMutableNotificationContent()
+                c.title = lang == "en" ? "Keep prayer alerts on" : "حتى لا تتوقف تنبيهات الصلاة"
+                c.body = lang == "en" ? "Open the app once to renew the alerts." : "افتح التطبيق مرة واحدة لتجديد التنبيهات."
+                c.sound = .default
+                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                try? await center.add(UNNotificationRequest(identifier: "renew",
+                    content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+            }
         }
     }
 
-    /// Alerts the site planned (user's method, minutes, iqama and before-adhan choice). False = none left.
-    private static func scheduleFromSite(_ center: UNUserNotificationCenter) async -> Bool {
+    /// Alerts the site planned (user's method, minutes, iqama and before-adhan choice). Empty = none left.
+    private static func sitePlan(now: Date) -> [Planned] {
         guard let data = UserDefaults.standard.data(forKey: "site_alerts"),
-              let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return false }
-        let now = Date()
+              let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
         let list = items.compactMap { i -> (Date, [String: Any])? in
             guard let ms = (i["t"] as? NSNumber)?.doubleValue else { return nil }
             let d = Date(timeIntervalSince1970: ms / 1000)
             return d > now.addingTimeInterval(5) ? (d, i) : nil
         }.sorted { $0.0 < $1.0 }
-        // Old list (app not opened for days): use our own plan until the site sends a new one
-        guard list.count >= 3 else { return false }
+        // Old list (app not opened for days): use our own plan
+        guard list.count >= 3 else { return [] }
         let beeps = UserDefaults.standard.bool(forKey: "beeps")
-        for (n, (at, i)) in list.prefix(maxPending).enumerated() {
+        return list.map { (at, i) in
             let content = UNMutableNotificationContent()
             content.title = i["title"] as? String ?? ""
             content.body = i["body"] as? String ?? ""
@@ -86,11 +131,8 @@ enum Alerts {
             let snd = beeps ? UNNotificationSoundName(kind == "adhan" ? "tone_beep2.wav" : "tone_beep3.wav") : soundName
             content.sound = UNNotificationSound(named: snd)
             content.threadIdentifier = "prayer"
-            let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: at)
-            let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-            try? await center.add(UNNotificationRequest(identifier: "site-\(n)-\(Int(at.timeIntervalSince1970))", content: content, trigger: trigger))
+            return Planned(at: at, kind: "site", content: content)
         }
-        return true
     }
 
     /// Smart watch alert before iqama (on by default, 3 minutes).

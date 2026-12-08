@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import UserNotifications
+import BackgroundTasks
 
 @main
 struct AqrabMasjidApp: App {
@@ -21,8 +22,23 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         Shared.migrate()
         WidgetSync.reload(force: true)
         QuickActions.update(lang: nil)
+        // Daily background refresh: renew prayer alerts even if the app is not opened
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshID, using: nil) { task in
+            Self.planRefresh()
+            let job = Task { await Alerts.reschedule(nearest: nil); task.setTaskCompleted(success: true) }
+            task.expirationHandler = { job.cancel(); task.setTaskCompleted(success: false) }
+        }
+        Self.planRefresh()
         return true
     }
+
+    static let refreshID = "com.aqrabmasjid.refresh"
+    static func planRefresh() {
+        let r = BGAppRefreshTaskRequest(identifier: refreshID)
+        r.earliestBeginDate = Date().addingTimeInterval(12 * 3600)
+        try? BGTaskScheduler.shared.submit(r)
+    }
+
 
     /// App-icon menu: a tap that opens the app from closed, and the scene delegate for later taps.
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
