@@ -485,6 +485,20 @@ object Alerts {
         } else {
             nb.setTimeoutAfter(40 * MIN)
         }
+        // Strong alert (instead of full screen): top priority, alarm type, a clear close button,
+        // and the screen lights up for a few seconds so the alert is seen
+        val closePi = PendingIntent.getBroadcast(c, 330, Intent(c, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_CLOSE),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        nb.setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .addAction(R.drawable.ic_close, L.t("إغلاق", "Close"), closePi)
+        if (type == "adhan" || type == "iqama") try {
+            val pm = c.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+            if (!pm.isInteractive) {
+                @Suppress("DEPRECATION")
+                pm.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "aqrab:alert").acquire(8_000L)
+            }
+        } catch (_: Exception) {}
         val n = nb.build()
 
         try {
@@ -495,7 +509,13 @@ object Alerts {
 }
 
 class AlarmReceiver : BroadcastReceiver() {
+    companion object { const val ACTION_CLOSE = "com.aqrabmasjid.app.ALERT_CLOSE" }
     override fun onReceive(c: Context, i: Intent) {
+        // «إغلاق» on the prayer alert: remove it and stop the adhan voice
+        if (i.action == ACTION_CLOSE) {
+            try { NotificationManagerCompat.from(c).cancel(300) } catch (_: Exception) {}
+            Adhan.stop(c); return
+        }
         val type = i.getStringExtra("type")
         val prayer = i.getStringExtra("prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
         if (type != null && prayer != null) {
