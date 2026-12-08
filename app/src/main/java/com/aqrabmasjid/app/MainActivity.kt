@@ -1117,8 +1117,6 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams(-1, dp(if (header) 3 else 1).coerceAtLeast(if (header) 3 else 2)))
         }
     }
-        }
-    }
 
 
     /** Opens an app page (or a search) in Google Play. */
