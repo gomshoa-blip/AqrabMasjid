@@ -184,13 +184,20 @@ async function askMotion(){
   motionState = "granted";
   try {
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
-      motionState = await DeviceOrientationEvent.requestPermission();
+      motionState = await Promise.race([DeviceOrientationEvent.requestPermission(), new Promise(r => setTimeout(() => r(NATIVE_COMPASS ? "granted" : "denied"), 4000))]);
     }
   } catch(_) { motionState = "denied"; }
 }
 let listening = false;
+// iPhone app: the compass comes from the iPhone itself (no motion question needed)
+const NATIVE_COMPASS = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.compass);
+if (NATIVE_COMPASS) {
+  window.__heading = h => { if (!walk) onOri({webkitCompassHeading: h}); };
+  addEventListener("pagehide", () => { try { window.webkit.messageHandlers.compass.postMessage("stop"); } catch(_){} });
+}
 function listen(){
-  if (motionState !== "granted") { showCard("motion"); return; }
+  if (NATIVE_COMPASS) { try { window.webkit.messageHandlers.compass.postMessage("start"); } catch(_){} }
+  if (motionState !== "granted" && !NATIVE_COMPASS) { showCard("motion"); return; }
   if (!listening) {
     listening = true;
     if ("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute", onOri);
