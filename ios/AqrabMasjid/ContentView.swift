@@ -322,6 +322,10 @@ struct ContentView: View {
                 Text(t.title).font(.custom("ReemKufi-Bold", size: 22))
                     .foregroundColor(open ? Color.royalGreen : Color(red: 0.96, green: 0.91, blue: 0.69))
                     .frame(maxWidth: .infinity)
+                // Open / close arrow on every card
+                Image(systemName: open ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundColor(open ? Color.royalGreen : Color(red: 0.90, green: 0.70, blue: 0.13))
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 64)

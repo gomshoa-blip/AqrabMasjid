@@ -142,6 +142,7 @@ class AdhanService : Service() {
                 prepare()
                 start()
             }
+            watchFlip()
         } catch (_: Exception) { end() }
         return START_NOT_STICKY
     }
@@ -168,7 +169,36 @@ class AdhanService : Service() {
             .build()
     }
 
+    // Turn the phone face down = stop the adhan (accelerometer, only while the adhan plays)
+    private var flipSm: android.hardware.SensorManager? = null
+    private var downSince = 0L
+    private var seenUp = false
+    private val flipL = object : android.hardware.SensorEventListener {
+        override fun onSensorChanged(e: android.hardware.SensorEvent) {
+            val z = e.values[2]; val x = e.values[0]; val y = e.values[1]
+            val faceDown = z < -8.5f && Math.abs(x) < 2.5f && Math.abs(y) < 2.5f
+            // Only a real flip counts: the phone must be face up first (a phone already lying face down keeps playing)
+            if (!faceDown) { downSince = 0L; if (z > 3f) seenUp = true; return }
+            if (!seenUp) return
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (downSince == 0L) downSince = now else if (now - downSince > 700) end()
+        }
+        override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
+    }
+    private fun watchFlip() {
+        try {
+            val sm = getSystemService(SENSOR_SERVICE) as android.hardware.SensorManager
+            val acc = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER) ?: return
+            flipSm?.unregisterListener(flipL)
+            downSince = 0L; seenUp = false
+            sm.registerListener(flipL, acc, android.hardware.SensorManager.SENSOR_DELAY_NORMAL)
+            flipSm = sm
+        } catch (_: Exception) {}
+    }
+
     private fun end() {
+        try { flipSm?.unregisterListener(flipL) } catch (_: Exception) {}
+        flipSm = null
         try { mp?.release() } catch (_: Exception) {}
         mp = null
         try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) {}
@@ -176,6 +206,7 @@ class AdhanService : Service() {
     }
 
     override fun onDestroy() {
+        try { flipSm?.unregisterListener(flipL) } catch (_: Exception) {}
         try { mp?.release() } catch (_: Exception) {}
         mp = null
         super.onDestroy()
