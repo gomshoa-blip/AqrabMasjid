@@ -2392,7 +2392,7 @@ function apply(){
 const RADIOS = [{k:"radioQ", url:"https://stream.radiojar.com/0tpy1h0kxtzuv"}, {k:"radioS", url:"https://radiosunna.radioca.st/stream"},
   {k:"rSabah", url:"https://backup.qurango.net/radio/athkar_sabah"}, {k:"rMasa", url:"https://backup.qurango.net/radio/athkar_masa"},
   {k:"rUrdu", url:"https://backup.qurango.net/radio/translation_quran_urdu_basit"}, {k:"rEs", url:"https://backup.qurango.net/radio/translation_quran_spanish_afs"}, {k:"rFr", url:"https://backup.qurango.net/radio/translation_quran_french"},
-  {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}, {k:"rNidaa", url:"https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8"}];
+  {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}, {k:"rNidaa", url:"https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8", alt:["https://stream.radiojar.com/59096z743d0uv"]}];
 // Station name in the page language (new stations may have only Arabic and English names)
 function rLabel(t, k){ return t[k] || (lang === "ar" ? T.ar[k] : T.en[k]) || T.ar[k] || ""; }
 const R_PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
@@ -2403,7 +2403,7 @@ let radioSel = 0; try { radioSel = +(localStorage.getItem("radioSel") || 0) || 0
 let radioFav = [0, 1, 2]; try { const f = JSON.parse(localStorage.getItem("radioFav") || "null"); if (Array.isArray(f) && f.length === 2) f.push([0,1,2].find(x => !f.includes(x))); if (Array.isArray(f) && f.length === 3 && f.every(i => Number.isInteger(i) && i >= 0 && i < RADIOS.length)) radioFav = f; } catch(_){}
 if (!RADIOS[radioSel]) radioSel = 0;
 let rState = "idle", rSlow = false, rOffline = false, rBusy = false, rLiveOnce = false;
-let rGen = 0, rTry = 0, rStartAt = 0, rLastT = 0, rLastProg = 0, rTimer = null, rRetry = null;
+let rGen = 0, rTry = 0, rUrlI = 0, rStartAt = 0, rLastT = 0, rLastProg = 0, rTimer = null, rRetry = null;
 
 function drawRadioBar(){
   const bar = $("radioBar"); if (!bar) return;
@@ -2520,7 +2520,7 @@ function rConnect(st){
   const a = $("radioAudio"), g = ++rGen;
   clearTimeout(rRetry); rBusy = true; rSlow = false; rStartAt = Date.now(); rLastT = 0;
   rSet(st);                                // set state first, so the old stream's events are ignored
-  const url = RADIOS[radioOn].url;
+  const st0 = RADIOS[radioOn], url = rUrlI && st0.alt ? st0.alt[rUrlI - 1] : st0.url;
   const go = () => {
     const p = a.play();
     if (p && p.catch) p.catch(e => { if (g !== rGen || radioOn === null || (e && e.name === "AbortError")) return; rFail(); });
@@ -2550,6 +2550,8 @@ function rFail(){
   if (radioOn === null) return;
   if (rLiveOnce || rState === "lost") return rLost();
   if (rTry < 1 && navigator.onLine !== false) { rTry++; return rConnect("connecting"); }   // one quiet retry before showing an error
+  const alt = RADIOS[radioOn].alt;          // station has a backup stream: try it before showing an error
+  if (alt && rUrlI < alt.length && navigator.onLine !== false) { rUrlI++; rTry = 0; return rConnect("connecting"); }
   rError();
 }
 function rLost(){
@@ -2590,7 +2592,7 @@ function rTick(){
 
 function radioPlay(i){
   radioSel = i; try { localStorage.setItem("radioSel", i); } catch(_){}
-  radioOn = i; rTry = 0; rLiveOnce = false; rOffline = false;
+  radioOn = i; rTry = 0; rUrlI = 0; rLiveOnce = false; rOffline = false;
   if (navigator.onLine === false) { rOffline = true; return rError(); }
   rConnect("connecting");
 }
