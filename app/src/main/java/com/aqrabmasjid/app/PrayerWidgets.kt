@@ -193,11 +193,14 @@ object PrayerWidgets {
         v.setOnClickPendingIntent(R.id.wWalk, nav(c, m, true))
     }
 
-    // Already at the mosque: open our list (it says «أنت قريب من المسجد») instead of Google Maps
-    private fun nav(c: Context, m: Mosque, walk: Boolean): PendingIntent = if (m.near) openMosques(c) else PendingIntent.getActivity(
+    // Car / walk: open our list, get a FRESH location, then go to the nearest mosque from where you are now.
+    // (The mosque saved in the widget can be from an old place, e.g. home, and send you very far.)
+    private fun nav(c: Context, m: Mosque, walk: Boolean): PendingIntent = PendingIntent.getActivity(
         c, if (walk) 404 else 403,
-        Intent(Intent.ACTION_VIEW, android.net.Uri.parse("google.navigation:q=${m.lat},${m.lng}&mode=${if (walk) "w" else "d"}"))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        Intent(c, MosquesActivity::class.java)
+            .putExtra(MosquesActivity.EXTRA_GO_FIRST, !m.near)
+            .putExtra(MosquesActivity.EXTRA_WALK, walk)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
