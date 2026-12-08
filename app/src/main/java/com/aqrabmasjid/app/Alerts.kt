@@ -172,8 +172,9 @@ object Alerts {
     private fun countdownViews(c: Context, prayer: Prayer, adhan: Long, target: Long, left: String, sub: String, head: String? = null): android.widget.RemoteViews {
         val v = android.widget.RemoteViews(c.packageName, R.layout.notif_countdown)
         val now = System.currentTimeMillis()
-        val day = java.text.SimpleDateFormat("EEEE", L.locale).format(java.util.Date(now))
-        v.setTextViewText(R.id.nDate, "$day ${PrayerCalc.hijriText(now)}  ·  $left")
+        // Clean alert: no date line, only prayer, countdown and one short line
+        v.setTextViewText(R.id.nDate, left)
+        v.setViewVisibility(R.id.nDate, android.view.View.GONE)
         v.setTextViewText(R.id.nPrayer, head ?: "${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}")
         v.setTextViewText(R.id.nSub, sub)
         val base = android.os.SystemClock.elapsedRealtime() + (target - now)
@@ -199,11 +200,7 @@ object Alerts {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(L.t("${pn(prayer, adhan)} · الأذان ${PrayerCalc.fmtTime(adhan)}", "${pn(prayer, adhan)} · Adhan ${PrayerCalc.fmtTime(adhan)}"))
             .setContentText(L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
-            .setSubText(L.t("متبقي للأذان", "to adhan"))
-            .setWhen(adhan)
-            .setShowWhen(true)
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
+            .setShowWhen(false)
             .setOnlyAlertOnce(true)
             .setSilent(!sound)
             .setNumber(0)
@@ -471,17 +468,12 @@ object Alerts {
         val jumuah = prayer == Prayer.DHUHR &&
             java.util.Calendar.getInstance().apply { timeInMillis = adhan }.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY
         if (!jumuah && iqama > now) {
-            nb.setWhen(iqama)
-                .setShowWhen(true)
-                .setUsesChronometer(true)
-                .setChronometerCountDown(true)
-                .setSubText(L.t("متبقي للإقامة", "to iqama"))
+            nb.setShowWhen(false)
                 .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .also {
                     val head = if (type == "iqama") title else null
                     val v = countdownViews(c, prayer, adhan, iqama, L.t("متبقي للإقامة", "to iqama"),
-                        L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}") +
-                            (if (nearest != null) "  ·  🕌 " + nearest.name else ""), head)
+                        L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"), head)
                     it.setCustomContentView(v)
                     // Expanded: same countdown, with the short reminder for this prayer under it
                     val big = countdownViews(c, prayer, adhan, iqama, L.t("متبقي للإقامة", "to iqama"), phoneText ?: text, head)

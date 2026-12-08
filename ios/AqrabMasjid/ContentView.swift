@@ -348,7 +348,14 @@ struct ContentView: View {
         case "radio": RadioList(radio: radio)
         case "quran":
             VStack(spacing: 10) {
-                SubTab(title: "القرآن الكريم") { web = WebPage(url: Links.quran) }
+                // Same look as the adhkar squares
+                Button { web = WebPage(url: Links.quran) } label: {
+                    Text("القرآن الكريم").font(.clear(22)).foregroundColor(.royalCream)
+                        .frame(maxWidth: .infinity, minHeight: 96)
+                        .background(LinearGradient(colors: [Color(red: 0.06, green: 0.35, blue: 0.26), .royalGreen], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.brandGold, lineWidth: 1.5))
+                }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     ForEach(Array(["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "دعاء الركوب"].enumerated()), id: \.offset) { i, t in
                         Button { adhkarTab = i } label: {

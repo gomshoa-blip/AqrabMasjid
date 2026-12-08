@@ -1611,8 +1611,16 @@ class MainActivity : Activity() {
                 txt?.text = L.t("تعذر التشغيل · اضغط للمحاولة", "Could not play · tap to retry") + code }
             else -> { dot?.setBackgroundResource(R.drawable.dot_grey); txt?.text = L.t("جاهز للتشغيل", "Ready to play") }
         }
-        // Row 1: the station that is on now (also one that is not a favorite)
-        findViewById<TextView>(R.id.radioName)?.text = name
+        // Row 1: the station that is on now (also one that is not a favorite), clearly marked
+        val on = RadioService.current != null && name.isNotEmpty()
+        findViewById<TextView>(R.id.radioName)?.text = when {
+            on && !RadioService.paused -> L.t("يعمل الآن: ", "Now playing: ") + name
+            name.isNotEmpty() -> name
+            else -> L.t("اختر إذاعة", "Choose a station")
+        }
+        // Favorites label with the long-press hint
+        findViewById<TextView>(R.id.radioFavLabel)?.text =
+            L.t("المفضلة · اضغط مطولاً على أي إذاعة لإضافتها", "Favorites · long press any station to add it")
     }
 
     // ---- Radio clips: save the last 3 minutes, keep the last 5 ----
@@ -1957,8 +1965,10 @@ class MainActivity : Activity() {
     private fun fillRadioList(cur: String?, st: RadioService.Status) {
         val box = findViewById<LinearLayout>(R.id.radioList) ?: return
         box.removeAllViews()
-        // Same light panel and dark green words as the prayer times card
-        box.setBackgroundResource(R.drawable.bg_surface)
+        // Royal panel (old color): deep green with a gold line
+        box.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.parseColor("#0B3D2E"), Color.parseColor("#0F5A42"))).apply {
+            cornerRadius = dp(16).toFloat(); setStroke(dp(2), Color.parseColor("#C9A227")) }
         box.setPadding(dp(12), dp(10), dp(12), dp(12))
         // Sorted by type, with a small title for each type
         val groups = listOf(
@@ -1978,7 +1988,7 @@ class MainActivity : Activity() {
                 addView(line(), LinearLayout.LayoutParams(0, dp(1), 1f))
                 addView(TextView(this@MainActivity).apply {
                     text = title; textSize = 16f; typeface = clearFont
-                    setTextColor(getColor(R.color.title_text)); setPadding(dp(10), 0, dp(10), 0)
+                    setTextColor(Color.parseColor("#F6D46B")); setPadding(dp(10), 0, dp(10), 0)
                 })
                 addView(line(), LinearLayout.LayoutParams(0, dp(1), 1f))
             }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10); it.bottomMargin = dp(8) })
@@ -2664,6 +2674,14 @@ class MainActivity : Activity() {
                 intArrayOf(Color.parseColor("#0F5A42"), Color.parseColor("#0B3D2E"))).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(2), Color.parseColor("#C9A227")) }
             setOnClickListener { Ga.ev(this@MainActivity, "main", "adhkar", "tab$tab")
                 startActivity(Intent(this@MainActivity, AdhkarActivity::class.java).putExtra("tab", tab)) }
+        }
+        // Quran button: same look as the adhkar squares (green, gold line, cream words, no icon)
+        findViewById<ViewGroup>(R.id.tileQuran)?.let { q ->
+            for (i in 0 until q.childCount) if (q.getChildAt(i) !is TextView) q.getChildAt(i).visibility = View.GONE
+            q.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor("#0F5A42"), Color.parseColor("#0B3D2E"))).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(2), Color.parseColor("#C9A227")) }
+            q.minimumHeight = dp(96)
+            findViewById<TextView>(R.id.tileQuranText)?.apply { setTextColor(Color.parseColor("#F8E7B0")); textSize = 21f; (layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin = 0 }
         }
         val sq = dp(140)
         fun dkRow(a: View, b: View) = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
