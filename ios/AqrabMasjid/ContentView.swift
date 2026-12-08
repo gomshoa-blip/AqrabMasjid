@@ -357,7 +357,8 @@ struct ContentView: View {
                         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.brandGold, lineWidth: 1.5))
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    ForEach(Array(["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "دعاء الركوب"].enumerated()), id: \.offset) { i, t in
+                    ForEach(Array(["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "أذكار النوم", "دعاء الركوب"].enumerated()), id: \.offset) { i0, t in
+                        let i = [0, 1, 2, 4, 3][i0]
                         Button { adhkarTab = i } label: {
                             Text(t).font(.clear(20)).foregroundColor(.royalCream).multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fit)

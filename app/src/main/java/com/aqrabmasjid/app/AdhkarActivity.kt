@@ -28,6 +28,7 @@ class AdhkarActivity : Activity() {
     private val evening get() = AdhkarData.evening
     private val afterPrayer get() = AdhkarData.afterPrayer
 
+    private val sleep get() = AdhkarData.sleep
     private val riding get() = listOf(Dhikr(AdhkarData.RIDING_DUA, 1))
 
     private lateinit var list: LinearLayout
@@ -40,7 +41,8 @@ class AdhkarActivity : Activity() {
             "https://backup.qurango.net/radio/athkar_sabah",
             "https://backup.qurango.net/radio/athkar_masa",
             "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3",
-            "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3")
+            "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3",
+            "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3")
     }
 
     private fun tajawal(bold: Boolean): Typeface? = try {
@@ -96,9 +98,9 @@ class AdhkarActivity : Activity() {
         scroll.addView(root)
 
         val tab = intent.getIntExtra("tab", -1).let { t ->
-            if (t in 0..3) t else if (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) in 3..11) 0 else 1 }
+            if (t in 0..4) t else if (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) in 3..11) 0 else 1 }
         val titles = listOf(L.t("أذكار الصباح", "Morning adhkar"), L.t("أذكار المساء", "Evening adhkar"),
-            L.t("أذكار بعد الصلاة", "Adhkar after prayer"), L.t("دعاء الركوب", "Riding dua"))
+            L.t("أذكار بعد الصلاة", "Adhkar after prayer"), L.t("دعاء الركوب", "Riding dua"), L.t("أذكار النوم", "Sleep adhkar"))
         // Header: only this group's name (no tabs, no other groups)
         val head = TextView(this)
         head.text = titles[tab]
@@ -146,7 +148,7 @@ class AdhkarActivity : Activity() {
             insets
         }
 
-        select(listOf(morning, evening, afterPrayer, riding)[tab])
+        select(listOf(morning, evening, afterPrayer, riding, sleep)[tab])
     }
 
     private fun select(items: List<Dhikr>) {

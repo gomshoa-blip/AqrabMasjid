@@ -388,6 +388,7 @@ object Tr2 {
         "Connecting" to arrayOf("Connexion", "Connessione", "Conectando"),
         "🔊 Reader: " to arrayOf("🔊 Récitant : ", "🔊 Lettore: ", "🔊 Recitador: "),
         "Riding dua" to arrayOf("Invocation du voyage", "Dua del viaggio", "Dua del viaje"),
+        "Sleep adhkar" to arrayOf("Invocations du coucher", "Adhkar prima di dormire", "Adhkar antes de dormir"),
         "👤 Calendar" to arrayOf("👤 Calendrier", "👤 Calendario", "👤 Calendario"),
         "{} days" to arrayOf("{} jours", "{} giorni", "{} días"),
         "Next month" to arrayOf("Mois suivant", "Mese successivo", "Mes siguiente"),

@@ -678,7 +678,7 @@
   <div class="fold" id="dkSec" hidden><div class="tiles2">
     <a class="dkSq qSq" id="quranBtn" href="/quran/" style="grid-column:1/-1"><span data-t="quranT"></span></a>
     <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
-  </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="الركوب"><span id="dkRideT"></span></button></div></div>
+  </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="النوم"><span id="dkSlpT"></span></button><button class="dkSq" type="button" data-dk="الركوب" style="grid-column:1/-1;aspect-ratio:auto;min-height:96px"><span id="dkRideT"></span></button></div></div>
   <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="calSec" hidden>
   <div class="calTile" id="calBox">
@@ -1577,6 +1577,7 @@ function psetTexts(){
   $("dkEveT").textContent = a ? "أذكار المساء" : "Evening";
   $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";
   $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
+  $("dkSlpT").textContent = a ? "أذكار النوم" : "Sleep adhkar";
   if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : "Show Sunrise / Duha in the prayer table"; }
   $("shareT").textContent = a ? "مشاركة" : X("مشاركة", "Share");
   $("psetWarn").textContent = a ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
@@ -2309,11 +2310,12 @@ const DK = {
    ["سبحان الله",33],["الحمد لله",33],["الله أكبر",33],
    ["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",1],[AK,1],
    ["قراءة سورة الإخلاص والفلق والناس (ثلاث مرات بعد الفجر والمغرب)",1]],
+  "النوم":[["باسمك اللهم أموت وأحيا",1],["آية الكرسي:\nالله لا إله إلا هو الحي القيوم لا تأخذه سنة ولا نوم له ما في السماوات وما في الأرض من ذا الذي يشفع عنده إلا بإذنه يعلم ما بين أيديهم وما خلفهم ولا يحيطون بشيء من علمه إلا بما شاء وسع كرسيه السماوات والأرض ولا يئوده حفظهما وهو العلي العظيم",1],["آخر آيتين من سورة البقرة:\nآمن الرسول بما أنزل إليه من ربه والمؤمنون كل آمن بالله وملائكته وكتبه ورسله لا نفرق بين أحد من رسله وقالوا سمعنا وأطعنا غفرانك ربنا وإليك المصير. لا يكلف الله نفسا إلا وسعها لها ما كسبت وعليها ما اكتسبت ربنا لا تؤاخذنا إن نسينا أو أخطأنا ربنا ولا تحمل علينا إصرا كما حملته على الذين من قبلنا ربنا ولا تحملنا ما لا طاقة لنا به واعف عنا واغفر لنا وارحمنا أنت مولانا فانصرنا على القوم الكافرين",1],["يجمع كفيه ثم ينفث فيهما ويقرأ سورة الإخلاص والفلق والناس، ثم يمسح بهما ما استطاع من جسده، يبدأ برأسه ووجهه",3],["باسمك ربي وضعت جنبي، وبك أرفعه، فإن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين",1],["اللهم قني عذابك يوم تبعث عبادك",3],["سبحان الله",33],["الحمد لله",33],["الله أكبر",34],["اللهم أسلمت نفسي إليك، وفوضت أمري إليك، ووجهت وجهي إليك، وألجأت ظهري إليك، رغبة ورهبة إليك، لا ملجأ ولا منجا منك إلا إليك، آمنت بكتابك الذي أنزلت، وبنبيك الذي أرسلت",1]],
   "الركوب":[["بسم الله، والحمد لله، سبحان الذي سخر لنا هذا وما كنا له مقرنين، وإنا إلى ربنا لمنقلبون. الحمد لله، الحمد لله، الحمد لله، الله أكبر، الله أكبر، الله أكبر، سبحانك اللهم إني ظلمت نفسي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت",1]]
 };
-const DK_T = {"الصباح":["أذكار الصباح","Morning adhkar"],"المساء":["أذكار المساء","Evening adhkar"],"بعد الصلاة":["أذكار بعد الصلاة","Adhkar after prayer"],"الركوب":["دعاء الركوب","Riding dua"]};
+const DK_T = {"الصباح":["أذكار الصباح","Morning adhkar"],"المساء":["أذكار المساء","Evening adhkar"],"بعد الصلاة":["أذكار بعد الصلاة","Adhkar after prayer"],"الركوب":["دعاء الركوب","Riding dua"],"النوم":["أذكار النوم","Sleep adhkar"]};
 const DK_A = {"الصباح":"https://backup.qurango.net/radio/athkar_sabah","المساء":"https://backup.qurango.net/radio/athkar_masa",
-  "بعد الصلاة":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3","الركوب":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3"};
+  "بعد الصلاة":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3","الركوب":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3","النوم":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3"};
 let dkCur = "الصباح";
 function dkPlayTxt(){ const on = !$("dkAudio").paused; $("dkPlay").textContent = (on ? X("إيقاف الاستماع", "Stop listening") : X("استمع للأذكار", "Listen")); $("dkPlay").classList.toggle("on", on); }
 function dkStop(){ const au = $("dkAudio"); try { au.pause(); au.removeAttribute("src"); au.load(); } catch(_){} dkPlayTxt(); }

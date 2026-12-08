@@ -181,6 +181,7 @@ object Tr3 {
         "Holy Quran" to arrayOf("Священный Коран", "Qur'ani Tukufu", "قرآن کریم", "Al-Quran Al-Karim"),
         "🔊 Reader: " to arrayOf("🔊 Чтец: ", "🔊 Msomaji: ", "🔊 قاری: ", "🔊 Qari:"),
         "Riding dua" to arrayOf("Дуа в пути", "Dua ya kupanda chombo", "دعای سوار شدن", "Doa menaiki kenderaan"),
+        "Sleep adhkar" to arrayOf("Азкары перед сном", "Adhkar za kulala", "اذکار خواب", "Zikir sebelum tidur"),
         "No, thanks" to arrayOf("Нет, спасибо", "Hapana, asante", "نه، ممنون", "Tidak, terima kasih"),
         "👤 Calendar" to arrayOf("👤 Календарь", "👤 Kalenda", "👤 تقویم", "👤 Kalendar"),
         "{} days" to arrayOf("{} дн.", "siku {}", "{} روز", "{} hari"),

@@ -364,6 +364,7 @@ object Tr {
         "Connecting" to arrayOf("رابطہ ہو رہا ہے", "Menghubungkan", "সংযোগ হচ্ছে", "Bağlanıyor"),
         "🔊 Reader: " to arrayOf("🔊 قاری: ", "🔊 Qari: ", "🔊 ক্বারী: ", "🔊 Kari: "),
         "Riding dua" to arrayOf("سواری کی دعا", "Doa naik kendaraan", "যানবাহনের দোয়া", "Binek duası"),
+        "Sleep adhkar" to arrayOf("سونے کے اذکار", "Dzikir sebelum tidur", "ঘুমের যিকির", "Uyku zikirleri"),
         "No, thanks" to arrayOf("نہیں، شکریہ", "Tidak, terima kasih", "না, ধন্যবাদ", "Hayır, teşekkürler"),
         "👤 Calendar" to arrayOf("👤 کیلنڈر", "👤 Kalender", "👤 ক্যালেন্ডার", "👤 Takvim"),
         "{} days" to arrayOf("{} دن", "{} hari", "{} দিন", "{} gün"),
