@@ -206,3 +206,41 @@ struct SafariView: UIViewControllerRepresentable {
     }
     func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}
 }
+
+// MARK: - Temperature next to each prayer (free Open-Meteo). Mode: c (default), f, off
+final class WeatherStore: ObservableObject {
+    @Published var mode: String = UserDefaults.standard.string(forKey: "wMode") ?? "c" {
+        didSet { UserDefaults.standard.set(mode, forKey: "wMode") }
+    }
+    @Published private var hours: [Double] = []
+    private var temps: [Double] = []
+    private var key = "", at = Date.distantPast, busy = false
+
+    func label(_ d: Date) -> String {
+        guard mode != "off", !hours.isEmpty else { return "" }
+        let s = d.timeIntervalSince1970
+        guard let i = hours.indices.min(by: { abs(hours[$0] - s) < abs(hours[$1] - s) }), abs(hours[i] - s) <= 3600 else { return "" }
+        let v = mode == "f" ? temps[i] * 9 / 5 + 32 : temps[i]
+        return "\(Int(v.rounded()))°" + (mode == "f" ? "F" : "")
+    }
+    var modeName: String { mode == "f" ? "فهرنهايت °F" : mode == "off" ? "مخفية" : "مئوية °C" }
+    func cycle() { mode = ["c": "f", "f": "off", "off": "c"][mode] ?? "c" }
+
+    func load(lat: Double, lng: Double) {
+        let k = String(format: "%.2f,%.2f", lat, lng)
+        guard mode != "off", !busy, !(k == key && Date().timeIntervalSince(at) < 3 * 3600) else { return }
+        busy = true
+        let u = URL(string: String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&hourly=temperature_2m&timeformat=unixtime&forecast_days=2", lat, lng))!
+        URLSession.shared.dataTask(with: u) { data, _, _ in
+            var h: [Double] = [], t: [Double] = []
+            if let data = data, let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let hr = j["hourly"] as? [String: Any], let a = hr["time"] as? [NSNumber], let b = hr["temperature_2m"] as? [NSNumber] {
+                h = a.map { $0.doubleValue }; t = b.map { $0.doubleValue }
+            }
+            DispatchQueue.main.async {
+                self.busy = false; self.key = k; self.at = Date()
+                if h.count == t.count, !h.isEmpty { self.temps = t; self.hours = h }
+            }
+        }.resume()
+    }
+}

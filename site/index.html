@@ -587,6 +587,7 @@
   .dkGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .dkSq{aspect-ratio:1/1;min-height:0;border-radius:18px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:var(--goldL);font:800 1.35rem/1.4 "Tajawal",sans-serif;padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 12px rgba(6,40,30,.25);cursor:pointer}
   .dkSq:active{transform:scale(.97)}
+  .wT{font-size:.8em;opacity:.75;font-weight:600;margin-inline-start:4px}.wSw{color:inherit;text-decoration:underline dotted}
   .dkSq.qSq{aspect-ratio:auto;min-height:96px;text-decoration:none;font-size:1.5rem}
   #dkModal h2{text-align:center;font:800 1.5rem "Tajawal",sans-serif;color:var(--ink2);margin:4px 0 10px}
   .dkPlay{display:block;width:100%;margin:0 0 12px;padding:14px;border-radius:14px;border:1.5px solid #B58A1E;background:linear-gradient(180deg,#FFF6D2,#F4D77E 45%,#E2B54A);color:var(--ink2);font:800 1.2rem "Tajawal",sans-serif;cursor:pointer}
@@ -1505,7 +1506,7 @@ function prayerTimes(lat, lng, labelKey){
     const dates = `<div class="tdate">${hj2}<br>${gr2}</div><a class="calOpen" href="/hijri/">📅 ${ak2 ? "افتح التقويم" : "Open the calendar"}</a>`;
     drawCal();
     $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : "Change city"}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
-      ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>` +
+      ORDER.map(k => `<div class="r ${k===hl ? 'on':''}"><span>${nameOf(k)}${wAt(today[k]) ? " <small class=\"wT\">" + wAt(today[k]) + "</small>" : ""}</span><span>${fmt(today[k])}</span><span>${isJ(k) ? L().khutba : fmt(plus(today[k], k))}</span></div>` +
         // One row after Fajr: sunrise under adhan, Duha (sunrise + 15 min, tap to change) under iqama
         (k === "fajr" && today.sunrise && duhaShown() ? `<div class="r" onclick="duhaPick()" style="cursor:pointer"><span>${nameOf("sunrise")} / ${ak2 ? "الضحى" : X("الضحى", "Duha")}</span><span>${fmt(today.sunrise)}</span><span>${fmt(new Date(+today.sunrise + duhaMin() * 60000))}</span></div>` : "")).join("");
     $("dDay").textContent = n.toLocaleDateString(L().locale, {weekday:"long"});
@@ -1513,7 +1514,9 @@ function prayerTimes(lat, lng, labelKey){
     try { $("dHijri").textContent = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale.replace("-u-nu-latn",""))+"-u-ca-islamic-umalqura"+(lang==="ar"?"-nu-latn":""),{day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
     $("dGreg").textContent = n.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale + "-u-ca-gregory", {day:"numeric",month:"long",year:"numeric"});
     const mLbl = lang === "ar" ? "طريقة الحساب المعتمدة:" : lang === "en" ? "Calculation method:" : L().method;
-    $("ptMeta").innerHTML = (hj2 ? "<b>" + esc(hj2) + "</b><br>" : "") + "<b>" + esc(gr2) + "</b><br>" + esc(mLbl + " " + L().methods[mt.m]) + (labelKey === "byRiyadhHint" ? "<br>" + esc(L()[labelKey]) : "");
+    $("ptMeta").innerHTML = (hj2 ? "<b>" + esc(hj2) + "</b><br>" : "") + "<b>" + esc(gr2) + "</b><br>" + esc(mLbl + " " + L().methods[mt.m]) + (labelKey === "byRiyadhHint" ? "<br>" + esc(L()[labelKey]) : "") +
+      `<br><a href="#" class="wSw" onclick="wCycle();return false">${esc(X("درجة الحرارة: ", "Temperature: ") + (wMode() === "f" ? X("فهرنهايت °F", "Fahrenheit °F") : wMode() === "off" ? X("مخفية", "hidden") : X("مئوية °C", "Celsius °C")) + X(" · اضغط للتغيير", " · tap to change"))}</a>`;
+    wLoad(lat, lng);
   };
   render();
   clearInterval(ptTimer); ptTimer = setInterval(render, 1000);
@@ -2478,6 +2481,27 @@ try { if ("mediaSession" in navigator) {
   navigator.mediaSession.setActionHandler("stop", () => radioClose());
 } } catch(_){}
 
+// Temperature next to each prayer (free Open-Meteo). Mode: c (default), f, off
+let wData = null, wBusy = false;
+function wMode(){ try { return localStorage.getItem("wMode") || "c"; } catch(_) { return "c"; } }
+function wCycle(){ const m = {c:"f", f:"off", off:"c"}[wMode()]; try { localStorage.setItem("wMode", m); } catch(_){} if (ptArgs) prayerTimes(...ptArgs); }
+function wAt(d){
+  if (!d || wMode() === "off" || !wData) return "";
+  const s = Math.round(+d / 1000); let bi = -1, bd = 1e12;
+  wData.t.forEach((h, i) => { const x = Math.abs(h - s); if (x < bd) { bd = x; bi = i; } });
+  if (bi < 0 || bd > 3600 || wData.v[bi] == null) return "";
+  const v = wMode() === "f" ? wData.v[bi] * 9 / 5 + 32 : wData.v[bi];
+  return Math.round(v) + "°" + (wMode() === "f" ? "F" : "");
+}
+function wLoad(lat, lng){
+  if (wMode() === "off" || wBusy || lat == null) return;
+  const key = lat.toFixed(2) + "," + lng.toFixed(2);
+  if (wData && wData.k === key && Date.now() - wData.at < 3 * 3600e3) return;
+  wBusy = true;
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&hourly=temperature_2m&timeformat=unixtime&forecast_days=2`)
+    .then(r => r.json()).then(j => { wData = {k: key, at: Date.now(), t: j.hourly.time, v: j.hourly.temperature_2m}; wBusy = false; if (ptArgs) prayerTimes(...ptArgs); })
+    .catch(() => { wBusy = false; wData = {k: key, at: Date.now() - 3 * 3600e3 + 600e3, t: [], v: []}; });
+}
 // Open a fresh connection to the selected station
 function rConnect(st){
   const a = $("radioAudio"), g = ++rGen;

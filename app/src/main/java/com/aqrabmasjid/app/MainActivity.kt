@@ -525,7 +525,9 @@ class MainActivity : Activity() {
 
         // Rebuild the table only when something in it changed (saves battery)
         val city = Prefs.city(this, lat, lng)
-        val tableKey = L.lang + "|" + city + "|" + Prefs.manualCity(this) + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + day.list.joinToString { "${p(it)}" }
+        val tableKey = L.lang + "|" + city + "|" + Prefs.manualCity(this) + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + day.list.joinToString { "${p(it)}" } + "|w" + Weather.ver + Weather.mode(this)
+        // Temperature next to each prayer: download in the background, then redraw the table
+        Weather.refresh(this, lat, lng) { runOnUiThread { lastTableKey = ""; renderTimes() } }
         if (tableKey == lastTableKey && layoutTimes.childCount > 0) return
         lastTableKey = tableKey
         layoutTimes.removeAllViews()
@@ -596,7 +598,7 @@ class MainActivity : Activity() {
         layoutTimes.addView(row(L.t("الصلاة", "Prayer"), L.t("الأذان", "Adhan"), L.t("الإقامة", "Iqama"), header = true, highlight = false))
         for (p in day.list) {
             layoutTimes.addView(
-                row(p.pname, PrayerCalc.fmtTime(p.adhan), PrayerCalc.fmtTime(p.iqama),
+                row(Weather.at(this, p.adhan).let { w -> if (w.isEmpty()) p.pname else p.pname + "  " + w }, PrayerCalc.fmtTime(p.adhan), PrayerCalc.fmtTime(p.iqama),
                     header = false, highlight = p.prayer == st.time.prayer)
             )
             // One row after Fajr: sunrise under adhan, Duha under iqama (tap to change Duha minutes)
@@ -625,6 +627,21 @@ class MainActivity : Activity() {
         layoutTimes.addView(dateLine(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", ""), 15f, R.color.text_primary, true))
         layoutTimes.addView(dateLine(L.t("طريقة الحساب المعتمدة: ${day.methodName}", "Calculation method: ${day.methodName}"), 13f, R.color.text_secondary, false),
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
+        // Temperature next to each prayer: tap to choose °C, °F or off
+        layoutTimes.addView(dateLine(L.t("درجة الحرارة: ", "Temperature: ") + when (Weather.mode(this)) {
+            "f" -> L.t("فهرنهايت °F", "Fahrenheit °F"); "off" -> L.t("مخفية", "hidden"); else -> L.t("مئوية °C", "Celsius °C") } +
+            L.t(" · اضغط للتغيير", " · tap to change"), 13f, R.color.text_secondary, false).apply {
+            setPadding(dp(8), dp(6), dp(8), dp(6)); isClickable = true
+            setOnClickListener {
+                val modes = listOf("c", "f", "off")
+                android.app.AlertDialog.Builder(this@MainActivity)
+                    .setTitle(L.t("درجة الحرارة بجانب كل صلاة", "Temperature next to each prayer"))
+                    .setSingleChoiceItems(arrayOf(L.t("مئوية °C", "Celsius °C"), L.t("فهرنهايت °F", "Fahrenheit °F"), L.t("إخفاء", "Hide")),
+                        modes.indexOf(Weather.mode(this@MainActivity))) { d, i ->
+                        Weather.setMode(this@MainActivity, modes[i]); d.dismiss(); lastTableKey = ""; renderTimes() }
+                    .show()
+            }
+        })
         // Change the iqama time (minutes after adhan) for each prayer
         layoutTimes.addView(iconPill(R.drawable.ic_timer, L.t("تعديل وقت الإقامة", "Change iqama time")) { iqamaDialog() },
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
