@@ -201,6 +201,11 @@ class MainActivity : Activity() {
                     if (open) findViewById<View>(R.id.homeSection).top else 0).apply {
                     duration = 2000L
                     interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                    // The top part can change size while gliding: aim again at the end
+                    if (open) addListener(object : android.animation.AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(a: android.animation.Animator) {
+                            val y = findViewById<View>(R.id.homeSection).top
+                            if (Math.abs(sv.scrollY - y) > dp(4)) sv.smoothScrollTo(0, y) } })
                     start()
                 }
             }
@@ -622,8 +627,8 @@ class MainActivity : Activity() {
         layoutTimes.addView(row(L.t("الصلاة", "Prayer"), L.t("الأذان", "Adhan"), L.t("الإقامة", "Iqama"), header = true, highlight = false))
         for (p in day.list) {
             layoutTimes.addView(
-                row(Weather.at(this, p.adhan).let { w -> if (w.isEmpty()) p.pname else p.pname + "  " + w }, PrayerCalc.fmtTime(p.adhan), PrayerCalc.fmtTime(p.iqama),
-                    header = false, highlight = p.prayer == st.time.prayer)
+                row(p.pname, PrayerCalc.fmtTime(p.adhan), PrayerCalc.fmtTime(p.iqama),
+                    header = false, highlight = p.prayer == st.time.prayer, temp = Weather.at(this, p.adhan))
             )
             // One row after Fajr: sunrise under adhan, Duha under iqama (tap to change Duha minutes)
             if (p.prayer == Prayer.FAJR && Gentle.duhaRow(this)) {
@@ -1076,26 +1081,41 @@ class MainActivity : Activity() {
         tv.visibility = View.VISIBLE
     }
 
-    private fun row(a: String, b: String, c: String, header: Boolean, highlight: Boolean): View {
+    /** One line of the prayer table: bigger text, a gold line under it, and the temperature (thermometer + °C) under the prayer name. */
+    private fun row(a: String, b: String, c: String, header: Boolean, highlight: Boolean, temp: String = ""): View {
         val l = LinearLayout(this)
         l.orientation = LinearLayout.HORIZONTAL
-        l.setPadding(dp(6), dp(10), dp(6), dp(10))
+        l.setPadding(dp(6), dp(if (header) 8 else 16), dp(6), dp(if (header) 10 else 16))
         l.gravity = Gravity.CENTER_VERTICAL
-        if (highlight) l.setBackgroundResource(R.drawable.bg_row_on)
-        for (t in listOf(a, b, c)) {
-            val tv = TextView(this)
-            tv.text = t
-            tv.textSize = if (header) 13f else 17f
-            tv.gravity = Gravity.CENTER
-            tv.setTextColor(getColor(when {
-                header -> R.color.text_hint
-                highlight -> R.color.title_text
-                else -> R.color.text_primary
-            }))
-            if (header || highlight) tv.setTypeface(null, Typeface.BOLD)
-            l.addView(tv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        fun color() = getColor(when { header -> R.color.text_hint; highlight -> R.color.title_text; else -> R.color.text_primary })
+        fun cell(t: String) = TextView(this).apply {
+            text = t; textSize = if (header) 14f else 20f; gravity = Gravity.CENTER; setTextColor(color())
+            if (header || highlight) setTypeface(null, Typeface.BOLD)
         }
-        return l
+        // First cell: the prayer name, then the temperature pill under it
+        l.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            addView(cell(a))
+            if (temp.isNotEmpty()) addView(TextView(this@MainActivity).apply {
+                text = temp; textSize = 13f; setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#7A5B00")); textDirection = View.TEXT_DIRECTION_LTR
+                setPadding(dp(8), dp(2), dp(8), dp(2)); gravity = Gravity.CENTER
+                val th = getDrawable(R.drawable.ic_thermo)?.mutate()?.apply { setTint(Color.parseColor("#7A5B00")); setBounds(0, 0, dp(15), dp(15)) }
+                setCompoundDrawablesRelative(null, null, th, null); compoundDrawablePadding = dp(2)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(999).toFloat(); setColor(Color.parseColor("#F6E7B0")); setStroke(dp(1), Color.parseColor("#D9B648")) }
+            }, LinearLayout.LayoutParams(-2, -2).also { it.topMargin = dp(6) })
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        l.addView(cell(b), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        l.addView(cell(c), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        if (highlight) { l.setBackgroundResource(R.drawable.bg_row_on); return l }
+        // Gold line under the row (thicker under the header)
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(l, LinearLayout.LayoutParams(-1, -2))
+            addView(View(this@MainActivity).apply { setBackgroundColor(Color.parseColor(if (header) "#C9A227" else "#73C9A227")) },
+                LinearLayout.LayoutParams(-1, dp(if (header) 3 else 1).coerceAtLeast(if (header) 3 else 2)))
+        }
     }
 
 
@@ -2559,7 +2579,9 @@ class MainActivity : Activity() {
         sv.post {
             // The open card takes only the space it needs (at most 70% of the screen); longer content scrolls with a visible bar.
             val avail = ((sv.height - sv.paddingTop - sv.paddingBottom) * 0.7).toInt().coerceAtLeast(dp(220))
-            accCards.forEach { c -> if (c.box.maxH != avail || c.box.minimumHeight != 0) { c.box.maxH = avail; c.box.minimumHeight = 0
+            // Prayer times open to full height (the page scrolls); the other cards keep the 70% limit
+            accCards.forEach { c -> val lim = if (c.box.findViewById<View>(R.id.layoutTimes) != null) Int.MAX_VALUE else avail
+                if (c.box.maxH != lim || c.box.minimumHeight != 0) { c.box.maxH = lim; c.box.minimumHeight = 0
                 c.box.isVerticalScrollBarEnabled = false; c.box.requestLayout() } }
         }
     }
