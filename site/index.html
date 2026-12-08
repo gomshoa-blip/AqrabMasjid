@@ -2392,7 +2392,7 @@ function apply(){
 const RADIOS = [{k:"radioQ", url:"https://stream.radiojar.com/0tpy1h0kxtzuv"}, {k:"radioS", url:"https://radiosunna.radioca.st/stream"},
   {k:"rSabah", url:"https://backup.qurango.net/radio/athkar_sabah"}, {k:"rMasa", url:"https://backup.qurango.net/radio/athkar_masa"},
   {k:"rUrdu", url:"https://backup.qurango.net/radio/translation_quran_urdu_basit"}, {k:"rEs", url:"https://backup.qurango.net/radio/translation_quran_spanish_afs"}, {k:"rFr", url:"https://backup.qurango.net/radio/translation_quran_french"},
-  {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}, {k:"rNidaa", url:"https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8", alt:["https://edge.taghtia.com/sa/14.m3u8", "https://stream.radiojar.com/59096z743d0uv"]}];
+  {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}, {k:"rNidaa", url:"https://edge.taghtia.com/sa/14.m3u8", alt:["https://stream.radiojar.com/59096z743d0uv", "https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8"]}];
 // Station name in the page language (new stations may have only Arabic and English names)
 function rLabel(t, k){ return t[k] || (lang === "ar" ? T.ar[k] : T.en[k]) || T.ar[k] || ""; }
 const R_PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
@@ -2549,7 +2549,7 @@ function rHalt(){
 function rFail(){
   if (radioOn === null) return;
   if (rLiveOnce || rState === "lost") return rLost();
-  if (rTry < 1 && navigator.onLine !== false) { rTry++; return rConnect("connecting"); }   // one quiet retry before showing an error
+  if (rTry < 1 && navigator.onLine !== false && !(RADIOS[radioOn].alt && rUrlI < RADIOS[radioOn].alt.length)) { rTry++; return rConnect("connecting"); }   // one quiet retry before showing an error
   const alt = RADIOS[radioOn].alt;          // station has a backup stream: try it before showing an error
   if (alt && rUrlI < alt.length && navigator.onLine !== false) { rUrlI++; rTry = 0; return rConnect("connecting"); }
   rError();
