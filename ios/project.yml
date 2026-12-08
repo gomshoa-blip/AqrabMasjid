@@ -44,6 +44,9 @@ targets:
         NSCameraUsageDescription: "نستخدم الكاميرا لعرض اتجاه القبلة على الصورة، ولالتقاط صورة المسجد عند إضافته."
         NSLocationWhenInUseUsageDescription: "نستخدم موقعك لحساب مواقيت الصلاة وإيجاد أقرب مسجد لك."
         LSApplicationQueriesSchemes: [comgooglemaps]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.aqrabmasjid.app
+            CFBundleURLSchemes: [aqrabmasjid]
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [ReemKufi-Bold.ttf, Tajawal-Bold.ttf]
         UIBackgroundModes: [audio]
@@ -59,6 +62,8 @@ targets:
       - path: Shared
       - path: AqrabMasjid/PrayerCalc.swift
       - path: AqrabMasjid/Prefs.swift
+      - path: AqrabMasjid/MosqueRepo.swift
+      - path: AqrabMasjid/Config.swift
       - path: AqrabMasjid/Tajawal-Bold.ttf
     dependencies:
       - package: Adhan

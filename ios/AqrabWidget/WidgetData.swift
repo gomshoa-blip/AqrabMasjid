@@ -21,19 +21,24 @@ enum WidgetData {
             return PrayerTime(prayer: p, adhan: Date(timeIntervalSince1970: t.a / 1000),
                               iqama: Date(timeIntervalSince1970: t.i / 1000))
         }.sorted { $0.adhan < $1.adhan }
-        // Use the site list only if it still covers the next day
-        if let last = site.last, last.adhan > now.addingTimeInterval(24 * 3600),
+        guard let loc = location() else { return nil }
+        // Use the site list only if it still covers the next day and you did not travel far (30 km)
+        let moved = Prefs.location.map { MosqueRepo.distanceKm($0.lat, $0.lng, loc.lat, loc.lng) > 30 } ?? true
+        if !moved, let last = site.last, last.adhan > now.addingTimeInterval(24 * 3600),
            let first = site.first, first.adhan < now {
             return site
         }
-        guard let loc = location() else { return nil }
         return PrayerCalc.around(lat: loc.lat, lng: loc.lng, now: now, days: -1...3)
     }
 
-    /// Saved place from the app, or the last place the iPhone knows.
+    /// The iPhone's recent place (last 30 min) if the widget may use it, else the app's saved place.
     static func location() -> (lat: Double, lng: Double)? {
+        let m = CLLocationManager()
+        if m.isAuthorizedForWidgetUpdates, let l = m.location, Date().timeIntervalSince(l.timestamp) < 1800 {
+            return (l.coordinate.latitude, l.coordinate.longitude)
+        }
         if let l = Prefs.location { return l }
-        if let c = CLLocationManager().location?.coordinate { return (c.latitude, c.longitude) }
+        if let c = m.location?.coordinate { return (c.latitude, c.longitude) }
         return nil
     }
 
