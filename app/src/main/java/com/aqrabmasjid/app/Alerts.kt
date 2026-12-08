@@ -412,10 +412,14 @@ object Alerts {
         // Phone alert: a short reminder for this prayer + iqama time
         // Ramadan Maghrib: iftar dua first
         val iftar = type == "adhan" && prayer == Prayer.MAGHRIB && PrayerCalc.isRamadan(adhan)
-        val phoneText = if (type == "iqama") null else
-            (if (iftar) L.t("🌙 دعاء الإفطار: «ذهب الظمأ، وابتلّت العروق، وثبت الأجر إن شاء الله» رواه أبو داود\n",
-                "🌙 Iftar dua: “The thirst is gone, the veins are moist, and the reward is sure, if Allah wills” (Abu Dawud)\n") else "") +
-            PrayerReminders.next(c, prayer) + L.t("\nالإقامة ${PrayerCalc.fmtTime(iqama)}", "\nIqama ${PrayerCalc.fmtTime(iqama)}")
+        // The nice reminder for this prayer comes in the alert after the adhan (7 min later), not at the adhan
+        val phoneText = when {
+            type0 == "after" -> PrayerReminders.next(c, prayer) + L.t("\nالإقامة ${PrayerCalc.fmtTime(iqama)}", "\nIqama ${PrayerCalc.fmtTime(iqama)}")
+            iftar -> L.t("🌙 دعاء الإفطار: «ذهب الظمأ، وابتلّت العروق، وثبت الأجر إن شاء الله» رواه أبو داود",
+                "🌙 Iftar dua: “The thirst is gone, the veins are moist, and the reward is sure, if Allah wills” (Abu Dawud)") +
+                L.t("\nالإقامة ${PrayerCalc.fmtTime(iqama)}", "\nIqama ${PrayerCalc.fmtTime(iqama)}")
+            else -> null
+        }
         val text = buildString {
             if (nearest != null) append(L.t("أقرب مسجد: ${nearest.name} على بعد ${MosqueRepo.fmtDistance(nearest.distKm)}", "Nearest mosque: ${nearest.name}, ${MosqueRepo.fmtDistance(nearest.distKm)} away"))
             else append(L.t("اضغط للذهاب لأقرب مسجد", "Tap to go to the nearest mosque"))
