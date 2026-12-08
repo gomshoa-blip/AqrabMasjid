@@ -290,6 +290,7 @@ final class GeoBridge: NSObject, WKScriptMessageHandler, CLLocationManagerDelega
     private func send(_ l: CLLocation) {
         let lat = l.coordinate.latitude, lng = l.coordinate.longitude, acc = l.horizontalAccuracy
         Prefs.location = (lat, lng)
+        WidgetSync.reload()
         var js = ""
         for id in waiting { js += "window.__geoOk(\(id),\(lat),\(lng),\(acc),false);" }
         for id in watches { js += "window.__geoOk(\(id),\(lat),\(lng),\(acc),true);" }
@@ -317,6 +318,16 @@ final class AlertsBridge: NSObject, WKScriptMessageHandler {
            let data = try? JSONSerialization.data(withJSONObject: items) {
             UserDefaults.standard.set(data, forKey: "site_alerts")
         }
+        // Prayer times for the widgets (same as the screen)
+        if let times = body["times"] as? [[String: Any]] {
+            let list = times.compactMap { t -> Shared.SiteTime? in
+                guard let k = t["k"] as? String, let a = (t["a"] as? NSNumber)?.doubleValue,
+                      let i = (t["i"] as? NSNumber)?.doubleValue else { return nil }
+                return Shared.SiteTime(k: k, a: a, i: i)
+            }
+            if !list.isEmpty { Shared.siteTimes = list }
+        }
+        WidgetSync.reload()
         Task {
             if on { _ = await Alerts.requestPermission() }
             await Alerts.reschedule(nearest: nil)

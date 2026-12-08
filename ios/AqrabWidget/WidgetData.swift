@@ -1,0 +1,77 @@
+import Foundation
+import CoreLocation
+
+/// What the widget shows at one moment.
+struct WidgetState {
+    enum Phase { case normal, before, after }
+    let name: String          // prayer name (الجمعة on Friday Dhuhr)
+    let adhan: Date
+    let iqama: Date
+    let jumuah: Bool
+    let phase: Phase
+    let today: [PrayerTime]   // today's 5 prayers, for the bigger widget
+    let nextIndex: Int?       // which of today's prayers is shown
+}
+
+enum WidgetData {
+    /// All prayer times from yesterday to after tomorrow: the site's times first, our own math if missing.
+    static func times(now: Date) -> [PrayerTime]? {
+        let site = Shared.siteTimes.compactMap { t -> PrayerTime? in
+            guard let p = Prayer(rawValue: t.k) else { return nil }
+            return PrayerTime(prayer: p, adhan: Date(timeIntervalSince1970: t.a / 1000),
+                              iqama: Date(timeIntervalSince1970: t.i / 1000))
+        }.sorted { $0.adhan < $1.adhan }
+        // Use the site list only if it still covers the next day
+        if let last = site.last, last.adhan > now.addingTimeInterval(24 * 3600),
+           let first = site.first, first.adhan < now {
+            return site
+        }
+        guard let loc = location() else { return nil }
+        return PrayerCalc.around(lat: loc.lat, lng: loc.lng, now: now, days: -1...3)
+    }
+
+    /// Saved place from the app, or the last place the iPhone knows.
+    static func location() -> (lat: Double, lng: Double)? {
+        if let l = Prefs.location { return l }
+        if let c = CLLocationManager().location?.coordinate { return (c.latitude, c.longitude) }
+        return nil
+    }
+
+    static func isJumuah(_ t: PrayerTime) -> Bool {
+        t.prayer == .dhuhr && Calendar.current.component(.weekday, from: t.adhan) == 6
+    }
+
+    static func name(_ t: PrayerTime) -> String { isJumuah(t) ? "الجمعة" : t.prayer.ar }
+
+    /// Red countdown starts 30 min before adhan (1 hour before Jumuah).
+    static func beforeWindow(_ t: PrayerTime) -> TimeInterval { isJumuah(t) ? 3600 : 1800 }
+    /// Green count-up for 30 min after adhan.
+    static let afterWindow: TimeInterval = 1800
+
+    static func state(at now: Date, in all: [PrayerTime]) -> WidgetState? {
+        let shown: PrayerTime
+        let phase: WidgetState.Phase
+        if let cur = all.last(where: { now >= $0.adhan && now < $0.adhan.addingTimeInterval(afterWindow) }) {
+            shown = cur; phase = .after
+        } else if let next = all.first(where: { $0.adhan > now }) {
+            shown = next
+            phase = next.adhan.timeIntervalSince(now) <= beforeWindow(next) ? .before : .normal
+        } else { return nil }
+        let cal = Calendar.current
+        let today = all.filter { cal.isDate($0.adhan, inSameDayAs: shown.adhan) }
+        let idx = today.firstIndex { $0.adhan == shown.adhan }
+        return WidgetState(name: name(shown), adhan: shown.adhan, iqama: shown.iqama, jumuah: isJumuah(shown),
+                           phase: phase, today: today, nextIndex: idx)
+    }
+
+    /// Moments when the widget must change (start/end of red and green parts).
+    static func changePoints(after now: Date, in all: [PrayerTime], hours: Double = 26) -> [Date] {
+        let end = now.addingTimeInterval(hours * 3600)
+        var pts: [Date] = []
+        for t in all {
+            pts += [t.adhan.addingTimeInterval(-beforeWindow(t)), t.adhan, t.adhan.addingTimeInterval(afterWindow)]
+        }
+        pts += (1...2).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: Calendar.current.startOfDay(for: now)) }
+        return Array(Set(pts.filter { $0 > now && $0 <= end })).sorted()
+    }
+}

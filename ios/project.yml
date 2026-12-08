@@ -14,8 +14,15 @@ targets:
     platform: iOS
     sources:
       - path: AqrabMasjid
+      - path: Shared
     dependencies:
       - package: Adhan
+      - target: AqrabWidget
+        embed: true
+    entitlements:
+      path: AqrabMasjid/AqrabMasjid.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.aqrabmasjid.app]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app
@@ -42,3 +49,40 @@ targets:
         UIBackgroundModes: [audio]
         NSAppTransportSecurity:
           NSAllowsArbitraryLoadsForMedia: true
+
+  # Home-screen and lock-screen widgets
+  AqrabWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AqrabWidget
+      - path: Shared
+      - path: AqrabMasjid/PrayerCalc.swift
+      - path: AqrabMasjid/Prefs.swift
+      - path: AqrabMasjid/Tajawal-Bold.ttf
+    dependencies:
+      - package: Adhan
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: AqrabWidget/AqrabWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.aqrabmasjid.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app.widget
+        PRODUCT_NAME: AqrabWidget
+        MARKETING_VERSION: "1.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: AqrabWidget/Info.plist
+      properties:
+        CFBundleDisplayName: "أقرب مسجد"
+        CFBundleDevelopmentRegion: ar
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NSWidgetWantsLocation: true
+        UIAppFonts: [Tajawal-Bold.ttf]
