@@ -45,6 +45,8 @@ object Alerts {
         CHIME3("prayer_chime3_v4", "ثلاث نغمات صاعدة", "Three rising chimes", R.raw.tone_chime3),
         WOOD("prayer_wood_v4", "نغمة خشبية", "Wooden tones", R.raw.tone_wood),
         DIGITAL("prayer_digital_v4", "تنبيه رقمي", "Digital beep", R.raw.tone_digital),
+        // Plain beeps, no music (old-phone style): 1 beep before adhan, 2 at adhan, 3 after adhan, 4 at iqama
+        BEEPS("prayer_beep1_v1", "صفارة بسيطة (1-2-3-4)", "Plain beeps (1-2-3-4)", R.raw.tone_beep1),
         // Full adhan in a muezzin's voice (played by AdhanService; the alert itself only vibrates)
         ADHAN("prayer_adhan_v4", "🕌 الأذان بصوت المؤذن", "🕌 Full adhan (muezzin)", null),
         VIBRATE("prayer_vibrate_v4", "اهتزاز فقط", "Vibrate only", null),
@@ -97,6 +99,16 @@ object Alerts {
             ch.vibrationPattern = longArrayOf(0, 250, 150, 250)
             nm.createNotificationChannel(ch)
         }
+        // Plain beeps: one channel per count (Android fixes the sound per channel)
+        for ((n, raw) in listOf(2 to R.raw.tone_beep2, 3 to R.raw.tone_beep3, 4 to R.raw.tone_beep4)) {
+            val ch = NotificationChannel("prayer_beep${n}_v1", L.t("تنبيه الصلاة - $n صفارات", "Prayer alerts - $n beeps"), NotificationManager.IMPORTANCE_HIGH)
+            ch.setShowBadge(false)
+            ch.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            ch.setSound(soundUri(c, raw), attrs)
+            ch.enableVibration(true)
+            ch.vibrationPattern = longArrayOf(0, 250, 150, 250)
+            nm.createNotificationChannel(ch)
+        }
         for (t in Tone.values()) {
             if (t == Tone.CUSTOM) continue
             val ch = NotificationChannel(t.channel, L.t("تنبيه الصلاة - ${t.ar}", "Prayer alerts - ${t.en}"),
@@ -132,7 +144,8 @@ object Alerts {
     }
 
     /** Channel to post the alert on, for the sound the user picked. */
-    fun channelFor(c: Context, atAdhan: Boolean = false, t: Tone = tone(c)): String {
+    fun channelFor(c: Context, atAdhan: Boolean = false, t: Tone = tone(c), beeps: Int = 1): String {
+        if (t == Tone.BEEPS && beeps in 2..4) return "prayer_beep${beeps}_v1"
         // Full adhan: only the adhan alert uses it; the other alerts ring the soft chime
         if (t == Tone.ADHAN) return if (atAdhan) Tone.ADHAN.channel else Tone.SOFT.channel
         if (t == Tone.CUSTOM) {
@@ -436,7 +449,8 @@ object Alerts {
         // Full adhan voice: start it; if it can not play (no saved voice, phone on silent) use the soft chime
         val adhanVoice = type == "adhan" && t == Tone.ADHAN &&
             Adhan.start(c, prayer, L.t("أذان ${pn(prayer, adhan)}", "Adhan: ${pn(prayer, adhan)}"))
-        val ch = if (type == "adhan" && t == Tone.ADHAN) (if (adhanVoice) Tone.ADHAN.channel else Tone.SOFT.channel) else channelFor(c, false, t)
+        val beeps = when (type0) { "adhan" -> 2; "after" -> 3; "iqama" -> 4; else -> 1 }
+        val ch = if (type == "adhan" && t == Tone.ADHAN) (if (adhanVoice) Tone.ADHAN.channel else Tone.SOFT.channel) else channelFor(c, false, t, beeps)
         val nb = NotificationCompat.Builder(c, ch)
             .setSmallIcon(R.drawable.ic_stat_mosque)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
