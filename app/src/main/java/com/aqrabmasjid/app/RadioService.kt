@@ -77,7 +77,7 @@ class RadioService : Service() {
             Station("sunnah", "إذاعة السنة – المملكة العربية السعودية", "Sunnah Radio – Saudi Arabia",
                 listOf("https://radiosunna.radioca.st/stream", "http://radiosunna.radioca.st/stream")),
             Station("nidaa", "إذاعة نداء الإسلام – مكة المكرمة", "Nidaa Al-Islam Radio – Makkah",
-                listOf("https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8", "https://edge.taghtia.com/sa/14.m3u8", "http://stream.radiojar.com/59096z743d0uv")),
+                listOf("https://edge.taghtia.com/sa/14.m3u8", "http://stream.radiojar.com/59096z743d0uv", "https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8")),
             Station("siyra", "في ظلال السيرة النبوية", "In the shade of the Seerah",
                 mq("fi_zilal_alsiyra")),
             Station("anbiya", "قصص الأنبياء", "Stories of the Prophets", mq("alanbiya")),
