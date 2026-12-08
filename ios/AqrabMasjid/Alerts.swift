@@ -51,7 +51,10 @@ enum Alerts {
             }
             content.body = body + " · الإقامة \(PrayerCalc.fmtTime(t.iqama))"
             // "near" has no sound: only a tap on the Apple Watch (or a quiet banner on the iPhone)
-            content.sound = type == "near" ? nil : UNNotificationSound(named: soundName)
+            // Plain beeps option (no music): 2 beeps at adhan, 3 for the iqama reminder
+            let beeps = UserDefaults.standard.bool(forKey: "beeps")
+            let snd = beeps ? UNNotificationSoundName(type == "adhan" ? "tone_beep2.wav" : "tone_beep3.wav") : soundName
+            content.sound = type == "near" ? nil : UNNotificationSound(named: snd)
             content.threadIdentifier = "prayer"
 
             let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: at)
