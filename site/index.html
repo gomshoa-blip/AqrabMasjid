@@ -231,6 +231,10 @@
   .rHead{display:flex;justify-content:space-between;align-items:center}
   .rLbl{color:#F6D46B;font-weight:800;font-size:.85rem}
   .optRow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sf);color:var(--tx);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;font-weight:700}
+  .lookRow{flex-wrap:wrap}
+  .seg{display:flex;gap:6px;flex:1 1 auto;justify-content:flex-end}
+  .seg button{flex:1;min-height:42px;padding:6px 8px;border-radius:12px;border:1.5px solid #C9A227;background:transparent;color:inherit;font:800 .95rem "Tajawal",sans-serif;cursor:pointer}
+  .seg button.on{background:#C9A227;color:#1A1405}
   .optRow select{font:inherit;font-weight:800;padding:8px 10px;border-radius:12px;border:1.5px solid #C9A227;background:var(--sf);color:var(--tx);max-width:62%}
   .favBox{margin-top:12px}.favH{font-weight:800;margin-bottom:2px}
   .rMore{display:block;margin:6px auto 0;min-height:40px;padding:0 16px;border-radius:999px;background:none;border:0;color:#F6D46B;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
@@ -658,6 +662,33 @@
   #times .wT{display:inline-flex!important;align-items:center;gap:2px;font-size:.85rem!important;padding:2px 8px 2px 6px!important;margin:0!important}
   #times .wT svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
   #times .wT bdi{direction:ltr;unicode-bidi:isolate}
+  /* 9 Dec: calm cream panels with black text (day and night) for prayer times, calendar, recommended, contact */
+  #acc #timesSec, #acc #calSec, #acc #recSec, #acc #conSec{background:#FBF5E6 !important;border-color:#C9A227 !important;color:#1A1A1A !important}
+  #timesSec .card2{background:#FBF5E6 !important;color:#1A1A1A !important}
+  #timesSec .times2 .r{color:#1A1A1A}
+  #timesSec .times2 .r > span:first-child{font-weight:800}
+  #timesSec .times2 .h{color:#5A4A1E !important}
+  #timesSec .times2 .city{color:#0B3D2E !important}
+  #timesSec .times2 .on{background:#E9D9A6 !important;color:#1A1A1A !important;box-shadow:inset 0 0 0 2px #C9A227}
+  #timesSec .times2 .on *{color:#1A1A1A !important}
+  #timesSec .wT{opacity:1;color:#5A4A1E}
+  #ptMeta{color:#1A1A1A !important;opacity:1 !important;font-weight:700}
+  #ptMeta b{color:#1A1A1A}
+  #ptMeta .wSw{color:#0B3D2E !important;opacity:1}
+  #calSec .calTile{background:#FFFDF6 !important;color:#1A1A1A !important;border-color:#C9A227 !important}
+  #calSec .cGrid .wd, #calSec .cGrid .d i, #calSec .cLeg{opacity:1;color:#5A4A1E}
+  #calSec .cGrid .d.h1 i{color:#8C6A0E}
+  #calSec .cGrid .d.today{background:#0F6B4F;color:#fff}#calSec .cGrid .d.today i{color:#fff}
+  #cHT{display:inline-block;white-space:nowrap}
+  #recSec .tile, #conSec .tile{background:#FFFDF6 !important;color:#1A1A1A !important;border-color:rgba(201,162,39,.7) !important}
+  #recSec .tile .ti, #conSec .tile .ti{background:#F1E6C4 !important;color:#0B3D2E !important}
+  #conSec .secT, #recSec .secT, #calSec .iqpill, #timesSec .iqpill{color:#1A1A1A !important}
+  #timesSec .iqpill, #calSec .iqpill{background:#FFFDF6 !important;border-color:#C9A227 !important}
+  .alCard{margin-top:10px;border:1.5px solid #C9A227;border-radius:16px;padding:10px 12px;background:var(--sf);color:var(--tx)}
+  .alH{font:800 1.1rem "Tajawal",sans-serif;margin-bottom:6px}
+  .alG{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .alI{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:700}
+  .alI input{width:24px;height:24px;accent-color:#C9A227;flex:none}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -741,7 +772,7 @@
   </div></div>
   <button type="button" class="rTog tab c6" data-fold="setSec" aria-expanded="false" aria-controls="setSec"><span id="setT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="setSec" hidden>
-  <label class="optRow"><span data-t="lookL"></span><select id="lookSel"><option value="auto" data-t="lookAuto"></option><option value="day" data-t="lookDay"></option><option value="night" data-t="lookNight"></option></select></label>
+  <div class="optRow lookRow"><span data-t="lookL"></span><div class="seg" id="lookSeg" role="radiogroup"><button type="button" data-look="auto" data-t="lookAuto"></button><button type="button" data-look="day" data-t="lookDay"></button><button type="button" data-look="night" data-t="lookNight"></button></div></div>
   <div class="tiles">
     <button class="tile" id="instBtn" type="button" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></span><span data-t="instT"></span></button>
   </div>
@@ -1301,7 +1332,11 @@ const IOS_APP = !!(window.webkit && window.webkit.messageHandlers && window.webk
 // New iPhone app: the radio plays with Apple's own player (the web player can not play some stations there)
 const IOS_RADIO = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.radio);
 var iosReplan = () => {}, iosLast = "";
-function alOn(k){ try { return localStorage.getItem("al_" + k) !== "0"; } catch(_){ return true; } }
+// Each prayer has its own 4 alerts; old global setting is the fallback
+function alOn(k, p){ try { if (p) { const v = localStorage.getItem("al_" + p + "_" + k); if (v !== null) return v !== "0"; }
+  return localStorage.getItem("al_" + k) !== "0"; } catch(_){ return true; } }
+// Minutes after adhan for the reminder (7 by default, the user can change it)
+function afterMin(){ let m = 7; try { m = parseInt(localStorage.getItem("afterMin") || "7", 10); } catch(_){} return m > 0 && m < 60 ? m : 7; }
 function iosOn(){ try { return localStorage.getItem("notif") !== "0"; } catch(_){ return true; } }
 function iosPlan(make, plus){
   if (!IOS_APP) return;
@@ -1313,12 +1348,12 @@ function iosPlan(make, plus){
       const t = pt[k]; if (!(t instanceof Date)) continue;
       const jum = fri && k === "dhuhr", nm = jum ? L().jumua : L().names[k];
       const add = (at, title, kind) => { if (at > now + 5000) items.push({t: at, title: title, body: "", kind: kind}); };
-      if (alOn("pre")) add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre");
-      if (alOn("adhan")) add(t.getTime(), L().nNow(nm), "adhan");
+      if (alOn("pre", k)) add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre");
+      if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan");
       if (!jum) {
-        const iqm = iqDelay(k);
-        if (iqm > 8 && alOn("after")) add(t.getTime() + 7*60000, L().nIq(nm, iqm - 7), "iqama");
-        if (alOn("iq")) add(plus(t, k).getTime(), L().nIqNow(nm), "iqama");
+        const iqm = iqDelay(k), am = afterMin();
+        if (iqm > am + 1 && alOn("after", k)) add(t.getTime() + am*60000, L().nIq(nm, iqm - am), "iqama");
+        if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqama");
       }
     }
   }
@@ -1947,7 +1982,7 @@ function drawCal(force){
   const hij = d => { const p = fH.formatToParts(hijriDay(d)), g = t => parseInt(p.find(x => x.type === t).value); return {d: g("day"), m: g("month"), y: g("year")}; };
   const last = new Date(calM.getFullYear(), calM.getMonth() + 1, 0, 12), h1 = hij(calM), h2 = hij(last);
   $("cGT").textContent = calM.toLocaleDateString(a ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {month:"long", year:"numeric"});
-  $("cHT").textContent = h1.m === h2.m ? `${HM[h1.m-1]} ${num(h1.y)} ${ah}` : `${HM[h1.m-1]} – ${HM[h2.m-1]} ${num(h2.y)} ${ah}`;
+  $("cHT").textContent = h1.m === h2.m ? `${HM[h1.m-1]} ${num(h1.y)}\u00A0${ah}` : `${HM[h1.m-1]} – ${HM[h2.m-1]} ${num(h2.y)}\u00A0${ah}`;
   const loc = a ? "ar-SA-u-nu-latn" : "en-US", today = new Date(); today.setHours(12,0,0,0);
   let h = [...Array(7)].map((_, i) => `<div class="wd">${new Date(2024, 0, 7 + i).toLocaleDateString(loc, {weekday:"short"})}</div>`).join("") + "<div></div>".repeat(calM.getDay());
   for (let i = 1; i <= last.getDate(); i++) {
@@ -2075,21 +2110,22 @@ function notifTick(key, t, cur, curT, n, nameOf){
   const left = t - n;
   // 0) the chosen minutes before adhan
   const pm = preMin();
-  if (alOn("pre") && !cur && left > 0 && left <= pm*60000 && left > (pm-3)*60000)
+  if (alOn("pre", key) && !cur && left > 0 && left <= pm*60000 && left > (pm-3)*60000)
     sendOnce("pre-" + key + "-" + t.toDateString(), L().nPre(nameOf(key), Math.max(1, Math.round(left/60000))));
   if (cur && curT) {
     const since = n - curT;
     // 1) at adhan
-    if (alOn("adhan") && since >= 0 && since < 5*60000) sendOnce("now-" + cur + "-" + curT.toDateString(), L().nNow(nameOf(cur)));
+    if (alOn("adhan", cur) && since >= 0 && since < 5*60000) sendOnce("now-" + cur + "-" + curT.toDateString(), L().nNow(nameOf(cur)));
     // 2) 7 minutes after adhan: iqama reminder; 3) at the iqama (not for Jumuah)
     const jumuah = n.getDay() === 5 && cur === "dhuhr";
     const iqm = iqDelay(cur);
-    if (alOn("after") && !jumuah && since >= 7*60000 && since < 12*60000 && since < iqm*60000) {
-      const m = iqm - 7;
+    const am = afterMin();
+    if (alOn("after", cur) && !jumuah && since >= am*60000 && since < (am+5)*60000 && since < iqm*60000) {
+      const m = iqm - am;
       sendOnce("iq-" + cur + "-" + curT.toDateString(), m > 0 ? L().nIq(nameOf(cur), m) : L().nIqNow(nameOf(cur)),
         lang === "ar" && REMIND[cur] ? REMIND[cur][new Date().getDate() % REMIND[cur].length] : "");
     }
-    if (alOn("iq") && !jumuah && iqm > 8 && since >= iqm*60000 && since < (iqm+5)*60000)
+    if (alOn("iq", cur) && !jumuah && iqm > 8 && since >= iqm*60000 && since < (iqm+5)*60000)
       sendOnce("iqnow-" + cur + "-" + curT.toDateString(), L().nIqNow(nameOf(cur)));
   }
 }
@@ -2158,22 +2194,38 @@ function applyLook(v){
 }
 let look = "auto"; try { look = localStorage.getItem("look") || "auto"; } catch(_){}
 applyLook(look);
-$("lookSel").value = look;
-$("lookSel").addEventListener("change", e => { look = e.target.value; try { localStorage.setItem("look", look); } catch(_){} applyLook(look); });
-// Each alert on / off: before adhan, at adhan, after adhan (7 min), at iqama
+// Appearance: one row, three buttons; one tap changes the look right away
+const lookMark = () => $("lookSeg").querySelectorAll("[data-look]").forEach(b => { const on = b.dataset.look === look; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); });
+lookMark();
+$("lookSeg").addEventListener("click", e => { const b = e.target.closest("[data-look]"); if (!b) return;
+  look = b.dataset.look; try { localStorage.setItem("look", look); } catch(_){} applyLook(look); lookMark(); });
+// Alerts per prayer: each prayer has 4 alerts (before adhan, at adhan, after adhan, at iqama)
 function alRows(){
   const box = $("alRows"); if (!box) return;
-  const ar = lang === "ar";
-  const rows = [["pre", ar ? "⏰ قبل الأذان" : "⏰ Before adhan"], ["adhan", ar ? "🕌 عند الأذان" : "🕌 At adhan"],
-    ["after", ar ? "⏳ بعد الأذان (7 دقائق)" : "⏳ After adhan (7 min)"], ["iq", ar ? "✅ عند الإقامة" : "✅ At iqama"]];
+  const ar = lang === "ar", am = afterMin();
+  const kinds = [["pre", ar ? "قبل الأذان" : "Before adhan"], ["adhan", ar ? "عند الأذان" : "At adhan"],
+    ["after", ar ? "بعد الأذان" : "After adhan"], ["iq", ar ? "عند الإقامة" : "At iqama"]];
   box.innerHTML = "";
-  for (const [k, label] of rows) {
-    const l = document.createElement("label"); l.className = "optRow";
-    const sp = document.createElement("span"); sp.textContent = label;
-    const c = document.createElement("input"); c.type = "checkbox"; c.checked = alOn(k);
-    c.style.cssText = "width:26px;height:26px;accent-color:#C9A227";
-    c.onchange = () => { try { localStorage.setItem("al_" + k, c.checked ? "1" : "0"); } catch(_){} iosReplan(); };
-    l.append(sp, c); box.append(l);
+  // Minutes after adhan (7 by default)
+  const ml = document.createElement("label"); ml.className = "optRow";
+  const ms = document.createElement("span"); ms.textContent = ar ? "⏳ تنبيه بعد الأذان بـ" : "⏳ After-adhan alert";
+  const sel = document.createElement("select");
+  for (const v of [3,5,7,10,12,15,20]) { const o = document.createElement("option"); o.value = v; o.textContent = v + (ar ? " دقائق" : " min"); if (v === am) o.selected = true; sel.append(o); }
+  if (![3,5,7,10,12,15,20].includes(am)) { const o = document.createElement("option"); o.value = am; o.textContent = am + (ar ? " دقائق" : " min"); o.selected = true; sel.append(o); }
+  sel.onchange = () => { try { localStorage.setItem("afterMin", sel.value); } catch(_){} iosReplan(); };
+  ml.append(ms, sel); box.append(ml);
+  for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
+    const card = document.createElement("div"); card.className = "alCard";
+    const h = document.createElement("div"); h.className = "alH"; h.textContent = L().names[p]; card.append(h);
+    const g = document.createElement("div"); g.className = "alG";
+    for (const [k, label] of kinds) {
+      const l = document.createElement("label"); l.className = "alI";
+      const c = document.createElement("input"); c.type = "checkbox"; c.checked = alOn(k, p);
+      c.onchange = () => { try { localStorage.setItem("al_" + p + "_" + k, c.checked ? "1" : "0"); } catch(_){} iosReplan(); };
+      const sp = document.createElement("span"); sp.textContent = label;
+      l.append(c, sp); g.append(l);
+    }
+    card.append(g); box.append(card);
   }
 }
 alRows();
@@ -2858,11 +2910,22 @@ $("langList").addEventListener("click", e => {
 $("modeBtn").addEventListener("click", () => {
   const open = document.body.classList.contains("drive");
   setMode(!open); track(open ? "more_open" : "more_close");
-  // The top part shrinks for a moment after the tap, so aim again once it settles
-  const toAcc = () => { const y = Math.max(0, $("acc").getBoundingClientRect().top + window.scrollY - 12);
-    if (Math.abs(window.scrollY - y) > 3) window.scrollTo({top: y, behavior:"smooth"}); };
-  if (open) { setTimeout(accFit, 50); setTimeout(toAcc, 250); setTimeout(toAcc, 900); }
+  // Open: the page goes down a little, slowly, then comes back up — shows there are services below
+  // (radio and prayer times stay in view)
+  if (open) { setTimeout(accFit, 50); setTimeout(svcHint, 300); }
 });
+function svcAnim(to, ms, done){
+  const from = window.scrollY, t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+    window.scrollTo(0, from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
+  requestAnimationFrame(step);
+}
+function svcHint(){
+  const start = window.scrollY, room = document.documentElement.scrollHeight - window.innerHeight - start;
+  const d = Math.min(Math.round(window.innerHeight * 0.3), Math.max(0, room));
+  if (d < 20) return;
+  svcAnim(start + d, 700, () => setTimeout(() => svcAnim(start, 700), 350));
+}
 document.body.classList.add("drive");
 // Always open on the top part only; the 4 squares open the rest
 { const s = savedLoc(); if (s) prayerTimes(s.lat, s.lng, "byLoc"); else showNeedLoc(true); }

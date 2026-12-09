@@ -53,11 +53,8 @@ struct SiteShell: View {
             guard url.scheme == "aqrabmasjid", url.host == "go" else { return }
             let mode = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "mode" })?.value ?? "list"
-            if mode == "list" {
-                QuickActions.pending = "mosque"
-                model.runQuickAction()
-                return
-            }
+            // All widget buttons (أقرب مسجد, car, walk) search Google Maps around the phone:
+            // our free mosque list misses mosques (e.g. the one in front of a user's house)
             going = "جاري البحث عن أقرب مسجد..."
             Task {
                 let msg = await NearestGo.go(walk: mode == "walk")
@@ -137,7 +134,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         guard let a = QuickActions.pending else { return }
         if a == "mosque" {   // Google Maps search (free; Google knows far more mosques)
             QuickActions.pending = nil
-            NearestGo.searchNearby()
+            Task { _ = await NearestGo.go(walk: false) }
             return
         }
         if a == "map" {

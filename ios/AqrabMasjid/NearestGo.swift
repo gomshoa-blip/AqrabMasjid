@@ -11,7 +11,10 @@ enum NearestGo {
     /// Free way: Google Maps searches «مسجد» near the phone (Google knows far more mosques
     /// than the free map; a mosque missing there sent a user 2.9 km away).
     static func go(walk: Bool) async -> String? {
-        searchNearby()
+        // Center the search on where the phone is NOW, so Google does not search
+        // around the last place seen in its map (a user was sent to another city)
+        let here = await OneShotLocation().get()
+        searchNearby(at: here)
         return nil
     }
 
@@ -21,11 +24,13 @@ enum NearestGo {
     static let carKm = 1.5
 
     /// Google Maps (or Apple Maps) searches «مسجد» around the phone's own location.
-    static func searchNearby() {
+    static func searchNearby(at here: (lat: Double, lng: Double)? = nil) {
         let q = "مسجد".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        let g = URL(string: "comgooglemaps://?q=\(q)")!
+        let c = here.map { "&center=\($0.lat),\($0.lng)&zoom=16" } ?? ""
+        let g = URL(string: "comgooglemaps://?q=\(q)\(c)")!
         if UIApplication.shared.canOpenURL(g) { UIApplication.shared.open(g); return }
-        UIApplication.shared.open(URL(string: "maps://?q=\(q)")!)
+        let a = here.map { "&sll=\($0.lat),\($0.lng)&z=16" } ?? ""
+        UIApplication.shared.open(URL(string: "maps://?q=\(q)\(a)")!)
     }
 
     /// Google Maps if it is on the phone, else Apple Maps.

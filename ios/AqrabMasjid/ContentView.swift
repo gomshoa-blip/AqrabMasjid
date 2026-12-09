@@ -507,7 +507,7 @@ struct ContentView: View {
 
     private func goNearest() {
         // Google Maps search (free; Google knows far more mosques than the free map)
-        NearestGo.searchNearby()
+        Task { _ = await NearestGo.go(walk: false) }
     }
 
     private func navigate(to m: Mosque) {
