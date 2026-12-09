@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.View
@@ -81,12 +82,8 @@ object PrayerWidgets {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
-    /** One tap: the «أقرب مسجد» page (mosques sorted by driving minutes; tap one to open Google Maps). */
-    private fun openMosques(c: Context): PendingIntent = PendingIntent.getActivity(
-        c, 402, Intent(c, MosquesActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
+    /** One tap: Google Maps searches «مسجد» near the phone. */
+    private fun openMosques(c: Context): PendingIntent = mapsSearch(c, 402)
 
     /**
      * Keeps the distance / time in the widget button fresh without opening the app:
@@ -166,41 +163,23 @@ object PrayerWidgets {
         return v
     }
 
-    /** Nearest mosque in the yellow half: car cell (drive time, road km) and walk cell (walk time, km).
-     *  Tap car = drive directions, tap walk = walking directions. */
+    /** Yellow half: car / walk open Google Maps searching «مسجد» near the phone.
+     *  Free way: Google knows far more mosques than the free map (a mosque missing there
+     *  sent a user 2.9 km away while he was inside another mosque). */
     private fun nearestInButton(v: RemoteViews, c: Context) {
-        val loc = Prefs.location(c)
-        val m = Prefs.nearest(c)
-        v.setOnClickPendingIntent(R.id.wGoTitle, openMosques(c))
-        if (loc == null || m == null) {
-            v.setTextViewText(R.id.wCarMin, L.t("اضغط", "Tap")); v.setTextViewText(R.id.wCarDist, L.t("للبحث", "to search"))
-            v.setTextViewText(R.id.wWalkMin, ""); v.setTextViewText(R.id.wWalkDist, "")
-            v.setOnClickPendingIntent(R.id.wCar, openMosques(c)); v.setOnClickPendingIntent(R.id.wWalk, openMosques(c))
-            return
-        }
-        val route = Prefs.nearestRoute(c, loc.first, loc.second)
-        val km = route?.second ?: m.distKm
-        // No road time yet: rough guess from the straight distance (about 30 km/h in town)
-        val car = route?.first ?: maxOf(1, Math.round(m.distKm * 1.3 / 30.0 * 60).toInt())
-        val walkKm = m.distKm * 1.2            // streets are not straight lines
-        val walk = maxOf(1, Math.round(walkKm * 1000 / 80).toInt())   // about 80 m per minute
-        fun mins(n: Int) = L.t("$n ${if (n in 3..10) "دقائق" else "دقيقة"}", "$n min")
-        v.setTextViewText(R.id.wCarMin, (if (route?.first == null) "≈ " else "") + mins(car))
-        v.setTextViewText(R.id.wCarDist, MosqueRepo.fmtDistance(km))
-        v.setTextViewText(R.id.wWalkMin, mins(walk))
-        v.setTextViewText(R.id.wWalkDist, MosqueRepo.fmtDistance(walkKm))
-        v.setOnClickPendingIntent(R.id.wCar, nav(c, m, false))
-        v.setOnClickPendingIntent(R.id.wWalk, nav(c, m, true))
+        v.setOnClickPendingIntent(R.id.wGoTitle, mapsSearch(c, 405))
+        v.setTextViewText(R.id.wCarMin, L.t("بالسيارة", "By car"))
+        v.setTextViewText(R.id.wCarDist, "Google Maps")
+        v.setTextViewText(R.id.wWalkMin, L.t("مشي", "Walk"))
+        v.setTextViewText(R.id.wWalkDist, "Google Maps")
+        v.setOnClickPendingIntent(R.id.wCar, mapsSearch(c, 403))
+        v.setOnClickPendingIntent(R.id.wWalk, mapsSearch(c, 404))
     }
 
-    // Car / walk: open our list, get a FRESH location, then go to the nearest mosque from where you are now.
-    // (The mosque saved in the widget can be from an old place, e.g. home, and send you very far.)
-    private fun nav(c: Context, m: Mosque, walk: Boolean): PendingIntent = PendingIntent.getActivity(
-        c, if (walk) 404 else 403,
-        Intent(c, MosquesActivity::class.java)
-            .putExtra(MosquesActivity.EXTRA_GO_FIRST, !m.near)
-            .putExtra(MosquesActivity.EXTRA_WALK, walk)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+    private fun mapsSearch(c: Context, code: Int): PendingIntent = PendingIntent.getActivity(
+        c, code,
+        Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode("مسجد")))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 

@@ -135,6 +135,11 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     /// Run the menu item the user tapped, once the main page is ready.
     func runQuickAction() {
         guard let a = QuickActions.pending else { return }
+        if a == "mosque" {   // Google Maps search (free; Google knows far more mosques)
+            QuickActions.pending = nil
+            NearestGo.searchNearby()
+            return
+        }
         if a == "map" {
             QuickActions.pending = nil
             webView.load(URLRequest(url: siteURL.appendingPathComponent("map/")))

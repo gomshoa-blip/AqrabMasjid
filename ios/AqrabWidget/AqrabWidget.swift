@@ -330,25 +330,10 @@ struct NearView: View {
                     .foregroundColor(W.deep)
                     .frame(maxWidth: .infinity)
                 }
-                if let m = entry.mosque {
-                    if m.near {
-                        Link(destination: Go.list) {
-                            GoCell(icon: "checkmark.circle.fill", top: "أنت قريب", bottom: m.name)
-                        }
-                    } else {
-                        HStack(spacing: 5) {
-                            Link(destination: Go.car) {
-                                GoCell(icon: "car.fill", top: (m.carMin == nil ? "≈ " : "") + Nearest.mins(m.carGuess),
-                                       bottom: MosqueRepo.fmtDistance(m.roadKm ?? m.distKm))
-                            }
-                            Link(destination: Go.walk) {
-                                GoCell(icon: "figure.walk", top: Nearest.mins(m.walkMin),
-                                       bottom: MosqueRepo.fmtDistance(m.walkKm))
-                            }
-                        }
-                    }
-                } else {
-                    Link(destination: Go.car) { GoCell(icon: "magnifyingglass", top: "اضغط", bottom: "للبحث") }
+                // Google Maps search for «مسجد» near you (it knows far more mosques than the free map)
+                HStack(spacing: 5) {
+                    Link(destination: Go.car) { GoCell(icon: "car.fill", top: "بالسيارة", bottom: "Google Maps") }
+                    Link(destination: Go.walk) { GoCell(icon: "figure.walk", top: "مشي", bottom: "Google Maps") }
                 }
             }
             .padding(6)

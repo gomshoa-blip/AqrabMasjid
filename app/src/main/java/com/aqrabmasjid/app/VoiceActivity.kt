@@ -81,7 +81,7 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
     private fun answer(f: String): String? {
         val now = System.currentTimeMillis()
         when (f) {
-            "mosque" -> { startActivity(Intent(this, MosquesActivity::class.java)); return null }
+            "mosque" -> { MapsSearch.mosques(this); return null }
             "map" -> { startActivity(MosquesMapActivity.intent(this)); return null }
             "qibla" -> { startActivity(Intent(this, QiblaActivity::class.java)); return null }
             "adhkar" -> { startActivity(Intent(this, AdhkarActivity::class.java)); return null }
