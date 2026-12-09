@@ -214,7 +214,7 @@ class MainActivity : Activity() {
         setMode(true)
         // Nearest mosque / Jami: open Google Maps search
         // Nearest mosque: our list first (driving minutes, ahead / behind), then Google Maps
-        findViewById<View>(R.id.btnGo).setOnClickListener { startActivity(Intent(this, MosquesActivity::class.java)) }
+        findViewById<View>(R.id.btnGo).setOnClickListener { MapsSearch.mosques(this) }   // Google Maps knows far more mosques
         goPulse()
         // One button for mosques and Jami: the Jami button is hidden
         findViewById<View>(R.id.btnJami).visibility = View.GONE

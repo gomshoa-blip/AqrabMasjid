@@ -506,8 +506,8 @@ struct ContentView: View {
     }
 
     private func goNearest() {
-        // Our list first (driving minutes, ahead / behind), then the maps app
-        if let l = mosques, !l.isEmpty { showNear = true } else { searchInMaps() }
+        // Google Maps search (free; Google knows far more mosques than the free map)
+        NearestGo.searchNearby()
     }
 
     private func navigate(to m: Mosque) {

@@ -1908,7 +1908,7 @@ function nearOpen(e){
   }, () => { nearLocOk = true; if (!me) $("nearSt").textContent = L().needLoc; },
   {enableHighAccuracy:true, timeout:8000, maximumAge:15000});
 }
-$("goNearest").addEventListener("click", nearOpen);
+// «أقرب مسجد» = Google Maps search (free; Google knows far more mosques than the free map)
 $("nearClose").onclick = () => $("nearModal").hidden = true;
 
 // Saved location (from the phone or picked on the map). We never use a default city.
