@@ -666,6 +666,10 @@ class MainActivity : Activity() {
         // Change the iqama time (minutes after adhan) for each prayer
         layoutTimes.addView(iconPill(R.drawable.ic_timer, L.t("تعديل وقت الإقامة", "Change iqama time")) { iqamaDialog() },
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        // Alerts for each prayer (before / at / after adhan, at iqama): one tap, easy to find
+        layoutTimes.addView(iconPill(R.drawable.ic_timer, L.t("التنبيهات: قبل الأذان، عنده، بعده، الإقامة", "Alerts: before, at, after adhan, iqama")) {
+            startActivity(AlertsActivity.intent(this))
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         // Everything about prayer and alerts, on its own page
         layoutTimes.addView(iconPill(R.drawable.ic_sliders, L.t("إعدادات الصلاة والتنبيهات", "Prayer settings and alerts")) { showPrayerPage() },
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })

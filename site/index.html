@@ -786,6 +786,7 @@
     <button class="wideBtn" id="notifBtn" type="button"></button>
     <button class="wideBtn" id="fastBtn" type="button"></button>
   <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
+  <div id="alRows"></div>
   </div>
   </div>
 </div>
@@ -1300,6 +1301,7 @@ const IOS_APP = !!(window.webkit && window.webkit.messageHandlers && window.webk
 // New iPhone app: the radio plays with Apple's own player (the web player can not play some stations there)
 const IOS_RADIO = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.radio);
 var iosReplan = () => {}, iosLast = "";
+function alOn(k){ try { return localStorage.getItem("al_" + k) !== "0"; } catch(_){ return true; } }
 function iosOn(){ try { return localStorage.getItem("notif") !== "0"; } catch(_){ return true; } }
 function iosPlan(make, plus){
   if (!IOS_APP) return;
@@ -1311,12 +1313,12 @@ function iosPlan(make, plus){
       const t = pt[k]; if (!(t instanceof Date)) continue;
       const jum = fri && k === "dhuhr", nm = jum ? L().jumua : L().names[k];
       const add = (at, title, kind) => { if (at > now + 5000) items.push({t: at, title: title, body: "", kind: kind}); };
-      add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre");
-      add(t.getTime(), L().nNow(nm), "adhan");
+      if (alOn("pre")) add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre");
+      if (alOn("adhan")) add(t.getTime(), L().nNow(nm), "adhan");
       if (!jum) {
         const iqm = iqDelay(k);
-        if (iqm > 8) add(t.getTime() + 7*60000, L().nIq(nm, iqm - 7), "iqama");
-        add(plus(t, k).getTime(), L().nIqNow(nm), "iqama");
+        if (iqm > 8 && alOn("after")) add(t.getTime() + 7*60000, L().nIq(nm, iqm - 7), "iqama");
+        if (alOn("iq")) add(plus(t, k).getTime(), L().nIqNow(nm), "iqama");
       }
     }
   }
@@ -2073,21 +2075,21 @@ function notifTick(key, t, cur, curT, n, nameOf){
   const left = t - n;
   // 0) the chosen minutes before adhan
   const pm = preMin();
-  if (!cur && left > 0 && left <= pm*60000 && left > (pm-3)*60000)
+  if (alOn("pre") && !cur && left > 0 && left <= pm*60000 && left > (pm-3)*60000)
     sendOnce("pre-" + key + "-" + t.toDateString(), L().nPre(nameOf(key), Math.max(1, Math.round(left/60000))));
   if (cur && curT) {
     const since = n - curT;
     // 1) at adhan
-    if (since >= 0 && since < 5*60000) sendOnce("now-" + cur + "-" + curT.toDateString(), L().nNow(nameOf(cur)));
+    if (alOn("adhan") && since >= 0 && since < 5*60000) sendOnce("now-" + cur + "-" + curT.toDateString(), L().nNow(nameOf(cur)));
     // 2) 7 minutes after adhan: iqama reminder; 3) at the iqama (not for Jumuah)
     const jumuah = n.getDay() === 5 && cur === "dhuhr";
     const iqm = iqDelay(cur);
-    if (!jumuah && since >= 7*60000 && since < 12*60000 && since < iqm*60000) {
+    if (alOn("after") && !jumuah && since >= 7*60000 && since < 12*60000 && since < iqm*60000) {
       const m = iqm - 7;
       sendOnce("iq-" + cur + "-" + curT.toDateString(), m > 0 ? L().nIq(nameOf(cur), m) : L().nIqNow(nameOf(cur)),
         lang === "ar" && REMIND[cur] ? REMIND[cur][new Date().getDate() % REMIND[cur].length] : "");
     }
-    if (!jumuah && iqm > 8 && since >= iqm*60000 && since < (iqm+5)*60000)
+    if (alOn("iq") && !jumuah && iqm > 8 && since >= iqm*60000 && since < (iqm+5)*60000)
       sendOnce("iqnow-" + cur + "-" + curT.toDateString(), L().nIqNow(nameOf(cur)));
   }
 }
@@ -2158,6 +2160,23 @@ let look = "auto"; try { look = localStorage.getItem("look") || "auto"; } catch(
 applyLook(look);
 $("lookSel").value = look;
 $("lookSel").addEventListener("change", e => { look = e.target.value; try { localStorage.setItem("look", look); } catch(_){} applyLook(look); });
+// Each alert on / off: before adhan, at adhan, after adhan (7 min), at iqama
+function alRows(){
+  const box = $("alRows"); if (!box) return;
+  const ar = lang === "ar";
+  const rows = [["pre", ar ? "⏰ قبل الأذان" : "⏰ Before adhan"], ["adhan", ar ? "🕌 عند الأذان" : "🕌 At adhan"],
+    ["after", ar ? "⏳ بعد الأذان (7 دقائق)" : "⏳ After adhan (7 min)"], ["iq", ar ? "✅ عند الإقامة" : "✅ At iqama"]];
+  box.innerHTML = "";
+  for (const [k, label] of rows) {
+    const l = document.createElement("label"); l.className = "optRow";
+    const sp = document.createElement("span"); sp.textContent = label;
+    const c = document.createElement("input"); c.type = "checkbox"; c.checked = alOn(k);
+    c.style.cssText = "width:26px;height:26px;accent-color:#C9A227";
+    c.onchange = () => { try { localStorage.setItem("al_" + k, c.checked ? "1" : "0"); } catch(_){} iosReplan(); };
+    l.append(sp, c); box.append(l);
+  }
+}
+alRows();
 $("preSel").value = String(preMin());
 $("preSel").addEventListener("change", e => { try { localStorage.setItem("preMin", e.target.value); } catch(_){} iosReplan(); });
 
@@ -2485,7 +2504,7 @@ function apply(){
   try { calcTexts(); } catch(_){}
   try { $("verLine").textContent = X("الإصدار", "Version") + " " + SITE_VER + " (" + X("تحديث", "update") + " " + SITE_BUILD + ")"; } catch(_){}
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = L()[e.dataset.t] ?? T.en[e.dataset.t]);
-  try { rRecText(); fastBtnText(); waLinks(); [...$("preSel").options].forEach(o => o.textContent = o.value + " " + L().minW); if (!$("radioModal").hidden) drawFav(); } catch(_){}
+  try { alRows(); rRecText(); fastBtnText(); waLinks(); [...$("preSel").options].forEach(o => o.textContent = o.value + " " + L().minW); if (!$("radioModal").hidden) drawFav(); } catch(_){}
   $("langBtn").textContent = lang.toUpperCase() + " ▾";
   if ($("modeBtn")) setMode(document.body.classList.contains("drive"));
   document.title = lang==="ar" ? "أقرب مسجد – ومواقيت الصلاة" : L().title + " – " + (lang==="en" ? "Prayer Times" : L().prayerH);
