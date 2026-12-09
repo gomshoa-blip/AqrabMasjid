@@ -12,7 +12,7 @@ android {
         // Google Play requires Android 16 (API 36) for new apps and updates
         targetSdk = 36
         // Each GitHub build gets a higher number (Google Play needs this to accept updates)
-        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 100
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
         versionName = "1.1"
     }
 
