@@ -15,7 +15,7 @@ enum Links {
     static let hisn = URL(string: "https://www.hisnmuslim.com/")!
     static let islam = URL(string: "https://byenah.com/en/discover-islam")!
     static let whatsapp = URL(string: "https://wa.me/966556512678")!
-    static let telegram = URL(string: "https://t.me/Aqrabmasjid")!
+    static let telegram = URL(string: "https://t.me/+966547376708")!
     static let email = URL(string: "mailto:aqrabmasjid.app@gmail.com")!
     static let about = URL(string: "https://masjid.gomshoa.com/about/")!
     static let qibla = URL(string: "https://masjid.gomshoa.com/qibla/")!
