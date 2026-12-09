@@ -137,6 +137,9 @@ class MosquesActivity : Activity() {
 
     companion object {
         /** Open from the widget: start navigation to the nearest mosque as soon as it is found. */
+        /** Widget one-tap goes straight only within these; farther = Google Maps search. */
+        const val WALK_GO_KM = 0.8
+        const val CAR_GO_KM = 1.5
         const val EXTRA_GO_FIRST = "go_first"
         /** With EXTRA_GO_FIRST: the walk button was tapped (else drive). */
         const val EXTRA_WALK = "walk"
@@ -244,8 +247,11 @@ class MosquesActivity : Activity() {
                 if (!quick && intent.getBooleanExtra(EXTRA_GO_FIRST, false)) {
                     val walk = intent.getBooleanExtra(EXTRA_WALK, false)
                     intent.removeExtra(EXTRA_GO_FIRST)
-                    // Never send the user to a far place: the search looks within 10 km
-                    if (result[0].distKm <= 15.0) navigate(result[0], walk) else MapsSearch.mosques(this)
+                    // Only go straight there when it is really close. In towns a mosque is
+                    // never far: a far result means our map is missing the nearer one
+                    // (e.g. user inside مسجد عقيل, our nearest was 2.9 km) - Google Maps knows it.
+                    val maxKm = if (walk) WALK_GO_KM else CAR_GO_KM
+                    if (result[0].distKm <= maxKm) navigate(result[0], walk) else MapsSearch.mosques(this)
                 }
             }
         }

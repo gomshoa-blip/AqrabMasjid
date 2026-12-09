@@ -21,7 +21,7 @@ enum NearestGo {
         WidgetSync.reload(force: true)
         // No mosque, or the mosque is far from where you are now: Google Maps search instead
         guard let mosque = m,
-              MosqueRepo.distanceKm(l.lat, l.lng, mosque.lat, mosque.lng) <= maxKm else {
+              MosqueRepo.distanceKm(l.lat, l.lng, mosque.lat, mosque.lng) <= (walk ? walkKm : carKm) else {
             searchNearby()
             return nil
         }
@@ -30,8 +30,10 @@ enum NearestGo {
         return nil
     }
 
-    /// A nearest mosque is never farther than this (the search looks within 10 km).
-    static let maxKm = 15.0
+    /// Go straight only when really close. A far "nearest" means our map is missing
+    /// the nearer mosque (user inside مسجد عقيل got 2.9 km) - Google Maps knows it.
+    static let walkKm = 0.8
+    static let carKm = 1.5
 
     /// Google Maps (or Apple Maps) searches «مسجد» around the phone's own location.
     static func searchNearby() {
