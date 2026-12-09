@@ -261,6 +261,8 @@ class AlertsActivity : Activity() {
         when {
             t == Alerts.Tone.ADHAN -> Adhan.preview(this, curPrayer?.let { Adhan.soundFor(this, it) })
             t == Alerts.Tone.CUSTOM -> play(Alerts.customUri(this))
+            t == Alerts.Tone.VOICE -> play(Alerts.soundUri(this, when (curSec) {
+                Sec.PRE -> R.raw.voice_near; Sec.IQAMA -> R.raw.voice_iqama; else -> R.raw.prayer_chime }))
             t == Alerts.Tone.BEEPS -> play(Alerts.soundUri(this, when (curSec) {
                 Sec.ADHAN -> R.raw.tone_beep2; Sec.AFTER -> R.raw.tone_beep3; Sec.IQAMA -> R.raw.tone_beep4; else -> R.raw.tone_beep1 }))
             t.raw != null -> play(Alerts.soundUri(this, t.raw))
@@ -289,7 +291,7 @@ class AlertsActivity : Activity() {
     private fun toneDialog(s: Sec, p: Prayer) {
         val opts = mutableListOf<Alerts.Tone?>(null)
         opts += Alerts.Tone.values().filter {
-            (it != Alerts.Tone.ADHAN || s == Sec.ADHAN) && (it != Alerts.Tone.CUSTOM || Alerts.customUri(this) != null)
+            (it != Alerts.Tone.ADHAN || s == Sec.ADHAN) && (it != Alerts.Tone.VOICE || s == Sec.PRE || s == Sec.IQAMA) && (it != Alerts.Tone.CUSTOM || Alerts.customUri(this) != null)
         }
         curPrayer = p; curSec = s
         var sel = opts.indexOf(Prefs.alTone(this, s, p)).coerceAtLeast(0)
