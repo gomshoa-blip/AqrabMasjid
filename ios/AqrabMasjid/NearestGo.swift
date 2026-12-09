@@ -8,25 +8,10 @@ enum NearestGo {
     /// Returns a message to show, or nil when the map was opened.
     /// Only a FRESH location is used. An old saved place (another city) sent users
     /// on a 2-hour route, so without a fresh fix we let Google Maps search near the phone.
+    /// Free way: Google Maps searches «مسجد» near the phone (Google knows far more mosques
+    /// than the free map; a mosque missing there sent a user 2.9 km away).
     static func go(walk: Bool) async -> String? {
-        guard let l = await OneShotLocation().get() else {
-            searchNearby()
-            return nil
-        }
-        Prefs.location = l
-        var m = Nearest.saved
-        if !(m?.isFresh(lat: l.lat, lng: l.lng, maxAge: 1800) ?? false) {
-            m = await Nearest.refresh(lat: l.lat, lng: l.lng, force: true)
-        }
-        WidgetSync.reload(force: true)
-        // No mosque, or the mosque is far from where you are now: Google Maps search instead
-        guard let mosque = m,
-              MosqueRepo.distanceKm(l.lat, l.lng, mosque.lat, mosque.lng) <= (walk ? walkKm : carKm) else {
-            searchNearby()
-            return nil
-        }
-        if mosque.near { return "أنت قريب من المسجد: \(mosque.name)" }
-        open(lat: mosque.lat, lng: mosque.lng, walk: walk)
+        searchNearby()
         return nil
     }
 
