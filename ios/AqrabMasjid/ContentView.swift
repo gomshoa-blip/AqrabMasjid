@@ -21,6 +21,7 @@ struct ContentView: View {
     @State private var searchFailed = false
     @State private var alertsOn = Prefs.alertsOn
     @AppStorage("beeps") private var beeps = false
+    @AppStorage("voice") private var voice = false
     @State private var showIqama = false
     @State private var showNear = false
     @State private var nearMsg = false
@@ -477,6 +478,11 @@ struct ContentView: View {
             }
             .tint(.brandGold)
             .onChange(of: beeps) { _ in Task { await Alerts.reschedule(nearest: mosques?.first) } }
+            Toggle(isOn: $voice) {
+                Text("صوت «إقتربت الصلاة» قبل الأذان و«قوموا إلى صلاتكم» عند الإقامة").font(.body)
+            }
+            .tint(.brandGold)
+            .onChange(of: voice) { _ in Task { await Alerts.reschedule(nearest: mosques?.first) } }
         }
     }
 

@@ -139,12 +139,16 @@ enum Alerts {
         // Old list (app not opened for days): use our own plan
         guard list.count >= 3 else { return [] }
         let beeps = UserDefaults.standard.bool(forKey: "beeps")
+        let voice = UserDefaults.standard.bool(forKey: "voice")
         return list.map { (at, i) in
             let content = UNMutableNotificationContent()
             content.title = i["title"] as? String ?? ""
             content.body = i["body"] as? String ?? ""
             let kind = i["kind"] as? String ?? "adhan"
-            let snd = beeps ? UNNotificationSoundName(kind == "adhan" ? "tone_beep2.wav" : "tone_beep3.wav") : soundName
+            var snd = beeps ? UNNotificationSoundName(kind == "adhan" ? "tone_beep2.wav" : "tone_beep3.wav") : soundName
+            // Recorded voice: «إقتربت الصلاة» before adhan, «قوموا إلى صلاتكم» at iqama
+            if voice && kind == "pre" { snd = UNNotificationSoundName("voice_near.wav") }
+            if voice && kind == "iqnow" { snd = UNNotificationSoundName("voice_iqama.wav") }
             content.sound = UNNotificationSound(named: snd)
             content.threadIdentifier = "prayer"
             return Planned(at: at, kind: "site", content: content)

@@ -1353,7 +1353,7 @@ function iosPlan(make, plus){
       if (!jum) {
         const iqm = iqDelay(k), am = afterMin();
         if (iqm > am + 1 && alOn("after", k)) add(t.getTime() + am*60000, L().nIq(nm, iqm - am), "iqama");
-        if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqama");
+        if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqnow");
       }
     }
   }
