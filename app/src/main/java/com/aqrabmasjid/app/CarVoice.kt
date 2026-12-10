@@ -66,6 +66,24 @@ object CarVoice {
         return if (sp(c).getBoolean(key, false)) null else kind
     }
 
+    /** Human recording of the riding dua (Hisn Al-Muslim), kept on the phone so it works without internet. */
+    const val DUA_URL = "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3"
+    fun duaFile(c: Context) = java.io.File(c.filesDir, "dua_rukub.mp3")
+    /** Downloads the recording once (in the background); next time the dua plays with the human voice. */
+    fun cacheDua(c: Context) {
+        val f = duaFile(c.applicationContext)
+        if (f.length() > 10_000) return
+        Thread {
+            try {
+                val con = java.net.URL(DUA_URL).openConnection() as java.net.HttpURLConnection
+                con.connectTimeout = 15000; con.readTimeout = 30000
+                val tmp = java.io.File(f.parentFile, "dua_rukub.tmp")
+                con.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+                if (tmp.length() > 10_000) tmp.renameTo(f) else tmp.delete()
+            } catch (_: Exception) {}
+        }.start()
+    }
+
     /** The riding dua: once every 3 hours (counted from the last time it played). */
     fun duaDue(c: Context, now: Long = System.currentTimeMillis()): Boolean =
         duaOn(c) && now - sp(c).getLong("car_dua_last", 0L) >= 3 * 60 * MIN
@@ -221,9 +239,19 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
             adhkarKind?.let { k -> raw(if (k == "morning") "adhkar_sabah" else "adhkar_masa")?.let { add(it) } }
         }
         if (files.isNotEmpty() && (!dua || raw("dua_rukub") != null)) { playFiles(files); return START_NOT_STICKY }
+        // Riding dua by a human reader (Hisn Al-Muslim), saved on the phone after the first download: no machine voice
+        val cached = CarVoice.duaFile(this)
+        if (dua && cached.length() > 10_000) { playDuaFile(cached) { startRest(false) }; return START_NOT_STICKY }
+        CarVoice.cacheDua(this)
+        startRest(dua)
+        return START_NOT_STICKY
+    }
+
+    /** Adhkar after the dua: human reader (radio) or the phone voice; [dua] = the dua still needs the phone voice. */
+    private fun startRest(dua: Boolean) {
         // Human reader: the adhkar radio plays after the dua (or at once if the dua is off)
         radioAfter = adhkarKind != null && CarVoice.adhkarReader(this)
-        if (radioAfter && !dua) { startAdhkarRadio(); finish(); return START_NOT_STICKY }
+        if (radioAfter && !dua) { startAdhkarRadio(); finish(); return }
         if (dua) queue += "dua" to AdhkarData.RIDING_DUA
         if (!radioAfter) adhkarKind?.let { kind ->
             val list = if (kind == "morning") AdhkarData.morning else AdhkarData.evening
@@ -237,9 +265,27 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
                     if (d.count > 3) queue += "c$n2" to "${d.count} مرة"
                 }
         }
+        if (queue.isEmpty()) { finish(); return }
         tts = TextToSpeech(this, this)
-        return START_NOT_STICKY
     }
+
+    /** Plays the saved dua recording, then [done]. */
+    private fun playDuaFile(f: java.io.File, done: () -> Unit) {
+        val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+        val am = getSystemService(AudioManager::class.java)
+        focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attrs).build()
+        am.requestAudioFocus(focus!!)
+        try {
+            mp?.release()
+            mp = android.media.MediaPlayer().apply {
+                setAudioAttributes(attrs); setDataSource(f.absolutePath)
+                setOnCompletionListener { it.release(); mp = null; done() }
+                setOnErrorListener { p, _, _ -> p.release(); mp = null; f.delete(); done(); true }
+                prepare(); start()
+            }
+        } catch (_: Exception) { f.delete(); done() }
+    }
+
 
     override fun onInit(status: Int) {
         val t = tts ?: return

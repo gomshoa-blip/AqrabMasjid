@@ -84,12 +84,6 @@ class CalendarActivity : Activity() {
             isChecked = Occasions.remindOn(this@CalendarActivity)
             setOnCheckedChangeListener { _, v -> Occasions.setRemind(this@CalendarActivity, v); Occasions.schedule(this@CalendarActivity) }
         })
-        c.addView(android.widget.Switch(this).apply {
-            text = L.t("🌙 تذكير بصيام الإثنين والخميس (9 م في الليلة التي قبله)", "🌙 Monday & Thursday fast reminder (9 PM the night before)")
-            textSize = 14f; setTextColor(getColor(R.color.text_primary)); setPadding(0, dp(4), 0, dp(4))
-            isChecked = Occasions.monThuOn(this@CalendarActivity)
-            setOnCheckedChangeListener { _, v -> Occasions.setMonThu(this@CalendarActivity, v); Occasions.schedule(this@CalendarActivity) }
-        })
         root.addView(c, lp())
     }
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App name under the icon follows the phone language: Arabic phone = أقرب مسجد, other languages = Aqrab Masjid -->
+    <string name="app_name">أقرب مسجد</string>
+</resources>

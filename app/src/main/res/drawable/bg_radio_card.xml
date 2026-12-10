@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Radio card, same look as the iPhone app and site (10 Dec 2026): deep green glow with a gold frame -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/surface" />
-    <stroke android:width="2dp" android:color="@color/card_border" />
-    <corners android:radius="26dp" />
+    <gradient android:type="radial" android:centerX="0.5" android:centerY="0" android:gradientRadius="420dp"
+        android:startColor="#1A8E69" android:centerColor="#0A4A37" android:endColor="#04231A" />
+    <stroke android:width="2dp" android:color="#D4AF37" />
+    <corners android:radius="24dp" />
 </shape>

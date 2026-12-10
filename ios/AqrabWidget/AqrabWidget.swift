@@ -310,27 +310,27 @@ struct NearView: View {
             Group {
                 if let s = entry.state {
                     VStack(spacing: 2) {
-                        Text(W.label(s)).font(W.font(11)).foregroundColor(W.cream.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(s.name).font(W.font(30)).foregroundColor(W.gold).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(W.label(s)).font(W.font(11)).foregroundColor(.white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(s.name).font(W.font(30)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
+                        Text("الأذان \(PrayerCalc.fmtTime(s.adhan))").font(W.font(13)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7)
                         Counter(s: s, size: 20)
-                        Text("الأذان \(PrayerCalc.fmtTime(s.adhan))").font(W.font(12)).foregroundColor(W.cream).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .frame(maxWidth: .infinity)
                 } else {
                     NoPlace()
                 }
             }
-            // Yellow half: one general search button (no car / walk) — Google Maps «مسجد» near the phone
+            // Yellow half (10 Dec 2026): app logo, then the «أقرب مسجد» button — opens the map (Google Maps «مسجد» near the phone)
             Link(destination: Go.list) {
-                VStack(spacing: 8) {
-                    Text("أقرب مسجد").font(W.font(17))
-                    Image(systemName: "magnifyingglass").font(.system(size: 26, weight: .bold))
-                    Text("بحث في الخرائط").font(W.font(14))
+                VStack(spacing: 6) {
+                    Image("LogoPin").resizable().scaledToFit().frame(maxHeight: 54)
+                    Text("أقرب مسجد").font(W.font(16)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.vertical, 7).frame(maxWidth: .infinity)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(W.green))
                 }
-                .foregroundColor(W.deep)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(6)
+            .padding(8)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(RoundedRectangle(cornerRadius: 16).fill(Go.yellow))
         }
@@ -343,7 +343,7 @@ struct NearestMosqueWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NearestMosque", provider: NearProvider()) { NearView(entry: $0) }
             .configurationDisplayName("أقرب مسجد")
-            .description("الصلاة القادمة، وأقرب مسجد بالسيارة أو مشياً بضغطة.")
+            .description("الصلاة القادمة، وزر أقرب مسجد يفتح الخريطة.")
             .supportedFamilies([.systemMedium])
     }
 }

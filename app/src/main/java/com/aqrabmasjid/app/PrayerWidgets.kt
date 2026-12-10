@@ -155,7 +155,7 @@ object PrayerWidgets {
         // After the iqama: «أقيمت الصلاة» for 10 minutes, then the next prayer.
         val pal = WidgetLook.pal(c)
         val toIqama = n.countTo != null && n.countTo == n.iqama && n.adhan <= System.currentTimeMillis()
-        val color = if (toIqama) 0xFFFF8A80.toInt() else pal.main   // light red: easy to see on green
+        val color = if (toIqama) 0xFFFF8A80.toInt() else 0xFFFFFFFF.toInt()   // white on green; light red for iqama
         v.setTextColor(R.id.wLeftLabel, color)
         v.setTextColor(R.id.wChrono, color)
         v.setTextViewText(R.id.wLeftLabel, if (n.countTo != null) n.countLabel else n.label)
@@ -169,7 +169,7 @@ object PrayerWidgets {
     private fun nearestInButton(v: RemoteViews, c: Context) {
         v.setOnClickPendingIntent(R.id.wGoTitle, mapsSearch(c, 405))
         // One general search (no car / walk): the whole yellow half opens it
-        v.setTextViewText(R.id.wSearch, L.t("🔍 بحث في الخرائط", "🔍 Search the map"))
+        v.setTextViewText(R.id.wSearch, L.t("أقرب مسجد", "Nearest mosque"))
         v.setOnClickPendingIntent(R.id.wSearch, mapsSearch(c, 403))
         v.setOnClickPendingIntent(R.id.wGo, mapsSearch(c, 404))
     }

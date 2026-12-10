@@ -712,6 +712,9 @@
   @media (min-width:900px){.wrap{max-width:760px}}
   @media (max-width:360px){body{font-size:14px}.wrap{padding:8px}}
   @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.psG{font-weight:800;font-size:17px;margin:20px 4px 8px;color:var(--title,#0B3D2E)}
+.psBox{background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.35);border-radius:16px;padding:12px 14px;margin:10px 0;font-weight:700;line-height:1.7}
+.pset .iqpill{width:100%;margin:6px 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -767,7 +770,6 @@
   <div class="fold" id="timesSec" hidden><div class="card2">
     <div class="times2" id="times"></div>
     <div class="meta" id="ptMeta"></div>
-    <button class="iqpill" id="iqSet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
     <button class="iqpill" id="psetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span id="psetBtnT"></span></button>
   </div></div>
   <button type="button" class="rTog tab c2" data-fold="dkSec" aria-expanded="false" aria-controls="dkSec"><span id="dkSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -797,6 +799,7 @@
   <div class="fold" id="setSec" hidden>
   <div class="optRow lookRow"><span data-t="lookL"></span><div class="seg" id="lookSeg" role="radiogroup"><button type="button" data-look="auto" data-t="lookAuto"></button><button type="button" data-look="day" data-t="lookDay"></button><button type="button" data-look="night" data-t="lookNight"></button></div></div>
   <div class="tiles">
+    <button class="tile" id="carIosBtn" type="button" style="grid-column:1/-1" hidden><span id="carIosT"></span></button>
     <button class="tile" id="instBtn" type="button" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></span><span data-t="instT"></span></button>
   </div>
   </div>
@@ -833,15 +836,35 @@
   <div class="sheet">
     <div style="display:flex;align-items:center;justify-content:space-between"><h2 id="psetH" style="margin:0"></h2><button class="big alt" id="psetX" style="width:auto;margin:0;padding:8px 14px" aria-label="إغلاق"><svg class="xc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
   <div class="pset">
-    <p class="pwarn" id="psetWarn"></p>
+    <div class="psG" id="psAlT"></div>
+    <button class="wideBtn" id="notifBtn" type="button"></button>
+    <div id="alSub">
+  <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
+  <div id="alRows"></div>
+    </div>
+    <div class="psG" id="psXT"></div>
+    <div id="alExtra"></div>
+    <div class="psG" id="psIqT"></div>
+    <button class="iqpill" id="iqSet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
+    <div class="psBox" id="psTemp"></div>
+    <div class="psG" id="psCalcT"></div>
+    <div class="psBox" id="psMethod"></div>
     <div class="tiles2">
     <button class="tile tl" id="calcSet" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span id="calcSetT"></span></button>
     </div>
-    <button class="wideBtn" id="notifBtn" type="button"></button>
-    <button class="wideBtn" id="fastBtn" type="button"></button>
-  <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
-  <div id="alRows"></div>
+    <p class="pwarn" id="psetWarn"></p>
+    <button class="wideBtn" id="fastBtn" type="button" hidden></button>
   </div>
+  </div>
+</div>
+<!-- iPhone: link the phone with the car using Apple's «Shortcuts» app (riding dua + adhkar on connect) -->
+<div class="modal" id="carIosModal" hidden>
+  <div class="sheet">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 id="carIosH" style="margin:0;flex:1"></h2><button class="big alt" id="carIosX" type="button" style="width:auto;margin:0;padding:8px 14px" aria-label="إغلاق"><svg class="xc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
+    <p id="carIosP" style="line-height:1.8;font-weight:700"></p>
+    <ol id="carIosL" style="line-height:2;font-weight:700;padding-inline-start:22px"></ol>
+    <p id="carIosN" class="psBox" style="font-weight:700"></p>
+    <a class="big" id="carIosGo" href="shortcuts://" style="display:block;text-align:center;text-decoration:none"></a>
   </div>
 </div>
 <div class="modal" id="cityModal" hidden>
@@ -962,7 +985,7 @@
 
 <div class="modal" id="dkModal" hidden>
   <div class="sheet">
-    <h2 id="dkTitle"></h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 id="dkTitle" style="margin:0;flex:1"></h2><button class="big alt" id="dkX" type="button" style="width:auto;margin:0;padding:8px 14px" aria-label="إغلاق"><svg class="xc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
     <button type="button" class="dkPlay" id="dkPlay"></button>
     <audio id="dkAudio" preload="none"></audio>
     <div id="dkList"></div>
@@ -1710,8 +1733,13 @@ function prayerTimes(lat, lng, labelKey){
     try { $("dHijri").textContent = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale.replace("-u-nu-latn",""))+"-u-ca-islamic-umalqura"+(lang==="ar"?"-nu-latn":""),{day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
     $("dGreg").textContent = n.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale + "-u-ca-gregory", {day:"numeric",month:"long",year:"numeric"});
     const mLbl = lang === "ar" ? "طريقة الحساب المعتمدة:" : lang === "en" ? "Calculation method:" : L().method;
-    $("ptMeta").innerHTML = (hj2 ? "<b>" + esc(hj2) + "</b><br>" : "") + "<b>" + esc(gr2) + "</b><br>" + esc(mLbl + " " + L().methods[mt.m]) + (labelKey === "byRiyadhHint" ? "<br>" + esc(L()[labelKey]) : "") +
-      `<br><a href="#" class="wSw" onclick="wCycle();return false">${esc(X("درجة الحرارة: ", "Temperature: ") + (wMode() === "f" ? X("فهرنهايت °F", "Fahrenheit °F") : wMode() === "off" ? X("مخفية", "hidden") : X("مئوية °C", "Celsius °C")) + X(" · اضغط للتغيير", " · tap to change"))}</a>`;
+    // Method and temperature now live in «إعدادات الصلاة والتنبيهات» (10 Dec 2026)
+    const meta1 = (hj2 ? "<b>" + esc(hj2) + "</b><br>" : "") + "<b>" + esc(gr2) + "</b>";
+    if ($("ptMeta").innerHTML !== meta1) $("ptMeta").innerHTML = meta1;
+    const pm = esc(mLbl + " " + L().methods[mt.m]) + (labelKey === "byRiyadhHint" ? "<br>" + esc(L()[labelKey]) : "");
+    if ($("psMethod") && $("psMethod").innerHTML !== pm) $("psMethod").innerHTML = pm;
+    const pt = `<a href="#" class="wSw" onclick="wCycle();return false">${esc(X("درجة الحرارة بجانب كل صلاة: ", "Temperature next to each prayer: ") + (wMode() === "f" ? X("فهرنهايت °F", "Fahrenheit °F") : wMode() === "off" ? X("مخفية", "hidden") : X("مئوية °C", "Celsius °C")) + X(" · اضغط للتغيير", " · tap to change"))}</a>`;
+    if ($("psTemp") && $("psTemp").innerHTML !== pt) $("psTemp").innerHTML = pt;
     wLoad(lat, lng);
   };
   render();
@@ -1764,6 +1792,10 @@ const ar = () => lang === "ar";
 function psetTexts(){
   const a = lang === "ar", r = (L().trRule || T.en.trRule);
   $("psetH").textContent = $("psetBtnT").textContent = a ? "إعدادات الصلاة والتنبيهات" : "Prayer settings and alerts";
+  $("psAlT").textContent = a ? "🔔 التنبيهات" : "🔔 Alerts";
+  $("psXT").textContent = a ? "☀️ الضحى و🌙 قيام الليل" : "☀️ Duha and 🌙 night prayer";
+  $("psIqT").textContent = a ? "⏱ الإقامة ودرجة الحرارة" : "⏱ Iqama and temperature";
+  $("psCalcT").textContent = a ? "⚙️ طريقة الحساب" : "⚙️ Calculation method";
   $("hisnT").textContent = a ? "حصن المسلم" : "Hisn al-Muslim";
   $("timesSecT").textContent = a ? "أوقات الصلاة" : "Prayer times";
   $("conSecT").textContent = a ? "تواصل معنا" : "Contact us";
@@ -2137,6 +2169,8 @@ function notifBtnText(){
   const on = IOS_APP ? iosOn() : (notifOn && notifOK() && Notification.permission === "granted");
   b.textContent = on ? L().nOff : L().nOn;
   b.title = L().nHint;
+  // Main switch: the list for each prayer shows only when alerts are on
+  if ($("alSub")) $("alSub").hidden = !on;
 }
 function showNotif(title, tag, body){
   const opt = { body: body || L().nBody, icon: "/icon-192.png", badge: "/icon-192.png", tag: tag, lang: (X("ar", "en")), dir: (X("rtl", "ltr")), vibrate: [200, 100, 200] };
@@ -2200,7 +2234,7 @@ async function toggleNotif(){
 if ($("notifBtn")) $("notifBtn").addEventListener("click", toggleNotif);
 
 // Monday and Thursday fasting: a separate reminder, the night before at 9 pm
-var fastOn = false; try { fastOn = localStorage.getItem("fastRem") === "1"; } catch(_){}
+var fastOn = false; // Mon/Thu reminder removed 10 Dec 2026
 function fastBtnText(){
   const b = $("fastBtn"); if (!b) return;
   const on = fastOn && notifOK() && Notification.permission === "granted", a = lang === "ar";
@@ -2256,7 +2290,7 @@ $("lookSeg").addEventListener("click", e => { const b = e.target.closest("[data-
 function alRows(){
   const box = $("alRows"); if (!box) return;
   const ar = lang === "ar", am = afterMin();
-  const kinds = [["pre", ar ? "قبل الأذان" : "Before adhan"], ["adhan", ar ? "عند الأذان" : "At adhan"],
+  const kinds = [["pre", ar ? "قبل الأذان" : "Before adhan"], ["adhan", ar ? "مع الأذان" : "At adhan"],
     ["after", ar ? "بعد الأذان" : "After adhan"], ["iq", ar ? "عند الإقامة" : "At iqama"]];
   box.innerHTML = "";
   // Minutes after adhan (7 by default)
@@ -2290,25 +2324,27 @@ function alRows(){
       card.append(line(L().names[p], chk(cdOn(p), v => { try { localStorage.setItem("cd_" + p, v ? "1" : "0"); } catch(_){} }),
         minSel([5,10,15,20,30,45,60,90,120,180], cdMin(p), v => v + (ar ? " د" : " min"), v => { try { localStorage.setItem("cdm_" + p, v); } catch(_){} })));
     box.append(card); }
-  // 2) Four alerts, each with the five prayers
-  for (const [k, label] of kinds) {
-    ttl(label);
+  // 2) Each prayer has its own 4 alerts (before adhan, at adhan, after adhan, at iqama)
+  for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
+    ttl(L().names[p]);
     const card = document.createElement("div"); card.className = "alCard";
-    for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"])
-      card.append(line(L().names[p], chk(alOn(k, p), v => { try { localStorage.setItem("al_" + p + "_" + k, v ? "1" : "0"); } catch(_){} }), sndSel(k, p)));
+    for (const [k, label] of kinds)
+      card.append(line(label, chk(alOn(k, p), v => { try { localStorage.setItem("al_" + p + "_" + k, v ? "1" : "0"); } catch(_){} }), sndSel(k, p)));
     box.append(card);
   }
-  // 3) Duha  4) Night prayer
-  ttl(ar ? "☀️ صلاة الضحى" : "☀️ Duha prayer");
+  // 3) Duha  4) Night prayer: own sections (shown even when the main switch is off)
+  const xb = $("alExtra") || box; xb.innerHTML = "";
+  const ttl2 = t => { const h = document.createElement("div"); h.className = "alH"; h.style.marginTop = "10px"; h.textContent = t; xb.append(h); };
+  ttl2(ar ? "☀️ صلاة الضحى" : "☀️ Duha prayer");
   { const card = document.createElement("div"); card.className = "alCard";
     card.append(line(ar ? "بعد الشروق" : "After sunrise", chk(xOn("duha"), v => { try { localStorage.setItem("x_duha", v ? "1" : "0"); } catch(_){} }),
       minSel([15,20,25,30,45,60,90,120,180], duhaMin(), v => v + (ar ? " د" : " min"), v => { try { localStorage.setItem("duhaMin", v); } catch(_){} }), sndSel("x_duha", "x")));
-    box.append(card); }
-  ttl(ar ? "🌙 قيام الليل" : "🌙 Night prayer (Qiyam)");
+    xb.append(card); }
+  ttl2(ar ? "🌙 قيام الليل" : "🌙 Night prayer (Qiyam)");
   { const card = document.createElement("div"); card.className = "alCard";
     card.append(line(ar ? "الوقت" : "Time", chk(xOn("qiyam"), v => { try { localStorage.setItem("x_qiyam", v ? "1" : "0"); } catch(_){} }),
       minSel([0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : "Last third") : (ar ? "قبل الفجر " + v + " د" : v + " min before Fajr"), v => { try { localStorage.setItem("qiyamMin", v); } catch(_){} }), sndSel("x_qiyam", "x")));
-    box.append(card); }
+    xb.append(card); }
 }
 alRows();
 $("preSel").value = String(preMin());
@@ -2323,6 +2359,30 @@ function closeOnBackdrop(id){ $(id).addEventListener("click", e => { if (e.targe
 ["iqModal","addModal","qrModal","gmModal","langModal","radioModal","islamModal"].forEach(closeOnBackdrop);
 const SITE = "https://masjid.gomshoa.com/";
 const track = (name, p) => { try { if (window.gtag) gtag("event", name, p || {}); } catch(_){} };
+
+// ---------- iPhone app: link with the car (Apple «Shortcuts» automation) ----------
+function carIosTexts(){
+  const a = lang === "ar";
+  $("carIosT").textContent = a ? "🚗 ربط الجوال بالسيارة (دعاء الركوب والأذكار)" : "🚗 Link the phone with the car (riding dua and adhkar)";
+  $("carIosH").textContent = a ? "ربط الجوال بالسيارة" : "Link the phone with the car";
+  $("carIosP").textContent = a ? "آيفون لا يسمح للتطبيق أن يعرف وحده متى اتصل الجوال بالسيارة. اعملها مرة واحدة من تطبيق «الاختصارات» في جوالك، وبعدها يشتغل دعاء الركوب ثم أذكار الصباح أو المساء تلقائياً عند الاتصال بالسيارة."
+    : "iPhone does not let an app know by itself when the phone joins the car. Set it up once in the «Shortcuts» app, then the riding dua and the morning or evening adhkar play by themselves when you connect.";
+  const steps = a ? ["افتح تطبيق «الاختصارات» (Shortcuts).", "اضغط «الأتمتة» في الأسفل، ثم زر (+).",
+      "اختر «CarPlay»، أو «Bluetooth» ثم اختر سيارتك.", "اختر «عند الاتصال»، ثم «تشغيل فوراً».",
+      "اضغط «اختصار جديد فارغ» ← «إضافة إجراء»، وابحث عن «أقرب مسجد».", "اختر «دعاء الركوب»، ثم اضغط «تم»."]
+    : ["Open the «Shortcuts» app.", "Tap «Automation» at the bottom, then (+).", "Choose «CarPlay», or «Bluetooth» and pick your car.",
+      "Choose «Is Connected», then «Run Immediately».", "Tap «New Blank Shortcut» → «Add Action», and search «Aqrab Masjid».", "Choose «Riding dua», then tap «Done»."];
+  $("carIosL").innerHTML = steps.map(t => "<li>" + esc(t) + "</li>").join("");
+  $("carIosN").textContent = a ? "💡 تقدر تجربه الآن: قل «يا سيري، دعاء الركوب في أقرب مسجد»." : "💡 Try it now: say «Hey Siri, riding dua in Aqrab Masjid».";
+  $("carIosGo").textContent = a ? "فتح تطبيق الاختصارات" : "Open the Shortcuts app";
+}
+if ($("carIosBtn")) {
+  if (IOS_APP) $("carIosBtn").hidden = false;
+  carIosTexts();
+  $("carIosBtn").addEventListener("click", () => { carIosTexts(); $("carIosModal").hidden = false; });
+  $("carIosX").addEventListener("click", () => $("carIosModal").hidden = true);
+  closeOnBackdrop("carIosModal");
+}
 
 // ---------- Add a mosque ----------
 // Map pin picker (Leaflet + OpenStreetMap), loaded only when the form opens
@@ -2626,6 +2686,7 @@ $("adhkarBtn").addEventListener("click", () => {
   $("dkModal").hidden = false; track("adhkar_open");
 });
 $("dkClose").addEventListener("click", () => { dkStop(); $("dkModal").hidden = true; });
+$("dkX").addEventListener("click", () => { dkStop(); $("dkModal").hidden = true; });
 closeOnBackdrop("dkModal");
 
 // ---------- Recommended Quran apps: App Store on iPhone, Google Play elsewhere ----------
@@ -2638,7 +2699,7 @@ function apply(){
   try { calcTexts(); } catch(_){}
   try { $("verLine").textContent = X("الإصدار", "Version") + " " + SITE_VER + " (" + X("تحديث", "update") + " " + SITE_BUILD + ")"; } catch(_){}
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = L()[e.dataset.t] ?? T.en[e.dataset.t]);
-  try { alRows(); rRecText(); fastBtnText(); waLinks(); [...$("preSel").options].forEach(o => o.textContent = o.value + " " + L().minW); if (!$("radioModal").hidden) drawFav(); } catch(_){}
+  try { alRows(); rRecText(); fastBtnText(); waLinks(); try { carIosTexts(); } catch(_){} [...$("preSel").options].forEach(o => o.textContent = o.value + " " + L().minW); if (!$("radioModal").hidden) drawFav(); } catch(_){}
   $("langBtn").textContent = lang.toUpperCase() + " ▾";
   if ($("modeBtn")) setMode(document.body.classList.contains("drive"));
   document.title = lang==="ar" ? "أقرب مسجد – ومواقيت الصلاة" : L().title + " – " + (lang==="en" ? "Prayer Times" : L().prayerH);
@@ -2654,7 +2715,7 @@ function apply(){
 const RADIOS = [{k:"radioQ", url:"https://stream.radiojar.com/0tpy1h0kxtzuv"}, {k:"radioS", url:"https://radiosunna.radioca.st/stream"},
   {k:"rSabah", url:"https://backup.qurango.net/radio/athkar_sabah"}, {k:"rMasa", url:"https://backup.qurango.net/radio/athkar_masa"},
   {k:"rUrdu", url:"https://backup.qurango.net/radio/translation_quran_urdu_basit"}, {k:"rEs", url:"https://backup.qurango.net/radio/translation_quran_spanish_afs"}, {k:"rFr", url:"https://backup.qurango.net/radio/translation_quran_french"},
-  {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}, {k:"rNidaa", url:"https://edge.taghtia.com/sa/14.m3u8", alt:["https://stream.radiojar.com/59096z743d0uv", "https://live.kwikmotion.com/sbrksanedaradiolive/srpksanedaradio/playlist.m3u8"]}];
+  {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}];
 // Station name in the page language (new stations may have only Arabic and English names)
 function rLabel(t, k){ return t[k] || (lang === "ar" ? T.ar[k] : T.en[k]) || T.ar[k] || ""; }
 const R_PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
