@@ -52,7 +52,7 @@ enum Alerts {
                 content.title = "⌚ إقامة \(t.prayer.ar) بعد \(left) د"
             } else if type == "iqama" {
                 let left = Int((t.iqama.timeIntervalSince(at) / 60).rounded())
-                content.title = left > 0 ? "إقامة \(t.prayer.ar) بعد \(left) د" : "حان وقت إقامة \(t.prayer.ar)"
+                content.title = left > 0 ? "تبقى على إقامة صلاة \(t.prayer.ar) \(left) دقيقة" : "حان وقت إقامة \(t.prayer.ar)"
             } else {
                 content.title = "حان الآن وقت أذان \(t.prayer.ar)"
             }
@@ -60,7 +60,8 @@ enum Alerts {
             if let m = nearest, MosqueRepo.distanceKm(loc.lat, loc.lng, m.lat, m.lng) <= 5 {
                 body = "أقرب مسجد: \(m.name) على بعد \(MosqueRepo.fmtDistance(m.distKm))"
             }
-            content.body = body + " · الإقامة \(PrayerCalc.fmtTime(t.iqama))"
+            // After adhan: only «تبقى على إقامة صلاة …», no other text
+            content.body = type == "iqama" ? "" : body + " · الإقامة \(PrayerCalc.fmtTime(t.iqama))"
             // "near" has no sound: only a tap on the Apple Watch (or a quiet banner on the iPhone)
             // Plain beeps option (no music): 2 beeps at adhan, 3 for the iqama reminder
             let beeps = UserDefaults.standard.bool(forKey: "beeps")

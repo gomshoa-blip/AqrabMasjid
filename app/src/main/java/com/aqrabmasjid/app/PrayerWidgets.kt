@@ -70,7 +70,7 @@ object PrayerWidgets {
                 t.prayer, t.adhan)
         } else if (t.iqama > now) {
             Now(L.t("دخل وقت صلاة", "It is now time for"), t.pname, t.adhan, t.iqama,
-                t.iqama, L.t("تبقى على الإقامة", "Time left to iqama"), t.prayer, t.iqama)
+                t.iqama, L.t("تبقى على إقامة صلاة ${t.pname}", "Time left to iqama"), t.prayer, t.iqama)
         } else {
             Now(L.t("أقيمت الصلاة", "Prayer has started"), t.pname, t.adhan, t.iqama,
                 null, "", t.prayer, maxOf(t.adhan, t.iqama) + 10 * MIN)
