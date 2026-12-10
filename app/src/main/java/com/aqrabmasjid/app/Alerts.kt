@@ -479,17 +479,18 @@ object Alerts {
         val jumuah = prayer == Prayer.DHUHR &&
             java.util.Calendar.getInstance().apply { timeInMillis = adhan }.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY
         if (!jumuah && iqama > now) {
+            // After adhan: only «تبقى على إقامة صلاة الفجر» and a red mm:ss counter, no other text
+            val head = L.t("تبقى على إقامة صلاة ${pn(prayer, adhan)}", "${pn(prayer, adhan)} iqama in")
             nb.setShowWhen(false)
-                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setContentTitle(head).setContentText(null).setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .also {
-                    val head = if (type == "iqama") title else null
-                    val v = countdownViews(c, prayer, adhan, iqama, L.t("متبقي للإقامة", "to iqama"),
-                        L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"), head)
+                    val v = countdownViews(c, prayer, adhan, iqama, "", "", head)
+                    v.setViewVisibility(R.id.nSub, android.view.View.GONE)
+                    v.setTextColor(R.id.nChrono, android.graphics.Color.parseColor("#E53935"))
+                    v.setChronometer(R.id.nChrono, android.os.SystemClock.elapsedRealtime() + (iqama - now), L.t("%s دقيقة", "%s min"), true)
+                    v.setChronometerCountDown(R.id.nChrono, true)
                     it.setCustomContentView(v)
-                    // Expanded: same countdown, with the short reminder for this prayer under it
-                    val big = countdownViews(c, prayer, adhan, iqama, L.t("متبقي للإقامة", "to iqama"), phoneText ?: text, head)
-                    big.setInt(R.id.nSub, "setMaxLines", 6)
-                    it.setCustomBigContentView(big)
+                    it.setCustomBigContentView(v)
                 }
                 // Remove the alert a few minutes after iqama
                 .setTimeoutAfter(iqama - now + 5 * MIN)
