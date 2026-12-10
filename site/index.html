@@ -841,6 +841,9 @@
     <div id="alSub">
   <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
   <div id="alRows"></div>
+    <div class="psG" id="psXT"></div>
+    <div id="alExtra"></div>
+    <div id="alCount"></div>
     </div>
     <div class="psG" id="psIqT"></div>
     <button class="iqpill" id="iqSet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
@@ -851,8 +854,6 @@
     <button class="tile tl" id="calcSet" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span id="calcSetT"></span></button>
     </div>
     <p class="pwarn" id="psetWarn"></p>
-    <div class="psG" id="psXT"></div>
-    <div id="alExtra"></div>
     <button class="wideBtn" id="fastBtn" type="button" hidden></button>
   </div>
   </div>
@@ -1793,7 +1794,7 @@ function psetTexts(){
   const a = lang === "ar", r = (L().trRule || T.en.trRule);
   $("psetH").textContent = $("psetBtnT").textContent = a ? "إعدادات الصلاة والتنبيهات" : "Prayer settings and alerts";
   $("psAlT").textContent = a ? "🔔 التنبيهات" : "🔔 Alerts";
-  $("psXT").textContent = a ? "☀️ الضحى و🌙 قيام الليل" : "☀️ Duha and 🌙 night prayer";
+  $("psXT").textContent = a ? "تنبيهات أخرى" : "Other alerts";
   $("psIqT").textContent = a ? "⏱ الإقامة ودرجة الحرارة" : "⏱ Iqama and temperature";
   $("psCalcT").textContent = a ? "⚙️ طريقة الحساب" : "⚙️ Calculation method";
   $("hisnT").textContent = a ? "حصن المسلم" : "Hisn al-Muslim";
@@ -2317,14 +2318,15 @@ function alRows(){
     s.onchange = () => { save(+s.value); iosReplan(); }; return s; };
   const chk = (on, save) => { const c = document.createElement("input"); c.type = "checkbox"; c.checked = on; c.onchange = () => { save(c.checked); iosReplan(); }; return c; };
   const line = (label, ...els) => { const l = document.createElement("label"); l.className = "alI"; const sp = document.createElement("span"); sp.textContent = label; sp.style.flex = "1"; l.append(els[0], sp, ...els.slice(1)); return l; };
-  // 1) Countdown before adhan (60 min by default)
-  ttl(ar ? "⏱ العد التنازلي قبل الأذان" : "⏱ Countdown before adhan");
+  // Countdown before adhan (60 min by default): last, after the 5 prayers and the other alerts
+  const cb = $("alCount") || box; cb.innerHTML = "";
+  { const h = document.createElement("div"); h.className = "alH"; h.style.marginTop = "14px"; h.textContent = ar ? "⏱ العد التنازلي قبل الأذان" : "⏱ Countdown before adhan"; cb.append(h); }
   { const card = document.createElement("div"); card.className = "alCard";
     for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"])
       card.append(line(L().names[p], chk(cdOn(p), v => { try { localStorage.setItem("cd_" + p, v ? "1" : "0"); } catch(_){} }),
         minSel([5,10,15,20,30,45,60,90,120,180], cdMin(p), v => v + (ar ? " د" : " min"), v => { try { localStorage.setItem("cdm_" + p, v); } catch(_){} })));
-    box.append(card); }
-  // 2) Each prayer has its own 4 alerts (before adhan, at adhan, after adhan, at iqama)
+    cb.append(card); }
+  // 1) Each prayer has its own 4 alerts (before adhan, at adhan, after adhan, at iqama)
   for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
     ttl(L().names[p]);
     const card = document.createElement("div"); card.className = "alCard";
@@ -2332,18 +2334,13 @@ function alRows(){
       card.append(line(label, chk(alOn(k, p), v => { try { localStorage.setItem("al_" + p + "_" + k, v ? "1" : "0"); } catch(_){} }), sndSel(k, p)));
     box.append(card);
   }
-  // 3) Duha  4) Night prayer: own sections (shown even when the main switch is off)
+  // 2) Other alerts: Duha and night prayer in one card. Each is one alert: on/off + time only.
   const xb = $("alExtra") || box; xb.innerHTML = "";
-  const ttl2 = t => { const h = document.createElement("div"); h.className = "alH"; h.style.marginTop = "10px"; h.textContent = t; xb.append(h); };
-  ttl2(ar ? "☀️ صلاة الضحى" : "☀️ Duha prayer");
   { const card = document.createElement("div"); card.className = "alCard";
-    card.append(line(ar ? "بعد الشروق" : "After sunrise", chk(xOn("duha"), v => { try { localStorage.setItem("x_duha", v ? "1" : "0"); } catch(_){} }),
-      minSel([15,20,25,30,45,60,90,120,180], duhaMin(), v => v + (ar ? " د" : " min"), v => { try { localStorage.setItem("duhaMin", v); } catch(_){} }), sndSel("x_duha", "x")));
-    xb.append(card); }
-  ttl2(ar ? "🌙 قيام الليل" : "🌙 Night prayer (Qiyam)");
-  { const card = document.createElement("div"); card.className = "alCard";
-    card.append(line(ar ? "الوقت" : "Time", chk(xOn("qiyam"), v => { try { localStorage.setItem("x_qiyam", v ? "1" : "0"); } catch(_){} }),
-      minSel([0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : "Last third") : (ar ? "قبل الفجر " + v + " د" : v + " min before Fajr"), v => { try { localStorage.setItem("qiyamMin", v); } catch(_){} }), sndSel("x_qiyam", "x")));
+    card.append(line(ar ? "☀️ صلاة الضحى" : "☀️ Duha prayer", chk(xOn("duha"), v => { try { localStorage.setItem("x_duha", v ? "1" : "0"); } catch(_){} }),
+      minSel([15,20,25,30,45,60,90,120,180], duhaMin(), v => (ar ? "بعد الشروق " + v + " د" : v + " min after sunrise"), v => { try { localStorage.setItem("duhaMin", v); } catch(_){} })));
+    card.append(line(ar ? "🌙 قيام الليل" : "🌙 Night prayer", chk(xOn("qiyam"), v => { try { localStorage.setItem("x_qiyam", v ? "1" : "0"); } catch(_){} }),
+      minSel([0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : "Last third") : (ar ? "قبل الفجر " + v + " د" : v + " min before Fajr"), v => { try { localStorage.setItem("qiyamMin", v); } catch(_){} })));
     xb.append(card); }
 }
 alRows();

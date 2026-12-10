@@ -2804,11 +2804,29 @@ class MainActivity : Activity() {
         // 1) Alerts: main switch; when on, the alerts list (each prayer has 4 alerts) and sound show under it
         pg.addView(groupTitle(L.t("التنبيهات", "Alerts")), tlp())
         alertViews.forEach { v -> detach(v); pg.addView(v, lp(10)) }
+        // 2) Other alerts (Duha, night prayer): right after the 5 prayers, on the same page.
+        //    Each one is a single alert: on/off + its time. Nothing else inside it.
+        val otherTitle = groupTitle(L.t("تنبيهات أخرى", "Other alerts"))
+        pg.addView(otherTitle, tlp())
+        val duhaRow = oneAlertRow(L.t("☀️ صلاة الضحى", "☀️ Duha prayer"), "g_duha",
+            { Gentle.duhaOn(this) }, { L.t("بعد الشروق ${Gentle.duhaMin(this)} د", "${Gentle.duhaMin(this)} min after sunrise") }) { refresh ->
+            minPick(L.t("الضحى: بعد الشروق بكم دقيقة؟", "Duha: how many minutes after sunrise?"), 15, 300, Gentle.duhaMin(this), null) {
+                Gentle.setDuhaMin(this, it); Gentle.schedule(this); refresh() }
+        }
+        val nightLbl = { v: Int -> if (v == 0) L.t("بداية الثلث الأخير", "Start of last third") else L.t("قبل الفجر $v د", "$v min before Fajr") }
+        val nightRow = oneAlertRow(L.t("🌙 قيام الليل", "🌙 Night prayer"), "g_third",
+            { Gentle.thirdOn(this) }, { nightLbl(Gentle.thirdMin(this)) }) { refresh ->
+            minPick(L.t("وقت تنبيه قيام الليل", "Night prayer alert time"), 0, 30, Gentle.thirdMin(this) / 10, { nightLbl(it * 10) }) {
+                Gentle.setThirdMin(this, it * 10); refresh() }
+        }
+        pg.addView(duhaRow, lp(10)); pg.addView(nightRow, lp(10))
+        val otherViews = listOf(otherTitle, duhaRow, nightRow)
         fun syncAlerts() {
             val on = Prefs.alertsOn(this)
             // The page is in a dialog: findViewById cannot see these views, so use the saved views
             alertViews.getOrNull(0)?.visibility = View.VISIBLE
             alertViews.drop(1).forEach { it?.visibility = if (on) View.VISIBLE else View.GONE }
+            otherViews.forEach { it.visibility = if (on) View.VISIBLE else View.GONE }
         }
         syncAlerts()
         alertsSync = { syncAlerts() }
@@ -2832,12 +2850,47 @@ class MainActivity : Activity() {
             textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#E67E6E"))
         }, lp(10))
         // 5) Not every day: suhoor, Duha, night prayer, gentle reminders — at the end (5 daily prayers come first)
-        pg.addView(groupTitle(L.t("السحور والضحى وقيام الليل", "Suhoor, Duha and night prayer")), tlp())
-        suhoorV?.let { detach(it); pg.addView(it, lp(10)) }
-        pg.addView(pgRow(L.t("☀️ تنبيه صلاة الضحى  ›", "☀️ Duha prayer alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "duha")) }, lp(10))
-        pg.addView(pgRow(L.t("🌙 تنبيه قيام الليل  ›", "🌙 Night prayer (Qiyam) alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "night")) }, lp(10))
+        if (suhoorV != null) {
+            pg.addView(groupTitle(L.t("السحور", "Suhoor")), tlp())
+            detach(suhoorV); pg.addView(suhoorV, lp(10))
+        }
         holder.addView(pg)
     }
+    /** One simple alert row (Duha / night prayer): name, time button, on/off switch. */
+    private fun oneAlertRow(name: String, key: String, isOn: () -> Boolean, timeText: () -> String,
+                            pickTime: (refresh: () -> Unit) -> Unit): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_surface); setPadding(dp(16), dp(10), dp(12), dp(10))
+        }
+        row.addView(TextView(this).apply {
+            text = name; textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        val chip = TextView(this).apply {
+            textSize = 13f; maxLines = 1; setTextColor(getColor(R.color.accent_text)); setBackgroundResource(R.drawable.bg_btn_outline)
+            setPadding(dp(10), dp(6), dp(10), dp(6)); isClickable = true
+        }
+        fun refresh() { chip.text = timeText(); chip.alpha = if (isOn()) 1f else 0.45f }
+        chip.setOnClickListener { pickTime { refresh() } }
+        row.addView(chip, LinearLayout.LayoutParams(-2, -2).also { it.marginEnd = dp(8) })
+        row.addView(android.widget.Switch(this).apply {
+            isChecked = isOn()
+            setOnCheckedChangeListener { _, v -> Gentle.set(this@MainActivity, key, v); refresh() }
+        })
+        refresh()
+        return row
+    }
+
+    private fun minPick(title: String, min: Int, max: Int, cur: Int, label: ((Int) -> String)?, save: (Int) -> Unit) {
+        val np = android.widget.NumberPicker(this).apply {
+            minValue = min; maxValue = max; value = cur.coerceIn(min, max); wrapSelectorWheel = false
+            if (label != null) displayedValues = (min..max).map(label).toTypedArray()
+        }
+        android.app.AlertDialog.Builder(this).setTitle(title).setView(np)
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> save(np.value) }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+    }
+
     /** Hidden box: the prayer settings page waits here when it is not on screen. */
     private var hiddenBox: ViewGroup? = null
 

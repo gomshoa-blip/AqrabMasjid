@@ -86,10 +86,9 @@ class AlertsActivity : Activity() {
             root.addView(text(L.t("لكل صلاة 4 تنبيهات. اضغط على النغمة لتسمعها قبل الحفظ.", "Each prayer has 4 alerts. Tap a sound to hear it before saving."),
                 13f, R.color.text_hint, false).apply { setPadding(dp(4), dp(10), dp(4), 0) })
             for (p in Prayer.values()) prayerCard(p)
+            otherSection()
             countSection()
         }
-        duhaSection()
-        nightSection()
         silentSection()
         watchSection()
     }
@@ -152,43 +151,43 @@ class AlertsActivity : Activity() {
         root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
     }
 
-    /** Duha alert: the user picks the time (minutes after sunrise) and the sound. */
-    private fun duhaSection() {
+    /** Second part: other alerts (Duha, night prayer) in one card. Each one is a single alert. */
+    private fun otherSection() {
+        val c = card(L.t("تنبيهات أخرى", "Other alerts"),
+            L.t("تنبيه واحد لكل صلاة: شغّل أو أوقف، واختر الوقت", "One alert each: on/off and pick the time"))
+        duhaRow(c); nightRow(c)
+        root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
+        duhaCard = c; nightCard = c
+    }
+
+    private fun duhaRow(c: LinearLayout) {
         val a = this
-        val c = card(L.t("☀️ صلاة الضحى", "☀️ Duha prayer"), L.t("حدد وقت التنبيه بعد الشروق والنغمة", "Pick the alert time after sunrise and the sound"))
         val on = Gentle.duhaOn(a)
         c.addView(LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
-            addView(text(L.t("الضحى", "Duha"), 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(text(L.t("☀️ صلاة الضحى", "☀️ Duha"), 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
             addView(chip(L.t("بعد الشروق ${Gentle.duhaMin(a)} د", "${Gentle.duhaMin(a)} min after sunrise"), on) {
                 pickMin(L.t("الضحى: بعد الشروق بكم دقيقة؟", "Duha: how many minutes after sunrise?"), 15, 300, Gentle.duhaMin(a)) { Gentle.setDuhaMin(a, it); Gentle.schedule(a) }
             })
-            addView(chip(toneName(Prefs.extraTone(a, "duha")), on) { extraToneDialog("duha", L.t("الضحى", "Duha")) })
             addView(Switch(a).apply { isChecked = on; setOnCheckedChangeListener { _, v -> Gentle.set(a, "g_duha", v); build() } })
         })
-        root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
-        duhaCard = c
     }
 
     /** Night prayer (قيام الليل): start of the last third, or the user's minutes before Fajr. */
-    private fun nightSection() {
+    private fun nightRow(c: LinearLayout) {
         val a = this
-        val c = card(L.t("🌙 قيام الليل", "🌙 Night prayer (Qiyam)"), L.t("حدد وقت التنبيه: بداية الثلث الأخير، أو قبل الفجر بعدد دقائق تختاره", "Pick the alert time: start of the last third, or minutes before Fajr"))
         val on = Gentle.thirdOn(a)
         val m = Gentle.thirdMin(a)
         val lbl = { v: Int -> if (v == 0) L.t("بداية الثلث الأخير", "Start of last third") else L.t("قبل الفجر $v د", "$v min before Fajr") }
         c.addView(LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
-            addView(text(L.t("القيام", "Qiyam"), 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(text(L.t("🌙 قيام الليل", "🌙 Qiyam"), 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
             addView(chip(lbl(m), on) {
                 // 0 = last third, then 10..300 minutes before Fajr in steps of 10
                 pickMin(L.t("وقت تنبيه قيام الليل", "Night prayer alert time"), 0, 30, m / 10, { lbl(it * 10) }) { Gentle.setThirdMin(a, it * 10) }
             })
-            addView(chip(toneName(Prefs.extraTone(a, "third")), on) { extraToneDialog("third", L.t("قيام الليل", "Qiyam")) })
             addView(Switch(a).apply { isChecked = on; setOnCheckedChangeListener { _, v -> Gentle.set(a, "g_third", v); build() } })
         })
-        root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
-        nightCard = c
     }
 
     private fun extraToneDialog(k: String, name: String) {
