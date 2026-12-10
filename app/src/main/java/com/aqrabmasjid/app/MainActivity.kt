@@ -2836,7 +2836,6 @@ class MainActivity : Activity() {
         suhoorV?.let { detach(it); pg.addView(it, lp(10)) }
         pg.addView(pgRow(L.t("☀️ تنبيه صلاة الضحى  ›", "☀️ Duha prayer alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "duha")) }, lp(10))
         pg.addView(pgRow(L.t("🌙 تنبيه قيام الليل  ›", "🌙 Night prayer (Qiyam) alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "night")) }, lp(10))
-        pg.addView(pgRow(L.t("🌿 تذكيرات لطيفة: يومي، آخر ساعة من الجمعة  ›", "Gentle reminders: daily, last hour of Friday  ›")) { gentleDialog() }, lp(10))
         holder.addView(pg)
     }
     /** Hidden box: the prayer settings page waits here when it is not on screen. */
