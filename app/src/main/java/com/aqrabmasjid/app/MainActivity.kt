@@ -2692,7 +2692,8 @@ class MainActivity : Activity() {
         val contactTitle = findViewById<View>(R.id.tvGrpContact)
         val contactRow = findViewById<View>(R.id.btnWaHelp).parent as ViewGroup
         val shareRow = findViewById<View>(R.id.tileShare).parent as ViewGroup
-        val ids = listOf(R.id.switchAlerts, R.id.switchSuhoor, R.id.btnPreMin, R.id.btnTone)
+        val ids = listOf(R.id.switchAlerts, R.id.btnPreMin, R.id.btnTone)
+        val suhoorV: View? = findViewById(R.id.switchSuhoor)
         val alertViews = ids.map { findViewById<View>(it) }
         val carBoxV = findViewById<View>(R.id.switchCarDua).parent as View
         val themeV = (0 until home.childCount).map { home.getChildAt(it) }.firstOrNull { it is LinearLayout && it.findViewById<View>(R.id.btnTheme) == null && home.indexOfChild(it) == home.indexOfChild(findViewById(R.id.btnTheme)) - 1 }
@@ -2807,15 +2808,10 @@ class MainActivity : Activity() {
             val on = Prefs.alertsOn(this)
             // The page is in a dialog: findViewById cannot see these views, so use the saved views
             alertViews.getOrNull(0)?.visibility = View.VISIBLE
-            alertViews.drop(2).forEach { it?.visibility = if (on) View.VISIBLE else View.GONE }
+            alertViews.drop(1).forEach { it?.visibility = if (on) View.VISIBLE else View.GONE }
         }
         syncAlerts()
         alertsSync = { syncAlerts() }
-        // 2) Duha and night prayer: own sections (time and sound inside the alerts page)
-        pg.addView(groupTitle(L.t("الضحى وقيام الليل", "Duha and night prayer")), tlp())
-        pg.addView(pgRow(L.t("☀️ تنبيه صلاة الضحى  ›", "☀️ Duha prayer alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "duha")) }, lp(10))
-        pg.addView(pgRow(L.t("🌙 تنبيه قيام الليل  ›", "🌙 Night prayer (Qiyam) alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "night")) }, lp(10))
-        pg.addView(pgRow(L.t("🌿 تذكيرات لطيفة: يومي، آخر ساعة من الجمعة  ›", "Gentle reminders: daily, last hour of Friday  ›")) { gentleDialog() }, lp(10))
         // 3) Iqama, temperature
         pg.addView(groupTitle(L.t("الإقامة ودرجة الحرارة", "Iqama and temperature")), tlp())
         pg.addView(pgRow(L.t("⏱ تعديل وقت الإقامة  ›", "⏱ Change iqama time  ›")) { iqamaDialog() }, lp(10))
@@ -2835,6 +2831,12 @@ class MainActivity : Activity() {
                 "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.")
             textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#E67E6E"))
         }, lp(10))
+        // 5) Not every day: suhoor, Duha, night prayer, gentle reminders — at the end (5 daily prayers come first)
+        pg.addView(groupTitle(L.t("السحور والضحى وقيام الليل", "Suhoor, Duha and night prayer")), tlp())
+        suhoorV?.let { detach(it); pg.addView(it, lp(10)) }
+        pg.addView(pgRow(L.t("☀️ تنبيه صلاة الضحى  ›", "☀️ Duha prayer alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "duha")) }, lp(10))
+        pg.addView(pgRow(L.t("🌙 تنبيه قيام الليل  ›", "🌙 Night prayer (Qiyam) alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "night")) }, lp(10))
+        pg.addView(pgRow(L.t("🌿 تذكيرات لطيفة: يومي، آخر ساعة من الجمعة  ›", "Gentle reminders: daily, last hour of Friday  ›")) { gentleDialog() }, lp(10))
         holder.addView(pg)
     }
     /** Hidden box: the prayer settings page waits here when it is not on screen. */
