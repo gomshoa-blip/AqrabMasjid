@@ -169,7 +169,7 @@ struct ContentView: View {
             VStack(spacing: 12) {
                 if let l = loc, let st = PrayerCalc.status(lat: l.lat, lng: l.lng, now: now) {
                     nameRow(isCurrent: st.isCurrent, name: st.time.prayer.ar, adhan: st.time.adhan)
-                    countdownBox(isCurrent: st.isCurrent, adhan: st.time.adhan, iqama: st.time.iqama)
+                    countdownBox(isCurrent: st.isCurrent, adhan: st.time.adhan, iqama: st.time.iqama, name: st.time.prayer.ar)
                 } else {
                     Text("حدّث موقعك لعرض المواقيت").font(.clear(22)).foregroundColor(.white)
                 }
@@ -204,13 +204,13 @@ struct ContentView: View {
     }
 
     /// Countdown box: white to the adhan, red to the iqama.
-    private func countdownBox(isCurrent: Bool, adhan: Date, iqama: Date) -> some View {
+    private func countdownBox(isCurrent: Bool, adhan: Date, iqama: Date, name: String = "") -> some View {
         let red: Bool = isCurrent
         let toIq: TimeInterval = iqama.timeIntervalSince(now)
         let label: String
         let value: String
         if !red { label = "متبقي على الأذان"; value = clock(adhan.timeIntervalSince(now)) }
-        else if toIq > 0 { label = "تبقى على الإقامة"; value = clock(toIq) }
+        else if toIq > 0 { label = name.isEmpty ? "تبقى على الإقامة" : "تبقى على إقامة صلاة \(name)"; value = clock(toIq) }
         else { label = "أقيمت الصلاة"; value = "" }
         let fg: Color = red ? Color(red: 1, green: 0.30, blue: 0.31) : Color.white
         let bg: Color = red ? Color(red: 0.67, green: 0.08, blue: 0.12).opacity(0.18) : Color.white.opacity(0.08)
@@ -520,10 +520,10 @@ struct ContentView: View {
         // Already at the mosque: maps would send you around it to a far road
         if m.near { nearMsg = true; return }
         let walk = m.distKm <= 0.5   // close: walking directions
-        if let g = URL(string: "comgooglemaps://?daddr=\(m.lat),\(m.lng)&directionsmode=\(walk ? "walking" : "driving")"),
+        if let g = URL(string: "comgooglemaps://?daddr=\(m.lat),\(m.lng)"),
            UIApplication.shared.canOpenURL(g) {
             openURL(g)
-        } else if let a = URL(string: "http://maps.apple.com/?daddr=\(m.lat),\(m.lng)&dirflg=\(walk ? "w" : "d")") {
+        } else if let a = URL(string: "http://maps.apple.com/?daddr=\(m.lat),\(m.lng)") {
             openURL(a)
         }
     }

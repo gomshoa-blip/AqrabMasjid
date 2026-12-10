@@ -320,21 +320,15 @@ struct NearView: View {
                     NoPlace()
                 }
             }
-            // Yellow half: nearest mosque, car and walk
-            VStack(spacing: 5) {
-                Link(destination: Go.list) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "location.fill").font(.system(size: 12, weight: .bold))
-                        Text("أقرب مسجد").font(W.font(15))
-                    }
-                    .foregroundColor(W.deep)
-                    .frame(maxWidth: .infinity)
+            // Yellow half: one general search button (no car / walk) — Google Maps «مسجد» near the phone
+            Link(destination: Go.list) {
+                VStack(spacing: 8) {
+                    Text("أقرب مسجد").font(W.font(17))
+                    Image(systemName: "magnifyingglass").font(.system(size: 26, weight: .bold))
+                    Text("بحث في الخرائط").font(W.font(14))
                 }
-                // Google Maps search for «مسجد» near you (it knows far more mosques than the free map)
-                HStack(spacing: 5) {
-                    Link(destination: Go.car) { GoCell(icon: "car.fill", top: "بالسيارة", bottom: "Google Maps") }
-                    Link(destination: Go.walk) { GoCell(icon: "figure.walk", top: "مشي", bottom: "Google Maps") }
-                }
+                .foregroundColor(W.deep)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding(6)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

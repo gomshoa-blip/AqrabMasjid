@@ -70,7 +70,7 @@ object PrayerWidgets {
                 t.prayer, t.adhan)
         } else if (t.iqama > now) {
             Now(L.t("دخل وقت صلاة", "It is now time for"), t.pname, t.adhan, t.iqama,
-                t.iqama, L.t("تبقى على الإقامة", "Time left to iqama"), t.prayer, t.iqama)
+                t.iqama, L.t("تبقى على إقامة صلاة ${t.pname}", "Time left to iqama"), t.prayer, t.iqama)
         } else {
             Now(L.t("أقيمت الصلاة", "Prayer has started"), t.pname, t.adhan, t.iqama,
                 null, "", t.prayer, maxOf(t.adhan, t.iqama) + 10 * MIN)
@@ -163,17 +163,15 @@ object PrayerWidgets {
         return v
     }
 
-    /** Yellow half: car / walk open Google Maps searching «مسجد» near the phone.
+    /** Yellow half: one search button opens Google Maps searching «مسجد» near the phone.
      *  Free way: Google knows far more mosques than the free map (a mosque missing there
      *  sent a user 2.9 km away while he was inside another mosque). */
     private fun nearestInButton(v: RemoteViews, c: Context) {
         v.setOnClickPendingIntent(R.id.wGoTitle, mapsSearch(c, 405))
-        v.setTextViewText(R.id.wCarMin, L.t("بالسيارة", "By car"))
-        v.setTextViewText(R.id.wCarDist, "Google Maps")
-        v.setTextViewText(R.id.wWalkMin, L.t("مشي", "Walk"))
-        v.setTextViewText(R.id.wWalkDist, "Google Maps")
-        v.setOnClickPendingIntent(R.id.wCar, mapsSearch(c, 403))
-        v.setOnClickPendingIntent(R.id.wWalk, mapsSearch(c, 404))
+        // One general search (no car / walk): the whole yellow half opens it
+        v.setTextViewText(R.id.wSearch, L.t("🔍 بحث في الخرائط", "🔍 Search the map"))
+        v.setOnClickPendingIntent(R.id.wSearch, mapsSearch(c, 403))
+        v.setOnClickPendingIntent(R.id.wGo, mapsSearch(c, 404))
     }
 
     private fun mapsSearch(c: Context, code: Int): PendingIntent = PendingIntent.getActivity(

@@ -690,6 +690,25 @@
   .alI{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:700}
   .alI input{width:24px;height:24px;accent-color:#C9A227;flex:none}
   .alS{max-width:46%;min-height:36px;border:1.5px solid #C9A227;border-radius:10px;background:var(--sf);color:var(--tx);font:inherit;font-weight:700;padding:2px 6px}
+  /* ===== New look (Dec 2026): green + gold, cream, more space, same on every screen size ===== */
+  :root{--bg:#F7F3E8;--sf:#FFFFFF;--line:#E5D9B6;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root{--bg:#0B100D;--sf:#151C18;--line:#2A3730;--card:#18211D}}
+  body{font-size:clamp(15px,1.6vw + 10px,18px);-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+  body,button,input,select,textarea{font-family:"Tajawal",system-ui,sans-serif}
+  h1,h2,h3,.secT,.rTog.tab,.alH{font-family:"Reem Kufi","Tajawal",sans-serif;letter-spacing:0}
+  .wrap{max-width:min(720px,100%);padding:clamp(10px,3vw,20px);box-sizing:border-box}
+  img,svg,video,canvas{max-width:100%}
+  h1,h2,h3,p,a,label{overflow-wrap:break-word}
+  .card,.alCard,#acc .fold,#acc .rTog.tab{border-radius:16px}
+  .card,.alCard{border:0.5px solid var(--line);box-shadow:none}
+  .big,.go,select{min-height:44px}
+  .alS{min-height:38px}
+  .alI{gap:10px;padding:6px 0;border-bottom:0.5px solid var(--line)}
+  .alI:last-child{border-bottom:0}
+  .num,.cd,#cdV,.ltr{font-variant-numeric:tabular-nums}
+  @media (min-width:900px){.wrap{max-width:760px}}
+  @media (max-width:360px){body{font-size:14px}.wrap{padding:8px}}
+  @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -846,7 +865,7 @@
     <button class="link" id="calcReset" style="display:block;margin:10px auto 0"></button>
   </div>
 </div>
-<!-- Nearest mosques: sorted by driving minutes, ahead / behind -->
+<!-- Nearest mosques: sorted by distance; the user picks -->
 <div class="modal" id="nearModal" hidden>
   <div class="sheet" style="max-height:85vh;overflow:auto">
     <h2 id="nearH"></h2>
@@ -994,7 +1013,7 @@
 <script src="adhan.js"></script>
 <script>
 const T = {
- ar:{title:"أقرب مسجد", recT:"تطبيقات ومواقع ننصح بها", soonLbl:"باقي على دخول صلاة", nowT:"دخل وقت صلاة", sinceAdhan:"منذ الأذان", iqIn:t=>"تبقى على الإقامة " + t, rQs:"القرآن الكريم", rSs:"السنة النبوية", stIdle:"جاهز للتشغيل", stConn:"جاري الاتصال…", stSlow:"الاتصال بطيء، ننتظر…", stLive:"مباشر – البث يعمل", stLost:"انقطع البث · نحاول من جديد", stOff:"لا يوجد إنترنت · ننتظر عودته", stErr:"تعذر التشغيل · اضغط للمحاولة", soonT:"قريباً:", soonS:"تطبيق «أقرب مسجد» قادم على App Store و Google Play.", soonC:"أرسل لنا مقترحاتك أو أي أخطاء 💬", soonN:"🔔 أبلغني عبر واتساب عند الإطلاق إن شاء الله", soonSend:"أبلغني", soonOther:"أخرى…", soonDone:"✅ تم! سنبلغك عبر واتساب عند الإطلاق إن شاء الله.", soonBad:"اكتب رقم جوال صحيح", soonErr:"تعذر الإرسال. تأكد من الإنترنت وحاول مرة أخرى",  other:"English", nextLbl:"الصلاة القادمة", curLbl:"حان الآن وقت صلاة", donate:"💚 تبرّع عبر منصة إحسان", mosqueT:"أقرب مسجد / جامع", jamiT:"أقرب جامع", mapsSub:"يفتح خرائط Google", quranT:"القرآن", adhkarT:"الأذكار", qiratT:"قيراط", ehsanT:"إحسان", contactT:"تواصل معنا", shareT:"شارك", addT:"أضف مسجد", moreT:"المزيد", qiblaT:"القبلة", hideT:"إخفاء", tarteel2:"ترتيل", wahy2:"وحي", waShareT:"واتساب", qrT:"رمز QR", instT:"تثبيت", prayerH:"الصلاة", adhanH:"الأذان", iqamaH:"الإقامة", toAdhan:"تبقى على الأذان", toIqama:"تبقى على الإقامة", nowLbl:"حان وقت الصلاة", startedLbl:"أقيمت الصلاة", driveL:"وضع القيادة", fullL:"التطبيق الكامل", adhkar:"📿 الأذكار", quran:"📖 القرآن الكريم", waContact:"💬 تواصل معنا عبر واتساب", quranH:"تطبيقات قرآن ننصح بها", grpQuran:"القرآن والذكر", privT:"سياسة الخصوصية", playW:"تشغيل", pauseW:"إيقاف", rMakkahT:"إذاعة القرآن الكريم", rMadinahT:"إذاعة السنة – المملكة العربية السعودية", liveT:"مباشر", radioT:"إذاعة", radioStop:"⏹ إيقاف", radioQ:"إذاعة القرآن الكريم – السعودية", radioS:"إذاعة السنة – المملكة العربية السعودية", rNidaa:"إذاعة نداء الإسلام – مكة المكرمة", rQasim:"تلاوات الشيخ عبدالمحسن القاسم", rSabah:"أذكار الصباح", rMasa:"أذكار المساء", rUrdu:"ترجمة معاني القرآن بالأوردية", rEs:"ترجمة معاني القرآن بالإسبانية", rFr:"ترجمة معاني القرآن بالفرنسية", rSiyra:"في ظلال السيرة النبوية", rAnbiya:"قصص الأنبياء", rMukh:"المختصر في تفسير القرآن الكريم", rMore:"📻 إذاعات أخرى", rFavBtn:"⭐ اختر مفضلاتي", rLiveNow:"🔴 مباشر – يعمل الآن", suggestT:"اقترح ميزة", bugT:"بلّغ عن خطأ", preL:"⏰ التنبيه قبل الأذان", lookL:"🎨 المظهر", lookAuto:"📱 تلقائي", lookDay:"☀️ نهاري", lookNight:"🌙 ليلي", favH:"⭐ اختر 3 إذاعات للمفضلة", fType:"نوع المكان", fTypeM:"🕌 مسجد", fTypeW:"👩 مصلى نساء (مول، مستشفى، عمل…)", sugMsg:"💡 اقتراح ميزة لموقع أقرب مسجد:\n", bugMsg:"⚠️ بلاغ عن خطأ في موقع أقرب مسجد:\n", cityUnk:"لم نعرف اسم مكانك. تأكد من الإنترنت ثم اضغط «حدّث موقعي»", minW:"دقائق", radioPlaying:"يعمل الآن ▶️", radioErr:"تعذر التشغيل. تأكد من الإنترنت", aboutT:"عن أقرب مسجد", grpMosques:"المساجد", grpContact:"تواصل", tarteel:"📖 ترتيل", wahy:"📖 وحي", adhanAt:t=>"الأذان " + t, iqAt:t=>"الإقامة " + t, leftTo:"بقي على صلاة", adhanDone:"أذّن · بقي على الإقامة", iqStarted:"أقيمت الصلاة", stOk:"", donNote:"منصة إحسان الرسمية للعمل الخيري. الموقع لا يجمع أي تبرعات.", nOn:"🔔 نبّهني عند الأذان والإقامة", nIq:(p,m)=>"🕌 إقامة " + p + " بعد " + m + " د", nIqNow:p=>"🕌 حان وقت إقامة " + p, nOff:"🔕 إيقاف تنبيه الصلاة", nPre:(p,m)=>"🕌 أذان " + p + " بعد " + m + " د", nNow:p=>"🕌 حان الآن وقت صلاة " + p, nBody:"اضغط لفتح «أقرب مسجد» والذهاب لأقرب مسجد", nNo:"التنبيه غير مدعوم هنا. في الآيفون: أضف الموقع إلى الشاشة الرئيسية أولاً، ثم افتحه من الأيقونة", nDenied:"التنبيهات مقفلة. فعّلها من إعدادات المتصفح للموقع", nDone:"✅ تم تفعيل التنبيه: قبل الأذان، وعند الأذان، وبعده بـ 7 دقائق، وعند الإقامة", nHint:"التنبيه يعمل والموقع مفتوح أو مثبّت على الجوال", qirat:"🤲 قيراط – مواقع الجنائز والمقابر في الرياض", tblH:"🕰️ مواقيت الصلاة اليوم", since:c=>"أُذّن قبل " + c, iqDone:p=>"أُقيمت صلاة " + p,
+ ar:{title:"أقرب مسجد", recT:"تطبيقات ومواقع ننصح بها", soonLbl:"باقي على دخول صلاة", nowT:"دخل وقت صلاة", sinceAdhan:"منذ الأذان", iqIn:t=>"تبقى على الإقامة " + t, rQs:"القرآن الكريم", rSs:"السنة النبوية", stIdle:"جاهز للتشغيل", stConn:"جاري الاتصال…", stSlow:"الاتصال بطيء، ننتظر…", stLive:"مباشر – البث يعمل", stLost:"انقطع البث · نحاول من جديد", stOff:"لا يوجد إنترنت · ننتظر عودته", stErr:"تعذر التشغيل · اضغط للمحاولة", soonT:"قريباً:", soonS:"تطبيق «أقرب مسجد» قادم على App Store و Google Play.", soonC:"أرسل لنا مقترحاتك أو أي أخطاء 💬", soonN:"🔔 أبلغني عبر واتساب عند الإطلاق إن شاء الله", soonSend:"أبلغني", soonOther:"أخرى…", soonDone:"✅ تم! سنبلغك عبر واتساب عند الإطلاق إن شاء الله.", soonBad:"اكتب رقم جوال صحيح", soonErr:"تعذر الإرسال. تأكد من الإنترنت وحاول مرة أخرى",  other:"English", nextLbl:"الصلاة القادمة", curLbl:"حان الآن وقت صلاة", donate:"💚 تبرّع عبر منصة إحسان", mosqueT:"أقرب مسجد / جامع", jamiT:"أقرب جامع", mapsSub:"يفتح خرائط Google", quranT:"القرآن", adhkarT:"الأذكار", qiratT:"قيراط", ehsanT:"إحسان", contactT:"تواصل معنا", shareT:"شارك", addT:"أضف مسجد", moreT:"المزيد", qiblaT:"القبلة", hideT:"إخفاء", tarteel2:"ترتيل", wahy2:"وحي", waShareT:"واتساب", qrT:"رمز QR", instT:"تثبيت", prayerH:"الصلاة", adhanH:"الأذان", iqamaH:"الإقامة", toAdhan:"تبقى على الأذان", toIqama:"تبقى على الإقامة", nowLbl:"حان وقت الصلاة", startedLbl:"أقيمت الصلاة", driveL:"وضع القيادة", fullL:"التطبيق الكامل", adhkar:"📿 الأذكار", quran:"📖 القرآن الكريم", waContact:"💬 تواصل معنا عبر واتساب", quranH:"تطبيقات قرآن ننصح بها", grpQuran:"القرآن والذكر", privT:"سياسة الخصوصية", playW:"تشغيل", pauseW:"إيقاف", rMakkahT:"إذاعة القرآن الكريم", rMadinahT:"إذاعة السنة – المملكة العربية السعودية", liveT:"مباشر", radioT:"إذاعة", radioStop:"⏹ إيقاف", radioQ:"إذاعة القرآن الكريم – السعودية", radioS:"إذاعة السنة – المملكة العربية السعودية", rNidaa:"إذاعة نداء الإسلام – مكة المكرمة", rQasim:"تلاوات الشيخ عبدالمحسن القاسم", rSabah:"أذكار الصباح", rMasa:"أذكار المساء", rUrdu:"ترجمة معاني القرآن بالأوردية", rEs:"ترجمة معاني القرآن بالإسبانية", rFr:"ترجمة معاني القرآن بالفرنسية", rSiyra:"في ظلال السيرة النبوية", rAnbiya:"قصص الأنبياء", rMukh:"المختصر في تفسير القرآن الكريم", rMore:"📻 إذاعات أخرى", rFavBtn:"⭐ اختر مفضلاتي", rLiveNow:"🔴 مباشر – يعمل الآن", suggestT:"اقترح ميزة", bugT:"بلّغ عن خطأ", preL:"⏰ التنبيه قبل الأذان", lookL:"🎨 المظهر", lookAuto:"📱 تلقائي", lookDay:"☀️ نهاري", lookNight:"🌙 ليلي", favH:"⭐ اختر 3 إذاعات للمفضلة", fType:"نوع المكان", fTypeM:"🕌 مسجد", fTypeW:"👩 مصلى نساء (مول، مستشفى، عمل…)", sugMsg:"💡 اقتراح ميزة لموقع أقرب مسجد:\n", bugMsg:"⚠️ بلاغ عن خطأ في موقع أقرب مسجد:\n", cityUnk:"لم نعرف اسم مكانك. تأكد من الإنترنت ثم اضغط «حدّث موقعي»", minW:"دقائق", radioPlaying:"يعمل الآن ▶️", radioErr:"تعذر التشغيل. تأكد من الإنترنت", aboutT:"عن أقرب مسجد", grpMosques:"المساجد", grpContact:"تواصل", tarteel:"📖 ترتيل", wahy:"📖 وحي", adhanAt:t=>"الأذان " + t, iqAt:t=>"الإقامة " + t, leftTo:"بقي على صلاة", adhanDone:"أذّن · بقي على الإقامة", iqStarted:"أقيمت الصلاة", stOk:"", donNote:"منصة إحسان الرسمية للعمل الخيري. الموقع لا يجمع أي تبرعات.", nOn:"🔔 نبّهني عند الأذان والإقامة", nIq:(p,m)=>"تبقى على إقامة صلاة " + p + " " + m + " دقيقة", nIqNow:p=>"🕌 حان وقت إقامة " + p, nOff:"🔕 إيقاف تنبيه الصلاة", nPre:(p,m)=>"🕌 أذان " + p + " بعد " + m + " د", nNow:p=>"🕌 حان الآن وقت صلاة " + p, nBody:"اضغط لفتح «أقرب مسجد» والذهاب لأقرب مسجد", nNo:"التنبيه غير مدعوم هنا. في الآيفون: أضف الموقع إلى الشاشة الرئيسية أولاً، ثم افتحه من الأيقونة", nDenied:"التنبيهات مقفلة. فعّلها من إعدادات المتصفح للموقع", nDone:"✅ تم تفعيل التنبيه: قبل الأذان، وعند الأذان، وبعده بـ 7 دقائق، وعند الإقامة", nHint:"التنبيه يعمل والموقع مفتوح أو مثبّت على الجوال", qirat:"🤲 قيراط – مواقع الجنائز والمقابر في الرياض", tblH:"🕰️ مواقيت الصلاة اليوم", since:c=>"أُذّن قبل " + c, iqDone:p=>"أُقيمت صلاة " + p,
   jumua:"الجمعة", khutba:"خطبة", jumuaNext:t=>"🕌 صلاة الجمعة " + t + " — بكّر بالحضور", jumuaNow:"🕌 خطبة الجمعة الآن",
   names:{fajr:"الفجر", sunrise:"الشروق", dhuhr:"الظهر", asr:"العصر", maghrib:"المغرب", isha:"العشاء"},
   left:c=>"باقي على الأذان " + c,
@@ -1655,7 +1674,7 @@ function prayerTimes(lat, lng, labelKey){
       if (nowMode) $("heroLbl").textContent = L().nowT;
       if (nowMode) {
         const ls = curIq - n;
-        if (ls > 0) { box.classList.add("red"); $("cdT").textContent = isJ(cur) ? L().jumuaNow : (lang === "ar" ? "تبقى على الإقامة" : L().iqamaH + " · " + L().toIqama); $("cdV").innerHTML = isJ(cur) ? "" : hms(ls); }
+        if (ls > 0) { box.classList.add("red"); $("cdT").textContent = isJ(cur) ? L().jumuaNow : (lang === "ar" ? "تبقى على إقامة صلاة " + nameOf(cur) : L().iqamaH + " · " + L().toIqama); $("cdV").innerHTML = isJ(cur) ? "" : hms(ls); }
         else { box.classList.add("red"); $("cdT").textContent = L().startedLbl; $("cdV").textContent = ""; }
       } else { $("cdT").textContent = lang === "ar" ? "متبقي على الأذان" : L().adhanH + " · " + L().toAdhan; $("cdV").innerHTML = hms(t - n); }
     }
@@ -1797,11 +1816,11 @@ $("iqSave").addEventListener("click", () => {
 // ---------- Mosques ----------
 function km(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
-// Close mosques (500 m or less): walking directions
+// Directions always by car (walking removed)
 // Very close (150 m or less): no directions, just «أنت قريب من المسجد»
 // Driving = always car directions. nearLocOk = false while the list is from the OLD saved place.
 let nearDriving = false, nearLocOk = true;
-const dir = m => m.d < NEAR_KM ? "#nearmsg" : `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=${m.d <= 0.5 && !nearDriving ? "walking" : "driving"}`;
+const dir = m => m.d < NEAR_KM ? "#nearmsg" : `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}`;   // no travel mode: the user picks car / walk in Google Maps
 const INSIDE_KM = 0.03, NEAR_KM = 0.15, WALK_KM = 0.4;
 // The list from the old place can point to a far mosque: wait for the fresh location first
 document.addEventListener("click", e => { const a = e.target.closest('#nearList a.go');
@@ -1924,15 +1943,14 @@ function bearing(a, b, c, d){ const t = x => x*Math.PI/180, dl = t(d-b);
 function nearShow(list, lat, lng, hd){
   const a = lang === "ar";
   if (!list.length) { $("nearSt").textContent = a ? "ما لقينا مساجد قريبة." : "No mosques found nearby."; $("nearList").innerHTML = ""; return; }
-  $("nearSt").textContent = list.some(m => m.min != null) ? (a ? "مرتّبة حسب وقت الوصول بالسيارة" : "Sorted by driving time") : "";
+  // No drive mode: sorted by distance, the user picks the mosque and the way to go
+  list = list.slice().sort((x, y) => x.d - y.d);
+  $("nearSt").textContent = a ? "مرتّبة حسب المسافة" : "Sorted by distance";
   $("nearList").innerHTML = list.map(m => {
     const parts = [];
     if (m.d < NEAR_KM) parts.push(a ? "✅ أنت قريب من المسجد" : "✅ You are near the mosque");
-    else if (m.d <= WALK_KM) parts.push((a ? "🚶 " + walkMin(m.d) + " دقيقة مشي" : "🚶 " + walkMin(m.d) + " min walk"), distTxt(m.d));
-    else { if (m.min != null) parts.push(a ? m.min + " دقيقة" : m.min + " min"); parts.push(distTxt(m.rk ?? m.d)); }
+    else parts.push(distTxt(m.d));
     if (isJamiName(m)) parts.push("🕌 " + L().jamiTag);
-    if (hd != null) { let df = Math.abs(bearing(lat, lng, m.lat, m.lng) - hd); if (df > 180) df = 360 - df;
-      parts.push(df <= 90 ? (a ? "⬆️ أمامك" : "⬆️ Ahead") : (a ? "⬇️ خلفك" : "⬇️ Behind")); }
     return `<div class="card"><div class="info"><h3>${esc(nm(m))}</h3><div class="d">${parts.join(" · ")}</div></div>
       <a class="go" href="${dir(m)}" target="_blank" rel="noopener">${L().go}</a></div>`;
   }).join("");
@@ -2954,21 +2972,22 @@ $("langList").addEventListener("click", e => {
 $("modeBtn").addEventListener("click", () => {
   const open = document.body.classList.contains("drive");
   setMode(!open); track(open ? "more_open" : "more_close");
-  // Open: the page goes down a little, slowly, then comes back up — shows there are services below
-  // (radio and prayer times stay in view)
+  // Open: the page slides down softly to the services
   if (open) { setTimeout(accFit, 50); setTimeout(svcHint, 300); }
 });
 function svcAnim(to, ms, done){
   const from = window.scrollY, t0 = performance.now();
-  const step = t => { const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
     window.scrollTo(0, from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
   requestAnimationFrame(step);
 }
+// Open «كل الخدمات»: one soft slide down to the services (no bounce back)
 function svcHint(){
-  const start = window.scrollY, room = document.documentElement.scrollHeight - window.innerHeight - start;
-  const d = Math.min(Math.round(window.innerHeight * 0.3), Math.max(0, room));
-  if (d < 20) return;
-  svcAnim(start + d, 700, () => setTimeout(() => svcAnim(start, 700), 350));
+  const el = $("acc"), start = window.scrollY;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const to = Math.max(0, Math.min(max, el ? start + el.getBoundingClientRect().top - 12 : start + window.innerHeight * 0.5));
+  if (Math.abs(to - start) < 20) return;
+  svcAnim(to, 900);
 }
 document.body.classList.add("drive");
 // Always open on the top part only; the 4 squares open the rest

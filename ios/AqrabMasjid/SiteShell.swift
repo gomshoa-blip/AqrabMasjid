@@ -57,7 +57,7 @@ struct SiteShell: View {
             // our free mosque list misses mosques (e.g. the one in front of a user's house)
             going = "جاري البحث عن أقرب مسجد..."
             Task {
-                let msg = await NearestGo.go(walk: mode == "walk")
+                let msg = await NearestGo.go(walk: false)
                 going = nil
                 goMsg = msg
             }

@@ -194,17 +194,16 @@ class MainActivity : Activity() {
                 findViewById<View>(R.id.homeSection).apply { translationY = dp(60).toFloat(); alpha = 0f
                     animate().translationY(0f).alpha(1f).setDuration(550).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
             }
-            // Opening "All services": a slow glide (about 2 seconds) down to the rest of the app.
-            // "Hide": the same slow glide back to the top.
+            // Opening "All services": one soft slide down to the services (no bounce). "Hide": soft slide back up.
             sv.post {
                 android.animation.ObjectAnimator.ofInt(sv, "scrollY",
-                    if (open) findViewById<View>(R.id.homeSection).top else 0).apply {
-                    duration = 2000L
-                    interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                    if (open) (findViewById<View>(R.id.homeSection).top - dp(12)).coerceAtLeast(0) else 0).apply {
+                    duration = 900L
+                    interpolator = android.view.animation.DecelerateInterpolator(1.6f)
                     // The top part can change size while gliding: aim again at the end
                     if (open) addListener(object : android.animation.AnimatorListenerAdapter() {
                         override fun onAnimationEnd(a: android.animation.Animator) {
-                            val y = findViewById<View>(R.id.homeSection).top
+                            val y = (findViewById<View>(R.id.homeSection).top - dp(12)).coerceAtLeast(0)
                             if (Math.abs(sv.scrollY - y) > dp(4)) sv.smoothScrollTo(0, y) } })
                     start()
                 }
@@ -1038,7 +1037,7 @@ class MainActivity : Activity() {
             cdStyle(true)
             setIf(tvCountdown, when {
                 t.isJumuah -> L.t("خطبة الجمعة", "Jumuah khutbah")
-                toIq > 0 -> L.t("تبقى على الإقامة", "Time to iqama") + "    " + lrm(CountdownRing.clock(toIq))
+                toIq > 0 -> L.t("تبقى على إقامة صلاة ${t.pname}", "Time to iqama") + "    " + lrm(CountdownRing.clock(toIq))
                 else -> L.t("أقيمت الصلاة", "Prayer has started")
             })
         }

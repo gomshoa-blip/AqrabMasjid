@@ -222,15 +222,15 @@ class MosquesActivity : Activity() {
                     return@nearby
                 }
                 val top = result.take(10)
-                status.text = L.t("جاري حساب الوقت بالسيارة...", "Working out driving time...")
+                status.text = L.t("مرتّبة حسب المسافة", "Sorted by distance")
                 for (m in top) list.addView(row(m, null))
                 list.addView(mapsButton())
                 // Driving time on real roads, fastest first, with ahead / behind
-                RouteTimes.get(loc.first, loc.second, LocationHelper.heading(), top) { info ->
+                RouteTimes.get(loc.first, loc.second, null, top) { info ->
                     if (isFinishing) return@get
-                    status.text = if (info.any { it.minutes != null })
-                        L.t("مرتّبة حسب وقت الوصول بالسيارة", "Sorted by driving time") else ""
-                    val pairs = top.zip(info).sortedWith(MosqueRepo.rank<RouteInfo> { it.minutes })
+                    // No drive mode: nearest by distance; the user picks the mosque and the way to go
+                    status.text = L.t("مرتّبة حسب المسافة", "Sorted by distance")
+                    val pairs = top.zip(info).sortedBy { it.first.distKm }
                     // The fastest one is shown inside the widget's «أقرب مسجد» button
                     pairs.firstOrNull()?.let { (m, r) ->
                         Prefs.saveNearest(this, m)
@@ -244,7 +244,7 @@ class MosquesActivity : Activity() {
                 // From the home screen widget: one tap = go straight to the nearest mosque.
                 // The list stays open behind Google Maps, so the user can come back and pick another.
                 // Only after a FRESH location: the saved place can be old (home, another city)
-                if (!quick && intent.getBooleanExtra(EXTRA_GO_FIRST, false)) {
+                if (false && !quick && intent.getBooleanExtra(EXTRA_GO_FIRST, false)) {   // no auto-go: the user picks
                     val walk = intent.getBooleanExtra(EXTRA_WALK, false)
                     intent.removeExtra(EXTRA_GO_FIRST)
                     // Only go straight there when it is really close. In towns a mosque is
@@ -256,7 +256,8 @@ class MosquesActivity : Activity() {
             }
         }
 
-    private fun row(m: Mosque, r: RouteInfo?): View {
+    private fun row(m: Mosque, @Suppress("UNUSED_PARAMETER") r0: RouteInfo?): View {
+        val r: RouteInfo? = null   // no driving minutes / ahead / behind
         val item = LinearLayout(this)
         item.orientation = LinearLayout.HORIZONTAL
         item.gravity = Gravity.CENTER_VERTICAL
@@ -275,7 +276,7 @@ class MosquesActivity : Activity() {
         val parts = mutableListOf<String>()
         when {
             m.near -> parts.add(L.t("✅ أنت قريب من المسجد", "✅ You are near the mosque"))
-            m.walkable -> { parts.add(L.t("🚶 ${m.walkMin} دقيقة مشي", "🚶 ${m.walkMin} min walk")); parts.add(MosqueRepo.fmtDistance(m.distKm)) }
+            m.walkable -> parts.add(MosqueRepo.fmtDistance(m.distKm))   // no walking time (removed)
             else -> { r?.minutes?.let { parts.add(L.t("$it دقيقة", "$it min")) }; parts.add(MosqueRepo.fmtDistance(r?.roadKm ?: m.distKm)) }
         }
         when (r?.ahead) {
@@ -350,22 +351,16 @@ class MosquesActivity : Activity() {
             android.widget.Toast.makeText(this, L.t("أنت قريب من المسجد", "You are near the mosque"), android.widget.Toast.LENGTH_LONG).show()
             return
         }
-        val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${m.lat},${m.lng}&mode=" + navMode(m, walkAsked)))
+        // Directions with no travel mode: the user picks car or walk in Google Maps
         try {
-            startActivity(nav)
+            startActivity(Intent(Intent.ACTION_VIEW,
+                Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}")))
         } catch (_: Exception) {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=" +
-                        (if (navMode(m, walkAsked) == "w") "walking" else "driving"))))
-            } catch (_: Exception) {
-            }
         }
     }
 
     /** Walk only when asked, or the mosque is really close and we are not driving. Driving = always car. */
     private fun navMode(m: Mosque, walkAsked: Boolean): String {
-        if (LocationHelper.heading() != null) return "d"
-        return if (walkAsked || m.distKm <= 0.5) "w" else "d"
+        return "d"   // walking mode removed: always car
     }
 }
