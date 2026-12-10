@@ -689,6 +689,9 @@
   .alG{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .alI{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:700}
   .alI input{width:24px;height:24px;accent-color:#C9A227;flex:none}
+  .alW{display:inline-flex;align-items:center;gap:6px;max-width:58%}
+  .alW .alS{max-width:none;flex:1;min-width:0}
+  .alP{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid #C9A227;background:#0F5C45;color:#F2D57E;font-size:15px;line-height:1;padding:0;cursor:pointer}
   .alS{max-width:46%;min-height:36px;border:1.5px solid #C9A227;border-radius:10px;background:var(--sf);color:var(--tx);font:inherit;font-weight:700;padding:2px 6px}
   /* ===== New look (Dec 2026): green + gold, cream, more space, same on every screen size ===== */
   :root{--bg:#F7F3E8;--sf:#FFFFFF;--line:#E5D9B6;--card:#FFFFFF}
@@ -1366,6 +1369,18 @@ function cdMin(p){ let m = 60; try { m = parseInt(localStorage.getItem("cdm_" + 
 // Duha and night prayer (قيام الليل) alerts: the user sets the time and the sound
 function xOn(k){ try { return localStorage.getItem("x_" + k) === "1"; } catch(_){ return false; } }
 function qiyamMin(){ try { return +localStorage.getItem("qiyamMin") || 0; } catch(_){ return 0; } }
+// Tone preview (one at a time; tap again to stop)
+let toneAu = null, toneBtn = null;
+function tonePlay(v, btn){
+  const f = {"":"prayer_chime", chime:"prayer_chime", beep:"tone_beep2", near:"voice_near", iqama:"voice_iqama"}[v];
+  const was = toneBtn === btn && toneAu && !toneAu.paused;
+  if (toneAu) { try { toneAu.pause(); } catch(_){} } if (toneBtn) toneBtn.textContent = "▶";
+  toneAu = null; toneBtn = null;
+  if (was || !f) { if (!f) toast(lang === "ar" ? "صامت: بدون صوت" : "Silent: no sound"); return; }
+  toneAu = new Audio("/sounds/" + f + ".wav"); toneBtn = btn; btn.textContent = "■";
+  toneAu.onended = () => { if (toneBtn === btn) btn.textContent = "▶"; };
+  toneAu.play().catch(() => { btn.textContent = "▶"; });
+}
 function iosOn(){ try { return localStorage.getItem("notif") !== "0"; } catch(_){ return true; } }
 function iosPlan(make, plus){
   if (!IOS_APP) return;
@@ -2256,7 +2271,12 @@ function alRows(){
     ["near", ar ? "🎙 إقتربت الصلاة" : "🎙 Prayer is near"], ["iqama", ar ? "🎙 قوموا إلى صلاتكم" : "🎙 Rise for prayer"], ["none", ar ? "صامت" : "Silent"]];
   const sndSel = (k, p) => { const s = document.createElement("select"); s.className = "alS";
     for (const [v, t] of SN) { const o = document.createElement("option"); o.value = v; o.textContent = t; if (v === alSnd(k, p)) o.selected = true; s.append(o); }
-    s.onchange = () => { try { localStorage.setItem("snd_" + p + "_" + k, s.value); } catch(_){} iosReplan(); }; return s; };
+    s.onchange = () => { try { localStorage.setItem("snd_" + p + "_" + k, s.value); } catch(_){} iosReplan(); };
+    // «▶ استمع»: hear the chosen tone before keeping it
+    const b = document.createElement("button"); b.type = "button"; b.className = "alP"; b.textContent = "▶";
+    b.setAttribute("aria-label", ar ? "استمع" : "Listen");
+    b.onclick = e => { e.preventDefault(); e.stopPropagation(); tonePlay(s.value, b); };
+    const w = document.createElement("span"); w.className = "alW"; w.append(s, b); return w; };
   const ttl = t => { const h = document.createElement("div"); h.className = "alH"; h.style.marginTop = "14px"; h.textContent = t; box.append(h); };
   const minSel = (vals, cur, lbl, save) => { const s = document.createElement("select"); s.className = "alS";
     for (const v of vals) { const o = document.createElement("option"); o.value = v; o.textContent = lbl(v); if (v === cur) o.selected = true; s.append(o); }
