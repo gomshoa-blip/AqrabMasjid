@@ -35,9 +35,9 @@ enum NearestGo {
 
     /// Google Maps if it is on the phone, else Apple Maps.
     static func open(lat: Double, lng: Double, walk: Bool) {
-        let g = URL(string: "comgooglemaps://?daddr=\(lat),\(lng)&directionsmode=\(walk ? "walking" : "driving")")!
+        let g = URL(string: "comgooglemaps://?daddr=\(lat),\(lng)")!
         if UIApplication.shared.canOpenURL(g) { UIApplication.shared.open(g); return }
-        UIApplication.shared.open(URL(string: "maps://?daddr=\(lat),\(lng)&dirflg=\(walk ? "w" : "d")")!)
+        UIApplication.shared.open(URL(string: "maps://?daddr=\(lat),\(lng)")!)
     }
 
     /// Keep the widget's nearest mosque fresh when the app learns a new place.

@@ -520,10 +520,10 @@ struct ContentView: View {
         // Already at the mosque: maps would send you around it to a far road
         if m.near { nearMsg = true; return }
         let walk = m.distKm <= 0.5   // close: walking directions
-        if let g = URL(string: "comgooglemaps://?daddr=\(m.lat),\(m.lng)&directionsmode=\(walk ? "walking" : "driving")"),
+        if let g = URL(string: "comgooglemaps://?daddr=\(m.lat),\(m.lng)"),
            UIApplication.shared.canOpenURL(g) {
             openURL(g)
-        } else if let a = URL(string: "http://maps.apple.com/?daddr=\(m.lat),\(m.lng)&dirflg=\(walk ? "w" : "d")") {
+        } else if let a = URL(string: "http://maps.apple.com/?daddr=\(m.lat),\(m.lng)") {
             openURL(a)
         }
     }
