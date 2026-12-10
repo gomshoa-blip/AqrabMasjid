@@ -36,7 +36,7 @@ object Alerts {
     const val ACTION_SHOW_MOSQUES = "com.aqrabmasjid.app.SHOW_MOSQUES"
     private const val MIN = 60_000L
     /** Minutes before adhan when the countdown notification appears. */
-    const val PRE_MIN = 30
+    const val PRE_MIN = 60
 
     /** Alert sound the user picks. Android fixes the sound per channel, so each choice has its own channel. */
     enum class Tone(val channel: String, val ar: String, val en: String, val raw: Int?) {
@@ -49,7 +49,8 @@ object Alerts {
         // Plain beeps, no music (old-phone style): 1 beep before adhan, 2 at adhan, 3 after adhan, 4 at iqama
         BEEPS("prayer_beep1_v1", "صفارة بسيطة (1-2-3-4)", "Plain beeps (1-2-3-4)", R.raw.tone_beep1),
         // Recorded voice: «إقتربت الصلاة» before adhan, «قوموا إلى صلاتكم» at iqama (other alerts ring the soft chime)
-        VOICE("prayer_voice_pre_v1", "صوت: إقتربت الصلاة / قوموا إلى صلاتكم", "Voice: prayer is near / rise for prayer", R.raw.voice_near),
+        VOICE("prayer_voice_pre_v1", "🎙 تسجيل: إقتربت الصلاة", "🎙 Recording: prayer is near", R.raw.voice_near),
+        VOICE2("prayer_voice_iqama_v1", "🎙 تسجيل: قوموا إلى صلاتكم", "🎙 Recording: rise for your prayer", R.raw.voice_iqama),
         // Full adhan in a muezzin's voice (played by AdhanService; the alert itself only vibrates)
         ADHAN("prayer_adhan_v4", "🕌 الأذان بصوت المؤذن", "🕌 Full adhan (muezzin)", null),
         VIBRATE("prayer_vibrate_v4", "اهتزاز فقط", "Vibrate only", null),
@@ -112,12 +113,6 @@ object Alerts {
             ch.vibrationPattern = longArrayOf(0, 250, 150, 250)
             nm.createNotificationChannel(ch)
         }
-        // Recorded voice at iqama: «قوموا إلى صلاتكم»
-        NotificationChannel(VOICE_IQAMA, L.t("تنبيه الصلاة - قوموا إلى صلاتكم", "Prayer alerts - rise for prayer"), NotificationManager.IMPORTANCE_HIGH).apply {
-            setShowBadge(false); lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
-            setSound(soundUri(c, R.raw.voice_iqama), attrs); enableVibration(true); vibrationPattern = longArrayOf(0, 250, 150, 250)
-            nm.createNotificationChannel(this)
-        }
         for (t in Tone.values()) {
             if (t == Tone.CUSTOM) continue
             val ch = NotificationChannel(t.channel, L.t("تنبيه الصلاة - ${t.ar}", "Prayer alerts - ${t.en}"),
@@ -155,7 +150,6 @@ object Alerts {
     /** Channel to post the alert on, for the sound the user picked. */
     fun channelFor(c: Context, atAdhan: Boolean = false, t: Tone = tone(c), beeps: Int = 1): String {
         if (t == Tone.BEEPS && beeps in 2..4) return "prayer_beep${beeps}_v1"
-        if (t == Tone.VOICE) return when (beeps) { 1 -> Tone.VOICE.channel; 4 -> VOICE_IQAMA; else -> Tone.SOFT.channel }
         // Full adhan: only the adhan alert uses it; the other alerts ring the soft chime
         if (t == Tone.ADHAN) return if (atAdhan) Tone.ADHAN.channel else Tone.SOFT.channel
         if (t == Tone.CUSTOM) {
@@ -262,6 +256,8 @@ object Alerts {
         val events = PrayerCalc.upcoming(app, lat, lng, now).flatMap {
             val p = it.prayer
             val evs = mutableListOf<Ev>()
+            // Silent live countdown in the notification bar (60 min before adhan by default)
+            if (Prefs.cdOn(app, p)) evs += Ev(it.adhan - Prefs.cdMin(app, p) * MIN, "count", it)
             if (Prefs.alOn(app, Prefs.Sec.PRE, p)) evs += Ev(it.adhan - Prefs.alMin(app, Prefs.Sec.PRE, p) * MIN, "pre", it)
             if (Prefs.alOn(app, Prefs.Sec.ADHAN, p)) evs += Ev(it.adhan, "adhan", it)
             // After adhan: "iqama in X min"; then at the iqama time (no fixed iqama on Friday)
@@ -296,7 +292,7 @@ object Alerts {
             evs
         }
         // Already inside the 30 minutes before adhan (app just opened): show the countdown now
-        events.firstOrNull { it.type == "pre" && now >= it.at && now < it.t.adhan }?.let {
+        events.firstOrNull { (it.type == "pre" || it.type == "count") && now >= it.at && now < it.t.adhan }?.let {
             L.init(app); createChannel(app); showPre(app, it.t.prayer, it.t.adhan, it.t.iqama, sound = false)
         }
         val next = events.filter { it.at > now + 5_000 }.minByOrNull { it.at } ?: return
@@ -408,6 +404,7 @@ object Alerts {
         ) return
         L.init(c)
         createChannel(c)
+        if (type0 == "count") { showPre(c, prayer, adhan, iqama, sound = false); return }
         if (type == "pre") { showPre(c, prayer, adhan, iqama, t = t); return }
         if (type == "kahf" || type == "early") { showFriday(c, type, adhan); return }
         if (type == "suhoor") { showSuhoor(c, adhan); return }

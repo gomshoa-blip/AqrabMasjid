@@ -149,7 +149,9 @@ enum Alerts {
             // Recorded voice: «إقتربت الصلاة» before adhan, «قوموا إلى صلاتكم» at iqama
             if voice && kind == "pre" { snd = UNNotificationSoundName("voice_near.wav") }
             if voice && kind == "iqnow" { snd = UNNotificationSoundName("voice_iqama.wav") }
-            content.sound = UNNotificationSound(named: snd)
+            // Sound chosen for this alert on the alerts page ("none" = silent, e.g. the countdown)
+            if let s = i["snd"] as? String, !s.isEmpty { snd = UNNotificationSoundName(s) }
+            content.sound = (i["snd"] as? String) == "none" ? nil : UNNotificationSound(named: snd)
             content.threadIdentifier = "prayer"
             return Planned(at: at, kind: "site", content: content)
         }

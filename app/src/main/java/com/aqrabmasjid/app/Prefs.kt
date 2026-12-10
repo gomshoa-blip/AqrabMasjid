@@ -105,8 +105,21 @@ object Prefs {
     /** Sound for one alert; null = the main alert sound. */
     fun alTone(c: Context, s: Sec, pr: Prayer): Alerts.Tone? =
         p(c).getString("alt_${s}_${pr}", null)?.let { n -> runCatching { Alerts.Tone.valueOf(n) }.getOrNull() }
+            // Old single voice choice at iqama meant «قوموا إلى صلاتكم»
+            ?.let { if (it == Alerts.Tone.VOICE && s == Sec.IQAMA) Alerts.Tone.VOICE2 else it }
     fun setAlTone(c: Context, s: Sec, pr: Prayer, t: Alerts.Tone?) =
         p(c).edit().apply { if (t == null) remove("alt_${s}_${pr}") else putString("alt_${s}_${pr}", t.name) }.apply()
+
+    /** Countdown in the notification bar before adhan: per prayer on/off and minutes (60 by default). */
+    fun cdOn(c: Context, pr: Prayer): Boolean = p(c).getBoolean("cd_on_$pr", true)
+    fun setCdOn(c: Context, pr: Prayer, on: Boolean) = p(c).edit().putBoolean("cd_on_$pr", on).apply()
+    fun cdMin(c: Context, pr: Prayer): Int = p(c).getInt("cd_min_$pr", 60)
+    fun setCdMin(c: Context, pr: Prayer, m: Int) = p(c).edit().putInt("cd_min_$pr", m).apply()
+    /** Sound for Duha / night prayer alerts (key "duha" or "third"); null = the main sound. */
+    fun extraTone(c: Context, k: String): Alerts.Tone? =
+        p(c).getString("xt_$k", null)?.let { n -> runCatching { Alerts.Tone.valueOf(n) }.getOrNull() }
+    fun setExtraTone(c: Context, k: String, t: Alerts.Tone?) =
+        p(c).edit().apply { if (t == null) remove("xt_$k") else putString("xt_$k", t.name) }.apply()
 
     /** Look: "auto" (follow the phone), "day" or "night". */
     fun theme(c: Context): String = p(c).getString("theme", "auto") ?: "auto"
