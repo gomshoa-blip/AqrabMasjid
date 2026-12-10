@@ -1038,7 +1038,7 @@ class MainActivity : Activity() {
             cdStyle(true)
             setIf(tvCountdown, when {
                 t.isJumuah -> L.t("خطبة الجمعة", "Jumuah khutbah")
-                toIq > 0 -> L.t("تبقى على الإقامة", "Time to iqama") + "    " + lrm(CountdownRing.clock(toIq))
+                toIq > 0 -> L.t("تبقى على إقامة صلاة ${t.pname}", "Time to iqama") + "    " + lrm(CountdownRing.clock(toIq))
                 else -> L.t("أقيمت الصلاة", "Prayer has started")
             })
         }
