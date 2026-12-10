@@ -89,8 +89,8 @@
         android:layout_marginBottom="8dp"
         android:background="@drawable/widget_divider" />
 
-    <!-- Half 2 (yellow): «أقرب مسجد» + logo pin on top; a line; then car and walking cells
-         (icon, minutes, distance). Tap car = drive directions, tap walk = walking directions. -->
+    <!-- Half 2 (yellow): «أقرب مسجد» + logo pin on top; a line; then one search button
+         (whole half opens Google Maps search «مسجد» near the phone). -->
     <LinearLayout
         android:id="@+id/wGo"
         android:layout_width="0dp"
@@ -106,28 +106,9 @@
             android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:textColor="#0A3A2B" android:textStyle="bold" />
         <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1" android:src="@drawable/ic_logo_pin" android:scaleType="fitCenter" />
         <FrameLayout android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="4dp" android:layout_marginBottom="2dp" android:background="#0A3A2B" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2.4" android:orientation="horizontal">
-        <LinearLayout android:id="@+id/wCar" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:gravity="center" android:orientation="vertical" android:padding="2dp">
-            <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1" android:src="@drawable/ic_car" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/wCarMin" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1"
-                android:autoSizeMaxTextSize="22sp" android:autoSizeMinTextSize="10sp" android:autoSizeTextType="uniform"
-                android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:textColor="#0A3A2B" android:textStyle="bold" />
-            <TextView android:id="@+id/wCarDist" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.9"
-                android:autoSizeMaxTextSize="16sp" android:autoSizeMinTextSize="9sp" android:autoSizeTextType="uniform"
-                android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:textColor="#0A3A2B" android:textStyle="bold" />
-        </LinearLayout>
-            <FrameLayout android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:background="#550A3A2B" />
-        <LinearLayout android:id="@+id/wWalk" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-            android:gravity="center" android:orientation="vertical" android:padding="2dp">
-            <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1" android:src="@drawable/ic_walk" android:scaleType="fitCenter" />
-            <TextView android:id="@+id/wWalkMin" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1"
-                android:autoSizeMaxTextSize="22sp" android:autoSizeMinTextSize="10sp" android:autoSizeTextType="uniform"
-                android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:textColor="#0A3A2B" android:textStyle="bold" />
-            <TextView android:id="@+id/wWalkDist" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.9"
-                android:autoSizeMaxTextSize="16sp" android:autoSizeMinTextSize="9sp" android:autoSizeTextType="uniform"
-                android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:textColor="#0A3A2B" android:textStyle="bold" />
-        </LinearLayout>
-        </LinearLayout>
+        <!-- One general search button: Google Maps «مسجد» near the phone (no car / walk) -->
+        <TextView android:id="@+id/wSearch" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.6"
+            android:autoSizeMaxTextSize="22sp" android:autoSizeMinTextSize="10sp" android:autoSizeTextType="uniform"
+            android:gravity="center" android:maxLines="2" android:includeFontPadding="false" android:textColor="#0A3A2B" android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
