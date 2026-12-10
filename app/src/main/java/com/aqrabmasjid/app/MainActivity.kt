@@ -2805,7 +2805,9 @@ class MainActivity : Activity() {
         alertViews.forEach { v -> detach(v); pg.addView(v, lp(10)) }
         fun syncAlerts() {
             val on = Prefs.alertsOn(this)
-            listOf(R.id.btnPreMin, R.id.btnTone).forEach { findViewById<View>(it)?.visibility = if (on) View.VISIBLE else View.GONE }
+            // The page is in a dialog: findViewById cannot see these views, so use the saved views
+            alertViews.getOrNull(0)?.visibility = View.VISIBLE
+            alertViews.drop(2).forEach { it?.visibility = if (on) View.VISIBLE else View.GONE }
         }
         syncAlerts()
         alertsSync = { syncAlerts() }
