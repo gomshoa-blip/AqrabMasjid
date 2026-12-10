@@ -2885,14 +2885,16 @@ class MainActivity : Activity() {
         val sv0 = findViewById<View>(R.id.rootScroll)
         fun carHeight() = if (big && sv0.height > 0) sv0.height - sv0.paddingTop - sv0.paddingBottom else ViewGroup.LayoutParams.WRAP_CONTENT
         car.layoutParams = car.layoutParams.also { it.height = carHeight() }
-        if (big && sv0.height == 0) sv0.post { car.layoutParams = car.layoutParams.also { it.height = carHeight() } }
         fun weigh(id: Int, w: Float) {
             val v = findViewById<View>(id)
             val lp = v.layoutParams as LinearLayout.LayoutParams
-            lp.height = if (big) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
-            lp.weight = if (big) w else 0f
+            // Weight only works when the car part has a fixed height; else the card shrinks to nothing
+            val fixed = big && sv0.height > 0
+            lp.height = if (fixed) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
+            lp.weight = if (fixed) w else 0f
             v.layoutParams = lp
         }
+        if (big && sv0.height == 0) sv0.post { car.layoutParams = car.layoutParams.also { it.height = carHeight() }; weigh(R.id.hero, 1f) }
         weigh(R.id.hero, 1f)
         // Buttons: fixed height, icon above the words in driving mode
         findViewById<View>(R.id.ctaRow).layoutParams = findViewById<View>(R.id.ctaRow).layoutParams.also {
