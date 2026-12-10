@@ -275,7 +275,7 @@ class MosquesActivity : Activity() {
         val parts = mutableListOf<String>()
         when {
             m.near -> parts.add(L.t("✅ أنت قريب من المسجد", "✅ You are near the mosque"))
-            m.walkable -> { parts.add(L.t("🚶 ${m.walkMin} دقيقة مشي", "🚶 ${m.walkMin} min walk")); parts.add(MosqueRepo.fmtDistance(m.distKm)) }
+            m.walkable -> parts.add(MosqueRepo.fmtDistance(m.distKm))   // no walking time (removed)
             else -> { r?.minutes?.let { parts.add(L.t("$it دقيقة", "$it min")) }; parts.add(MosqueRepo.fmtDistance(r?.roadKm ?: m.distKm)) }
         }
         when (r?.ahead) {
@@ -365,7 +365,6 @@ class MosquesActivity : Activity() {
 
     /** Walk only when asked, or the mosque is really close and we are not driving. Driving = always car. */
     private fun navMode(m: Mosque, walkAsked: Boolean): String {
-        if (LocationHelper.heading() != null) return "d"
-        return if (walkAsked || m.distKm <= 0.5) "w" else "d"
+        return "d"   // walking mode removed: always car
     }
 }

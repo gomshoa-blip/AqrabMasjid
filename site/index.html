@@ -1797,11 +1797,11 @@ $("iqSave").addEventListener("click", () => {
 // ---------- Mosques ----------
 function km(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
-// Close mosques (500 m or less): walking directions
+// Directions always by car (walking removed)
 // Very close (150 m or less): no directions, just «أنت قريب من المسجد»
 // Driving = always car directions. nearLocOk = false while the list is from the OLD saved place.
 let nearDriving = false, nearLocOk = true;
-const dir = m => m.d < NEAR_KM ? "#nearmsg" : `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=${m.d <= 0.5 && !nearDriving ? "walking" : "driving"}`;
+const dir = m => m.d < NEAR_KM ? "#nearmsg" : `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=${"driving"}`;
 const INSIDE_KM = 0.03, NEAR_KM = 0.15, WALK_KM = 0.4;
 // The list from the old place can point to a far mosque: wait for the fresh location first
 document.addEventListener("click", e => { const a = e.target.closest('#nearList a.go');
@@ -1928,7 +1928,7 @@ function nearShow(list, lat, lng, hd){
   $("nearList").innerHTML = list.map(m => {
     const parts = [];
     if (m.d < NEAR_KM) parts.push(a ? "✅ أنت قريب من المسجد" : "✅ You are near the mosque");
-    else if (m.d <= WALK_KM) parts.push((a ? "🚶 " + walkMin(m.d) + " دقيقة مشي" : "🚶 " + walkMin(m.d) + " min walk"), distTxt(m.d));
+    else if (m.d <= WALK_KM) parts.push(distTxt(m.d));
     else { if (m.min != null) parts.push(a ? m.min + " دقيقة" : m.min + " min"); parts.push(distTxt(m.rk ?? m.d)); }
     if (isJamiName(m)) parts.push("🕌 " + L().jamiTag);
     if (hd != null) { let df = Math.abs(bearing(lat, lng, m.lat, m.lng) - hd); if (df > 180) df = 360 - df;
