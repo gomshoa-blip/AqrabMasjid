@@ -461,7 +461,7 @@ struct ContentView: View {
 
     @ViewBuilder private var alertsSection: some View {
         Toggle(isOn: $alertsOn) {
-            Text("تنبيه عند الأذان، وبعده بـ 10 دقائق للإقامة").font(.body)
+            Text("تشغيل تنبيهات الصلوات الخمس: قبل الأذان، مع الأذان، بعد الأذان، عند الإقامة").font(.body)
         }
         .tint(.brandGold)
         .padding(.top, 8)

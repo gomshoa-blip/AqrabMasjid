@@ -61,7 +61,8 @@ object Gentle {
     fun source(i: Item) = L.t(i.src, i.srcEn)
 
     // ---- Choices (on by default, except the night one) ----
-    fun dailyOn(c: Context) = sp(c).getBoolean("g_daily", true)
+    /** Gentle reminders removed (10 Dec 2026): daily and last hour of Friday are always off. */
+    fun dailyOn(c: Context) = false
     fun dailyTime(c: Context) = sp(c).getString("g_daily_t", "10:00") ?: "10:00"
     fun duhaOn(c: Context) = sp(c).getBoolean("g_duha", true)
     /** Duha = sunrise + these minutes (15 by default; the user can make it longer). */
@@ -69,7 +70,7 @@ object Gentle {
     /** Show the Sunrise / Duha row in the prayer table (on by default). */
     fun duhaRow(c: Context) = sp(c).getBoolean("g_duha_row", true)
     fun setDuhaMin(c: Context, m: Int) = sp(c).edit().putInt("g_duha_min", m).apply()
-    fun friHourOn(c: Context) = sp(c).getBoolean("g_frihour", true)
+    fun friHourOn(c: Context) = false
     fun thirdOn(c: Context) = sp(c).getBoolean("g_third", false)
     /** Night prayer (قيام الليل): 0 = start of the last third, else minutes before Fajr. */
     fun thirdMin(c: Context) = sp(c).getInt("g_third_min", 0)

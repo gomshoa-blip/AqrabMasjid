@@ -2692,7 +2692,8 @@ class MainActivity : Activity() {
         val contactTitle = findViewById<View>(R.id.tvGrpContact)
         val contactRow = findViewById<View>(R.id.btnWaHelp).parent as ViewGroup
         val shareRow = findViewById<View>(R.id.tileShare).parent as ViewGroup
-        val ids = listOf(R.id.switchAlerts, R.id.switchSuhoor, R.id.btnPreMin, R.id.btnTone)
+        val ids = listOf(R.id.switchAlerts, R.id.btnPreMin, R.id.btnTone)
+        val suhoorV: View? = findViewById(R.id.switchSuhoor)
         val alertViews = ids.map { findViewById<View>(it) }
         val carBoxV = findViewById<View>(R.id.switchCarDua).parent as View
         val themeV = (0 until home.childCount).map { home.getChildAt(it) }.firstOrNull { it is LinearLayout && it.findViewById<View>(R.id.btnTheme) == null && home.indexOfChild(it) == home.indexOfChild(findViewById(R.id.btnTheme)) - 1 }
@@ -2805,15 +2806,12 @@ class MainActivity : Activity() {
         alertViews.forEach { v -> detach(v); pg.addView(v, lp(10)) }
         fun syncAlerts() {
             val on = Prefs.alertsOn(this)
-            listOf(R.id.btnPreMin, R.id.btnTone).forEach { findViewById<View>(it)?.visibility = if (on) View.VISIBLE else View.GONE }
+            // The page is in a dialog: findViewById cannot see these views, so use the saved views
+            alertViews.getOrNull(0)?.visibility = View.VISIBLE
+            alertViews.drop(1).forEach { it?.visibility = if (on) View.VISIBLE else View.GONE }
         }
         syncAlerts()
         alertsSync = { syncAlerts() }
-        // 2) Duha and night prayer: own sections (time and sound inside the alerts page)
-        pg.addView(groupTitle(L.t("الضحى وقيام الليل", "Duha and night prayer")), tlp())
-        pg.addView(pgRow(L.t("☀️ تنبيه صلاة الضحى  ›", "☀️ Duha prayer alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "duha")) }, lp(10))
-        pg.addView(pgRow(L.t("🌙 تنبيه قيام الليل  ›", "🌙 Night prayer (Qiyam) alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "night")) }, lp(10))
-        pg.addView(pgRow(L.t("🌿 تذكيرات لطيفة: يومي، آخر ساعة من الجمعة  ›", "Gentle reminders: daily, last hour of Friday  ›")) { gentleDialog() }, lp(10))
         // 3) Iqama, temperature
         pg.addView(groupTitle(L.t("الإقامة ودرجة الحرارة", "Iqama and temperature")), tlp())
         pg.addView(pgRow(L.t("⏱ تعديل وقت الإقامة  ›", "⏱ Change iqama time  ›")) { iqamaDialog() }, lp(10))
@@ -2833,6 +2831,11 @@ class MainActivity : Activity() {
                 "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.")
             textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#E67E6E"))
         }, lp(10))
+        // 5) Not every day: suhoor, Duha, night prayer, gentle reminders — at the end (5 daily prayers come first)
+        pg.addView(groupTitle(L.t("السحور والضحى وقيام الليل", "Suhoor, Duha and night prayer")), tlp())
+        suhoorV?.let { detach(it); pg.addView(it, lp(10)) }
+        pg.addView(pgRow(L.t("☀️ تنبيه صلاة الضحى  ›", "☀️ Duha prayer alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "duha")) }, lp(10))
+        pg.addView(pgRow(L.t("🌙 تنبيه قيام الليل  ›", "🌙 Night prayer (Qiyam) alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "night")) }, lp(10))
         holder.addView(pg)
     }
     /** Hidden box: the prayer settings page waits here when it is not on screen. */
@@ -2882,14 +2885,16 @@ class MainActivity : Activity() {
         val sv0 = findViewById<View>(R.id.rootScroll)
         fun carHeight() = if (big && sv0.height > 0) sv0.height - sv0.paddingTop - sv0.paddingBottom else ViewGroup.LayoutParams.WRAP_CONTENT
         car.layoutParams = car.layoutParams.also { it.height = carHeight() }
-        if (big && sv0.height == 0) sv0.post { car.layoutParams = car.layoutParams.also { it.height = carHeight() } }
         fun weigh(id: Int, w: Float) {
             val v = findViewById<View>(id)
             val lp = v.layoutParams as LinearLayout.LayoutParams
-            lp.height = if (big) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
-            lp.weight = if (big) w else 0f
+            // Weight only works when the car part has a fixed height; else the card shrinks to nothing
+            val fixed = big && sv0.height > 0
+            lp.height = if (fixed) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
+            lp.weight = if (fixed) w else 0f
             v.layoutParams = lp
         }
+        if (big && sv0.height == 0) sv0.post { car.layoutParams = car.layoutParams.also { it.height = carHeight() }; weigh(R.id.hero, 1f) }
         weigh(R.id.hero, 1f)
         // Buttons: fixed height, icon above the words in driving mode
         findViewById<View>(R.id.ctaRow).layoutParams = findViewById<View>(R.id.ctaRow).layoutParams.also {

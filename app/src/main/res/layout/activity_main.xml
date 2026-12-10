@@ -1239,7 +1239,7 @@
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_surface"
             android:padding="16dp"
-            android:text="تنبيه عند الأذان، وبعده بـ 10 دقائق للإقامة"
+            android:text="تنبيه قبل الأذان، وعند الأذان، وبعده، وعند الإقامة"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
