@@ -11,8 +11,8 @@ import android.os.Build
 
 /**
  * Auto silent mode for each prayer.
- * Phone goes silent after the "after adhan" reminder, and the sound comes back
- * some minutes after iqama (10 by default). On Friday the sound comes back 60 min after adhan.
+ * Phone goes silent at prayer time (iqama) for some minutes (10 by default).
+ * On Friday: silent from adhan for 60 min (khutbah and prayer).
  */
 object Silent {
     private const val MIN = 60_000L
@@ -23,17 +23,17 @@ object Silent {
     fun backMin(c: Context) = sp(c).getInt("silent_back", 10)
     fun setBackMin(c: Context, m: Int) = sp(c).edit().putInt("silent_back", m).apply()
     fun anyOn(c: Context) = Prayer.values().any { on(c, it) }
+    /** One switch for all 5 prayers (prayer settings page). */
+    fun setAll(c: Context, v: Boolean) { Prayer.values().forEach { setOn(c, it, v) }; schedule(c) }
 
     /** Full silent needs "Do not disturb" access; without it we use vibrate. */
     fun hasDnd(c: Context) = c.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
 
     /** Start and end of the silent time for one prayer. */
     fun window(c: Context, t: PrayerTime): Pair<Long, Long> {
-        val start = t.adhan + Prefs.alMin(c, Prefs.Sec.AFTER, t.prayer) * MIN
-        val end = if (t.isJumuah) t.adhan + 60 * MIN else t.iqama + backMin(c) * MIN
-        // Keep the order right: silent must start before it ends, and not before adhan
-        val s = if (start >= end || (!t.isJumuah && start >= t.iqama)) t.adhan + MIN else start
-        return s to end
+        // Silent at prayer time (iqama) for backMin minutes; Friday: from adhan for 60 min
+        return if (t.isJumuah) t.adhan to t.adhan + 60 * MIN
+        else t.iqama to t.iqama + backMin(c) * MIN
     }
 
     fun schedule(c: Context) {

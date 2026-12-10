@@ -254,8 +254,8 @@ class AlertsActivity : Activity() {
             setPadding(dp(14), dp(12), dp(14), dp(8))
         }
         card.addView(text(L.t("🔕 الوضع الصامت التلقائي", "🔕 Auto silent mode"), 19f, R.color.title_text, true))
-        card.addView(text(L.t("يصير الجوال صامت بعد تذكير «بعد الأذان»، ويرجع الصوت بعد الإقامة. في الجمعة يرجع بعد الأذان بساعة.",
-            "Phone goes silent after the \"after adhan\" reminder, and the sound comes back after iqama. On Friday it comes back 1 hour after adhan."),
+        card.addView(text(L.t("يصير الجوال صامت وقت الصلاة (عند الإقامة)، ويرجع الصوت بعد المدة المختارة (10 دقائق افتراضياً). في الجمعة صامت من الأذان لمدة ساعة.",
+            "Phone goes silent at prayer time (iqama), and the sound comes back after the chosen minutes (10 by default). On Friday: silent from adhan for 1 hour."),
             13f, R.color.text_hint, false).apply { setPadding(0, 0, 0, dp(6)) })
         if (Silent.anyOn(this) && !Silent.hasDnd(this)) {
             card.addView(chip(L.t("⚠️ للصامت الكامل: اسمح بـ«عدم الإزعاج» (الحين: اهتزاز فقط)", "⚠️ For full silent: allow \"Do not disturb\" (now: vibrate only)"), true) {
@@ -265,10 +265,10 @@ class AlertsActivity : Activity() {
         val back = Silent.backMin(this)
         card.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
-            addView(text(L.t("رجوع الصوت بعد الإقامة", "Sound back after iqama"), 15f, R.color.text_primary, false), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(text(L.t("مدة الصامت", "Silent for"), 15f, R.color.text_primary, false), LinearLayout.LayoutParams(0, -2, 1f))
             addView(chip(L.t("$back د", "$back min"), true) {
                 val np = NumberPicker(this@AlertsActivity).apply { minValue = 1; maxValue = 60; value = back; wrapSelectorWheel = false }
-                AlertDialog.Builder(this@AlertsActivity).setTitle(L.t("رجوع الصوت بعد الإقامة (دقيقة)", "Sound back after iqama (min)")).setView(np)
+                AlertDialog.Builder(this@AlertsActivity).setTitle(L.t("مدة الصامت (دقيقة)", "Silent for (min)")).setView(np)
                     .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Silent.setBackMin(this@AlertsActivity, np.value); Silent.schedule(this@AlertsActivity); build() }
                     .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
             })

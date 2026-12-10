@@ -2812,6 +2812,21 @@ class MainActivity : Activity() {
         }
         syncAlerts()
         alertsSync = { syncAlerts() }
+        // Silent at prayer time: one switch for all 5 prayers (10 min by default)
+        pg.addView(Switch(this).apply {
+            text = L.t("🔕 تحويل الجوال إلى صامت وقت الصلاة لمدة ${Silent.backMin(this@MainActivity)} دقائق",
+                "🔕 Phone on silent at prayer time for ${Silent.backMin(this@MainActivity)} min")
+            textSize = 15f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            isChecked = Prayer.values().all { Silent.on(this@MainActivity, it) }
+            setOnCheckedChangeListener { _, on ->
+                Silent.setAll(this@MainActivity, on)
+                if (on && !Silent.hasDnd(this@MainActivity)) {
+                    Toast.makeText(this@MainActivity, L.t("اسمح بـ«عدم الإزعاج» ليصير الجوال صامتاً تماماً", "Allow \"Do not disturb\" for full silent"), Toast.LENGTH_LONG).show()
+                    try { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Exception) {}
+                }
+            }
+        }, lp(10))
         // 3) Iqama, temperature
         pg.addView(groupTitle(L.t("الإقامة ودرجة الحرارة", "Iqama and temperature")), tlp())
         pg.addView(pgRow(L.t("⏱ تعديل وقت الإقامة  ›", "⏱ Change iqama time  ›")) { iqamaDialog() }, lp(10))
