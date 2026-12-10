@@ -625,7 +625,7 @@
   .psep3{width:1.5px;height:60px;background:rgba(246,212,107,.5)}
   .ptm3{font:800 clamp(2.2rem,12vw,3.3rem) "Tajawal",sans-serif!important;color:#F6D46B!important;white-space:nowrap;direction:ltr}
   .ptm3 small{font-size:.45em;margin:0 5px}
-  .cd3{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;border-radius:12px;padding:7px 10px;background:rgba(255,255,255,.08);border:1.5px solid rgba(246,212,107,.6)}
+  .cd3{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;white-space:nowrap;border-radius:12px;padding:7px 10px;background:rgba(255,255,255,.08);border:1.5px solid rgba(246,212,107,.6)}
   .cd3 span{font:800 1.1rem "Tajawal",sans-serif!important;color:#fff}
   .cd3 b{font:800 1.7rem "Tajawal",sans-serif!important;color:#fff;direction:ltr;letter-spacing:.5px}
   .cd3.red{background:rgba(170,20,30,.18);border-color:#FF5A5F}.cd3.red span,.cd3.red b{color:#FF4D4F}
@@ -1712,7 +1712,7 @@ function prayerTimes(lat, lng, labelKey){
       if (nowMode) $("heroLbl").textContent = L().nowT;
       if (nowMode) {
         const ls = curIq - n;
-        if (ls > 0) { box.classList.add("red"); $("cdT").textContent = isJ(cur) ? L().jumuaNow : (lang === "ar" ? "تبقى على إقامة صلاة " + nameOf(cur) : L().iqamaH + " · " + L().toIqama); $("cdV").innerHTML = isJ(cur) ? "" : hms(ls); }
+        if (ls > 0) { box.classList.add("red"); $("cdT").textContent = isJ(cur) ? L().jumuaNow : (lang === "ar" ? "تقام الصلاة بعد" : "Iqama in"); $("cdV").innerHTML = isJ(cur) ? "" : hms(ls); }
         else { box.classList.add("red"); $("cdT").textContent = L().startedLbl; $("cdV").textContent = ""; }
       } else { $("cdT").textContent = lang === "ar" ? "متبقي على الأذان" : L().adhanH + " · " + L().toAdhan; $("cdV").innerHTML = hms(t - n); }
     }
