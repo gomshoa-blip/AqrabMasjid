@@ -71,6 +71,9 @@ object Gentle {
     fun setDuhaMin(c: Context, m: Int) = sp(c).edit().putInt("g_duha_min", m).apply()
     fun friHourOn(c: Context) = sp(c).getBoolean("g_frihour", true)
     fun thirdOn(c: Context) = sp(c).getBoolean("g_third", false)
+    /** Night prayer (قيام الليل): 0 = start of the last third, else minutes before Fajr. */
+    fun thirdMin(c: Context) = sp(c).getInt("g_third_min", 0)
+    fun setThirdMin(c: Context, m: Int) { sp(c).edit().putInt("g_third_min", m).apply(); schedule(c) }
     fun set(c: Context, key: String, on: Boolean) { sp(c).edit().putBoolean(key, on).apply(); schedule(c) }
     fun setDailyTime(c: Context, t: String) { sp(c).edit().putString("g_daily_t", t).apply(); schedule(c) }
 
@@ -114,7 +117,8 @@ object Gentle {
                 val ms = now + d * day
                 val mg = PrayerCalc.day(app, lat, lng, ms).list.first { it.prayer == Prayer.MAGHRIB }.adhan
                 val fj = PrayerCalc.day(app, lat, lng, ms + day).list.first { it.prayer == Prayer.FAJR }.adhan
-                val t = fj - (fj - mg) / 3
+                // 0 = start of the last third; otherwise the user's minutes before Fajr
+                val t = if (thirdMin(app) > 0) fj - thirdMin(app) * MIN else fj - (fj - mg) / 3
                 if (t > now + 2_000) { at(t, pt); break }
             }
         }
@@ -130,7 +134,7 @@ object Gentle {
             "frihour" -> L.t("🤲 آخر ساعة من يوم الجمعة", "🤲 The last hour of Friday") to
                 L.t("«…فالتمسوها آخر ساعة بعد العصر» رواه أبو داود والنسائي وصححه الألباني. أكثِر من الدعاء.",
                     "“…seek it in the last hour after Asr.” (Abu Dawud, An-Nasa'i; graded authentic by Al-Albani). Make much du'a.")
-            "third" -> L.t("🌙 الثلث الأخير من الليل", "🌙 The last third of the night") to
+            "third" -> L.t("🌙 قيام الليل", "🌙 Night prayer (Qiyam)") to
                 L.t("«ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر، يقول: من يدعوني فأستجيب له» رواه البخاري ومسلم",
                     "“Our Lord descends every night to the lowest heaven when the last third of the night remains, saying: Who calls on Me, that I may answer him?” (Bukhari, Muslim)")
             else -> L.t("🌿 تذكير لطيف", "🌿 A gentle reminder") to (text(it) + "\n" + source(it))
@@ -138,7 +142,8 @@ object Gentle {
         Alerts.createChannel(c)
         val open = PendingIntent.getActivity(c, 207, Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(c, Alerts.channelFor(c))
+        val xt = Prefs.extraTone(c, if (kind == "third") "third" else "duha")
+        val n = NotificationCompat.Builder(c, if (kind == "duha" || kind == "third") Alerts.channelFor(c, false, xt ?: Alerts.tone(c)) else Alerts.channelFor(c))
             .setSmallIcon(R.drawable.ic_stat_mosque)
             .setContentTitle(title).setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

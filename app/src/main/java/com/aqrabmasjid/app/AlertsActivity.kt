@@ -73,12 +73,106 @@ class AlertsActivity : Activity() {
             setOnCheckedChangeListener { _, on -> Prefs.setAlerts(this@AlertsActivity, on); Alerts.scheduleNext(this@AlertsActivity) }
         }, LinearLayout.LayoutParams(-1, -2))
 
+        countSection()
         section(Sec.PRE, L.t("⏰ قبل الأذان", "⏰ Before adhan"), L.t("عداد للأذان قبل الوقت الذي تختاره", "Countdown to adhan, at the time you choose"))
         section(Sec.ADHAN, L.t("🕌 عند الأذان", "🕌 At adhan"), L.t("تنبيه وقت دخول الصلاة", "Alert when the prayer time starts"))
         section(Sec.AFTER, L.t("⏳ بعد الأذان", "⏳ After adhan"), L.t("تذكير: الإقامة بعد كذا دقيقة (ليس في الجمعة)", "Reminder: iqama in X minutes (not on Friday)"))
         section(Sec.IQAMA, L.t("✅ عند الإقامة", "✅ At iqama"), L.t("الدقائق = وقت الإقامة بعد الأذان", "Minutes = iqama time after adhan"))
+        duhaSection()
+        nightSection()
         silentSection()
         watchSection()
+    }
+
+    private fun card(title: String, hint: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setBackgroundResource(R.drawable.bg_card_white)
+        setPadding(dp(14), dp(12), dp(14), dp(8))
+        addView(text(title, 19f, R.color.title_text, true))
+        addView(text(hint, 13f, R.color.text_hint, false).apply { setPadding(0, 0, 0, dp(6)) })
+    }
+
+    private fun pickMin(title: String, min: Int, max: Int, cur: Int, label: ((Int) -> String)? = null, save: (Int) -> Unit) {
+        val np = NumberPicker(this).apply {
+            minValue = min; maxValue = max; value = cur.coerceIn(min, max); wrapSelectorWheel = false
+            if (label != null) displayedValues = (min..max).map(label).toTypedArray()
+        }
+        AlertDialog.Builder(this).setTitle(title).setView(np)
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> save(np.value); Alerts.scheduleNext(this); build() }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+    }
+
+    /** Live countdown in the notification bar before adhan (60 min by default), per prayer. */
+    private fun countSection() {
+        val a = this
+        val c = card(L.t("⏱ العد التنازلي قبل الأذان", "⏱ Countdown before adhan"),
+            L.t("عداد صامت في شريط الإشعارات يبدأ قبل الأذان (60 دقيقة افتراضياً). شغّل أو أوقف أو غيّر الوقت لكل صلاة.",
+                "A silent counter in the notification bar before adhan (60 min by default). Turn on/off or change the time for each prayer."))
+        for (p in Prayer.values()) {
+            val on = Prefs.cdOn(a, p)
+            c.addView(LinearLayout(a).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
+                addView(text(p.ar, 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+                addView(chip(L.t("${Prefs.cdMin(a, p)} د", "${Prefs.cdMin(a, p)} min"), on) {
+                    pickMin(L.t("${p.ar}: يبدأ العد قبل الأذان بكم دقيقة؟", "${p.ar}: start countdown how many minutes before adhan?"), 5, 180, Prefs.cdMin(a, p)) { Prefs.setCdMin(a, p, it) }
+                })
+                addView(Switch(a).apply {
+                    isChecked = on
+                    setOnCheckedChangeListener { _, v -> Prefs.setCdOn(a, p, v); Alerts.scheduleNext(a); build() }
+                })
+            })
+        }
+        root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
+    }
+
+    /** Duha alert: the user picks the time (minutes after sunrise) and the sound. */
+    private fun duhaSection() {
+        val a = this
+        val c = card(L.t("☀️ صلاة الضحى", "☀️ Duha prayer"), L.t("حدد وقت التنبيه بعد الشروق والنغمة", "Pick the alert time after sunrise and the sound"))
+        val on = Gentle.duhaOn(a)
+        c.addView(LinearLayout(a).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
+            addView(text(L.t("الضحى", "Duha"), 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(chip(L.t("بعد الشروق ${Gentle.duhaMin(a)} د", "${Gentle.duhaMin(a)} min after sunrise"), on) {
+                pickMin(L.t("الضحى: بعد الشروق بكم دقيقة؟", "Duha: how many minutes after sunrise?"), 15, 300, Gentle.duhaMin(a)) { Gentle.setDuhaMin(a, it); Gentle.schedule(a) }
+            })
+            addView(chip(toneName(Prefs.extraTone(a, "duha")), on) { extraToneDialog("duha", L.t("الضحى", "Duha")) })
+            addView(Switch(a).apply { isChecked = on; setOnCheckedChangeListener { _, v -> Gentle.set(a, "g_duha", v); build() } })
+        })
+        root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
+    }
+
+    /** Night prayer (قيام الليل): start of the last third, or the user's minutes before Fajr. */
+    private fun nightSection() {
+        val a = this
+        val c = card(L.t("🌙 قيام الليل", "🌙 Night prayer (Qiyam)"), L.t("حدد وقت التنبيه: بداية الثلث الأخير، أو قبل الفجر بعدد دقائق تختاره", "Pick the alert time: start of the last third, or minutes before Fajr"))
+        val on = Gentle.thirdOn(a)
+        val m = Gentle.thirdMin(a)
+        val lbl = { v: Int -> if (v == 0) L.t("بداية الثلث الأخير", "Start of last third") else L.t("قبل الفجر $v د", "$v min before Fajr") }
+        c.addView(LinearLayout(a).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
+            addView(text(L.t("القيام", "Qiyam"), 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(chip(lbl(m), on) {
+                // 0 = last third, then 10..300 minutes before Fajr in steps of 10
+                pickMin(L.t("وقت تنبيه قيام الليل", "Night prayer alert time"), 0, 30, m / 10, { lbl(it * 10) }) { Gentle.setThirdMin(a, it * 10) }
+            })
+            addView(chip(toneName(Prefs.extraTone(a, "third")), on) { extraToneDialog("third", L.t("قيام الليل", "Qiyam")) })
+            addView(Switch(a).apply { isChecked = on; setOnCheckedChangeListener { _, v -> Gentle.set(a, "g_third", v); build() } })
+        })
+        root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
+    }
+
+    private fun extraToneDialog(k: String, name: String) {
+        val opts = mutableListOf<Alerts.Tone?>(null)
+        opts += Alerts.Tone.values().filter { it != Alerts.Tone.ADHAN && (it != Alerts.Tone.CUSTOM || Alerts.customUri(this) != null) }
+        curPrayer = null; curSec = Sec.PRE
+        var sel = opts.indexOf(Prefs.extraTone(this, k)).coerceAtLeast(0)
+        AlertDialog.Builder(this).setTitle(L.t("$name: اضغط للاستماع ثم حفظ", "$name: tap to listen, then Save"))
+            .setSingleChoiceItems(opts.map { toneName(it) }.toTypedArray(), sel) { _, i -> sel = i; preview(opts[i]) }
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Prefs.setExtraTone(this, k, opts[sel]); build() }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null)
+            .setOnDismissListener { stopPreview() }
+            .show()
     }
 
     /** Smart watch: silent vibration at adhan and before iqama (Wear OS, Galaxy Watch, Huawei, Apple Watch via iPhone). */
@@ -261,8 +355,6 @@ class AlertsActivity : Activity() {
         when {
             t == Alerts.Tone.ADHAN -> Adhan.preview(this, curPrayer?.let { Adhan.soundFor(this, it) })
             t == Alerts.Tone.CUSTOM -> play(Alerts.customUri(this))
-            t == Alerts.Tone.VOICE -> play(Alerts.soundUri(this, when (curSec) {
-                Sec.PRE -> R.raw.voice_near; Sec.IQAMA -> R.raw.voice_iqama; else -> R.raw.prayer_chime }))
             t == Alerts.Tone.BEEPS -> play(Alerts.soundUri(this, when (curSec) {
                 Sec.ADHAN -> R.raw.tone_beep2; Sec.AFTER -> R.raw.tone_beep3; Sec.IQAMA -> R.raw.tone_beep4; else -> R.raw.tone_beep1 }))
             t.raw != null -> play(Alerts.soundUri(this, t.raw))
@@ -291,7 +383,7 @@ class AlertsActivity : Activity() {
     private fun toneDialog(s: Sec, p: Prayer) {
         val opts = mutableListOf<Alerts.Tone?>(null)
         opts += Alerts.Tone.values().filter {
-            (it != Alerts.Tone.ADHAN || s == Sec.ADHAN) && (it != Alerts.Tone.VOICE || s == Sec.PRE || s == Sec.IQAMA) && (it != Alerts.Tone.CUSTOM || Alerts.customUri(this) != null)
+            (it != Alerts.Tone.ADHAN || s == Sec.ADHAN) && (it != Alerts.Tone.CUSTOM || Alerts.customUri(this) != null)
         }
         curPrayer = p; curSec = s
         var sel = opts.indexOf(Prefs.alTone(this, s, p)).coerceAtLeast(0)

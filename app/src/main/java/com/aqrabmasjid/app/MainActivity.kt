@@ -2124,7 +2124,7 @@ class MainActivity : Activity() {
         sw(L.t("إظهار الشروق / الضحى في جدول الصلوات", "Show Sunrise / Duha in the prayer table"), Gentle.duhaRow(this)) { Gentle.set(this, "g_duha_row", it); recreate() }
         sw(L.t("صلاة الضحى (بعد الشروق بـ ${Gentle.duhaMin(this)} دقيقة)", "Duha prayer (${Gentle.duhaMin(this)} min after sunrise)"), Gentle.duhaOn(this)) { Gentle.set(this, "g_duha", it) }
         sw(L.t("آخر ساعة من يوم الجمعة (للدعاء)", "Last hour of Friday (for du'a)"), Gentle.friHourOn(this)) { Gentle.set(this, "g_frihour", it) }
-        sw(L.t("الثلث الأخير من الليل", "The last third of the night"), Gentle.thirdOn(this)) { Gentle.set(this, "g_third", it) }
+        sw(L.t("قيام الليل (الثلث الأخير)", "Night prayer (last third)"), Gentle.thirdOn(this)) { Gentle.set(this, "g_third", it) }
         sw(L.t("التبكير للجمعة (صباح الجمعة)", "Go early to Jumuah (Friday morning)"), Rewards.friOn(this)) {
             Rewards.save(this, false, Rewards.evTime(this), it, Rewards.rawOn(this)) }
         sw(L.t("السنن الرواتب (بعد أذان الظهر)", "Sunnah prayers (after Dhuhr adhan)"), Rewards.rawOn(this)) {

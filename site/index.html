@@ -689,6 +689,7 @@
   .alG{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .alI{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:700}
   .alI input{width:24px;height:24px;accent-color:#C9A227;flex:none}
+  .alS{max-width:46%;min-height:36px;border:1.5px solid #C9A227;border-radius:10px;background:var(--sf);color:var(--tx);font:inherit;font-weight:700;padding:2px 6px}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -1337,6 +1338,15 @@ function alOn(k, p){ try { if (p) { const v = localStorage.getItem("al_" + p + "
   return localStorage.getItem("al_" + k) !== "0"; } catch(_){ return true; } }
 // Minutes after adhan for the reminder (7 by default, the user can change it)
 function afterMin(){ let m = 7; try { m = parseInt(localStorage.getItem("afterMin") || "7", 10); } catch(_){} return m > 0 && m < 60 ? m : 7; }
+// Sound per alert ("" = main sound). Files are in the iPhone app.
+function alSnd(k, p){ try { return localStorage.getItem("snd_" + p + "_" + k) || ""; } catch(_){ return ""; } }
+const SND_FILE = {chime:"prayer_chime.wav", beep:"tone_beep2.wav", near:"voice_near.wav", iqama:"voice_iqama.wav", none:"none"};
+// Countdown before adhan: per prayer on/off and minutes (60 by default)
+function cdOn(p){ try { return localStorage.getItem("cd_" + p) !== "0"; } catch(_){ return true; } }
+function cdMin(p){ let m = 60; try { m = parseInt(localStorage.getItem("cdm_" + p) || "60", 10); } catch(_){} return m > 0 && m <= 180 ? m : 60; }
+// Duha and night prayer (قيام الليل) alerts: the user sets the time and the sound
+function xOn(k){ try { return localStorage.getItem("x_" + k) === "1"; } catch(_){ return false; } }
+function qiyamMin(){ try { return +localStorage.getItem("qiyamMin") || 0; } catch(_){ return 0; } }
 function iosOn(){ try { return localStorage.getItem("notif") !== "0"; } catch(_){ return true; } }
 function iosPlan(make, plus){
   if (!IOS_APP) return;
@@ -1347,14 +1357,24 @@ function iosPlan(make, plus){
     for (const k of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
       const t = pt[k]; if (!(t instanceof Date)) continue;
       const jum = fri && k === "dhuhr", nm = jum ? L().jumua : L().names[k];
-      const add = (at, title, kind) => { if (at > now + 5000) items.push({t: at, title: title, body: "", kind: kind}); };
-      if (alOn("pre", k)) add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre");
-      if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan");
+      const add = (at, title, kind, sk) => { if (at > now + 5000) { const it = {t: at, title: title, body: "", kind: kind};
+        const sn = sk ? SND_FILE[alSnd(sk, sk.startsWith("x_") ? "x" : k)] : (kind === "count" ? "none" : ""); if (sn) it.snd = sn; items.push(it); } };
+      if (cdOn(k)) add(t.getTime() - cdMin(k)*60000, (lang === "ar" ? "⏱ بقي " + cdMin(k) + " دقيقة على أذان " + nm : "⏱ " + cdMin(k) + " min to " + nm + " adhan"), "count");
+      if (alOn("pre", k)) add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre", "pre");
+      if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan", "adhan");
       if (!jum) {
         const iqm = iqDelay(k), am = afterMin();
-        if (iqm > am + 1 && alOn("after", k)) add(t.getTime() + am*60000, L().nIq(nm, iqm - am), "iqama");
-        if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqnow");
+        if (iqm > am + 1 && alOn("after", k)) add(t.getTime() + am*60000, L().nIq(nm, iqm - am), "iqama", "after");
+        if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqnow", "iq");
       }
+    }
+    // Duha (sunrise + the user's minutes) and night prayer (last third, or minutes before Fajr)
+    const ar = lang === "ar";
+    if (xOn("duha") && pt.sunrise instanceof Date) add(pt.sunrise.getTime() + duhaMin()*60000, ar ? "☀️ دخل وقت صلاة الضحى" : "☀️ Time for the Duha prayer", "duha", "x_duha");
+    if (xOn("qiyam") && pt.maghrib instanceof Date) {
+      const d2 = new Date(d); d2.setDate(d2.getDate() + 1); const f2 = make(d2).fajr;
+      if (f2 instanceof Date) { const q = qiyamMin() > 0 ? f2.getTime() - qiyamMin()*60000 : f2.getTime() - (f2 - pt.maghrib) / 3;
+        add(q, ar ? "🌙 قيام الليل" : "🌙 Night prayer (Qiyam)", "qiyam", "x_qiyam"); }
     }
   }
   items.sort((a, b) => a.t - b.t);
@@ -2214,19 +2234,43 @@ function alRows(){
   if (![3,5,7,10,12,15,20].includes(am)) { const o = document.createElement("option"); o.value = am; o.textContent = am + (ar ? " دقائق" : " min"); o.selected = true; sel.append(o); }
   sel.onchange = () => { try { localStorage.setItem("afterMin", sel.value); } catch(_){} iosReplan(); };
   ml.append(ms, sel); box.append(ml);
-  for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
+  const SN = [["", ar ? "النغمة العامة" : "Main sound"], ["chime", ar ? "نغمة هادئة" : "Soft chime"], ["beep", ar ? "صفارة" : "Beep"],
+    ["near", ar ? "🎙 إقتربت الصلاة" : "🎙 Prayer is near"], ["iqama", ar ? "🎙 قوموا إلى صلاتكم" : "🎙 Rise for prayer"], ["none", ar ? "صامت" : "Silent"]];
+  const sndSel = (k, p) => { const s = document.createElement("select"); s.className = "alS";
+    for (const [v, t] of SN) { const o = document.createElement("option"); o.value = v; o.textContent = t; if (v === alSnd(k, p)) o.selected = true; s.append(o); }
+    s.onchange = () => { try { localStorage.setItem("snd_" + p + "_" + k, s.value); } catch(_){} iosReplan(); }; return s; };
+  const ttl = t => { const h = document.createElement("div"); h.className = "alH"; h.style.marginTop = "14px"; h.textContent = t; box.append(h); };
+  const minSel = (vals, cur, lbl, save) => { const s = document.createElement("select"); s.className = "alS";
+    for (const v of vals) { const o = document.createElement("option"); o.value = v; o.textContent = lbl(v); if (v === cur) o.selected = true; s.append(o); }
+    s.onchange = () => { save(+s.value); iosReplan(); }; return s; };
+  const chk = (on, save) => { const c = document.createElement("input"); c.type = "checkbox"; c.checked = on; c.onchange = () => { save(c.checked); iosReplan(); }; return c; };
+  const line = (label, ...els) => { const l = document.createElement("label"); l.className = "alI"; const sp = document.createElement("span"); sp.textContent = label; sp.style.flex = "1"; l.append(els[0], sp, ...els.slice(1)); return l; };
+  // 1) Countdown before adhan (60 min by default)
+  ttl(ar ? "⏱ العد التنازلي قبل الأذان" : "⏱ Countdown before adhan");
+  { const card = document.createElement("div"); card.className = "alCard";
+    for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"])
+      card.append(line(L().names[p], chk(cdOn(p), v => { try { localStorage.setItem("cd_" + p, v ? "1" : "0"); } catch(_){} }),
+        minSel([5,10,15,20,30,45,60,90,120,180], cdMin(p), v => v + (ar ? " د" : " min"), v => { try { localStorage.setItem("cdm_" + p, v); } catch(_){} })));
+    box.append(card); }
+  // 2) Four alerts, each with the five prayers
+  for (const [k, label] of kinds) {
+    ttl(label);
     const card = document.createElement("div"); card.className = "alCard";
-    const h = document.createElement("div"); h.className = "alH"; h.textContent = L().names[p]; card.append(h);
-    const g = document.createElement("div"); g.className = "alG";
-    for (const [k, label] of kinds) {
-      const l = document.createElement("label"); l.className = "alI";
-      const c = document.createElement("input"); c.type = "checkbox"; c.checked = alOn(k, p);
-      c.onchange = () => { try { localStorage.setItem("al_" + p + "_" + k, c.checked ? "1" : "0"); } catch(_){} iosReplan(); };
-      const sp = document.createElement("span"); sp.textContent = label;
-      l.append(c, sp); g.append(l);
-    }
-    card.append(g); box.append(card);
+    for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"])
+      card.append(line(L().names[p], chk(alOn(k, p), v => { try { localStorage.setItem("al_" + p + "_" + k, v ? "1" : "0"); } catch(_){} }), sndSel(k, p)));
+    box.append(card);
   }
+  // 3) Duha  4) Night prayer
+  ttl(ar ? "☀️ صلاة الضحى" : "☀️ Duha prayer");
+  { const card = document.createElement("div"); card.className = "alCard";
+    card.append(line(ar ? "بعد الشروق" : "After sunrise", chk(xOn("duha"), v => { try { localStorage.setItem("x_duha", v ? "1" : "0"); } catch(_){} }),
+      minSel([15,20,25,30,45,60,90,120,180], duhaMin(), v => v + (ar ? " د" : " min"), v => { try { localStorage.setItem("duhaMin", v); } catch(_){} }), sndSel("x_duha", "x")));
+    box.append(card); }
+  ttl(ar ? "🌙 قيام الليل" : "🌙 Night prayer (Qiyam)");
+  { const card = document.createElement("div"); card.className = "alCard";
+    card.append(line(ar ? "الوقت" : "Time", chk(xOn("qiyam"), v => { try { localStorage.setItem("x_qiyam", v ? "1" : "0"); } catch(_){} }),
+      minSel([0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : "Last third") : (ar ? "قبل الفجر " + v + " د" : v + " min before Fajr"), v => { try { localStorage.setItem("qiyamMin", v); } catch(_){} }), sndSel("x_qiyam", "x")));
+    box.append(card); }
 }
 alRows();
 $("preSel").value = String(preMin());
