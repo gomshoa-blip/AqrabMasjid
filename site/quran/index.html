@@ -84,6 +84,8 @@
   #list .bm3 .dot{width:16px;height:28px;flex:none;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
   #list .bm3 .nm{flex:1;min-width:0;cursor:pointer}
   #list .bm3 .nm small{display:block;color:#888;font-size:14px}
+  #list .hh{padding:14px 10px 6px;font:800 16px system-ui,sans-serif;color:#C9A227}
+  #list .bm3 .hn{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:#1E9A72;color:#fff;font:800 14px system-ui,sans-serif}
   #list .bm3 button{border:0;border-radius:10px;background:var(--btn);color:var(--btnt);font:800 15px system-ui,sans-serif;padding:9px 12px}
   /* Page turn: the old page is a "leaf" that turns over the new page, like a paper book */
   #turnbox{position:fixed;z-index:4;pointer-events:none;perspective:1300px;overflow:visible}
@@ -691,7 +693,10 @@ function allMarks(){
   return m;
 }
 function saveMarks(m){ store.set("qmarks3", JSON.stringify(m)); }
-function setMark(c, x){ const m = allMarks(); if (x) m[c] = x; else delete m[c]; saveMarks(m); }
+function setMark(c, x){ const m = allMarks(); if (x) m[c] = x; else delete m[c]; saveMarks(m); if (c === "g" && x) addHist(x); }
+// Last 5 reading stops (newest first). Every new reading bookmark is added here.
+function hist(){ try { return (JSON.parse(store.get("qhist5", "[]")) || []).filter(x => x && x.p); } catch(_) { return []; } }
+function addHist(x){ if (!x || !x.p) return; const h = hist().filter(y => !(y.p === x.p && (y.v || "") === (x.v || ""))); h.unshift({p: x.p, v: x.v || "", t: x.t || Date.now()}); store.set("qhist5", JSON.stringify(h.slice(0, 5))); }
 // The bookmark used last (for "go to bookmark" and for starting the recitation)
 function getMark(){ const m = allMarks(); return Object.values(m).filter(x => x && x.p).sort((a, b) => (b.t || 0) - (a.t || 0))[0] || null; }
 function marks(){ return Object.values(allMarks()).filter(x => x && x.p); }
@@ -917,7 +922,9 @@ function fillMarks(el){
     return `<div class="bm3"><span class="dot" style="background:${MC[c][0]}"></span>` +
       (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button><button data-del="${c}"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>`
                : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط مطولًا على الآية</small></span>`) + `</div>`;
-  }).join("") + `<div class="empty">اضغط مطولًا على أي آية، ثم اختر:<br>🟢 أضف فاصل تلاوة، أو 🔵 أضف فاصل ختمة.</div>`;
+  }).join("") + (hist().length ? `<div class="hh">🕘 آخر 5 مواضع قراءة</div>` + hist().map((x, i) =>
+      `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
+    `<div class="empty">اضغط مطولًا على أي آية فتُحفظ فورًا كآخر موضع قراءة (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة من نفس النافذة.</div>`;
 }
 
 // ---- Index: surahs, parts, bookmarks ----
@@ -1564,7 +1571,13 @@ function amY(y){
   });
 })();
 // Long press: open the panel (add recitation bookmark / khatma bookmark)
-function quickMark(v){ ayahMenu(v); }
+// Long press = save this ayah right away as the last place read (no questions), then open the panel
+function quickMark(v){
+  const p = page, old = allMarks().g;
+  if (!(old && old.p === p && (old.v || "") === v)) { setMark("g", {p, v, t: Date.now()}); buzz(40); $("gomark").hidden = true; showMarks(); }
+  toast("🟢 ثُبّت آخر موضع قراءة: " + ayaName(v));
+  ayahMenu(v);
+}
 function amClose(){ $("amenu").hidden = true; clearSel(); }
 $("amX").onclick = () => { amClose(); showChrome(); };
 $("amenu").addEventListener("click", e => { if (e.target === $("amenu")) amClose(); });
