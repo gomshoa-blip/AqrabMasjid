@@ -51,7 +51,7 @@ object Occasions {
     fun remindOn(c: Context) = sp(c).getBoolean("occ_on", true)
     fun setRemind(c: Context, v: Boolean) = sp(c).edit().putBoolean("occ_on", v).apply()
     /** Monday/Thursday every week: off by default (many alerts). */
-    fun monThuOn(c: Context) = sp(c).getBoolean("occ_monthu", false)
+    fun monThuOn(c: Context) = false // reminder removed 10 Dec 2026 (user request)
     fun setMonThu(c: Context, v: Boolean) = sp(c).edit().putBoolean("occ_monthu", v).apply()
 
     /** Alarms: 8 PM for tomorrow's occasions; 9 PM (separate switch) for Monday/Thursday fasting. */

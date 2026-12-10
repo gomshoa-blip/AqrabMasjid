@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Royal radio button: round, gold, light frame -->
+<!-- Royal radio button (same as iPhone and site): round, white, gold frame -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <gradient android:angle="270" android:startColor="#FBE59A" android:endColor="#E2B93F" />
-    <stroke android:width="3dp" android:color="#FFF6D6" />
+    <solid android:color="#FFFFFF" />
+    <stroke android:width="3dp" android:color="#F6D46B" />
 </shape>

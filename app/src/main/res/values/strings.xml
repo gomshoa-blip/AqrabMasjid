@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">أقرب مسجد</string>
+    <string name="app_name">Aqrab Masjid</string>
     <string name="widget_next_name">الصلاة القادمة</string>
     <string name="widget_day_name">مواقيت اليوم</string>
     <string name="widget_next_desc">الصلاة القادمة والعداد، وزر أقرب مسجد مع المسافة والوقت</string>

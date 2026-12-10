@@ -191,26 +191,33 @@ class MainActivity : Activity() {
             setMode(!open)
             if (open) {
                 accFit()
-                findViewById<View>(R.id.homeSection).apply { translationY = dp(60).toFloat(); alpha = 0f
-                    animate().translationY(0f).alpha(1f).setDuration(550).setInterpolator(android.view.animation.DecelerateInterpolator()).start() }
+                // Soft fade only (no sliding of the section itself: moving it while scrolling looked like a jump)
+                findViewById<View>(R.id.homeSection).apply { translationY = 0f; alpha = 0f
+                    animate().alpha(1f).setDuration(500).start() }
             }
-            // Opening "All services": one soft slide down to the services (no bounce). "Hide": soft slide back up.
-            sv.post {
-                android.animation.ObjectAnimator.ofInt(sv, "scrollY",
-                    if (open) (findViewById<View>(R.id.homeSection).top - dp(12)).coerceAtLeast(0) else 0).apply {
+            // Opening "All services": ONE soft slide down to the services, aimed after the new layout is ready
+            // (aiming before the layout settles, then correcting at the end, caused the sudden jump). "Hide": soft slide back up.
+            val home = findViewById<View>(R.id.homeSection)
+            fun glide() {
+                val y = if (open) (home.top - dp(12)).coerceAtLeast(0) else 0
+                android.animation.ObjectAnimator.ofInt(sv, "scrollY", y).apply {
                     duration = 900L
                     interpolator = android.view.animation.DecelerateInterpolator(1.6f)
-                    // The top part can change size while gliding: aim again at the end
-                    if (open) addListener(object : android.animation.AnimatorListenerAdapter() {
-                        override fun onAnimationEnd(a: android.animation.Animator) {
-                            val y = (findViewById<View>(R.id.homeSection).top - dp(12)).coerceAtLeast(0)
-                            if (Math.abs(sv.scrollY - y) > dp(4)) sv.smoothScrollTo(0, y) } })
                     start()
                 }
             }
+            sv.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    sv.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    sv.post { glide() }
+                }
+            })
+            sv.requestLayout()
         }
         // Always open on the top part only; the 4 squares open the rest
         setMode(true)
+        // Riding dua by a human reader: download once so the car plays it without internet (no machine voice)
+        CarVoice.cacheDua(this)
         // Nearest mosque / Jami: open Google Maps search
         // Nearest mosque: our list first (driving minutes, ahead / behind), then Google Maps
         findViewById<View>(R.id.btnGo).setOnClickListener { MapsSearch.mosques(this) }   // Google Maps knows far more mosques
@@ -277,6 +284,7 @@ class MainActivity : Activity() {
             Prefs.setAlerts(this, on)
             Alerts.scheduleNext(this)
             updateAlertBanner()
+            alertsSync()
             if (on) {
                 // Turned on again: explain what is missing (if anything) right away
                 getSharedPreferences("ui", MODE_PRIVATE).edit().remove("notifAsked").remove("exactAsked").apply()
@@ -645,30 +653,8 @@ class MainActivity : Activity() {
         }
         layoutTimes.addView(dateLine(PrayerCalc.hijriText(now), 16f, R.color.title_text, true), LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         layoutTimes.addView(dateLine(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", ""), 15f, R.color.text_primary, true))
-        layoutTimes.addView(dateLine(L.t("طريقة الحساب المعتمدة: ${day.methodName}", "Calculation method: ${day.methodName}"), 13f, R.color.text_secondary, false),
-            LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
-        // Temperature next to each prayer: tap to choose °C, °F or off
-        layoutTimes.addView(dateLine(L.t("درجة الحرارة: ", "Temperature: ") + when (Weather.mode(this)) {
-            "f" -> L.t("فهرنهايت °F", "Fahrenheit °F"); "off" -> L.t("مخفية", "hidden"); else -> L.t("مئوية °C", "Celsius °C") } +
-            L.t(" · اضغط للتغيير", " · tap to change"), 13f, R.color.text_secondary, false).apply {
-            setPadding(dp(8), dp(6), dp(8), dp(6)); isClickable = true
-            setOnClickListener {
-                val modes = listOf("c", "f", "off")
-                android.app.AlertDialog.Builder(this@MainActivity)
-                    .setTitle(L.t("درجة الحرارة بجانب كل صلاة", "Temperature next to each prayer"))
-                    .setSingleChoiceItems(arrayOf(L.t("مئوية °C", "Celsius °C"), L.t("فهرنهايت °F", "Fahrenheit °F"), L.t("إخفاء", "Hide")),
-                        modes.indexOf(Weather.mode(this@MainActivity))) { d, i ->
-                        Weather.setMode(this@MainActivity, modes[i]); d.dismiss(); lastTableKey = ""; renderTimes() }
-                    .show()
-            }
-        })
-        // Change the iqama time (minutes after adhan) for each prayer
-        layoutTimes.addView(iconPill(R.drawable.ic_timer, L.t("تعديل وقت الإقامة", "Change iqama time")) { iqamaDialog() },
-            LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-        // Alerts for each prayer (before / at / after adhan, at iqama): one tap, easy to find
-        layoutTimes.addView(iconPill(R.drawable.ic_timer, L.t("التنبيهات: قبل الأذان، عنده، بعده، الإقامة", "Alerts: before, at, after adhan, iqama")) {
-            startActivity(AlertsActivity.intent(this))
-        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        // Method, temperature, iqama and alerts are now inside «إعدادات الصلاة والتنبيهات» (10 Dec 2026)
+        methodNameNow = day.methodName
         // Everything about prayer and alerts, on its own page
         layoutTimes.addView(iconPill(R.drawable.ic_sliders, L.t("إعدادات الصلاة والتنبيهات", "Prayer settings and alerts")) { showPrayerPage() },
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
@@ -709,9 +695,23 @@ class MainActivity : Activity() {
     }
 
     /** Prayer settings and alerts page (made in [orderHome], shown full screen). */
+    private var methodNameNow = ""
+    private var alertsSync: () -> Unit = {}
+    private var methodTv: TextView? = null
+    private fun tempLabel() = L.t("درجة الحرارة بجانب كل صلاة: ", "Temperature next to each prayer: ") + when (Weather.mode(this)) {
+        "f" -> L.t("فهرنهايت °F", "Fahrenheit °F"); "off" -> L.t("مخفية", "hidden"); else -> L.t("مئوية °C", "Celsius °C") } + "  ›"
+    private fun tempDialog(after: () -> Unit) {
+        val modes = listOf("c", "f", "off")
+        android.app.AlertDialog.Builder(this)
+            .setTitle(L.t("درجة الحرارة بجانب كل صلاة", "Temperature next to each prayer"))
+            .setSingleChoiceItems(arrayOf(L.t("مئوية °C", "Celsius °C"), L.t("فهرنهايت °F", "Fahrenheit °F"), L.t("إخفاء", "Hide")),
+                modes.indexOf(Weather.mode(this))) { d, i -> Weather.setMode(this, modes[i]); d.dismiss(); lastTableKey = ""; renderTimes(); after() }
+            .show()
+    }
     private val prayerPage: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(24)) } }
     private fun showPrayerPage() {
         (prayerPage.parent as? ViewGroup)?.removeView(prayerPage)
+        methodTv?.text = L.t("طريقة الحساب المعتمدة: ", "Calculation method: ") + methodNameNow
         val d = android.app.Dialog(this, android.R.style.Theme_DeviceDefault_NoActionBar)
         val sv = android.widget.ScrollView(this).apply { setBackgroundColor(getColor(R.color.bg)); addView(prayerPage) }
         val wrap = LinearLayout(this).apply {
@@ -1979,9 +1979,9 @@ class MainActivity : Activity() {
             else slot.addView(TextView(this).apply {   // empty place: tells how to add
                 text = L.t("أضف من «كل الخدمات»", "Add from All services")
                 textSize = 13f; gravity = android.view.Gravity.CENTER; minHeight = dp(84)
-                setTextColor(getColor(R.color.text_secondary))
+                setTextColor(Color.parseColor("#D9FFFFFF"))
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dp(18).toFloat(); setStroke(dp(2), getColor(R.color.station_idle_stroke), dp(6).toFloat(), dp(4).toFloat())
+                    cornerRadius = dp(18).toFloat(); setStroke(dp(2), Color.parseColor("#80FFFFFF"), dp(6).toFloat(), dp(4).toFloat())
                 }
                 setOnClickListener { goToStations() }
             }, android.widget.FrameLayout.LayoutParams(-1, -2))
@@ -2796,20 +2796,42 @@ class MainActivity : Activity() {
         // Prayer settings and alerts page
         val pg = prayerPage
         pg.removeAllViews()
+        fun pgRow(t: String, click: () -> Unit) = TextView(this).apply {
+            text = t; textSize = 15f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
+            setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true; setOnClickListener { click() }
+        }
+        // 1) Alerts: main switch; when on, the alerts list (each prayer has 4 alerts) and sound show under it
+        pg.addView(groupTitle(L.t("التنبيهات", "Alerts")), tlp())
+        alertViews.forEach { v -> detach(v); pg.addView(v, lp(10)) }
+        fun syncAlerts() {
+            val on = Prefs.alertsOn(this)
+            listOf(R.id.btnPreMin, R.id.btnTone).forEach { findViewById<View>(it)?.visibility = if (on) View.VISIBLE else View.GONE }
+        }
+        syncAlerts()
+        alertsSync = { syncAlerts() }
+        // 2) Duha and night prayer: own sections (time and sound inside the alerts page)
+        pg.addView(groupTitle(L.t("الضحى وقيام الليل", "Duha and night prayer")), tlp())
+        pg.addView(pgRow(L.t("☀️ تنبيه صلاة الضحى  ›", "☀️ Duha prayer alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "duha")) }, lp(10))
+        pg.addView(pgRow(L.t("🌙 تنبيه قيام الليل  ›", "🌙 Night prayer (Qiyam) alert  ›")) { startActivity(AlertsActivity.intent(this).putExtra("go", "night")) }, lp(10))
+        pg.addView(pgRow(L.t("🌿 تذكيرات لطيفة: يومي، آخر ساعة من الجمعة  ›", "Gentle reminders: daily, last hour of Friday  ›")) { gentleDialog() }, lp(10))
+        // 3) Iqama, temperature
+        pg.addView(groupTitle(L.t("الإقامة ودرجة الحرارة", "Iqama and temperature")), tlp())
+        pg.addView(pgRow(L.t("⏱ تعديل وقت الإقامة  ›", "⏱ Change iqama time  ›")) { iqamaDialog() }, lp(10))
+        lateinit var tempRow: TextView
+        tempRow = pgRow(tempLabel()) { tempDialog { tempRow.text = tempLabel() } }
+        pg.addView(tempRow, lp(10))
+        // 4) Calculation method and minutes: at the bottom
+        pg.addView(groupTitle(L.t("طريقة الحساب", "Calculation method")), tlp())
+        pg.addView(TextView(this).apply {
+            methodTv = this
+            text = L.t("طريقة الحساب المعتمدة: ", "Calculation method: ") + methodNameNow
+            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary)); setPadding(dp(4), dp(6), dp(4), 0)
+        })
+        detach(calcBtn); pg.addView(calcBtn, lp(10))
         pg.addView(TextView(this).apply {
             text = L.t("⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية.",
                 "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.")
             textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#E67E6E"))
-        })
-        pg.addView(calcBtn, lp(12))
-        pg.addView(groupTitle(L.t("التنبيهات", "Alerts")), tlp())
-        alertViews.forEach { v -> detach(v); pg.addView(v, lp(10)) }
-        // Gentle alerts (Duha, last hour of Friday, last third of the night)
-        pg.addView(TextView(this).apply {
-            text = L.t("🌿 تنبيهات: الضحى، آخر ساعة من الجمعة، الثلث الأخير  ›", "Alerts: Duha, last hour of Friday, last third  ›")
-            textSize = 14f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
-            setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true
-            setOnClickListener { gentleDialog() }
         }, lp(10))
         holder.addView(pg)
     }

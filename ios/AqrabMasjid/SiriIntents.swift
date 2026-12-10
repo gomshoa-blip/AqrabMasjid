@@ -83,6 +83,9 @@ struct AqrabShortcuts: AppShortcutsProvider {
         AppShortcut(intent: NearestMosqueIntent(), phrases: [
             "أقرب مسجد في \(.applicationName)", "Nearest mosque in \(.applicationName)"
         ], shortTitle: "أقرب مسجد", systemImageName: "location")
+        AppShortcut(intent: RidingDuaIntent(), phrases: [
+            "دعاء الركوب في \(.applicationName)", "Riding dua in \(.applicationName)"
+        ], shortTitle: "دعاء الركوب", systemImageName: "car")
         AppShortcut(intent: HijriIntent(), phrases: [
             "التاريخ الهجري في \(.applicationName)", "Hijri date in \(.applicationName)"
         ], shortTitle: "التاريخ الهجري", systemImageName: "calendar")

@@ -108,7 +108,18 @@ class AdhkarActivity : Activity() {
         head.typeface = tajawal(true)
         head.setTextColor(getColor(R.color.title_text))
         head.gravity = Gravity.CENTER
-        root.addView(head)
+        // Clear close button (X in a circle) next to the title
+        val close = TextView(this).apply {
+            setCompoundDrawablesRelative(XIcon.get(this@AdhkarActivity, getColor(R.color.text_primary), dp(34)), null, null, null)
+            setPadding(dp(8), dp(6), dp(8), dp(6)); isClickable = true
+            contentDescription = L.t("إغلاق", "Close"); setOnClickListener { finish() }
+        }
+        root.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(View(this@AdhkarActivity), LinearLayout.LayoutParams(dp(50), 1))   // keeps the title in the middle
+            addView(head, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(close, LinearLayout.LayoutParams(dp(50), LinearLayout.LayoutParams.WRAP_CONTENT))
+        })
 
         // Listen to the recording of this group
         playBtn = TextView(this).apply {
@@ -131,6 +142,12 @@ class AdhkarActivity : Activity() {
         src.gravity = Gravity.CENTER
         root.addView(src, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
+        // Close button at the end too (easy to find after reading)
+        root.addView(TextView(this).apply {
+            text = L.t("إغلاق", "Close"); textSize = 18f; typeface = tajawal(true); gravity = Gravity.CENTER
+            setTextColor(0xFFFFF6D2.toInt()); setBackgroundResource(R.drawable.bg_btn_green)
+            setPadding(dp(12), dp(14), dp(12), dp(14)); setOnClickListener { finish() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16) })
 
         setContentView(scroll)
 

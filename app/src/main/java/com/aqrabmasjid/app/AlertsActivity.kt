@@ -18,8 +18,9 @@ import android.widget.Toast
 import com.aqrabmasjid.app.Prefs.Sec
 
 /**
- * Alerts page: 4 parts (before adhan, at adhan, after adhan, at iqama).
- * Each prayer in each part has: on/off, minutes (wheel 0–60) and its own sound.
+ * Alerts page: one main switch; when on, one card per prayer with 4 alerts
+ * (before adhan, at adhan, after adhan, at iqama): on/off, minutes and its own sound (listen first).
+ * Then Duha and night prayer (Qiyam) sections.
  */
 class AlertsActivity : Activity() {
     override fun attachBaseContext(base: Context) {
@@ -27,6 +28,9 @@ class AlertsActivity : Activity() {
     }
 
     private lateinit var root: LinearLayout
+    private lateinit var scroll: ScrollView
+    private var duhaCard: View? = null
+    private var nightCard: View? = null
     private var lat = 0.0
     private var lng = 0.0
 
@@ -41,7 +45,7 @@ class AlertsActivity : Activity() {
         }
         lat = loc.first; lng = loc.second
 
-        val scroll = ScrollView(this)
+        scroll = ScrollView(this)
         scroll.setBackgroundColor(getColor(R.color.bg))
         scroll.layoutDirection = View.LAYOUT_DIRECTION_RTL
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(24)) }
@@ -52,6 +56,10 @@ class AlertsActivity : Activity() {
             v.setPadding(0, ins.systemWindowInsetTop, 0, ins.systemWindowInsetBottom); ins
         }
         build()
+        // Opened from «الضحى» or «قيام الليل»: go straight to that section
+        val go = intent.getStringExtra("go")
+        val target = if (go == "duha") duhaCard else if (go == "night") nightCard else null
+        if (target != null) scroll.post { scroll.smoothScrollTo(0, target.top) }
     }
 
     private fun build() {
@@ -64,24 +72,43 @@ class AlertsActivity : Activity() {
         }, LinearLayout.LayoutParams(-2, dp(46)))
         root.addView(text(L.t("🔔 التنبيهات", "🔔 Alerts"), 24f, R.color.title_text, true).apply { setPadding(0, dp(12), 0, dp(8)) })
 
-        // Main switch: all alerts on / off
+        // Main switch: all alerts on / off. When on, the list for each prayer opens under it.
+        val allOn = Prefs.alertsOn(this)
         root.addView(Switch(this).apply {
-            text = L.t("تشغيل كل التنبيهات", "All alerts on")
-            textSize = 17f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
-            isChecked = Prefs.alertsOn(this@AlertsActivity)
-            setPadding(dp(14), dp(12), dp(14), dp(12)); setBackgroundResource(R.drawable.bg_card_white)
-            setOnCheckedChangeListener { _, on -> Prefs.setAlerts(this@AlertsActivity, on); Alerts.scheduleNext(this@AlertsActivity) }
+            text = L.t("تشغيل التنبيهات", "Alerts on")
+            textSize = 18f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
+            isChecked = allOn
+            setPadding(dp(16), dp(14), dp(16), dp(14)); setBackgroundResource(R.drawable.bg_card_white)
+            setOnCheckedChangeListener { _, on -> Prefs.setAlerts(this@AlertsActivity, on); Alerts.scheduleNext(this@AlertsActivity); build() }
         }, LinearLayout.LayoutParams(-1, -2))
 
-        countSection()
-        section(Sec.PRE, L.t("⏰ قبل الأذان", "⏰ Before adhan"), L.t("عداد للأذان قبل الوقت الذي تختاره", "Countdown to adhan, at the time you choose"))
-        section(Sec.ADHAN, L.t("🕌 عند الأذان", "🕌 At adhan"), L.t("تنبيه وقت دخول الصلاة", "Alert when the prayer time starts"))
-        section(Sec.AFTER, L.t("⏳ بعد الأذان", "⏳ After adhan"), L.t("تذكير: الإقامة بعد كذا دقيقة (ليس في الجمعة)", "Reminder: iqama in X minutes (not on Friday)"))
-        section(Sec.IQAMA, L.t("✅ عند الإقامة", "✅ At iqama"), L.t("الدقائق = وقت الإقامة بعد الأذان", "Minutes = iqama time after adhan"))
+        if (allOn) {
+            root.addView(text(L.t("لكل صلاة 4 تنبيهات. اضغط على النغمة لتسمعها قبل الحفظ.", "Each prayer has 4 alerts. Tap a sound to hear it before saving."),
+                13f, R.color.text_hint, false).apply { setPadding(dp(4), dp(10), dp(4), 0) })
+            for (p in Prayer.values()) prayerCard(p)
+            countSection()
+        }
         duhaSection()
         nightSection()
         silentSection()
         watchSection()
+    }
+
+    /** One card per prayer: before adhan, at adhan, after adhan, at iqama. */
+    private fun prayerCard(p: Prayer) {
+        val c = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_card_white)
+            setPadding(dp(14), dp(12), dp(14), dp(8))
+        }
+        c.addView(text(p.ar, 20f, R.color.title_text, true).apply { setPadding(0, 0, 0, dp(4)) })
+        val parts = listOf(
+            Sec.PRE to L.t("قبل الأذان", "Before adhan"),
+            Sec.ADHAN to L.t("مع الأذان", "At adhan"),
+            Sec.AFTER to L.t("بعد الأذان", "After adhan"),
+            Sec.IQAMA to L.t("عند الإقامة", "At iqama"))
+        for ((s, label) in parts) c.addView(row(s, p, label))
+        root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(12) })
     }
 
     private fun card(title: String, hint: String) = LinearLayout(this).apply {
@@ -140,6 +167,7 @@ class AlertsActivity : Activity() {
             addView(Switch(a).apply { isChecked = on; setOnCheckedChangeListener { _, v -> Gentle.set(a, "g_duha", v); build() } })
         })
         root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
+        duhaCard = c
     }
 
     /** Night prayer (قيام الليل): start of the last third, or the user's minutes before Fajr. */
@@ -160,6 +188,7 @@ class AlertsActivity : Activity() {
             addView(Switch(a).apply { isChecked = on; setOnCheckedChangeListener { _, v -> Gentle.set(a, "g_third", v); build() } })
         })
         root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
+        nightCard = c
     }
 
     private fun extraToneDialog(k: String, name: String) {
@@ -273,10 +302,10 @@ class AlertsActivity : Activity() {
         root.addView(card, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
     }
 
-    private fun row(s: Sec, p: Prayer): View {
+    private fun row(s: Sec, p: Prayer, label: String = p.ar): View {
         val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6)) }
         val on = Prefs.alOn(this, s, p)
-        r.addView(text(p.ar, 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+        r.addView(text(label, 16f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
         if (s != Sec.ADHAN) r.addView(chip(L.t("${minutes(s, p)} د", "${minutes(s, p)} min"), on) { minDialog(s, p) })
         r.addView(chip(toneName(Prefs.alTone(this, s, p)), on) { toneDialog(s, p) })
         r.addView(Switch(this).apply {
