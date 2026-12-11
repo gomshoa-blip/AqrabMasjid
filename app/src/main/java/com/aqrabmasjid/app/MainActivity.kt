@@ -2728,8 +2728,6 @@ class MainActivity : Activity() {
             findViewById<View>(R.id.radioList)?.visibility = View.VISIBLE
             findViewById<View>(R.id.tvStations)?.visibility = View.GONE
             radioCard = foldSection(home, L.t("الإذاعات", "Radio"), listOf(rs)) }
-        // 2. Prayer times (open at start)
-        foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes))
         // 3. Quran and adhkar: the Quran, then morning, evening, after prayer
         findViewById<View>(R.id.tileAdhkar)?.visibility = View.GONE
         fun dk(label: String, tab: Int) = TextView(this).apply {
@@ -2748,6 +2746,12 @@ class MainActivity : Activity() {
             q.minimumHeight = dp(96)
             findViewById<TextView>(R.id.tileQuranText)?.apply { setTextColor(Color.parseColor("#F8E7B0")); textSize = 21f; (layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin = 0 }
         }
+        // 2. Al-Baqiyat As-Salihat: own section right under the radio
+        foldSection(home, L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), listOf(
+            dk(L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), 9).also { b -> b.minHeight = dp(96); b.layoutParams = LinearLayout.LayoutParams(-1, dp(96))
+                b.setOnClickListener { Ga.ev(this@MainActivity, "main", "baqiyat", "tap"); startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java)) } }))
+        // 3. Prayer times
+        foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes))
         val sq = dp(140)
         fun dkRow(a: View, b: View) = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
             addView(a, LinearLayout.LayoutParams(0, sq, 1f).also { it.marginEnd = dp(5) })
@@ -2755,9 +2759,7 @@ class MainActivity : Activity() {
         val dkSec = foldSection(home, L.t("القرآن والأذكار", "Quran and adhkar"), listOf(quranRow,
             dkRow(dk(L.t("أذكار الصباح", "Morning adhkar"), 0), dk(L.t("أذكار المساء", "Evening adhkar"), 1)),
             dkRow(dk(L.t("أذكار بعد الصلاة", "After prayer"), 2), dk(L.t("أذكار النوم", "Sleep adhkar"), 4)),
-            dk(L.t("دعاء الركوب", "Riding dua"), 3).also { it.minHeight = dp(96); it.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) } },
-            dk(L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), 9).also { b -> b.minHeight = dp(96); b.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) }
-                b.setOnClickListener { Ga.ev(this@MainActivity, "main", "baqiyat", "tap"); startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java)) } }))
+            dk(L.t("دعاء الركوب", "Riding dua"), 3).also { it.minHeight = dp(96); it.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) } }))
         dkSec.box.post { forClear(dkSec.box) }
         // 4. Calendar
         foldSection(home, L.t("التقويم", "Calendar"), listOf(calBox))
