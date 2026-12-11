@@ -87,6 +87,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     private let geo = GeoBridge()
     private let radio = RadioBridge()
     private let compass = CompassBridge()
+    private let speech = SpeechBridge()
 
     override init() {
         let cfg = WKWebViewConfiguration()
@@ -96,6 +97,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         cfg.websiteDataStore = .default()
         // Location from the iPhone (no second "site wants your location" question)
         cfg.userContentController.addUserScript(WKUserScript(source: GeoBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        cfg.userContentController.addUserScript(WKUserScript(source: SpeechBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView = WKWebView(frame: .zero, configuration: cfg)
         super.init()
         cfg.userContentController.add(geo, name: "geo")
@@ -106,6 +108,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         radio.webView = webView
         cfg.userContentController.add(compass, name: "compass")
         compass.webView = webView
+        cfg.userContentController.add(speech, name: "speech")
+        speech.webView = webView
         geo.webView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -213,7 +217,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
                  initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
                  decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         let own = ownHosts.contains { origin.host == $0 || origin.host.hasSuffix("." + $0) }
-        decisionHandler(own && type == .camera ? .grant : .prompt)
+        decisionHandler(own && (type == .camera || type == .microphone) ? .grant : .prompt)
     }
 
     // Motion sensors for the Qibla page (our own pages only): answer at once, no extra question

@@ -29,7 +29,23 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             task.expirationHandler = { job.cancel(); task.setTaskCompleted(success: false) }
         }
         Self.planRefresh()
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+            Self.planMissYou()
+        }
         return true
+    }
+
+    /// «اشتقنا لك»: a gentle reminder if the app is not opened for 5 days (moved forward on every open).
+    static func planMissYou() {
+        let c = UNUserNotificationCenter.current()
+        c.removePendingNotificationRequests(withIdentifiers: ["miss_you"])
+        let ar = (UserDefaults.standard.string(forKey: "lang") ?? Locale.preferredLanguages.first ?? "ar").hasPrefix("en") == false
+        let n = UNMutableNotificationContent()
+        n.title = ar ? "اشتقنا لك 🤍" : "We miss you 🤍"
+        n.body = ar ? "افتح «أقرب مسجد» لترى الصلاة القادمة وأقرب مسجد منك." : "Open Aqrab Masjid to see the next prayer and the nearest mosque."
+        n.sound = .default
+        let t = UNTimeIntervalNotificationTrigger(timeInterval: 5 * 24 * 3600, repeats: false)
+        c.add(UNNotificationRequest(identifier: "miss_you", content: n, trigger: t))
     }
 
     static let refreshID = "com.aqrabmasjid.refresh"

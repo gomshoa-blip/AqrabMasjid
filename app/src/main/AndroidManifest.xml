@@ -129,6 +129,13 @@
             android:name=".GentleReceiver"
             android:exported="false" />
 
+        <!-- الباقيات الصالحات: dhikr counter by touch or voice (site /baqiyat/) -->
+        <activity
+            android:name=".BaqiyatActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="الباقيات الصالحات" />
+
         <!-- Section 19: water for mosques (site /suqya/) -->
         <activity
             android:name=".SuqyaActivity"

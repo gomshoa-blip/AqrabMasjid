@@ -776,7 +776,7 @@
   <div class="fold" id="dkSec" hidden><div class="tiles2">
     <a class="dkSq qSq" id="quranBtn" href="/quran/" style="grid-column:1/-1"><span data-t="quranT"></span></a>
     <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
-  </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="النوم"><span id="dkSlpT"></span></button><button class="dkSq" type="button" data-dk="الركوب" style="grid-column:1/-1;aspect-ratio:auto;min-height:96px"><span id="dkRideT"></span></button></div></div>
+  </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="النوم"><span id="dkSlpT"></span></button><button class="dkSq" type="button" data-dk="الركوب" style="grid-column:1/-1;aspect-ratio:auto;min-height:96px"><span id="dkRideT"></span></button><a class="dkSq qSq" id="baqiyatBtn" data-ga="baqiyat_open" href="/baqiyat/" style="grid-column:1/-1"><span id="dkBaqT"></span></a></div></div>
   <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="calSec" hidden>
   <div class="calTile" id="calBox">
@@ -1038,6 +1038,7 @@
 <footer><span data-t="f1"></span><br><span data-t="f2"></span><br><a href="/about/" style="color:inherit" data-t="aboutT"></a> · <a href="/privacy/" style="color:inherit" data-t="privT"></a><br><span id="verLine" style="opacity:.7;font-size:.9em"></span></footer>
 
 <script src="adhan.js"></script>
+<script src="/methods.js"></script>
 <script>
 const T = {
  ar:{title:"أقرب مسجد", recT:"تطبيقات ومواقع ننصح بها", soonLbl:"باقي على دخول صلاة", nowT:"دخل وقت صلاة", sinceAdhan:"منذ الأذان", iqIn:t=>"تبقى على الإقامة " + t, rQs:"القرآن الكريم", rSs:"السنة النبوية", stIdle:"جاهز للتشغيل", stConn:"جاري الاتصال…", stSlow:"الاتصال بطيء، ننتظر…", stLive:"مباشر – البث يعمل", stLost:"انقطع البث · نحاول من جديد", stOff:"لا يوجد إنترنت · ننتظر عودته", stErr:"تعذر التشغيل · اضغط للمحاولة", soonT:"قريباً:", soonS:"تطبيق «أقرب مسجد» قادم على App Store و Google Play.", soonC:"أرسل لنا مقترحاتك أو أي أخطاء 💬", soonN:"🔔 أبلغني عبر واتساب عند الإطلاق إن شاء الله", soonSend:"أبلغني", soonOther:"أخرى…", soonDone:"✅ تم! سنبلغك عبر واتساب عند الإطلاق إن شاء الله.", soonBad:"اكتب رقم جوال صحيح", soonErr:"تعذر الإرسال. تأكد من الإنترنت وحاول مرة أخرى",  other:"English", nextLbl:"الصلاة القادمة", curLbl:"حان الآن وقت صلاة", donate:"💚 تبرّع عبر منصة إحسان", mosqueT:"أقرب مسجد / جامع", jamiT:"أقرب جامع", mapsSub:"يفتح خرائط Google", quranT:"القرآن", adhkarT:"الأذكار", qiratT:"قيراط", ehsanT:"إحسان", contactT:"تواصل معنا", shareT:"شارك", addT:"أضف مسجد", moreT:"المزيد", qiblaT:"القبلة", hideT:"إخفاء", tarteel2:"ترتيل", wahy2:"وحي", waShareT:"واتساب", qrT:"رمز QR", instT:"تثبيت", prayerH:"الصلاة", adhanH:"الأذان", iqamaH:"الإقامة", toAdhan:"تبقى على الأذان", toIqama:"تبقى على الإقامة", nowLbl:"حان وقت الصلاة", startedLbl:"أقيمت الصلاة", driveL:"وضع القيادة", fullL:"التطبيق الكامل", adhkar:"📿 الأذكار", quran:"📖 القرآن الكريم", waContact:"💬 تواصل معنا عبر واتساب", quranH:"تطبيقات قرآن ننصح بها", grpQuran:"القرآن والذكر", privT:"سياسة الخصوصية", playW:"تشغيل", pauseW:"إيقاف", rMakkahT:"إذاعة القرآن الكريم", rMadinahT:"إذاعة السنة – المملكة العربية السعودية", liveT:"مباشر", radioT:"إذاعة", radioStop:"⏹ إيقاف", radioQ:"إذاعة القرآن الكريم – السعودية", radioS:"إذاعة السنة – المملكة العربية السعودية", rNidaa:"إذاعة نداء الإسلام – مكة المكرمة", rQasim:"تلاوات الشيخ عبدالمحسن القاسم", rSabah:"أذكار الصباح", rMasa:"أذكار المساء", rUrdu:"ترجمة معاني القرآن بالأوردية", rEs:"ترجمة معاني القرآن بالإسبانية", rFr:"ترجمة معاني القرآن بالفرنسية", rSiyra:"في ظلال السيرة النبوية", rAnbiya:"قصص الأنبياء", rMukh:"المختصر في تفسير القرآن الكريم", rMore:"📻 إذاعات أخرى", rFavBtn:"⭐ اختر مفضلاتي", rLiveNow:"🔴 مباشر – يعمل الآن", suggestT:"اقترح ميزة", bugT:"بلّغ عن خطأ", preL:"⏰ التنبيه قبل الأذان", lookL:"🎨 المظهر", lookAuto:"📱 تلقائي", lookDay:"☀️ نهاري", lookNight:"🌙 ليلي", favH:"⭐ اختر 3 إذاعات للمفضلة", fType:"نوع المكان", fTypeM:"🕌 مسجد", fTypeW:"👩 مصلى نساء (مول، مستشفى، عمل…)", sugMsg:"💡 اقتراح ميزة لموقع أقرب مسجد:\n", bugMsg:"⚠️ بلاغ عن خطأ في موقع أقرب مسجد:\n", cityUnk:"لم نعرف اسم مكانك. تأكد من الإنترنت ثم اضغط «حدّث موقعي»", minW:"دقائق", radioPlaying:"يعمل الآن ▶️", radioErr:"تعذر التشغيل. تأكد من الإنترنت", aboutT:"عن أقرب مسجد", grpMosques:"المساجد", grpContact:"تواصل", tarteel:"📖 ترتيل", wahy:"📖 وحي", adhanAt:t=>"الأذان " + t, iqAt:t=>"الإقامة " + t, leftTo:"بقي على صلاة", adhanDone:"أذّن · بقي على الإقامة", iqStarted:"أقيمت الصلاة", stOk:"", donNote:"منصة إحسان الرسمية للعمل الخيري. الموقع لا يجمع أي تبرعات.", nOn:"🔔 نبّهني عند الأذان والإقامة", nIq:(p,m)=>"تبقى على إقامة صلاة " + p + " " + m + " دقيقة", nIqNow:p=>"🕌 حان وقت إقامة " + p, nOff:"🔕 إيقاف تنبيه الصلاة", nPre:(p,m)=>"🕌 أذان " + p + " بعد " + m + " د", nNow:p=>"🕌 حان الآن وقت صلاة " + p, nBody:"اضغط لفتح «أقرب مسجد» والذهاب لأقرب مسجد", nNo:"التنبيه غير مدعوم هنا. في الآيفون: أضف الموقع إلى الشاشة الرئيسية أولاً، ثم افتحه من الأيقونة", nDenied:"التنبيهات مقفلة. فعّلها من إعدادات المتصفح للموقع", nDone:"✅ تم تفعيل التنبيه: قبل الأذان، وعند الأذان، وبعده بـ 7 دقائق، وعند الإقامة", nHint:"التنبيه يعمل والموقع مفتوح أو مثبّت على الجوال", qirat:"🤲 قيراط – مواقع الجنائز والمقابر في الرياض", tblH:"🕰️ مواقيت الصلاة اليوم", since:c=>"أُذّن قبل " + c, iqDone:p=>"أُقيمت صلاة " + p,
@@ -1471,6 +1472,7 @@ let me = null, mosques = [], statusKey = "locating", ptArgs = null, ptCountryM =
 
 // ---------- Prayer times ----------
 // Pick the calculation method used in the user's country (from the phone's time zone)
+for (const lg in T) { const n = (window.AQ_NAMES || {})[lg === "ar" ? "ar" : "en"]; if (n) T[lg].methods = Object.assign({}, n, T[lg].methods || {}); }
 const TZ_METHOD = {
   "Asia/Riyadh":"UmmAlQura", "Asia/Aden":"UmmAlQura",
   "Africa/Cairo":"Egyptian", "Africa/Khartoum":"Egyptian", "Africa/Tripoli":"Egyptian", "Asia/Damascus":"Egyptian",
@@ -1481,6 +1483,7 @@ const TZ_METHOD = {
   // France: most mosques (Toulouse too) use 15° for Fajr and Isha
   "Europe/Paris":"France15"
 };
+Object.assign(TZ_METHOD, window.AQ_TZ || {});
 function pickMethod(useDevice){
   if (!useDevice) return {m:"UmmAlQura"};
   let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch(_){}
@@ -1627,7 +1630,7 @@ function prayerTimes(lat, lng, labelKey){
     qb.hidden = !(labelKey === "byLoc" && km <= 70); qb.style.display = qb.hidden ? "none" : ""; }
   const mlc = manualLoc(), CC_M = {SA:"UmmAlQura", YE:"UmmAlQura", EG:"Egyptian", SD:"Egyptian", LY:"Egyptian", SY:"Egyptian", LB:"Egyptian", JO:"Egyptian", PS:"Egyptian", IQ:"Egyptian",
     AE:"Dubai", OM:"Dubai", KW:"Kuwait", BH:"Kuwait", QA:"Qatar", TR:"Turkey", PK:"Karachi", IN:"Karachi", BD:"Karachi", AF:"Karachi", IR:"Tehran",
-    SG:"Singapore", MY:"Singapore", ID:"Singapore", US:"NorthAmerica", CA:"NorthAmerica", FR:"France15"};
+    SG:"Singapore", MY:"Singapore", ID:"Singapore", US:"NorthAmerica", CA:"NorthAmerica", FR:"France15", ...(window.AQ_CC || {})};
   // A city chosen by hand: the method of that city's country (not of the phone)
   const mt0 = mlc && mlc.cc ? {m: CC_M[mlc.cc] || "MuslimWorldLeague", hanafi: mlc.cc === "PK"} : pickMethod(labelKey === "byLoc"), uc = userCalc();
   const mt = uc.m ? {m: uc.m, hanafi: mt0.hanafi} : mt0;
@@ -1636,8 +1639,7 @@ function prayerTimes(lat, lng, labelKey){
   // Calendar export (section 14): same place as the prayer table
   $("calBtn").href = labelKey === "byLoc" ? `/cal/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}` : "/cal/";
   let params;
-  if (mt.m === "France15" || mt.m === "UOIF12") { const a = mt.m === "UOIF12" ? 12 : 15; params = adhan.CalculationMethod.Other(); params.fajrAngle = a; params.ishaAngle = a; }
-  else params = adhan.CalculationMethod[mt.m]();
+  params = (adhan.CalculationMethod[mt.m] || adhan.CalculationMethod.MuslimWorldLeague)();
   if (mt.m === "UmmAlQura") params.rounding = adhan.Rounding.Up; // like the Haram adhan
   const adj = uc.adj || {};
   ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].forEach(k => params.adjustments[k] = +adj[k] || 0);
@@ -1788,7 +1790,7 @@ $("cityRes").addEventListener("click", async e => {
 $("cityCancel").addEventListener("click", () => $("cityModal").hidden = true);
 function clearCity(){ try { localStorage.removeItem("manualLoc"); } catch(_){} locate(); }
 // ---------- Calculation method and extra minutes (the user's choice) ----------
-const CALC_M = ["UmmAlQura","MuslimWorldLeague","Egyptian","Karachi","NorthAmerica","Dubai","Kuwait","Qatar","Singapore","Turkey","Tehran","MoonsightingCommittee","France15","UOIF12"];
+const CALC_M = ["UmmAlQura","MuslimWorldLeague","Egyptian","Jordan","Kuwait","Qatar","Dubai","Gulf","Turkey","Morocco","Algeria","Tunisia","Karachi","Tehran","Singapore","JAKIM","Kemenag","Russia","Lisbon","NorthAmerica","MoonsightingCommittee","France15","UOIF12"];
 const ar = () => lang === "ar";
 function psetTexts(){
   const a = lang === "ar", r = (L().trRule || T.en.trRule);
@@ -1810,6 +1812,7 @@ function psetTexts(){
   $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";
   $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
   $("dkSlpT").textContent = a ? "أذكار النوم" : "Sleep adhkar";
+  $("dkBaqT").textContent = a ? "الباقيات الصالحات" : "Al-Baqiyat As-Salihat";
   $("womenT").textContent = X("أضف مصلى نساء", "Add a women's prayer room");
   if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : "Show Sunrise / Duha in the prayer table"; }
   $("shareT").textContent = a ? "مشاركة" : X("مشاركة", "Share");
@@ -2709,7 +2712,7 @@ function apply(){
 // The bar shows the REAL stream state, checked from the audio itself:
 //   idle (selected, not started) · connecting · live (audio is arriving) · lost (stream stopped, retrying) · error
 // "live" is set only when audio.currentTime keeps moving, so the wave shows only while sound really arrives.
-const RADIOS = [{k:"radioQ", url:"https://stream.radiojar.com/0tpy1h0kxtzuv"}, {k:"radioS", url:"https://radiosunna.radioca.st/stream"},
+const RADIOS = [{k:"radioQ", url:"https://stream.radiojar.com/0tpy1h0kxtzuv", alt:["https://stream.radiojar.com/4wqre23fytzuv", "http://stream.radiojar.com/0tpy1h0kxtzuv"]}, {k:"radioS", url:"https://radiosunna.radioca.st/stream"},
   {k:"rSabah", url:"https://backup.qurango.net/radio/athkar_sabah"}, {k:"rMasa", url:"https://backup.qurango.net/radio/athkar_masa"},
   {k:"rUrdu", url:"https://backup.qurango.net/radio/translation_quran_urdu_basit"}, {k:"rEs", url:"https://backup.qurango.net/radio/translation_quran_spanish_afs"}, {k:"rFr", url:"https://backup.qurango.net/radio/translation_quran_french"},
   {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}];

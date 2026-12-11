@@ -2755,7 +2755,9 @@ class MainActivity : Activity() {
         val dkSec = foldSection(home, L.t("القرآن والأذكار", "Quran and adhkar"), listOf(quranRow,
             dkRow(dk(L.t("أذكار الصباح", "Morning adhkar"), 0), dk(L.t("أذكار المساء", "Evening adhkar"), 1)),
             dkRow(dk(L.t("أذكار بعد الصلاة", "After prayer"), 2), dk(L.t("أذكار النوم", "Sleep adhkar"), 4)),
-            dk(L.t("دعاء الركوب", "Riding dua"), 3).also { it.minHeight = dp(96); it.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) } }))
+            dk(L.t("دعاء الركوب", "Riding dua"), 3).also { it.minHeight = dp(96); it.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) } },
+            dk(L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), 9).also { b -> b.minHeight = dp(96); b.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) }
+                b.setOnClickListener { Ga.ev(this@MainActivity, "main", "baqiyat", "tap"); startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java)) } }))
         dkSec.box.post { forClear(dkSec.box) }
         // 4. Calendar
         foldSection(home, L.t("التقويم", "Calendar"), listOf(calBox))

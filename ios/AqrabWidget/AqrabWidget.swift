@@ -59,41 +59,51 @@ private enum W {
     static func font(_ size: CGFloat) -> Font { .custom("Tajawal-Bold", size: size) }
     static let bg = LinearGradient(colors: [green, deep], startPoint: .topLeading, endPoint: .bottomTrailing)
 
+    static let orange = Color(red: 0.98, green: 0.60, blue: 0.16)
+    static let yellow = Color(red: 1.0, green: 0.86, blue: 0.30)
+
+    /// 11 Dec 2026: before the adhan «متبقي على الأذان» (white); after the adhan «تقام الصلاة بعد» (red, to the iqama).
     static func label(_ s: WidgetState) -> String {
-        switch s.phase {
-        case .normal: return "الصلاة القادمة"
-        case .before: return s.jumuah ? "باقي على صلاة الجمعة" : "باقي على دخول صلاة \(s.name)"
-        case .after: return "وقت صلاة \(s.name)"
-        }
+        if s.phase == .after { return s.jumuah ? "تبدأ الخطبة بعد" : "تقام الصلاة بعد" }
+        return "متبقي على الأذان"
     }
 
-    static func color(_ s: WidgetState) -> Color {
-        switch s.phase { case .normal: return cream; case .before: return red; case .after: return lime }
-    }
+    static func color(_ s: WidgetState) -> Color { s.phase == .after ? red : .white }
 
     static func iqamaLine(_ s: WidgetState) -> String {
         s.jumuah ? "خطبة الجمعة" : "الإقامة \(PrayerCalc.fmtTime(s.iqama))"
     }
+
+    /// One line: Hijri (Umm Al-Qura) · Gregorian, digits 0-9.
+    static func dates(_ d: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ar_SA@numbers=latn")
+        f.calendar = Calendar(identifier: .islamicUmmAlQura)
+        f.dateFormat = "d MMMM y"
+        let h = f.string(from: d) + " هـ"
+        f.calendar = Calendar(identifier: .gregorian)
+        return h + "  ·  " + f.string(from: d) + " م"
+    }
 }
 
-/// Counter: down to the adhan, or up from the adhan (green part).
+/// Countdown to the adhan, then to the iqama — inside a gold frame (all widgets).
 private struct Counter: View {
     let s: WidgetState
     let size: CGFloat
+    var framed = true
     var body: some View {
-        Group {
-            if s.phase == .after {
-                Text(s.adhan, style: .timer)
-            } else {
-                Text(timerInterval: Date()...max(Date(), s.adhan), countsDown: true)
-            }
-        }
-        .font(W.font(size))
-        .monospacedDigit()
-        .foregroundColor(W.color(s))
-        .environment(\.locale, Locale(identifier: "en_US_POSIX"))
-        .environment(\.layoutDirection, .leftToRight)
-        .multilineTextAlignment(.center)
+        let to = s.phase == .after ? s.iqama : s.adhan
+        Text(timerInterval: Date()...max(Date(), to), countsDown: true)
+            .font(W.font(size))
+            .monospacedDigit()
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .foregroundColor(W.color(s))
+            .environment(\.locale, Locale(identifier: "en_US_POSIX"))
+            .environment(\.layoutDirection, .leftToRight)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, framed ? size * 0.45 : 0).padding(.vertical, framed ? size * 0.10 : 0)
+            .background(Group { if framed { Capsule().fill(Color.black.opacity(0.18)) } })
+            .overlay(Group { if framed { Capsule().stroke(W.gold, lineWidth: 2) } })
     }
 }
 
@@ -107,21 +117,24 @@ private struct NoPlace: View {
     }
 }
 
+/// Order (11 Dec 2026): prayer name, adhan time, «متبقي على الأذان», countdown; after the adhan the countdown is to the iqama.
+/// Text size follows the widget size (bigger screens, bigger text).
 private struct NextBlock: View {
     let s: WidgetState
-    var big: CGFloat = 34
+    var nameColor: Color = W.gold
     var body: some View {
-        VStack(spacing: 3) {
-            Text(W.label(s)).font(W.font(12)).foregroundColor(W.cream.opacity(0.85))
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text(s.name).font(W.font(big)).foregroundColor(W.gold).lineLimit(1).minimumScaleFactor(0.6)
-            Counter(s: s, size: 22)
-            Text("الأذان \(PrayerCalc.fmtTime(s.adhan))").font(W.font(12)).foregroundColor(W.cream)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text(W.iqamaLine(s)).font(W.font(11)).foregroundColor(W.cream.opacity(0.8))
-                .lineLimit(1).minimumScaleFactor(0.7)
+        GeometryReader { g in
+            let h = g.size.height
+            VStack(spacing: h * 0.025) {
+                Text(s.name).font(W.font(h * 0.24)).foregroundColor(nameColor).lineLimit(1).minimumScaleFactor(0.5)
+                Text("الأذان \(PrayerCalc.fmtTime(s.adhan))").font(W.font(h * 0.11)).foregroundColor(.white)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text(W.label(s)).font(W.font(h * 0.095)).foregroundColor(W.color(s).opacity(0.95))
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Counter(s: s, size: h * 0.15)
+            }
+            .frame(width: g.size.width, height: h)
         }
-        .frame(maxWidth: .infinity)
     }
 }
 
@@ -129,6 +142,8 @@ private struct DayList: View {
     let s: WidgetState
     var body: some View {
         VStack(spacing: 2) {
+            Text(W.dates(s.adhan)).font(W.font(11)).foregroundColor(W.gold).lineLimit(1).minimumScaleFactor(0.6)
+                .padding(.bottom, 2)
             ForEach(Array(s.today.enumerated()), id: \.offset) { i, t in
                 let on = i == s.nextIndex
                 HStack {
@@ -137,7 +152,7 @@ private struct DayList: View {
                     Text(PrayerCalc.fmtTime(t.adhan)).font(W.font(13)).monospacedDigit()
                 }
                 .foregroundColor(on ? W.deep : W.cream)
-                .padding(.horizontal, 8).padding(.vertical, 2)
+                .padding(.horizontal, 8).padding(.vertical, 1)
                 .background(RoundedRectangle(cornerRadius: 7).fill(on ? W.gold : Color.clear))
             }
         }
@@ -165,7 +180,7 @@ struct HomeView: View {
             if let s = entry.state {
                 if family == .systemMedium {
                     HStack(spacing: 10) {
-                        NextBlock(s: s, big: 36)
+                        NextBlock(s: s)
                         Rectangle().fill(W.gold.opacity(0.5)).frame(width: 1).padding(.vertical, 6)
                         DayList(s: s)
                     }
@@ -216,8 +231,8 @@ struct LockView: View {
                 default:
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(s.name) · \(PrayerCalc.fmtTime(s.adhan))").font(W.font(16)).lineLimit(1)
-                        Counter(s: s, size: 18).foregroundColor(.primary)
-                        Text(W.iqamaLine(s)).font(W.font(12)).lineLimit(1)
+                        Counter(s: s, size: 18, framed: false).foregroundColor(.primary)
+                        Text(W.label(s)).font(W.font(12)).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -235,7 +250,7 @@ struct PrayerLockWidget: Widget {
         StaticConfiguration(kind: "PrayerLock", provider: PrayerProvider()) { LockView(entry: $0) }
             .configurationDisplayName("الصلاة القادمة – شاشة القفل")
             .description("الصلاة القادمة ووقتها على شاشة القفل.")
-            .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
+            .supportedFamilies([.accessoryRectangular])
     }
 }
 
@@ -306,34 +321,30 @@ struct NearView: View {
     let entry: NearEntry
     var body: some View {
         HStack(spacing: 8) {
-            // Prayer half
+            // Prayer half: name, adhan, «متبقي على الأذان», countdown (then to the iqama)
             Group {
-                if let s = entry.state {
-                    VStack(spacing: 2) {
-                        Text(W.label(s)).font(W.font(11)).foregroundColor(.white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(s.name).font(W.font(30)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
-                        Text("الأذان \(PrayerCalc.fmtTime(s.adhan))").font(W.font(13)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7)
-                        Counter(s: s, size: 20)
-                    }
-                    .frame(maxWidth: .infinity)
-                } else {
-                    NoPlace()
-                }
+                if let s = entry.state { NextBlock(s: s, nameColor: .white) } else { NoPlace() }
             }
-            // Yellow half (10 Dec 2026): app logo, then the «أقرب مسجد» button — opens the map (Google Maps «مسجد» near the phone)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Yellow-orange half (11 Dec 2026, like Android): «أقرب مسجد» on top, the app icon under it — opens the map
             Link(destination: Go.list) {
-                VStack(spacing: 6) {
-                    Image("LogoPin").resizable().scaledToFit().frame(maxHeight: 54)
-                    Text("أقرب مسجد").font(W.font(16)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6)
-                        .padding(.vertical, 7).frame(maxWidth: .infinity)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(W.green))
+                GeometryReader { g in
+                    VStack(spacing: g.size.height * 0.06) {
+                        Text("أقرب مسجد").font(W.font(g.size.height * 0.2)).foregroundColor(W.deep)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                        Image("LogoPin").resizable().scaledToFit().frame(maxHeight: g.size.height * 0.55)
+                            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                    }
+                    .frame(width: g.size.width, height: g.size.height)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding(8)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 16).fill(Go.yellow))
+            .background(RoundedRectangle(cornerRadius: 16).fill(
+                LinearGradient(colors: [W.yellow, W.orange], startPoint: .top, endPoint: .bottom)))
+            .overlay(RoundedRectangle(cornerRadius: 16).stroke(W.gold, lineWidth: 1.5))
         }
+        .padding(2)
         .environment(\.layoutDirection, .rightToLeft)
         .widgetBackground(W.bg)
     }

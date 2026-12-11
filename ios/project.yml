@@ -42,6 +42,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "نستخدم الكاميرا لعرض اتجاه القبلة على الصورة، ولالتقاط صورة المسجد عند إضافته."
+        NSMicrophoneUsageDescription: "نستخدم المايك لعدّ الأذكار بصوتك في «الباقيات الصالحات». الصوت لا يُحفظ."
+        NSSpeechRecognitionUsageDescription: "نتعرف على كلمات الذكر فقط لعدّها في «الباقيات الصالحات». الصوت لا يُحفظ."
         NSLocationWhenInUseUsageDescription: "نستخدم موقعك لحساب مواقيت الصلاة وإيجاد أقرب مسجد لك."
         LSApplicationQueriesSchemes: [comgooglemaps]
         CFBundleURLTypes:
