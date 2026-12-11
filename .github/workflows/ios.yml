@@ -10,7 +10,7 @@ on:
 jobs:
   build:
     # macos-15 (Apple chip) often waits with no free machine and stops after 15 min; the Intel machines are easier to get
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       - name: Get the code

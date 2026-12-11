@@ -13,7 +13,7 @@ android {
         targetSdk = 36
         // Each GitHub build gets a higher number (Google Play needs this to accept updates)
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
-        versionName = "1.1"
+        versionName = "1.2"
     }
 
     // Upload key for Google Play. The values come from GitHub secrets, never from the code.
