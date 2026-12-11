@@ -766,6 +766,8 @@
   <div id="acc">
   <button type="button" class="rTog tab c0" data-fold="radSec" aria-expanded="false" aria-controls="radSec"><span id="radT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="rBar st-idle fold" id="radSec" hidden><div class="rList" id="rList"></div><button type="button" class="rMore" id="rMore" data-t="rFavBtn"></button></div>
+  <button type="button" class="rTog tab c4" data-fold="baqSec" aria-expanded="false" aria-controls="baqSec"><span id="baqSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="fold" id="baqSec" hidden><div class="tiles2"><a class="dkSq qSq" id="baqiyatBtn" data-ga="baqiyat_open" href="/baqiyat/" style="grid-column:1/-1"><span id="dkBaqT"></span></a></div></div>
   <button type="button" class="rTog tab c1" data-fold="timesSec" aria-expanded="false" aria-controls="timesSec"><span id="timesSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="timesSec" hidden><div class="card2">
     <div class="times2" id="times"></div>
@@ -776,7 +778,7 @@
   <div class="fold" id="dkSec" hidden><div class="tiles2">
     <a class="dkSq qSq" id="quranBtn" href="/quran/" style="grid-column:1/-1"><span data-t="quranT"></span></a>
     <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
-  </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="النوم"><span id="dkSlpT"></span></button><button class="dkSq" type="button" data-dk="الركوب" style="grid-column:1/-1;aspect-ratio:auto;min-height:96px"><span id="dkRideT"></span></button><a class="dkSq qSq" id="baqiyatBtn" data-ga="baqiyat_open" href="/baqiyat/" style="grid-column:1/-1"><span id="dkBaqT"></span></a></div></div>
+  </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="النوم"><span id="dkSlpT"></span></button><button class="dkSq" type="button" data-dk="الركوب" style="grid-column:1/-1;aspect-ratio:auto;min-height:96px"><span id="dkRideT"></span></button></div></div>
   <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="calSec" hidden>
   <div class="calTile" id="calBox">
@@ -1813,6 +1815,7 @@ function psetTexts(){
   $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
   $("dkSlpT").textContent = a ? "أذكار النوم" : "Sleep adhkar";
   $("dkBaqT").textContent = a ? "الباقيات الصالحات" : "Al-Baqiyat As-Salihat";
+  $("baqSecT").textContent = a ? "الباقيات الصالحات" : "Al-Baqiyat As-Salihat";
   $("womenT").textContent = X("أضف مصلى نساء", "Add a women's prayer room");
   if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : "Show Sunrise / Duha in the prayer table"; }
   $("shareT").textContent = a ? "مشاركة" : X("مشاركة", "Share");
