@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-ga="baqiyat">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0B3D2E">
+<title>الباقيات الصالحات – أقرب مسجد</title>
+<meta name="description" content="سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر — عدّاد بالصوت أو باللمس من 100 إلى 0 أو من 0 إلى 100">
+<link rel="canonical" href="https://masjid.gomshoa.com/baqiyat/">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:#F7F1E3;color:#1B1B1B;font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.5}
+  main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+  h1{font-size:1.5rem;margin:4px 0 2px;color:#0B3D2E;text-align:center}
+  .ayah{text-align:center;color:#7A5C12;font-weight:700;margin:0 0 14px;font-size:.98rem}
+  #close{position:fixed;top:calc(env(safe-area-inset-top) + 10px);inset-inline-start:12px;z-index:5;width:42px;height:42px;border-radius:50%;border:2px solid #0B3D2E;background:#fff;color:#0B3D2E;font:900 1.2rem/1 sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
+  .ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ph button{min-height:74px;border-radius:16px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:#F8E7B0;font:800 1.25rem/1.3 inherit;font-family:inherit;padding:8px;cursor:pointer;position:relative}
+  .ph button small{display:block;font-size:.85rem;font-weight:700;opacity:.85;margin-top:2px}
+  .ph button.on{background:linear-gradient(160deg,#E9C24A,#C9A227);color:#0B3D2E;box-shadow:0 0 0 3px #0B3D2E inset}
+  .dir{display:flex;gap:8px;margin:14px 0 6px}
+  .dir button{flex:1;border-radius:12px;border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;font:800 1rem inherit;font-family:inherit;padding:10px 6px;cursor:pointer}
+  .dir button.on{background:#0B3D2E;color:#F8E7B0}
+  #ring{display:block;margin:14px auto 6px;width:min(64vw,250px);aspect-ratio:1/1;border-radius:50%;border:6px solid #C9A227;background:radial-gradient(circle at 50% 35%,#13704F,#0B3D2E);color:#fff;cursor:pointer;font-family:inherit;user-select:none}
+  #ring b{display:block;font:900 clamp(3.4rem,17vw,5rem)/1 inherit;font-family:inherit;font-variant-numeric:tabular-nums}
+  #ring span{display:block;color:#F8E7B0;font-weight:800;font-size:1rem;margin-top:6px}
+  #ring:active{transform:scale(.98)}
+  .tap{text-align:center;font-size:.9rem;color:#555;margin:0 0 10px}
+  #mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:14px;font:900 1.2rem inherit;font-family:inherit;background:#0B3D2E;color:#F8E7B0;cursor:pointer}
+  #mic.on{background:#B3261E;color:#fff}
+  #mic svg{width:26px;height:26px;fill:currentColor}
+  #st{text-align:center;min-height:1.6em;margin:8px 0;font-weight:700;color:#0B3D2E}
+  #st.err{color:#B3261E}
+  #heard{text-align:center;font-size:.85rem;color:#777;min-height:1.3em;margin:0 0 8px;word-break:break-word}
+  .row{display:flex;gap:8px}
+  .row button{flex:1;border-radius:12px;border:1.5px solid #B3261E;background:#fff;color:#B3261E;font:800 1rem inherit;font-family:inherit;padding:10px;cursor:pointer}
+  .note{font-size:.85rem;color:#555;background:#fff;border:1px solid #E3D7B5;border-radius:12px;padding:10px;margin-top:14px}
+  #done{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+  #done div{background:#F7F1E3;border:2px solid #C9A227;border-radius:18px;padding:20px;text-align:center;max-width:360px;width:100%}
+  #done p{font-size:1.25rem;font-weight:900;color:#0B3D2E;margin:0 0 14px}
+  #done button{border:0;border-radius:12px;padding:12px 18px;font:800 1.05rem inherit;font-family:inherit;background:#0B3D2E;color:#F8E7B0;margin:4px;cursor:pointer}
+  [hidden]{display:none!important}
+</style>
+<script defer src="/ga.js"></script>
+</head>
+<body>
+<a id="close" href="/" aria-label="إغلاق">✕</a>
+<main>
+  <h1 id="tT">الباقيات الصالحات</h1>
+  <p class="ayah" id="tA">﴿وَالْبَاقِيَاتُ الصَّالِحَاتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا﴾</p>
+
+  <div class="ph" id="ph"></div>
+
+  <div class="dir">
+    <button type="button" data-d="down" id="dDown"></button>
+    <button type="button" data-d="up" id="dUp"></button>
+  </div>
+
+  <button type="button" id="ring" aria-live="polite"><b id="num">100</b><span id="phName"></span></button>
+  <p class="tap" id="tTap"></p>
+
+  <button type="button" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg><span id="micT"></span></button>
+  <div id="st"></div>
+  <div id="heard"></div>
+
+  <div class="row"><button type="button" id="reset"></button></div>
+  <p class="note" id="tNote"></p>
+</main>
+<div id="done" hidden><div><p id="doneT"></p><button type="button" id="doneNext"></button><button type="button" id="doneAgain"></button></div></div>
+
+<script>
+// الباقيات الصالحات: 4 phrases, counter 100→0 or 0→100, by touch or by voice.
+// Voice counts ONLY the chosen phrase; any other words are ignored.
+// Web: SpeechRecognition (Chrome, Safari). Android app: native bridge window.AndroidSpeech.
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const inApp = q.get("app") === "1";
+const en = (q.get("lang") || (location.hash === "#en" ? "en" : "") || (localStorage.getItem("lang") === "en" ? "en" : "")) === "en";
+if (en) { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+const T = (a, e) => en ? e : a;
+const GOAL = 100;
+
+const PH = [
+  {k:"s", ar:"سبحان الله",       en:"SubhanAllah",          re:/سبحان\s*الله/g},
+  {k:"h", ar:"الحمد لله",        en:"Alhamdulillah",        re:/الحمد\s*لله/g},
+  {k:"t", ar:"لا إله إلا الله",  en:"La ilaha illa Allah",  re:/لا\s*اله\s*الا\s*الله/g},
+  {k:"k", ar:"الله أكبر",        en:"Allahu Akbar",         re:/الله\s*اكبر/g},
+];
+const store = { get(k, d){ try { const v = localStorage.getItem("bq_" + k); return v === null ? d : JSON.parse(v); } catch(_) { return d; } },
+                set(k, v){ try { localStorage.setItem("bq_" + k, JSON.stringify(v)); } catch(_) {} } };
+let cur = store.get("cur", "s");
+let dir = store.get("dir", "down");
+let counts = store.get("counts", {s:0,h:0,t:0,k:0});
+const ev = (n) => { try { window.gtag && gtag("event", "baqiyat_" + n); } catch(_) {} };
+
+// ---- texts ----
+$("tT").textContent = T("الباقيات الصالحات", "Al-Baqiyat As-Salihat");
+$("dDown").textContent = T("تنازلي 100 ← 0", "Down 100 → 0");
+$("dUp").textContent = T("تصاعدي 0 → 100", "Up 0 → 100");
+$("tTap").textContent = T("اضغط الدائرة للعد باللمس", "Tap the circle to count by touch");
+$("reset").textContent = T("تصفير العداد", "Reset counter");
+$("doneNext").textContent = T("الذكر التالي", "Next dhikr");
+$("doneAgain").textContent = T("ابدأ من جديد", "Start again");
+$("tNote").textContent = T("العد بالصوت يسمع الذكر المختار فقط، وأي كلام آخر لا يُحسب. قل الذكر بصوت واضح. الصوت لا يُحفظ ولا يُرسل لنا.",
+                          "Voice counting hears only the chosen dhikr; other words are not counted. Say it clearly. Your voice is not saved or sent to us.");
+if (inApp) $("close").href = "#";
+$("close").addEventListener("click", e => { if (inApp) { e.preventDefault(); if (window.AndroidSpeech && AndroidSpeech.close) AndroidSpeech.close(); else history.back(); } });
+
+// ---- phrase buttons ----
+PH.forEach(p => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.k = p.k;
+  b.innerHTML = "<span></span><small></small>";
+  b.firstChild.textContent = en ? p.en : p.ar;
+  b.addEventListener("click", () => { cur = p.k; store.set("cur", cur); segSeen = 0; seen = {}; draw(); ev("pick_" + p.k); });
+  $("ph").appendChild(b);
+});
+document.querySelectorAll(".dir button").forEach(b => b.addEventListener("click", () => { dir = b.dataset.d; store.set("dir", dir); draw(); }));
+
+function draw() {
+  const p = PH.find(x => x.k === cur);
+  document.querySelectorAll("#ph button").forEach(b => {
+    const c = counts[b.dataset.k] || 0;
+    b.classList.toggle("on", b.dataset.k === cur);
+    b.querySelector("small").textContent = c + " / " + GOAL;
+  });
+  document.querySelectorAll(".dir button").forEach(b => b.classList.toggle("on", b.dataset.d === dir));
+  const c = counts[cur] || 0;
+  $("num").textContent = dir === "down" ? (GOAL - c) : c;
+  $("phName").textContent = en ? p.en : p.ar;
+  if (listening) $("st").textContent = T("أستمع… قل: ", "Listening… say: ") + (en ? p.en : p.ar);
+}
+
+function add(n) {
+  if (n <= 0) return;
+  const c = counts[cur] || 0;
+  if (c >= GOAL) return;
+  counts[cur] = Math.min(GOAL, c + n);
+  store.set("counts", counts);
+  try { navigator.vibrate && navigator.vibrate(counts[cur] >= GOAL ? [200, 100, 200] : 25); } catch(_) {}
+  draw();
+  if (counts[cur] >= GOAL) finished();
+}
+function finished() {
+  const p = PH.find(x => x.k === cur);
+  $("doneT").textContent = T("أحسنت! أتممت 100 مرة: ", "Well done! 100 times: ") + (en ? p.en : p.ar);
+  $("done").hidden = false; ev("done_" + cur);
+}
+$("doneNext").addEventListener("click", () => {
+  const i = PH.findIndex(x => x.k === cur); cur = PH[(i + 1) % PH.length].k;
+  if ((counts[cur] || 0) >= GOAL) counts[cur] = 0;
+  store.set("cur", cur); store.set("counts", counts); segSeen = 0; seen = {}; $("done").hidden = true; draw();
+});
+$("doneAgain").addEventListener("click", () => { counts[cur] = 0; store.set("counts", counts); segSeen = 0; seen = {}; $("done").hidden = true; draw(); });
+$("ring").addEventListener("click", () => add(1));
+$("reset").addEventListener("click", () => { counts[cur] = 0; store.set("counts", counts); segSeen = 0; seen = {}; draw(); });
+
+// ---- voice: count only the chosen phrase ----
+function norm(s) {
+  return (s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+function hits(text) {
+  const p = PH.find(x => x.k === cur);
+  const m = norm(text).match(p.re);
+  return m ? m.length : 0;
+}
+let listening = false, segSeen = 0, seen = {}, rec = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const NATIVE = !!(window.AndroidSpeech && AndroidSpeech.start);
+
+function setMic() {
+  $("mic").classList.toggle("on", listening);
+  $("micT").textContent = listening ? T("إيقاف الاستماع", "Stop listening") : T("ابدأ العد بالصوت", "Start voice counting");
+  if (!listening) $("st").textContent = "";
+  draw();
+}
+function err(msg) { $("st").textContent = msg; $("st").classList.add("err"); setTimeout(() => $("st").classList.remove("err"), 4000); }
+
+// Android app bridge callbacks (one segment per recognizer session)
+window.spPartial = t => { const n = hits(t); if (n > segSeen) { add(n - segSeen); segSeen = n; } $("heard").textContent = t; };
+window.spFinal = t => { window.spPartial(t); segSeen = 0; };
+window.spState = s => {
+  if (s === "denied") { listening = false; setMic(); err(T("اسمح للتطبيق باستخدام المايك من الإعدادات.", "Allow the microphone in Settings.")); }
+  else if (s === "none") { listening = false; setMic(); err(T("خدمة التعرف على الصوت غير موجودة في جوالك. استخدم اللمس.", "Speech recognition is not available on this phone. Use touch.")); }
+  else if (s === "stopped") { listening = false; setMic(); }
+};
+
+function startWeb() {
+  rec = new SR(); rec.lang = "ar-SA"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  seen = {};
+  rec.onresult = e => {
+    let last = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript; last = t;
+      const n = hits(t), was = seen[i] || 0;
+      if (n > was) { add(n - was); seen[i] = n; }
+    }
+    $("heard").textContent = last;
+  };
+  rec.onerror = e => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") { listening = false; setMic(); err(T("اسمح بالمايك لهذا الموقع ثم حاول مرة أخرى.", "Allow the microphone for this site and try again.")); }
+    else if (e.error === "network") err(T("العد بالصوت يحتاج إنترنت.", "Voice counting needs the internet."));
+  };
+  rec.onend = () => { if (listening) { seen = {}; try { rec.start(); } catch(_) { setTimeout(() => { try { listening && rec.start(); } catch(_) {} }, 400); } } };
+  try { rec.start(); } catch(_) {}
+}
+$("mic").addEventListener("click", () => {
+  if (listening) {
+    listening = false;
+    if (NATIVE) AndroidSpeech.stop(); else if (rec) { try { rec.stop(); } catch(_) {} }
+    $("heard").textContent = ""; setMic(); ev("mic_off"); return;
+  }
+  listening = true; segSeen = 0; setMic(); ev("mic_on");
+  if (NATIVE) AndroidSpeech.start("ar-SA"); else startWeb();
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && listening) $("mic").click(); });
+
+setMic(); draw();
+if (!SR && !NATIVE) { $("mic").hidden = true; $("st").textContent = T("العد بالصوت غير متاح هنا. استخدم اللمس.", "Voice counting is not available here. Use touch."); }
+</script>
+</body>
+</html>

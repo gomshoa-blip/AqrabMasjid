@@ -213,7 +213,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
                  initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
                  decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         let own = ownHosts.contains { origin.host == $0 || origin.host.hasSuffix("." + $0) }
-        decisionHandler(own && type == .camera ? .grant : .prompt)
+        decisionHandler(own && (type == .camera || type == .microphone) ? .grant : .prompt)
     }
 
     // Motion sensors for the Qibla page (our own pages only): answer at once, no extra question
