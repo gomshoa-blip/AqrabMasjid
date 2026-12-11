@@ -93,7 +93,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
-        cfg.applicationNameForUserAgent = "Mobile/15E148 AqrabMasjidiOS/1.1"
+        cfg.applicationNameForUserAgent = "Mobile/15E148 AqrabMasjidiOS/1.2"
         cfg.websiteDataStore = .default()
         // Location from the iPhone (no second "site wants your location" question)
         cfg.userContentController.addUserScript(WKUserScript(source: GeoBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: false))
