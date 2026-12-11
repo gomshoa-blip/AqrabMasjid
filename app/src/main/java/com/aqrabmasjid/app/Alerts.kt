@@ -452,7 +452,7 @@ object Alerts {
         val car = CarAppExtender.Builder()
             .setContentTitle(title)
             .setContentText(text)
-            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
+            .setSmallIcon(R.drawable.ic_stat_mosque)
             .setContentIntent(carPending)
             .setImportance(NotificationManager.IMPORTANCE_HIGH)
             .addAction(R.drawable.ic_stat_mosque, L.t("خذني لأقرب مسجد", "Take me to nearest mosque"), carPending)
