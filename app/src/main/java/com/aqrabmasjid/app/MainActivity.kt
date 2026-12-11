@@ -2746,10 +2746,9 @@ class MainActivity : Activity() {
             q.minimumHeight = dp(96)
             findViewById<TextView>(R.id.tileQuranText)?.apply { setTextColor(Color.parseColor("#F8E7B0")); textSize = 21f; (layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin = 0 }
         }
-        // 2. Al-Baqiyat As-Salihat: own section right under the radio
-        foldSection(home, L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), listOf(
-            dk(L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), 9).also { b -> b.minHeight = dp(96); b.layoutParams = LinearLayout.LayoutParams(-1, dp(96))
-                b.setOnClickListener { Ga.ev(this@MainActivity, "main", "baqiyat", "tap"); startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java)) } }))
+        // 2. Al-Baqiyat As-Salihat: own tab right under the radio, opens the page directly
+        foldSection(home, L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), emptyList()).head.setOnClickListener {
+            Ga.ev(this@MainActivity, "main", "baqiyat", "tap"); startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java)) }
         // 3. Prayer times
         foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes))
         val sq = dp(140)

@@ -766,8 +766,7 @@
   <div id="acc">
   <button type="button" class="rTog tab c0" data-fold="radSec" aria-expanded="false" aria-controls="radSec"><span id="radT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="rBar st-idle fold" id="radSec" hidden><div class="rList" id="rList"></div><button type="button" class="rMore" id="rMore" data-t="rFavBtn"></button></div>
-  <button type="button" class="rTog tab c4" data-fold="baqSec" aria-expanded="false" aria-controls="baqSec"><span id="baqSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold" id="baqSec" hidden><div class="tiles2"><a class="dkSq qSq" id="baqiyatBtn" data-ga="baqiyat_open" href="/baqiyat/" style="grid-column:1/-1"><span id="dkBaqT"></span></a></div></div>
+  <a class="rTog tab c4" id="baqiyatBtn" data-ga="baqiyat_open" href="/baqiyat/" style="text-decoration:none"><span id="baqSecT"></span></a>
   <button type="button" class="rTog tab c1" data-fold="timesSec" aria-expanded="false" aria-controls="timesSec"><span id="timesSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="timesSec" hidden><div class="card2">
     <div class="times2" id="times"></div>
@@ -1814,7 +1813,6 @@ function psetTexts(){
   $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";
   $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
   $("dkSlpT").textContent = a ? "أذكار النوم" : "Sleep adhkar";
-  $("dkBaqT").textContent = a ? "الباقيات الصالحات" : "Al-Baqiyat As-Salihat";
   $("baqSecT").textContent = a ? "الباقيات الصالحات" : "Al-Baqiyat As-Salihat";
   $("womenT").textContent = X("أضف مصلى نساء", "Add a women's prayer room");
   if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : "Show Sunrise / Duha in the prayer table"; }
