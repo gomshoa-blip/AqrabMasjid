@@ -87,6 +87,7 @@
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/adhan.js"></script>
+<script src="/methods.js"></script>
 <script>
 // Mosques map (section 2): mosques, Jami, women's prayer rooms, prayer rooms in malls / hospitals,
 // cemeteries, Riyadh funeral mosques (Qirat), our reviewed list (mosques.json), Qibla line,
@@ -450,7 +451,7 @@ async function showTimes(lat, lng, title){
   // Time zone service down: Saudi Arabia is one zone
   if (!tz && lat >= 16.3 && lat <= 32.2 && lng >= 34.4 && lng <= 55.7 && !(lat > 29.3 && lng < 36.1)) tz = "Asia/Riyadh";
   const saudi = tz === "Asia/Riyadh";
-  const m = TZ_METHOD[tz] || (tz.startsWith("America/") ? "NorthAmerica" : "MuslimWorldLeague");
+  const m = (window.AQ_TZ || {})[tz] || TZ_METHOD[tz] || (tz.startsWith("America/") ? "NorthAmerica" : "MuslimWorldLeague");
   const params = adhan.CalculationMethod[m]();
   if (m === "UmmAlQura") params.rounding = adhan.Rounding.Up; // like the Haram adhan
   if (tz === "Asia/Karachi") params.madhab = adhan.Madhab.Hanafi;

@@ -111,16 +111,38 @@ object PrayerCalc {
         Calc("KUWAIT", "الكويت", "Kuwait") { CalculationMethod.KUWAIT.parameters },
         Calc("QATAR", "قطر", "Qatar") { CalculationMethod.QATAR.parameters },
         Calc("SINGAPORE", "سنغافورة", "Singapore") { CalculationMethod.SINGAPORE.parameters },
+        Calc("TURKEY", "تركيا (الشؤون الدينية)", "Turkey (Diyanet)") { other(18.0, 17.0) },
+        Calc("JORDAN", "وزارة الأوقاف الأردنية", "Jordan Ministry of Awqaf") { other(18.0, 18.0, 0, 5) },
+        Calc("MOROCCO", "وزارة الأوقاف المغربية", "Morocco Ministry of Awqaf") { other(19.0, 17.0) },
+        Calc("ALGERIA", "وزارة الشؤون الدينية الجزائرية", "Algeria") { other(18.0, 17.0) },
+        Calc("TUNISIA", "تونس", "Tunisia") { other(18.0, 18.0) },
+        Calc("JAKIM", "ماليزيا (JAKIM)", "Malaysia (JAKIM)") { other(20.0, 18.0) },
+        Calc("KEMENAG", "إندونيسيا (KEMENAG)", "Indonesia (KEMENAG)") { other(20.0, 18.0) },
+        Calc("RUSSIA", "الإدارة الدينية لمسلمي روسيا", "Russia (Spiritual Administration)") { other(16.0, 15.0) },
+        Calc("GULF", "منطقة الخليج (عُمان والبحرين)", "Gulf region (Oman, Bahrain)") { other(19.5, 0.0, 90) },
+        Calc("LISBON", "البرتغال (لشبونة)", "Portugal (Lisbon)") { other(18.0, 0.0, 77, 3) },
         Calc("MOONSIGHTING", "لجنة رؤية الهلال", "Moonsighting Committee") { CalculationMethod.MOON_SIGHTING_COMMITTEE.parameters },
         Calc("FR15", "فرنسا 15°", "France 15°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 15.0; it.ishaAngle = 15.0 } },
         Calc("UOIF12", "فرنسا UOIF 12°", "France UOIF 12°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 12.0; it.ishaAngle = 12.0 } }
     )
+    /** Official country methods (angles from the AlAdhan methods list, 11 Dec 2026). */
+    private fun other(fajr: Double, isha: Double, ishaMin: Int = 0, maghribMin: Int = 0): CalculationParameters =
+        CalculationMethod.OTHER.parameters.also {
+            it.fajrAngle = fajr; it.ishaAngle = isha
+            if (ishaMin > 0) it.ishaInterval = ishaMin
+            it.methodAdjustments.maghrib = maghribMin; it.methodAdjustments.dhuhr = 1
+        }
     /** The method of the user's country (the default). */
     fun countryKey(c: Context, lat: Double, lng: Double): String {
         if (isSaudi(c, lat, lng)) return "UMM_AL_QURA"
         return when (Prefs.country(c)) {
-            "EG" -> "EGYPTIAN"; "AE" -> "DUBAI"; "KW" -> "KUWAIT"; "QA" -> "QATAR"; "PK" -> "KARACHI"
-            "SG", "MY", "ID" -> "SINGAPORE"; "US", "CA" -> "NORTH_AMERICA"
+            "YE" -> "UMM_AL_QURA"
+            "EG", "SD", "LY", "SY", "LB", "PS", "IQ" -> "EGYPTIAN"
+            "JO" -> "JORDAN"; "MA" -> "MOROCCO"; "DZ" -> "ALGERIA"; "TN" -> "TUNISIA"
+            "AE" -> "DUBAI"; "OM", "BH" -> "GULF"; "KW" -> "KUWAIT"; "QA" -> "QATAR"; "TR" -> "TURKEY"
+            "PK", "IN", "BD", "AF" -> "KARACHI"
+            "SG", "BN" -> "SINGAPORE"; "MY" -> "JAKIM"; "ID" -> "KEMENAG"; "RU" -> "RUSSIA"; "PT" -> "LISBON"
+            "US", "CA" -> "NORTH_AMERICA"
             "FR" -> "FR15"   // most mosques in France use 15° for Fajr and Isha
             else -> "MWL"
         }
