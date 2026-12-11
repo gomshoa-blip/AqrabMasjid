@@ -2543,7 +2543,7 @@ class MainActivity : Activity() {
             super.draw(canvas)
             val child = getChildAt(0) ?: return
             val max = child.height - height
-            if (max <= 4) return
+            if (max <= 24) return
             val w = 8 * dn; val h = 48 * dn; val m = 6 * dn
             val top = scrollY + m + (scrollY.toFloat() / max) * (height - h - 2 * m)
             val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -2747,9 +2747,9 @@ class MainActivity : Activity() {
             findViewById<TextView>(R.id.tileQuranText)?.apply { setTextColor(Color.parseColor("#F8E7B0")); textSize = 21f; (layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin = 0 }
         }
         // 2. Al-Baqiyat As-Salihat: own section right under the radio
-        foldSection(home, L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), listOf(
-            dk(L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), 9).also { b -> b.minHeight = dp(96); b.layoutParams = LinearLayout.LayoutParams(-1, dp(96))
-                b.setOnClickListener { Ga.ev(this@MainActivity, "main", "baqiyat", "tap"); startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java)) } }))
+        // Tap the title to open the page directly (no inner button)
+        foldSection(home, L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), emptyList()).head.setOnClickListener {
+            Ga.ev(this@MainActivity, "main", "baqiyat", "tap"); startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java)) }
         // 3. Prayer times
         foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes))
         val sq = dp(140)

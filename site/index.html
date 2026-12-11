@@ -596,6 +596,10 @@
   /* Room at the page end so the round back-to-top button does not cover the last text */
   body:not(.drive)::after{content:"";display:block;height:76px}
   #toTop{position:fixed;bottom:24px;inset-inline-end:18px;width:52px;height:52px;border-radius:50%;background:#F4D77E;border:2px solid #0B3D2E;color:#0B3D2E;font:800 24px/1 sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:50;display:none;cursor:pointer}#toTop.on{display:block}
+  #acc a.rTog{text-decoration:none;justify-content:center;font-size:1.5rem;font-weight:700}
+  html[dir=ltr] #acc a.rTog .chv{transform:scaleX(-1)}
+  .safe2{padding-inline:56px}
+  #toTop{width:44px;height:44px;bottom:14px;inset-inline-end:10px;font-size:20px;opacity:.92}
   #suqyaBtn{justify-content:center;text-align:center}#suqyaBtn>span{text-align:center}
   .wT{font-size:.8em;opacity:.75;font-weight:600;margin-inline-start:4px}.wSw{color:inherit;text-decoration:underline dotted}
   .dkSq.qSq{aspect-ratio:auto;min-height:96px;text-decoration:none;font-size:1.5rem}
@@ -766,8 +770,7 @@
   <div id="acc">
   <button type="button" class="rTog tab c0" data-fold="radSec" aria-expanded="false" aria-controls="radSec"><span id="radT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="rBar st-idle fold" id="radSec" hidden><div class="rList" id="rList"></div><button type="button" class="rMore" id="rMore" data-t="rFavBtn"></button></div>
-  <button type="button" class="rTog tab c4" data-fold="baqSec" aria-expanded="false" aria-controls="baqSec"><span id="baqSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold" id="baqSec" hidden><div class="tiles2"><a class="dkSq qSq" id="baqiyatBtn" data-ga="baqiyat_open" href="/baqiyat/" style="grid-column:1/-1"><span id="dkBaqT"></span></a></div></div>
+  <a class="rTog tab c4" id="baqiyatBtn" data-ga="baqiyat_open" href="/baqiyat/"><span id="baqSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <button type="button" class="rTog tab c1" data-fold="timesSec" aria-expanded="false" aria-controls="timesSec"><span id="timesSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="timesSec" hidden><div class="card2">
     <div class="times2" id="times"></div>
@@ -1814,7 +1817,6 @@ function psetTexts(){
   $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";
   $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
   $("dkSlpT").textContent = a ? "أذكار النوم" : "Sleep adhkar";
-  $("dkBaqT").textContent = a ? "الباقيات الصالحات" : "Al-Baqiyat As-Salihat";
   $("baqSecT").textContent = a ? "الباقيات الصالحات" : "Al-Baqiyat As-Salihat";
   $("womenT").textContent = X("أضف مصلى نساء", "Add a women's prayer room");
   if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : "Show Sunrise / Duha in the prayer table"; }
@@ -3003,7 +3005,7 @@ function accThumb(o){
   if (!t){ t = document.createElement("i"); t.className = "accThumb"; t.setAttribute("aria-hidden","true"); o.appendChild(t);
     o.addEventListener("scroll", () => accThumb(o), {passive:true}); }
   const max = o.scrollHeight - o.clientHeight;
-  t.style.opacity = max > 4 ? "1" : "0";
+  t.style.opacity = max > 24 ? "1" : "0";
   t.style.top = (o.scrollTop + 6 + (max > 0 ? (o.scrollTop / max) * (o.clientHeight - 60) : 0)) + "px";
 }
 function accOpen(id, scroll){
