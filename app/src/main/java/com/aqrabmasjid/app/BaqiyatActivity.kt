@@ -87,6 +87,7 @@ class BaqiyatActivity : Activity() {
                 js("spFinal", "")
                 when (e) {
                     SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> { on = false; js("spState", "denied") }
+                    12, 13 -> { on = false; js("spState", "offline") }   // language not supported / pack not downloaded
                     SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> if (on) h.postDelayed({ listen() }, 400)
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> if (on) h.postDelayed({ listen() }, 1500)
                     else -> if (on) h.postDelayed({ listen() }, 100)   // no match / silence: keep listening
@@ -98,10 +99,16 @@ class BaqiyatActivity : Activity() {
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online())   // no internet: use the phone's Arabic pack if downloaded
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
         try { r.startListening(i) } catch (_: Exception) { if (on) h.postDelayed({ listen() }, 500) }
     }
+
+    private fun online(): Boolean = try {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    } catch (_: Exception) { true }
 
     private fun end() {
         on = false

@@ -22,10 +22,18 @@
   .dir{display:flex;gap:8px;margin:14px 0 6px}
   .dir button{flex:1;border-radius:12px;border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;font:800 1rem inherit;font-family:inherit;padding:10px 6px;cursor:pointer}
   .dir button.on{background:#0B3D2E;color:#F8E7B0}
-  #ring{display:block;margin:14px auto 6px;width:min(64vw,250px);aspect-ratio:1/1;border-radius:50%;border:6px solid #C9A227;background:radial-gradient(circle at 50% 35%,#13704F,#0B3D2E);color:#fff;cursor:pointer;font-family:inherit;user-select:none}
-  #ring b{display:block;font:900 clamp(3.4rem,17vw,5rem)/1 inherit;font-family:inherit;font-variant-numeric:tabular-nums}
-  #ring span{display:block;color:#F8E7B0;font-weight:800;font-size:1rem;margin-top:6px}
-  #ring:active{transform:scale(.98)}
+  .goal{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0 0;font-weight:800;color:#0B3D2E}
+  .goal button{border-radius:999px;border:1.5px solid #C9A227;background:#fff;color:#0B3D2E;font:800 .95rem inherit;font-family:inherit;padding:6px 12px;cursor:pointer}
+  .goal button.on{background:#C9A227;color:#fff}
+  /* Petrol-pump counter: 4 rolling digits */
+  #ring{display:block;width:100%;margin:14px auto 6px;padding:14px 12px 12px;border-radius:20px;border:3px solid #C9A227;background:linear-gradient(180deg,#13704F,#0B3D2E);cursor:pointer;font-family:inherit;user-select:none;color:#F8E7B0}
+  #ring:active{transform:scale(.99)}
+  .odo{direction:ltr;display:flex;justify-content:center;gap:8px}
+  .dg{width:min(19vw,82px);height:min(28vw,116px);overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#000 0%,#1a1a1a 18%,#262626 50%,#1a1a1a 82%,#000 100%);box-shadow:inset 0 0 0 2px #C9A227,inset 0 6px 10px rgba(0,0,0,.7);position:relative}
+  .dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.6)}
+  .dg i{display:block;font-style:normal;transition:transform .35s cubic-bezier(.3,.7,.3,1)}
+  .dg i b{display:flex;align-items:center;justify-content:center;height:min(28vw,116px);font:900 min(22vw,94px)/1 "Courier New",ui-monospace,monospace;color:#FFD54A;text-shadow:0 0 8px rgba(255,180,0,.5)}
+  #phName{display:block;font-weight:800;font-size:1.1rem;margin-top:10px}
   .tap{text-align:center;font-size:.9rem;color:#555;margin:0 0 10px}
   #mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:14px;font:900 1.2rem inherit;font-family:inherit;background:#0B3D2E;color:#F8E7B0;cursor:pointer}
   #mic.on{background:#B3261E;color:#fff}
@@ -57,7 +65,8 @@
     <button type="button" data-d="up" id="dUp"></button>
   </div>
 
-  <button type="button" id="ring" aria-live="polite"><b id="num">100</b><span id="phName"></span></button>
+  <div class="goal" id="goal"></div>
+  <button type="button" id="ring" aria-live="polite"><div class="odo" id="odo"></div><span id="phName"></span></button>
   <p class="tap" id="tTap"></p>
 
   <button type="button" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg><span id="micT"></span></button>
@@ -79,7 +88,7 @@ const inApp = q.get("app") === "1";
 const en = (q.get("lang") || (location.hash === "#en" ? "en" : "") || (localStorage.getItem("lang") === "en" ? "en" : "")) === "en";
 if (en) { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
 const T = (a, e) => en ? e : a;
-const GOAL = 100;
+const GOALS = [33, 100, 1000, 9999];
 
 const PH = [
   {k:"s", ar:"سبحان الله",       en:"SubhanAllah",          re:/سبحان\s*الله/g},
@@ -92,17 +101,43 @@ const store = { get(k, d){ try { const v = localStorage.getItem("bq_" + k); retu
 let cur = store.get("cur", "s");
 let dir = store.get("dir", "down");
 let counts = store.get("counts", {s:0,h:0,t:0,k:0});
+let GOAL = store.get("goal", 100);
+// 4 rolling digits like a petrol pump
+const odo = $("odo"), wheels = [], shown = [0,0,0,0];
+for (let i = 0; i < 4; i++) {
+  const d = document.createElement("span"); d.className = "dg";
+  const col = document.createElement("i"); col.innerHTML = [0,1,2,3,4,5,6,7,8,9,0].map(n => "<b>" + n + "</b>").join("");
+  d.appendChild(col); odo.appendChild(d); wheels.push(col);
+}
+function roll(v) {
+  const ds = String(Math.max(0, Math.min(9999, v))).padStart(4, "0").split("").map(Number);
+  ds.forEach((n, i) => {
+    const col = wheels[i], old = shown[i];
+    if (n === old) return;
+    const step = col.firstChild.offsetHeight;
+    // 9→0 going up, or 0→9 going down: roll through the extra 0 then jump back without animation
+    if (old === 9 && n === 0) { col.style.transform = "translateY(" + (-10 * step) + "px)"; setTimeout(() => { col.style.transition = "none"; col.style.transform = "translateY(0)"; col.offsetHeight; col.style.transition = ""; }, 360); }
+    else if (old === 0 && n === 9) { col.style.transition = "none"; col.style.transform = "translateY(" + (-10 * step) + "px)"; col.offsetHeight; col.style.transition = ""; col.style.transform = "translateY(" + (-9 * step) + "px)"; }
+    else col.style.transform = "translateY(" + (-n * step) + "px)";
+    shown[i] = n;
+  });
+}
+GOALS.forEach(g => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = g; b.dataset.g = g;
+  b.addEventListener("click", () => { GOAL = g; store.set("goal", g); Object.keys(counts).forEach(k => counts[k] = Math.min(counts[k], g)); store.set("counts", counts); draw(); });
+  $("goal").appendChild(b);
+});
 const ev = (n) => { try { window.gtag && gtag("event", "baqiyat_" + n); } catch(_) {} };
 
 // ---- texts ----
 $("tT").textContent = T("الباقيات الصالحات", "Al-Baqiyat As-Salihat");
-$("dDown").textContent = T("تنازلي 100 ← 0", "Down 100 → 0");
-$("dUp").textContent = T("تصاعدي 0 → 100", "Up 0 → 100");
+$("dDown").textContent = T("تنازلي ⬇", "Count down ⬇");
+$("dUp").textContent = T("تصاعدي ⬆", "Count up ⬆");
 $("tTap").textContent = T("اضغط الدائرة للعد باللمس", "Tap the circle to count by touch");
 $("reset").textContent = T("تصفير العداد", "Reset counter");
 $("doneNext").textContent = T("الذكر التالي", "Next dhikr");
 $("doneAgain").textContent = T("ابدأ من جديد", "Start again");
-$("tNote").textContent = T("العد بالصوت يسمع الذكر المختار فقط، وأي كلام آخر لا يُحسب. قل الذكر بصوت واضح. الصوت لا يُحفظ ولا يُرسل لنا.",
+$("tNote").textContent = T("العد بالصوت يسمع الذكر المختار فقط، وأي كلام آخر لا يُحسب. قل الذكر بصوت واضح. في التطبيق يعمل بدون إنترنت إذا كان جوالك يدعم ذلك. الصوت لا يُحفظ ولا يُرسل لنا.",
                           "Voice counting hears only the chosen dhikr; other words are not counted. Say it clearly. Your voice is not saved or sent to us.");
 if (inApp) $("close").href = "#";
 $("close").addEventListener("click", e => { if (inApp) { e.preventDefault(); if (window.AndroidSpeech && AndroidSpeech.close) AndroidSpeech.close(); else history.back(); } });
@@ -127,7 +162,8 @@ function draw() {
   });
   document.querySelectorAll(".dir button").forEach(b => b.classList.toggle("on", b.dataset.d === dir));
   const c = counts[cur] || 0;
-  $("num").textContent = dir === "down" ? (GOAL - c) : c;
+  roll(dir === "down" ? (GOAL - c) : c);
+  document.querySelectorAll("#goal button").forEach(b => b.classList.toggle("on", +b.dataset.g === GOAL));
   $("phName").textContent = en ? p.en : p.ar;
   if (listening) $("st").textContent = T("أستمع… قل: ", "Listening… say: ") + (en ? p.en : p.ar);
 }
@@ -144,7 +180,7 @@ function add(n) {
 }
 function finished() {
   const p = PH.find(x => x.k === cur);
-  $("doneT").textContent = T("أحسنت! أتممت 100 مرة: ", "Well done! 100 times: ") + (en ? p.en : p.ar);
+  $("doneT").textContent = T("أحسنت! أتممت " + GOAL + " مرة: ", "Well done! " + GOAL + " times: ") + (en ? p.en : p.ar);
   $("done").hidden = false; ev("done_" + cur);
 }
 $("doneNext").addEventListener("click", () => {
@@ -168,7 +204,8 @@ function hits(text) {
 }
 let listening = false, segSeen = 0, seen = {}, rec = null;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const NATIVE = !!(window.AndroidSpeech && AndroidSpeech.start);
+const NAT = (window.AndroidSpeech && AndroidSpeech.start) ? AndroidSpeech : (window.IOSSpeech || null);
+const NATIVE = !!NAT;
 
 function setMic() {
   $("mic").classList.toggle("on", listening);
@@ -185,6 +222,7 @@ window.spState = s => {
   if (s === "denied") { listening = false; setMic(); err(T("اسمح للتطبيق باستخدام المايك من الإعدادات.", "Allow the microphone in Settings.")); }
   else if (s === "none") { listening = false; setMic(); err(T("خدمة التعرف على الصوت غير موجودة في جوالك. استخدم اللمس.", "Speech recognition is not available on this phone. Use touch.")); }
   else if (s === "stopped") { listening = false; setMic(); }
+  else if (s === "offline") { listening = false; setMic(); err(T("بدون إنترنت يحتاج جوالك حزمة اللغة العربية للتعرف على الصوت (من إعدادات Google). استخدم اللمس الآن.", "Offline voice needs the Arabic speech pack (Google settings). Use touch for now.")); }
 };
 
 function startWeb() {
@@ -209,13 +247,14 @@ function startWeb() {
 $("mic").addEventListener("click", () => {
   if (listening) {
     listening = false;
-    if (NATIVE) AndroidSpeech.stop(); else if (rec) { try { rec.stop(); } catch(_) {} }
+    if (NATIVE) NAT.stop(); else if (rec) { try { rec.stop(); } catch(_) {} }
     $("heard").textContent = ""; setMic(); ev("mic_off"); return;
   }
   listening = true; segSeen = 0; setMic(); ev("mic_on");
-  if (NATIVE) AndroidSpeech.start("ar-SA"); else startWeb();
+  if (NATIVE) NAT.start("ar-SA"); else startWeb();
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden && listening) $("mic").click(); });
+window.addEventListener("pagehide", () => { if (listening) $("mic").click(); });
 
 setMic(); draw();
 if (!SR && !NATIVE) { $("mic").hidden = true; $("st").textContent = T("العد بالصوت غير متاح هنا. استخدم اللمس.", "Voice counting is not available here. Use touch."); }

@@ -200,13 +200,14 @@ object Alerts {
         )
         // At the chosen time it rings once with the user's tone; opened later (app start) it stays quiet
         val n = NotificationCompat.Builder(c, if (sound) channelFor(c, false, t) else PRE_CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_mosque)
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(L.t("${pn(prayer, adhan)} · الأذان ${PrayerCalc.fmtTime(adhan)}", "${pn(prayer, adhan)} · Adhan ${PrayerCalc.fmtTime(adhan)}"))
             .setContentText(L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
             .setShowWhen(false)
             .setOnlyAlertOnce(true)
             .setSilent(!sound)
+            .setLocalOnly(!sound)   // quiet countdown stays on the phone; the watch gets only the real alerts
             .setNumber(0)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -292,8 +293,11 @@ object Alerts {
             evs
         }
         // Already inside the 30 minutes before adhan (app just opened): show the countdown now
+        // (11 Dec 2026) not again if it is already showing — opening the app must not send a new alert to the watch
         events.firstOrNull { (it.type == "pre" || it.type == "count") && now >= it.at && now < it.t.adhan }?.let {
-            L.init(app); createChannel(app); showPre(app, it.t.prayer, it.t.adhan, it.t.iqama, sound = false)
+            val shown = try { (app.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager)
+                .activeNotifications.any { n -> n.id == 300 } } catch (_: Exception) { false }
+            if (!shown) { L.init(app); createChannel(app); showPre(app, it.t.prayer, it.t.adhan, it.t.iqama, sound = false) }
         }
         val next = events.filter { it.at > now + 5_000 }.minByOrNull { it.at } ?: return
 
@@ -325,7 +329,7 @@ object Alerts {
         val pending = PendingIntent.getActivity(c, if (kahf) 203 else 204, open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(c, channelFor(c))
-            .setSmallIcon(R.drawable.ic_stat_mosque)
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(title)
             .setContentText(text)
@@ -355,7 +359,7 @@ object Alerts {
         val open = PendingIntent.getActivity(c, 206, Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(c, if (near) WATCH_NEAR_CH else WATCH_ADHAN_CH)
-            .setSmallIcon(R.drawable.ic_stat_mosque)
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(title)
             .setContentText(text)
@@ -379,7 +383,7 @@ object Alerts {
         val open = PendingIntent.getActivity(c, 205, Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(c, channelFor(c))
-            .setSmallIcon(R.drawable.ic_stat_mosque)
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(title)
             .setContentText(text)
@@ -448,7 +452,7 @@ object Alerts {
         val car = CarAppExtender.Builder()
             .setContentTitle(title)
             .setContentText(text)
-            .setSmallIcon(R.drawable.ic_stat_mosque)
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setContentIntent(carPending)
             .setImportance(NotificationManager.IMPORTANCE_HIGH)
             .addAction(R.drawable.ic_stat_mosque, L.t("خذني لأقرب مسجد", "Take me to nearest mosque"), carPending)
@@ -460,7 +464,7 @@ object Alerts {
         val beeps = when (type0) { "adhan" -> 2; "after" -> 3; "iqama" -> 4; else -> 1 }
         val ch = if (type == "adhan" && t == Tone.ADHAN) (if (adhanVoice) Tone.ADHAN.channel else Tone.SOFT.channel) else channelFor(c, false, t, beeps)
         val nb = NotificationCompat.Builder(c, ch)
-            .setSmallIcon(R.drawable.ic_stat_mosque)
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(title)
             .setContentText(phoneText ?: text)

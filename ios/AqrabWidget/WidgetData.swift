@@ -48,15 +48,15 @@ enum WidgetData {
 
     static func name(_ t: PrayerTime) -> String { isJumuah(t) ? "الجمعة" : t.prayer.ar }
 
-    /// Red countdown starts 30 min before adhan (1 hour before Jumuah).
-    static func beforeWindow(_ t: PrayerTime) -> TimeInterval { isJumuah(t) ? 3600 : 1800 }
-    /// Green count-up for 30 min after adhan.
-    static let afterWindow: TimeInterval = 1800
+    /// Countdown to the adhan shown from 60 min before.
+    static func beforeWindow(_ t: PrayerTime) -> TimeInterval { 3600 }
+    /// After the adhan: countdown to the iqama (at least 1 min).
+    static func afterEnd(_ t: PrayerTime) -> Date { max(t.iqama, t.adhan.addingTimeInterval(60)) }
 
     static func state(at now: Date, in all: [PrayerTime]) -> WidgetState? {
         let shown: PrayerTime
         let phase: WidgetState.Phase
-        if let cur = all.last(where: { now >= $0.adhan && now < $0.adhan.addingTimeInterval(afterWindow) }) {
+        if let cur = all.last(where: { now >= $0.adhan && now < afterEnd($0) }) {
             shown = cur; phase = .after
         } else if let next = all.first(where: { $0.adhan > now }) {
             shown = next
@@ -74,7 +74,7 @@ enum WidgetData {
         let end = now.addingTimeInterval(hours * 3600)
         var pts: [Date] = []
         for t in all {
-            pts += [t.adhan.addingTimeInterval(-beforeWindow(t)), t.adhan, t.adhan.addingTimeInterval(afterWindow)]
+            pts += [t.adhan.addingTimeInterval(-beforeWindow(t)), t.adhan, afterEnd(t)]
         }
         pts += (1...2).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: Calendar.current.startOfDay(for: now)) }
         return Array(Set(pts.filter { $0 > now && $0 <= end })).sorted()
