@@ -5,87 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0B3D2E">
 <title>الباقيات الصالحات – أقرب مسجد</title>
-<meta name="description" content="سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر — عدّاد بالصوت أو باللمس من 100 إلى 0 أو من 0 إلى 100">
+<meta name="description" content="سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر — 4 عدادات بالصوت أو باللمس، مع مجموع الأذكار وسجل يومي">
 <link rel="canonical" href="https://masjid.gomshoa.com/baqiyat/">
 <link rel="icon" type="image/png" href="/icon-192.png">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:#F7F1E3;color:#1B1B1B;font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.5}
-  main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+  main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 170px)}
   h1{font-size:1.5rem;margin:4px 0 2px;color:#0B3D2E;text-align:center}
   .ayah{text-align:center;color:#7A5C12;font-weight:700;margin:0 0 14px;font-size:.98rem}
   #close{position:fixed;top:calc(env(safe-area-inset-top) + 10px);inset-inline-start:12px;z-index:5;width:42px;height:42px;border-radius:50%;border:2px solid #0B3D2E;background:#fff;color:#0B3D2E;font:900 1.2rem/1 sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
+  /* 4 cards, each with its own counter; tap = +1 */
   .ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .ph button{min-height:74px;border-radius:16px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:#F8E7B0;font:800 1.25rem/1.3 inherit;font-family:inherit;padding:8px;cursor:pointer;position:relative}
-  .ph button small{display:block;font-size:.9rem;font-weight:700;opacity:.9;margin-top:2px}
-  .ph .bar{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.18);margin:6px 4px 0;overflow:hidden}
+  .ph button{position:relative;min-height:132px;border-radius:18px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:#F8E7B0;font-family:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none}
+  .ph button:active{transform:scale(.97)}
+  .ph .nm{font-weight:800;font-size:1.1rem}
+  .ph .n{font:900 2.3rem/1.1 "Courier New",ui-monospace,monospace;color:#FFD54A;direction:ltr}
+  .ph small{font-size:.9rem;font-weight:700;opacity:.9}
+  .ph .bar{display:block;width:88%;height:7px;border-radius:9px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden}
   .ph .bar u{display:block;height:100%;width:0;background:#F6D46B;border-radius:9px;transition:width .25s}
-  .ph button.on .bar{background:rgba(11,61,46,.2)} .ph button.on .bar u{background:#0B3D2E}
-  .ph .ok{position:absolute;top:6px;inset-inline-end:8px;width:22px;height:22px;border-radius:50%;background:#F6D46B;color:#0B3D2E;font:900 .85rem/22px sans-serif;display:none}
-  .ph button.full .ok{display:block} .ph button.on .ok{background:#0B3D2E;color:#F6D46B}
-  .ph button.on{background:linear-gradient(160deg,#E9C24A,#C9A227);color:#0B3D2E;box-shadow:0 0 0 3px #0B3D2E inset}
-  .dir{display:flex;gap:8px;margin:14px 0 6px}
-  .dir button{flex:1;border-radius:12px;border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;font:800 1rem inherit;font-family:inherit;padding:10px 6px;cursor:pointer}
-  .dir button.on{background:#0B3D2E;color:#F8E7B0}
-  .goal{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0 0;font-weight:800;color:#0B3D2E}
+  .ph .ok{position:absolute;top:8px;inset-inline-end:8px;width:24px;height:24px;border-radius:50%;background:#F6D46B;color:#0B3D2E;font:900 .9rem/24px sans-serif;display:none}
+  .ph button.full{border-color:#F6D46B;box-shadow:0 0 0 2px #F6D46B inset}
+  .ph button.full .ok{display:block}
+  .ph button.hit{animation:flash .6s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 #2ECC71}30%{box-shadow:0 0 0 7px #2ECC71}100%{box-shadow:0 0 0 0 transparent}}
+  .ph .plus{direction:ltr;position:absolute;top:-10px;inset-inline-start:10px;background:#1E8E5A;color:#fff;border-radius:999px;padding:1px 9px;font:900 .95rem/1.5 sans-serif;animation:up .9s forwards;pointer-events:none}
+  @keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-20px)}}
+  .tap{text-align:center;font-size:.9rem;color:#555;margin:6px 0 0}
+  .goal{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0 0;font-weight:800;color:#0B3D2E}
   .goal button{border-radius:999px;border:1.5px solid #C9A227;background:#fff;color:#0B3D2E;font:800 .95rem inherit;font-family:inherit;padding:6px 12px;cursor:pointer}
   .goal button.on{background:#0B3D2E;color:#F6D46B;border-color:#0B3D2E;box-shadow:0 0 0 2px #C9A227}
-  #cg{display:flex;gap:6px;justify-content:center;margin:8px 0 0} #cg input{width:120px;border-radius:12px;border:1.5px solid #C9A227;padding:8px;font:800 1.05rem inherit;font-family:inherit;text-align:center}
+  #cg{display:flex;gap:6px;justify-content:center;margin:8px 0 0}
+  #cg input{width:120px;border-radius:12px;border:1.5px solid #C9A227;padding:8px;font:800 1.05rem inherit;font-family:inherit;text-align:center}
   #cg button{border-radius:12px;border:0;background:#0B3D2E;color:#F8E7B0;font:800 1rem inherit;font-family:inherit;padding:8px 16px}
-  /* Petrol-pump counter: 4 rolling digits */
-  #ring{display:block;width:100%;min-height:min(62vw,280px);margin:14px auto 6px;padding:22px 12px 18px;border-radius:20px;border:3px solid #C9A227;background:linear-gradient(180deg,#13704F,#0B3D2E);cursor:pointer;font-family:inherit;user-select:none;color:#F8E7B0}
-  #ring:active{transform:scale(.99)}
-  .odo{direction:ltr;display:flex;justify-content:center;gap:8px}
-  .dg{width:min(19vw,82px);height:min(28vw,116px);overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#000 0%,#1a1a1a 18%,#262626 50%,#1a1a1a 82%,#000 100%);box-shadow:inset 0 0 0 2px #C9A227,inset 0 6px 10px rgba(0,0,0,.7);position:relative}
+  /* Total of all 4: petrol-pump digits */
+  .tot{margin:14px 0 6px;padding:14px 12px;border-radius:20px;border:3px solid #C9A227;background:linear-gradient(180deg,#13704F,#0B3D2E);color:#F8E7B0;text-align:center}
+  .tot p{margin:0 0 8px;font-weight:800;font-size:1.05rem}
+  .odo{direction:ltr;display:flex;justify-content:center;gap:6px}
+  .dg{width:min(15vw,64px);height:min(22vw,92px);overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#000 0%,#1a1a1a 18%,#262626 50%,#1a1a1a 82%,#000 100%);box-shadow:inset 0 0 0 2px #C9A227,inset 0 6px 10px rgba(0,0,0,.7);position:relative}
   .dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.6)}
   .dg i{display:block;font-style:normal;transition:transform .35s cubic-bezier(.3,.7,.3,1)}
-  .dg i b{display:flex;align-items:center;justify-content:center;height:min(28vw,116px);font:900 min(22vw,94px)/1 "Courier New",ui-monospace,monospace;color:#FFD54A}
-  #phName{display:block;font-weight:800;font-size:1.1rem;margin-top:10px}
-  .tap{text-align:center;font-size:.9rem;color:#555;margin:0 0 10px}
-  .micBox{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 4px;padding:16px 12px;border-radius:20px;background:#fff;border:1.5px solid #E3D7B5}
-  .micBox.on{border-color:#1E8E5A;background:#F2FBF5}
-  #mic{position:relative;width:92px;height:92px;border-radius:50%;border:3px solid #C9A227;background:linear-gradient(160deg,#13704F,#0B3D2E);color:#F8E7B0;cursor:pointer;display:flex;align-items:center;justify-content:center}
-  #mic svg{width:42px;height:42px;fill:currentColor;position:relative;z-index:2}
-  #mic.on{background:linear-gradient(160deg,#E53935,#B3261E);border-color:#fff;box-shadow:0 0 0 3px #B3261E}
-  #mic.on::before,#mic.on::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid #E53935;animation:pulse 1.6s ease-out infinite}
-  #mic.on::after{animation-delay:.8s}
-  @keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
-  #micT{font-weight:900;font-size:1.1rem;color:#0B3D2E}
-  .micBox.on #micT{color:#B3261E}
-  .live{display:none;align-items:center;gap:6px;font-weight:800;color:#1E8E5A;font-size:.95rem}
-  .micBox.on .live{display:flex}
-  .live i{width:10px;height:10px;border-radius:50%;background:#E53935;animation:blink 1s infinite}
-  @keyframes blink{50%{opacity:.2}}
-  #fb{min-height:52px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;font-weight:900;font-size:1.15rem;padding:8px 12px;transition:background .2s}
-  #fb.hit{background:#E7F7EC;color:#1E8E5A;border:2px solid #1E8E5A;animation:pop .35s}
-  #fb.no{background:#F3F3F3;color:#666;border:2px dashed #AAA;font-size:1rem}
-  #fb b{font-size:1.5rem}
-  @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
-  .ph button.hit{animation:flash .6s}
-  @keyframes flash{0%{box-shadow:0 0 0 0 #1E8E5A}30%{box-shadow:0 0 0 6px #1E8E5A}100%{box-shadow:0 0 0 0 transparent}}
-  .ph .plus{direction:ltr;position:absolute;top:-10px;inset-inline-start:10px;background:#1E8E5A;color:#fff;border-radius:999px;padding:1px 9px;font:900 .9rem/1.5 sans-serif;animation:up .9s forwards;pointer-events:none}
-  @keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-18px)}}
-  #st{text-align:center;min-height:1.6em;margin:8px 0;font-weight:700;color:#0B3D2E}
-  #st.err{color:#B3261E}
-  #heard{text-align:center;font-size:.85rem;color:#777;min-height:1.3em;margin:0 0 8px;word-break:break-word}
-  .row{display:flex;gap:8px}
-  .row{flex-wrap:wrap;justify-content:center;margin-top:4px}
-  .row button{flex:1 1 40%;border-radius:12px;border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;font:800 .95rem inherit;font-family:inherit;padding:9px 6px;cursor:pointer}
+  .dg i b{display:flex;align-items:center;justify-content:center;height:min(22vw,92px);font:900 min(17vw,74px)/1 "Courier New",ui-monospace,monospace;color:#FFD54A}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+  .row button{flex:1 1 30%;border-radius:12px;border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;font:800 .9rem inherit;font-family:inherit;padding:9px 4px;cursor:pointer}
   .row button.on{background:#0B3D2E;color:#F8E7B0}
   .row #reset{flex:0 0 auto;border-color:#C9A227;color:#7A5C12;font-size:.85rem;padding:6px 14px}
   .today{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid #C9A227}
-  .today b{font-size:1.6rem;color:#0B3D2E;direction:ltr} .today span{font-weight:800;color:#0B3D2E}
+  .today b{font-size:1.6rem;color:#0B3D2E;direction:ltr}
+  .today span{font-weight:800;color:#0B3D2E}
   .today button{border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;border-radius:10px;padding:6px 12px;font:800 .9rem inherit;font-family:inherit}
   .today button.on{background:#0B3D2E;color:#F8E7B0}
-  #hist{background:#fff;border:1px solid #E3D7B5;border-radius:12px;margin-top:8px;padding:6px 12px}
-  #hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F0E8D2;font-weight:700} #hist div:last-child{border:0}
-  #toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);background:#0B3D2E;color:#F8E7B0;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-weight:800;z-index:8}
+  #hist{margin-top:8px;overflow-x:auto}
+  #hist table{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid #C9A227;border-radius:12px;overflow:hidden;font-size:.9rem}
+  #hist th{background:#0B3D2E;color:#F6D46B;padding:8px 4px;font-weight:800}
+  #hist td{padding:8px 4px;text-align:center;border-top:1px solid #F0E8D2;font-weight:700}
+  #hist td:first-child{text-align:start;padding-inline-start:8px;white-space:nowrap}
+  #hist td:last-child{color:#0B3D2E;font-weight:900;background:#FBF6E6}
+  #hist .empty{background:#fff;border:1px solid #E3D7B5;border-radius:12px;padding:10px;text-align:center}
+  .note{font-size:.92rem;color:#0B3D2E;background:#fff;border:1.5px solid #1E8E5A;border-radius:12px;padding:12px;margin-top:16px;font-weight:700}
+  .note b{display:block;margin-bottom:4px}
+  /* Floating mic: on / off only */
+  #micDock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:7;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+  #mic{pointer-events:auto;position:relative;width:84px;height:84px;border-radius:50%;border:3px solid #C9A227;background:linear-gradient(160deg,#13704F,#0B3D2E);color:#F8E7B0;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  #mic svg{width:40px;height:40px;fill:currentColor;position:relative;z-index:2}
+  #mic.on{background:linear-gradient(160deg,#E53935,#B3261E);border-color:#fff}
+  #mic.on::before,#mic.on::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid #E53935;animation:pulse 1.6s ease-out infinite}
+  #mic.on::after{animation-delay:.8s}
+  @keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+  #mic .ck{position:absolute;top:-6px;inset-inline-end:-6px;z-index:3;width:30px;height:30px;border-radius:50%;background:#2ECC71;color:#fff;font:900 1.1rem/30px sans-serif;border:2px solid #fff;display:none}
+  #mic .ck.show{display:block;animation:pop .4s}
+  @keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+  #micCap{margin-top:8px;background:rgba(11,61,46,.94);color:#F8E7B0;border:1px solid #C9A227;border-radius:999px;padding:5px 14px;font-weight:800;font-size:.85rem;text-align:center;max-width:92vw}
+  #micDock.on #micCap{background:#B3261E;border-color:#fff;color:#fff}
+  #st{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:7;text-align:center;font-weight:800;color:#fff;background:#B3261E;border-radius:12px;padding:8px;display:none}
+  #st.show{display:block}
+  #toast{position:fixed;top:calc(env(safe-area-inset-top) + 60px);left:50%;transform:translateX(-50%);background:#0B3D2E;color:#F8E7B0;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-weight:800;z-index:8}
   #toast button{border:0;background:#F6D46B;color:#0B3D2E;border-radius:10px;padding:6px 12px;font:900 .95rem inherit;font-family:inherit}
-  .note{font-size:.85rem;color:#555;background:#fff;border:1px solid #E3D7B5;border-radius:12px;padding:10px;margin-top:14px}
-  #done{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
-  #done div{background:#F7F1E3;border:2px solid #C9A227;border-radius:18px;padding:20px;text-align:center;max-width:360px;width:100%}
-  #done p{font-size:1.25rem;font-weight:900;color:#0B3D2E;margin:0 0 14px}
-  #done button{border:0;border-radius:12px;padding:12px 18px;font:800 1.05rem inherit;font-family:inherit;background:#0B3D2E;color:#F8E7B0;margin:4px;cursor:pointer}
   [hidden]{display:none!important}
 </style>
 <script defer src="/ga.js"></script>
@@ -97,39 +92,34 @@
   <p class="ayah" id="tA">﴿وَالْبَاقِيَاتُ الصَّالِحَاتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا﴾</p>
 
   <div class="ph" id="ph"></div>
-
-  <div class="dir">
-    <button type="button" data-d="down" id="dDown"></button>
-    <button type="button" data-d="up" id="dUp"></button>
-  </div>
-
-  <div class="goal" id="goal"></div>
-  <div id="cg" hidden><input id="cgIn" type="number" inputmode="numeric" min="1" max="9999"><button type="button" id="cgOk"></button></div>
-  <button type="button" id="ring" aria-live="polite"><div class="odo" id="odo"></div><span id="phName"></span></button>
   <p class="tap" id="tTap"></p>
 
-  <div class="micBox" id="micBox">
-    <button type="button" id="mic" aria-labelledby="micT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></button>
-    <span id="micT"></span>
-    <span class="live"><i></i><span id="liveT"></span></span>
-    <div id="fb" aria-live="polite"></div>
-  </div>
-  <div id="st"></div>
-  <div id="heard"></div>
+  <div class="goal" id="goal"></div>
+  <div id="cg" hidden><input id="cgIn" type="number" inputmode="numeric" min="1" max="99999"><button type="button" id="cgOk"></button></div>
+
+  <div class="tot"><p id="totT"></p><div class="odo" id="odo"></div></div>
 
   <div class="row"><button type="button" id="undo"></button><button type="button" id="vib"></button><button type="button" id="snd"></button></div>
   <div class="row"><button type="button" id="reset"></button></div>
+
   <div class="today"><span id="tdT"></span><b id="tdN">0</b><button type="button" id="hBtn"></button></div>
   <div id="hist" hidden></div>
-  <p class="note" id="tNote"></p>
+
+  <div class="note"><b id="nT"></b><span id="nB"></span></div>
 </main>
+
+<div id="st"></div>
+<div id="micDock">
+  <button type="button" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg><i class="ck" id="ck">✓</i></button>
+  <div id="micCap"></div>
+</div>
 <div id="toast" hidden><span id="toastT"></span><button type="button" id="toastU"></button></div>
-<div id="done" hidden><div><p id="doneT"></p><button type="button" id="doneNext"></button><button type="button" id="doneAgain"></button></div></div>
 
 <script>
-// الباقيات الصالحات: 4 phrases, counter 100→0 or 0→100, by touch or by voice.
-// Voice counts ONLY the chosen phrase; any other words are ignored.
-// Web: SpeechRecognition (Chrome, Safari). Android app: native bridge window.AndroidSpeech.
+// الباقيات الصالحات: 4 cards, each with its own counter (no upper limit; ✓ when the goal is reached),
+// a total of all 4, and a daily history per dhikr. Count by tapping a card or by voice.
+// Voice hears only the 4 adhkar, in any order and any number of times. Other words: nothing is counted or shown.
+// Web: SpeechRecognition. Android app: window.AndroidSpeech. iPhone app: window.IOSSpeech.
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const inApp = q.get("app") === "1";
@@ -137,236 +127,213 @@ const en = (q.get("lang") || (location.hash === "#en" ? "en" : "") || (localStor
 if (en) { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
 const T = (a, e) => en ? e : a;
 const GOALS = [33, 100, 1000, 9999];
-
 const PH = [
-  {k:"s", ar:"سبحان الله",       en:"SubhanAllah",          re:/سبحان\s*الله/g},
-  {k:"h", ar:"الحمد لله",        en:"Alhamdulillah",        re:/الحمد\s*لله/g},
-  {k:"t", ar:"لا إله إلا الله",  en:"La ilaha illa Allah",  re:/لا\s*اله\s*الا\s*الله/g},
-  {k:"k", ar:"الله أكبر",        en:"Allahu Akbar",         re:/الله\s*اكبر/g},
+  {k:"s", ar:"سبحان الله",      en:"SubhanAllah",         re:/سبحان\s*الله/g},
+  {k:"h", ar:"الحمد لله",       en:"Alhamdulillah",       re:/الحمد\s*لله/g},
+  {k:"t", ar:"لا إله إلا الله", en:"La ilaha illa Allah", re:/لا\s*اله\s*الا\s*الله/g},
+  {k:"k", ar:"الله أكبر",       en:"Allahu Akbar",        re:/الله\s*اكبر/g},
 ];
 const store = { get(k, d){ try { const v = localStorage.getItem("bq_" + k); return v === null ? d : JSON.parse(v); } catch(_) { return d; } },
                 set(k, v){ try { localStorage.setItem("bq_" + k, JSON.stringify(v)); } catch(_) {} } };
-let cur = store.get("cur", "s");
-let dir = store.get("dir", "down");
-let counts = store.get("counts", {s:0,h:0,t:0,k:0});
+let counts = Object.assign({s:0,h:0,t:0,k:0}, store.get("counts", {}));
 let GOAL = store.get("goal", 100);
 let vibOn = store.get("vib", true), sndOn = store.get("snd", false);
 const undoStack = [];
+const ev = n => { try { window.gtag && gtag("event", "baqiyat_" + n); } catch(_) {} };
+
+// ---- daily history: {"2026-12-12": {s:..,h:..,t:..,k:..}} ----
 const dayKey = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 let days = store.get("days", {});
-function addDay(n){ const k = dayKey(); days[k] = Math.max(0, (days[k] || 0) + n);
-  const ks = Object.keys(days).sort(); while (ks.length > 60) delete days[ks.shift()]; store.set("days", days); }
-// 4 rolling digits like a petrol pump
-const odo = $("odo"), wheels = [], shown = [0,0,0,0];
-for (let i = 0; i < 4; i++) {
-  const d = document.createElement("span"); d.className = "dg";
-  const col = document.createElement("i"); col.innerHTML = [0,1,2,3,4,5,6,7,8,9,0].map(n => "<b>" + n + "</b>").join("");
-  d.appendChild(col); odo.appendChild(d); wheels.push(col);
+Object.keys(days).forEach(k => { if (typeof days[k] === "number") days[k] = {x: days[k]}; }); // older format: total only
+const daySum = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+function addDay(k, n) {
+  const d = days[dayKey()] = days[dayKey()] || {};
+  d[k] = Math.max(0, (d[k] || 0) + n);
+  const ks = Object.keys(days).sort(); while (ks.length > 60) delete days[ks.shift()];
+  store.set("days", days);
 }
-function roll(v) {
-  const ds = String(Math.max(0, Math.min(9999, v))).padStart(4, "0").split("").map(Number);
-  ds.forEach((n, i) => {
-    const col = wheels[i], old = shown[i];
-    if (n === old) return;
-    const step = col.firstChild.offsetHeight;
-    // 9→0 going up, or 0→9 going down: roll through the extra 0 then jump back without animation
-    if (old === 9 && n === 0) { col.style.transform = "translateY(" + (-10 * step) + "px)"; setTimeout(() => { col.style.transition = "none"; col.style.transform = "translateY(0)"; col.offsetHeight; col.style.transition = ""; }, 360); }
-    else if (old === 0 && n === 9) { col.style.transition = "none"; col.style.transform = "translateY(" + (-10 * step) + "px)"; col.offsetHeight; col.style.transition = ""; col.style.transform = "translateY(" + (-9 * step) + "px)"; }
-    else col.style.transform = "translateY(" + (-n * step) + "px)";
-    shown[i] = n;
-  });
-}
-function setGoal(g){ GOAL = g; store.set("goal", g); Object.keys(counts).forEach(k => counts[k] = Math.min(counts[k], g)); store.set("counts", counts); undoStack.length = 0; draw(); }
+
+// ---- texts ----
+$("tT").textContent = T("الباقيات الصالحات", "Al-Baqiyat As-Salihat");
+$("tTap").textContent = T("اضغط على البطاقة للعد باللمس، أو شغّل المايك بالأسفل", "Tap a card to count by touch, or turn on the mic below");
+$("totT").textContent = T("مجموع الأذكار", "Total of all adhkar");
+$("undo").textContent = T("↶ تراجع", "↶ Undo");
+$("reset").textContent = T("تصفير العدادات", "Reset counters");
+$("cgOk").textContent = T("تم", "OK"); $("cgIn").placeholder = "1 - 99999";
+$("tdT").textContent = T("إنجاز اليوم", "Today"); $("hBtn").textContent = T("السجل", "History");
+$("toastU").textContent = T("تراجع", "Undo");
+$("micCap").textContent = T("المايك لا يستمع إلا لهذه الأذكار الأربعة فقط", "The mic listens only to these 4 adhkar");
+$("nT").textContent = T("🔒 خصوصيتك محفوظة", "🔒 Your privacy");
+$("nB").textContent = T("عند تشغيل المايك يستمع البرنامج فقط إلى: سبحان الله، الحمد لله، لا إله إلا الله، الله أكبر — بأي ترتيب وبأي عدد — ويضيفها إلى البطاقات. أي كلام آخر لا يُحسب ولا يظهر على الشاشة. لا نسجّل صوتك ولا نحفظه ولا نرسله لأحد.",
+                        "When the mic is on, the app listens only for: SubhanAllah, Alhamdulillah, La ilaha illa Allah, Allahu Akbar — in any order, any number of times — and adds them to the cards. Any other words are not counted or shown. Your voice is not recorded, saved or sent to anyone.");
+if (inApp) $("close").href = "#";
+$("close").addEventListener("click", e => { if (inApp) { e.preventDefault(); if (window.AndroidSpeech && AndroidSpeech.close) AndroidSpeech.close(); else history.back(); } });
+
+// ---- 4 cards ----
+PH.forEach(p => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.k = p.k;
+  b.innerHTML = '<i class="ok">✓</i><span class="nm"></span><span class="n">0</span><small></small><span class="bar"><u></u></span>';
+  b.querySelector(".nm").textContent = en ? p.en : p.ar;
+  b.addEventListener("click", () => add(1, p.k));
+  $("ph").appendChild(b);
+});
+
+// ---- goal ----
+function setGoal(g) { GOAL = g; store.set("goal", g); draw(); }
 GOALS.forEach(g => {
   const b = document.createElement("button"); b.type = "button"; b.textContent = g; b.dataset.g = g;
   b.addEventListener("click", () => { $("cg").hidden = true; setGoal(g); });
   $("goal").appendChild(b);
 });
-{ const b = document.createElement("button"); b.type = "button"; b.id = "gOwn"; b.textContent = T("عدد آخر", "Other");
+{ const b = document.createElement("button"); b.type = "button"; b.id = "gOwn";
   b.addEventListener("click", () => { $("cg").hidden = !$("cg").hidden; if (!$("cg").hidden) { $("cgIn").value = GOALS.includes(GOAL) ? "" : GOAL; $("cgIn").focus(); } });
   $("goal").appendChild(b); }
-$("cgOk").addEventListener("click", () => { const g = Math.round(+$("cgIn").value); if (g >= 1 && g <= 9999) { $("cg").hidden = true; setGoal(g); ev("goal_custom"); } else $("cgIn").focus(); });
-const ev = (n) => { try { window.gtag && gtag("event", "baqiyat_" + n); } catch(_) {} };
+$("cgOk").addEventListener("click", () => { const g = Math.round(+$("cgIn").value); if (g >= 1 && g <= 99999) { $("cg").hidden = true; setGoal(g); ev("goal_custom"); } else $("cgIn").focus(); });
 
-// ---- texts ----
-$("tT").textContent = T("الباقيات الصالحات", "Al-Baqiyat As-Salihat");
-$("dDown").textContent = T("تنازلي ⬇", "Count down ⬇");
-$("dUp").textContent = T("تصاعدي ⬆", "Count up ⬆");
-$("tTap").textContent = T("اضغط العداد للعد باللمس", "Tap the counter to count by touch");
-$("reset").textContent = T("تصفير العداد", "Reset counter");
-$("undo").textContent = T("↶ تراجع", "↶ Undo");
-$("cgOk").textContent = T("تم", "OK"); $("cgIn").placeholder = T("1 - 9999", "1 - 9999");
-$("tdT").textContent = T("إنجاز اليوم", "Today"); $("hBtn").textContent = T("السجل", "History");
-$("toastU").textContent = T("تراجع", "Undo");
-$("doneNext").textContent = T("الذكر التالي", "Next dhikr");
-$("doneAgain").textContent = T("ابدأ من جديد", "Start again");
-$("tNote").textContent = T("العد بالصوت يسمع الأذكار الأربعة فقط، ويعدّ كل ذكر في خانته مباشرة (مثلاً: «سبحان الله والحمد لله» = +1 لكل منهما). أي كلام آخر لا يُحسب. قل الذكر بصوت واضح. في التطبيق يعمل بدون إنترنت إذا كان جوالك يدعم ذلك. الصوت لا يُحفظ ولا يُرسل لنا.",
-                          "Voice counting hears only the 4 adhkar and counts each one in its own box. Other words are not counted. Say it clearly. Your voice is not saved or sent to us.");
-if (inApp) $("close").href = "#";
-$("close").addEventListener("click", e => { if (inApp) { e.preventDefault(); if (window.AndroidSpeech && AndroidSpeech.close) AndroidSpeech.close(); else history.back(); } });
-
-// ---- phrase buttons ----
-PH.forEach(p => {
-  const b = document.createElement("button");
-  b.type = "button"; b.dataset.k = p.k;
-  b.innerHTML = "<i class=\"ok\">✓</i><span></span><small></small><span class=\"bar\"><u></u></span>";
-  b.children[1].textContent = en ? p.en : p.ar;
-  b.addEventListener("click", () => { cur = p.k; store.set("cur", cur); draw(); ev("pick_" + p.k); });
-  $("ph").appendChild(b);
-});
-document.querySelectorAll(".dir button").forEach(b => b.addEventListener("click", () => { dir = b.dataset.d; store.set("dir", dir); draw(); }));
+// ---- total: rolling digits (4, grows to 5+ when needed) ----
+const odo = $("odo"); let wheels = [], shown = [];
+function buildWheels(n) {
+  odo.innerHTML = ""; wheels = []; shown = [];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("span"); d.className = "dg";
+    const col = document.createElement("i"); col.innerHTML = [0,1,2,3,4,5,6,7,8,9,0].map(x => "<b>" + x + "</b>").join("");
+    d.appendChild(col); odo.appendChild(d); wheels.push(col); shown.push(0);
+  }
+}
+function roll(v) {
+  const s = String(Math.max(0, v)), len = Math.max(4, s.length);
+  if (wheels.length !== len) buildWheels(len);
+  s.padStart(len, "0").split("").map(Number).forEach((n, i) => {
+    const col = wheels[i], old = shown[i];
+    if (n === old) return;
+    const step = col.firstChild.offsetHeight;
+    if (old === 9 && n === 0) { col.style.transform = "translateY(" + (-10 * step) + "px)"; setTimeout(() => { col.style.transition = "none"; col.style.transform = "translateY(0)"; col.offsetHeight; col.style.transition = ""; }, 360); }
+    else col.style.transform = "translateY(" + (-n * step) + "px)";
+    shown[i] = n;
+  });
+}
 
 function draw() {
-  const p = PH.find(x => x.k === cur);
   document.querySelectorAll("#ph button").forEach(b => {
     const c = counts[b.dataset.k] || 0;
-    b.classList.toggle("on", b.dataset.k === cur);
     b.classList.toggle("full", c >= GOAL);
-    b.querySelector("small").textContent = en ? (c + " of " + GOAL) : (c + " من " + GOAL);
+    b.querySelector(".n").textContent = c;
+    b.querySelector("small").textContent = T("الهدف ", "Goal ") + GOAL;
     b.querySelector(".bar u").style.width = Math.min(100, c / GOAL * 100) + "%";
   });
-  document.querySelectorAll(".dir button").forEach(b => b.classList.toggle("on", b.dataset.d === dir));
-  const c = counts[cur] || 0;
-  roll(dir === "down" ? (GOAL - c) : c);
+  roll(daySum(counts));
   document.querySelectorAll("#goal button").forEach(b => b.classList.toggle("on", b.id === "gOwn" ? !GOALS.includes(GOAL) : +b.dataset.g === GOAL));
-  if (!GOALS.includes(GOAL)) $("gOwn").textContent = T("عدد آخر: ", "Other: ") + GOAL; else $("gOwn").textContent = T("عدد آخر", "Other");
+  $("gOwn").textContent = GOALS.includes(GOAL) ? T("عدد آخر", "Other") : T("عدد آخر: ", "Other: ") + GOAL;
   $("vib").textContent = T("الاهتزاز: ", "Vibration: ") + (vibOn ? T("يعمل", "on") : T("متوقف", "off")); $("vib").classList.toggle("on", vibOn);
-  $("snd").textContent = T("صوت العد: ", "Click sound: ") + (sndOn ? T("يعمل", "on") : T("متوقف", "off")); $("snd").classList.toggle("on", sndOn);
+  $("snd").textContent = T("صوت العد: ", "Sound: ") + (sndOn ? T("يعمل", "on") : T("متوقف", "off")); $("snd").classList.toggle("on", sndOn);
   $("undo").disabled = !undoStack.length; $("undo").style.opacity = undoStack.length ? 1 : .45;
-  $("tdN").textContent = days[dayKey()] || 0;
+  $("tdN").textContent = daySum(days[dayKey()]);
   if (!$("hist").hidden) drawHist();
-  $("phName").textContent = en ? p.en : p.ar;
 }
 
-function add(n, k, voice) {
-  k = k || cur;
-  if (n <= 0) return 0;
+// ---- count ----
+function add(n, k) {
+  if (n <= 0) return;
   const c = counts[k] || 0;
-  if (c >= GOAL) return 0;
-  counts[k] = Math.min(GOAL, c + n);
-  const got = counts[k] - c;
-  undoStack.push({k, prev: c, day: got}); if (undoStack.length > 50) undoStack.shift();
-  addDay(got);
+  counts[k] = c + n;
+  undoStack.push({k, prev: c, day: n}); if (undoStack.length > 100) undoStack.shift();
+  addDay(k, n);
   store.set("counts", counts);
-  if (voice && k !== cur) { cur = k; store.set("cur", cur); }
-  if (vibOn) try { navigator.vibrate && navigator.vibrate(counts[k] >= GOAL ? [200, 100, 200] : 25); } catch(_) {}
+  const reached = c < GOAL && counts[k] >= GOAL;
+  if (vibOn) try { navigator.vibrate && navigator.vibrate(reached ? [200, 100, 200] : 25); } catch(_) {}
   if (sndOn) click();
   draw();
-  if (counts[k] >= GOAL && !voice) finished();
-  return got;
+  const b = document.querySelector('#ph button[data-k="' + k + '"]');
+  if (b) { b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
+    const pl = document.createElement("i"); pl.className = "plus"; pl.textContent = "+" + n; b.appendChild(pl); setTimeout(() => pl.remove(), 900); }
+  if (reached) ev("done_" + k);
 }
-function finished() {
-  const p = PH.find(x => x.k === cur);
-  $("doneT").textContent = T("أحسنت! أتممت " + GOAL + " مرة: ", "Well done! " + GOAL + " times: ") + (en ? p.en : p.ar);
-  $("done").hidden = false; ev("done_" + cur);
-}
-$("doneNext").addEventListener("click", () => {
-  const i = PH.findIndex(x => x.k === cur); cur = PH[(i + 1) % PH.length].k;
-  if ((counts[cur] || 0) >= GOAL) counts[cur] = 0;
-  store.set("cur", cur); store.set("counts", counts); $("done").hidden = true; draw();
-});
-$("doneAgain").addEventListener("click", () => { undoStack.push({k: cur, prev: counts[cur], day: 0}); counts[cur] = 0; store.set("counts", counts); $("done").hidden = true; draw(); });
-$("ring").addEventListener("click", () => add(1));
-// Short soft click sound (made in the page, works offline)
 let ac = null;
-function click(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain();
+function click() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain();
   o.frequency.value = 1400; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .05);
   o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .06); } catch(_) {} }
-function undo(){ const u = undoStack.pop(); if (!u) return; counts[u.k] = u.prev; addDay(-u.day); store.set("counts", counts);
-  if (u.k !== cur) { cur = u.k; store.set("cur", cur); } $("done").hidden = true; $("toast").hidden = true; draw(); ev("undo"); }
+function undo() {
+  const u = undoStack.pop(); if (!u) return;
+  if (u.all) { counts = u.all; } else { counts[u.k] = u.prev; addDay(u.k, -u.day); }
+  store.set("counts", counts); $("toast").hidden = true; draw(); ev("undo");
+}
 $("undo").addEventListener("click", undo);
 $("toastU").addEventListener("click", undo);
 $("vib").addEventListener("click", () => { vibOn = !vibOn; store.set("vib", vibOn); draw(); });
 $("snd").addEventListener("click", () => { sndOn = !sndOn; store.set("snd", sndOn); if (sndOn) click(); draw(); });
-// Reset: ask first (in the page, no browser pop-up), then allow undo for a few seconds
+// Reset the 4 cards (history stays): tap twice, then undo for 5 seconds
 let resetAsk = 0, toastTm = 0;
 $("reset").addEventListener("click", () => {
-  if (!(counts[cur] > 0)) return;
-  if (!resetAsk) { resetAsk = setTimeout(() => { resetAsk = 0; draw(); $("reset").textContent = T("تصفير العداد", "Reset counter"); }, 3000);
+  if (!daySum(counts)) return;
+  if (!resetAsk) { resetAsk = setTimeout(() => { resetAsk = 0; $("reset").textContent = T("تصفير العدادات", "Reset counters"); }, 3000);
     $("reset").textContent = T("اضغط مرة ثانية للتأكيد", "Tap again to confirm"); return; }
-  clearTimeout(resetAsk); resetAsk = 0; $("reset").textContent = T("تصفير العداد", "Reset counter");
-  undoStack.push({k: cur, prev: counts[cur], day: 0}); counts[cur] = 0; store.set("counts", counts); draw();
-  $("toastT").textContent = T("تم تصفير العداد", "Counter reset"); $("toast").hidden = false;
+  clearTimeout(resetAsk); resetAsk = 0; $("reset").textContent = T("تصفير العدادات", "Reset counters");
+  undoStack.push({all: Object.assign({}, counts)}); counts = {s:0,h:0,t:0,k:0}; store.set("counts", counts); draw();
+  $("toastT").textContent = T("تم تصفير العدادات", "Counters reset"); $("toast").hidden = false;
   clearTimeout(toastTm); toastTm = setTimeout(() => $("toast").hidden = true, 5000); ev("reset");
 });
-// Today total + history of past days (hidden until asked)
-function drawHist(){ const h = $("hist"); h.innerHTML = ""; const ks = Object.keys(days).sort().reverse().slice(0, 14);
-  if (!ks.length) { h.textContent = T("لا يوجد سجل بعد", "No history yet"); return; }
-  ks.forEach(k => { const r = document.createElement("div"); const d = new Date(k + "T12:00:00");
-    let lbl = k === dayKey() ? T("اليوم", "Today") : d.toLocaleDateString(en ? "en-GB" : "ar-SA-u-ca-gregory-nu-latn", {weekday:"long", day:"numeric", month:"long"});
-    r.innerHTML = "<span></span><b></b>"; r.firstChild.textContent = lbl; r.lastChild.textContent = days[k]; h.appendChild(r); }); }
+
+// ---- history table: each dhikr per day ----
+function drawHist() {
+  const h = $("hist"); h.innerHTML = "";
+  const ks = Object.keys(days).filter(k => daySum(days[k]) > 0).sort().reverse().slice(0, 30);
+  if (!ks.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = T("لا يوجد سجل بعد", "No history yet"); h.appendChild(e); return; }
+  const tb = document.createElement("table");
+  const hd = [T("اليوم", "Day")].concat(PH.map(p => en ? p.en : p.ar), [T("المجموع", "Total")]);
+  tb.innerHTML = "<thead><tr>" + hd.map(() => "<th></th>").join("") + "</tr></thead><tbody></tbody>";
+  tb.querySelectorAll("th").forEach((th, i) => th.textContent = hd[i]);
+  ks.forEach(k => {
+    const d = days[k], tr = document.createElement("tr");
+    const lbl = k === dayKey() ? T("اليوم", "Today") : new Date(k + "T12:00:00").toLocaleDateString(en ? "en-GB" : "ar-SA-u-ca-gregory-nu-latn", {weekday:"short", day:"numeric", month:"short"});
+    [lbl].concat(PH.map(p => d.x !== undefined && d[p.k] === undefined ? "-" : (d[p.k] || 0)), [daySum(d)]).forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    tb.tBodies[0].appendChild(tr);
+  });
+  h.appendChild(tb);
+}
 $("hBtn").addEventListener("click", () => { $("hist").hidden = !$("hist").hidden; $("hBtn").classList.toggle("on", !$("hist").hidden); if (!$("hist").hidden) { drawHist(); ev("history"); } });
 
-// ---- voice: count only the chosen phrase ----
+// ---- voice: the 4 adhkar only, any order, any repeats ----
 function norm(s) {
-  return (s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+  return (s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
     .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
 }
-// Count each of the 4 phrases on its own (a sentence may hold several)
 function hitsAll(text) {
   const t = norm(text), o = {};
   PH.forEach(p => { const m = t.match(p.re); o[p.k] = m ? m.length : 0; });
   return o;
 }
-// Add only what is new since the last partial result of the same speech
-function countNew(text, was, isFinal) {
-  const h = hitsAll(text), got = [];
-  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0);
-    if (d > 0) { const g = add(d, p.k, true); got.push([p, d, g]); was[p.k] = h[p.k]; } });
-  if (got.length) fbHit(got);
-  else if (isFinal && norm(text) && !PH.some(p => (was[p.k] || 0) > 0)) fbNo();
-  $("heard").textContent = text;
+// Add only what is new since the last partial result of the same speech. Nothing else is shown.
+let ckTm = 0;
+function countNew(text, was) {
+  const h = hitsAll(text); let any = false;
+  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0); if (d > 0) { add(d, p.k); was[p.k] = h[p.k]; any = true; } });
+  if (any) { const c = $("ck"); c.classList.remove("show"); void c.offsetWidth; c.classList.add("show"); clearTimeout(ckTm); ckTm = setTimeout(() => c.classList.remove("show"), 1200); }
 }
-let fbTm = 0;
-function fbHit(got) {
-  const f = $("fb"); f.className = "hit"; f.innerHTML = "";
-  got.forEach(([p, d, g]) => {
-    const s = document.createElement("span");
-    s.textContent = (g ? "✓ " : "✓ ") + (en ? p.en : p.ar) + (g ? " +" + g : T(" (اكتمل)", " (done)"));
-    f.appendChild(s);
-    const b = document.querySelector('#ph button[data-k="' + p.k + '"]');
-    if (b && g) { b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
-      const pl = document.createElement("i"); pl.className = "plus"; pl.textContent = "+" + g; b.appendChild(pl); setTimeout(() => pl.remove(), 900); }
-  });
-  clearTimeout(fbTm); fbTm = setTimeout(fbIdle, 2500);
-}
-function fbNo() { const f = $("fb"); f.className = "no"; f.textContent = T("✗ لم يُحسب — ليس من الأذكار الأربعة", "✗ Not counted — not one of the 4 adhkar"); clearTimeout(fbTm); fbTm = setTimeout(fbIdle, 2500); }
-function fbIdle() { const f = $("fb"); f.className = ""; f.textContent = listening ? T("قل أيّاً من الأذكار الأربعة…", "Say any of the 4 adhkar…") : ""; }
 let listening = false, segSeen = {}, seen = {}, rec = null;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const NAT = (window.AndroidSpeech && AndroidSpeech.start) ? AndroidSpeech : (window.IOSSpeech || null);
 const NATIVE = !!NAT;
-
 function setMic() {
-  $("mic").classList.toggle("on", listening); $("micBox").classList.toggle("on", listening);
-  $("micT").textContent = listening ? T("اضغط لإيقاف الاستماع", "Tap to stop listening") : T("اضغط وابدأ العد بالصوت", "Tap to count by voice");
-  $("liveT").textContent = T("المايك يعمل الآن", "Microphone is on");
-  fbIdle();
-  if (!listening) $("st").textContent = "";
-  draw();
+  $("mic").classList.toggle("on", listening); $("micDock").classList.toggle("on", listening);
+  $("mic").setAttribute("aria-label", listening ? T("إيقاف المايك", "Stop mic") : T("تشغيل المايك", "Start mic"));
 }
-function err(msg) { $("st").textContent = msg; $("st").classList.add("err"); setTimeout(() => $("st").classList.remove("err"), 4000); }
+let stTm = 0;
+function err(msg) { $("st").textContent = msg; $("st").classList.add("show"); clearTimeout(stTm); stTm = setTimeout(() => $("st").classList.remove("show"), 5000); }
 
-// Android app bridge callbacks (one segment per recognizer session)
-window.spPartial = t => countNew(t, segSeen, false);
-window.spFinal = t => { countNew(t, segSeen, true); segSeen = {}; };
+window.spPartial = t => countNew(t, segSeen);
+window.spFinal = t => { countNew(t, segSeen); segSeen = {}; };
 window.spState = s => {
   if (s === "denied") { listening = false; setMic(); err(T("اسمح للتطبيق باستخدام المايك من الإعدادات.", "Allow the microphone in Settings.")); }
   else if (s === "none") { listening = false; setMic(); err(T("خدمة التعرف على الصوت غير موجودة في جوالك. استخدم اللمس.", "Speech recognition is not available on this phone. Use touch.")); }
   else if (s === "stopped") { listening = false; setMic(); }
   else if (s === "offline") { listening = false; setMic(); err(T("بدون إنترنت يحتاج جوالك حزمة اللغة العربية للتعرف على الصوت (من إعدادات Google). استخدم اللمس الآن.", "Offline voice needs the Arabic speech pack (Google settings). Use touch for now.")); }
 };
-
 function startWeb() {
   rec = new SR(); rec.lang = "ar-SA"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
   seen = {};
   rec.onresult = e => {
-    let last = "";
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const t = e.results[i][0].transcript; last = t;
-      seen[i] = seen[i] || {};
-      countNew(t, seen[i], e.results[i].isFinal);
-    }
+    for (let i = e.resultIndex; i < e.results.length; i++) { seen[i] = seen[i] || {}; countNew(e.results[i][0].transcript, seen[i]); }
   };
   rec.onerror = e => {
     if (e.error === "not-allowed" || e.error === "service-not-allowed") { listening = false; setMic(); err(T("اسمح بالمايك لهذا الموقع ثم حاول مرة أخرى.", "Allow the microphone for this site and try again.")); }
@@ -379,7 +346,7 @@ $("mic").addEventListener("click", () => {
   if (listening) {
     listening = false;
     if (NATIVE) NAT.stop(); else if (rec) { try { rec.stop(); } catch(_) {} }
-    $("heard").textContent = ""; setMic(); ev("mic_off"); return;
+    setMic(); ev("mic_off"); return;
   }
   listening = true; segSeen = {}; setMic(); ev("mic_on");
   if (NATIVE) NAT.start("ar-SA"); else startWeb();
@@ -388,7 +355,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && lis
 window.addEventListener("pagehide", () => { if (listening) $("mic").click(); });
 
 setMic(); draw();
-if (!SR && !NATIVE) { $("mic").hidden = true; $("st").textContent = T("العد بالصوت غير متاح هنا. استخدم اللمس.", "Voice counting is not available here. Use touch."); }
+if (!SR && !NATIVE) { $("micDock").hidden = true; $("tTap").textContent = T("اضغط على البطاقة للعد. العد بالصوت غير متاح في هذا المتصفح.", "Tap a card to count. Voice counting is not available in this browser."); }
 </script>
 </body>
 </html>
