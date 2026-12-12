@@ -5,7 +5,7 @@ import java.util.Locale
 
 /**
  * App language, saved on the phone: Arabic (default), English, Urdu, Indonesian, Bengali, Turkish,
- * French, Italian, Spanish, Russian, Swahili, Persian, Malay.
+ * French, Italian, Spanish, Russian, Swahili, Persian, Malay, Hausa.
  * The code gives each text in Arabic and English: L.t(ar, en).
  * Urdu, Indonesian, Bengali and Turkish come from Tr.MAP; French, Italian and Spanish from Tr2.MAP
  * (both looked up by the English text).
@@ -25,7 +25,8 @@ object L {
         "ru" to "Русский",
         "sw" to "Kiswahili",
         "fa" to "فارسی",
-        "ms" to "Bahasa Melayu"
+        "ms" to "Bahasa Melayu",
+        "ha" to "Hausa"
     )
 
     /** Short code shown on the language button. */
@@ -42,7 +43,7 @@ object L {
 
     /** Urdu and Bengali letters are not in our Arabic font, so those use the phone's font. */
     val systemFont: Boolean get() = lang == "ur" || lang == "bn" || lang == "tr" || lang == "fr" || lang == "it" || lang == "es" ||
-        lang == "ru" || lang == "sw" || lang == "fa" || lang == "ms"
+        lang == "ru" || lang == "sw" || lang == "fa" || lang == "ms" || lang == "ha"
 
     fun init(c: Context) {
         val v = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("lang", "ar") ?: "ar"
@@ -58,7 +59,7 @@ object L {
     fun name(code: String = lang): String = LANGS.firstOrNull { it.first == code }?.second ?: code
 
     private fun idx(): Int = when (lang) { "ur" -> 0; "id" -> 1; "bn" -> 2; "tr" -> 3; "fr" -> 0; "it" -> 1; "es" -> 2;
-        "ru" -> 0; "sw" -> 1; "fa" -> 2; "ms" -> 3; else -> -1 }
+        "ru" -> 0; "sw" -> 1; "fa" -> 2; "ms" -> 3; "ha" -> 4; else -> -1 }
 
     private val latin: Boolean get() = lang == "fr" || lang == "it" || lang == "es"
     /** Russian, Swahili, Persian, Malay: texts in Tr3.MAP. */
@@ -73,6 +74,7 @@ object L {
         if (lang == "ar") return ar
         val i = idx()
         if (i < 0) return english
+        if (lang == "ha") return Tr4.MAP[english] ?: fromHa(english) ?: english
         if (third) return Tr3.MAP[english]?.get(i) ?: fromTemplate(english, i, templates3) ?: english
         val map = if (latin) Tr2.MAP else Tr.MAP
         return map[english]?.get(i) ?: fromTemplate(english, i, if (latin) templates2 else templates) ?: english
@@ -90,6 +92,8 @@ object L {
     private val templates: List<Pair<Regex, Array<String>>> by lazy { build(Tr.MAP) }
     private val templates2: List<Pair<Regex, Array<String>>> by lazy { build(Tr2.MAP) }
     private val templates3: List<Pair<Regex, Array<String>>> by lazy { build(Tr3.MAP) }
+    private val templatesHa: List<Pair<Regex, Array<String>>> by lazy { build(Tr4.MAP.mapValues { arrayOf(it.value) }) }
+    private fun fromHa(s: String): String? = fromTemplate(s, 0, templatesHa)
 
     private fun fromTemplate(s: String, i: Int, list: List<Pair<Regex, Array<String>>>): String? {
         for ((re, v) in list) {
@@ -115,6 +119,7 @@ object L {
         "sw" -> Locale("sw")
         "fa" -> Locale("fa")
         "ms" -> Locale("ms")
+        "ha" -> Locale("ha")
         else -> Locale.forLanguageTag("ar-SA-u-nu-latn") // Arabic words, 0-9 digits
     }
 
@@ -132,6 +137,7 @@ object L {
         "sw" -> "sw"
         "fa" -> "fa"
         "ms" -> "ms"
+        "ha" -> "ha"
         else -> "en"
     }
 
