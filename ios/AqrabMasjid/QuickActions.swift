@@ -9,17 +9,17 @@ enum QuickActions {
 
     private static let ids = ["next", "mosque", "map", "radio"]
     private static let icons = ["clock", "location", "map", "play.circle"]
-    // Order: ar, en, ur, id, bn, tr, fr, it, es, ru, sw, fa, ms
-    private static let langs = ["ar", "en", "ur", "id", "bn", "tr", "fr", "it", "es", "ru", "sw", "fa", "ms"]
+    // Order: ar, en, ur, id, bn, tr, fr, it, es, ru, sw, fa, ms, ha
+    private static let langs = ["ar", "en", "ur", "id", "bn", "tr", "fr", "it", "es", "ru", "sw", "fa", "ms", "ha"]
     private static let labels: [[String]] = [
         ["الصلاة القادمة", "Next prayer", "اگلی نماز", "Sholat berikutnya", "পরবর্তী নামাজ", "Sıradaki namaz",
-         "Prochaine prière", "Prossima preghiera", "Próxima oración", "Следующий намаз", "Swala inayofuata", "نماز بعدی", "Solat seterusnya"],
+         "Prochaine prière", "Prossima preghiera", "Próxima oración", "Следующий намаз", "Swala inayofuata", "نماز بعدی", "Solat seterusnya", "Sallah mai zuwa"],
         ["أقرب مسجد", "Nearest mosque", "قریب ترین مسجد", "Masjid terdekat", "নিকটতম মসজিদ", "En yakın cami",
-         "Mosquée la plus proche", "Moschea più vicina", "Mezquita más cercana", "Ближайшая мечеть", "Msikiti wa karibu", "نزدیک‌ترین مسجد", "Masjid terdekat"],
+         "Mosquée la plus proche", "Moschea più vicina", "Mezquita más cercana", "Ближайшая мечеть", "Msikiti wa karibu", "نزدیک‌ترین مسجد", "Masjid terdekat", "Masallaci mafi kusa"],
         ["خريطة المساجد", "Mosques map", "مساجد کا نقشہ", "Peta masjid", "মসজিদের মানচিত্র", "Cami haritası",
-         "Carte des mosquées", "Mappa delle moschee", "Mapa de mezquitas", "Карта мечетей", "Ramani ya misikiti", "نقشه مساجد", "Peta masjid"],
+         "Carte des mosquées", "Mappa delle moschee", "Mapa de mezquitas", "Карта мечетей", "Ramani ya misikiti", "نقشه مساجد", "Peta masjid", "Taswirar masallatai"],
         ["تشغيل الإذاعة", "Play radio", "ریڈیو چلائیں", "Putar radio", "রেডিও চালান", "Radyoyu çal",
-         "Lancer la radio", "Avvia la radio", "Reproducir radio", "Включить радио", "Cheza redio", "پخش رادیو", "Main radio"]
+         "Lancer la radio", "Avvia la radio", "Reproducir radio", "Включить радио", "Cheza redio", "پخش رادیو", "Main radio", "Kunna rediyo"]
     ]
 
     /// Set the 4 menu items in the given app language.
