@@ -2,6 +2,8 @@ package com.aqrabmasjid.app.car
 
 import android.content.Intent
 import android.net.Uri
+import android.text.SpannableString
+import android.text.Spanned
 import androidx.car.app.CarContext
 import androidx.car.app.CarToast
 import androidx.car.app.Screen
@@ -9,6 +11,8 @@ import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.versioning.CarAppApiLevels
 import androidx.car.app.model.Action
 import androidx.car.app.model.CarLocation
+import androidx.car.app.model.Distance
+import androidx.car.app.model.DistanceSpan
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.Metadata
 import androidx.car.app.model.Place
@@ -69,7 +73,7 @@ class MosqueListScreen(carContext: CarContext) : Screen(carContext) {
                 list.addItem(
                     Row.Builder()
                         .setTitle(mo.name)
-                        .addText(MosqueRepo.fmtDistance(mo.distKm) + mo.extras().let { if (it.isEmpty()) "" else " · $it" })
+                        .addText(distanceText(mo))
                         .setMetadata(Metadata.Builder().setPlace(place).build())
                         .setOnClickListener { navigate(mo) }
                         .build()
@@ -80,6 +84,17 @@ class MosqueListScreen(carContext: CarContext) : Screen(carContext) {
         return b.setItemList(list.build())
             .setCurrentLocationEnabled(LocationHelper.hasPermission(carContext))
             .build()
+    }
+
+    /** Android Auto requires a DistanceSpan in every map-list row. */
+    private fun distanceText(mo: Mosque): CharSequence {
+        val extra = mo.extras().let { if (it.isEmpty()) "" else " · $it" }
+        val km = mo.distKm.takeIf { it.isFinite() && it >= 0 } ?: 0.0
+        val dist = if (km < 1.0) Distance.create(km * 1000, Distance.UNIT_METERS)
+                   else Distance.create(km, Distance.UNIT_KILOMETERS)
+        val text = SpannableString(" $extra")
+        text.setSpan(DistanceSpan.create(dist), 0, 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+        return text
     }
 
     /** Some cars allow fewer places while driving. */
