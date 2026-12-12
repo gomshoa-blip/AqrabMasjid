@@ -223,6 +223,8 @@ function draw() {
     b.querySelector(".bar u").style.width = Math.min(100, c / GOAL * 100) + "%";
   });
   roll(daySum(counts));
+  // Android app: show the count in the notification (mic keeps counting when the screen is off)
+  try { if (window.AndroidSpeech && AndroidSpeech.count) AndroidSpeech.count(daySum(counts), PH.map(p => T(p.ar, p.en) + " " + (counts[p.k] || 0)).join(" · ")); } catch(_) {}
   document.querySelectorAll("#goal button").forEach(b => b.classList.toggle("on", b.id === "gOwn" ? !GOALS.includes(GOAL) : +b.dataset.g === GOAL));
   $("gOwn").textContent = GOALS.includes(GOAL) ? T("عدد آخر", "Other") : T("عدد آخر: ", "Other: ") + GOAL;
   $("vib").textContent = T("الاهتزاز: ", "Vibration: ") + (vibOn ? T("يعمل", "on") : T("متوقف", "off")); $("vib").classList.toggle("on", vibOn);
@@ -351,7 +353,13 @@ $("mic").addEventListener("click", () => {
   listening = true; segSeen = {}; setMic(); ev("mic_on");
   if (NATIVE) NAT.start("ar-SA"); else startWeb();
 });
-document.addEventListener("visibilitychange", () => { if (document.hidden && listening) $("mic").click(); });
+// Android app counts on in the background (notification shows the count); elsewhere the mic stops when the page is hidden
+const BG = !!(window.AndroidSpeech && AndroidSpeech.count);
+document.addEventListener("visibilitychange", () => { if (document.hidden && listening && !BG) $("mic").click(); if (!document.hidden) keepOn(); });
+// Keep the screen on while the counter is open
+let wl = null;
+async function keepOn() { try { if (navigator.wakeLock && !wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => { wl = null; }); } } catch(_) {} }
+keepOn();
 window.addEventListener("pagehide", () => { if (listening) $("mic").click(); });
 
 setMic(); draw();

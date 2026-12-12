@@ -199,6 +199,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         compass.userContentController(webView.configuration.userContentController, didReceiveStop: ())
+        // الباقيات الصالحات: keep the screen on while the counter page is open
+        UIApplication.shared.isIdleTimerDisabled = webView.url?.path.contains("/baqiyat") ?? false
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
