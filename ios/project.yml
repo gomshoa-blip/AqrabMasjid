@@ -23,6 +23,7 @@ targets:
       path: AqrabMasjid/AqrabMasjid.entitlements
       properties:
         com.apple.security.application-groups: [group.com.aqrabmasjid.app]
+        com.apple.developer.usernotifications.time-sensitive: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app

@@ -92,6 +92,8 @@ enum Alerts {
         list.sort { $0.at < $1.at }
         let final = Array(list.prefix(maxPending))
         for (n, p) in final.enumerated() {
+            // Prayer alerts break through Focus and show as a banner on top (Time Sensitive)
+            if #available(iOS 15.0, *) { p.content.interruptionLevel = .timeSensitive; p.content.relevanceScore = 1 }
             let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: p.at)
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: "\(p.kind)-\(n)-\(Int(p.at.timeIntervalSince1970))",

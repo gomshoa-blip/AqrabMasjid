@@ -480,6 +480,27 @@ class MainActivity : Activity() {
                 .setPositiveButton(L.t("اسمح", "Allow")) { _, _ -> openExactSettings() }
                 .setNegativeButton(L.t("لاحقاً", "Later"), null)
                 .show()
+            return
+        }
+        // Pop-up alerts: on Xiaomi, Oppo, Vivo, Huawei… «الإشعارات العائمة» is off by default,
+        // and a user may have lowered the alert channel. Ask once (again after 30 days) to turn it on.
+        val brand = (Build.MANUFACTURER + " " + Build.BRAND).lowercase()
+        val oem = listOf("xiaomi", "redmi", "poco", "oppo", "realme", "vivo", "huawei", "honor", "oneplus", "tecno", "infinix").any { brand.contains(it) }
+        val low = try {
+            val nm = getSystemService(android.app.NotificationManager::class.java)
+            Build.VERSION.SDK_INT >= 26 && nm.notificationChannels.any { it.id.startsWith("prayer_") &&
+                it.importance in 1 until android.app.NotificationManager.IMPORTANCE_HIGH && !it.id.startsWith("prayer_silent") }
+        } catch (_: Exception) { false }
+        if ((oem || low) && now - sp.getLong("popAsked", 0) > 30L * 24 * 60 * 60 * 1000) {
+            sp.edit().putLong("popAsked", now).apply()
+            AlertDialog.Builder(this)
+                .setTitle(L.t("اجعل التنبيه يظهر أعلى الشاشة", "Make alerts pop up"))
+                .setMessage(L.t(
+                    "حتى يظهر تنبيه الأذان والإقامة أعلى الشاشة ويلفت انتباهك:\n\nفي الصفحة التالية افتح «تنبيه الصلاة» وفعّل «الإشعارات العائمة» أو «الظهور على الشاشة» (Pop-up / Floating).",
+                    "So the adhan and iqama alerts show at the top of the screen:\n\nOn the next page open \"Prayer alerts\" and turn on \"Floating\" or \"Pop on screen\"."))
+                .setPositiveButton(L.t("افتح الإعدادات", "Open Settings")) { _, _ -> openNotifSettings() }
+                .setNegativeButton(L.t("لاحقاً", "Later"), null)
+                .show()
         }
     }
 

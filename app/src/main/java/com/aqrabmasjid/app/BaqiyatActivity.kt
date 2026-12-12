@@ -34,6 +34,9 @@ class BaqiyatActivity : Activity() {
         super.onCreate(savedInstanceState)
         CrashLog.install(this)
         L.init(this)
+        // Keep the screen on while the counter is open
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        BaqiyatService.onStop = { runOnUiThread { if (on) { end(); js("spState", "stopped") } } }
         web = WebView(this)
         web.setBackgroundColor(Color.parseColor("#F7F1E3"))
         web.settings.javaScriptEnabled = true
@@ -49,6 +52,8 @@ class BaqiyatActivity : Activity() {
         @JavascriptInterface fun start(l: String?) { runOnUiThread { lang = l ?: "ar-SA"; begin() } }
         @JavascriptInterface fun stop() { runOnUiThread { end() } }
         @JavascriptInterface fun close() { runOnUiThread { finish() } }
+        /** Page tells the count; shown in the notification while the mic is on. */
+        @JavascriptInterface fun count(total: Int, line: String?) { runOnUiThread { if (on) BaqiyatService.update(this@BaqiyatActivity, total, line ?: "") } }
     }
 
     private fun js(fn: String, arg: String) {
@@ -61,6 +66,7 @@ class BaqiyatActivity : Activity() {
         }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { js("spState", "none"); return }
         on = true
+        BaqiyatService.start(this)   // keeps the mic counting when the screen is off
         listen()
     }
 
@@ -115,6 +121,7 @@ class BaqiyatActivity : Activity() {
         h.removeCallbacksAndMessages(null)
         try { sr?.cancel(); sr?.destroy() } catch (_: Exception) {}
         sr = null
+        BaqiyatService.stop(this)
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
@@ -123,7 +130,8 @@ class BaqiyatActivity : Activity() {
         if (res.firstOrNull() == PackageManager.PERMISSION_GRANTED) begin() else js("spState", "denied")
     }
 
-    override fun onPause() { super.onPause(); if (on) { end(); js("spState", "stopped") } }
+    // Screen off / app in background: the mic keeps counting (foreground service + notification with the count)
+    override fun onPause() { super.onPause() }
     override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
-    override fun onDestroy() { end(); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { BaqiyatService.onStop = null; end(); web.destroy(); super.onDestroy() }
 }

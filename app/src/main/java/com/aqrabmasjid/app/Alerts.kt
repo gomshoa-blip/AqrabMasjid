@@ -221,7 +221,10 @@ object Alerts {
                 setCustomBigContentView(v)
             }
             .build()
-        try { NotificationManagerCompat.from(c).notify(300, n) } catch (_: SecurityException) {}
+        try {
+            if (sound) NotificationManagerCompat.from(c).cancel(300)   // new alert pops up; quiet updates stay quiet
+            NotificationManagerCompat.from(c).notify(300, n)
+        } catch (_: SecurityException) {}
     }
 
     /** Prayer name for alerts: "الجمعة" on Friday instead of "الظهر". */
@@ -518,6 +521,8 @@ object Alerts {
         val n = nb.build()
 
         try {
+            // Post as a NEW alert (not an update of the quiet countdown), so it pops up on top of the screen
+            NotificationManagerCompat.from(c).cancel(300)
             NotificationManagerCompat.from(c).notify(300, n)
         } catch (_: SecurityException) {
         }
