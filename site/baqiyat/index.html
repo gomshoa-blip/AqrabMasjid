@@ -42,9 +42,29 @@
   .dg i b{display:flex;align-items:center;justify-content:center;height:min(28vw,116px);font:900 min(22vw,94px)/1 "Courier New",ui-monospace,monospace;color:#FFD54A}
   #phName{display:block;font-weight:800;font-size:1.1rem;margin-top:10px}
   .tap{text-align:center;font-size:.9rem;color:#555;margin:0 0 10px}
-  #mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:14px;font:900 1.2rem inherit;font-family:inherit;background:#0B3D2E;color:#F8E7B0;cursor:pointer}
-  #mic.on{background:#B3261E;color:#fff}
-  #mic svg{width:26px;height:26px;fill:currentColor}
+  .micBox{display:flex;flex-direction:column;align-items:center;gap:8px;margin:12px 0 4px;padding:16px 12px;border-radius:20px;background:#fff;border:1.5px solid #E3D7B5}
+  .micBox.on{border-color:#1E8E5A;background:#F2FBF5}
+  #mic{position:relative;width:92px;height:92px;border-radius:50%;border:3px solid #C9A227;background:linear-gradient(160deg,#13704F,#0B3D2E);color:#F8E7B0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #mic svg{width:42px;height:42px;fill:currentColor;position:relative;z-index:2}
+  #mic.on{background:linear-gradient(160deg,#E53935,#B3261E);border-color:#fff;box-shadow:0 0 0 3px #B3261E}
+  #mic.on::before,#mic.on::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid #E53935;animation:pulse 1.6s ease-out infinite}
+  #mic.on::after{animation-delay:.8s}
+  @keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+  #micT{font-weight:900;font-size:1.1rem;color:#0B3D2E}
+  .micBox.on #micT{color:#B3261E}
+  .live{display:none;align-items:center;gap:6px;font-weight:800;color:#1E8E5A;font-size:.95rem}
+  .micBox.on .live{display:flex}
+  .live i{width:10px;height:10px;border-radius:50%;background:#E53935;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  #fb{min-height:52px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;font-weight:900;font-size:1.15rem;padding:8px 12px;transition:background .2s}
+  #fb.hit{background:#E7F7EC;color:#1E8E5A;border:2px solid #1E8E5A;animation:pop .35s}
+  #fb.no{background:#F3F3F3;color:#666;border:2px dashed #AAA;font-size:1rem}
+  #fb b{font-size:1.5rem}
+  @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+  .ph button.hit{animation:flash .6s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 #1E8E5A}30%{box-shadow:0 0 0 6px #1E8E5A}100%{box-shadow:0 0 0 0 transparent}}
+  .ph .plus{direction:ltr;position:absolute;top:-10px;inset-inline-start:10px;background:#1E8E5A;color:#fff;border-radius:999px;padding:1px 9px;font:900 .9rem/1.5 sans-serif;animation:up .9s forwards;pointer-events:none}
+  @keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-18px)}}
   #st{text-align:center;min-height:1.6em;margin:8px 0;font-weight:700;color:#0B3D2E}
   #st.err{color:#B3261E}
   #heard{text-align:center;font-size:.85rem;color:#777;min-height:1.3em;margin:0 0 8px;word-break:break-word}
@@ -88,7 +108,12 @@
   <button type="button" id="ring" aria-live="polite"><div class="odo" id="odo"></div><span id="phName"></span></button>
   <p class="tap" id="tTap"></p>
 
-  <button type="button" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg><span id="micT"></span></button>
+  <div class="micBox" id="micBox">
+    <button type="button" id="mic" aria-labelledby="micT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></button>
+    <span id="micT"></span>
+    <span class="live"><i></i><span id="liveT"></span></span>
+    <div id="fb" aria-live="polite"></div>
+  </div>
   <div id="st"></div>
   <div id="heard"></div>
 
@@ -175,8 +200,8 @@ $("tdT").textContent = T("إنجاز اليوم", "Today"); $("hBtn").textConten
 $("toastU").textContent = T("تراجع", "Undo");
 $("doneNext").textContent = T("الذكر التالي", "Next dhikr");
 $("doneAgain").textContent = T("ابدأ من جديد", "Start again");
-$("tNote").textContent = T("العد بالصوت يسمع الذكر المختار فقط، وأي كلام آخر لا يُحسب. قل الذكر بصوت واضح. في التطبيق يعمل بدون إنترنت إذا كان جوالك يدعم ذلك. الصوت لا يُحفظ ولا يُرسل لنا.",
-                          "Voice counting hears only the chosen dhikr; other words are not counted. Say it clearly. Your voice is not saved or sent to us.");
+$("tNote").textContent = T("العد بالصوت يسمع الأذكار الأربعة فقط، ويعدّ كل ذكر في خانته مباشرة (مثلاً: «سبحان الله والحمد لله» = +1 لكل منهما). أي كلام آخر لا يُحسب. قل الذكر بصوت واضح. في التطبيق يعمل بدون إنترنت إذا كان جوالك يدعم ذلك. الصوت لا يُحفظ ولا يُرسل لنا.",
+                          "Voice counting hears only the 4 adhkar and counts each one in its own box. Other words are not counted. Say it clearly. Your voice is not saved or sent to us.");
 if (inApp) $("close").href = "#";
 $("close").addEventListener("click", e => { if (inApp) { e.preventDefault(); if (window.AndroidSpeech && AndroidSpeech.close) AndroidSpeech.close(); else history.back(); } });
 
@@ -186,7 +211,7 @@ PH.forEach(p => {
   b.type = "button"; b.dataset.k = p.k;
   b.innerHTML = "<i class=\"ok\">✓</i><span></span><small></small><span class=\"bar\"><u></u></span>";
   b.children[1].textContent = en ? p.en : p.ar;
-  b.addEventListener("click", () => { cur = p.k; store.set("cur", cur); segSeen = 0; seen = {}; draw(); ev("pick_" + p.k); });
+  b.addEventListener("click", () => { cur = p.k; store.set("cur", cur); draw(); ev("pick_" + p.k); });
   $("ph").appendChild(b);
 });
 document.querySelectorAll(".dir button").forEach(b => b.addEventListener("click", () => { dir = b.dataset.d; store.set("dir", dir); draw(); }));
@@ -211,21 +236,24 @@ function draw() {
   $("tdN").textContent = days[dayKey()] || 0;
   if (!$("hist").hidden) drawHist();
   $("phName").textContent = en ? p.en : p.ar;
-  if (listening) $("st").textContent = T("أستمع… قل: ", "Listening… say: ") + (en ? p.en : p.ar);
 }
 
-function add(n) {
-  if (n <= 0) return;
-  const c = counts[cur] || 0;
-  if (c >= GOAL) return;
-  counts[cur] = Math.min(GOAL, c + n);
-  undoStack.push({k: cur, prev: c, day: counts[cur] - c}); if (undoStack.length > 50) undoStack.shift();
-  addDay(counts[cur] - c);
+function add(n, k, voice) {
+  k = k || cur;
+  if (n <= 0) return 0;
+  const c = counts[k] || 0;
+  if (c >= GOAL) return 0;
+  counts[k] = Math.min(GOAL, c + n);
+  const got = counts[k] - c;
+  undoStack.push({k, prev: c, day: got}); if (undoStack.length > 50) undoStack.shift();
+  addDay(got);
   store.set("counts", counts);
-  if (vibOn) try { navigator.vibrate && navigator.vibrate(counts[cur] >= GOAL ? [200, 100, 200] : 25); } catch(_) {}
+  if (voice && k !== cur) { cur = k; store.set("cur", cur); }
+  if (vibOn) try { navigator.vibrate && navigator.vibrate(counts[k] >= GOAL ? [200, 100, 200] : 25); } catch(_) {}
   if (sndOn) click();
   draw();
-  if (counts[cur] >= GOAL) finished();
+  if (counts[k] >= GOAL && !voice) finished();
+  return got;
 }
 function finished() {
   const p = PH.find(x => x.k === cur);
@@ -235,9 +263,9 @@ function finished() {
 $("doneNext").addEventListener("click", () => {
   const i = PH.findIndex(x => x.k === cur); cur = PH[(i + 1) % PH.length].k;
   if ((counts[cur] || 0) >= GOAL) counts[cur] = 0;
-  store.set("cur", cur); store.set("counts", counts); segSeen = 0; seen = {}; $("done").hidden = true; draw();
+  store.set("cur", cur); store.set("counts", counts); $("done").hidden = true; draw();
 });
-$("doneAgain").addEventListener("click", () => { undoStack.push({k: cur, prev: counts[cur], day: 0}); counts[cur] = 0; store.set("counts", counts); segSeen = 0; seen = {}; $("done").hidden = true; draw(); });
+$("doneAgain").addEventListener("click", () => { undoStack.push({k: cur, prev: counts[cur], day: 0}); counts[cur] = 0; store.set("counts", counts); $("done").hidden = true; draw(); });
 $("ring").addEventListener("click", () => add(1));
 // Short soft click sound (made in the page, works offline)
 let ac = null;
@@ -245,7 +273,7 @@ function click(){ try { ac = ac || new (window.AudioContext || window.webkitAudi
   o.frequency.value = 1400; g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .05);
   o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .06); } catch(_) {} }
 function undo(){ const u = undoStack.pop(); if (!u) return; counts[u.k] = u.prev; addDay(-u.day); store.set("counts", counts);
-  if (u.k !== cur) { cur = u.k; store.set("cur", cur); } segSeen = 0; seen = {}; $("done").hidden = true; $("toast").hidden = true; draw(); ev("undo"); }
+  if (u.k !== cur) { cur = u.k; store.set("cur", cur); } $("done").hidden = true; $("toast").hidden = true; draw(); ev("undo"); }
 $("undo").addEventListener("click", undo);
 $("toastU").addEventListener("click", undo);
 $("vib").addEventListener("click", () => { vibOn = !vibOn; store.set("vib", vibOn); draw(); });
@@ -257,7 +285,7 @@ $("reset").addEventListener("click", () => {
   if (!resetAsk) { resetAsk = setTimeout(() => { resetAsk = 0; draw(); $("reset").textContent = T("تصفير العداد", "Reset counter"); }, 3000);
     $("reset").textContent = T("اضغط مرة ثانية للتأكيد", "Tap again to confirm"); return; }
   clearTimeout(resetAsk); resetAsk = 0; $("reset").textContent = T("تصفير العداد", "Reset counter");
-  undoStack.push({k: cur, prev: counts[cur], day: 0}); counts[cur] = 0; store.set("counts", counts); segSeen = 0; seen = {}; draw();
+  undoStack.push({k: cur, prev: counts[cur], day: 0}); counts[cur] = 0; store.set("counts", counts); draw();
   $("toastT").textContent = T("تم تصفير العداد", "Counter reset"); $("toast").hidden = false;
   clearTimeout(toastTm); toastTm = setTimeout(() => $("toast").hidden = true, 5000); ev("reset");
 });
@@ -274,27 +302,54 @@ function norm(s) {
   return (s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
     .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
 }
-function hits(text) {
-  const p = PH.find(x => x.k === cur);
-  const m = norm(text).match(p.re);
-  return m ? m.length : 0;
+// Count each of the 4 phrases on its own (a sentence may hold several)
+function hitsAll(text) {
+  const t = norm(text), o = {};
+  PH.forEach(p => { const m = t.match(p.re); o[p.k] = m ? m.length : 0; });
+  return o;
 }
-let listening = false, segSeen = 0, seen = {}, rec = null;
+// Add only what is new since the last partial result of the same speech
+function countNew(text, was, isFinal) {
+  const h = hitsAll(text), got = [];
+  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0);
+    if (d > 0) { const g = add(d, p.k, true); got.push([p, d, g]); was[p.k] = h[p.k]; } });
+  if (got.length) fbHit(got);
+  else if (isFinal && norm(text) && !PH.some(p => (was[p.k] || 0) > 0)) fbNo();
+  $("heard").textContent = text;
+}
+let fbTm = 0;
+function fbHit(got) {
+  const f = $("fb"); f.className = "hit"; f.innerHTML = "";
+  got.forEach(([p, d, g]) => {
+    const s = document.createElement("span");
+    s.textContent = (g ? "✓ " : "✓ ") + (en ? p.en : p.ar) + (g ? " +" + g : T(" (اكتمل)", " (done)"));
+    f.appendChild(s);
+    const b = document.querySelector('#ph button[data-k="' + p.k + '"]');
+    if (b && g) { b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
+      const pl = document.createElement("i"); pl.className = "plus"; pl.textContent = "+" + g; b.appendChild(pl); setTimeout(() => pl.remove(), 900); }
+  });
+  clearTimeout(fbTm); fbTm = setTimeout(fbIdle, 2500);
+}
+function fbNo() { const f = $("fb"); f.className = "no"; f.textContent = T("✗ لم يُحسب — ليس من الأذكار الأربعة", "✗ Not counted — not one of the 4 adhkar"); clearTimeout(fbTm); fbTm = setTimeout(fbIdle, 2500); }
+function fbIdle() { const f = $("fb"); f.className = ""; f.textContent = listening ? T("قل أيّاً من الأذكار الأربعة…", "Say any of the 4 adhkar…") : ""; }
+let listening = false, segSeen = {}, seen = {}, rec = null;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const NAT = (window.AndroidSpeech && AndroidSpeech.start) ? AndroidSpeech : (window.IOSSpeech || null);
 const NATIVE = !!NAT;
 
 function setMic() {
-  $("mic").classList.toggle("on", listening);
-  $("micT").textContent = listening ? T("إيقاف الاستماع", "Stop listening") : T("ابدأ العد بالصوت", "Start voice counting");
+  $("mic").classList.toggle("on", listening); $("micBox").classList.toggle("on", listening);
+  $("micT").textContent = listening ? T("اضغط لإيقاف الاستماع", "Tap to stop listening") : T("اضغط وابدأ العد بالصوت", "Tap to count by voice");
+  $("liveT").textContent = T("المايك يعمل الآن", "Microphone is on");
+  fbIdle();
   if (!listening) $("st").textContent = "";
   draw();
 }
 function err(msg) { $("st").textContent = msg; $("st").classList.add("err"); setTimeout(() => $("st").classList.remove("err"), 4000); }
 
 // Android app bridge callbacks (one segment per recognizer session)
-window.spPartial = t => { const n = hits(t); if (n > segSeen) { add(n - segSeen); segSeen = n; } $("heard").textContent = t; };
-window.spFinal = t => { window.spPartial(t); segSeen = 0; };
+window.spPartial = t => countNew(t, segSeen, false);
+window.spFinal = t => { countNew(t, segSeen, true); segSeen = {}; };
 window.spState = s => {
   if (s === "denied") { listening = false; setMic(); err(T("اسمح للتطبيق باستخدام المايك من الإعدادات.", "Allow the microphone in Settings.")); }
   else if (s === "none") { listening = false; setMic(); err(T("خدمة التعرف على الصوت غير موجودة في جوالك. استخدم اللمس.", "Speech recognition is not available on this phone. Use touch.")); }
@@ -309,10 +364,9 @@ function startWeb() {
     let last = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const t = e.results[i][0].transcript; last = t;
-      const n = hits(t), was = seen[i] || 0;
-      if (n > was) { add(n - was); seen[i] = n; }
+      seen[i] = seen[i] || {};
+      countNew(t, seen[i], e.results[i].isFinal);
     }
-    $("heard").textContent = last;
   };
   rec.onerror = e => {
     if (e.error === "not-allowed" || e.error === "service-not-allowed") { listening = false; setMic(); err(T("اسمح بالمايك لهذا الموقع ثم حاول مرة أخرى.", "Allow the microphone for this site and try again.")); }
@@ -327,7 +381,7 @@ $("mic").addEventListener("click", () => {
     if (NATIVE) NAT.stop(); else if (rec) { try { rec.stop(); } catch(_) {} }
     $("heard").textContent = ""; setMic(); ev("mic_off"); return;
   }
-  listening = true; segSeen = 0; setMic(); ev("mic_on");
+  listening = true; segSeen = {}; setMic(); ev("mic_on");
   if (NATIVE) NAT.start("ar-SA"); else startWeb();
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden && listening) $("mic").click(); });
