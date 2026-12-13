@@ -574,7 +574,10 @@ class MainActivity : Activity() {
         val city = Prefs.city(this, lat, lng)
         // After prayer at a mosque: ask once to rate it
         MosqueRate.maybeAsk(this, lat, lng, day.list.map { it.adhan })
-        val tableKey = L.lang + "|" + city + "|" + Prefs.manualCity(this) + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + day.list.joinToString { "${p(it)}" } + "|w" + Weather.ver + Weather.mode(this)
+        // Arrows above the table: show another day (the top prayer card always stays on today)
+        val vNow = now + dayOff * 86_400_000L
+        val vDay = if (dayOff == 0) day else PrayerCalc.day(this, lat, lng, vNow)
+        val tableKey = "d$dayOff|" + L.lang + "|" + city + "|" + Prefs.manualCity(this) + "|" + st.time.prayer + "|" + Prefs.locationTime(this) + "|" + day.list.joinToString { "${p(it)}" } + "|w" + Weather.ver + Weather.mode(this)
         // Temperature next to each prayer: download in the background, then redraw the table
         Weather.refresh(this, lat, lng) { runOnUiThread { lastTableKey = ""; renderTimes() } }
         if (tableKey == lastTableKey && layoutTimes.childCount > 0) return
@@ -644,11 +647,12 @@ class MainActivity : Activity() {
             isClickable = true
             setOnClickListener { Prefs.setManual(this@MainActivity, null, null); lastTableKey = ""; refresh() }
         }, LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(8) })
+        layoutTimes.addView(dayNav(vNow), LinearLayout.LayoutParams(-1, -2).also { it.bottomMargin = dp(6) })
         layoutTimes.addView(row(L.t("الصلاة", "Prayer"), L.t("الأذان", "Adhan"), L.t("الإقامة", "Iqama"), header = true, highlight = false))
-        for (p in day.list) {
+        for (p in vDay.list) {
             layoutTimes.addView(
                 row(p.pname, PrayerCalc.fmtTime(p.adhan), PrayerCalc.fmtTime(p.iqama),
-                    header = false, highlight = p.prayer == st.time.prayer, temp = Weather.at(this, p.adhan))
+                    header = false, highlight = dayOff == 0 && p.prayer == st.time.prayer, temp = if (dayOff == 0) Weather.at(this, p.adhan) else "")
             )
             // One row after Fajr: sunrise under adhan, Duha under iqama (tap to change Duha minutes)
             if (p.prayer == Prayer.FAJR && Gentle.duhaRow(this)) {
@@ -672,13 +676,40 @@ class MainActivity : Activity() {
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(getColor(color))
         }
-        layoutTimes.addView(dateLine(PrayerCalc.hijriText(now), 16f, R.color.title_text, true), LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-        layoutTimes.addView(dateLine(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", ""), 15f, R.color.text_primary, true))
+        layoutTimes.addView(dateLine(PrayerCalc.hijriText(vNow), 16f, R.color.title_text, true), LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        layoutTimes.addView(dateLine(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(vNow)) + L.t(" م", ""), 15f, R.color.text_primary, true))
         // Method, temperature, iqama and alerts are now inside «إعدادات الصلاة والتنبيهات» (10 Dec 2026)
         methodNameNow = day.methodName
         // Everything about prayer and alerts, on its own page
         layoutTimes.addView(iconPill(R.drawable.ic_sliders, L.t("إعدادات الصلاة والتنبيهات", "Prayer settings and alerts")) { showPrayerPage() },
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+    }
+
+    /** Row above the prayer table: previous day, the day shown (tap = back to today), next day. */
+    private fun dayNav(vNow: Long) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+        fun btn(t: String, d: Int) = TextView(this@MainActivity).apply {
+            text = t; textSize = 15f; gravity = android.view.Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(R.color.title_text))
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(999).toFloat(); setColor(Color.parseColor("#1FC9A227")); setStroke(dp(1), Color.parseColor("#C9A227")) }
+            isClickable = true
+            setOnClickListener { dayOff = (dayOff + d).coerceIn(-366, 366); lastTableKey = ""; renderTimes() }
+        }
+        // Row is right-to-left in Arabic, so "previous" sits on the right
+        addView(btn(L.t("› السابق", "‹ Previous"), -1))
+        addView(TextView(this@MainActivity).apply {
+            val d = java.text.SimpleDateFormat("EEEE d MMMM", L.locale).format(java.util.Date(vNow))
+            text = if (dayOff == 0) L.t("اليوم", "Today") + "\n" + d else d + "\n" + L.t("↺ ارجع لليوم", "↺ Back to today")
+            textSize = 14f; gravity = android.view.Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(getColor(if (dayOff == 0) R.color.text_primary else R.color.title_text))
+            isClickable = dayOff != 0
+            setOnClickListener { if (dayOff != 0) { dayOff = 0; lastTableKey = ""; renderTimes() } }
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(btn(L.t("التالي ‹", "Next ›"), 1))
     }
 
     /** Modern button: a line icon in a round green badge, then the words (centered together). */
@@ -892,6 +923,8 @@ class MainActivity : Activity() {
     }
 
     private var lastTableKey = ""
+    /** Prayer table: days before (-) or after (+) today, changed by the arrows above the table */
+    private var dayOff = 0
     private fun p(t: PrayerTime) = "${t.prayer}:${t.adhan}:${t.iqama}"
 
     /**
