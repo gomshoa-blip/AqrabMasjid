@@ -699,7 +699,7 @@ class MainActivity : Activity() {
             setOnClickListener { dayOff = (dayOff + d).coerceIn(-366, 366); lastTableKey = ""; renderTimes() }
         }
         // Row is right-to-left in Arabic, so "previous" sits on the right
-        addView(btn(L.t("› السابق", "‹ Previous"), -1))
+        addView(btn(L.t("السابق", "Previous"), -1))
         addView(TextView(this@MainActivity).apply {
             val d = java.text.SimpleDateFormat("EEEE d MMMM", L.locale).format(java.util.Date(vNow))
             text = if (dayOff == 0) L.t("اليوم", "Today") + "\n" + d else d + "\n" + L.t("↺ ارجع لليوم", "↺ Back to today")
@@ -709,7 +709,7 @@ class MainActivity : Activity() {
             isClickable = dayOff != 0
             setOnClickListener { if (dayOff != 0) { dayOff = 0; lastTableKey = ""; renderTimes() } }
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        addView(btn(L.t("التالي ‹", "Next ›"), 1))
+        addView(btn(L.t("التالي", "Next"), 1))
     }
 
     /** Modern button: a line icon in a round green badge, then the words (centered together). */
