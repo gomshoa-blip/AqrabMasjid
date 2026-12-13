@@ -1638,7 +1638,7 @@ function dayNavHtml(vn){
   const ar = lang === "ar", d = vn.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : lang === "en" ? "en-GB" : L().locale + "-u-ca-gregory", {weekday:"long", day:"numeric", month:"long"});
   const mid = ptOff ? `<button type="button" class="dnMid" onclick="ptDay(0)">${esc(d)}<small>${esc(X("↺ ارجع لليوم", "↺ Back to today"))}</small></button>`
                     : `<span class="dnMid">${esc(X("اليوم", "Today"))}<small>${esc(d)}</small></span>`;
-  return `<div class="dNav"><button type="button" class="dnB" onclick="ptDay(-1)">${esc(X("› السابق", "‹ Previous"))}</button>${mid}<button type="button" class="dnB" onclick="ptDay(1)">${esc(X("التالي ‹", "Next ›"))}</button></div>`;
+  return `<div class="dNav"><button type="button" class="dnB" onclick="ptDay(-1)">${esc(X("السابق", "Previous"))}</button>${mid}<button type="button" class="dnB" onclick="ptDay(1)">${esc(X("التالي", "Next"))}</button></div>`;
 }
 function prayerTimes(lat, lng, labelKey){
   if (!window.adhan) return;

@@ -59,7 +59,7 @@ const T = {
 if (lang === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
 const $ = id => document.getElementById(id);
 $("tTitle").textContent = T.title; $("tHelp").textContent = T.help; $("me").textContent = T.me;
-$("sat").textContent = T.sat; $("mecca").textContent = T.mecca; $("pick").textContent = T.pick; $("nT").textContent = T.n;
+$("sat").textContent = T.map; $("mecca").textContent = T.mecca; $("pick").textContent = T.pick; $("nT").textContent = T.n;
 $("pick").href = "/pick/?back=/qibla/map/" + (lang === "en" ? "&lang=en" : "");
 
 // Inside the app: closing goes back to the app
@@ -91,9 +91,10 @@ function greatCircle(lat1, lng1, lat2, lng2, n){
 }
 
 const map = L.map("map", {zoomControl:false, attributionControl:true}).setView([24.7136, 46.6753], 4);
-const street = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
-const air = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom:19, attribution:"© Esri"});
-let satOn = false;
+// Google Maps only (no OpenStreetMap): satellite with names first, normal map on the button
+const G = lyr => L.tileLayer("https://mt{s}.google.com/vt/lyrs=" + lyr + "&hl=" + (lang === "ar" ? "ar" : "en") + "&x={x}&y={y}&z={z}", {maxZoom:21, maxNativeZoom:20, subdomains:"0123", attribution:"© Google"});
+const street = G("m"), air = G("y").addTo(map);
+let satOn = true;
 $("sat").addEventListener("click", () => {
   satOn = !satOn;
   if (satOn) { map.removeLayer(street); air.addTo(map); $("sat").textContent = T.map; }
