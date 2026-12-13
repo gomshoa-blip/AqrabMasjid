@@ -158,8 +158,10 @@ function camHeading(a, b, g){
   a*=R; b*=R; g*=R;
   const cA = Math.cos(a), sA = Math.sin(a), sB = Math.sin(b), cB = Math.cos(b), sG = Math.sin(g), cG = Math.cos(g);
   const x = -cA*sG - sA*sB*cG, y = -sA*sG + cA*sB*cG;
-  let h = Math.atan2(x, y)/R; // direction the back camera faces
-  return (360 - h + 360) % 360;
+  // Phone lying flat: use the top of the phone (the camera points down, so its direction is unknown)
+  if (Math.abs(b/R) < 35) return (360 - a/R + 360) % 360;
+  // Phone upright: direction the back camera faces (W3C formula, already clockwise from north)
+  return (Math.atan2(x, y)/R + 360) % 360;
 }
 function onOri(e){
   let h = null;
