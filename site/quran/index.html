@@ -1037,9 +1037,14 @@ function endTurn(t, done){
     const e = from === 0 && to === 1 ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3);   // a finger let go: keep going, slow down at the end
     setTurn(t, from + (to - from) * e);
     if (k < 1) return requestAnimationFrame(step);
-    if (!done) { page = t.from; render(); }
-    t.el.box.remove();
+    finish();
   };
+  // Safety: if the phone pauses the animation, finish the turn anyway (the page must never stay stuck)
+  let over = false;
+  const finish = () => { if (over) return; over = true; clearTimeout(t.safe);
+    if (!done) { page = t.from; render(); }
+    t.el.box.remove(); if (lastTurn === t) lastTurn = null; };
+  t.safe = setTimeout(() => { setTurn(t, to); finish(); }, dur + 400);
   requestAnimationFrame(step);
 }
 
@@ -1061,6 +1066,8 @@ function turn(dir, force){
 view.addEventListener("touchstart", e => {
   // A turn left half-way (touch lost): finish it now
   if (lastTurn && !lastTurn.ending && !(T && T.mode === "turn")) endTurn(lastTurn, lastTurn.p > 0.25);
+  // Clean any page-turn layer left on screen
+  if (!lastTurn) document.querySelectorAll("body > #turnbox").forEach(b => b.remove());
   if (!$("list").hidden || marking) { T = null; return; }
   if (e.touches.length === 2) {
     const [a, b] = e.touches;

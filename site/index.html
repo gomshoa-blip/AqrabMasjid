@@ -3078,7 +3078,7 @@ $("modeBtn").addEventListener("click", () => {
   const open = document.body.classList.contains("drive");
   setMode(!open); track(open ? "more_open" : "more_close");
   // Open: the page slides down softly to the services
-  if (open) { setTimeout(accFit, 50); setTimeout(svcHint, 300); }
+  if (open) { setTimeout(accFit, 50); setTimeout(svcHint, 120); }
 });
 function svcAnim(to, ms, done){
   const from = window.scrollY, t0 = performance.now();
@@ -3086,13 +3086,20 @@ function svcAnim(to, ms, done){
     window.scrollTo(0, from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
   requestAnimationFrame(step);
 }
-// Open «كل الخدمات»: one soft slide down to the services (no bounce back)
+// Open «كل الخدمات»: one smooth slide down to the services (no bounce back).
+// The target is measured again on every frame, so the slide does not stop halfway
+// while the services are still opening; the user's own touch stops it.
 function svcHint(){
-  const el = $("acc"), start = window.scrollY;
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  const to = Math.max(0, Math.min(max, el ? start + el.getBoundingClientRect().top - 12 : start + window.innerHeight * 0.5));
-  if (Math.abs(to - start) < 20) return;
-  svcAnim(to, 900);
+  const from = window.scrollY, t0 = performance.now(), ms = 500;
+  let stop = false; const off = () => { stop = true; };
+  ["touchstart", "wheel"].forEach(ev => window.addEventListener(ev, off, {once: true, passive: true}));
+  const target = () => { const el = $("acc"), max = document.documentElement.scrollHeight - window.innerHeight;
+    return Math.max(0, Math.min(max, el ? window.scrollY + el.getBoundingClientRect().top - 12 : from + window.innerHeight * 0.5)); };
+  if (Math.abs(target() - from) < 20) return;
+  const step = t => { if (stop) return;
+    const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    window.scrollTo(0, from + (target() - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 document.body.classList.add("drive");
 // Always open on the top part only; the 4 squares open the rest
