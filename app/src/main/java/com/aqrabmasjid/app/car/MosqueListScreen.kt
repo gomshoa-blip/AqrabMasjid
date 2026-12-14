@@ -10,6 +10,7 @@ import androidx.car.app.Screen
 import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.versioning.CarAppApiLevels
 import androidx.car.app.model.Action
+import androidx.car.app.model.ActionStrip
 import androidx.car.app.model.CarLocation
 import androidx.car.app.model.Distance
 import androidx.car.app.model.DistanceSpan
@@ -25,8 +26,8 @@ import com.aqrabmasjid.app.LocationHelper
 import com.aqrabmasjid.app.Mosque
 import com.aqrabmasjid.app.MosqueRepo
 
-/** Nearest mosques on a map. Tap one to start navigation. */
-class MosqueListScreen(carContext: CarContext) : Screen(carContext) {
+/** Main car screen (POI): nearest mosques on a map. Tap one to start navigation. */
+class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = false) : Screen(carContext) {
 
     private var mosques: List<Mosque>? = null
     private var error: String? = null
@@ -57,7 +58,17 @@ class MosqueListScreen(carContext: CarContext) : Screen(carContext) {
     override fun onGetTemplate(): Template {
         val b = PlaceListMapTemplate.Builder()
             .setTitle(L.t("أقرب المساجد", "Nearest mosques"))
-            .setHeaderAction(Action.BACK)
+            .setHeaderAction(if (isRoot) Action.APP_ICON else Action.BACK)
+            .setActionStrip(
+                ActionStrip.Builder()
+                    .addAction(
+                        Action.Builder()
+                            .setTitle(L.t("مواقيت الصلاة", "Prayer times"))
+                            .setOnClickListener { screenManager.push(PrayerScreen(carContext)) }
+                            .build()
+                    )
+                    .build()
+            )
 
         if (loading) return b.setLoading(true).build()
 

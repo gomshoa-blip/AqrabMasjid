@@ -44,7 +44,8 @@ class PrayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
     }
 
     private fun openMosques() {
-        screenManager.push(MosqueListScreen(carContext))
+        // The mosques map is the main screen under this one
+        screenManager.pop()
     }
 
     override fun onGetTemplate(): Template {
@@ -77,7 +78,7 @@ class PrayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
             )
             list.addItem(
                 Row.Builder()
-                    .setTitle(L.t("🧭 خذني لأقرب مسجد", "🧭 Take me to nearest mosque"))
+                    .setTitle(L.t("خذني لأقرب مسجد", "Take me to nearest mosque"))
                     .setBrowsable(true)
                     .setOnClickListener { openMosques() }
                     .build()
@@ -100,7 +101,7 @@ class PrayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
         return ListTemplate.Builder()
             // The coming prayer is also the screen title, so the driver sees it at a glance
             .setTitle(headerTitle)
-            .setHeaderAction(Action.APP_ICON)
+            .setHeaderAction(Action.BACK)
             .setSingleList(builtList)
             .setActionStrip(
                 ActionStrip.Builder()
