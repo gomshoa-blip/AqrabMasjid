@@ -958,7 +958,7 @@ class MainActivity : Activity() {
         tvHeroAdhan.setTextColor(0xFFF6D46B.toInt())
         info.addView(nameRow, 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap).also { it.topMargin = dp(10) })
         tvCountdown = TextView(this).apply {
-            gravity = android.view.Gravity.CENTER; textSize = 21f; maxLines = 1
+            gravity = android.view.Gravity.CENTER; textSize = 21f; maxLines = 2
             typeface = tvHeroLabel.typeface; setTypeface(typeface, Typeface.BOLD)
             setPadding(dp(10), dp(8), dp(10), dp(8))
         }
@@ -1096,7 +1096,7 @@ class MainActivity : Activity() {
             cdStyle(true)
             setIf(tvCountdown, when {
                 t.isJumuah -> L.t("خطبة الجمعة", "Jumuah khutbah")
-                toIq > 0 -> L.t("تبقى على إقامة صلاة ${t.pname}", "Time to iqama") + "    " + lrm(CountdownRing.clock(toIq))
+                toIq > 0 -> L.t("تبقى على إقامة صلاة ${t.pname}", "Time to iqama") + "\n" + lrm(CountdownRing.clock(toIq))
                 else -> L.t("أقيمت الصلاة", "Prayer has started")
             })
         }
