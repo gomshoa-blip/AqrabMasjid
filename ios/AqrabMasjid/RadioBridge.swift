@@ -9,7 +9,11 @@ import CoreLocation
 /// we answer with window.rNative("live" | "lost" | "error" | "stopped", gen).
 /// Each station can have backup links: we try them in order before saying "error".
 final class RadioBridge: NSObject, WKScriptMessageHandler {
+    /// One player for the phone screen and CarPlay (so they never play two stations at once).
+    static let shared = RadioBridge()
     weak var webView: WKWebView?
+    /// CarPlay listens here: true = sound is playing, false = stopped.
+    var onPlaying: ((Bool) -> Void)?
     private var player: AVPlayer?
     private var urls: [URL] = []
     private var idx = 0
@@ -35,6 +39,19 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             stop(tell: false)
         }
     }
+
+    /// Play from CarPlay (no web page needed).
+    func playCar(urls list: [URL], title t: String, artist a: String) {
+        guard !list.isEmpty else { return }
+        gen = -1                     // the page ignores events with another number
+        title = t; artist = a
+        urls = list; idx = 0
+        start()
+    }
+
+    func stopCar() { stop(tell: true) }
+
+    var isPlaying: Bool { player != nil }
 
     private func start() {
         clear()
@@ -70,6 +87,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             waitTimer?.invalidate()
             live = true
             send("live")
+            onPlaying?(true)
         case .waitingToPlayAtSpecifiedRate:
             if live { send("lost") }
         default: break
@@ -92,6 +110,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         clear()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         if tell { send("stopped") }
+        onPlaying?(false)
     }
 
     private func clear() {

@@ -59,6 +59,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// App-icon menu: a tap that opens the app from closed, and the scene delegate for later taps.
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        // CarPlay screen in the car: radio list + Now Playing
+        if connectingSceneSession.role == .carTemplateApplication {
+            let car = UISceneConfiguration(name: "CarPlay", sessionRole: connectingSceneSession.role)
+            car.delegateClass = CarPlaySceneDelegate.self
+            return car
+        }
         if let item = options.shortcutItem { QuickActions.handle(item) }
         let c = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
         c.delegateClass = SceneDelegate.self

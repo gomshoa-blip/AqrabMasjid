@@ -86,7 +86,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     @Published var failed = false
     let webView: WKWebView
     private let geo = GeoBridge()
-    private let radio = RadioBridge()
+    private let radio = RadioBridge.shared
     private let compass = CompassBridge()
     private let speech = SpeechBridge()
 
