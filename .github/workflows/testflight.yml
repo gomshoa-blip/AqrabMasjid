@@ -82,6 +82,11 @@ jobs:
           mkdir -p /tmp/ipa && unzip -q -o build/ipa/*.ipa -d /tmp/ipa
           codesign -d --entitlements - /tmp/ipa/Payload/*.app
 
+      - name: Show export logs (only if it failed)
+        if: failure()
+        run: |
+          for f in $(find /var/folders -name "IDEDistribution*.log" 2>/dev/null); do echo "== $f"; grep -i -E "error|fail|entitle|profile|capab" "$f" | head -60; done
+
       - name: Upload to TestFlight
         run: |
           xcrun altool --upload-app -f ios/build/ipa/*.ipa -t ios \
