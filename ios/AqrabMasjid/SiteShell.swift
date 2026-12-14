@@ -375,7 +375,7 @@ final class AlertsBridge: NSObject, WKScriptMessageHandler {
             let list = times.compactMap { t -> Shared.SiteTime? in
                 guard let k = t["k"] as? String, let a = (t["a"] as? NSNumber)?.doubleValue,
                       let i = (t["i"] as? NSNumber)?.doubleValue else { return nil }
-                return Shared.SiteTime(k: k, a: a, i: i)
+                return Shared.SiteTime(k: k, a: a, i: i, w: t["w"] as? String)
             }
             if !list.isEmpty { Shared.siteTimes = list }
         }
