@@ -647,6 +647,7 @@
   .cd3{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;white-space:nowrap;border-radius:12px;padding:7px 10px;background:rgba(255,255,255,.08);border:1.5px solid rgba(246,212,107,.6)}
   .cd3 span{font:800 1.1rem "Tajawal",sans-serif!important;color:#fff}
   .cd3 b{font:800 1.7rem "Tajawal",sans-serif!important;color:#fff;direction:ltr;letter-spacing:.5px}
+  .cd3.red span{font-size:1rem!important}.cd3.red b{font-size:1.55rem!important}
   .cd3.red{background:rgba(170,20,30,.18);border-color:#FF5A5F}.cd3.red span,.cd3.red b{color:#FF4D4F}
   .cd3:empty,.cd3.off{display:none}
   #hero.need .prow3,#hero.need .cd3,#hero.need .tag3{display:none}
@@ -1747,10 +1748,10 @@ function prayerTimes(lat, lng, labelKey){
       if (left <= W) { $("heroLbl").className = "lbl soon2"; ring(hms(left), L().toAdhan, left/W, false); }
     }
     { // New prayer card: time on the left, countdown box under it
-      const tt = nowMode ? curT : t, ft = fmt(tt), m = ft.match(/^(.*?)\s*([^\d\s:٠-٩.]+)$/);
+      const tt = nowMode ? curIq : t, ft = fmt(tt), m = ft.match(/^(.*?)\s*([^\d\s:٠-٩.]+)$/);
       $("pTime").innerHTML = m ? m[1] + "<small>" + m[2] + "</small>" : ft;
       const box = $("cdBox"); box.className = "cd3"; $("heroLbl").className = "tag3";
-      if (nowMode) $("heroLbl").textContent = L().nowT;
+      if (nowMode) $("heroLbl").textContent = isJ(cur) ? L().nowT : L().iqAt("").trim();  // «الإقامة» so the big time is clearly the iqama time
       if (nowMode) {
         const ls = curIq - n;
         if (ls > 0) { box.classList.add("red"); $("cdT").textContent = isJ(cur) ? L().jumuaNow : (lang === "ar" ? "تقام الصلاة بعد" : "Iqama in"); $("cdV").innerHTML = isJ(cur) ? "" : hms(ls); }
