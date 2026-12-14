@@ -31,6 +31,8 @@ targets:
       properties:
         com.apple.security.application-groups: [group.com.aqrabmasjid.app]
         com.apple.developer.usernotifications.time-sensitive: true
+        # CarPlay Audio, approved by Apple 14 Dec 2026 (also turn it on for the App ID on developer.apple.com)
+        com.apple.developer.carplay-audio: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app
@@ -60,6 +62,13 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [ReemKufi-Bold.ttf, Tajawal-Bold.ttf]
         UIBackgroundModes: [audio, fetch]
+        # CarPlay: the car shows the radio list (CarPlay.swift)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
         BGTaskSchedulerPermittedIdentifiers: [com.aqrabmasjid.refresh]
         NSAppTransportSecurity:
           NSAllowsArbitraryLoadsForMedia: true
