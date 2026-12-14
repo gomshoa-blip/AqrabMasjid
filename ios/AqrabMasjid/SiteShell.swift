@@ -118,7 +118,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         webView.backgroundColor = UIColor(red: 10 / 255, green: 74 / 255, blue: 55 / 255, alpha: 1)
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.bounces = false
-        webView.load(URLRequest(url: siteURL))
+        webView.load(URLRequest(url: siteURL, timeoutInterval: 12))
         NotificationCenter.default.addObserver(forName: QuickActions.didRequest, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.runQuickAction() }
         }
@@ -163,7 +163,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
 
     func reload() {
         failed = false
-        if webView.url == nil { webView.load(URLRequest(url: siteURL)) } else { webView.reload() }
+        webView.load(URLRequest(url: siteURL, timeoutInterval: 12))
     }
 
     private func isOwn(_ url: URL) -> Bool {
@@ -205,11 +205,21 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         failed = false
+        if webView.url?.host == siteURL.host && (webView.url?.path ?? "/") == "/" { OfflineCopy.refresh() }
         syncMenuLang()
         runQuickAction()
     }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code != NSURLErrorCancelled { failed = true }
+        let e = error as NSError
+        if e.code == NSURLErrorCancelled { return }
+        // No internet: open the saved copy of the main screen (prayer times work without internet)
+        let failing = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? webView.url
+        let isMain = failing == nil || (failing?.host == siteURL.host && (failing?.path ?? "/").count <= 1)
+        if isMain, let html = OfflineCopy.html() {
+            webView.loadHTMLString(html, baseURL: siteURL)
+            return
+        }
+        failed = true
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 

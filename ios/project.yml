@@ -15,6 +15,13 @@ targets:
     sources:
       - path: AqrabMasjid
       - path: Shared
+      # Copy of the main screen inside the app: it opens with no internet
+      - path: ../site/index.html
+        buildPhase: resources
+      - path: ../site/adhan.js
+        buildPhase: resources
+      - path: ../site/methods.js
+        buildPhase: resources
     dependencies:
       - package: Adhan
       - target: AqrabWidget
