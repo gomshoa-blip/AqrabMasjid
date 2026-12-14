@@ -821,6 +821,29 @@
   </div></div>
   <button type="button" class="rTog tab c6" data-fold="setSec" aria-expanded="false" aria-controls="setSec"><span id="setT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="setSec" hidden>
+<div class="pset" id="psetBox">
+    <div class="psG" id="psAlT"></div>
+    <button class="wideBtn" id="notifBtn" type="button"></button>
+    <div id="alSub">
+  <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
+  <div id="alRows"></div>
+    <div id="alCount"></div>
+    </div>
+    <button class="iqpill" id="iqSet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
+    <div class="psG" id="psXT"></div>
+    <div id="alExtra"></div>
+    <div class="psBox" id="psTemp"></div>
+    <div class="psG" id="psCalAlT"></div>
+    <a class="iqpill" id="psCalAl" href="/cal/" style="text-decoration:none;justify-content:center"><span id="psCalAlBT"></span></a>
+    <div class="psG" id="psCalcT"></div>
+    <div class="psBox" id="psMethod"></div>
+    <div class="tiles2">
+    <button class="tile tl" id="calcSet" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span id="calcSetT"></span></button>
+    </div>
+    <p class="pwarn" id="psetWarn"></p>
+    <button class="wideBtn" id="fastBtn" type="button" hidden></button>
+  </div>
+  <div class="psG" id="psSetT"></div>
   <div class="optRow lookRow"><span data-t="lookL"></span><div class="seg" id="lookSeg" role="radiogroup"><button type="button" data-look="auto" data-t="lookAuto"></button><button type="button" data-look="day" data-t="lookDay"></button><button type="button" data-look="night" data-t="lookNight"></button></div></div>
   <div class="tiles">
     <button class="tile" id="carIosBtn" type="button" style="grid-column:1/-1" hidden><span id="carIosT"></span></button>
@@ -855,33 +878,6 @@
   <div class="safe2">🚗 <b data-t="safeB"></b> <span data-t="safe"></span></div>
 </div>
 
-<!-- Iqama settings (outside Saudi Arabia) -->
-<div class="modal" id="psetModal" hidden>
-  <div class="sheet">
-    <div style="display:flex;align-items:center;justify-content:space-between"><h2 id="psetH" style="margin:0"></h2><button class="big alt" id="psetX" style="width:auto;margin:0;padding:8px 14px" aria-label="إغلاق"><svg class="xc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
-  <div class="pset">
-    <div class="psG" id="psAlT"></div>
-    <button class="wideBtn" id="notifBtn" type="button"></button>
-    <div id="alSub">
-  <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
-  <div id="alRows"></div>
-    <div class="psG" id="psXT"></div>
-    <div id="alExtra"></div>
-    <div id="alCount"></div>
-    </div>
-    <div class="psG" id="psIqT"></div>
-    <button class="iqpill" id="iqSet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
-    <div class="psBox" id="psTemp"></div>
-    <div class="psG" id="psCalcT"></div>
-    <div class="psBox" id="psMethod"></div>
-    <div class="tiles2">
-    <button class="tile tl" id="calcSet" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span id="calcSetT"></span></button>
-    </div>
-    <p class="pwarn" id="psetWarn"></p>
-    <button class="wideBtn" id="fastBtn" type="button" hidden></button>
-  </div>
-  </div>
-</div>
 <!-- iPhone: link the phone with the car using Apple's «Shortcuts» app (riding dua + adhkar on connect) -->
 <div class="modal" id="carIosModal" hidden>
   <div class="sheet">
@@ -1838,10 +1834,12 @@ const CALC_M = ["UmmAlQura","MuslimWorldLeague","Egyptian","Jordan","Kuwait","Qa
 const ar = () => lang === "ar";
 function psetTexts(){
   const a = lang === "ar", r = (L().trRule || T.en.trRule);
-  $("psetH").textContent = $("psetBtnT").textContent = a ? "إعدادات الصلاة والتنبيهات" : "Prayer settings and alerts";
-  $("psAlT").textContent = a ? "🔔 التنبيهات" : "🔔 Alerts";
+  $("psetBtnT").textContent = a ? "الإعدادات والتنبيهات" : "Settings and alerts";
+  $("psAlT").textContent = a ? "🔔 تنبيهات الصلاة" : "🔔 Prayer alerts";
+  $("psCalAlT").textContent = a ? "📅 تنبيهات التقويم" : "📅 Calendar alerts";
+  $("psCalAlBT").textContent = a ? "أضف الأذان والإقامة إلى تقويمك مع تذكير  ›" : "Add adhan and iqama to your calendar with a reminder  ›";
+  $("psSetT").textContent = a ? "⚙️ الإعدادات" : "⚙️ Settings";
   $("psXT").textContent = a ? "تنبيهات أخرى" : "Other alerts";
-  $("psIqT").textContent = a ? "⏱ الإقامة ودرجة الحرارة" : "⏱ Iqama and temperature";
   $("psCalcT").textContent = a ? "⚙️ طريقة الحساب" : "⚙️ Calculation method";
   $("hisnT").textContent = a ? "حصن المسلم" : "Hisn al-Muslim";
   $("timesSecT").textContent = a ? "أوقات الصلاة" : "Prayer times";
@@ -1849,7 +1847,7 @@ function psetTexts(){
   $("radT").textContent = a ? "الإذاعات" : "Radio";
   $("calSecT").textContent = a ? "التقويم" : "Calendar";
   $("calToolsT").textContent = a ? "أدوات التقويم" : "Calendar tools";
-  $("setT").textContent = a ? "الإعدادات" : "Settings";
+  $("setT").textContent = a ? "الإعدادات والتنبيهات" : "Settings and alerts";
   $("dkSecT").textContent = X("الأذكار", "Adhkar");
   $("quranSecT").textContent = X("القرآن الكريم", "Holy Quran");
   $("dkMorT").textContent = a ? "أذكار الصباح" : "Morning";
@@ -1863,8 +1861,9 @@ function psetTexts(){
   $("shareT").textContent = a ? "مشاركة" : X("مشاركة", "Share");
   $("psetWarn").textContent = a ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
 }
-$("psetBtn").addEventListener("click", () => $("psetModal").hidden = false);
-$("psetX").addEventListener("click", () => $("psetModal").hidden = true);
+// «الإعدادات والتنبيهات» button in the prayer times: open that section
+$("psetBtn").addEventListener("click", () => { const t = document.querySelector('[data-fold="setSec"]'); if (!t) return;
+  if (t.getAttribute("aria-expanded") !== "true") t.click(); else t.scrollIntoView({behavior:"smooth", block:"start"}); });
 // Link with #qr opens the QR code to print (used by the app)
 if (location.hash === "#qr") setTimeout(() => { const q = $("qrModal"); if (q) q.hidden = false; }, 300);
 function calcTexts(){

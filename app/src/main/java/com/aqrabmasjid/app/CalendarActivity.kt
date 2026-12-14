@@ -78,12 +78,7 @@ class CalendarActivity : Activity() {
                 }, 14f, if (days <= 1) R.color.title_text else R.color.text_secondary, days <= 1))
             })
         }
-        c.addView(android.widget.Switch(this).apply {
-            text = L.t("🔔 تذكير مساء اليوم الذي قبلها (8 م)", "🔔 Reminder the evening before (8 PM)")
-            textSize = 14f; setTextColor(getColor(R.color.text_primary)); setPadding(0, dp(10), 0, dp(4))
-            isChecked = Occasions.remindOn(this@CalendarActivity)
-            setOnCheckedChangeListener { _, v -> Occasions.setRemind(this@CalendarActivity, v); Occasions.schedule(this@CalendarActivity) }
-        })
+        // The occasions reminder is now in «الإعدادات والتنبيهات» on the main screen
         root.addView(c, lp())
     }
 
