@@ -1417,8 +1417,9 @@ function alOn(k, p){ try { if (p) { const v = localStorage.getItem("al_" + p + "
 // Minutes after adhan for the reminder (7 by default, the user can change it)
 function afterMin(){ let m = 7; try { m = parseInt(localStorage.getItem("afterMin") || "7", 10); } catch(_){} return m > 0 && m < 60 ? m : 7; }
 // Sound per alert ("" = main sound). Files are in the iPhone app.
-function alSnd(k, p){ try { return localStorage.getItem("snd_" + p + "_" + k) || ""; } catch(_){ return ""; } }
-const SND_FILE = {chime:"prayer_chime.wav", beep:"tone_beep2.wav", near:"voice_near.wav", iqama:"voice_iqama.wav", none:"none"};
+// Nothing chosen at adhan = short Haram takbeer
+function alSnd(k, p){ try { const v = localStorage.getItem("snd_" + p + "_" + k); return v !== null ? v : (k === "adhan" ? "takbeer" : ""); } catch(_){ return k === "adhan" ? "takbeer" : ""; } }
+const SND_FILE = {takbeer:"takbeer_makkah.caf", chime:"prayer_chime.wav", beep:"tone_beep2.wav", near:"voice_near.wav", iqama:"voice_iqama.wav", none:"none"};
 // Countdown before adhan: per prayer on/off and minutes (60 by default)
 function cdOn(p){ try { return localStorage.getItem("cd_" + p) !== "0"; } catch(_){ return true; } }
 function cdMin(p){ let m = 60; try { m = parseInt(localStorage.getItem("cdm_" + p) || "60", 10); } catch(_){} return m > 0 && m <= 180 ? m : 60; }
@@ -1428,12 +1429,12 @@ function qiyamMin(){ try { return +localStorage.getItem("qiyamMin") || 0; } catc
 // Tone preview (one at a time; tap again to stop)
 let toneAu = null, toneBtn = null;
 function tonePlay(v, btn){
-  const f = {"":"prayer_chime", chime:"prayer_chime", beep:"tone_beep2", near:"voice_near", iqama:"voice_iqama"}[v];
+  const f = {"":"prayer_chime.wav", takbeer:"takbeer_makkah.mp3", chime:"prayer_chime.wav", beep:"tone_beep2.wav", near:"voice_near.wav", iqama:"voice_iqama.wav"}[v];
   const was = toneBtn === btn && toneAu && !toneAu.paused;
   if (toneAu) { try { toneAu.pause(); } catch(_){} } if (toneBtn) toneBtn.textContent = "▶";
   toneAu = null; toneBtn = null;
   if (was || !f) { if (!f) toast(lang === "ar" ? "صامت: بدون صوت" : "Silent: no sound"); return; }
-  toneAu = new Audio("/sounds/" + f + ".wav"); toneBtn = btn; btn.textContent = "■";
+  toneAu = new Audio("/sounds/" + f); toneBtn = btn; btn.textContent = "■";
   toneAu.onended = () => { if (toneBtn === btn) btn.textContent = "▶"; };
   toneAu.play().catch(() => { btn.textContent = "▶"; });
 }
@@ -2387,7 +2388,7 @@ function alRows(){
   if (![3,5,7,10,12,15,20].includes(am)) { const o = document.createElement("option"); o.value = am; o.textContent = am + (ar ? " دقائق" : " min"); o.selected = true; sel.append(o); }
   sel.onchange = () => { try { localStorage.setItem("afterMin", sel.value); } catch(_){} iosReplan(); };
   ml.append(ms, sel); box.append(ml);
-  const SN = [["", ar ? "النغمة العامة" : "Main sound"], ["chime", ar ? "نغمة هادئة" : "Soft chime"], ["beep", ar ? "صفارة" : "Beep"],
+  const SN = [["", ar ? "النغمة العامة" : "Main sound"], ["takbeer", ar ? "🕋 تكبير الحرم" : "🕋 Haram takbeer"], ["chime", ar ? "نغمة هادئة" : "Soft chime"], ["beep", ar ? "صفارة" : "Beep"],
     ["near", ar ? "🎙 إقتربت الصلاة" : "🎙 Prayer is near"], ["iqama", ar ? "🎙 قوموا إلى صلاتكم" : "🎙 Rise for prayer"], ["none", ar ? "صامت" : "Silent"]];
   const sndSel = (k, p) => { const s = document.createElement("select"); s.className = "alS";
     for (const [v, t] of SN) { const o = document.createElement("option"); o.value = v; o.textContent = t; if (v === alSnd(k, p)) o.selected = true; s.append(o); }

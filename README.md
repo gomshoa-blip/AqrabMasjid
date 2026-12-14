@@ -73,3 +73,7 @@
 
 - الملف المطلوب للنشر: AqrabMasjid-googleplay-aab (يظهر في Actions بعد إضافة الأسرار الأربعة).
 - رابط سياسة الخصوصية: https://github.com/gomshoa-blip/AqrabMasjid/blob/main/PRIVACY.md
+
+## Sound credits
+- `takbeer_makkah` (Android `res/raw`, iPhone `.caf`, site `sounds/`): short takbeer cut from
+  "Maghrib Adhan at the Masjid al Haram, Mecca - 25 Feb, 2012" — Wikimedia Commons, Creative Commons license.

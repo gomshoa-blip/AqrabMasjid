@@ -103,12 +103,17 @@ object Prefs {
     }
     fun setAlMin(c: Context, s: Sec, pr: Prayer, m: Int) = p(c).edit().putInt("alm_${s}_${pr}", m).apply()
     /** Sound for one alert; null = the main alert sound. */
-    fun alTone(c: Context, s: Sec, pr: Prayer): Alerts.Tone? =
-        p(c).getString("alt_${s}_${pr}", null)?.let { n -> runCatching { Alerts.Tone.valueOf(n) }.getOrNull() }
-            // Old single voice choice at iqama meant «قوموا إلى صلاتكم»
-            ?.let { if (it == Alerts.Tone.VOICE && s == Sec.IQAMA) Alerts.Tone.VOICE2 else it }
+    fun alTone(c: Context, s: Sec, pr: Prayer): Alerts.Tone? {
+        val n = p(c).getString("alt_${s}_${pr}", null)
+        // Nothing chosen: the adhan alert plays the short Haram takbeer (unless the user picked a main sound)
+        if (n == null) return if (s == Sec.ADHAN && !p(c).contains("tone")) Alerts.Tone.TAKBEER else null
+        if (n == "MAIN") return null
+        // Old single voice choice at iqama meant «قوموا إلى صلاتكم»
+        return runCatching { Alerts.Tone.valueOf(n) }.getOrNull()?.let { if (it == Alerts.Tone.VOICE && s == Sec.IQAMA) Alerts.Tone.VOICE2 else it }
+    }
+    /** null = the main sound (saved as "MAIN" so the adhan alert does not fall back to the takbeer). */
     fun setAlTone(c: Context, s: Sec, pr: Prayer, t: Alerts.Tone?) =
-        p(c).edit().apply { if (t == null) remove("alt_${s}_${pr}") else putString("alt_${s}_${pr}", t.name) }.apply()
+        p(c).edit().putString("alt_${s}_${pr}", t?.name ?: "MAIN").apply()
 
     /** Countdown in the notification bar before adhan: per prayer on/off and minutes (60 by default). */
     fun cdOn(c: Context, pr: Prayer): Boolean = p(c).getBoolean("cd_on_$pr", true)
