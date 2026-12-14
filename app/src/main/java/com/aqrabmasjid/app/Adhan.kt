@@ -158,7 +158,7 @@ class AdhanService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return NotificationCompat.Builder(this, CH)
             .setSmallIcon(R.drawable.ic_stat_mosque)
-            .setContentTitle("🕌 " + title)
+            .setContentTitle(Alerts.brand("🕌 " + title))
             .setContentText(L.t("اضغط «إيقاف» لإيقاف الأذان", "Tap Stop to stop the adhan"))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)

@@ -25,6 +25,8 @@ import com.aqrabmasjid.app.car.MasjidCarAppService
  * Only the next alert is scheduled; when it fires, the one after it is scheduled.
  */
 object Alerts {
+    /** App name first, so a smart watch (e.g. Huawei) shows which app sent the alert. */
+    fun brand(s: String): String = L.t("أقرب مسجد | ", "Aqrab Masjid | ") + s.removePrefix("🕌 ")
     // New channel id: Android does not allow changing the sound of an existing channel
     const val CHANNEL = "prayer_soft_v4"
     const val PRE_CHANNEL = "prayer_pre_v1"
@@ -202,7 +204,7 @@ object Alerts {
         val n = NotificationCompat.Builder(c, if (sound) channelFor(c, false, t) else PRE_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentTitle(L.t("${pn(prayer, adhan)} · الأذان ${PrayerCalc.fmtTime(adhan)}", "${pn(prayer, adhan)} · Adhan ${PrayerCalc.fmtTime(adhan)}"))
+            .setContentTitle(Alerts.brand(L.t("${pn(prayer, adhan)} · الأذان ${PrayerCalc.fmtTime(adhan)}", "${pn(prayer, adhan)} · Adhan ${PrayerCalc.fmtTime(adhan)}")))
             .setContentText(L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
             .setShowWhen(false)
             .setOnlyAlertOnce(true)
@@ -334,7 +336,7 @@ object Alerts {
         val n = NotificationCompat.Builder(c, channelFor(c))
             .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentTitle(title)
+            .setContentTitle(Alerts.brand(title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -364,7 +366,7 @@ object Alerts {
         val n = NotificationCompat.Builder(c, if (near) WATCH_NEAR_CH else WATCH_ADHAN_CH)
             .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentTitle(title)
+            .setContentTitle(Alerts.brand(title))
             .setContentText(text)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -388,7 +390,7 @@ object Alerts {
         val n = NotificationCompat.Builder(c, channelFor(c))
             .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentTitle(title)
+            .setContentTitle(Alerts.brand(title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -453,7 +455,7 @@ object Alerts {
         )
 
         val car = CarAppExtender.Builder()
-            .setContentTitle(title)
+            .setContentTitle(Alerts.brand(title))
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_stat_mosque)
             .setContentIntent(carPending)
@@ -469,7 +471,7 @@ object Alerts {
         val nb = NotificationCompat.Builder(c, ch)
             .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setContentTitle(title)
+            .setContentTitle(Alerts.brand(title))
             .setContentText(phoneText ?: text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(phoneText ?: text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -489,7 +491,7 @@ object Alerts {
             // After adhan: only «تبقى على إقامة صلاة الفجر» and a red mm:ss counter, no other text
             val head = L.t("تبقى على إقامة صلاة ${pn(prayer, adhan)}", "${pn(prayer, adhan)} iqama in")
             nb.setShowWhen(false)
-                .setContentTitle(head).setContentText(null).setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setContentTitle(brand(head)).setContentText(null).setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .also {
                     val v = countdownViews(c, prayer, adhan, iqama, "", "", head)
                     v.setViewVisibility(R.id.nSub, android.view.View.GONE)
