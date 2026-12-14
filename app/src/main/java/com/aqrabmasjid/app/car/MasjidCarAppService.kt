@@ -33,19 +33,13 @@ class MasjidSession : Session() {
 
     override fun onCreateScreen(intent: Intent): Screen {
         com.aqrabmasjid.app.L.init(carContext)
-        if (intent.action == Alerts.ACTION_SHOW_MOSQUES) {
-            // Opened from the prayer alert: show mosques, back goes to prayer times
-            screens.push(PrayerScreen(carContext))
-            return MosqueListScreen(carContext)
-        }
-        return PrayerScreen(carContext)
+        // POI app: the first car screen is always the nearest mosques map
+        return MosqueListScreen(carContext, isRoot = true)
     }
 
     override fun onNewIntent(intent: Intent) {
         if (intent.action == Alerts.ACTION_SHOW_MOSQUES) {
-            if (screens.top !is MosqueListScreen) {
-                screens.push(MosqueListScreen(carContext))
-            }
+            screens.popToRoot()
         }
     }
 }
