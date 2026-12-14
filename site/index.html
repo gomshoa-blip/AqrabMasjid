@@ -3227,5 +3227,84 @@ document.addEventListener("click", e => {
   addEventListener("scroll", () => b.classList.toggle("on", scrollY > innerHeight), {passive: true});
   b.addEventListener("click", () => scrollTo({top: 0, behavior: "smooth"})); })();
 </script>
+<script>
+/* First-open guide: lights up one button at a time with one short line (site + iPhone app). Shown once; replay from Settings «شرح التطبيق». */
+(function(){
+const TT = {"ar": {"s": [["اللغة", "غيّر لغة التطبيق من هنا."], ["القبلة", "اعرف اتجاه القبلة."], ["بطاقة الصلاة", "الصلاة القادمة والوقت المتبقي على الأذان والإقامة."], ["أقرب مسجد / جامع", "اضغط لترى أقرب المساجد منك."], ["الإذاعات", "اضغط للتشغيل، واضغط مطولاً لإضافة المحطة للمفضلة."], ["كل الخدمات", "افتح باقي الخدمات من هنا."], ["الباقيات الصالحات", "عدّاد الأذكار، باللمس أو بالصوت."], ["القرآن الكريم", "المصحف والورد اليومي."], ["أوقات الصلاة والتنبيهات", "اضبط تنبيه كل صلاة."], ["تواصل معنا", "أرسل ملاحظتك أو أضف مسجداً."], ["أهلاً بك", "اسمح بالموقع والتنبيهات لتصلك أوقات دقيقة وتنبيه الأذان."]], "b": ["التالي", "تخطي", "ابدأ", "شرح التطبيق"]}, "en": {"s": [["Language", "change the app language here."], ["Qibla", "find the Qibla direction."], ["Prayer card", "next prayer and time left to adhan and iqama."], ["Nearest mosque", "tap to see the mosques near you."], ["Radio", "tap to play. Long press to add a station to favorites."], ["All services", "open the other services here."], ["Al-Baqiyat As-Salihat", "dhikr counter, by touch or by voice."], ["Holy Quran", "the mushaf and your daily wird."], ["Prayer times and alerts", "set the alert for each prayer."], ["Contact us", "send a note or add a mosque."], ["Welcome", "allow location and notifications for exact times and adhan alerts."]], "b": ["Next", "Skip", "Start", "App guide"]}, "ur": {"s": [["زبان", "یہاں سے ایپ کی زبان بدلیں۔"], ["قبلہ", "قبلے کی سمت معلوم کریں۔"], ["نماز کارڈ", "اگلی نماز اور اذان و اقامت میں باقی وقت۔"], ["قریب ترین مسجد", "اپنے قریب مساجد دیکھنے کے لیے دبائیں۔"], ["ریڈیو", "چلانے کے لیے دبائیں۔ پسندیدہ میں شامل کرنے کے لیے دیر تک دبائیں۔"], ["تمام خدمات", "باقی خدمات یہاں سے کھولیں۔"], ["الباقیات الصالحات", "ذکر کاؤنٹر، چھو کر یا آواز سے۔"], ["قرآن کریم", "مصحف اور روزانہ کا ورد۔"], ["نماز کے اوقات اور الرٹ", "ہر نماز کا الرٹ سیٹ کریں۔"], ["رابطہ کریں", "اپنی رائے بھیجیں یا مسجد شامل کریں۔"], ["خوش آمدید", "درست اوقات اور اذان کے الرٹ کے لیے مقام اور اطلاعات کی اجازت دیں۔"]], "b": ["اگلا", "چھوڑیں", "شروع کریں", "ایپ کی رہنمائی"]}, "id": {"s": [["Bahasa", "ganti bahasa aplikasi di sini."], ["Kiblat", "temukan arah kiblat."], ["Kartu salat", "salat berikutnya dan sisa waktu menuju azan dan iqamah."], ["Masjid terdekat", "ketuk untuk melihat masjid di dekat Anda."], ["Radio", "ketuk untuk memutar. Tekan lama untuk menambah ke favorit."], ["Semua layanan", "buka layanan lainnya di sini."], ["Al-Baqiyat Ash-Shalihat", "penghitung zikir, dengan sentuhan atau suara."], ["Al-Qur'an", "mushaf dan wirid harian."], ["Waktu salat dan pengingat", "atur pengingat untuk setiap salat."], ["Hubungi kami", "kirim catatan atau tambah masjid."], ["Selamat datang", "izinkan lokasi dan notifikasi untuk waktu tepat dan pengingat azan."]], "b": ["Lanjut", "Lewati", "Mulai", "Panduan aplikasi"]}, "bn": {"s": [["ভাষা", "এখানে অ্যাপের ভাষা বদলান।"], ["কিবলা", "কিবলার দিক জানুন।"], ["নামাজ কার্ড", "পরের নামাজ এবং আজান ও ইকামতের বাকি সময়।"], ["নিকটতম মসজিদ", "কাছের মসজিদ দেখতে চাপুন।"], ["রেডিও", "চালাতে চাপুন। প্রিয়তে যোগ করতে চেপে ধরুন।"], ["সব সেবা", "বাকি সেবা এখান থেকে খুলুন।"], ["আল-বাকিয়াত আস-সালিহাত", "জিকির গণনা, স্পর্শে বা কণ্ঠে।"], ["কুরআন", "মুসহাফ ও দৈনিক ওয়ির্দ।"], ["নামাজের সময় ও সতর্কতা", "প্রতিটি নামাজের সতর্কতা ঠিক করুন।"], ["যোগাযোগ", "মতামত পাঠান বা মসজিদ যোগ করুন।"], ["স্বাগতম", "সঠিক সময় ও আজানের সতর্কতার জন্য অবস্থান ও নোটিফিকেশনের অনুমতি দিন।"]], "b": ["পরবর্তী", "বাদ দিন", "শুরু করুন", "অ্যাপ নির্দেশিকা"]}, "tr": {"s": [["Dil", "uygulama dilini buradan değiştirin."], ["Kıble", "kıble yönünü bulun."], ["Namaz kartı", "sıradaki namaz ve ezan ile kameta kalan süre."], ["En yakın cami", "yakınınızdaki camileri görmek için dokunun."], ["Radyo", "çalmak için dokunun. Favorilere eklemek için basılı tutun."], ["Tüm hizmetler", "diğer hizmetleri buradan açın."], ["El-Bâkiyâtü's-Sâlihât", "zikir sayacı, dokunarak veya sesle."], ["Kur'an-ı Kerim", "mushaf ve günlük vird."], ["Namaz vakitleri ve uyarılar", "her namaz için uyarı ayarlayın."], ["Bize ulaşın", "not gönderin veya cami ekleyin."], ["Hoş geldiniz", "doğru vakitler ve ezan uyarısı için konum ve bildirim izni verin."]], "b": ["İleri", "Geç", "Başla", "Uygulama rehberi"]}, "fr": {"s": [["Langue", "changez la langue de l'application ici."], ["Qibla", "trouvez la direction de la Qibla."], ["Carte de prière", "prochaine prière et temps restant avant l'adhan et l'iqama."], ["Mosquée la plus proche", "touchez pour voir les mosquées près de vous."], ["Radio", "touchez pour écouter. Appui long pour ajouter aux favoris."], ["Tous les services", "ouvrez les autres services ici."], ["Al-Baqiyat As-Salihat", "compteur de dhikr, au toucher ou à la voix."], ["Saint Coran", "le mushaf et votre wird quotidien."], ["Horaires et alertes", "réglez l'alerte de chaque prière."], ["Contact", "envoyez un message ou ajoutez une mosquée."], ["Bienvenue", "autorisez la position et les notifications pour des horaires exacts et l'alerte de l'adhan."]], "b": ["Suivant", "Passer", "Commencer", "Guide de l'application"]}, "it": {"s": [["Lingua", "cambia qui la lingua dell'app."], ["Qibla", "trova la direzione della Qibla."], ["Scheda preghiera", "prossima preghiera e tempo rimasto all'adhan e all'iqama."], ["Moschea più vicina", "tocca per vedere le moschee vicine."], ["Radio", "tocca per ascoltare. Tieni premuto per aggiungere ai preferiti."], ["Tutti i servizi", "apri qui gli altri servizi."], ["Al-Baqiyat As-Salihat", "contatore di dhikr, al tocco o con la voce."], ["Sacro Corano", "il mushaf e il wird quotidiano."], ["Orari e avvisi", "imposta l'avviso per ogni preghiera."], ["Contattaci", "invia una nota o aggiungi una moschea."], ["Benvenuto", "consenti posizione e notifiche per orari esatti e avvisi dell'adhan."]], "b": ["Avanti", "Salta", "Inizia", "Guida dell'app"]}, "es": {"s": [["Idioma", "cambia aquí el idioma de la app."], ["Qibla", "encuentra la dirección de la Qibla."], ["Tarjeta de oración", "próxima oración y tiempo que falta para el adhan y la iqama."], ["Mezquita más cercana", "toca para ver las mezquitas cerca de ti."], ["Radio", "toca para escuchar. Mantén pulsado para añadir a favoritos."], ["Todos los servicios", "abre aquí los demás servicios."], ["Al-Baqiyat As-Salihat", "contador de dhikr, al tocar o con la voz."], ["Sagrado Corán", "el mushaf y tu wird diario."], ["Horarios y avisos", "ajusta el aviso de cada oración."], ["Contáctanos", "envía una nota o añade una mezquita."], ["Bienvenido", "permite ubicación y notificaciones para horarios exactos y avisos del adhan."]], "b": ["Siguiente", "Omitir", "Empezar", "Guía de la app"]}, "ru": {"s": [["Язык", "смените язык приложения здесь."], ["Кибла", "узнайте направление киблы."], ["Карточка намаза", "следующий намаз и время до азана и икамы."], ["Ближайшая мечеть", "нажмите, чтобы увидеть мечети рядом."], ["Радио", "нажмите, чтобы слушать. Удерживайте, чтобы добавить в избранное."], ["Все услуги", "откройте другие разделы здесь."], ["Аль-Бакият ас-Салихат", "счётчик зикра, касанием или голосом."], ["Священный Коран", "мусхаф и ежедневный вирд."], ["Время намаза и уведомления", "настройте уведомление для каждого намаза."], ["Связаться с нами", "отправьте отзыв или добавьте мечеть."], ["Добро пожаловать", "разрешите геолокацию и уведомления для точного времени и азана."]], "b": ["Далее", "Пропустить", "Начать", "Обзор приложения"]}, "sw": {"s": [["Lugha", "badilisha lugha ya programu hapa."], ["Kibla", "jua mwelekeo wa Kibla."], ["Kadi ya swala", "swala ijayo na muda uliobaki hadi adhana na iqama."], ["Msikiti wa karibu", "gusa kuona misikiti iliyo karibu nawe."], ["Redio", "gusa kusikiliza. Bonyeza kwa muda kuongeza kwenye vipendwa."], ["Huduma zote", "fungua huduma nyingine hapa."], ["Al-Baqiyat As-Salihat", "kihesabu cha dhikri, kwa kugusa au kwa sauti."], ["Qur'ani Tukufu", "msahafu na wirdi ya kila siku."], ["Nyakati za swala na arifa", "weka arifa kwa kila swala."], ["Wasiliana nasi", "tuma maoni au ongeza msikiti."], ["Karibu", "ruhusu mahali na arifa kwa nyakati sahihi na arifa ya adhana."]], "b": ["Ifuatayo", "Ruka", "Anza", "Mwongozo wa programu"]}, "fa": {"s": [["زبان", "زبان برنامه را از اینجا تغییر دهید."], ["قبله", "جهت قبله را پیدا کنید."], ["کارت نماز", "نماز بعدی و زمان باقی‌مانده تا اذان و اقامه."], ["نزدیک‌ترین مسجد", "برای دیدن مساجد نزدیک بزنید."], ["رادیو", "برای پخش بزنید. برای افزودن به علاقه‌مندی‌ها نگه دارید."], ["همه خدمات", "خدمات دیگر را از اینجا باز کنید."], ["الباقیات الصالحات", "شمارنده ذکر، با لمس یا صدا."], ["قرآن کریم", "مصحف و ورد روزانه."], ["اوقات نماز و هشدارها", "هشدار هر نماز را تنظیم کنید."], ["تماس با ما", "نظر بفرستید یا مسجد اضافه کنید."], ["خوش آمدید", "برای اوقات دقیق و هشدار اذان، اجازه موقعیت و اعلان را بدهید."]], "b": ["بعدی", "رد شدن", "شروع", "راهنمای برنامه"]}, "ms": {"s": [["Bahasa", "tukar bahasa aplikasi di sini."], ["Kiblat", "cari arah kiblat."], ["Kad solat", "solat seterusnya dan baki masa ke azan dan iqamah."], ["Masjid terdekat", "ketik untuk melihat masjid berhampiran."], ["Radio", "ketik untuk memainkan. Tekan lama untuk tambah ke kegemaran."], ["Semua perkhidmatan", "buka perkhidmatan lain di sini."], ["Al-Baqiyat As-Salihat", "pembilang zikir, dengan sentuhan atau suara."], ["Al-Quran", "mushaf dan wirid harian."], ["Waktu solat dan peringatan", "tetapkan peringatan setiap solat."], ["Hubungi kami", "hantar nota atau tambah masjid."], ["Selamat datang", "benarkan lokasi dan pemberitahuan untuk waktu tepat dan peringatan azan."]], "b": ["Seterusnya", "Langkau", "Mula", "Panduan aplikasi"]}, "ha": {"s": [["Harshe", "canza harshen manhaja a nan."], ["Alƙibla", "nemo hanyar Alƙibla."], ["Katin salla", "salla mai zuwa da lokacin da ya rage zuwa kiran salla da iƙama."], ["Masallaci mafi kusa", "taɓa don ganin masallatai kusa da kai."], ["Rediyo", "taɓa don kunnawa. Danna ka riƙe don ƙara cikin waɗanda aka fi so."], ["Duk ayyuka", "buɗe sauran ayyuka a nan."], ["Al-Baqiyat As-Salihat", "ma'aunin zikiri, da taɓawa ko da murya."], ["Alƙur'ani Mai Girma", "mushafi da wirdi na kullum."], ["Lokutan salla da faɗakarwa", "saita faɗakarwa ga kowace salla."], ["Tuntuɓe mu", "aika saƙo ko ƙara masallaci."], ["Barka da zuwa", "ba da izinin wuri da sanarwa don lokuta daidai da faɗakarwar kiran salla."]], "b": ["Na gaba", "Tsallake", "Fara", "Jagorar manhaja"]}, "fil": {"s": [["Wika", "palitan dito ang wika ng app."], ["Qibla", "alamin ang direksyon ng Qibla."], ["Prayer card", "susunod na dasal at natitirang oras bago ang adhan at iqama."], ["Pinakamalapit na masjid", "i-tap para makita ang mga masjid na malapit sa iyo."], ["Radyo", "i-tap para tumugtog. Pindutin nang matagal para idagdag sa paborito."], ["Lahat ng serbisyo", "buksan dito ang iba pang serbisyo."], ["Al-Baqiyat As-Salihat", "bilangan ng dhikr, sa pagpindot o sa boses."], ["Banal na Quran", "ang mushaf at ang araw-araw na wird."], ["Oras ng dasal at alerto", "itakda ang alerto ng bawat dasal."], ["Makipag-ugnayan", "magpadala ng mensahe o magdagdag ng masjid."], ["Maligayang pagdating", "payagan ang lokasyon at notipikasyon para sa eksaktong oras at alerto ng adhan."]], "b": ["Susunod", "Laktawan", "Simulan", "Gabay sa app"]}};
+const tt = () => TT[lang] || TT.en;
+// Steps: [element id, needs «كل الخدمات» open]
+const STEPS = [["langBtn",0],["qiblaBtn",0],["hero",0],["goNearest",0],["radioBar",0],["modeBtn",0],
+  ["baqiyatBtn",1],["quranBtn",1],[()=>document.querySelector('[data-fold="timesSec"]'),1],[()=>document.querySelector('[data-fold="conSec"]'),1],[null,0]];
+const css = document.createElement("style");
+css.textContent = `#tourOv{position:fixed;inset:0;z-index:9999;touch-action:none}
+#tourHole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);border:3px solid #E5B321;transition:all .3s ease;pointer-events:none}
+#tourBox{position:fixed;left:14px;right:14px;max-width:460px;margin:0 auto;background:#FFF8E7;color:#0B3D2E;border:2px solid #C9A227;border-radius:18px;padding:16px 16px 12px;box-shadow:0 8px 28px rgba(0,0,0,.35);transition:top .3s ease;font-family:inherit}
+#tourBox b{display:block;font-size:1.2rem;margin-bottom:6px}#tourBox p{margin:0 0 12px;font-size:1.05rem;line-height:1.6}
+#tourBox .tr{display:flex;align-items:center;gap:10px}#tourBox .tn{flex:1;opacity:.7;font-size:.95rem}
+#tourBox button{font:inherit;font-weight:800;font-size:1rem;border-radius:999px;padding:10px 20px;cursor:pointer}
+#tourNext{background:#0F6B4F;color:#fff;border:2px solid #C9A227}#tourSkip{background:transparent;color:#0B3D2E;border:0;text-decoration:underline}`;
+document.head.appendChild(css);
+let i = 0, ov = null, el = null;
+function tgt(s){ const t = s[0]; if (!t) return null; const e = typeof t === "function" ? t() : document.getElementById(t);
+  return e && e.offsetParent !== null ? e : null; }
+function place(){
+  if (!ov) return;
+  const hole = ov.querySelector("#tourHole"), box = ov.querySelector("#tourBox");
+  if (!el){ hole.style.cssText = "left:50%;top:50%;width:0;height:0"; box.style.top = Math.max(20, (innerHeight - box.offsetHeight) / 2) + "px"; return; }
+  const r = el.getBoundingClientRect(), p = 6;
+  Object.assign(hole.style, {left:(r.left-p)+"px", top:(r.top-p)+"px", width:(r.width+2*p)+"px", height:(r.height+2*p)+"px"});
+  const below = r.bottom + p + 14, h = box.offsetHeight;
+  box.style.top = (below + h < innerHeight - 10 ? below : Math.max(10, r.top - p - 14 - h)) + "px";
+}
+function show(){
+  const s = STEPS[i], T = tt();
+  if (s[1] && document.body.classList.contains("drive")) setMode(false);
+  if (!s[1] && !document.body.classList.contains("drive")) setMode(true);
+  el = tgt(s);
+  if (!el && s[0]) { i++; return i < STEPS.length ? show() : end(); }   // button not on this screen: skip it
+  const box = ov.querySelector("#tourBox"), st = T.s[i];
+  box.dir = RTL(lang) ? "rtl" : "ltr";
+  box.innerHTML = `<b></b><p></p><div class="tr"><button id="tourNext" type="button"></button><span class="tn" dir="ltr">${i+1} / ${STEPS.length}</span><button id="tourSkip" type="button"></button></div>`;
+  box.querySelector("b").textContent = st[0]; box.querySelector("p").textContent = st[1];
+  const last = i === STEPS.length - 1;
+  box.querySelector("#tourNext").textContent = last ? T.b[2] : T.b[0];
+  const sk = box.querySelector("#tourSkip"); sk.textContent = T.b[1]; sk.hidden = last;
+  box.querySelector("#tourNext").onclick = () => { if (last) { end(); perms(); } else { i++; show(); } };
+  sk.onclick = end;
+  if (el) { const r = el.getBoundingClientRect(); window.scrollTo({top: Math.max(0, scrollY + r.top - innerHeight / 3), behavior: "smooth"}); }
+  place(); setTimeout(place, 350); setTimeout(place, 700);
+}
+function end(){
+  try { localStorage.setItem("tourDone", "1"); } catch(_){}
+  if (ov) ov.remove(); ov = null; el = null;
+  setMode(true); window.scrollTo({top: 0, behavior: "smooth"});
+}
+function perms(){
+  try { if (typeof locate === "function") locate(); } catch(_){}
+  try { if (!IOS_APP && "Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch(_){}
+}
+window.startTour = function(){
+  if (ov) return; i = 0;
+  ov = document.createElement("div"); ov.id = "tourOv";
+  ov.innerHTML = `<div id="tourHole"></div><div id="tourBox" role="dialog" aria-live="polite"></div>`;
+  document.body.appendChild(ov);
+  try { track("tour_start"); } catch(_){}
+  show();
+};
+addEventListener("resize", place); addEventListener("scroll", place, {passive: true});
+// Replay button in Settings
+const tl = document.querySelector("#setSec .tiles");
+if (tl) { const b = document.createElement("button"); b.className = "tile"; b.type = "button"; b.id = "tourBtn"; b.style.gridColumn = "1/-1";
+  const sp = document.createElement("span"); b.appendChild(sp); tl.appendChild(b);
+  const lbl = () => { sp.textContent = tt().b[3]; }; lbl(); setInterval(lbl, 1500);
+  b.onclick = () => startTour(); }
+// First open only: wait until the page is ready and no window is open
+let done = false; try { done = localStorage.getItem("tourDone") === "1"; } catch(_){}
+if (!done) { let n = 0; const go = () => { n++;
+  const busy = document.querySelector(".modal:not([hidden]), [id$='Modal']:not([hidden])");
+  if (busy && n < 40) return setTimeout(go, 1500);
+  startTour(); }; setTimeout(go, 1800); }
+})();
+</script>
 </body>
 </html>

@@ -2848,7 +2848,9 @@ class MainActivity : Activity() {
         }
         foldSection(home, L.t("تطبيقات ومواقع ننصح بها", "Recommended apps and sites"), recViews)
         // 7. Settings: look, screen and widgets, car connection
-        foldSection(home, L.t("الإعدادات", "Settings"), listOfNotNull(themeV, widgetsBtn, carBoxV))
+        // «شرح التطبيق»: play the first-open guide again
+        val tourBtn = moreBtnTxt(Tour.replayLabel()) { startTour() }
+        foldSection(home, L.t("الإعدادات", "Settings"), listOfNotNull(themeV, widgetsBtn, carBoxV, tourBtn))
         // 8. Contact us: WhatsApp, Telegram, email, then share and QR code, about, privacy
         detach(contactTitle); holder.addView(contactTitle)
         shareRow.findViewById<View>(R.id.tileGcal).let { g -> shareRow.removeView(g); shareRow.addView(g, 0) }
@@ -2969,6 +2971,35 @@ class MainActivity : Activity() {
     /** Hidden box: the prayer settings page waits here when it is not on screen. */
     private var hiddenBox: ViewGroup? = null
 
+
+    /** First-open guide: one button at a time, then the location and notification permissions. */
+    private fun startTour() {
+        fun head(ar: String, en: String): View? = accCards.firstOrNull { it.title == L.t(ar, en) }?.head
+        val steps = listOf(
+            Tour.Step({ findViewById(R.id.btnLang) }, false),
+            Tour.Step({ findViewById(R.id.btnQibla) }, false),
+            Tour.Step({ findViewById(R.id.hero) }, false),
+            Tour.Step({ findViewById(R.id.btnGo) }, false),
+            Tour.Step({ findViewById(R.id.radioBar) }, false),
+            Tour.Step({ findViewById(R.id.btnMode) }, false),
+            Tour.Step({ head("الباقيات الصالحات", "Al-Baqiyat As-Salihat") }, true),
+            Tour.Step({ head("القرآن الكريم", "Holy Quran") }, true),
+            Tour.Step({ head("أوقات الصلاة", "Prayer times") }, true),
+            Tour.Step({ head("تواصل معنا", "Contact us") }, true),
+            Tour.Step({ null }, false))
+        Ga.ev(this, "main", "tour", "start")
+        Tour.start(this, steps, findViewById(R.id.rootScroll), { open ->
+            val drive = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)
+            if (open == drive) setMode(!open)
+        }) { finished -> Ga.ev(this, "main", "tour", if (finished) "done" else "skip"); if (finished) askPermissions() }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Start the guide once, after any permission window has closed
+        if (hasFocus && !Tour.done(this) && !Tour.showing) window.decorView.postDelayed({
+            if (!isFinishing && hasWindowFocus() && !Tour.done(this) && !Tour.showing) startTour() }, 1500)
+    }
 
     private fun setMode(drive: Boolean) {
         getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("drive", drive).apply()
