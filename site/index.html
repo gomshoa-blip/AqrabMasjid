@@ -1754,7 +1754,7 @@ function prayerTimes(lat, lng, labelKey){
       if (nowMode) $("heroLbl").textContent = isJ(cur) ? L().nowT : L().iqAt("").trim();  // «الإقامة» so the big time is clearly the iqama time
       if (nowMode) {
         const ls = curIq - n;
-        if (ls > 0) { box.classList.add("red"); $("cdT").textContent = isJ(cur) ? L().jumuaNow : (lang === "ar" ? "متبقي على الإقامة" : "Iqama in"); $("cdV").innerHTML = isJ(cur) ? "" : hms(ls); }
+        if (ls > 0) { box.classList.add("red"); $("cdT").textContent = isJ(cur) ? L().jumuaNow : (lang === "ar" ? "تقام الصلاة بعد" : "Iqama in"); $("cdV").innerHTML = isJ(cur) ? "" : hms(ls); }
         else { box.classList.add("red"); $("cdT").textContent = L().startedLbl; $("cdV").textContent = ""; }
       } else { $("cdT").textContent = lang === "ar" ? "متبقي على الأذان" : L().adhanH + " · " + L().toAdhan; $("cdV").innerHTML = hms(t - n); }
     }
