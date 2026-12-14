@@ -1680,14 +1680,13 @@ function prayerTimes(lat, lng, labelKey){
   $("calBtn").href = labelKey === "byLoc" ? `/cal/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}` : "/cal/";
   let params;
   params = (adhan.CalculationMethod[mt.m] || adhan.CalculationMethod.MuslimWorldLeague)();
-  if (mt.m === "UmmAlQura") params.rounding = adhan.Rounding.Up; // like the Haram adhan
   const adj = uc.adj || {};
   ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].forEach(k => params.adjustments[k] = +adj[k] || 0);
   if (mt.hanafi) params.madhab = adhan.Madhab.Hanafi;
   const coords = new adhan.Coordinates(lat, lng);
   const now = new Date();
   const make = d => {
-    const pt = new adhan.PrayerTimes(coords, d, params);
+    const pt = AQ_PT(lat, lng, d, params, mt.m === "UmmAlQura");
     // Umm Al-Qura: Isha is 2 hours after Maghrib in Ramadan (90 minutes the rest of the year)
     if (mt.m === "UmmAlQura" && isRamadan(d)) pt.isha = new Date(pt.maghrib.getTime() + (120 + (+adj.isha || 0) - (+adj.maghrib || 0))*60000);
     return pt;
