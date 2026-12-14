@@ -19,6 +19,11 @@
   .ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .ph button{position:relative;min-height:132px;border-radius:18px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:#F8E7B0;font-family:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none}
   .ph button:active{transform:scale(.97)}
+  /* «أذكار أخرى»: longer adhkar, one card per row */
+  h2.sec{font-size:1.2rem;color:#0B3D2E;text-align:center;margin:18px 0 8px;padding-top:12px;border-top:2px dashed #C9A227}
+  .ph.more{grid-template-columns:1fr}
+  .ph.more button{min-height:104px}
+  .ph.more .nm{font-size:1.02rem;line-height:1.5;padding:0 18px}
   .ph .nm{font-weight:800;font-size:1.1rem}
   .ph .n{font:900 2.3rem/1.1 "Courier New",ui-monospace,monospace;color:#FFD54A;direction:ltr}
   .ph small{font-size:.9rem;font-weight:700;opacity:.9}
@@ -94,6 +99,9 @@
   <div class="ph" id="ph"></div>
   <p class="tap" id="tTap"></p>
 
+  <h2 class="sec" id="tMore"></h2>
+  <div class="ph more" id="ph2"></div>
+
   <div class="goal" id="goal"></div>
   <div id="cg" hidden><input id="cgIn" type="number" inputmode="numeric" min="1" max="99999"><button type="button" id="cgOk"></button></div>
 
@@ -118,7 +126,7 @@
 <script>
 // الباقيات الصالحات: 4 cards, each with its own counter (no upper limit; ✓ when the goal is reached),
 // a total of all 4, and a daily history per dhikr. Count by tapping a card or by voice.
-// Voice hears only the 4 adhkar, in any order and any number of times. Other words: nothing is counted or shown.
+// Voice hears only the adhkar on this page, in any order and any number of times. Other words: nothing is counted or shown.
 // Web: SpeechRecognition. Android app: window.AndroidSpeech. iPhone app: window.IOSSpeech.
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -132,10 +140,19 @@ const PH = [
   {k:"h", ar:"الحمد لله",       en:"Alhamdulillah",       re:/الحمد\s*لله/g},
   {k:"t", ar:"لا إله إلا الله", en:"La ilaha illa Allah", re:/لا\s*اله\s*الا\s*الله/g},
   {k:"k", ar:"الله أكبر",       en:"Allahu Akbar",        re:/الله\s*اكبر/g},
+  // «أذكار أخرى» (14 Dec 2026)
+  {k:"a", g:2, ar:"سبحان الله العظيم", en:"SubhanAllahil-Azim", re:/سبحان\s*الله\s*العظيم/g},
+  {k:"i", g:2, ar:"أستغفر الله وأتوب إليه", en:"Astaghfirullah wa atubu ilayh", re:/استغفر\s*الله\s*واتوب\s*اليه/g},
+  {k:"l", g:2, ar:"لا حول ولا قوة إلا بالله", en:"La hawla wa la quwwata illa billah", re:/لا\s*حول\s*ولا\s*قوه\s*الا\s*بالله/g},
+  {k:"y", g:2, ar:"لا إله إلا أنت سبحانك إني كنت من الظالمين", en:"La ilaha illa anta subhanaka inni kuntu minaz-zalimin", re:/لا\s*اله\s*الا\s*انت\s*سبحانك\s*اني\s*كنت\s*من\s*الظالمين/g},
+  {k:"q", g:2, ar:"أستغفر الله الذي لا إله إلا هو الحي القيوم وأتوب إليه", en:"Astaghfirullah alladhi la ilaha illa huwal-Hayyul-Qayyum wa atubu ilayh", re:/استغفر\s*الله\s*الذي\s*لا\s*اله\s*الا\s*هو\s*الحي\s*القيوم(\s*واتوب\s*اليه)?/g},
 ];
+// "سبحان الله العظيم" must not also count as "سبحان الله"
+PH[0].re = /سبحان\s*الله(?!\s*العظيم)/g;
+const ZERO = () => Object.fromEntries(PH.map(p => [p.k, 0]));
 const store = { get(k, d){ try { const v = localStorage.getItem("bq_" + k); return v === null ? d : JSON.parse(v); } catch(_) { return d; } },
                 set(k, v){ try { localStorage.setItem("bq_" + k, JSON.stringify(v)); } catch(_) {} } };
-let counts = Object.assign({s:0,h:0,t:0,k:0}, store.get("counts", {}));
+let counts = Object.assign(ZERO(), store.get("counts", {}));
 let GOAL = store.get("goal", 100);
 let vibOn = store.get("vib", true), sndOn = store.get("snd", false);
 const undoStack = [];
@@ -157,15 +174,16 @@ function addDay(k, n) {
 $("tT").textContent = T("الباقيات الصالحات", "Al-Baqiyat As-Salihat");
 $("tTap").textContent = T("اضغط على البطاقة للعد باللمس، أو شغّل المايك بالأسفل", "Tap a card to count by touch, or turn on the mic below");
 $("totT").textContent = T("مجموع الأذكار", "Total of all adhkar");
+$("tMore").textContent = T("أذكار أخرى", "More adhkar");
 $("undo").textContent = T("↶ تراجع", "↶ Undo");
 $("reset").textContent = T("تصفير العدادات", "Reset counters");
 $("cgOk").textContent = T("تم", "OK"); $("cgIn").placeholder = "1 - 99999";
 $("tdT").textContent = T("إنجاز اليوم", "Today"); $("hBtn").textContent = T("السجل", "History");
 $("toastU").textContent = T("تراجع", "Undo");
-$("micCap").textContent = T("المايك لا يستمع إلا لهذه الأذكار الأربعة فقط", "The mic listens only to these 4 adhkar");
+$("micCap").textContent = T("المايك لا يستمع إلا لأذكار هذه الصفحة فقط", "The mic listens only to the adhkar on this page");
 $("nT").textContent = T("🔒 خصوصيتك محفوظة", "🔒 Your privacy");
-$("nB").textContent = T("عند تشغيل المايك يستمع البرنامج فقط إلى: سبحان الله، الحمد لله، لا إله إلا الله، الله أكبر — بأي ترتيب وبأي عدد — ويضيفها إلى البطاقات. أي كلام آخر لا يُحسب ولا يظهر على الشاشة. لا نسجّل صوتك ولا نحفظه ولا نرسله لأحد.",
-                        "When the mic is on, the app listens only for: SubhanAllah, Alhamdulillah, La ilaha illa Allah, Allahu Akbar — in any order, any number of times — and adds them to the cards. Any other words are not counted or shown. Your voice is not recorded, saved or sent to anyone.");
+$("nB").textContent = T("عند تشغيل المايك يستمع البرنامج فقط إلى أذكار هذه الصفحة: سبحان الله، الحمد لله، لا إله إلا الله، الله أكبر، وأذكار قسم «أذكار أخرى» — بأي ترتيب وبأي عدد — ويضيفها إلى البطاقات. أي كلام آخر لا يُحسب ولا يُعرض. صوتك لا يُسجَّل ولا يُحفظ ولا يُرسل لأي أحد.",
+                        "When the mic is on, the app listens only for the adhkar on this page: SubhanAllah, Alhamdulillah, La ilaha illa Allah, Allahu Akbar, and the «More adhkar» section — in any order, any number of times — and adds them to the cards. Any other words are not counted or shown. Your voice is not recorded, saved or sent to anyone.");
 if (inApp) $("close").href = "#";
 $("close").addEventListener("click", e => { if (inApp) { e.preventDefault(); if (window.AndroidSpeech && AndroidSpeech.close) AndroidSpeech.close(); else history.back(); } });
 
@@ -176,7 +194,7 @@ PH.forEach(p => {
   b.innerHTML = '<i class="ok">✓</i><span class="nm"></span><span class="n">0</span><small></small><span class="bar"><u></u></span>';
   b.querySelector(".nm").textContent = en ? p.en : p.ar;
   b.addEventListener("click", () => add(1, p.k));
-  $("ph").appendChild(b);
+  $(p.g === 2 ? "ph2" : "ph").appendChild(b);
 });
 
 // ---- goal ----
@@ -215,7 +233,7 @@ function roll(v) {
 }
 
 function draw() {
-  document.querySelectorAll("#ph button").forEach(b => {
+  document.querySelectorAll(".ph button").forEach(b => {
     const c = counts[b.dataset.k] || 0;
     b.classList.toggle("full", c >= GOAL);
     b.querySelector(".n").textContent = c;
@@ -224,7 +242,7 @@ function draw() {
   });
   roll(daySum(counts));
   // Android app: show the count in the notification (mic keeps counting when the screen is off)
-  try { if (window.AndroidSpeech && AndroidSpeech.count) AndroidSpeech.count(daySum(counts), PH.map(p => T(p.ar, p.en) + " " + (counts[p.k] || 0)).join(" · ")); } catch(_) {}
+  try { if (window.AndroidSpeech && AndroidSpeech.count) AndroidSpeech.count(daySum(counts), PH.filter(p => !p.g || counts[p.k]).map(p => T(p.ar, p.en) + " " + (counts[p.k] || 0)).join(" · ")); } catch(_) {}
   document.querySelectorAll("#goal button").forEach(b => b.classList.toggle("on", b.id === "gOwn" ? !GOALS.includes(GOAL) : +b.dataset.g === GOAL));
   $("gOwn").textContent = GOALS.includes(GOAL) ? T("عدد آخر", "Other") : T("عدد آخر: ", "Other: ") + GOAL;
   $("vib").textContent = T("الاهتزاز: ", "Vibration: ") + (vibOn ? T("يعمل", "on") : T("متوقف", "off")); $("vib").classList.toggle("on", vibOn);
@@ -246,7 +264,7 @@ function add(n, k) {
   if (vibOn) try { navigator.vibrate && navigator.vibrate(reached ? [200, 100, 200] : 25); } catch(_) {}
   if (sndOn) click();
   draw();
-  const b = document.querySelector('#ph button[data-k="' + k + '"]');
+  const b = document.querySelector('.ph button[data-k="' + k + '"]');
   if (b) { b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
     const pl = document.createElement("i"); pl.className = "plus"; pl.textContent = "+" + n; b.appendChild(pl); setTimeout(() => pl.remove(), 900); }
   if (reached) ev("done_" + k);
@@ -271,7 +289,7 @@ $("reset").addEventListener("click", () => {
   if (!resetAsk) { resetAsk = setTimeout(() => { resetAsk = 0; $("reset").textContent = T("تصفير العدادات", "Reset counters"); }, 3000);
     $("reset").textContent = T("اضغط مرة ثانية للتأكيد", "Tap again to confirm"); return; }
   clearTimeout(resetAsk); resetAsk = 0; $("reset").textContent = T("تصفير العدادات", "Reset counters");
-  undoStack.push({all: Object.assign({}, counts)}); counts = {s:0,h:0,t:0,k:0}; store.set("counts", counts); draw();
+  undoStack.push({all: Object.assign({}, counts)}); counts = ZERO(); store.set("counts", counts); draw();
   $("toastT").textContent = T("تم تصفير العدادات", "Counters reset"); $("toast").hidden = false;
   clearTimeout(toastTm); toastTm = setTimeout(() => $("toast").hidden = true, 5000); ev("reset");
 });
@@ -282,20 +300,21 @@ function drawHist() {
   const ks = Object.keys(days).filter(k => daySum(days[k]) > 0).sort().reverse().slice(0, 30);
   if (!ks.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = T("لا يوجد سجل بعد", "No history yet"); h.appendChild(e); return; }
   const tb = document.createElement("table");
-  const hd = [T("اليوم", "Day")].concat(PH.map(p => en ? p.en : p.ar), [T("المجموع", "Total")]);
+  const P1 = PH.filter(p => !p.g), P2 = PH.filter(p => p.g === 2);
+  const hd = [T("اليوم", "Day")].concat(P1.map(p => en ? p.en : p.ar), [T("أذكار أخرى", "More adhkar"), T("المجموع", "Total")]);
   tb.innerHTML = "<thead><tr>" + hd.map(() => "<th></th>").join("") + "</tr></thead><tbody></tbody>";
   tb.querySelectorAll("th").forEach((th, i) => th.textContent = hd[i]);
   ks.forEach(k => {
     const d = days[k], tr = document.createElement("tr");
     const lbl = k === dayKey() ? T("اليوم", "Today") : new Date(k + "T12:00:00").toLocaleDateString(en ? "en-GB" : "ar-SA-u-ca-gregory-nu-latn", {weekday:"short", day:"numeric", month:"short"});
-    [lbl].concat(PH.map(p => d.x !== undefined && d[p.k] === undefined ? "-" : (d[p.k] || 0)), [daySum(d)]).forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    [lbl].concat(P1.map(p => d.x !== undefined && d[p.k] === undefined ? "-" : (d[p.k] || 0)), [P2.reduce((a, p) => a + (d[p.k] || 0), 0), daySum(d)]).forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
     tb.tBodies[0].appendChild(tr);
   });
   h.appendChild(tb);
 }
 $("hBtn").addEventListener("click", () => { $("hist").hidden = !$("hist").hidden; $("hBtn").classList.toggle("on", !$("hist").hidden); if (!$("hist").hidden) { drawHist(); ev("history"); } });
 
-// ---- voice: the 4 adhkar only, any order, any repeats ----
+// ---- voice: the page's adhkar only, any order, any repeats ----
 function norm(s) {
   return (s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
     .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
