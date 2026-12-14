@@ -137,6 +137,9 @@
   #view.scroll #nextp{display:none}
   #zlbl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 20px;border-radius:14px;font:800 18px system-ui,sans-serif;z-index:9;display:none}
   #list[hidden]{display:none}
+  #qh{flex-basis:100%;width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}
+  #qh small{color:var(--soft);font-weight:700;width:100%}
+  #qh button{border:1px solid var(--line);background:var(--btn);color:var(--btnt);border-radius:999px;padding:5px 12px;font:700 14px system-ui,sans-serif}
   #list{position:fixed;inset:0;background:var(--panel);z-index:6;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 20px}
   #list h2{margin:16px 0 8px;color:var(--green);font-size:18px}
   #tabs{display:flex;gap:6px;margin:4px 0 6px}
@@ -495,6 +498,7 @@
     <button data-t="m">🔖 العلامات</button>
   </div>
   <div id="find"><input id="q" type="search" placeholder="🔍 سورة، أو كلمة، أو آية مثل ٢:٢٥٥" autocomplete="off"><span class="pg"><input id="qp" type="number" inputmode="numeric" min="1" max="604" placeholder="صفحة"><button id="qgo">اذهب</button></span></div>
+  <div id="qh"></div>
 </div>
   <div id="slist"></div>
   <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)</div>
@@ -665,15 +669,21 @@ function lockMsg(){ toast("🔒 الصفحة تتبع التلاوة. أوقف �
 function go(p, force){ p = Math.min(604, Math.max(1, p)); if (p === page) return true; if (!force && locked()) { lockMsg(); return false; } page = p; render(); return true; }
 
 // ---- Night mode ----
-let theme = store.get("qtheme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+// 14 Dec 2026: automatic by default (follows the phone's dark mode); the button goes auto → night → day
+const darkQ = matchMedia("(prefers-color-scheme: dark)");
+let themeMode = store.get("qthemeMode", store.get("qtheme", null) ? store.get("qtheme") : "auto");
+let theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMode;
 function applyTheme(){
+  theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMode;
   document.documentElement.dataset.theme = theme;
-  $("bTheme").textContent = theme === "dark" ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+  $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : theme === "dark" ? "🌙 الوضع: ليلي" : "☀️ الوضع: نهاري";
   $("bDay").textContent = theme === "dark" ? "☀️" : "🌙";
   document.querySelector('meta[name=theme-color]').content = theme === "dark" ? "#111613" : "#FBF7EC";
 }
-$("bTheme").onclick = () => { theme = theme === "dark" ? "light" : "dark"; store.set("qtheme", theme); applyTheme(); };
-$("bDay").onclick = () => $("bTheme").click();
+$("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
+// The moon/sun button switches night/day directly
+$("bDay").onclick = () => { themeMode = theme === "dark" ? "light" : "dark"; store.set("qthemeMode", themeMode); applyTheme(); };
+try { darkQ.addEventListener("change", () => { if (themeMode === "auto") applyTheme(); }); } catch(_) {}
 applyTheme();
 
 // ---- Bookmarks: THREE colored ribbons (red, green, blue) ----
@@ -959,7 +969,7 @@ function fillList(){
   } else { fillMarks($("slist")); return; }
   $("slist").innerHTML = html;
 }
-$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; fillList(); } };
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; fillList(); drawQh(); } };
 $("slist").addEventListener("click", e => {
   const d = e.target.closest("[data-del]");
   if (d) { e.stopPropagation(); removeMark(d.dataset.del); return; }
@@ -1127,9 +1137,26 @@ addEventListener("touchend", e => {
 });
 addEventListener("touchcancel", () => { if (T && T.mode === "turn") endTurn(T.t, T.t.p > 0.5); if (T && T.mode === "pinch") { $("sheet").style.transform = ""; } T = null; });
 addEventListener("keydown", e => { if (locked()) return; if (e.key === "ArrowLeft") turn(1); if (e.key === "ArrowRight") turn(-1); });
-$("bList").onclick = () => { if (tab === "m") tab = "s"; fillList(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
+$("bList").onclick = () => { if (tab === "m") tab = "s"; fillList(); drawQh(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
 $("bMarks").onclick = () => { tab = "m"; fillList(); $("list").hidden = false; };
-$("q").addEventListener("input", fillList);
+$("q").addEventListener("input", () => { fillList(); drawQh(); });
+// 14 Dec 2026: search history (last 8), shown under the search box when it is empty
+let qHist = []; try { qHist = JSON.parse(store.get("qhist", "[]")) || []; } catch(_) {}
+function drawQh(){
+  const box = $("qh"); if (!box) return;
+  box.style.display = tab === "s" && !$("q").value.trim() && qHist.length ? "" : "none";
+  box.innerHTML = '<small>🕘 آخر ما بحثت عنه:</small>' + qHist.map((t, i) => `<button type="button" data-i="${i}"></button>`).join("") + '<button type="button" data-x="1">✕ مسح</button>';
+  box.querySelectorAll("button[data-i]").forEach(b => b.textContent = qHist[+b.dataset.i]);
+}
+$("q").addEventListener("change", () => {
+  const t = $("q").value.trim(); if (t.length < 2) return;
+  qHist = [t].concat(qHist.filter(x => x !== t)).slice(0, 8); store.set("qhist", JSON.stringify(qHist));
+});
+$("qh").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.x) { qHist = []; store.set("qhist", JSON.stringify(qHist)); drawQh(); return; }
+  $("q").value = qHist[+b.dataset.i]; fillList(); drawQh();
+});
 const goPage = () => { const n = +$("qp").value; if (n >= 1 && n <= 604) { go(n); $("list").hidden = true; $("qp").value = ""; } else toast("اكتب رقم صفحة من ١ إلى ٦٠٤"); };
 $("qgo").onclick = goPage;
 $("qp").addEventListener("keydown", e => { if (e.key === "Enter") goPage(); });

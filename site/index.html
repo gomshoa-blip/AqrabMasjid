@@ -371,6 +371,16 @@
   .cGrid .d.h1 i{color:#C9A227;opacity:1;font-weight:800}
   .cGrid .d.today{background:#2ECC8A;color:#06140d}.cGrid .d.today i{color:#06140d;opacity:.9}
   .cLeg{font-size:.75rem;opacity:.7;font-weight:400;margin-top:6px}
+  /* 14 Dec 2026: special days (fasting, Ramadan, Eid) */
+  .cGrid .d{position:relative;cursor:pointer}
+  .cGrid .d.k-eid{background:rgba(201,162,39,.35)}.cGrid .d.k-ram{background:rgba(46,204,138,.22)}
+  .cGrid .d.k-day{box-shadow:inset 0 0 0 2px #C9A227}.cGrid .d.k-white{box-shadow:inset 0 0 0 2px #9FB8C8}
+  .cGrid .d.k-mt::after{content:"";position:absolute;bottom:2px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#C9A227}
+  .cGrid .d.sel{outline:2px solid var(--tx)}
+  .cKeys{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;font-size:.72rem;font-weight:700;margin-top:8px}
+  .cKeys span{display:inline-flex;align-items:center;gap:4px}.cKeys u{display:inline-block;width:12px;height:12px;border-radius:4px}
+  .cInfo{margin-top:8px;font-size:.85rem;font-weight:700;min-height:1.2em}
+  .cSw{margin-top:8px;border:1.5px solid rgba(201,162,39,.6);background:transparent;color:var(--tx);border-radius:999px;padding:5px 14px;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
   .calTile{display:block;text-align:center;font-weight:800;line-height:1.8;padding:14px;border-radius:16px;background:var(--sf);border:1.5px solid rgba(201,162,39,.45);color:var(--tx);text-decoration:none;margin-top:10px}
   .city .chg{color:inherit;font-size:.85em;opacity:.85;text-decoration:underline}
   .tdate{text-align:center;font-weight:800;font-size:.95rem;line-height:1.7;margin:2px 0 6px}
@@ -793,6 +803,9 @@
     <div class="cNav"><button type="button" class="cNb" id="cPrev">‹</button><div><b id="cGT"></b><br><span id="cHT"></span></div><button type="button" class="cNb" id="cNext">›</button></div>
     <div class="cGrid" id="cGrid"></div>
     <div class="cLeg" id="cLeg"></div>
+    <div class="cKeys" id="cKeys"></div>
+    <div class="cInfo" id="cInfo"></div>
+    <button type="button" class="cSw" id="cSw"></button>
   </div>
   <button class="iqpill" id="calTools" type="button" data-ga="hijri_tools" onclick="location.href='/hijri/#tools'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span id="calToolsT"></span></button>
   </div>
@@ -2092,6 +2105,24 @@ function hijriDay(d){ let a = 0; try { a = +localStorage.getItem("hijriAdj") || 
 // Calendar section: the month table shown directly (big number Gregorian, small Hijri)
 let calM = new Date(); calM = new Date(calM.getFullYear(), calM.getMonth(), 1, 12);
 let calKey = "";
+// Special days by Hijri date (+ Monday/Thursday). Eid days are never fasting days.
+function calKinds(hh, wd, a){
+  const k = [], m = hh.m, d = hh.d;
+  const L2 = (ar, en) => a ? ar : en;
+  if ((m === 10 && d === 1) || (m === 12 && d >= 10 && d <= 13)) k.push(["eid", m === 10 ? L2("عيد الفطر", "Eid al-Fitr") : d === 10 ? L2("عيد الأضحى", "Eid al-Adha") : L2("أيام التشريق (لا صيام)", "Days of Tashreeq (no fasting)")]);
+  else {
+    if (m === 9) k.push(["ram", L2("رمضان", "Ramadan")]);
+    if (m === 12 && d === 9) k.push(["day", L2("يوم عرفة: صيامه يكفّر سنتين", "Day of Arafah: fasting it expiates two years")]);
+    if (m === 1 && d === 10) k.push(["day", L2("يوم عاشوراء: صيامه يكفّر سنة", "Ashura: fasting it expiates a year")]);
+    if (m === 1 && d === 9) k.push(["day", L2("تاسوعاء: يُستحب صيامه مع عاشوراء", "Tasu'a: fast it with Ashura")]);
+    if (m === 10 && d >= 2) k.push(["day", L2("ست من شوال (أي ستة أيام من الشهر)", "Six days of Shawwal (any six days)")]);
+    if (m !== 9 && d >= 13 && d <= 15) k.push(["white", L2("الأيام البيض (13 و14 و15)", "White days (13, 14, 15)")]);
+    if (m !== 9 && (wd === 1 || wd === 4)) k.push(["mt", wd === 1 ? L2("صيام الاثنين", "Monday fast") : L2("صيام الخميس", "Thursday fast")]);
+  }
+  return k;
+}
+let calSel = null;
+function calMainH(){ try { return localStorage.getItem("calMain") === "h"; } catch(_) { return false; } }
 function drawCal(force){
   const a = lang === "ar", key = lang + calM.getTime() + new Date().toDateString() + hijriDay(new Date(0)).getTime();
   if (!force && key === calKey) return; calKey = key;
@@ -2107,14 +2138,33 @@ function drawCal(force){
   let h = [...Array(7)].map((_, i) => `<div class="wd">${new Date(2024, 0, 7 + i).toLocaleDateString(loc, {weekday:"short"})}</div>`).join("") + "<div></div>".repeat(calM.getDay());
   for (let i = 1; i <= last.getDate(); i++) {
     const d = new Date(calM.getFullYear(), calM.getMonth(), i, 12), hh = hij(d);
-    h += `<div class="d${d.getTime() === today.getTime() ? " today" : ""}${hh.d === 1 ? " h1" : ""}"><b>${i}</b><i>${hh.d === 1 ? HM[hh.m-1] : num(hh.d)}</i></div>`;
+    const kinds = calKinds(hh, d.getDay(), a), cls = kinds.map(x => " k-" + x[0]).join("");
+    const big = calMainH() ? num(hh.d) : i, small = calMainH() ? i : (hh.d === 1 ? HM[hh.m-1] : num(hh.d));
+    h += `<div class="d${d.getTime() === today.getTime() ? " today" : ""}${hh.d === 1 ? " h1" : ""}${cls}${calSel === d.getTime() ? " sel" : ""}" data-t="${d.getTime()}"><b>${big}</b><i>${small}</i></div>`;
   }
   $("cGrid").innerHTML = h;
   $("cPrev").innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   $("cNext").innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   $("cPrev").setAttribute("aria-label", a ? "الشهر السابق" : "Previous month"); $("cNext").setAttribute("aria-label", a ? "الشهر التالي" : "Next month");
-  $("cLeg").textContent = a ? "الرقم الكبير ميلادي، والصغير هجري" : "Big number: Gregorian · small: Hijri";
+  $("cLeg").textContent = calMainH() ? (a ? "الرقم الكبير هجري، والصغير ميلادي" : "Big number: Hijri · small: Gregorian") : (a ? "الرقم الكبير ميلادي، والصغير هجري" : "Big number: Gregorian · small: Hijri");
+  $("cSw").textContent = calMainH() ? (a ? "اجعل الميلادي هو الكبير" : "Show Gregorian big") : (a ? "اجعل الهجري هو الكبير" : "Show Hijri big");
+  const key2 = [["eid", "rgba(201,162,39,.55)", a ? "عيد" : "Eid"], ["ram", "rgba(46,204,138,.45)", a ? "رمضان" : "Ramadan"], ["day", "transparent;box-shadow:inset 0 0 0 2px #C9A227", a ? "يوم فاضل" : "Special day"], ["white", "transparent;box-shadow:inset 0 0 0 2px #9FB8C8", a ? "الأيام البيض" : "White days"], ["mt", "#C9A227;border-radius:50%;width:7px;height:7px", a ? "الاثنين والخميس" : "Mon & Thu"]];
+  $("cKeys").innerHTML = key2.map(k => `<span><u style="background:${k[1]}"></u>${k[2]}</span>`).join("");
+  if (!calSel) $("cInfo").textContent = a ? "اضغط على أي يوم لمعرفة فضله" : "Tap a day to see what is special about it";
 }
+// Tap a day: both dates and what is special about it
+$("cGrid").addEventListener("click", e => {
+  const el = e.target.closest(".d[data-t]"); if (!el) return;
+  const a = lang === "ar", d = new Date(+el.dataset.t); calSel = +el.dataset.t;
+  const fH = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {day:"numeric", month:"numeric", year:"numeric"});
+  const p = fH.formatToParts(hijriDay(d)), g = t => parseInt(p.find(x => x.type === t).value), hh = {d: g("day"), m: g("month"), y: g("year")};
+  const hs = hijriDay(d).toLocaleDateString(a ? "ar-SA-u-ca-islamic-umalqura-nu-latn" : "en-u-ca-islamic-umalqura", {day:"numeric", month:"long", year:"numeric"});
+  const gs = d.toLocaleDateString(a ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  const ks = calKinds(hh, d.getDay(), a).map(x => x[1]);
+  $("cInfo").textContent = gs + " · " + hs + (ks.length ? " — " + ks.join("، ") : "");
+  document.querySelectorAll("#cGrid .d.sel").forEach(x => x.classList.remove("sel")); el.classList.add("sel");
+});
+$("cSw").onclick = () => { try { localStorage.setItem("calMain", calMainH() ? "g" : "h"); } catch(_){} drawCal(true); };
 $("cPrev").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1, 12); drawCal(true); };
 $("cNext").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1, 12); drawCal(true); };
 setTimeout(() => { try { drawCal(); } catch(_){} }, 0);
