@@ -19,6 +19,8 @@ enum Alerts {
     static func reschedule(nearest: Mosque?) async {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
+        // Old prayer alerts already shown: clear them, so they do not pile up (iPhone and watch)
+        center.removeAllDeliveredNotifications()
         guard Prefs.alertsOn, let loc = Prefs.location else { return }
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
@@ -93,6 +95,9 @@ enum Alerts {
         let final = Array(list.prefix(maxPending))
         for (n, p) in final.enumerated() {
             // Prayer alerts break through Focus and show as a banner on top (Time Sensitive)
+            // App name first, so a smart watch shows which app sent the alert
+            let brand = lang == "en" ? "Aqrab Masjid | " : "أقرب مسجد | "
+            if !p.content.title.hasPrefix(brand) { p.content.title = brand + p.content.title }
             if #available(iOS 15.0, *) { p.content.interruptionLevel = .timeSensitive; p.content.relevanceScore = 1 }
             let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: p.at)
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
