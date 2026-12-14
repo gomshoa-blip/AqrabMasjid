@@ -24,9 +24,11 @@
   .frame{border:3px solid #C9A227;border-radius:24px;padding:12px 10px 14px;margin:14px 0;background:#FFFBF0;box-shadow:0 0 0 4px #F7F1E3,0 0 0 6px rgba(201,162,39,.45)}
   .frame.f2{border-color:#1E8E5A;box-shadow:0 0 0 4px #F7F1E3,0 0 0 6px rgba(30,142,90,.35)}
   h2.sec{font-size:1.2rem;color:#0B3D2E;text-align:center;margin:0 0 10px}
-  .ph.more{grid-template-columns:1fr}
-  .ph.more button{min-height:104px}
-  .ph.more .nm{font-size:1.02rem;line-height:1.5;padding:0 18px}
+  .ph.more button{min-height:132px}
+  .ph.more .nm{font-size:.98rem;line-height:1.45;padding:0 4px}
+  .ph.more button:last-child:nth-child(odd){grid-column:1 / -1}
+  .tot2{display:flex;align-items:center;justify-content:space-between;margin:12px 0 0;padding:10px 16px;border-radius:16px;border:2px solid #1E8E5A;background:linear-gradient(180deg,#13704F,#0B3D2E);color:#F8E7B0;font-weight:800}
+  .tot2 b{font:900 1.8rem/1 "Courier New",ui-monospace,monospace;color:#FFD54A;direction:ltr}
   .ph .nm{font-weight:800;font-size:1.1rem}
   .ph .n{font:900 2.3rem/1.1 "Courier New",ui-monospace,monospace;color:#FFD54A;direction:ltr}
   .ph small{font-size:.9rem;font-weight:700;opacity:.9}
@@ -112,7 +114,7 @@
   <section class="frame f2">
     <h2 class="sec" id="tMore"></h2>
     <div class="ph more" id="ph2"></div>
-    <div class="tot"><p id="totT2"></p><div class="odo" id="odo2"></div></div>
+    <div class="tot2"><span id="totT2"></span><b id="tot2N">0</b></div>
   </section>
 
   <div class="goal" id="goal"></div>
@@ -245,7 +247,7 @@ function roll(v) {
   });
 }
 return roll; }
-const roll1 = Odo($("odo")), roll2 = Odo($("odo2"));
+const roll1 = Odo($("odo")), roll2 = v => $("tot2N").textContent = v;
 const sumOf = g => PH.filter(p => (p.g || 1) === g).reduce((a, p) => a + (counts[p.k] || 0), 0);
 
 function draw() {
@@ -340,10 +342,21 @@ function hitsAll(text) {
   PH.forEach(p => { const m = t.match(p.re); o[p.k] = m ? m.length : 0; });
   return o;
 }
+// Words of each dhikr, to know if the end of a partial result may still grow
+// (e.g. «سبحان الله» may become «سبحان الله العظيم»): those last words wait for more speech or the final result.
+const PW = PH.map(p => norm(p.ar).split(" "));
+function holdTail(t) {
+  const w = t.split(" ");
+  for (let n = Math.min(w.length, 12); n >= 1; n--) {
+    const tail = w.slice(-n);
+    if (PW.some(pw => pw.length > n && tail.every((x, i) => x === pw[i]))) return w.slice(0, -n).join(" ");
+  }
+  return t;
+}
 // Add only what is new since the last partial result of the same speech. Nothing else is shown.
 let ckTm = 0;
-function countNew(text, was) {
-  const h = hitsAll(text); let any = false;
+function countNew(text, was, partial) {
+  const h = hitsAll(partial ? holdTail(norm(text)) : text); let any = false;
   PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0); if (d > 0) { add(d, p.k); was[p.k] = h[p.k]; any = true; } });
   if (any) { const c = $("ck"); c.classList.remove("show"); void c.offsetWidth; c.classList.add("show"); clearTimeout(ckTm); ckTm = setTimeout(() => c.classList.remove("show"), 1200); }
 }
@@ -361,8 +374,10 @@ function setMic() {
 let stTm = 0;
 function err(msg) { $("st").textContent = msg; $("st").classList.add("show"); clearTimeout(stTm); stTm = setTimeout(() => $("st").classList.remove("show"), 5000); }
 
-window.spPartial = t => countNew(t, segSeen);
-window.spFinal = t => { countNew(t, segSeen); segSeen = {}; };
+// If speech ends with no final text, the last partial counts in full (so held words are not lost)
+let lastP = "";
+window.spPartial = t => { lastP = t; countNew(t, segSeen, true); };
+window.spFinal = t => { countNew(t || lastP, segSeen); segSeen = {}; lastP = ""; };
 window.spState = s => {
   if (s === "denied") { listening = false; setMic(); err(T("اسمح للتطبيق باستخدام المايك من الإعدادات.", "Allow the microphone in Settings.")); }
   else if (s === "none") { listening = false; setMic(); err(T("خدمة التعرف على الصوت غير موجودة في جوالك. استخدم اللمس.", "Speech recognition is not available on this phone. Use touch.")); }
@@ -373,7 +388,7 @@ function startWeb() {
   rec = new SR(); rec.lang = "ar-SA"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
   seen = {};
   rec.onresult = e => {
-    for (let i = e.resultIndex; i < e.results.length; i++) { seen[i] = seen[i] || {}; countNew(e.results[i][0].transcript, seen[i]); }
+    for (let i = e.resultIndex; i < e.results.length; i++) { seen[i] = seen[i] || {}; countNew(e.results[i][0].transcript, seen[i], !e.results[i].isFinal); }
   };
   rec.onerror = e => {
     if (e.error === "not-allowed" || e.error === "service-not-allowed") { listening = false; setMic(); err(T("اسمح بالمايك لهذا الموقع ثم حاول مرة أخرى.", "Allow the microphone for this site and try again.")); }
