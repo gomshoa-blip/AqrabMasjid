@@ -200,11 +200,16 @@ class MainActivity : Activity() {
             val home = findViewById<View>(R.id.homeSection)
             fun glide() {
                 val y = if (open) (home.top - dp(12)).coerceAtLeast(0) else 0
-                android.animation.ObjectAnimator.ofInt(sv, "scrollY", y).apply {
-                    duration = 900L
+                // 0.5 s, and the user's own touch stops it (a slow slide looked stuck halfway)
+                val anim = android.animation.ObjectAnimator.ofInt(sv, "scrollY", y).apply {
+                    duration = 500L
                     interpolator = android.view.animation.DecelerateInterpolator(1.6f)
-                    start()
                 }
+                sv.setOnTouchListener { _, ev ->
+                    if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) { anim.cancel(); sv.setOnTouchListener(null) }
+                    false
+                }
+                anim.start()
             }
             sv.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
                 override fun onGlobalLayout() {
