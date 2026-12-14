@@ -5,6 +5,7 @@ import UIKit
 /// and opens Apple's «Now Playing» screen. Same stations and links as the site (RADIOS in site/index.html).
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     private var ui: CPInterfaceController?
+    private weak var carScene: CPTemplateApplicationScene?
     private var list: CPListTemplate?
     private var playing: Int?
 
@@ -30,13 +31,14 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect controller: CPInterfaceController) {
         ui = controller
+        carScene = scene
         RadioBridge.shared.onPlaying = { [weak self] on in
             DispatchQueue.main.async {
                 if !on { self?.playing = nil }
                 self?.refresh()
             }
         }
-        let t = CPListTemplate(title: arabic ? "أقرب مسجد – الإذاعات" : "Aqrab Masjid – Radio", sections: [section()])
+        let t = CPListTemplate(title: arabic ? "أقرب مسجد – الإذاعات" : "Aqrab Masjid – Radio", sections: sections())
         t.tabTitle = arabic ? "الإذاعات" : "Radio"
         list = t
         controller.setRootTemplate(t, animated: false, completion: nil)
@@ -61,7 +63,29 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         return CPListSection(items: items)
     }
 
-    private func refresh() { list?.updateSections([section()]) }
+    private func refresh() { list?.updateSections(sections()) }
+
+    // «أقرب مسجد» row (added 14 Dec 2026 as a TEST): opens Google Maps (or Apple Maps) on the car screen
+    // searching «مسجد». Our CarPlay category is Audio — if Apple App Review rejects this row, delete
+    // mosqueSection() and use `[section()]` again.
+    private func sections() -> [CPListSection] { [mosqueSection(), section()] }
+
+    private func mosqueSection() -> CPListSection {
+        let item = CPListItem(text: arabic ? "أقرب مسجد" : "Nearest mosque",
+                              detailText: arabic ? "يفتح الخريطة ويبحث عن «مسجد»" : "Opens the map and searches «mosque»")
+        item.handler = { [weak self] _, done in self?.openMosques(); done() }
+        return CPListSection(items: [item])
+    }
+
+    private func openMosques() {
+        let q = "مسجد".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        let google = URL(string: "comgooglemaps://?q=\(q)")!
+        let apple = URL(string: "maps://?q=\(q)")!
+        guard let scene = carScene else { return }
+        scene.open(google, options: nil) { ok in
+            if !ok { scene.open(apple, options: nil, completionHandler: nil) }
+        }
+    }
 
     private func play(_ i: Int) {
         let s = stations[i]
