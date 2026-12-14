@@ -312,7 +312,7 @@ struct PrayerLockWidget: Widget {
         StaticConfiguration(kind: "PrayerLock", provider: PrayerProvider()) { LockView(entry: $0) }
             .configurationDisplayName("الصلاة القادمة – شاشة القفل")
             .description("الصلاة القادمة ووقتها على شاشة القفل.")
-            .supportedFamilies([.accessoryRectangular])
+            .supportedFamilies([.accessoryRectangular, .accessoryCircular, .accessoryInline])
     }
 }
 
@@ -421,10 +421,62 @@ struct NearestMosqueWidget: Widget {
     }
 }
 
+// MARK: - «أقرب مسجد» only (14 Dec 2026): one big yellow button, small home + lock-screen circle
+
+struct NearOnlyProvider: TimelineProvider {
+    func placeholder(in context: Context) -> SimpleEntry { SimpleEntry(date: Date()) }
+    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> Void) { completion(SimpleEntry(date: Date())) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<SimpleEntry>) -> Void) {
+        completion(Timeline(entries: [SimpleEntry(date: Date())], policy: .never))
+    }
+}
+
+struct SimpleEntry: TimelineEntry { let date: Date }
+
+struct NearOnlyView: View {
+    @Environment(\.widgetFamily) var family
+    var body: some View {
+        Group {
+            if family == .accessoryCircular {
+                ZStack {
+                    AccessoryWidgetBackground()
+                    VStack(spacing: 0) {
+                        Image(systemName: "mappin.and.ellipse").font(.system(size: 16, weight: .bold))
+                        Text("مسجد").font(W.font(11)).lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                }
+                .widgetBackground(Color.clear)
+            } else {
+                GeometryReader { g in
+                    VStack(spacing: g.size.height * 0.05) {
+                        Text("أقرب مسجد").font(W.font(g.size.height * 0.17)).foregroundColor(W.deep)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                        Image("LogoPin").resizable().scaledToFit().frame(maxHeight: g.size.height * 0.58)
+                            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                    }
+                    .frame(width: g.size.width, height: g.size.height)
+                }
+                .widgetBackground(LinearGradient(colors: [W.yellow, W.orange], startPoint: .top, endPoint: .bottom))
+            }
+        }
+        .widgetURL(Go.list)
+    }
+}
+
+struct NearOnlyWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "NearOnly", provider: NearOnlyProvider()) { _ in NearOnlyView() }
+            .configurationDisplayName("زر أقرب مسجد")
+            .description("ضغطة واحدة تفتح خرائط قوقل على المساجد القريبة.")
+            .supportedFamilies([.systemSmall, .accessoryCircular])
+    }
+}
+
 @main
 struct AqrabWidgets: WidgetBundle {
     var body: some Widget {
         NearestMosqueWidget()
+        NearOnlyWidget()
         PrayerHomeWidget()
         PrayerDayWidget()
         PrayerLockWidget()
