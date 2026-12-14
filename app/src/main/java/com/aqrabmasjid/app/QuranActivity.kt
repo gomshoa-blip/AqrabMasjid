@@ -48,6 +48,8 @@ class QuranActivity : Activity() {
         web.addJavascriptInterface(QuranNet(this, web), "AqrabNet")
         // Reading progress for the khatma widget
         web.addJavascriptInterface(KhatmaBridge(applicationContext), "AqrabWidget")
+        // Daily wird reminder (on/off + time), set from the mushaf page
+        web.addJavascriptInterface(WirdBridge(applicationContext), "AqrabWird")
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): android.webkit.WebResourceResponse? =
                 QuranAudio.local(this@QuranActivity, req.url.toString()) ?: super.shouldInterceptRequest(view, req)
@@ -152,4 +154,10 @@ class QuranNet(private val a: Activity, private val web: WebView) {
             } catch (_: Exception) {}
         }
     }
+}
+
+/** Daily Quran wird reminder: the mushaf page turns it on/off and picks the time ("HH:MM"). */
+class WirdBridge(private val c: Context) {
+    @android.webkit.JavascriptInterface
+    fun set(on: Boolean, time: String) { Gentle.setWird(c, on, time) }
 }

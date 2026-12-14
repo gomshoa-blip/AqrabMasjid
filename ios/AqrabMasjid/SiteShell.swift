@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import UserNotifications
 import CoreLocation
 
 /// iPhone app main screen: shows the full أقرب مسجد site (same design and features as Android).
@@ -103,6 +104,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         cfg.userContentController.add(geo, name: "geo")
         // Prayer alerts planned by the site (same times and settings the user sees on screen)
         cfg.userContentController.add(AlertsBridge(), name: "alerts")
+        // Daily Quran wird reminder (set from the mushaf page)
+        cfg.userContentController.add(WirdBridge(), name: "wird")
         // Radio with Apple's own player (the web player can not play some stations on iPhone)
         cfg.userContentController.add(radio, name: "radio")
         radio.webView = webView
@@ -361,6 +364,33 @@ final class GeoBridge: NSObject, WKScriptMessageHandler, CLLocationManagerDelega
 
 /// The site sends the alert list: {on: Bool, items: [{t: ms, title, body, kind}]}.
 /// We keep it and plan the iPhone alerts from it, so they match the screen exactly.
+/// Daily Quran wird reminder from the mushaf page: {on, t: "HH:MM"}. Repeats every day.
+final class WirdBridge: NSObject, WKScriptMessageHandler {
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let b = message.body as? [String: Any] else { return }
+        UserDefaults.standard.set(b["on"] as? Bool ?? false, forKey: "wird_on")
+        UserDefaults.standard.set(b["t"] as? String ?? "20:00", forKey: "wird_t")
+        Task {
+            if UserDefaults.standard.bool(forKey: "wird_on") { _ = await Alerts.requestPermission() }
+            await WirdBridge.add()
+        }
+    }
+    /// Plan (or remove) the daily reminder. Also called after prayer alerts are re-planned.
+    static func add() async {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: ["quran_wird"])
+        let t = (UserDefaults.standard.string(forKey: "wird_t") ?? "20:00").split(separator: ":").compactMap { Int($0) }
+        guard UserDefaults.standard.bool(forKey: "wird_on"), t.count == 2 else { return }
+        let c = UNMutableNotificationContent()
+        c.title = "📖 وردك اليومي من القرآن"
+        c.body = "«اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه» رواه مسلم"
+        c.sound = .default
+        var d = DateComponents(); d.hour = t[0]; d.minute = t[1]
+        try? await center.add(UNNotificationRequest(identifier: "quran_wird", content: c,
+                                                    trigger: UNCalendarNotificationTrigger(dateMatching: d, repeats: true)))
+    }
+}
+
 final class AlertsBridge: NSObject, WKScriptMessageHandler {
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any] else { return }

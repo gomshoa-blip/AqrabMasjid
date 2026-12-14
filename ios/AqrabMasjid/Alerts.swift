@@ -21,6 +21,7 @@ enum Alerts {
         center.removeAllPendingNotificationRequests()
         // Old prayer alerts already shown: clear them, so they do not pile up (iPhone and watch)
         center.removeAllDeliveredNotifications()
+        await WirdBridge.add()   // keep the daily Quran wird reminder
         guard Prefs.alertsOn, let loc = Prefs.location else { return }
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
