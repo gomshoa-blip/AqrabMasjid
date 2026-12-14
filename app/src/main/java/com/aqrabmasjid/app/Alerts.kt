@@ -42,6 +42,8 @@ object Alerts {
 
     /** Alert sound the user picks. Android fixes the sound per channel, so each choice has its own channel. */
     enum class Tone(val channel: String, val ar: String, val en: String, val raw: Int?) {
+        // Short takbeer from Masjid Al-Haram (Wikimedia Commons, CC) — default at adhan
+        TAKBEER("prayer_takbeer_v1", "🕋 تكبير الحرم (الله أكبر)", "🕋 Haram takbeer (Allahu Akbar)", R.raw.takbeer_makkah),
         SOFT("prayer_soft_v4", "نغمة هادئة", "Soft chime", R.raw.prayer_chime),
         BELL("prayer_bell_v4", "جرس (نغمتين)", "Bell (two notes)", R.raw.prayer_bell),
         BELL1("prayer_bell1_v4", "جرس واحد", "Single bell", R.raw.tone_bell1),
