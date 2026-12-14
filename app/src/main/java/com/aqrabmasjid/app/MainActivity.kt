@@ -232,7 +232,7 @@ class MainActivity : Activity() {
         // Services
         findViewById<View>(R.id.tileQuran).setOnClickListener { startActivity(Intent(this, QuranActivity::class.java)) }
         findViewById<View>(R.id.tileAdhkar).setOnClickListener { startActivity(Intent(this, AdhkarActivity::class.java)) }
-        findViewById<View>(R.id.tileQirat).setOnClickListener { openUrl(Config.QIRAT_URL) }
+        findViewById<View>(R.id.tileQirat).setOnClickListener { openInApp(Config.QIRAT_URL) }
         findViewById<View>(R.id.btnQibla).setOnClickListener { startActivity(Intent(this, QiblaActivity::class.java)) }
         // Support center: WhatsApp help, Telegram channel, report a problem, suggest a feature
         findViewById<View>(R.id.btnWaHelp).setOnClickListener { waHelp() }
@@ -241,7 +241,7 @@ class MainActivity : Activity() {
                 Toast.makeText(this, L.t("قناة التليجرام قريبًا إن شاء الله", "The Telegram channel is coming soon"), Toast.LENGTH_LONG).show()
             else openUrl(Config.TELEGRAM_URL)
         }
-        findViewById<View>(R.id.tileIslam).setOnClickListener { openUrl(Config.DISCOVER_ISLAM_URL) }
+        findViewById<View>(R.id.tileIslam).setOnClickListener { openInApp(Config.DISCOVER_ISLAM_URL) }
         findViewById<View>(R.id.tileShare).setOnClickListener { share() }
         findViewById<View>(R.id.tileGcal).setOnClickListener { startActivity(Intent(this, CalExportActivity::class.java)) }
         findViewById<View>(R.id.btnEmail).setOnClickListener {
@@ -1181,11 +1181,19 @@ class MainActivity : Activity() {
                   else "https://play.google.com/store/search?q=$q&c=apps"
         // Open inside the Play Store app; if it is missing, open the store page in the browser
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(market)).setPackage("com.android.vending")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            // No NEW_TASK flag: Back from the store returns to our app
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(market)).setPackage("com.android.vending"))
         } catch (_: Exception) {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(market))) } catch (_: Exception) { openUrl(web) }
         }
+    }
+
+    /** Opens a web site inside the app (Custom Tab) so Back / X returns to the app. */
+    private fun openInApp(url: String) {
+        try {
+            androidx.browser.customtabs.CustomTabsIntent.Builder().setShowTitle(true).build()
+                .launchUrl(this, Uri.parse(url))
+        } catch (_: Exception) { openUrl(url) }
     }
 
     private fun openUrl(url: String) {

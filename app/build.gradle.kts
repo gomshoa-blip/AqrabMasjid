@@ -53,6 +53,8 @@ android {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
+    // In-app browser for recommended sites (back button returns to the app)
+    implementation("androidx.browser:browser:1.8.0")
     // Android Auto (Car App Library)
     implementation("androidx.car.app:app:1.4.0")
     // Location
