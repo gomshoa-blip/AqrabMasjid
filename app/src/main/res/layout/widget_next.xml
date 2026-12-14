@@ -24,6 +24,20 @@
         android:paddingStart="4dp"
         android:paddingEnd="4dp">
 
+        <!-- 14 Dec 2026: small «الصلاة القادمة» on top -->
+        <TextView
+            android:id="@+id/wTop"
+            android:text="@string/w_next"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="0.8"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#E6FFFFFF" />
+
         <TextView
             android:id="@+id/wName"
             android:text="@string/w_name"

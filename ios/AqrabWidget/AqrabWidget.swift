@@ -125,13 +125,18 @@ private struct NextBlock: View {
     var body: some View {
         GeometryReader { g in
             let h = g.size.height
-            VStack(spacing: h * 0.025) {
-                Text(s.name).font(W.font(h * 0.24)).foregroundColor(nameColor).lineLimit(1).minimumScaleFactor(0.5)
-                Text("الأذان \(PrayerCalc.fmtTime(s.adhan))").font(W.font(h * 0.11)).foregroundColor(.white)
+            VStack(spacing: h * 0.02) {
+                // 14 Dec 2026: small «الصلاة القادمة», prayer name, then adhan time — after the adhan, the iqama time
+                Text("الصلاة القادمة").font(W.font(h * 0.08)).foregroundColor(W.cream.opacity(0.85))
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text(s.name).font(W.font(h * 0.22)).foregroundColor(nameColor).lineLimit(1).minimumScaleFactor(0.5)
+                Text((s.phase == .after ? "الإقامة \(PrayerCalc.fmtTime(s.iqama))" : "الأذان \(PrayerCalc.fmtTime(s.adhan))")
+                     + (Shared.temp(at: s.adhan).map { "  ·  \($0)" } ?? ""))
+                    .font(W.font(h * 0.11)).foregroundColor(.white)
                     .lineLimit(1).minimumScaleFactor(0.6)
                 Text(W.label(s)).font(W.font(h * 0.095)).foregroundColor(W.color(s).opacity(0.95))
                     .lineLimit(1).minimumScaleFactor(0.6)
-                Counter(s: s, size: h * 0.15)
+                Counter(s: s, size: h * 0.14)
             }
             .frame(width: g.size.width, height: h)
         }
@@ -202,7 +207,64 @@ struct PrayerHomeWidget: Widget {
         StaticConfiguration(kind: "PrayerHome", provider: PrayerProvider()) { HomeView(entry: $0) }
             .configurationDisplayName("الصلاة القادمة")
             .description("اسم الصلاة القادمة، والعداد، ووقت الأذان والإقامة.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .supportedFamilies([.systemSmall])
+    }
+}
+
+// MARK: - Whole day widget (14 Dec 2026): today's prayers with adhan and iqama, the coming one highlighted
+
+struct DayView: View {
+    @Environment(\.widgetFamily) var family
+    let entry: PrayerEntry
+    var body: some View {
+        Group {
+            if let s = entry.state {
+                GeometryReader { g in
+                    let rows = CGFloat(max(1, s.today.count)) + 2
+                    let f = min(22, g.size.height / rows * 0.62)
+                    let hasTemp = s.today.contains { Shared.temp(at: $0.adhan) != nil }
+                    VStack(spacing: f * 0.25) {
+                        Text(W.dates(s.adhan)).font(W.font(f * 0.8)).foregroundColor(W.gold)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                        HStack {
+                            Text("الصلاة").frame(maxWidth: .infinity, alignment: .leading)
+                            Text("الأذان").frame(maxWidth: .infinity)
+                            Text("الإقامة").frame(maxWidth: .infinity)
+                            if hasTemp { Text("الحرارة").frame(maxWidth: .infinity) }
+                        }
+                        .font(W.font(f * 0.75)).foregroundColor(W.cream.opacity(0.8)).padding(.horizontal, 8)
+                        ForEach(Array(s.today.enumerated()), id: \.offset) { i, t in
+                            let on = i == s.nextIndex
+                            HStack {
+                                Text(WidgetData.name(t)).frame(maxWidth: .infinity, alignment: .leading)
+                                Text(PrayerCalc.fmtTime(t.adhan)).monospacedDigit().frame(maxWidth: .infinity)
+                                Text(PrayerCalc.fmtTime(t.iqama)).monospacedDigit().frame(maxWidth: .infinity)
+                                if hasTemp { Text(Shared.temp(at: t.adhan) ?? "").monospacedDigit().frame(maxWidth: .infinity) }
+                            }
+                            .font(W.font(f)).lineLimit(1).minimumScaleFactor(0.6)
+                            .foregroundColor(on ? W.deep : W.cream)
+                            .padding(.horizontal, 8).padding(.vertical, f * 0.08)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(on ? W.gold : Color.clear))
+                        }
+                    }
+                    .frame(width: g.size.width, height: g.size.height)
+                }
+            } else {
+                NoPlace()
+            }
+        }
+        .padding(4)
+        .environment(\.layoutDirection, .rightToLeft)
+        .widgetBackground(W.bg)
+    }
+}
+
+struct PrayerDayWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "PrayerDay", provider: PrayerProvider()) { DayView(entry: $0) }
+            .configurationDisplayName("صلوات اليوم")
+            .description("أوقات الأذان والإقامة لكل صلوات اليوم.")
+            .supportedFamilies([.systemMedium, .systemLarge])
     }
 }
 
@@ -364,6 +426,7 @@ struct AqrabWidgets: WidgetBundle {
     var body: some Widget {
         NearestMosqueWidget()
         PrayerHomeWidget()
+        PrayerDayWidget()
         PrayerLockWidget()
     }
 }

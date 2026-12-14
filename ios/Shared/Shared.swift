@@ -11,6 +11,14 @@ enum Shared {
         let k: String      // fajr, dhuhr, asr, maghrib, isha
         let a: Double      // adhan, ms since 1970
         let i: Double      // iqama, ms since 1970
+        var w: String? = nil   // temperature at the adhan, e.g. "24°C" (empty if off)
+    }
+
+    /// Temperature at this adhan, saved by the app (the widget itself never goes to the internet).
+    static func temp(at adhan: Date) -> String? {
+        let ms = adhan.timeIntervalSince1970 * 1000
+        guard let w = siteTimes.first(where: { abs($0.a - ms) < 90_000 })?.w, !w.isEmpty else { return nil }
+        return w
     }
 
     static var siteTimes: [SiteTime] {

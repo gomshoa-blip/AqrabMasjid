@@ -142,14 +142,21 @@ object PrayerWidgets {
         nearestInButton(v, c)
         val n = now(c)
         if (n == null) {
+            v.setViewVisibility(R.id.wTop, View.GONE)
             v.setTextViewText(R.id.wName, L.t("أقرب مسجد", "Aqrab Masjid"))
             v.setTextViewText(R.id.wAdhan, L.t("افتح التطبيق لتحديد موقعك", "Open the app to set your location"))
             v.setViewVisibility(R.id.wLeftLabel, View.GONE)
             v.setViewVisibility(R.id.wChrono, View.GONE)
             return v
         }
+        v.setTextViewText(R.id.wTop, L.t("الصلاة القادمة", "Next prayer"))
         v.setTextViewText(R.id.wName, n.name)
-        v.setTextViewText(R.id.wAdhan, L.t("الأذان ${PrayerCalc.fmtTime(n.adhan)}", "Adhan ${PrayerCalc.fmtTime(n.adhan)}"))
+        // Before the adhan: adhan time. After the adhan: iqama time.
+        val timeLine = if (n.adhan <= System.currentTimeMillis())
+            L.t("الإقامة ${PrayerCalc.fmtTime(n.iqama)}", "Iqama ${PrayerCalc.fmtTime(n.iqama)}")
+        else L.t("الأذان ${PrayerCalc.fmtTime(n.adhan)}", "Adhan ${PrayerCalc.fmtTime(n.adhan)}")
+        val temp = Weather.at(c, n.adhan)
+        v.setTextViewText(R.id.wAdhan, if (temp.isEmpty()) timeLine else "$timeLine  ·  $temp")
         v.setViewVisibility(R.id.wLeftLabel, View.VISIBLE)
         // Before adhan: counts to the adhan (main color). After adhan: counts to the iqama (red).
         // After the iqama: «أقيمت الصلاة» for 10 minutes, then the next prayer.
@@ -203,7 +210,8 @@ object PrayerWidgets {
             v.setViewVisibility(R.id.dChrono, View.GONE)
             return v
         }
-        v.setTextViewText(R.id.dHead, if (n.countTo != null) "${n.name} · ${n.countLabel}" else "${n.name} · ${n.label}")
+        val temp = Weather.at(c, n.adhan).let { if (it.isEmpty()) "" else " · $it" }
+        v.setTextViewText(R.id.dHead, (if (n.countTo != null) "${n.name} · ${n.countLabel}" else "${n.name} · ${n.label}") + temp)
         setChrono(v, R.id.dChrono, n.countTo)
         val nowMs = System.currentTimeMillis()
         v.setTextViewText(R.id.dSub, PrayerCalc.hijriText(nowMs))

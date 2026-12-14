@@ -1454,7 +1454,7 @@ function iosPlan(make, plus){
     const d = new Date(); d.setDate(d.getDate() + i);
     const pt = make(d);
     for (const k of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
-      const t = pt[k]; if (t instanceof Date) times.push({k: k, a: t.getTime(), i: plus(t, k).getTime()});
+      const t = pt[k]; if (t instanceof Date) times.push({k: k, a: t.getTime(), i: plus(t, k).getTime(), w: wAt(t)});
     }
   }
   const msg = {on: iosOn(), items: items.slice(0, 60), times: times}, key = JSON.stringify(msg);
