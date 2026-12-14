@@ -79,19 +79,33 @@ enum PrayerCalc {
         }
     }
 
+    /// Within 40 km of an official Saudi city, use the city point (like the printed Umm Al-Qura calendar).
+    private static let saCities: [(Double, Double)] = [(21.4225,39.8262),(24.4672,39.6111),(24.6877,46.7219),(26.326,43.975),(26.4207,50.0888),(18.2164,42.5053),
+        (28.3835,36.5662),(27.5114,41.7208),(30.9753,41.0381),(16.8892,42.5511),(17.4924,44.1277),(20.0129,41.4677),(29.9697,40.2064),
+        (21.5433,39.1728),(21.2703,40.4158),(25.3833,49.5867),(27.0046,49.646),(24.0895,38.0618),(24.1556,47.3346),(28.4328,45.9708)]
+    static func saPoint(_ lat: Double, _ lng: Double) -> (Double, Double) {
+        var best: (Double, Double)? = nil; var bd = 40.0
+        for c in saCities {
+            let dy = (c.0 - lat) * 111, dx = (c.1 - lng) * 111 * cos(lat * .pi / 180)
+            let dk = (dx * dx + dy * dy).squareRoot(); if dk < bd { bd = dk; best = c }
+        }
+        return best ?? (lat, lng)
+    }
+
     /// Prayer times for the day that contains `day`.
     static func day(lat: Double, lng: Double, day: Date) -> DayTimes? {
         let (m, name) = method(lat: lat, lng: lng)
         var params = m.params
         params.madhab = .shafi
-        // Umm Al-Qura rounds seconds UP, like the Haram adhan (fixes "app 1 min early")
-        if m == .ummAlQura { params.rounding = .up }
+        // Saudi official calendar (14 Dec 2026): nearest-minute rounding and the official city point
+        if m == .ummAlQura { params.rounding = .nearest }
         let ramadan = isRamadan(day)
         // Saudi: in Ramadan, Isha is 2 hours after Maghrib
         if m == .ummAlQura && ramadan { params.ishaInterval = 120 }
 
         let comps = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: day)
-        guard let pt = PrayerTimes(coordinates: Coordinates(latitude: lat, longitude: lng),
+        let pnt = m == .ummAlQura ? saPoint(lat, lng) : (lat, lng)
+        guard let pt = PrayerTimes(coordinates: Coordinates(latitude: pnt.0, longitude: pnt.1),
                                    date: comps, calculationParameters: params) else { return nil }
         let adhans: [(Prayer, Date)] = [(.fajr, pt.fajr), (.dhuhr, pt.dhuhr), (.asr, pt.asr),
                                         (.maghrib, pt.maghrib), (.isha, pt.isha)]

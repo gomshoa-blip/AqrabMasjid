@@ -162,9 +162,24 @@ object PrayerCalc {
         return p to key
     }
 
-    /** Umm Al-Qura rounds seconds UP (the Haram adhan). adhan-java 1.2.1 only rounds to nearest,
-     *  so move 0.125° west (= 30 s later): nearest(t + 30 s) == ceil(t). Fixes "app 1 min early". */
-    private fun roundUpLng(key: String, lng: Double) = if (key == "UMM_AL_QURA") lng - 0.125 else lng
+    /** Saudi official calendar (Umm Al-Qura, 14 Dec 2026): times are for the city, not the exact GPS point.
+     *  Within 40 km of an official city we use the city point; nearest-minute rounding (adhan-java default).
+     *  Sunrise is 70 s earlier (0.2917 deg east) to match the printed Umm Al-Qura calendar. */
+    private val SA_CITIES = arrayOf(
+        doubleArrayOf(21.4225, 39.8262), doubleArrayOf(24.4672, 39.6111), doubleArrayOf(24.6877, 46.7219), doubleArrayOf(26.326, 43.975),
+        doubleArrayOf(26.4207, 50.0888), doubleArrayOf(18.2164, 42.5053), doubleArrayOf(28.3835, 36.5662), doubleArrayOf(27.5114, 41.7208),
+        doubleArrayOf(30.9753, 41.0381), doubleArrayOf(16.8892, 42.5511), doubleArrayOf(17.4924, 44.1277), doubleArrayOf(20.0129, 41.4677),
+        doubleArrayOf(29.9697, 40.2064), doubleArrayOf(21.5433, 39.1728), doubleArrayOf(21.2703, 40.4158), doubleArrayOf(25.3833, 49.5867),
+        doubleArrayOf(27.0046, 49.646), doubleArrayOf(24.0895, 38.0618), doubleArrayOf(24.1556, 47.3346), doubleArrayOf(28.4328, 45.9708))
+    private fun uqPoint(key: String, lat: Double, lng: Double): Coordinates {
+        if (key != "UMM_AL_QURA") return Coordinates(lat, lng)
+        var best: DoubleArray? = null; var bd = 40.0
+        for (c in SA_CITIES) {
+            val dy = (c[0] - lat) * 111; val dx = (c[1] - lng) * 111 * Math.cos(Math.toRadians(lat))
+            val dk = Math.hypot(dx, dy); if (dk < bd) { bd = dk; best = c }
+        }
+        return best?.let { Coordinates(it[0], it[1]) } ?: Coordinates(lat, lng)
+    }
 
     /** Prayer times for the day that contains [dayMillis]. */
     fun day(c: Context, lat: Double, lng: Double, dayMillis: Long): DayTimes {
@@ -178,7 +193,7 @@ object PrayerCalc {
         val date = DateComponents(
             cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH)
         )
-        val pt = PrayerTimes(Coordinates(lat, roundUpLng(key, lng)), date, params)
+        val pt = PrayerTimes(uqPoint(key, lat, lng), date, params)
         val adhans = listOf(
             Prayer.FAJR to pt.fajr, Prayer.DHUHR to pt.dhuhr, Prayer.ASR to pt.asr,
             Prayer.MAGHRIB to pt.maghrib, Prayer.ISHA to pt.isha
@@ -194,7 +209,9 @@ object PrayerCalc {
         val (params, key) = params(c, lat, lng)
         val cal = (viewTz?.let { Calendar.getInstance(it) } ?: Calendar.getInstance()).apply { timeInMillis = dayMillis }
         val date = DateComponents(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
-        return PrayerTimes(Coordinates(lat, roundUpLng(key, lng)), date, params).sunrise.time
+        val p0 = uqPoint(key, lat, lng)
+        val pp = if (key == "UMM_AL_QURA") Coordinates(p0.latitude, p0.longitude + 0.2917) else p0
+        return PrayerTimes(pp, date, params).sunrise.time
     }
 
     /** Today + tomorrow, sorted. */
