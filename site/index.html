@@ -776,6 +776,7 @@
   <button type="button" class="rTog tab c0" data-fold="radSec" aria-expanded="false" aria-controls="radSec"><span id="radT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="rBar st-idle fold" id="radSec" hidden><div class="rList" id="rList"></div><button type="button" class="rMore" id="rMore" data-t="rFavBtn"></button></div>
   <a class="rTog tab c4" id="baqiyatBtn" data-ga="baqiyat_open" href="/baqiyat/"><span id="baqSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="rTog tab c4" id="quranBtn" href="/quran/"><span id="quranSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <button type="button" class="rTog tab c1" data-fold="timesSec" aria-expanded="false" aria-controls="timesSec"><span id="timesSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="timesSec" hidden><div class="card2">
     <div class="times2" id="times"></div>
@@ -784,7 +785,6 @@
   </div></div>
   <button type="button" class="rTog tab c2" data-fold="dkSec" aria-expanded="false" aria-controls="dkSec"><span id="dkSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="dkSec" hidden><div class="tiles2">
-    <a class="dkSq qSq" id="quranBtn" href="/quran/" style="grid-column:1/-1"><span data-t="quranT"></span></a>
     <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
   </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="النوم"><span id="dkSlpT"></span></button><button class="dkSq" type="button" data-dk="الركوب" style="grid-column:1/-1;aspect-ratio:auto;min-height:96px"><span id="dkRideT"></span></button></div></div>
   <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1836,7 +1836,8 @@ function psetTexts(){
   $("calSecT").textContent = a ? "التقويم" : "Calendar";
   $("calToolsT").textContent = a ? "أدوات التقويم" : "Calendar tools";
   $("setT").textContent = a ? "الإعدادات" : "Settings";
-  $("dkSecT").textContent = a ? "القرآن والأذكار" : "Quran and adhkar";
+  $("dkSecT").textContent = X("الأذكار", "Adhkar");
+  $("quranSecT").textContent = X("القرآن الكريم", "Holy Quran");
   $("dkMorT").textContent = a ? "أذكار الصباح" : "Morning";
   $("dkEveT").textContent = a ? "أذكار المساء" : "Evening";
   $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";

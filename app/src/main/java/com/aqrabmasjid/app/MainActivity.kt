@@ -2787,7 +2787,7 @@ class MainActivity : Activity() {
             findViewById<View>(R.id.radioList)?.visibility = View.VISIBLE
             findViewById<View>(R.id.tvStations)?.visibility = View.GONE
             radioCard = foldSection(home, L.t("الإذاعات", "Radio"), listOf(rs)) }
-        // 3. Quran and adhkar: the Quran, then morning, evening, after prayer
+        // Adhkar: morning, evening, after prayer (Quran is its own section)
         findViewById<View>(R.id.tileAdhkar)?.visibility = View.GONE
         fun dk(label: String, tab: Int) = TextView(this).apply {
             text = label; textSize = 19f; typeface = clearFont; gravity = android.view.Gravity.CENTER
@@ -2809,13 +2809,17 @@ class MainActivity : Activity() {
         // Tap the title to open the page directly (no inner button)
         foldSection(home, L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), emptyList()).head.setOnClickListener {
             Ga.ev(this@MainActivity, "main", "baqiyat", "tap"); startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java)) }
-        // 3. Prayer times
+        // 3. Holy Quran: own section (tap the title to open the mushaf directly)
+        detach(quranRow)
+        foldSection(home, L.t("القرآن الكريم", "Holy Quran"), emptyList()).head.setOnClickListener {
+            Ga.ev(this@MainActivity, "main", "quran", "tap"); startActivity(Intent(this@MainActivity, QuranActivity::class.java)) }
+        // 4. Prayer times
         foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes))
         val sq = dp(140)
         fun dkRow(a: View, b: View) = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
             addView(a, LinearLayout.LayoutParams(0, sq, 1f).also { it.marginEnd = dp(5) })
             addView(b, LinearLayout.LayoutParams(0, sq, 1f).also { it.marginStart = dp(5) }) }
-        val dkSec = foldSection(home, L.t("القرآن والأذكار", "Quran and adhkar"), listOf(quranRow,
+        val dkSec = foldSection(home, L.t("الأذكار", "Adhkar"), listOf(
             dkRow(dk(L.t("أذكار الصباح", "Morning adhkar"), 0), dk(L.t("أذكار المساء", "Evening adhkar"), 1)),
             dkRow(dk(L.t("أذكار بعد الصلاة", "After prayer"), 2), dk(L.t("أذكار النوم", "Sleep adhkar"), 4)),
             dk(L.t("دعاء الركوب", "Riding dua"), 3).also { it.minHeight = dp(96); it.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) } }))
