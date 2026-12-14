@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aqrab Masjid</string>
+    <string name="widget_next_name">Susunod na salah</string>
+    <string name="widget_day_name">Mga salah ngayon</string>
+    <string name="widget_next_desc">Susunod na salah, natitirang oras at button ng pinakamalapit na masjid</string>
+    <string name="widget_day_desc">Limang salah ngayon, naka-highlight ang susunod</string>
+    <string name="w_label">Susunod na salah</string>
+    <string name="w_next">Susunod na salah</string>
+    <string name="w_name">Asr</string>
+    <string name="w_times">Adhan 3:15 · Iqama 3:35</string>
+    <string name="w_left">natitira</string>
+    <string name="w_go">🕌 Pinakamalapit na masjid</string>
+    <string name="widget_mini_name">Susunod na salah – maliit</string>
+    <string name="widget_strip_name">Ngayon – strip</string>
+    <string name="widget_mini_desc">Susunod na salah at counter</string>
+    <string name="widget_strip_desc">Limang salah sa isang hilera</string>
+</resources>
