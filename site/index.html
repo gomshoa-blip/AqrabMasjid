@@ -1685,7 +1685,7 @@ function prayerTimes(lat, lng, labelKey){
   const coords = new adhan.Coordinates(lat, lng);
   const now = new Date();
   const make = d => {
-    const pt = mt.m === "UmmAlQura" ? AQ_UQ_PT(lat, lng, d, params) : new adhan.PrayerTimes(coords, d, params);
+    const pt = AQ_PT(lat, lng, d, params, mt.m === "UmmAlQura");
     // Umm Al-Qura: Isha is 2 hours after Maghrib in Ramadan (90 minutes the rest of the year)
     if (mt.m === "UmmAlQura" && isRamadan(d)) pt.isha = new Date(pt.maghrib.getTime() + (120 + (+adj.isha || 0) - (+adj.maghrib || 0))*60000);
     return pt;
