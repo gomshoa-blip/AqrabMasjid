@@ -26,7 +26,8 @@ object L {
         "sw" to "Kiswahili",
         "fa" to "فارسی",
         "ms" to "Bahasa Melayu",
-        "ha" to "Hausa"
+        "ha" to "Hausa",
+        "fil" to "Filipino"
     )
 
     /** Short code shown on the language button. */
@@ -43,7 +44,7 @@ object L {
 
     /** Urdu and Bengali letters are not in our Arabic font, so those use the phone's font. */
     val systemFont: Boolean get() = lang == "ur" || lang == "bn" || lang == "tr" || lang == "fr" || lang == "it" || lang == "es" ||
-        lang == "ru" || lang == "sw" || lang == "fa" || lang == "ms" || lang == "ha"
+        lang == "ru" || lang == "sw" || lang == "fa" || lang == "ms" || lang == "ha" || lang == "fil"
 
     fun init(c: Context) {
         val v = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("lang", "ar") ?: "ar"
@@ -59,7 +60,7 @@ object L {
     fun name(code: String = lang): String = LANGS.firstOrNull { it.first == code }?.second ?: code
 
     private fun idx(): Int = when (lang) { "ur" -> 0; "id" -> 1; "bn" -> 2; "tr" -> 3; "fr" -> 0; "it" -> 1; "es" -> 2;
-        "ru" -> 0; "sw" -> 1; "fa" -> 2; "ms" -> 3; "ha" -> 4; else -> -1 }
+        "ru" -> 0; "sw" -> 1; "fa" -> 2; "ms" -> 3; "ha" -> 4; "fil" -> 5; else -> -1 }
 
     private val latin: Boolean get() = lang == "fr" || lang == "it" || lang == "es"
     /** Russian, Swahili, Persian, Malay: texts in Tr3.MAP. */
@@ -75,6 +76,7 @@ object L {
         val i = idx()
         if (i < 0) return english
         if (lang == "ha") return Tr4.MAP[english] ?: fromHa(english) ?: english
+        if (lang == "fil") return Tr5.MAP[english] ?: fromFil(english) ?: english
         if (third) return Tr3.MAP[english]?.get(i) ?: fromTemplate(english, i, templates3) ?: english
         val map = if (latin) Tr2.MAP else Tr.MAP
         return map[english]?.get(i) ?: fromTemplate(english, i, if (latin) templates2 else templates) ?: english
@@ -94,6 +96,8 @@ object L {
     private val templates3: List<Pair<Regex, Array<String>>> by lazy { build(Tr3.MAP) }
     private val templatesHa: List<Pair<Regex, Array<String>>> by lazy { build(Tr4.MAP.mapValues { arrayOf(it.value) }) }
     private fun fromHa(s: String): String? = fromTemplate(s, 0, templatesHa)
+    private val templatesFil: List<Pair<Regex, Array<String>>> by lazy { build(Tr5.MAP.mapValues { arrayOf(it.value) }) }
+    private fun fromFil(s: String): String? = fromTemplate(s, 0, templatesFil)
 
     private fun fromTemplate(s: String, i: Int, list: List<Pair<Regex, Array<String>>>): String? {
         for ((re, v) in list) {
@@ -120,6 +124,7 @@ object L {
         "fa" -> Locale("fa")
         "ms" -> Locale("ms")
         "ha" -> Locale("ha")
+        "fil" -> Locale("fil", "PH")
         else -> Locale.forLanguageTag("ar-SA-u-nu-latn") // Arabic words, 0-9 digits
     }
 
@@ -138,6 +143,7 @@ object L {
         "fa" -> "fa"
         "ms" -> "ms"
         "ha" -> "ha"
+        "fil" -> "fil"
         else -> "en"
     }
 
