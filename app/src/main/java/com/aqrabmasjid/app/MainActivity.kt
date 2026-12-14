@@ -88,7 +88,16 @@ class MainActivity : Activity() {
     }
 
     /** Sets text only when it changed (avoids redrawing the screen for nothing). */
-    private fun setIf(tv: TextView, s: String) { if (tv.text.toString() != s) tv.text = s }
+    private fun setIf(tv: TextView, s: String) {
+        if (tv.text.toString() == s) return
+        // Countdown box: label on line 1, a bigger clock on line 2 (one line was too long and cut the clock off)
+        val nl = s.indexOf('\n')
+        if (::tvCountdown.isInitialized && tv === tvCountdown && nl > 0) {
+            val sp = android.text.SpannableString(s)
+            sp.setSpan(android.text.style.RelativeSizeSpan(1.5f), nl + 1, s.length, 0)
+            tv.text = sp
+        } else tv.text = s
+    }
 
     private lateinit var tvHijri: TextView
     private lateinit var tvWeekday: TextView
@@ -958,7 +967,7 @@ class MainActivity : Activity() {
         tvHeroAdhan.setTextColor(0xFFF6D46B.toInt())
         info.addView(nameRow, 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap).also { it.topMargin = dp(10) })
         tvCountdown = TextView(this).apply {
-            gravity = android.view.Gravity.CENTER; textSize = 21f; maxLines = 1
+            gravity = android.view.Gravity.CENTER; textSize = 21f; maxLines = 2
             typeface = tvHeroLabel.typeface; setTypeface(typeface, Typeface.BOLD)
             setPadding(dp(10), dp(8), dp(10), dp(8))
         }
@@ -1089,14 +1098,14 @@ class MainActivity : Activity() {
         if (!st.isCurrent) {
             setIf(tvHeroLabel, L.t("الصلاة القادمة", "Next prayer"))
             cdStyle(false)
-            setIf(tvCountdown, L.t("متبقي على الأذان", "Time to adhan") + "    " + lrm(CountdownRing.clock(t.adhan - now)))
+            setIf(tvCountdown, L.t("متبقي على الأذان", "Time to adhan") + "\n" + lrm(CountdownRing.clock(t.adhan - now)))
         } else {
             val toIq = t.iqama - now
             setIf(tvHeroLabel, L.t("دخل وقت صلاة", "It is now time for"))
             cdStyle(true)
             setIf(tvCountdown, when {
                 t.isJumuah -> L.t("خطبة الجمعة", "Jumuah khutbah")
-                toIq > 0 -> L.t("تبقى على إقامة صلاة ${t.pname}", "Time to iqama") + "    " + lrm(CountdownRing.clock(toIq))
+                toIq > 0 -> L.t("تبقى على إقامة صلاة ${t.pname}", "Time to iqama") + "\n" + lrm(CountdownRing.clock(toIq))
                 else -> L.t("أقيمت الصلاة", "Prayer has started")
             })
         }
