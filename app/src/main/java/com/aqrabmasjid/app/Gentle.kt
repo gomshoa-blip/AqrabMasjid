@@ -76,6 +76,10 @@ object Gentle {
     fun thirdMin(c: Context) = sp(c).getInt("g_third_min", 0)
     fun setThirdMin(c: Context, m: Int) { sp(c).edit().putInt("g_third_min", m).apply(); schedule(c) }
     fun set(c: Context, key: String, on: Boolean) { sp(c).edit().putBoolean(key, on).apply(); schedule(c) }
+    /** Daily Quran wird reminder (set from the mushaf page). */
+    fun wirdOn(c: Context) = sp(c).getBoolean("g_wird", false)
+    fun wirdTime(c: Context) = sp(c).getString("g_wird_t", "20:00") ?: "20:00"
+    fun setWird(c: Context, on: Boolean, t: String) { sp(c).edit().putBoolean("g_wird", on).putString("g_wird_t", t).apply(); schedule(c) }
     fun setDailyTime(c: Context, t: String) { sp(c).edit().putString("g_daily_t", t).apply(); schedule(c) }
 
     private fun pi(c: Context, kind: String, code: Int) = PendingIntent.getBroadcast(c, code,
@@ -86,8 +90,8 @@ object Gentle {
         val app = c.applicationContext
         val am = app.getSystemService(AlarmManager::class.java)
         val now = System.currentTimeMillis()
-        val pd = pi(app, "daily", 120); val pu = pi(app, "duha", 121); val pf = pi(app, "frihour", 122); val pt = pi(app, "third", 123)
-        listOf(pd, pu, pf, pt).forEach { am.cancel(it) }
+        val pd = pi(app, "daily", 120); val pu = pi(app, "duha", 121); val pf = pi(app, "frihour", 122); val pt = pi(app, "third", 123); val pw = pi(app, "wird", 124)
+        listOf(pd, pu, pf, pt, pw).forEach { am.cancel(it) }
         fun at(t: Long, p: PendingIntent) = am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p)
         if (dailyOn(app)) {
             val (h, m) = dailyTime(app).split(":").map { it.toIntOrNull() ?: 10 }
@@ -95,6 +99,13 @@ object Gentle {
                 set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, m); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
                 if (timeInMillis <= now + 2_000) add(Calendar.DAY_OF_MONTH, 1)
             }.timeInMillis, pd)
+        }
+        if (wirdOn(app)) {
+            val (h, m) = wirdTime(app).split(":").map { it.toIntOrNull() ?: 20 }
+            at(Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, m); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                if (timeInMillis <= now + 2_000) add(Calendar.DAY_OF_MONTH, 1)
+            }.timeInMillis, pw)
         }
         val (lat, lng) = Prefs.location(app) ?: return
         val day = 24 * 60 * MIN
@@ -138,10 +149,13 @@ object Gentle {
             "third" -> L.t("🌙 قيام الليل", "🌙 Night prayer (Qiyam)") to
                 L.t("«ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر، يقول: من يدعوني فأستجيب له» رواه البخاري ومسلم",
                     "“Our Lord descends every night to the lowest heaven when the last third of the night remains, saying: Who calls on Me, that I may answer him?” (Bukhari, Muslim)")
+            "wird" -> L.t("📖 وردك اليومي من القرآن", "📖 Your daily Quran reading") to
+                L.t("«اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه» رواه مسلم",
+                    "“Read the Quran, for it will come on the Day of Resurrection as an intercessor for its companions.” (Muslim)")
             else -> L.t("🌿 تذكير لطيف", "🌿 A gentle reminder") to (text(it) + "\n" + source(it))
         }
         Alerts.createChannel(c)
-        val open = PendingIntent.getActivity(c, 207, Intent(c, MainActivity::class.java),
+        val open = PendingIntent.getActivity(c, 207, Intent(c, if (kind == "wird") QuranActivity::class.java else MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val xt = Prefs.extraTone(c, if (kind == "third") "third" else "duha")
         val n = NotificationCompat.Builder(c, if (kind == "duha" || kind == "third") Alerts.channelFor(c, false, xt ?: Alerts.tone(c)) else Alerts.channelFor(c))
@@ -153,7 +167,7 @@ object Gentle {
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .setTimeoutAfter(if (kind == "frihour") 60 * MIN else 3 * 60 * MIN)
             .build()
-        val id = when (kind) { "duha" -> 341; "frihour" -> 342; "third" -> 343; else -> 340 }
+        val id = when (kind) { "duha" -> 341; "frihour" -> 342; "third" -> 343; "wird" -> 344; else -> 340 }
         try { NotificationManagerCompat.from(c).notify(id, n) } catch (_: SecurityException) {}
     }
 }
