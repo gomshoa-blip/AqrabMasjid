@@ -49,6 +49,17 @@ jobs:
             CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER archive > archive.log 2>&1 || { tail -n 60 archive.log; exit 1; }
           tail -n 5 archive.log
 
+      # The archive is not signed, so it carries no entitlements (CarPlay, app group, time-sensitive).
+      # Sign it locally with them; the export step keeps them when it signs for the App Store.
+      - name: Add entitlements to the archive
+        working-directory: ios
+        run: |
+          APP=build/AqrabMasjid.xcarchive/Products/Applications/AqrabMasjid.app
+          for f in "$APP"/Frameworks/*; do [ -e "$f" ] && codesign -f -s - "$f"; done
+          for x in "$APP"/PlugIns/*.appex; do [ -e "$x" ] && codesign -f -s - --entitlements AqrabWidget/AqrabWidget.entitlements "$x"; done
+          codesign -f -s - --entitlements AqrabMasjid/AqrabMasjid.entitlements "$APP"
+          codesign -d --entitlements - "$APP"
+
       - name: Make the .ipa
         working-directory: ios
         run: |
@@ -67,6 +78,9 @@ jobs:
             -authenticationKeyPath ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
             -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
             -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+          # Show what the App Store build is allowed to do (CarPlay must be here)
+          mkdir -p /tmp/ipa && unzip -q -o build/ipa/*.ipa -d /tmp/ipa
+          codesign -d --entitlements - /tmp/ipa/Payload/*.app
 
       - name: Upload to TestFlight
         run: |
