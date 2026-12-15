@@ -56,8 +56,11 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     private func recCommand(_ cmd: String, _ body: [String: Any]) {
         switch cmd {
         case "recStart":
-            guard player != nil, live, idx < urls.count else { recReply("fail"); return }
-            rec.start(url: urls[idx], station: body["st"] as? String ?? "radio")
+            guard player != nil, !urls.isEmpty else { recReply("fail:off"); return }
+            // the link that plays now first, then the backups
+            let i = min(idx, urls.count - 1)
+            rec.start(urls: [urls[i]] + urls.enumerated().filter { $0.offset != i }.map { $0.element },
+                      station: body["st"] as? String ?? "radio")
         case "recStop": rec.finish()
         case "recPlay":
             guard let n = body["n"] as? String else { return }
@@ -240,21 +243,39 @@ final class RadioClipRecorder: NSObject, URLSessionDataDelegate {
     private var bytes = 0
     private var limit: Timer?
 
-    func start(url: URL, station st: String) {
-        guard !on else { return }
+    private var links: [URL] = []
+    private var linkI = 0
+
+    func start(urls: [URL], station st: String) {
+        guard !on, !urls.isEmpty else { return }
+        links = urls; linkI = 0
         station = st.filter { $0.isLetter || $0.isNumber }
         let f = Self.dir.appendingPathComponent("rec_now.part")
         try? FileManager.default.removeItem(at: f)
         FileManager.default.createFile(atPath: f.path, contents: nil)
-        guard let h = try? FileHandle(forWritingTo: f) else { onChange?("fail"); return }
+        guard let h = try? FileHandle(forWritingTo: f) else { onChange?("fail:file"); return }
         out = h; part = f; bytes = 0; ext = "mp3"
         on = true; startedAt = Date().timeIntervalSince1970 * 1000
-        let s = URLSession(configuration: .default, delegate: self, delegateQueue: OperationQueue.main)
-        session = s
-        s.dataTask(with: url).resume()
+        connect()
         limit = Timer.scheduledTimer(withTimeInterval: Self.maxSeconds, repeats: false) { [weak self] _ in self?.finish() }
         onChange?(nil)
     }
+
+    /// Open the stream. Like a browser, so old Shoutcast servers answer HTTP (not "ICY", which iOS refuses).
+    private func connect() {
+        session?.invalidateAndCancel()
+        let cfg = URLSessionConfiguration.default
+        cfg.timeoutIntervalForRequest = 20
+        let s = URLSession(configuration: cfg, delegate: self, delegateQueue: OperationQueue.main)
+        session = s
+        var r = URLRequest(url: links[linkI])
+        r.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", forHTTPHeaderField: "User-Agent")
+        r.setValue("0", forHTTPHeaderField: "Icy-MetaData")
+        r.setValue("*/*", forHTTPHeaderField: "Accept")
+        s.dataTask(with: r).resume()
+    }
+
+    private var why = ""
 
     /// Stop and keep the file (nothing is kept if almost nothing was recorded).
     func finish() {
@@ -264,7 +285,8 @@ final class RadioClipRecorder: NSObject, URLSessionDataDelegate {
         session?.invalidateAndCancel(); session = nil
         try? out?.close(); out = nil
         let secs = Int((Date().timeIntervalSince1970 * 1000 - startedAt) / 1000)
-        var msg: String? = "fail"
+        var msg: String? = "fail:" + (why.isEmpty ? "short" : why)
+        why = ""
         if let p = part, bytes > 16_000, secs >= 2 {
             let name = "rec_\(Int64(startedAt))_\(secs)_\(station).\(ext)"
             try? FileManager.default.moveItem(at: p, to: Self.dir.appendingPathComponent(name))
@@ -277,18 +299,26 @@ final class RadioClipRecorder: NSObject, URLSessionDataDelegate {
 
     func urlSession(_ s: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        guard s === session else { completionHandler(.cancel); return }
+        if let h = response as? HTTPURLResponse, !(200...299).contains(h.statusCode) {
+            why = "http\(h.statusCode)"; completionHandler(.cancel); return
+        }
         let t = (response.mimeType ?? "").lowercased()
         if t.contains("aac") || t.contains("mp4") { ext = "aac" }
         completionHandler(.allow)
     }
 
     func urlSession(_ s: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard on, let h = out else { return }
+        guard on, s === session, let h = out else { return }
         h.write(data); bytes += data.count
     }
 
     func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        if on { finish() }     // the stream dropped: keep what we have
+        guard on, s === session else { return }     // an old link we closed
+        // Nothing came from this link: try the next one before giving up
+        if bytes == 0, linkI + 1 < links.count { linkI += 1; why = ""; connect(); return }
+        if bytes == 0, why.isEmpty { why = "net" + ((error as NSError?).map { String($0.code) } ?? "") }
+        finish()               // the stream dropped: keep what we have
     }
 
     static func files() -> [URL] {

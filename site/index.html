@@ -3104,7 +3104,7 @@ function recDraw(){
 window.rRecNative = o => {
   recOn = !!o.on; recAt = o.at || 0; recClips = o.list || []; recPlayN = o.playing || null;
   if (o.msg === "saved") toast(X("تم حفظ التسجيل في «تسجيلاتي»", "Saved in My clips"));
-  if (o.msg === "fail") toast(X("تعذر التسجيل. تأكد من الإنترنت", "Could not record. Check the internet"));
+  if (o.msg && o.msg.indexOf("fail") === 0) toast(X("تعذر التسجيل. تأكد من الإنترنت", "Could not record. Check the internet") + " (" + o.msg.slice(5) + ")");
   clearInterval(recT); recT = recOn ? setInterval(recDraw, 1000) : null;
   rRecText(); recDraw();
 };
