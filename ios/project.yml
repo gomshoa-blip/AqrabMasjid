@@ -72,6 +72,19 @@ targets:
         BGTaskSchedulerPermittedIdentifiers: [com.aqrabmasjid.refresh]
         NSAppTransportSecurity:
           NSAllowsArbitraryLoadsForMedia: true
+          NSExceptionDomains:
+            radiojar.com:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+            radioca.st:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+            qurango.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+            mp3quran.net:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
 
   # Home-screen and lock-screen widgets
   AqrabWidget:
