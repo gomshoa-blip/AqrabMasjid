@@ -1,203 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Wide light widget: today's five prayers in one row, the coming one in green. -->
+<!-- Five prayers side by side (15 Dec 2026): title row (app name + dates), then name, adhan under it, iqama under it.
+     Always right to left: Fajr is first on the right. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/sRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_light_bg"
-    android:gravity="center"
+    android:background="@drawable/widget_bg"
     android:layoutDirection="rtl"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:padding="6dp">
 
-    <LinearLayout
-        android:id="@+id/sCol0"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        
-        android:background="@drawable/widget_row_off"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="2dp">
-
-        <TextView
-            android:id="@+id/sName0"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#1B1606"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/sTime0"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="16sp"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#0F6B4F"
-            android:textStyle="bold" />
+    <!-- Title: logo + app name on the right, Hijri and Gregorian date in the same row -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="6dp" android:paddingEnd="6dp">
+        <ImageView android:layout_width="18dp" android:layout_height="match_parent" android:src="@drawable/ic_logo_pin" android:scaleType="fitCenter" />
+        <TextView android:id="@+id/sTitle" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:autoSizeMaxTextSize="17sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" android:layout_marginStart="5dp"
+            android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textStyle="bold" android:text="@string/w_go" />
+        <TextView android:id="@+id/sDate" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2.1"
+            android:autoSizeMaxTextSize="14sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="end|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/sCol1"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_marginStart="4dp"
-        android:background="@drawable/widget_row_off"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="2dp">
-
-        <TextView
-            android:id="@+id/sName1"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#1B1606"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/sTime1"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="16sp"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#0F6B4F"
-            android:textStyle="bold" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3.2"
+        android:layout_marginTop="2dp" android:orientation="horizontal">
+        <!-- Row names -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.8"
+            android:gravity="center" android:orientation="vertical" android:padding="2dp">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1" />
+            <TextView android:id="@+id/sAdhanLabel" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="13sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" android:text="الأذان" />
+            <TextView android:id="@+id/sIqamaLabel" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="13sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" android:text="الإقامة" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/sCol0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="2dp" android:background="@drawable/widget_row_off" android:gravity="center" android:orientation="vertical" android:padding="2dp">
+            <TextView android:id="@+id/sName0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1"
+            android:autoSizeMaxTextSize="18sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textStyle="bold" android:text="الفجر" />
+            <TextView android:id="@+id/sTime0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFD43B" android:textStyle="bold" />
+            <TextView android:id="@+id/sIqama0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/sCol1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="2dp" android:background="@drawable/widget_row_off" android:gravity="center" android:orientation="vertical" android:padding="2dp">
+            <TextView android:id="@+id/sName1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1"
+            android:autoSizeMaxTextSize="18sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textStyle="bold" android:text="الظهر" />
+            <TextView android:id="@+id/sTime1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFD43B" android:textStyle="bold" />
+            <TextView android:id="@+id/sIqama1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/sCol2" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="2dp" android:background="@drawable/widget_row_off" android:gravity="center" android:orientation="vertical" android:padding="2dp">
+            <TextView android:id="@+id/sName2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1"
+            android:autoSizeMaxTextSize="18sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textStyle="bold" android:text="العصر" />
+            <TextView android:id="@+id/sTime2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFD43B" android:textStyle="bold" />
+            <TextView android:id="@+id/sIqama2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/sCol3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="2dp" android:background="@drawable/widget_row_off" android:gravity="center" android:orientation="vertical" android:padding="2dp">
+            <TextView android:id="@+id/sName3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1"
+            android:autoSizeMaxTextSize="18sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textStyle="bold" android:text="المغرب" />
+            <TextView android:id="@+id/sTime3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFD43B" android:textStyle="bold" />
+            <TextView android:id="@+id/sIqama3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/sCol4" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="2dp" android:background="@drawable/widget_row_off" android:gravity="center" android:orientation="vertical" android:padding="2dp">
+            <TextView android:id="@+id/sName4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.1"
+            android:autoSizeMaxTextSize="18sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textStyle="bold" android:text="العشاء" />
+            <TextView android:id="@+id/sTime4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFD43B" android:textStyle="bold" />
+            <TextView android:id="@+id/sIqama4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:autoSizeMaxTextSize="15sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/sCol2"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_marginStart="4dp"
-        android:background="@drawable/widget_row_off"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="2dp">
-
-        <TextView
-            android:id="@+id/sName2"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#1B1606"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/sTime2"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="16sp"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#0F6B4F"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/sCol3"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_marginStart="4dp"
-        android:background="@drawable/widget_row_off"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="2dp">
-
-        <TextView
-            android:id="@+id/sName3"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#1B1606"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/sTime3"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="16sp"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#0F6B4F"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/sCol4"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_marginStart="4dp"
-        android:background="@drawable/widget_row_off"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="2dp">
-
-        <TextView
-            android:id="@+id/sName4"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="18sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#1B1606"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/sTime4"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="16sp"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textColor="#0F6B4F"
-            android:textStyle="bold" />
-    </LinearLayout>
-
 </LinearLayout>
