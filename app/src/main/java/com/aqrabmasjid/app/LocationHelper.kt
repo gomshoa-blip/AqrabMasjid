@@ -157,8 +157,8 @@ object LocationHelper {
                 val code = list?.firstOrNull()?.countryCode
                 if (!code.isNullOrBlank()) Prefs.saveCountry(c, code.uppercase(Locale.US))
                 // City name for the prayer table, in Arabic and English
-                val name = { a: android.location.Address -> listOfNotNull(a.subLocality?.takeIf { it.isNotBlank() },
-                    (a.locality ?: a.subAdminArea ?: a.adminArea)?.takeIf { it.isNotBlank() }).distinct() }
+                val name = { a: android.location.Address -> listOfNotNull(
+                    (a.locality ?: a.subAdminArea ?: a.adminArea)?.takeIf { it.isNotBlank() }) }  // city only, like iPhone
                 val en = list?.firstOrNull()?.let { name(it).joinToString(", ") }?.takeIf { it.isNotBlank() }
                 @Suppress("DEPRECATION")
                 val ar = Geocoder(c, Locale("ar")).getFromLocation(lat, lng, 1)?.firstOrNull()
