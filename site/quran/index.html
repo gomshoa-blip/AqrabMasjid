@@ -100,11 +100,12 @@
      Right page (odd number): the spine is on its left. Left page (even): the spine is on its right. */
   #bind{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px);pointer-events:none;z-index:2}
   #bind .spine{position:absolute;top:0;bottom:0;width:22px}
-  #bind .edges{position:absolute;top:6px;bottom:6px;width:5px;opacity:.55;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 2.5px)}
+  #bind .edges{position:absolute;top:4px;bottom:4px;width:15px;background:linear-gradient(90deg,var(--edge) 0 2px,transparent 2px 4.33px,var(--edge) 4.33px 6.33px,transparent 6.33px 8.66px,var(--edge) 8.66px 10.66px,transparent 10.66px 13px,var(--edge) 13px 15px)}
+  #bind{--edge:#8a7a55}html[data-theme=dark] #bind{--edge:#b9a978}
   #bind.r .spine{left:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 45%,rgba(0,0,0,0))}
-  #bind.r .edges{right:1px}
+  #bind.r .edges{right:2px}
   #bind.l .spine{right:0;background:linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 45%,rgba(0,0,0,0))}
-  #bind.l .edges{left:1px}
+  #bind.l .edges{left:2px}
   html[data-theme=dark] #bind .spine{filter:brightness(0) opacity(.9)}
   
   /* Bookmark ribbon hanging on a marked page */
@@ -653,7 +654,7 @@ function layout(keep){
   const view = $("view"), sheet = $("sheet");
   sheet.className = ""; sheet.style.cssText = "";
   const vw = view.clientWidth, vh = view.clientHeight;
-  const pad = Math.min(16, vw * 0.03);
+  const pad = 20;   // room for the 4 page-edge lines
   const fitAll = vw <= vh * 1.1;
   let W0;
   if (fitAll) W0 = Math.min(vw - pad * 2, (vh - 8) / RATIO);
