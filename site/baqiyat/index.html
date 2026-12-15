@@ -39,6 +39,10 @@
   .ph button.full .ok{display:block}
   .ph button.hit{animation:flash .6s}
   @keyframes flash{0%{box-shadow:0 0 0 0 #2ECC71}30%{box-shadow:0 0 0 7px #2ECC71}100%{box-shadow:0 0 0 0 transparent}}
+  /* Voice counted a card that was off the screen: page moves to it and it glows */
+  .ph button.look{animation:look 2.4s}
+  @keyframes look{0%,100%{box-shadow:0 0 0 0 transparent}25%,75%{box-shadow:0 0 0 6px #F6D46B,0 0 22px 8px rgba(201,162,39,.8)}50%{box-shadow:0 0 0 2px #F6D46B}}
+  @media (prefers-reduced-motion:reduce){#goMore svg{animation:none}}
   .ph .plus{direction:ltr;position:absolute;top:-10px;inset-inline-start:10px;background:#1E8E5A;color:#fff;border-radius:999px;padding:1px 9px;font:900 .95rem/1.5 sans-serif;animation:up .9s forwards;pointer-events:none}
   @keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-20px)}}
   .tap{text-align:center;font-size:.9rem;color:#555;margin:6px 0 0}
@@ -53,6 +57,10 @@
   .tot p{margin:0 0 4px;font-weight:800;font-size:1.05rem}
   /* Middle panel: total, goal and controls, between the two dhikr boxes */
   .mid{margin:18px 0 14px}
+  #goMore{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:10px;border-radius:14px;border:2px solid #C9A227;background:#F6D46B;color:#0B3D2E;font-family:inherit;font-weight:900;font-size:1.2rem;cursor:pointer}
+  #goMore svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;animation:nod 1.6s ease-in-out infinite}
+  @keyframes nod{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+  .frame.f2{scroll-margin-top:calc(env(safe-area-inset-top) + 60px)}
   .tot .sub{display:flex;justify-content:center;gap:4px 18px;flex-wrap:wrap;margin-top:6px;font-size:.9rem;font-weight:700}
   .tot .sub em{font-style:normal;color:#FFD54A;font-weight:900;direction:ltr;display:inline-block}
   .odo{direction:ltr;display:flex;justify-content:center;gap:6px}
@@ -117,6 +125,8 @@
   <section class="mid">
   <div class="tot"><p id="totT"></p><div class="odo" id="odo"></div>
     <div class="sub"><span><span id="totT1"></span>: <em id="tot1N">0</em></span><span><span id="totT2"></span>: <em id="tot2N">0</em></span></div></div>
+
+  <button type="button" id="goMore"><span id="goMoreT"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 
   <div class="goal" id="goal"></div>
   <div id="cg" hidden><input id="cgIn" type="number" inputmode="numeric" min="1" max="99999"><button type="button" id="cgOk"></button></div>
@@ -197,6 +207,7 @@ $("totT").textContent = T("مجموع الذكر", "Total dhikr");
 $("totT1").textContent = T("الباقيات الصالحات", "Al-Baqiyat");
 $("totT2").textContent = T("أذكار أخرى", "More adhkar");
 $("tMore").textContent = T("أذكار أخرى", "More adhkar");
+$("goMoreT").textContent = T("أذكار أخرى", "More adhkar");
 $("undo").textContent = T("↶ تراجع", "↶ Undo");
 $("reset").textContent = T("تصفير العدادات", "Reset counters");
 $("cgOk").textContent = T("تم", "OK"); $("cgIn").placeholder = "1 - 99999";
@@ -362,9 +373,22 @@ function holdTail(t) {
 }
 // Add only what is new since the last partial result of the same speech. Nothing else is shown.
 let ckTm = 0;
+// Page moves to the counted card when it is off the screen (not while the user is touching or scrolling)
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const glide = (el, block) => el.scrollIntoView({behavior: calm ? "auto" : "smooth", block});
+let touchedAt = 0;
+["touchstart", "touchmove", "wheel", "pointerdown"].forEach(n => addEventListener(n, () => { touchedAt = Date.now(); }, {passive: true}));
+$("goMore").addEventListener("click", () => { glide(document.querySelector(".f2"), "start"); ev("go_more"); });
+function showCard(k) {
+  const b = document.querySelector('.ph button[data-k="' + k + '"]'), r = b.getBoundingClientRect();
+  if ((r.top >= 0 && r.bottom <= innerHeight) || Date.now() - touchedAt < 2500) return;
+  glide(b, "center");
+  b.classList.remove("look"); void b.offsetWidth; b.classList.add("look"); setTimeout(() => b.classList.remove("look"), 2500);
+}
 function countNew(text, was, partial) {
-  const h = hitsAll(partial ? holdTail(norm(text)) : text); let any = false;
-  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0); if (d > 0) { add(d, p.k); was[p.k] = h[p.k]; any = true; } });
+  const h = hitsAll(partial ? holdTail(norm(text)) : text); let any = "";
+  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0); if (d > 0) { add(d, p.k); was[p.k] = h[p.k]; any = p.k; } });
+  if (any) showCard(any);
   if (any) { const c = $("ck"); c.classList.remove("show"); void c.offsetWidth; c.classList.add("show"); clearTimeout(ckTm); ckTm = setTimeout(() => c.classList.remove("show"), 1200); }
 }
 let listening = false, segSeen = {}, seen = {}, rec = null;
