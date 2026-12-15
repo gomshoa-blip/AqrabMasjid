@@ -18,6 +18,9 @@ targets:
       # Copy of the main screen inside the app: it opens with no internet
       - path: ../site/index.html
         buildPhase: resources
+      - path: ../site/baqiyat
+        type: folder
+        buildPhase: resources
       - path: ../site/adhan.js
         buildPhase: resources
       - path: ../site/methods.js

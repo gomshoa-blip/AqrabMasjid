@@ -10,6 +10,14 @@ enum OfflineCopy {
         return dir.appendingPathComponent("offline-main.html")
     }()
     private static var busy = false
+    private static let baqiyatFile = file.deletingLastPathComponent().appendingPathComponent("offline-baqiyat.html")
+
+    /// «الباقيات الصالحات» page: saved copy, or the copy inside the app (the page needs no other files).
+    static func baqiyat() -> String? {
+        if let s = try? String(contentsOf: baqiyatFile, encoding: .utf8), s.count > 1000 { return s }
+        return Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "baqiyat")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+    }
 
     /// Saved copy, or the copy inside the app.
     static func html() -> String? {
@@ -33,6 +41,7 @@ enum OfflineCopy {
                       (res.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
                 return String(data: res.0, encoding: .utf8)
             }
+            if let b = await get("/baqiyat/"), b.count > 1000 { try? b.write(to: baqiyatFile, atomically: true, encoding: .utf8) }
             guard let page = await get("/"), let a = await get("/adhan.js"), let m = await get("/methods.js") else { return }
             try? inline(page, adhan: a, methods: m).write(to: file, atomically: true, encoding: .utf8)
             UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key)

@@ -377,6 +377,8 @@ let ckTm = 0;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const glide = (el, block) => el.scrollIntoView({behavior: calm ? "auto" : "smooth", block});
 let touchedAt = 0;
+// Keep this page on the phone: after the first visit it opens with no internet (counts are saved on the phone too)
+if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch(_) {} }
 ["touchstart", "touchmove", "wheel", "pointerdown"].forEach(n => addEventListener(n, () => { touchedAt = Date.now(); }, {passive: true}));
 $("goMore").addEventListener("click", () => { glide(document.querySelector(".f2"), "start"); ev("go_more"); });
 function showCard(k) {

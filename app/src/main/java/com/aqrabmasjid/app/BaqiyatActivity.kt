@@ -13,6 +13,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.RecognitionListener
+import android.speech.RecognitionSupport
+import android.speech.RecognitionSupportCallback
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.webkit.JavascriptInterface
@@ -84,13 +86,43 @@ class BaqiyatActivity : Activity() {
         on = true
         BaqiyatService.start(this)   // keeps the mic counting when the screen is off
         muteBeep()
-        listen()
+        if (online()) { preparePack {}; listen() } else preparePack { listen() }
+    }
+
+    // Arabic voice pack of the phone (Android 13+): downloaded once with internet, then voice counting works without it
+    private var pack: String? = null          // Arabic language already on the phone
+    private var packSr: SpeechRecognizer? = null
+    private fun preparePack(done: () -> Unit) {
+        var called = false
+        val go = { if (!called) { called = true; done() } }
+        if (Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) { go(); return }
+        h.postDelayed({ go() }, 1500)   // never wait long for the answer
+        try {
+            packSr?.destroy()
+            val r = SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+            packSr = r
+            val ask = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+            fun arabic(l: List<String>) = l.firstOrNull { it.equals(lang, true) } ?: l.firstOrNull { it.startsWith("ar", true) }
+            r.checkRecognitionSupport(ask, mainExecutor, object : RecognitionSupportCallback {
+                override fun onSupportResult(s: RecognitionSupport) {
+                    pack = arabic(s.installedOnDeviceLanguages)
+                    val can = arabic(s.supportedOnDeviceLanguages)
+                    if (pack == null && can != null && arabic(s.pendingOnDeviceLanguages) == null && online())
+                        try { r.triggerModelDownload(Intent(ask).putExtra(RecognizerIntent.EXTRA_LANGUAGE, can)) } catch (_: Exception) {}
+                    go()
+                }
+                override fun onError(e: Int) { go() }
+            })
+        } catch (_: Exception) { go() }
     }
 
     private fun listen() {
         if (!on) return
         try { sr?.destroy() } catch (_: Exception) {}
-        val r = SpeechRecognizer.createSpeechRecognizer(this)
+        val net = online()
+        val local = if (!net && Build.VERSION.SDK_INT >= 33) pack else null   // no internet: the pack on the phone
+        val r = if (local != null && Build.VERSION.SDK_INT >= 31) SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+                else SpeechRecognizer.createSpeechRecognizer(this)
         sr = r
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(p: Bundle?) {}
@@ -119,10 +151,10 @@ class BaqiyatActivity : Activity() {
         })
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, local ?: lang)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online())   // no internet: use the phone's Arabic pack if downloaded
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !net)   // no internet: use the phone's Arabic pack if downloaded
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
         try { r.startListening(i) } catch (_: Exception) { if (on) h.postDelayed({ listen() }, 500) }
@@ -151,5 +183,5 @@ class BaqiyatActivity : Activity() {
     // Screen off / app in background: the mic keeps counting (foreground service + notification with the count)
     override fun onPause() { super.onPause() }
     override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
-    override fun onDestroy() { BaqiyatService.onStop = null; end(); web.destroy(); super.onDestroy() }
+    override fun onDestroy() { BaqiyatService.onStop = null; end(); try { packSr?.destroy() } catch (_: Exception) {}; web.destroy(); super.onDestroy() }
 }

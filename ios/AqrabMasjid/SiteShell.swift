@@ -240,6 +240,11 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
             webView.loadHTMLString(html, baseURL: siteURL)
             return
         }
+        // «الباقيات الصالحات» opens with no internet too (counts are saved on the phone)
+        if let f = failing, f.host == siteURL.host, f.path.hasPrefix("/baqiyat"), let html = OfflineCopy.baqiyat() {
+            webView.loadHTMLString(html, baseURL: f)
+            return
+        }
         failed = true
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
