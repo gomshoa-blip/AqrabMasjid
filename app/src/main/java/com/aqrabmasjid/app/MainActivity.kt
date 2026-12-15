@@ -1039,12 +1039,15 @@ class MainActivity : Activity() {
             tvHeroName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px)
     }
 
+    private var fitTries = 0
     /** If the card is shorter than its content, give it the full height it needs. */
     private fun fitHeroHeight() {
         val hero = findViewById<View>(R.id.hero)
         val row = findViewById<View>(R.id.heroRow)
         val info = findViewById<View>(R.id.heroInfo)
-        if (hero.height <= 0 || info.width <= 0) return
+        // Card squeezed to 0 (tall radio card took all the room): still give it its height
+        if (info.width <= 0) { if (!isFinishing && fitTries++ < 10) row.postDelayed({ fitHeroHeight() }, 200); return }
+        fitTries = 0
         info.measure(View.MeasureSpec.makeMeasureSpec(info.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         val need = info.measuredHeight + row.paddingTop + row.paddingBottom + dp(12)
