@@ -210,7 +210,7 @@ struct ContentView: View {
         let label: String
         let value: String
         if !red { label = "متبقي على الأذان"; value = clock(adhan.timeIntervalSince(now)) }
-        else if toIq > 0 { label = name.isEmpty ? "تبقى على الإقامة" : "تبقى على إقامة صلاة \(name)"; value = clock(toIq) }
+        else if toIq > 0 { label = "تقام الصلاة بعد"; value = clock(toIq) }
         else { label = "أقيمت الصلاة"; value = "" }
         let fg: Color = red ? Color(red: 1, green: 0.30, blue: 0.31) : Color.white
         let bg: Color = red ? Color(red: 0.67, green: 0.08, blue: 0.12).opacity(0.18) : Color.white.opacity(0.08)
