@@ -227,6 +227,9 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         watch?.cancel()
+        #if DEBUG
+        print("NAV show", webView.url?.path ?? "-"); fflush(stdout)
+        #endif
         compass.userContentController(webView.configuration.userContentController, didReceiveStop: ())
         // الباقيات الصالحات: keep the screen on while the counter page is open
         UIApplication.shared.isIdleTimerDisabled = webView.url?.path.contains("/baqiyat") ?? false
@@ -241,7 +244,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         // Tests read the page text from the console
         if UserDefaults.standard.string(forKey: "openPath") != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
-                let js = "JSON.stringify({u:location.href,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),net:!!window.OFFP,t:document.body.innerText.slice(0,300)})"
+                let js = "JSON.stringify({u:location.href,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),lines:document.querySelectorAll('#sheet *').length,d:(typeof D!=='undefined'&&!!D),t:document.body.innerText.slice(0,300)})"
                 webView.evaluateJavaScript(js) { v, e in print("PAGE", v ?? "nil", e.map { "\($0)" } ?? ""); fflush(stdout) }
             }
         }
@@ -249,6 +252,9 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         let e = error as NSError
+        #if DEBUG
+        print("NAV fail", e.code, webView.url?.path ?? "-"); fflush(stdout)
+        #endif
         if e.code == NSURLErrorCancelled { return }
         // No internet: open the saved copy of the page (main screen, mushaf, Qibla, adhkar…)
         let failing = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? webView.url
@@ -268,6 +274,9 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     private var watch: Task<Void, Never>?
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         watch?.cancel()
+        #if DEBUG
+        print("NAV start", webView.url?.path ?? "-"); fflush(stdout)
+        #endif
         guard let url = webView.url, isOwn(url) else { return }
         watch = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 12_000_000_000)
