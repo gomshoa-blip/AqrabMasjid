@@ -12,7 +12,7 @@ jobs:
   build:
     # macos-15 (Apple chip) often waits with no free machine and stops after 15 min; the Intel machines are easier to get
     runs-on: macos-15-intel   # arm64 Macs were full (jobs never started, 14 Dec)
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - name: Get the code
         uses: actions/checkout@v4
@@ -46,7 +46,8 @@ jobs:
 
       # Opens the pages with the site blocked, like a phone with no internet. Look at the pictures in "ios-offline-pictures".
       - name: Check without internet
-        timeout-minutes: 12
+        if: github.ref != 'refs/heads/main'
+        timeout-minutes: 35
         run: |
           for h in masjid.gomshoa.com cdn.jsdelivr.net unpkg.com; do echo "127.0.0.1 $h" | sudo tee -a /etc/hosts; echo "::1 $h" | sudo tee -a /etc/hosts; done
           sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true

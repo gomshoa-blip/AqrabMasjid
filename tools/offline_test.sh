@@ -23,8 +23,8 @@ open() { adb shell am start -n "$P/.$1" >/dev/null; }
 adb shell "mkdir -p /data/data/$P/shared_prefs"
 off; adb shell am force-stop $P
 open BaqiyatActivity; web off_baqiyat "سبحان الله" 15
-open RewardsActivity; look off_rewards "فضائل|Virtues|reward|Reward" 10
-open SuqyaActivity; look off_suqya "سقيا|Suqya|water|Water" 10
+open RewardsActivity; web off_rewards "فضائل|Virtues" 12
+open SuqyaActivity; web off_suqya "سقيا|Suqya" 12
 open MosquesMapActivity; look off_map_message "لا يوجد اتصال|No internet" 10
 open QiblaActivity; look off_qibla "القبلة|Qibla|موقع|ocation" 8
 open QuranActivity; look off_quran_never_opened "سورة" 12
