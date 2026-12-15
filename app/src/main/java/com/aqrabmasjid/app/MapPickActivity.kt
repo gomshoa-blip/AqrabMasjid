@@ -11,7 +11,6 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 
 /**
  * The user picks their place on a map (when the phone cannot find the location,
@@ -50,7 +49,7 @@ class MapPickActivity : Activity() {
                 callback?.invoke(origin, LocationHelper.hasPermission(this@MapPickActivity), false)
             }
         }
-        web.webViewClient = object : WebViewClient() {
+        web.webViewClient = object : OfflineClient(this@MapPickActivity) {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 // Stay on the map page; any other link closes the screen
                 if (req.url.path?.startsWith("/pick") == true) return false
@@ -64,7 +63,7 @@ class MapPickActivity : Activity() {
         val lang = if (L.en) "en" else "ar"
         var url = Config.SITE_URL + "/pick/?lang=" + lang
         Prefs.location(this)?.let { (lat, lng) -> url += "&lat=$lat&lng=$lng" }
-        web.loadUrl(url)
+        web.openSite(url)
     }
 
     /** Called from the map page. */

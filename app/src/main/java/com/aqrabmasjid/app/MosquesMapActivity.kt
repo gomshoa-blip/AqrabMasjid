@@ -11,7 +11,6 @@ import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 
 /**
  * Mosques map (section 2): mosques, Jami, women's prayer rooms, cemeteries, Riyadh funeral mosques,
@@ -47,7 +46,7 @@ class MosquesMapActivity : Activity() {
                 callback?.invoke(origin, LocationHelper.hasPermission(this@MosquesMapActivity), false)
             }
         }
-        web.webViewClient = object : WebViewClient() {
+        web.webViewClient = object : OfflineClient(this@MosquesMapActivity) {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
                 // Stay on the map page
@@ -70,7 +69,7 @@ class MosquesMapActivity : Activity() {
         var url = Config.MAP_URL + "?app=1&lang=" + (if (L.en) "en" else "ar")
         Prefs.location(this)?.let { (lat, lng) -> url += "&lat=$lat&lng=$lng" }
         intent.getStringExtra("layer")?.let { url += "&layer=" + Uri.encode(it) }
-        web.loadUrl(url)
+        web.openSite(url)
     }
 
     override fun onDestroy() {

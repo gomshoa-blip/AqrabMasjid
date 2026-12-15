@@ -51,6 +51,21 @@ android {
     }
 }
 
+// A copy of our web pages (mushaf, adhkar counter…) inside the app: they open with no internet.
+// Taken from site/ at every build. Pages that need a map are left out.
+val offlineSite = layout.buildDirectory.dir("generated/offlineSite")
+val copyOfflineSite by tasks.registering(Sync::class) {
+    from(rootProject.file("site")) {
+        include("index.html", "*.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "qr.png", "qr-islam.png", "fonts/**",
+            "quran/**", "qibla/index.html", "baqiyat/**", "rewards/**", "cal/**", "hijri/**", "suqya/**", "about/**", "privacy/**", "offline/**")
+        exclude("sw.js", "**/README.md")
+        into("site")
+    }
+    into(offlineSite)
+}
+android.sourceSets.getByName("main").assets.srcDir(offlineSite.get().asFile)
+tasks.named("preBuild") { dependsOn(copyOfflineSite) }
+
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     // In-app browser for recommended sites (back button returns to the app)

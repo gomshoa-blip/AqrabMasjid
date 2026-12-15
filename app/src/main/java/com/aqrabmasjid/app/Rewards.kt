@@ -13,7 +13,6 @@ import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import java.util.Calendar
@@ -130,7 +129,7 @@ class RewardsActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.addJavascriptInterface(Bridge(), "App")
-        web.webViewClient = object : WebViewClient() {
+        web.webViewClient = object : OfflineClient(this@RewardsActivity) {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
                 if (u.host == Uri.parse(Config.SITE_URL).host && u.path?.startsWith("/rewards") == true) return false
@@ -140,7 +139,7 @@ class RewardsActivity : Activity() {
         }
         setContentView(web)
         val b = { v: Boolean -> if (v) "1" else "0" }
-        web.loadUrl(Config.SITE_URL + "/rewards/?app=1&theme=" + (if (night) "dark" else "light") + "&lang=" + (if (L.en) "en" else "ar") +
+        web.openSite(Config.SITE_URL + "/rewards/?app=1&theme=" + (if (night) "dark" else "light") + "&lang=" + (if (L.en) "en" else "ar") +
             "&ev=" + b(Rewards.evOn(this)) + "&evt=" + Rewards.evTime(this) +
             "&fri=" + b(Rewards.friOn(this)) + "&raw=" + b(Rewards.rawOn(this)))
     }

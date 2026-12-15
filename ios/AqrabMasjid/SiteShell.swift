@@ -114,6 +114,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         compass.webView = webView
         cfg.userContentController.add(speech, name: "speech")
         speech.webView = webView
+        // Pages and mushaf saved on the iPhone (no internet)
+        cfg.userContentController.addScriptMessageHandler(OfflineBridge(), contentWorld: .page, name: "offline")
         geo.webView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -127,7 +129,12 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         let types: Set<String> = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache]
         WKWebsiteDataStore.default().removeData(ofTypes: types, modifiedSince: .distantPast) { [weak self] in
             guard let self else { return }
-            self.webView.load(URLRequest(url: siteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12))
+            var first = siteURL
+            #if DEBUG
+            // Tests open a page directly: -openPath /quran/
+            if let p = UserDefaults.standard.string(forKey: "openPath"), let u = URL(string: p, relativeTo: siteURL) { first = u.absoluteURL }
+            #endif
+            self.webView.load(URLRequest(url: first, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12))
         }
         NotificationCenter.default.addObserver(forName: QuickActions.didRequest, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.runQuickAction() }
@@ -219,6 +226,10 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        watch?.cancel()
+        #if DEBUG
+        print("NAV show", webView.url?.path ?? "-"); fflush(stdout)
+        #endif
         compass.userContentController(webView.configuration.userContentController, didReceiveStop: ())
         // الباقيات الصالحات: keep the screen on while the counter page is open
         UIApplication.shared.isIdleTimerDisabled = webView.url?.path.contains("/baqiyat") ?? false
@@ -229,18 +240,50 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         if webView.url?.host == siteURL.host && (webView.url?.path ?? "/") == "/" { OfflineCopy.refresh() }
         syncMenuLang()
         runQuickAction()
+        #if DEBUG
+        // Tests read the page text from the console
+        if UserDefaults.standard.string(forKey: "openPath") != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+                let js = "JSON.stringify({u:location.href,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),lines:document.querySelectorAll('#sheet *').length,d:(typeof D!=='undefined'&&!!D),t:document.body.innerText.slice(0,300)})"
+                webView.evaluateJavaScript(js) { v, e in print("PAGE", v ?? "nil", e.map { "\($0)" } ?? ""); fflush(stdout) }
+            }
+        }
+        #endif
     }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         let e = error as NSError
+        #if DEBUG
+        print("NAV fail", e.code, webView.url?.path ?? "-"); fflush(stdout)
+        #endif
         if e.code == NSURLErrorCancelled { return }
-        // No internet: open the saved copy of the main screen (prayer times work without internet)
+        // No internet: open the saved copy of the page (main screen, mushaf, Qibla, adhkar…)
         let failing = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? webView.url
-        let isMain = failing == nil || (failing?.host == siteURL.host && (failing?.path ?? "/").count <= 1)
-        if isMain, let html = OfflineCopy.html() {
-            webView.loadHTMLString(html, baseURL: siteURL)
-            return
+        if !openSaved(failing ?? siteURL) { failed = true }
+    }
+
+    /// Open our saved copy of this page. The address stays the same, so settings and saved places are kept.
+    @discardableResult
+    private func openSaved(_ url: URL) -> Bool {
+        watch?.cancel()
+        guard isOwn(url), let html = OfflineCopy.html(path: url.host == siteURL.host ? url.path : "/offline/") else { return false }
+        webView.loadSimulatedRequest(URLRequest(url: url), responseHTML: html)
+        return true
+    }
+
+    /// Weak internet: if one of our pages does not start to show in 12 seconds, open the saved copy.
+    private var watch: Task<Void, Never>?
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        watch?.cancel()
+        #if DEBUG
+        print("NAV start", webView.url?.path ?? "-"); fflush(stdout)
+        #endif
+        guard let url = webView.url, isOwn(url) else { return }
+        watch = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 12_000_000_000)
+            guard !Task.isCancelled, let self else { return }
+            self.webView.stopLoading()
+            self.openSaved(url)
         }
-        failed = true
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 

@@ -17,7 +17,6 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import org.json.JSONObject
 
 /** الباقيات الصالحات (site /baqiyat/): 4 dhikr buttons + counter. Voice counting uses the phone's
@@ -57,11 +56,11 @@ class BaqiyatActivity : Activity() {
         web.setBackgroundColor(Color.parseColor("#F7F1E3"))
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
-        web.webViewClient = WebViewClient()
+        web.webViewClient = OfflineClient(this)
         web.addJavascriptInterface(Bridge(), "AndroidSpeech")
         setContentView(web)
         Edge.fit(this)
-        web.loadUrl(Config.SITE_URL + "/baqiyat/?app=1&lang=" + (if (L.en) "en" else "ar"))
+        web.openSite(Config.SITE_URL + "/baqiyat/?app=1&lang=" + (if (L.en) "en" else "ar"))
     }
 
     inner class Bridge {
