@@ -27,7 +27,8 @@ object Weather {
         for (i in hours.indices) { val d = Math.abs(hours[i] - s); if (d < bd) { bd = d; best = i } }
         if (best < 0 || bd > 3600) return ""
         val v = temps[best].let { if (m == "f") it * 9 / 5 + 32 else it }
-        return L.latin(Math.round(v).toString()) + "°" + if (m == "f") "F" else "C"
+        // Left-to-right marks: without them Arabic lines show it reversed, "C°21"
+        return "\u200E" + L.latin(Math.round(v).toString()) + "°" + (if (m == "f") "F" else "C") + "\u200E"
     }
 
     private fun load(c: Context) {
