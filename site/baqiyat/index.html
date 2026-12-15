@@ -16,7 +16,7 @@
   .ayah{text-align:center;color:#7A5C12;font-weight:700;margin:0 0 14px;font-size:.98rem}
   #close{position:fixed;top:calc(env(safe-area-inset-top) + 10px);inset-inline-start:12px;z-index:5;width:42px;height:42px;border-radius:50%;border:2px solid #0B3D2E;background:#fff;color:#0B3D2E;font:900 1.2rem/1 sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
   /* 4 cards, each with its own counter; tap = +1 */
-  .ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
   .ph button{position:relative;min-height:132px;border-radius:18px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:#F8E7B0;font-family:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none}
   .ph button:active{transform:scale(.97)}
   /* «أذكار أخرى»: longer adhkar, one card per row */
@@ -39,34 +39,43 @@
   .ph button.full .ok{display:block}
   .ph button.hit{animation:flash .6s}
   @keyframes flash{0%{box-shadow:0 0 0 0 #2ECC71}30%{box-shadow:0 0 0 7px #2ECC71}100%{box-shadow:0 0 0 0 transparent}}
+  /* Voice counted a card that was off the screen: page moves to it and it glows */
+  .ph button.look{animation:look 2.4s}
+  @keyframes look{0%,100%{box-shadow:0 0 0 0 transparent}25%,75%{box-shadow:0 0 0 6px #F6D46B,0 0 22px 8px rgba(201,162,39,.8)}50%{box-shadow:0 0 0 2px #F6D46B}}
+  @media (prefers-reduced-motion:reduce){#goMore svg{animation:none}}
   .ph .plus{direction:ltr;position:absolute;top:-10px;inset-inline-start:10px;background:#1E8E5A;color:#fff;border-radius:999px;padding:1px 9px;font:900 .95rem/1.5 sans-serif;animation:up .9s forwards;pointer-events:none}
   @keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-20px)}}
   .tap{text-align:center;font-size:.9rem;color:#555;margin:6px 0 0}
   .goal{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0 0;font-weight:800;color:#0B3D2E}
-  .goal button{border-radius:999px;border:1.5px solid #C9A227;background:#fff;color:#0B3D2E;font:800 .95rem inherit;font-family:inherit;padding:6px 12px;cursor:pointer}
+  .goal button{border-radius:999px;border:1.5px solid #C9A227;background:#fff;color:#0B3D2E;font-family:inherit;font-weight:800;font-size:.95rem;padding:6px 12px;cursor:pointer}
   .goal button.on{background:#0B3D2E;color:#F6D46B;border-color:#0B3D2E;box-shadow:0 0 0 2px #C9A227}
   #cg{display:flex;gap:6px;justify-content:center;margin:8px 0 0}
-  #cg input{width:120px;border-radius:12px;border:1.5px solid #C9A227;padding:8px;font:800 1.05rem inherit;font-family:inherit;text-align:center}
-  #cg button{border-radius:12px;border:0;background:#0B3D2E;color:#F8E7B0;font:800 1rem inherit;font-family:inherit;padding:8px 16px}
+  #cg input{width:120px;border-radius:12px;border:1.5px solid #C9A227;padding:8px;font-family:inherit;font-weight:800;font-size:1.05rem;text-align:center}
+  #cg button{border-radius:12px;border:0;background:#0B3D2E;color:#F8E7B0;font-family:inherit;font-weight:800;font-size:1rem;padding:8px 16px}
   /* Total of all 4: petrol-pump digits */
-  .tot{margin:12px 0 0;padding:14px 12px;border-radius:20px;border:3px solid #C9A227;background:linear-gradient(180deg,#13704F,#0B3D2E);color:#F8E7B0;text-align:center}
-  .tot p{margin:0 0 8px;font-weight:800;font-size:1.05rem}
-  .tot{margin-top:16px}
-  .tot .sub{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:.9rem;font-weight:700}
+  .tot{padding:8px 10px 10px;border-radius:16px;border:2px solid #C9A227;background:linear-gradient(180deg,#13704F,#0B3D2E);color:#F8E7B0;text-align:center}
+  .tot p{margin:0 0 4px;font-weight:800;font-size:1.05rem}
+  /* Middle panel: total, goal and controls, between the two dhikr boxes */
+  .mid{margin:18px 0 14px}
+  #goMore{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:10px;border-radius:14px;border:2px solid #C9A227;background:#F6D46B;color:#0B3D2E;font-family:inherit;font-weight:900;font-size:1.2rem;cursor:pointer}
+  #goMore svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;animation:nod 1.6s ease-in-out infinite}
+  @keyframes nod{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+  .frame.f2{scroll-margin-top:calc(env(safe-area-inset-top) + 60px)}
+  .tot .sub{display:flex;justify-content:center;gap:4px 18px;flex-wrap:wrap;margin-top:6px;font-size:.9rem;font-weight:700}
   .tot .sub em{font-style:normal;color:#FFD54A;font-weight:900;direction:ltr;display:inline-block}
   .odo{direction:ltr;display:flex;justify-content:center;gap:6px}
-  .dg{width:min(15vw,64px);height:min(22vw,92px);overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#000 0%,#1a1a1a 18%,#262626 50%,#1a1a1a 82%,#000 100%);box-shadow:inset 0 0 0 2px #C9A227,inset 0 6px 10px rgba(0,0,0,.7);position:relative}
+  .dg{width:40px;height:50px;overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#000 0%,#1a1a1a 18%,#262626 50%,#1a1a1a 82%,#000 100%);box-shadow:inset 0 0 0 2px #C9A227,inset 0 6px 10px rgba(0,0,0,.7);position:relative}
   .dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.6)}
   .dg i{display:block;font-style:normal;transition:transform .35s cubic-bezier(.3,.7,.3,1)}
-  .dg i b{display:flex;align-items:center;justify-content:center;height:min(22vw,92px);font:900 min(17vw,74px)/1 "Courier New",ui-monospace,monospace;color:#FFD54A}
-  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
-  .row button{flex:1 1 30%;border-radius:12px;border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;font:800 .9rem inherit;font-family:inherit;padding:9px 4px;cursor:pointer}
+  .dg i b{display:flex;align-items:center;justify-content:center;height:50px;font:900 38px/1 "Courier New",ui-monospace,monospace;color:#FFD54A}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .row button{min-height:50px;border-radius:12px;border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;font-family:inherit;font-weight:800;font-size:1.08rem;line-height:1.3;padding:8px 6px;cursor:pointer}
   .row button.on{background:#0B3D2E;color:#F8E7B0}
-  .row #reset{flex:0 0 auto;border-color:#C9A227;color:#7A5C12;font-size:.85rem;padding:6px 14px}
-  .today{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid #C9A227}
+  .row #reset{border-color:#C9A227;color:#7A5C12}
+  .today{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid #C9A227}
   .today b{font-size:1.6rem;color:#0B3D2E;direction:ltr}
   .today span{font-weight:800;color:#0B3D2E}
-  .today button{border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;border-radius:10px;padding:6px 12px;font:800 .9rem inherit;font-family:inherit}
+  .today button{border:1.5px solid #0B3D2E;background:#fff;color:#0B3D2E;border-radius:10px;padding:6px 12px;font-family:inherit;font-weight:800;font-size:.9rem}
   .today button.on{background:#0B3D2E;color:#F8E7B0}
   #hist{margin-top:8px;overflow-x:auto}
   #hist table{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid #C9A227;border-radius:12px;overflow:hidden;font-size:.9rem}
@@ -95,7 +104,7 @@
   #st{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:7;text-align:center;font-weight:800;color:#fff;background:#B3261E;border-radius:12px;padding:8px;display:none}
   #st.show{display:block}
   #toast{position:fixed;top:calc(env(safe-area-inset-top) + 60px);left:50%;transform:translateX(-50%);background:#0B3D2E;color:#F8E7B0;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-weight:800;z-index:8}
-  #toast button{border:0;background:#F6D46B;color:#0B3D2E;border-radius:10px;padding:6px 12px;font:900 .95rem inherit;font-family:inherit}
+  #toast button{border:0;background:#F6D46B;color:#0B3D2E;border-radius:10px;padding:6px 12px;font-family:inherit;font-weight:900;font-size:.95rem}
   [hidden]{display:none!important}
 </style>
 <script defer src="/ga.js"></script>
@@ -113,19 +122,22 @@
     <div class="ph" id="ph"></div>
   </section>
 
-  <section class="frame f2">
-    <h2 class="sec" id="tMore"></h2>
-    <div class="ph more" id="ph2"></div>
-  </section>
-
+  <section class="mid">
   <div class="tot"><p id="totT"></p><div class="odo" id="odo"></div>
     <div class="sub"><span><span id="totT1"></span>: <em id="tot1N">0</em></span><span><span id="totT2"></span>: <em id="tot2N">0</em></span></div></div>
+
+  <button type="button" id="goMore"><span id="goMoreT"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 
   <div class="goal" id="goal"></div>
   <div id="cg" hidden><input id="cgIn" type="number" inputmode="numeric" min="1" max="99999"><button type="button" id="cgOk"></button></div>
 
-  <div class="row"><button type="button" id="undo"></button><button type="button" id="vib"></button><button type="button" id="snd"></button></div>
-  <div class="row"><button type="button" id="reset"></button></div>
+  <div class="row"><button type="button" id="undo"></button><button type="button" id="vib"></button><button type="button" id="snd"></button><button type="button" id="reset"></button></div>
+  </section>
+
+  <section class="frame f2">
+    <h2 class="sec" id="tMore"></h2>
+    <div class="ph more" id="ph2"></div>
+  </section>
 
   <div class="today"><span id="tdT"></span><b id="tdN">0</b><button type="button" id="hBtn"></button></div>
   <div id="hist" hidden></div>
@@ -195,6 +207,7 @@ $("totT").textContent = T("مجموع الذكر", "Total dhikr");
 $("totT1").textContent = T("الباقيات الصالحات", "Al-Baqiyat");
 $("totT2").textContent = T("أذكار أخرى", "More adhkar");
 $("tMore").textContent = T("أذكار أخرى", "More adhkar");
+$("goMoreT").textContent = T("أذكار أخرى", "More adhkar");
 $("undo").textContent = T("↶ تراجع", "↶ Undo");
 $("reset").textContent = T("تصفير العدادات", "Reset counters");
 $("cgOk").textContent = T("تم", "OK"); $("cgIn").placeholder = "1 - 99999";
@@ -360,9 +373,22 @@ function holdTail(t) {
 }
 // Add only what is new since the last partial result of the same speech. Nothing else is shown.
 let ckTm = 0;
+// Page moves to the counted card when it is off the screen (not while the user is touching or scrolling)
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const glide = (el, block) => el.scrollIntoView({behavior: calm ? "auto" : "smooth", block});
+let touchedAt = 0;
+["touchstart", "touchmove", "wheel", "pointerdown"].forEach(n => addEventListener(n, () => { touchedAt = Date.now(); }, {passive: true}));
+$("goMore").addEventListener("click", () => { glide(document.querySelector(".f2"), "start"); ev("go_more"); });
+function showCard(k) {
+  const b = document.querySelector('.ph button[data-k="' + k + '"]'), r = b.getBoundingClientRect();
+  if ((r.top >= 0 && r.bottom <= innerHeight) || Date.now() - touchedAt < 2500) return;
+  glide(b, "center");
+  b.classList.remove("look"); void b.offsetWidth; b.classList.add("look"); setTimeout(() => b.classList.remove("look"), 2500);
+}
 function countNew(text, was, partial) {
-  const h = hitsAll(partial ? holdTail(norm(text)) : text); let any = false;
-  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0); if (d > 0) { add(d, p.k); was[p.k] = h[p.k]; any = true; } });
+  const h = hitsAll(partial ? holdTail(norm(text)) : text); let any = "";
+  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0); if (d > 0) { add(d, p.k); was[p.k] = h[p.k]; any = p.k; } });
+  if (any) showCard(any);
   if (any) { const c = $("ck"); c.classList.remove("show"); void c.offsetWidth; c.classList.add("show"); clearTimeout(ckTm); ckTm = setTimeout(() => c.classList.remove("show"), 1200); }
 }
 let listening = false, segSeen = {}, seen = {}, rec = null;

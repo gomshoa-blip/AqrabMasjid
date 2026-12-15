@@ -69,9 +69,14 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
             try? AVAudioSession.sharedInstance().setActive(true)
             if let p = try? AVAudioPlayer(contentsOf: RadioClipRecorder.dir.appendingPathComponent(n)) {
-                clip = p; clipName = n; p.delegate = self; p.play()
+                clip = p; clipName = n; p.delegate = self
+                if p.play() { recReply(nil); return }
+                clipStop()
             }
-            recReply(nil)
+            recReply("noplay")
+        case "recShare":
+            guard let n = body["n"] as? String else { return }
+            shareClip(n, title: body["title"] as? String ?? "")
         case "recPause": clipStop(); recReply(nil)
         case "recDel":
             if let n = body["n"] as? String {
@@ -85,8 +90,36 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
 
     private func clipStop() { clip?.stop(); clip = nil; clipName = nil }
 
+    /// iPhone share sheet (WhatsApp, Files, AirDrop...). The shared copy gets a readable name.
+    private func shareClip(_ n: String, title: String) {
+        guard let src = RadioClipRecorder.files().first(where: { $0.lastPathComponent == n }) else { recReply("noshare"); return }
+        let parts = src.deletingPathExtension().lastPathComponent.split(separator: "_")
+        let when = Date(timeIntervalSince1970: (parts.count > 1 ? Double(parts[1]) ?? 0 : 0) / 1000)
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH-mm"
+        let bad = CharacterSet(charactersIn: "/\\:?%*|\"<>\n")
+        let name = title.components(separatedBy: bad).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("share", isDirectory: true)
+        let copy = dir.appendingPathComponent("\(name.isEmpty ? "Radio" : String(name.prefix(60))) \(f.string(from: when)).\(src.pathExtension)")
+        do {
+            try? FileManager.default.removeItem(at: dir)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try FileManager.default.copyItem(at: src, to: copy)
+        } catch { recReply("noshare"); return }
+        var top = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
+        while let p = top?.presentedViewController { top = p }
+        guard let top else { recReply("noshare"); return }
+        let vc = UIActivityViewController(activityItems: [copy], applicationActivities: nil)
+        if let pop = vc.popoverPresentationController {     // iPad needs an anchor
+            pop.sourceView = top.view
+            pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1)
+            pop.permittedArrowDirections = []
+        }
+        top.present(vc, animated: true)
+    }
+
     private func recReply(_ msg: String?) {
-        var o: [String: Any] = ["on": rec.on, "at": rec.startedAt, "list": RadioClipRecorder.list()]
+        var o: [String: Any] = ["on": rec.on, "at": rec.startedAt, "list": RadioClipRecorder.list(), "share": true]
         if let c = clipName { o["playing"] = c }
         if let m = msg { o["msg"] = m }
         guard let d = try? JSONSerialization.data(withJSONObject: o), let j = String(data: d, encoding: .utf8) else { return }
