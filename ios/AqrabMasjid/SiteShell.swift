@@ -65,7 +65,8 @@ struct SiteShell: View {
         }
         .onAppear { startNative() }
         .onChange(of: phase) { p in
-            if p == .active { startNative(); model.runQuickAction() } else { model.syncMenuLang() }
+            if p == .active { model.cameBack(); startNative(); model.runQuickAction() }
+            else { model.syncMenuLang(); if p == .background { model.wentAway() } }
         }
         .onChange(of: lm.location) { _ in Task { await Alerts.reschedule(nearest: nil) } }
     }
@@ -121,7 +122,13 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         webView.backgroundColor = UIColor(red: 10 / 255, green: 74 / 255, blue: 55 / 255, alpha: 1)
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.bounces = false
-        webView.load(URLRequest(url: siteURL, timeoutInterval: 12))
+        // Always show the newest site: drop the old saved web pages (HTTP cache only;
+        // settings, saved Quran and other data stay)
+        let types: Set<String> = [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache]
+        WKWebsiteDataStore.default().removeData(ofTypes: types, modifiedSince: .distantPast) { [weak self] in
+            guard let self else { return }
+            self.webView.load(URLRequest(url: siteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12))
+        }
         NotificationCenter.default.addObserver(forName: QuickActions.didRequest, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.runQuickAction() }
         }
@@ -162,6 +169,17 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         // Wait until the page is set up (up to 10 s), then go to the top and do the action.
         let js = "(function(){var n=0;(function go(){try{if(document.readyState==='complete'){window.scrollTo(0,0);if((function(){\(step)return true})()!==false)return}}catch(e){}if(++n<40)setTimeout(go,250)})()})()"
         webView.evaluateJavaScript(js)
+    }
+
+    /// Back after a long time away: load the newest main screen (only on the main screen,
+    /// so a page the user is using, like the counter or the mushaf, is not lost).
+    private var awaySince: Date?
+    func wentAway() { awaySince = Date() }
+    func cameBack() {
+        defer { awaySince = nil }
+        guard let t = awaySince, Date().timeIntervalSince(t) > 20 * 60, !webView.isLoading else { return }
+        let onMain = webView.url?.host == siteURL.host && (webView.url?.path ?? "/").count <= 1
+        if onMain { webView.load(URLRequest(url: siteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)) }
     }
 
     func reload() {

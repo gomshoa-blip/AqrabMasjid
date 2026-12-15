@@ -1,4 +1,6 @@
-const C = "masjid-v79";
+const C = "masjid-v80";
+// Inside the iPhone/Android app: always take the newest page from the internet (saved copy only with no internet)
+const APP = /AqrabMasjid|; wv\)/.test(self.navigator.userAgent);
 const KEEP = ["quran-offline"];   // the mushaf saved from «التحميلات»: never deleted on update
 const FILES = ["/", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest", "/adhan.js", "/qr.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
@@ -17,6 +19,7 @@ self.addEventListener("fetch", e => {
   }
   // Pages: try the internet, but on a slow line show the saved copy after 4 seconds
   const net = fetch(e.request).then(save);
+  if (APP) { e.respondWith(net.catch(() => caches.match(e.request, {ignoreVary: true}).then(r => r || caches.match("/")))); return; }
   const slow = new Promise(res => setTimeout(() => caches.match(e.request, {ignoreVary: true}).then(r => r && res(r)), 4000));
   e.respondWith(Promise.race([net, slow])
     .catch(() => caches.match(e.request, {ignoreVary: true}).then(r => r || caches.match("/"))));
