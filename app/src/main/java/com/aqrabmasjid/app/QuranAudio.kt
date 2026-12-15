@@ -21,6 +21,12 @@ class QuranAudio(private val act: Activity, private val web: WebView) {
         private val SAFE = Regex("^[A-Za-z0-9_.\\-]{3,60}$")
         fun root(act: Activity) = File(act.filesDir, "quran_audio")
 
+        /** A saved ayah file ("002005.mp3") of this reciter, or null. Used by the background player. */
+        fun saved(c: android.content.Context, rec: String, name: String): File? {
+            if (!SAFE.matches(rec)) return null
+            return File(File(File(c.filesDir, "quran_audio"), rec), name).takeIf { it.isFile && it.length() > 512 }
+        }
+
         /** A saved file for this everyayah.com address, or null. */
         fun local(act: Activity, url: String): WebResourceResponse? {
             val m = Regex("^https://(?:www\\.)?everyayah\\.com/data/([^/]+)/(\\d{6})\\.mp3$").find(url) ?: return null

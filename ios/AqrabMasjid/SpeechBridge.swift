@@ -37,6 +37,7 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
     }
 
     private func begin() {
+        ReciteBridge.shared.pause()      // the microphone must not hear the recitation
         rec = SFSpeechRecognizer(locale: Locale(identifier: "ar-SA"))
         guard let r = rec, r.isAvailable || r.supportsOnDeviceRecognition else { return send("spState", "none") }
         do {

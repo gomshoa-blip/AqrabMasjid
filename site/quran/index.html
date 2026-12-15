@@ -1297,7 +1297,24 @@ const RECITERS = [
 let reciter = store.get("qreciter", RECITERS[0][0]);
 if (!RECITERS.some(r => r[0] === reciter)) reciter = RECITERS[0][0];
 const recName = () => RECITERS.find(r => r[0] === reciter)[1];
-const player = new Audio(), pre = new Audio();
+// ---- In the app: the phone's own player (keeps reciting with the screen off or the app closed) ----
+// It has the same small set of functions as Audio, so the rest of the page does not change.
+// The whole list of ayahs goes to the phone once (natPlan); the phone answers with rcNative().
+const RN = window.AqrabRecite ? o => AqrabRecite.cmd(JSON.stringify(o))
+  : (window.webkit && webkit.messageHandlers && webkit.messageHandlers.recite) ? o => webkit.messageHandlers.recite.postMessage(JSON.stringify(o)) : null;
+class NatAudio extends EventTarget {
+  constructor(){ super(); this._src = ""; this.paused = true; this.ended = false; this._pos = 0; this._at = 0; this._dur = 0; this._run = false;
+    setInterval(() => { if (this._run && !document.hidden) this.fire("timeupdate"); }, 250); }
+  fire(n){ this.dispatchEvent(new Event(n)); }
+  get duration(){ return this._dur; }
+  get currentTime(){ const t = this._pos + (this._run ? (performance.now() - this._at) / 1000 : 0); return this._dur ? Math.min(t, this._dur) : t; }
+  set currentTime(t){ this._pos = t; this._at = performance.now(); RN({c: "seek", t}); this.fire("timeupdate"); }
+  getAttribute(){ return this._src || null; }
+  removeAttribute(){ this._src = ""; this._run = false; this.paused = true; this._pos = this._dur = 0; RN({c: "stop"}); }
+  play(){ RN({c: "resume"}); return Promise.resolve(); }
+  pause(){ if (this._src) RN({c: "pause"}); this._run = false; this.paused = true; this.fire("pause"); }
+}
+const player = RN ? new NatAudio() : new Audio(), pre = new Audio();
 player.preload = "auto"; pre.preload = "auto";
 let cur = null, basmala = false, active = false, wake = null;
 // Repeat: m = off | a (ayah) | p (page) | s (surah) | r (part, from..to); n = times (0 = always)
@@ -1430,7 +1447,108 @@ function keepAwake(on){
   } catch(_) {}
 }
 const surahMode = () => reciter.startsWith("SURAH:");
+// The list for the phone: every ayah from here on, with the repeat and the "stop after" already in it.
+// "002005" = surah 2 ayah 5 · "002001b" = the Basmala before it. loop = place to go back to after the last one (-1 = finish).
+function natPlan(v, bas){
+  if (sleep && sleep.t && sleep.t < Date.now()) sleep = null;   // an old timer that already passed
+  const out = [], key = (s, a) => p3(s) + p3(a), one = !surahMode();
+  const add = x => { const [s, a] = x.split(":").map(Number); if (one && a === 1 && s !== 1 && s !== 9) out.push(key(s, a) + "b"); out.push(key(s, a)); };
+  const [vs, va] = v.split(":").map(Number), num = x => { const [s, a] = x.split(":").map(Number); return s * 1000 + a; };
+  let at = 0, loop = -1;
+  if (!one) {
+    if (rep.m === "off") { for (let s = 1; s <= 114; s++) out.push(key(s, 1)); at = vs - 1; }
+    else if (!rep.n) { out.push(key(vs, 1)); loop = 0; }
+    else for (let s = vs; s <= 114; s++) for (let i = 0; i < rep.n; i++) out.push(key(s, 1));
+  } else {
+    let block = null;
+    if (rep.m === "p") block = ayahsOn(pageOfV(v));
+    else if (rep.m === "s") block = Array.from({length: AYAS[vs - 1]}, (_, i) => vs + ":" + (i + 1));
+    else if (rep.m === "r" && rep.to && num(v) <= num(rep.to)) {
+      const [fs, fa] = rep.from.split(":").map(Number), ta = +rep.to.split(":")[1];
+      block = Array.from({length: ta - fa + 1}, (_, i) => fs + ":" + (fa + i));
+    }
+    if (block) {
+      const e = block[block.length - 1];
+      for (let x = v, g = 0; g < 6300; g++) {   // from here to the end of the part (first time)
+        add(x); if (x === e) break;
+        const [s, a] = x.split(":").map(Number); x = a < AYAS[s - 1] ? s + ":" + (a + 1) : (s + 1) + ":1";
+      }
+      if (!rep.n) { loop = out.length; block.forEach(add); }
+      else for (let i = 1; i < rep.n; i++) block.forEach(add);
+    } else if (rep.m === "a") {
+      if (!rep.n) { add(v); loop = out.length - 1; }
+      else for (let s = vs, a = va; s <= 114; s++, a = 1) for (; a <= AYAS[s - 1]; a++) { add(s + ":" + a); for (let i = 1; i < rep.n; i++) out.push(key(s, a)); }
+    } else for (let s = 1; s <= 114; s++) for (let a = 1; a <= AYAS[s - 1]; a++) { if (s === vs && a === va) at = out.length; add(s + ":" + a); }
+    if (!bas && out[at].endsWith("b")) at++;
+  }
+  if (sleep && !sleep.t) for (let i = at; i < out.length; i++) {   // stop after this ayah / page / surah
+    if (out[i].endsWith("b")) continue;
+    const s = +out[i].slice(0, 3), a = +out[i].slice(3), x = s + ":" + a;
+    let end = !one || sleep.m === "a" || (sleep.m === "v" && x === sleep.v) || (sleep.m === "s" && a === AYAS[s - 1]);
+    if (!end && sleep.m === "p") { const l = ayahsOn(pageOfV(x)); end = l[l.length - 1] === x; }
+    if (end) { out.length = i + 1; loop = -1; break; }
+  }
+  return {items: out.join(","), at, loop, until: sleep && sleep.t || 0, ui: JSON.stringify({rep, sleep})};
+}
+let natGen = 0, natI = -1, natK = 0;
+function natPlay(v){
+  const sur = surahMode(), s = +v.split(":")[0], src = sur ? reciter.slice(6) + p3(s) + ".mp3" : urlV(v);
+  active = true; $("abar").hidden = false;
+  if (sur && player.getAttribute("src") === src) player.play();   // the same surah: go on
+  else {
+    cur = sur ? s + ":1" : v; basmala = !sur && v.endsWith(":1") && s !== 1 && s !== 9;
+    natGen = Date.now(); natI = -1; natK = 0;
+    Object.assign(player, {_src: src, _pos: 0, _dur: 0, _run: false, paused: false});
+    RN({c: "play", gen: natGen, ...natPlan(cur, basmala), sur, rid: reciter, rec: recName(), names: D.s.map(x => x[0]).join("|"),
+      base: sur ? reciter.slice(6) : `https://everyayah.com/data/${reciter}/`});
+    player.fire("loadstart");
+  }
+  showPlaying(); barInfo(); keepAwake(true);
+}
+// Repeat or "stop after" changed: the ayah playing now is not cut
+function natUpdate(){ if (RN && active && cur && player._src) { natI = -1; natK = 0; RN({c: "update", ...natPlan(cur, basmala)}); } }
+window.rcNative = o => {
+  if (!D) return;
+  if (o.st === "gone") { if (active && player._src) { player._src = ""; stopAudio(); } return; }
+  if (o.st === "hello") {   // the page opened while the recitation is on: show it
+    if (active || !RECITERS.some(r => r[0] === o.rid)) return;
+    reciter = o.rid; natGen = o.gen; natI = -1;
+    try { const u = JSON.parse(o.ui); if (u.rep) rep = u.rep; sleep = u.sleep || null; } catch(_){}
+    active = true; $("abar").hidden = false; keepAwake(true);
+  }
+  if (o.gen !== natGen || !active) return;
+  if (o.st === "end") {
+    const timed = o.why === "time" || (o.why === "list" && sleep && !sleep.t), reps = "psr".includes(rep.m);
+    if (timed) sleep = null;
+    player._src = ""; stopAudio(); sleepUI();
+    if (timed) toast("⏱ توقفت التلاوة");
+    else if (o.why === "list") toast(reps ? "✅ انتهى التكرار" : "صدق الله العظيم");
+    else if (o.why === "error") toast("تعذر تشغيل التلاوة. تأكد من الإنترنت");
+    return;
+  }
+  const s = +o.key.slice(0, 3), a = +o.key.slice(3, 6), v = s + ":" + a, bas = o.key.endsWith("b"), was = player.paused, moved = v !== cur || bas !== basmala;
+  // A page, surah or part starts again
+  if (natI >= 0 && o.i !== natI && !basmala && cur && "psr".includes(rep.m) && s * 1000 + a <= +cur.split(":")[0] * 1000 + +cur.split(":")[1]) {
+    natK++; toast("🔁 المرة " + AR(natK + 1) + (rep.n ? " من " + AR(rep.n) : ""));
+  }
+  const again = o.i !== natI; natI = o.i;
+  Object.assign(player, {_src: surahMode() ? reciter.slice(6) + p3(s) + ".mp3" : urlV(v), _pos: o.pos, _at: performance.now(), _dur: o.dur, _run: o.run, paused: o.paused});
+  cur = v; basmala = bas;
+  if (o.st === "late") { natUpdate(); return; }
+  if (moved || o.st === "hello") {
+    const p = pageOfV(v);
+    if (p !== page) { if (p === page + 1 && !document.hidden && o.st !== "hello") turn(1, true); else go(p, true); setTimeout(showPlaying, 400); }
+    showPlaying();
+  }
+  if (moved || again) player.fire("loadstart");
+  if (o.err && o.paused) toast("تعذر تشغيل التلاوة. تأكد من الإنترنت");
+  if (o.run) player.fire("playing");
+  if (was !== o.paused && !o.paused) player.fire("play");
+  player.fire("timeupdate"); barInfo();
+};
+if (RN) document.addEventListener("visibilitychange", () => { if (!document.hidden && active) RN({c: "sync"}); });
 function playAyah(v){
+  if (RN) { natPlay(v); return; }
   if (surahMode()) {
     // One file per surah: play the surah of this ayah (keep playing if it is the same surah)
     const s = +v.split(":")[0], url = reciter.slice(6) + p3(s) + ".mp3";
@@ -1472,8 +1590,9 @@ function sleepUI(){
 setInterval(() => { if (sleep && sleep.t) sleepUI(); }, 30000);
 function sleepSet(m){
   clearTimeout(sleepT); sleep = null;
-  if (m && /^\d+$/.test(m)) { sleep = {t: Date.now() + m * 60000}; sleepT = setTimeout(() => { sleep = null; stopAudio(); toast("⏱ توقفت التلاوة"); sleepUI(); }, m * 60000); }
+  if (m && /^\d+$/.test(m)) { sleep = {t: Date.now() + m * 60000, m}; if (!RN) sleepT = setTimeout(() => { sleep = null; stopAudio(); toast("⏱ توقفت التلاوة"); sleepUI(); }, m * 60000); }
   else if (m) sleep = {m};
+  natUpdate();
   sleepUI();
   toast(sleep ? "⏱ إيقاف بعد " + SLEEP.find(x => x[0] === m)[1] : "⏱ أُلغي الإيقاف");
 }
@@ -1609,7 +1728,7 @@ $("aRep").onclick = openRep;
 // While reciting, a tap only shows the bars (to start from an ayah: long press, then "تلاوة من هذه الآية")
 // Lock screen and headphone / car buttons
 function media(){
-  if (!("mediaSession" in navigator) || !cur) return;
+  if (RN || !("mediaSession" in navigator) || !cur) return;
   try {
     navigator.mediaSession.metadata = new MediaMetadata({title: ayaName(cur), artist: recName(), album: "القرآن الكريم – أقرب مسجد",
       artwork: [{src: "/icon-512.png", sizes: "512x512", type: "image/png"}]});
@@ -1876,7 +1995,7 @@ $("rpOk").onclick = () => {
   let f = +$("rpF").value, t = +$("rpT").value; if (f > t) [f, t] = [t, f];
   rep = {m: rpT.m, n: rpT.n, from: rpT.s + ":" + f, to: rpT.s + ":" + t, k: 0, v: ""};
   store.set("qrepm", rep.m); store.set("qrepn", String(rep.n));
-  $("repd").hidden = true; barInfo();
+  $("repd").hidden = true; barInfo(); natUpdate();
   toast(rep.m === "off" ? "التكرار متوقف" : "🔁 " + repName());
   if (rep.m === "r") {   // start the part now (or if the ayah playing is outside it)
     const ca = cur ? +cur.split(":")[1] : 0, cs = cur ? +cur.split(":")[0] : 0;
@@ -2458,7 +2577,7 @@ const micAsk = v => ask("🎤 صحّح تلاوتي\n\n⚠️ تنبيه: هذه
 $("micX").onclick = () => { micStop(); toast("⏹ توقف التصحيح"); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && MIC) micStop(); });
 
-fileJSON("mushaf.json").then(j => { D = j; render(); setTimeout(offerMark, 800); })
+fileJSON("mushaf.json").then(j => { D = j; render(); setTimeout(offerMark, 800); if (RN) RN({c: "hello", gen: natGen = Date.now()}); })
   .then(() => setTimeout(() => {
     // Installed site or iPhone app: offer to save the mushaf (the Android app asks on its main screen)
     const app = /AqrabMasjidiOS/.test(navigator.userAgent) || matchMedia("(display-mode: standalone)").matches;
