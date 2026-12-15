@@ -3,23 +3,28 @@
 P=com.aqrabmasjid.app
 adb() { timeout 60 "$(which adb)" "$@"; }
 pip install -q websocket-client
-adb root; sleep 4; adb wait-for-device
-adb shell pm grant $P android.permission.POST_NOTIFICATIONS || true
-adb shell am force-stop $P; adb logcat -c
-adb shell am start -n $P/.QuranActivity; sleep 25
-PID=$(adb shell pidof $P | tr -d '\r')
+adb shell am start -n $P/.MainActivity >/dev/null; sleep 25
+adb root; sleep 5; adb wait-for-device
+# Open the mushaf with no internet first: the app then shows the page that is inside it (this version, not the live site)
+adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; adb shell svc data disable; sleep 6
+adb shell am force-stop $P; adb shell am start -n $P/.QuranActivity >/dev/null; sleep 20
+adb shell cmd connectivity airplane-mode disable; adb shell svc wifi enable; adb shell svc data enable; sleep 25
+PID=$(adb shell pidof $P | tr -d '\r'); echo "pid $PID"
 adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
 python3 - <<'PY'
-import json, urllib.request, websocket
+import json, time, urllib.request, websocket
 t=[x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=20)) if x.get("type")=="page"]
 print([x["url"] for x in t])
 ws=websocket.create_connection(t[0]["webSocketDebuggerUrl"], timeout=60, suppress_origin=True)
-items=",".join("112%03d"%a for a in range(1,5))+",113001b,"+",".join("113%03d"%a for a in range(1,6))+",114001b,"+",".join("114%03d"%a for a in range(1,7))
-js="""window.EV=[];window.rcNative=o=>EV.push(o.st+o.key+(o.run?'+':'-'));
-AqrabRecite.cmd(JSON.stringify({c:'play',gen:5,items:'%s',at:0,loop:0,until:0,ui:'{}',sur:false,rid:'Alafasy_128kbps',rec:'Test',names:'',base:'https://everyayah.com/data/Alafasy_128kbps/'}));
-new Promise(r=>setTimeout(()=>r(EV.join(' ')),12000))"""%items
-ws.send(json.dumps({"id":1,"method":"Runtime.evaluate","params":{"expression":js,"awaitPromise":True}}))
-print("EVENTS", ws.recv())
+def ev(js):
+    ws.send(json.dumps({"id":1,"method":"Runtime.evaluate","params":{"expression":js,"returnByValue":True}}))
+    while True:
+        m=json.loads(ws.recv())
+        if m.get("id")==1: return m["result"]["result"].get("value", m["result"])
+print("new page", ev("typeof natPlay+' '+!!D+' '+(player instanceof HTMLAudioElement)"))
+ev("playAyah('112:1')")
+for i in range(6):
+    time.sleep(3); print("PAGE", ev("JSON.stringify({cur,basmala,page,run:player._run,t:player.currentTime,d:player.duration})"))
 PY
 look() { adb shell dumpsys media_session | grep -A14 "AqrabRecite" | grep -E "state=Playback|description" | head -2; }
 BAD=0
