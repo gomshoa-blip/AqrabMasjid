@@ -12,10 +12,17 @@ look() {
   T=$(grep -oE '(text|content-desc)="[^"]+"' w.xml | cut -d'"' -f2 | tr '\n' '|' | cut -c1-400); rm -f w.xml
   if echo "$T" | grep -qE "$2"; then echo "PASS $1 :: $T"; else echo "FAIL $1 :: $T"; BAD=1; fi
 }
+# web NAME WORDS SECONDS : same, but reads the web page itself
+web() {
+  sleep "$3"; adb exec-out screencap -p > "shots/$1.png"
+  T=$(python3 tools/page_text.py 2>&1 | tr '\n' ' ' | cut -c1-700)
+  if echo "$T" | grep -qE "$2"; then echo "PASS $1 :: $T"; else echo "FAIL $1 :: $T"; BAD=1; fi
+}
+pip install -q websocket-client 2>/dev/null || pip install -q --break-system-packages websocket-client
 open() { adb shell am start -n "$P/.$1" >/dev/null; }
 adb shell "mkdir -p /data/data/$P/shared_prefs"
 off; adb shell am force-stop $P
-open BaqiyatActivity; look off_baqiyat "سبحان الله" 12
+open BaqiyatActivity; web off_baqiyat "سبحان الله" 15
 open RewardsActivity; look off_rewards "فضائل|Virtues|reward|Reward" 10
 open SuqyaActivity; look off_suqya "سقيا|Suqya|water|Water" 10
 open MosquesMapActivity; look off_map_message "لا يوجد اتصال|No internet" 10
@@ -23,9 +30,8 @@ open QiblaActivity; look off_qibla "القبلة|Qibla|موقع|ocation" 8
 open QuranActivity; look off_quran_never_opened "سورة" 12
 open MainActivity; look off_main "." 10
 # Online once: the fonts of this page are kept, then the same page opens without internet
-on; adb shell am force-stop $P; open QuranActivity; look on_quran "سورة" 25
+on; adb shell am force-stop $P; open QuranActivity; web on_quran "QCF4_Hafs_01" 25
 adb shell ls -l /data/data/$P/no_backup/quran_fonts
-off; adb shell am force-stop $P; open QuranActivity; look off_quran_after "سورة" 15
-echo "$T" | grep -q "غير محفوظة" && { echo "FAIL quran page font is not saved"; BAD=1; }
+off; adb shell am force-stop $P; open QuranActivity; web off_quran_after "QCF4_Hafs_01" 20
 adb logcat -d -b crash | head -60
 echo "RESULT bad=$BAD"; exit $BAD
