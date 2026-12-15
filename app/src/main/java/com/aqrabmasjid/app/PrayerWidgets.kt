@@ -55,7 +55,7 @@ object PrayerWidgets {
     /** What the widgets show now. */
     private class Now(
         val label: String, val name: String, val adhan: Long, val iqama: Long,
-        val countTo: Long?, val countLabel: String, val prayer: Prayer, val nextChange: Long
+        val countTo: Long?, val countLabel: String, val prayer: Prayer
     )
 
     private fun now(c: Context): Now? {
@@ -67,13 +67,13 @@ object PrayerWidgets {
             // Friday: the khutbah starts with the Jumuah adhan
             Now(L.t("الصلاة القادمة", "Next prayer"), t.pname, t.adhan, t.iqama,
                 t.adhan, if (t.isJumuah) L.t("متبقي على الخطبة", "Time left to khutbah") else L.t("متبقي على الأذان", "Time left to adhan"),
-                t.prayer, t.adhan)
+                t.prayer)
         } else if (t.iqama > now) {
             Now(L.t("دخل وقت صلاة", "It is now time for"), t.pname, t.adhan, t.iqama,
-                t.iqama, L.t("تبقى على إقامة صلاة ${t.pname}", "Time left to iqama"), t.prayer, t.iqama)
+                t.iqama, L.t("تبقى على إقامة صلاة ${t.pname}", "Time left to iqama"), t.prayer)
         } else {
             Now(L.t("أقيمت الصلاة", "Prayer has started"), t.pname, t.adhan, t.iqama,
-                null, "", t.prayer, maxOf(t.adhan, t.iqama) + 10 * MIN)
+                null, "", t.prayer)
         }
     }
 
@@ -149,7 +149,8 @@ object PrayerWidgets {
             v.setViewVisibility(R.id.wChrono, View.GONE)
             return v
         }
-        v.setTextViewText(R.id.wTop, L.t("الصلاة القادمة", "Next prayer"))
+        // In the 10 minutes after the iqama the line below says «أقيمت الصلاة», so no «الصلاة القادمة» on top
+        v.setTextViewText(R.id.wTop, if (n.countTo == null) "" else L.t("الصلاة القادمة", "Next prayer"))
         v.setTextViewText(R.id.wName, n.name)
         // Before the adhan: adhan time. After the adhan: iqama time.
         val timeLine = if (n.adhan <= System.currentTimeMillis())
@@ -312,23 +313,30 @@ object PrayerWidgets {
         return v
     }
 
-    /** Refresh the widgets at the next change (adhan, iqama, end of prayer). */
+    /**
+     * Refresh the widgets exactly at each change: 60 min before adhan, adhan, iqama, 10 min after iqama.
+     * Each change has its own alarm, so one missed alarm does not stop the next ones.
+     * 15 Dec 2026: the counter went below zero (-02:32) after the iqama, because the refresh came late:
+     * the alarm did not wake the phone, and it was pushed 60 s ahead when the widget had just been updated.
+     */
     private fun scheduleTick(c: Context) {
         val n = now(c) ?: return
         val am = c.getSystemService(AlarmManager::class.java)
-        val pi = PendingIntent.getBroadcast(
-            c, 403, Intent(c, NextPrayerWidget::class.java).setAction(ACTION_TICK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
         val nowMs = System.currentTimeMillis()
-        val jumuah = PrayerTime(n.prayer, n.adhan, n.iqama).isJumuah
-        val red = n.adhan - 60L * MIN
-        val change = if (red > nowMs && red < n.nextChange) red else n.nextChange
-        var at = maxOf(change + 2_000, nowMs + 60_000)
-        try {
-            if (Alerts.canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, pi)
-            else am.setAndAllowWhileIdle(AlarmManager.RTC, at, pi)
-        } catch (_: Exception) {
+        val changes = longArrayOf(n.adhan - 60L * MIN, n.adhan, n.iqama, maxOf(n.adhan, n.iqama) + 10 * MIN)
+        for ((i, change) in changes.withIndex()) {
+            val pi = PendingIntent.getBroadcast(
+                c, 410 + i,
+                Intent(c, NextPrayerWidget::class.java).setAction(ACTION_TICK).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            try {
+                if (change <= nowMs) { am.cancel(pi); continue }
+                val at = change + 300   // just after the change, so the new state is shown
+                if (Alerts.canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            } catch (_: Exception) {
+            }
         }
     }
 }
