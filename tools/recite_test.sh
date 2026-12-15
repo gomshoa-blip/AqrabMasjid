@@ -1,6 +1,7 @@
 #!/bin/bash
 # Quran recitation in the background: start it from the mushaf page, press Home, close the app, look if it goes on.
 P=com.aqrabmasjid.app
+adb() { timeout 60 "$(which adb)" "$@"; }
 pip install -q websocket-client
 adb root; sleep 4; adb wait-for-device
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS || true
@@ -10,9 +11,9 @@ PID=$(adb shell pidof $P | tr -d '\r')
 adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
 python3 - <<'PY'
 import json, urllib.request, websocket
-t=[x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json")) if x.get("type")=="page"]
+t=[x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=20)) if x.get("type")=="page"]
 print([x["url"] for x in t])
-ws=websocket.create_connection(t[0]["webSocketDebuggerUrl"], suppress_origin=True)
+ws=websocket.create_connection(t[0]["webSocketDebuggerUrl"], timeout=60, suppress_origin=True)
 items=",".join("112%03d"%a for a in range(1,5))+",113001b,"+",".join("113%03d"%a for a in range(1,6))+",114001b,"+",".join("114%03d"%a for a in range(1,7))
 js="""window.EV=[];window.rcNative=o=>EV.push(o.st+o.key+(o.run?'+':'-'));
 AqrabRecite.cmd(JSON.stringify({c:'play',gen:5,items:'%s',at:0,loop:0,until:0,ui:'{}',sur:false,rid:'Alafasy_128kbps',rec:'Test',names:'',base:'https://everyayah.com/data/Alafasy_128kbps/'}));
