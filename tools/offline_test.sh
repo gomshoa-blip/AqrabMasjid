@@ -25,7 +25,7 @@ off; adb shell am force-stop $P
 open BaqiyatActivity; web off_baqiyat "سبحان الله" 15
 open RewardsActivity; web off_rewards "فضائل|Virtues" 12
 open SuqyaActivity; web off_suqya "سقيا|Suqya" 12
-open MosquesMapActivity; look off_map_message "لا يوجد اتصال|No internet" 10
+open MosquesMapActivity; web off_map_message "لا يوجد اتصال|No internet" 10
 open QiblaActivity; look off_qibla "القبلة|Qibla|موقع|ocation" 8
 open QuranActivity; look off_quran_never_opened "سورة" 12
 open MainActivity; look off_main "." 10
