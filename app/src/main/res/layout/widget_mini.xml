@@ -9,6 +9,14 @@
     android:orientation="vertical"
     android:padding="8dp">
 
+    <!-- Title (15 Dec 2026): logo + app name -->
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="0dp" android:layout_weight="1"
+        android:layoutDirection="rtl" android:gravity="center" android:orientation="horizontal">
+        <ImageView android:layout_width="18dp" android:layout_height="match_parent" android:src="@drawable/ic_logo_pin" android:scaleType="fitCenter" />
+        <TextView android:id="@+id/mTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+            android:includeFontPadding="false" android:maxLines="1" android:text="@string/w_go" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" />
+    </LinearLayout>
+
     <TextView
         android:id="@+id/mLabel"
         android:text="@string/w_label"

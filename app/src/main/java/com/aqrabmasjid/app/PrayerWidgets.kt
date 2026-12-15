@@ -156,7 +156,7 @@ object PrayerWidgets {
             L.t("الإقامة ${PrayerCalc.fmtTime(n.iqama)}", "Iqama ${PrayerCalc.fmtTime(n.iqama)}")
         else L.t("الأذان ${PrayerCalc.fmtTime(n.adhan)}", "Adhan ${PrayerCalc.fmtTime(n.adhan)}")
         val temp = Weather.at(c, n.adhan)
-        v.setTextViewText(R.id.wAdhan, if (temp.isEmpty()) timeLine else "$timeLine  ·  $temp")
+        v.setTextViewText(R.id.wAdhan, if (temp.isEmpty()) timeLine else "$timeLine  ·  \u2066$temp\u2069")
         v.setViewVisibility(R.id.wLeftLabel, View.VISIBLE)
         // Before adhan: counts to the adhan (main color). After adhan: counts to the iqama (red).
         // After the iqama: «أقيمت الصلاة» for 10 minutes, then the next prayer.
@@ -188,6 +188,13 @@ object PrayerWidgets {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
+    /** Hijri and Gregorian date of today in one line. */
+    private fun dates(): String {
+        val now = System.currentTimeMillis()
+        val g = L.latin(java.text.SimpleDateFormat("d MMMM yyyy", L.locale).format(java.util.Date(now))) + L.t(" م", "")
+        return PrayerCalc.hijriText(now) + "  ·  " + g
+    }
+
     private val rowIds = intArrayOf(R.id.dRow0, R.id.dRow1, R.id.dRow2, R.id.dRow3, R.id.dRow4)
     private val nameIds = intArrayOf(R.id.dName0, R.id.dName1, R.id.dName2, R.id.dName3, R.id.dName4)
     private val adhanIds = intArrayOf(R.id.dAdhan0, R.id.dAdhan1, R.id.dAdhan2, R.id.dAdhan3, R.id.dAdhan4)
@@ -196,25 +203,23 @@ object PrayerWidgets {
     private fun dayViews(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_day)
         v.setInt(R.id.dRoot, "setBackgroundResource", WidgetLook.bg(c))
-        paint(v, c, main = nameIds + adhanIds + intArrayOf(R.id.dHead), soft = iqamaIds + intArrayOf(R.id.dSub),
-            acc = intArrayOf(R.id.dChrono))
+        paint(v, c, main = nameIds + adhanIds + intArrayOf(R.id.dTitle), soft = iqamaIds + intArrayOf(R.id.dDate, R.id.dHName, R.id.dHAdhan, R.id.dHIqama),
+            acc = intArrayOf())
         for (id in nameIds + adhanIds + iqamaIds) size(v, c, id, 17f)
-        size(v, c, R.id.dHead, 20f); size(v, c, R.id.dChrono, 20f)
+        v.setTextViewText(R.id.dTitle, L.t("أقرب مسجد", "Aqrab Masjid"))
+        v.setTextViewText(R.id.dHName, L.t("الصلاة", "Prayer"))
+        v.setTextViewText(R.id.dHAdhan, L.t("الأذان", "Adhan"))
+        v.setTextViewText(R.id.dHIqama, L.t("الإقامة", "Iqama"))
         v.setOnClickPendingIntent(R.id.dRoot, openApp(c))
         v.setOnClickPendingIntent(R.id.dGo, openMosques(c))
         v.setTextViewText(R.id.dGo, L.t("🕌  خذني لأقرب مسجد", "🕌  Take me to nearest mosque"))
         val loc = Prefs.location(c)
         val n = now(c)
         if (loc == null || n == null) {
-            v.setTextViewText(R.id.dHead, L.t("افتح التطبيق لتحديد موقعك", "Open the app to set your location"))
-            v.setViewVisibility(R.id.dChrono, View.GONE)
+            v.setTextViewText(R.id.dDate, L.t("افتح التطبيق لتحديد موقعك", "Open the app to set your location"))
             return v
         }
-        val temp = Weather.at(c, n.adhan).let { if (it.isEmpty()) "" else " · $it" }
-        v.setTextViewText(R.id.dHead, (if (n.countTo != null) "${n.name} · ${n.countLabel}" else "${n.name} · ${n.label}") + temp)
-        setChrono(v, R.id.dChrono, n.countTo)
-        val nowMs = System.currentTimeMillis()
-        v.setTextViewText(R.id.dSub, PrayerCalc.hijriText(nowMs))
+        v.setTextViewText(R.id.dDate, dates())
         // The day of the shown prayer (after Isha it is tomorrow's Fajr, so tomorrow's times)
         val list = PrayerCalc.day(c, loc.first, loc.second, n.adhan).list
         for ((i, p) in list.withIndex()) {
@@ -237,6 +242,8 @@ object PrayerWidgets {
         v.setOnClickPendingIntent(root, openApp(c))
         v.setInt(root, "setBackgroundResource", WidgetLook.bg(c))
         paint(v, c, main = intArrayOf(name), soft = intArrayOf(time), acc = intArrayOf(label, chrono))
+        v.setTextColor(R.id.mTitle, WidgetLook.pal(c).main)
+        v.setTextViewText(R.id.mTitle, L.t("أقرب مسجد", "Aqrab Masjid"))
         size(v, c, chrono, 22f)
         val loc = Prefs.location(c)
         if (loc == null) {
@@ -287,16 +294,23 @@ object PrayerWidgets {
     private val sNameIds = intArrayOf(R.id.sName0, R.id.sName1, R.id.sName2, R.id.sName3, R.id.sName4)
     private val sTimeIds = intArrayOf(R.id.sTime0, R.id.sTime1, R.id.sTime2, R.id.sTime3, R.id.sTime4)
 
-    /** Wide light strip: the five prayers in one row, the coming one in green. */
+    private val sIqamaIds = intArrayOf(R.id.sIqama0, R.id.sIqama1, R.id.sIqama2, R.id.sIqama3, R.id.sIqama4)
+
+    /** Five prayers side by side: app name and dates, then name, adhan and iqama; the coming one in green. */
     private fun stripViews(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_strip)
         v.setInt(R.id.sRoot, "setBackgroundResource", WidgetLook.bg(c))
         val pal = WidgetLook.pal(c)
+        paint(v, c, main = intArrayOf(R.id.sTitle), soft = intArrayOf(R.id.sDate, R.id.sAdhanLabel, R.id.sIqamaLabel))
+        v.setTextViewText(R.id.sTitle, L.t("أقرب مسجد", "Aqrab Masjid"))
+        v.setTextViewText(R.id.sDate, dates())
+        v.setTextViewText(R.id.sAdhanLabel, L.t("الأذان", "Adhan"))
+        v.setTextViewText(R.id.sIqamaLabel, L.t("الإقامة", "Iqama"))
         v.setOnClickPendingIntent(R.id.sRoot, openApp(c))
         val loc = Prefs.location(c)
         val n = now(c)
         if (loc == null || n == null) {
-            v.setTextViewText(sNameIds[2], L.t("افتح التطبيق", "Open the app"))
+            v.setTextViewText(R.id.sDate, L.t("افتح التطبيق لتحديد موقعك", "Open the app to set your location"))
             return v
         }
         val list = PrayerCalc.day(c, loc.first, loc.second, n.adhan).list
@@ -305,6 +319,8 @@ object PrayerWidgets {
             val on = p.prayer == n.prayer
             v.setTextViewText(sNameIds[i], p.pname)
             v.setTextViewText(sTimeIds[i], PrayerCalc.fmtTime(p.adhan))
+            v.setTextViewText(sIqamaIds[i], PrayerCalc.fmtTime(p.iqama))
+            v.setTextColor(sIqamaIds[i], if (on) 0xFFFFFFFF.toInt() else pal.soft)
             v.setInt(sColIds[i], "setBackgroundResource", if (on) R.drawable.widget_strip_on else R.drawable.widget_row_off)
             v.setTextColor(sNameIds[i], if (on) 0xFFFFFFFF.toInt() else pal.main)
             v.setTextColor(sTimeIds[i], if (on) 0xFFF6D46B.toInt() else pal.accent)

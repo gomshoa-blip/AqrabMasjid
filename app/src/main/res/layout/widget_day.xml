@@ -1,133 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home screen widget: today's five prayers, the coming one highlighted, live countdown -->
+<!-- Today's five prayers (15 Dec 2026): title row (app name + dates), column names, then name | adhan | iqama.
+     Always right to left. No countdown here (it is in the next-prayer widgets). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/dRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
+    android:layoutDirection="rtl"
     android:orientation="vertical"
     android:padding="10dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-        <TextView
-            android:id="@+id/dHead"
-            android:text="@string/w_name"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:maxLines="1"
-            android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold" />
-        <Chronometer
-            android:id="@+id/dChrono"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="#F6D46B"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+    <!-- Title: logo + app name on the right, Hijri and Gregorian date in the same row -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="6dp" android:paddingEnd="6dp">
+        <ImageView android:layout_width="18dp" android:layout_height="match_parent" android:src="@drawable/ic_logo_pin" android:scaleType="fitCenter" />
+        <TextView android:id="@+id/dTitle" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:autoSizeMaxTextSize="19sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" android:layout_marginStart="5dp"
+            android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textStyle="bold" android:text="@string/w_go" />
+        <TextView android:id="@+id/dDate" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2.1"
+            android:autoSizeMaxTextSize="16sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="end|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/dSub"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:maxLines="1"
-        android:textColor="#CFE8DC"
-        android:textSize="13sp" />
-
-    <LinearLayout
-        android:id="@+id/dRow0"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@drawable/widget_row_off"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-        <TextView android:id="@+id/dName0" android:text="الفجر" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="start" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" />
-        <TextView android:id="@+id/dAdhan0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#FFFFFF" android:textSize="17sp" android:maxLines="1" />
-        <TextView android:id="@+id/dIqama0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#CFE8DC" android:textSize="17sp" android:maxLines="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.75"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/dHName" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:autoSizeMaxTextSize="13sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="start|center_vertical" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" android:text="الصلاة" />
+        <TextView android:id="@+id/dHAdhan" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:autoSizeMaxTextSize="13sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" android:text="الأذان" />
+        <TextView android:id="@+id/dHIqama" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:autoSizeMaxTextSize="13sp" android:autoSizeMinTextSize="8sp" android:autoSizeTextType="uniform" 
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#CFE8DC" android:textStyle="bold" android:text="الإقامة" />
     </LinearLayout>
-    <LinearLayout
-        android:id="@+id/dRow1"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@drawable/widget_row_off"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-        <TextView android:id="@+id/dName1" android:text="الظهر" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="start" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" />
-        <TextView android:id="@+id/dAdhan1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#FFFFFF" android:textSize="17sp" android:maxLines="1" />
-        <TextView android:id="@+id/dIqama1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#CFE8DC" android:textSize="17sp" android:maxLines="1" />
+    <LinearLayout android:id="@+id/dRow0" android:background="@drawable/widget_row_off" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/dName0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="start" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:text="الفجر" />
+        <TextView android:id="@+id/dAdhan0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" />
+        <TextView android:id="@+id/dIqama0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#CFE8DC" android:textSize="17sp" />
     </LinearLayout>
-    <LinearLayout
-        android:id="@+id/dRow2"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@drawable/widget_row_off"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-        <TextView android:id="@+id/dName2" android:text="العصر" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="start" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" />
-        <TextView android:id="@+id/dAdhan2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#FFFFFF" android:textSize="17sp" android:maxLines="1" />
-        <TextView android:id="@+id/dIqama2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#CFE8DC" android:textSize="17sp" android:maxLines="1" />
+    <LinearLayout android:id="@+id/dRow1" android:background="@drawable/widget_row_off" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/dName1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="start" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:text="الظهر" />
+        <TextView android:id="@+id/dAdhan1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" />
+        <TextView android:id="@+id/dIqama1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#CFE8DC" android:textSize="17sp" />
     </LinearLayout>
-    <LinearLayout
-        android:id="@+id/dRow3"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@drawable/widget_row_off"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-        <TextView android:id="@+id/dName3" android:text="المغرب" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="start" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" />
-        <TextView android:id="@+id/dAdhan3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#FFFFFF" android:textSize="17sp" android:maxLines="1" />
-        <TextView android:id="@+id/dIqama3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#CFE8DC" android:textSize="17sp" android:maxLines="1" />
+    <LinearLayout android:id="@+id/dRow2" android:background="@drawable/widget_row_off" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/dName2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="start" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:text="العصر" />
+        <TextView android:id="@+id/dAdhan2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" />
+        <TextView android:id="@+id/dIqama2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#CFE8DC" android:textSize="17sp" />
     </LinearLayout>
-    <LinearLayout
-        android:id="@+id/dRow4"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@drawable/widget_row_off"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-        <TextView android:id="@+id/dName4" android:text="العشاء" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="start" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" />
-        <TextView android:id="@+id/dAdhan4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#FFFFFF" android:textSize="17sp" android:maxLines="1" />
-        <TextView android:id="@+id/dIqama4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:gravity="center" android:textColor="#CFE8DC" android:textSize="17sp" android:maxLines="1" />
+    <LinearLayout android:id="@+id/dRow3" android:background="@drawable/widget_row_off" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/dName3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="start" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:text="المغرب" />
+        <TextView android:id="@+id/dAdhan3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" />
+        <TextView android:id="@+id/dIqama3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#CFE8DC" android:textSize="17sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/dRow4" android:background="@drawable/widget_row_off" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <TextView android:id="@+id/dName4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="start" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:text="العشاء" />
+        <TextView android:id="@+id/dAdhan4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="17sp" />
+        <TextView android:id="@+id/dIqama4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:maxLines="1" android:textColor="#CFE8DC" android:textSize="17sp" />
     </LinearLayout>
 
     <TextView
