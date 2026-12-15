@@ -708,10 +708,17 @@
   .alH{font:800 1.1rem "Tajawal",sans-serif;margin-bottom:6px}
   .alG{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .alI{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:700}
-  .alI input{width:24px;height:24px;accent-color:#C9A227;flex:none}
-  .alW{display:inline-flex;align-items:center;gap:6px;max-width:58%}
+  /* On/off switch (green = on), same idea as the Android switch */
+  .alI input,#duhaShow{-webkit-appearance:none;appearance:none;position:relative;box-sizing:border-box;width:40px;height:24px;margin:0;border:0;border-radius:12px;background:#8A8F8C;flex:none;cursor:pointer;transition:background .2s}
+  .alI input::before,#duhaShow::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:inset-inline-start .2s}
+  .alI input:checked,#duhaShow:checked{background:#0F6B4F}
+  .alI input:checked::before,#duhaShow:checked::before{inset-inline-start:19px}
+  .alI input:focus-visible,#duhaShow:focus-visible,.alP:focus-visible{outline:2px solid #C9A227;outline-offset:2px}
+  .alW{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
   .alW .alS{max-width:none;flex:1;min-width:0}
-  .alP{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid #C9A227;background:#0F5C45;color:#F2D57E;font-size:15px;line-height:1;padding:0;cursor:pointer}
+  .alP{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:0;background:#0F6B4F;color:#fff;padding:0;cursor:pointer}
+  .alP svg{width:22px;height:22px;fill:currentColor;display:block}
+  .alP.on{background:#C9A227;color:#1A1A1A}
   .alS{max-width:46%;min-height:36px;border:1.5px solid #C9A227;border-radius:10px;background:var(--sf);color:var(--tx);font:inherit;font-weight:700;padding:2px 6px}
   /* ===== New look (Dec 2026): green + gold, cream, more space, same on every screen size ===== */
   :root{--bg:#F7F3E8;--sf:#FFFFFF;--line:#E5D9B6;--card:#FFFFFF}
@@ -728,6 +735,13 @@
   .alS{min-height:38px}
   .alI{gap:10px;padding:6px 0;border-bottom:0.5px solid var(--line)}
   .alI:last-child{border-bottom:0}
+  /* One line per alert: label and sound name both fit on small phones */
+  .alI{gap:8px}
+  .alI>span:not(.alW){white-space:nowrap;font-size:.95rem}
+  .alW .alS{-webkit-appearance:none;appearance:none;font-size:.88rem;padding:2px 8px;text-align:center;text-align-last:center;text-overflow:ellipsis}
+  #alRows .alCard{padding:8px 10px}
+  html[lang="ar"] .alW{flex:0 0 54%}
+  @media (max-width:380px){.alI{gap:6px}.alI>span:not(.alW){font-size:.88rem}.alW{gap:4px}html[lang="ar"] .alW{flex-basis:52%}.alW .alS{font-size:.8rem;padding:2px 5px}}
   .num,.cd,#cdV,.ltr{font-variant-numeric:tabular-nums}
   @media (min-width:900px){.wrap{max-width:760px}}
   @media (max-width:360px){body{font-size:14px}.wrap{padding:8px}}
@@ -1424,15 +1438,18 @@ function xOn(k){ try { return localStorage.getItem("x_" + k) === "1"; } catch(_)
 function qiyamMin(){ try { return +localStorage.getItem("qiyamMin") || 0; } catch(_){ return 0; } }
 // Tone preview (one at a time; tap again to stop)
 let toneAu = null, toneBtn = null;
+const TONE_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>';
+const TONE_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+function toneIcon(b, on){ b.innerHTML = on ? TONE_STOP : TONE_PLAY; b.classList.toggle("on", on); b.setAttribute("aria-label", on ? (lang === "ar" ? "إيقاف" : "Stop") : (lang === "ar" ? "استمع" : "Listen")); }
 function tonePlay(v, btn){
   const f = {"":"prayer_chime.wav", takbeer:"takbeer_makkah.mp3", chime:"prayer_chime.wav", beep:"tone_beep2.wav", near:"voice_near.wav", iqama:"voice_iqama.wav"}[v];
   const was = toneBtn === btn && toneAu && !toneAu.paused;
-  if (toneAu) { try { toneAu.pause(); } catch(_){} } if (toneBtn) toneBtn.textContent = "▶";
+  if (toneAu) { try { toneAu.pause(); } catch(_){} } if (toneBtn) toneIcon(toneBtn, false);
   toneAu = null; toneBtn = null;
   if (was || !f) { if (!f) toast(lang === "ar" ? "صامت: بدون صوت" : "Silent: no sound"); return; }
-  toneAu = new Audio("/sounds/" + f); toneBtn = btn; btn.textContent = "■";
-  toneAu.onended = () => { if (toneBtn === btn) btn.textContent = "▶"; };
-  toneAu.play().catch(() => { btn.textContent = "▶"; });
+  toneAu = new Audio("/sounds/" + f); toneBtn = btn; toneIcon(btn, true);
+  toneAu.onended = () => { if (toneBtn === btn) toneIcon(btn, false); };
+  toneAu.play().catch(() => { if (toneBtn === btn) toneIcon(btn, false); });
 }
 function iosOn(){ try { return localStorage.getItem("notif") !== "0"; } catch(_){ return true; } }
 function iosPlan(make, plus){
@@ -2392,8 +2409,7 @@ function alRows(){
     for (const [v, t] of SN) { const o = document.createElement("option"); o.value = v; o.textContent = t; if (v === alSnd(k, p)) o.selected = true; s.append(o); }
     s.onchange = () => { try { localStorage.setItem("snd_" + p + "_" + k, s.value); } catch(_){} iosReplan(); };
     // «▶ استمع»: hear the chosen tone before keeping it
-    const b = document.createElement("button"); b.type = "button"; b.className = "alP"; b.textContent = "▶";
-    b.setAttribute("aria-label", ar ? "استمع" : "Listen");
+    const b = document.createElement("button"); b.type = "button"; b.className = "alP"; toneIcon(b, false);
     b.onclick = e => { e.preventDefault(); e.stopPropagation(); tonePlay(s.value, b); };
     const w = document.createElement("span"); w.className = "alW"; w.append(s, b); return w; };
   const ttl = t => { const h = document.createElement("div"); h.className = "alH"; h.style.marginTop = "14px"; h.textContent = t; box.append(h); };
