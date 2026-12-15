@@ -112,7 +112,7 @@ enum PrayerCalc {
         if let cu = cu {
             params.fajrAngle = cu.0; params.ishaAngle = cu.1
             if cu.2 > 0 { params.ishaInterval = cu.2 }
-            params.methodAdjustments.maghrib = cu.3; params.methodAdjustments.dhuhr = 1
+            params.adjustments.maghrib = cu.3; params.adjustments.dhuhr = 1
         }
         params.madhab = .shafi
         // Saudi official calendar (14 Dec 2026): nearest-minute rounding
