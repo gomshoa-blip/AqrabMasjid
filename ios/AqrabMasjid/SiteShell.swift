@@ -237,6 +237,15 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         if webView.url?.host == siteURL.host && (webView.url?.path ?? "/") == "/" { OfflineCopy.refresh() }
         syncMenuLang()
         runQuickAction()
+        #if DEBUG
+        // Tests read the page text from the console
+        if UserDefaults.standard.string(forKey: "openPath") != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+                let js = "JSON.stringify({u:location.href,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),net:!!window.OFFP,t:document.body.innerText.slice(0,300)})"
+                webView.evaluateJavaScript(js) { v, e in print("PAGE", v ?? "nil", e.map { "\($0)" } ?? ""); fflush(stdout) }
+            }
+        }
+        #endif
     }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         let e = error as NSError

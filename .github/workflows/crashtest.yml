@@ -30,7 +30,7 @@ jobs:
             adb logcat -d -b crash > crash.txt || true
             adb logcat -d | grep -E "AndroidRuntime|FATAL|Exception" -A 25 | head -300 >> crash.txt || true
             cat crash.txt
-            bash tools/offline_test.sh || true
+            bash tools/offline_test.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: crash, path: crash.txt }

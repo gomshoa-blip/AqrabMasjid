@@ -46,7 +46,6 @@ jobs:
 
       # Opens the pages with the site blocked, like a phone with no internet. Look at the pictures in "ios-offline-pictures".
       - name: Check without internet
-        continue-on-error: true
         timeout-minutes: 12
         run: |
           for h in masjid.gomshoa.com cdn.jsdelivr.net unpkg.com; do echo "127.0.0.1 $h" | sudo tee -a /etc/hosts; echo "::1 $h" | sudo tee -a /etc/hosts; done
@@ -56,11 +55,21 @@ jobs:
           xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
           xcrun simctl privacy "$ID" grant location com.aqrabmasjid.app || true
           mkdir -p shots
-          for p in / /quran/ /qibla/ /baqiyat/ /map/; do
-            xcrun simctl launch --terminate-running-process "$ID" com.aqrabmasjid.app -openPath "$p"
-            sleep 25
-            xcrun simctl io "$ID" screenshot "shots/page$(echo $p | tr / _).png"
-          done
+          BAD=0
+          look() {   # path, words that must be on the page
+            xcrun simctl launch --terminate-running-process --console-pty "$ID" com.aqrabmasjid.app -openPath "$1" > out.txt 2>&1 &
+            sleep 28
+            xcrun simctl io "$ID" screenshot "shots/page$(echo $1 | tr / _).png" >/dev/null 2>&1
+            xcrun simctl terminate "$ID" com.aqrabmasjid.app || true
+            if grep "^PAGE" out.txt | grep -qE "$2"; then echo "PASS $1"; else echo "FAIL $1"; BAD=1; fi
+            grep "^PAGE" out.txt | cut -c1-700 || tail -n 15 out.txt
+          }
+          look / "القبلة|Qibla"
+          look /quran/ "سورة"
+          look /qibla/ "القبلة"
+          look /baqiyat/ "سبحان الله"
+          look /map/ "لا يوجد اتصال|No internet"
+          echo "RESULT bad=$BAD"; exit $BAD
 
       - name: Upload the pictures
         if: always()

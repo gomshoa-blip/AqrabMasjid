@@ -1,23 +1,31 @@
 #!/bin/bash
-# Run by the "Crash test (emulator)" action: opens the app pages with no internet and takes pictures.
-P=com.aqrabmasjid.app
+# Run by the "Crash test (emulator)" action: opens the app pages with no internet and checks the text on the screen.
+P=com.aqrabmasjid.app; BAD=0
 mkdir -p shots
 adb root; sleep 5
-shot() { adb exec-out screencap -p > "shots/$1.png"; }
-shot 0_online_main
-adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; adb shell svc data disable
-sleep 5
-adb shell am force-stop $P
-for a in QuranActivity BaqiyatActivity QiblaActivity RewardsActivity SuqyaActivity MosquesMapActivity; do
-  adb shell am start -n $P/.$a; sleep 12; shot "offline_$a"
-done
-adb shell am start -n $P/.MainActivity; sleep 8; shot offline_MainActivity
-# Back online: the mushaf font is kept, so the same page must open without internet after that
-adb shell cmd connectivity airplane-mode disable; adb shell svc wifi enable; adb shell svc data enable; sleep 20
-adb shell am force-stop $P
-adb shell am start -n $P/.QuranActivity; sleep 25; shot online_Quran
-adb shell ls -la /data/data/$P/no_backup/quran_fonts | tee shots/fonts.txt
-adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; adb shell svc data disable; sleep 5
-adb shell am force-stop $P
-adb shell am start -n $P/.QuranActivity; sleep 15; shot offline_Quran_after_first_use
-adb logcat -d -b crash > shots/crash.txt
+off() { adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; adb shell svc data disable; sleep 6; adb shell ping -c1 -W2 8.8.8.8 >/dev/null 2>&1 && echo "WARNING: still online"; }
+on() { adb shell cmd connectivity airplane-mode disable; adb shell svc wifi enable; adb shell svc data enable; sleep 25; }
+# look NAME WORDS SECONDS : the screen must show one of the words (a|b)
+look() {
+  sleep "$3"; adb exec-out screencap -p > "shots/$1.png"
+  adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1; adb pull /sdcard/w.xml w.xml >/dev/null 2>&1
+  T=$(grep -oE '(text|content-desc)="[^"]+"' w.xml | cut -d'"' -f2 | tr '\n' '|' | cut -c1-400); rm -f w.xml
+  if echo "$T" | grep -qE "$2"; then echo "PASS $1 :: $T"; else echo "FAIL $1 :: $T"; BAD=1; fi
+}
+open() { adb shell am start -n "$P/.$1" >/dev/null; }
+adb shell "mkdir -p /data/data/$P/shared_prefs"
+off; adb shell am force-stop $P
+open BaqiyatActivity; look off_baqiyat "سبحان الله" 12
+open RewardsActivity; look off_rewards "فضائل|Virtues|reward|Reward" 10
+open SuqyaActivity; look off_suqya "سقيا|Suqya|water|Water" 10
+open MosquesMapActivity; look off_map_message "لا يوجد اتصال|No internet" 10
+open QiblaActivity; look off_qibla "القبلة|Qibla|موقع|ocation" 8
+open QuranActivity; look off_quran_never_opened "سورة" 12
+open MainActivity; look off_main "." 10
+# Online once: the fonts of this page are kept, then the same page opens without internet
+on; adb shell am force-stop $P; open QuranActivity; look on_quran "سورة" 25
+adb shell ls -l /data/data/$P/no_backup/quran_fonts
+off; adb shell am force-stop $P; open QuranActivity; look off_quran_after "سورة" 15
+echo "$T" | grep -q "غير محفوظة" && { echo "FAIL quran page font is not saved"; BAD=1; }
+adb logcat -d -b crash | head -60
+echo "RESULT bad=$BAD"; exit $BAD
