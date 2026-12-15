@@ -11,7 +11,6 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 
 /** Full-screen mushaf: our simple Quran page (King Fahd Complex text and Hafs font). */
 class QuranActivity : Activity() {
@@ -46,11 +45,13 @@ class QuranActivity : Activity() {
         web.addJavascriptInterface(mic, "AqrabMic")
         // Tafsir text (the phone gets it, no browser limits) and sharing an ayah
         web.addJavascriptInterface(QuranNet(this, web), "AqrabNet")
+        // Mushaf pages saved on the phone (read without internet)
+        web.addJavascriptInterface(OfflineBridge(applicationContext), "AqrabOffline")
         // Reading progress for the khatma widget
         web.addJavascriptInterface(KhatmaBridge(applicationContext), "AqrabWidget")
         // Daily wird reminder (on/off + time), set from the mushaf page
         web.addJavascriptInterface(WirdBridge(applicationContext), "AqrabWird")
-        web.webViewClient = object : WebViewClient() {
+        web.webViewClient = object : OfflineClient(this@QuranActivity) {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): android.webkit.WebResourceResponse? =
                 QuranAudio.local(this@QuranActivity, req.url.toString()) ?: super.shouldInterceptRequest(view, req)
 
@@ -75,7 +76,7 @@ class QuranActivity : Activity() {
         else {
             // Opened from the Friday alert: go straight to a page (Al-Kahf = 293)
             val page = intent.getIntExtra("page", 0)
-            web.loadUrl(if (page in 1..604) Config.QURAN_URL + "#p" + page else Config.QURAN_URL)
+            web.openSite(if (page in 1..604) Config.QURAN_URL + "#p" + page else Config.QURAN_URL)
         }
     }
 

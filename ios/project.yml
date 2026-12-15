@@ -15,12 +15,9 @@ targets:
     sources:
       - path: AqrabMasjid
       - path: Shared
-      # Copy of the main screen inside the app: it opens with no internet
-      - path: ../site/index.html
-        buildPhase: resources
-      - path: ../site/adhan.js
-        buildPhase: resources
-      - path: ../site/methods.js
+      # Copy of the site inside the app: the pages open with no internet (OfflineCopy.swift)
+      - path: ../site
+        type: folder
         buildPhase: resources
     dependencies:
       - package: Adhan

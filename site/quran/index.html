@@ -563,6 +563,7 @@
   <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)</div>
 </div>
 
+<script src="/offline.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -581,6 +582,8 @@ function loadFont(name){
   if (fonts[name]) return fonts[name];
   const file = name + (name === HDR ? "" : "_W") + ".woff2";
   fonts[name] = (async () => {
+    // iPhone app: the phone keeps each font after the first time
+    try { const b = window.OFFP && await OFFP.font(file); if (b) { const f = new FontFace(name, b); await f.load(); document.fonts.add(f); return; } } catch(_){}
     // Saved for reading without internet (التحميلات)?
     try { if ("caches" in window) { const r = await caches.match(CDN[0] + file); if (r) { const f = new FontFace(name, await r.arrayBuffer()); await f.load(); document.fonts.add(f); return; } } } catch(_){}
     for (const base of CDN) {
@@ -635,7 +638,7 @@ async function render(keep){
   const need = [loadFont(fontName(f)), loadFont(HDR), loadFont(fontName(D.p[2][0]))];
   if (lines.some(l => l[0] === "b")) need.push(loadFont(fontName(1)));
   try { await Promise.all(need); }
-  catch(_) { if (id === renderId) { $("sheet").innerHTML = ""; $("msg").style.display = "flex"; $("msg").innerHTML = "تعذر تحميل الصفحة.<br>تأكد من الإنترنت ثم اسحب الصفحة مرة أخرى."; } return; }
+  catch(_) { if (id === renderId) { $("sheet").innerHTML = ""; $("msg").style.display = "flex"; $("msg").innerHTML = "تعذر تحميل الصفحة.<br>هذه الصفحة غير محفوظة في الجوال. شغّل الإنترنت، أو حمّل المصحف كاملًا من «التحميلات» ليعمل بدون إنترنت."; } return; }
   if (id !== renderId) return;
   $("msg").style.display = "none";
   layout(keep);
@@ -1025,7 +1028,7 @@ function fillList(){
     html = rcBox() + `<div class="rh">اختر القارئ</div>` + [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<div class="s${id === reciter ? " on" : ""}" data-r="${id}"><span>${n}</span><span>${id === reciter ? "✓ المختار" : ""}</span></div>`).join("")
       + `<div class="dlb"><button class="dlbtn" data-dl="open">⬇️ التحميلات: الاستماع والقراءة بدون إنترنت</button></div>`;
   } else if (tab === "d") {
-    html = `<div class="dlb"><h2 style="font-size:20px!important">⬇️ التحميلات</h2><div class="dlt">ما تحمّله هنا يعمل بدون إنترنت</div></div>` + pgBox() + dlBox() + savedBox();
+    html = `<div class="dlb"><h2 style="font-size:20px!important">⬇️ التحميلات</h2><div class="dlt">ما تحمّله هنا يعمل بدون إنترنت</div></div>` + pgBox() + tfBox() + dlBox() + savedBox();
   } else { fillMarks($("slist")); return; }
   $("slist").innerHTML = html;
 }
@@ -1354,8 +1357,11 @@ document.addEventListener("click", e => {
     else if (k === "back") fillList();
     else if (k === "open") openDl();
     else if (k === "pgget") pgGet();
-    else if (k === "pgstop") pg.stop = true;
-    else if (k === "pgdel") ask("حذف صفحات المصحف المحفوظة؟\nستحتاج الإنترنت للقراءة بعدها.", [["نعم، احذف", "red", () => caches.delete(OFF).then(() => { pg.have = 0; toast("🗑 حُذفت صفحات المصحف"); fillList(); })], ["لا", "", null]]);
+    else if (k === "pgstop") OFFP.stop();
+    else if (k === "tfget") tfGet();
+    else if (k === "tfstop") tf.stop = true;
+    else if (k === "tfdel") ask("حذف التفسير المحفوظ؟", [["نعم، احذف", "red", () => tdb.clear().then(() => { tf.have = 0; toast("🗑 حُذف التفسير"); fillList(); })], ["لا", "", null]]);
+    else if (k === "pgdel") ask("حذف صفحات المصحف المحفوظة؟\nستحتاج الإنترنت للقراءة بعدها.", [["نعم، احذف", "red", () => OFFP.remove().then(() => { pg.have = 0; toast("🗑 حُذفت صفحات المصحف"); fillList(); })], ["لا", "", null]]);
     else if (k.startsWith("rm:")) { const id = k.slice(3); ask("حذف تحميلات صوت " + RECITERS.find(r => r[0] === id)[1] + "؟", [["نعم، احذف", "red", () => { NAT.remove(id, 0); toast("🗑 حُذفت التحميلات"); fillList(); }], ["لا", "", null]]); }
     else if (k === "stop") NAT && NAT.cancel();
     else if (k === "all") ask("تحميل كل القرآن بصوت " + recName() + "\nالحجم تقريبًا " + AR(fullMB()) + " ميجابايت.\nيفضل على شبكة واي فاي، واترك صفحة المصحف مفتوحة حتى ينتهي.",
@@ -1704,7 +1710,7 @@ function share(text){
 let QT = null, qtLoading = null;
 function loadText(){
   if (QT) return Promise.resolve(QT);
-  if (!qtLoading) qtLoading = getJSON("text.json").then(j => { QT = j; return j; }).catch(e => { qtLoading = null; throw e; });
+  if (!qtLoading) qtLoading = fileJSON("text.json").then(j => { QT = j; return j; }).catch(e => { qtLoading = null; throw e; });
   return qtLoading;
 }
 async function ayahText(v){ const [s, a] = v.split(":").map(Number); try { await loadText(); return QT[s-1][a-1] || ""; } catch(_) { return ""; } }
@@ -1758,14 +1764,15 @@ function showAyah(v, q){
 
 // ================= Al-Mukhtasar in Tafsir (QuranEnc) =================
 const TAF = {};   // surah -> {ayah: text}
-function getJSON(url){
+function getJSON(url){ return natJSON(url).catch(() => fetch(url).then(r => { if (!r.ok) throw 0; return r.json(); })); }
+function natJSON(url){
   // In the app the phone gets it (no browser limits); on the site the browser does
   if (window.AqrabNet && AqrabNet.get) return new Promise((ok, bad) => {
     const id = "cb" + Date.now() + Math.random().toString(36).slice(2);
     window[id] = (txt) => { delete window[id]; try { txt ? ok(JSON.parse(txt)) : bad(); } catch(e) { bad(e); } };
     try { AqrabNet.get(url, id); } catch(e) { delete window[id]; bad(e); }
   });
-  return fetch(url).then(r => { if (!r.ok) throw 0; return r.json(); });
+  return Promise.reject();
 }
 // 14 Dec 2026: two tafsirs — Al-Mukhtasar (default) and Al-Muyassar (King Fahd Complex)
 let tafK = store.get("qtafk", "arabic_mokhtasar");
@@ -1778,16 +1785,20 @@ function tafUI(){
   $("tfK").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === tafK));
 }
 $("tfK").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; tafK = b.dataset.k; store.set("qtafk", tafK); if (tafV) openTafsir(tafV); else tafUI(); });
+// One surah of a tafsir from QuranEnc: {ayah: text}
+async function tafFetch(k, s){
+  const j = await getJSON("https://quranenc.com/api/v1/translation/sura/" + k + "/" + s);
+  const m = {}; (j.result || []).forEach(x => m[+x.aya] = x.translation);
+  if (!m[1]) throw new Error("tafsir");
+  return m;
+}
 async function tafsirOf(v){
   const [s, a] = v.split(":").map(Number), k = tafK, id = k + s, sk = "qtaf" + (k === "arabic_mokhtasar" ? "" : "m") + s;
   if (!TAF[id]) {
     try { const c = store.get(sk, ""); if (c) TAF[id] = JSON.parse(c); } catch(_){}
   }
   if (!TAF[id]) {
-    const j = await getJSON("https://quranenc.com/api/v1/translation/sura/" + k + "/" + s);
-    const m = {}; (j.result || []).forEach(x => m[+x.aya] = x.translation);
-    TAF[id] = m;
-    store.set(sk, JSON.stringify(m));   // read again without internet
+    TAF[id] = (await tdb.get(id)) || await tafFetch(k, s).then(m => { tdb.set(id, m); return m; });   // read again without internet
   }
   return TAF[id][a] || "";
 }
@@ -2180,52 +2191,73 @@ memoBtn(); flipBtn(); progDraw();
 if (store.get("qwr", "0") === "1") wirdNative();   // keep the phone's reminder in step
 
 // ================= Downloads: read and listen without internet =================
-function getJSON(f){
-  const u = new URL(f, location.href).href;
-  return fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); })
-    .catch(() => ("caches" in window ? caches.match(u) : Promise.resolve(null)).then(r => { if (!r) throw new Error("offline"); return r.json(); }));
+// Mushaf data files: internet first (8 seconds), then the copy on the phone
+async function fileJSON(f){
+  const u = new URL(f, location.origin + "/quran/").href;
+  if (navigator.onLine !== false) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try { const r = await fetch(u, {signal: ctl.signal}); if (r.ok) return await r.json(); } catch(_){} finally { clearTimeout(t); }
+  }
+  try { const x = window.OFFP && await OFFP.text("quran/" + f); if (x) return JSON.parse(x); } catch(_){}
+  try { if ("caches" in window) { const r = await caches.match(u); if (r) return await r.json(); } } catch(_){}
+  const r = await fetch(u); if (!r.ok) throw new Error("offline"); return r.json();
 }
-const OFF = "quran-offline";
-let pg = {busy: false, stop: false, done: 0, total: 0, have: null};
-function pgList(){
-  const f = [...new Set(D.p.map(x => x[0]))].sort((a, b) => a - b).map(n => CDN[0] + fontName(n) + "_W.woff2");
-  return f.concat([CDN[0] + HDR + ".woff2", new URL("mushaf.json", location.href).href, new URL("text.json", location.href).href, location.origin + location.pathname]);
-}
+let pg = {busy: false, done: 0, total: 0, have: null};
 async function pgCount(){
-  try { const c = await caches.open(OFF), k = new Set((await c.keys()).map(r => r.url)); pg.have = pgList().filter(u => k.has(u)).length; }
-  catch(_) { pg.have = 0; }
+  let x; try { x = await OFFP.status(); } catch(_) { x = {have: 0, total: 1, busy: false, failed: 0}; }
+  const was = pg.busy;
+  pg = {busy: x.busy, done: x.have, total: x.total, have: x.have};
+  if (was && !x.busy) toast(x.have >= x.total ? "✅ اكتمل تحميل المصحف – تقدر تقرأ بدون إنترنت" : x.failed ? "تعذر تحميل " + AR(x.failed) + " ملف. تأكد من الإنترنت وأعد المحاولة" : "⏹ توقف التحميل");
+  if (x.busy) setTimeout(pgCount, 1000);
   if (!$("list").hidden && tab === "d") fillList();
 }
 function pgBox(){
   let h = `<div class="dlb"><h2>📖 صفحات المصحف</h2>`;
-  if (!("caches" in window)) return h + `<div class="empty">هذا المتصفح لا يدعم حفظ الصفحات.</div></div>`;
-  const total = pgList().length;
+  if (!window.OFFP || !OFFP.can) return h + `<div class="empty">هذا المتصفح لا يدعم حفظ الصفحات.</div></div>`;
   if (pg.have === null) { pgCount(); return h + `<div class="dlt">…</div></div>`; }
-  if (pg.busy) h += `<div class="dlp"><div style="width:${Math.round(pg.done / Math.max(1, pg.total) * 100)}%"></div></div><div class="dlt">${AR(pg.done)} من ${AR(pg.total)}</div><button class="dlbtn" data-dl="pgstop">⏹ إيقاف التحميل</button>`;
+  const total = pg.total;
+  if (pg.busy) h += `<div class="dlp"><div style="width:${Math.round(pg.done / Math.max(1, total) * 100)}%"></div></div><div class="dlt">${AR(pg.done)} من ${AR(total)}</div><button class="dlbtn" data-dl="pgstop">⏹ إيقاف التحميل</button>`;
   else if (pg.have >= total) h += `<div class="dlt">✅ المصحف كاملًا محفوظ – تقدر تقرأ بدون إنترنت</div><button class="dlbtn red" data-dl="pgdel">🗑 حذف صفحات المصحف</button>`;
   else h += `<button class="dlbtn" data-dl="pgget">⬇️ تحميل المصحف كاملًا (تقريبًا ٣٨ ميجابايت)</button>` + (pg.have ? `<div class="dlt">المحفوظ: ${AR(pg.have)} من ${AR(total)} ملف</div><button class="dlbtn red" data-dl="pgdel">🗑 حذف المحفوظ</button>` : "");
   return h + `</div>`;
 }
 async function pgGet(){
   if (pg.busy) return;
-  const list = pgList();
-  pg = {busy: true, stop: false, done: 0, total: list.length, have: pg.have};
-  toast("⬇️ بدأ تحميل المصحف"); fillList();
-  let failed = 0;
-  try {
-    const c = await caches.open(OFF);
-    for (const u of list) {
-      if (pg.stop) break;
-      if (!(await c.match(u))) {
-        try { const r = await fetch(u, {cache: "no-cache"}); if (r.ok) await c.put(u, r); else failed++; } catch(_) { failed++; }
-      }
-      pg.done++;
-      if (!$("list").hidden && tab === "d") fillList();
-    }
-  } catch(_) { failed++; }
-  const st = pg.stop; pg.busy = false; pg.have = null;
-  toast(st ? "⏹ توقف التحميل" : failed ? "تعذر تحميل " + AR(failed) + " ملف. تأكد من الإنترنت وأعد المحاولة" : "✅ اكتمل تحميل المصحف – تقدر تقرأ بدون إنترنت");
-  fillList();
+  await OFFP.start(); pg.busy = true; pg.done = 0;
+  toast("⬇️ بدأ تحميل المصحف"); fillList(); setTimeout(pgCount, 700);
+}
+// ----- Tafsir saved on the phone (both books). Kept in the browser database: it is too big for localStorage. -----
+const tdb = {
+  open(){ return this.p || (this.p = new Promise((ok, bad) => { const r = indexedDB.open("aqrab-tafsir", 1); r.onupgradeneeded = () => r.result.createObjectStore("t"); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); })); },
+  async run(mode, fn){ const d = await this.open(); return new Promise((ok, bad) => { const r = fn(d.transaction("t", mode).objectStore("t")); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); }); },
+  get(k){ return this.run("readonly", o => o.get(k)).catch(() => null); },
+  set(k, v){ return this.run("readwrite", o => o.put(v, k)).then(() => true, () => false); },
+  keys(){ return this.run("readonly", o => o.getAllKeys()).catch(() => []); },
+  clear(){ return this.run("readwrite", o => o.clear()).catch(() => {}); }
+};
+let tf = {busy: false, stop: false, have: null};
+const TFN = 228;   // 2 books x 114 surahs
+async function tfCount(){ tf.have = (await tdb.keys()).length; if (!$("list").hidden && tab === "d") fillList(); }
+function tfBox(){
+  let h = `<div class="dlb"><h2>📖 التفسير (المختصر والميسر)</h2>`;
+  if (tf.have === null) { tfCount(); return h + `<div class="dlt">…</div></div>`; }
+  if (tf.busy) h += `<div class="dlp"><div style="width:${Math.round(tf.have / TFN * 100)}%"></div></div><div class="dlt">${AR(tf.have)} من ${AR(TFN)}</div><button class="dlbtn" data-dl="tfstop">⏹ إيقاف التحميل</button>`;
+  else if (tf.have >= TFN) h += `<div class="dlt">✅ التفسير محفوظ – يعمل بدون إنترنت</div><button class="dlbtn red" data-dl="tfdel">🗑 حذف التفسير</button>`;
+  else h += `<button class="dlbtn" data-dl="tfget">⬇️ تحميل التفسير</button>` + (tf.have ? `<div class="dlt">المحفوظ: ${AR(tf.have)} من ${AR(TFN)} سورة</div>` : "");
+  return h + `</div>`;
+}
+async function tfGet(){
+  if (tf.busy) return;
+  const got = new Set(await tdb.keys());
+  tf = {busy: true, stop: false, have: got.size}; fillList();
+  let bad = 0;
+  for (const k of Object.keys(TAFN)) for (let s = 1; s <= 114 && !tf.stop && bad < 5; s++) {
+    if (got.has(k + s)) continue;
+    try { const m = await tafFetch(k, s); if (!(await tdb.set(k + s, m))) throw 0; tf.have++; } catch(_) { bad++; }
+    if (!$("list").hidden && tab === "d") fillList();
+  }
+  const st = tf.stop; tf.busy = false; await tfCount();
+  toast(st ? "⏹ توقف التحميل" : tf.have >= TFN ? "✅ اكتمل تحميل التفسير" : "لم يكتمل تحميل التفسير. تأكد من الإنترنت وأعد المحاولة");
 }
 function savedBox(){
   if (!NAT) return "";
@@ -2234,7 +2266,7 @@ function savedBox(){
   return `<div class="dlb"><h2>💾 المحفوظ في الجوال</h2>` + rows.map(([id, n, mb]) =>
     `<div class="s"><span>🎧 ${n}<small style="display:block;color:#888">${AR(mb)} ميجابايت</small></span><button class="dlbtn red" style="width:auto;min-height:40px;margin:0;padding:0 14px" data-dl="rm:${id}">🗑 حذف</button></div>`).join("") + `</div>`;
 }
-function openDl(){ tab = "d"; pg.have = null; $("opts").hidden = true; $("list").classList.add("solo"); fillList(); $("list").hidden = false; $("slist").scrollTop = 0; }
+function openDl(){ tab = "d"; if (!pg.busy) pg.have = null; $("opts").hidden = true; $("list").classList.add("solo"); fillList(); $("list").hidden = false; $("slist").scrollTop = 0; }
 $("bDl").onclick = openDl;
 document.addEventListener("change", e => { if (e.target.id === "dlRec") { setReciter(e.target.value); fillList(); } });
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch(_){} }
@@ -2425,7 +2457,12 @@ const micAsk = v => ask("🎤 صحّح تلاوتي\n\n⚠️ تنبيه: هذه
 $("micX").onclick = () => { micStop(); toast("⏹ توقف التصحيح"); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && MIC) micStop(); });
 
-getJSON("mushaf.json").then(j => { D = j; render(); setTimeout(offerMark, 800); })
+fileJSON("mushaf.json").then(j => { D = j; render(); setTimeout(offerMark, 800); })
+  .then(() => setTimeout(() => {
+    // Installed site or iPhone app: offer to save the mushaf (the Android app asks on its main screen)
+    const app = /AqrabMasjidiOS/.test(navigator.userAgent) || matchMedia("(display-mode: standalone)").matches;
+    if (app && window.OFFP && $("ask").hidden && $("list").hidden) OFFP.ask("ar");
+  }, 4000))
   .catch(() => { $("msg").innerHTML = "تعذر تحميل المصحف.<br>تأكد من الإنترنت."; });
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "64638759a27a4c02b5d728643dfec736"}'></script><!-- End Cloudflare Web Analytics -->

@@ -2987,6 +2987,9 @@ class MainActivity : Activity() {
         // Start the guide once, after any permission window has closed
         if (hasFocus && !Tour.done(this) && !Tour.showing) window.decorView.postDelayed({
             if (!isFinishing && hasWindowFocus() && !Tour.done(this) && !Tour.showing) startTour() }, 1500)
+        // Then offer to save the mushaf for reading without internet
+        else if (hasFocus && Tour.done(this)) window.decorView.postDelayed({
+            if (!isFinishing && hasWindowFocus() && !Tour.showing) Offline.ask(this) }, 4000)
     }
 
     private fun setMode(drive: Boolean) {

@@ -10,7 +10,6 @@ import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 
 /**
  * Qibla on the map, for devices without a compass (car screens, some tablets).
@@ -42,7 +41,7 @@ class QiblaMapActivity : Activity() {
                 callback?.invoke(origin, LocationHelper.hasPermission(this@QiblaMapActivity), false)
             }
         }
-        web.webViewClient = object : WebViewClient() {
+        web.webViewClient = object : OfflineClient(this@QiblaMapActivity) {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 // Stay on the map page; the close button (or any other link) closes the screen
                 if (req.url.path?.startsWith("/qibla/map") == true) return false
@@ -55,7 +54,7 @@ class QiblaMapActivity : Activity() {
 
         var url = Config.SITE_URL + "/qibla/map/?app=1&lang=" + (if (L.en) "en" else "ar")
         Prefs.location(this)?.let { (lat, lng) -> url += "&lat=$lat&lng=$lng" }
-        web.loadUrl(url)
+        web.openSite(url)
     }
 
     override fun onDestroy() {

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A4A37">
+<title>أقرب مسجد</title>
+<style>
+  html,body{margin:0;height:100%}
+  body{background:#0A4A37;color:#fff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
+  main{padding:28px;max-width:440px}
+  h1{font-size:1.5rem;margin:0 0 12px}
+  p{font-size:1.1rem;line-height:1.8;margin:0 0 26px}
+  button,a{display:block;box-sizing:border-box;width:100%;min-height:54px;padding:13px;margin:12px 0;border-radius:16px;border:2px solid #F6D46B;font:800 1.1rem system-ui,sans-serif;text-decoration:none;cursor:pointer}
+  button{background:#F6D46B;color:#0A4A37}
+  a{background:transparent;color:#F6D46B}
+</style>
+</head>
+<body>
+<main><h1 id="h"></h1><p id="p"></p><button id="r" type="button"></button><a id="b" href="/"></a></main>
+<script>
+// [title, text, try again, back]
+const T = {
+  ar: ["لا يوجد اتصال بالإنترنت", "هذه الصفحة تحتاج إلى الإنترنت. أوقات الصلاة والقبلة والأذكار تعمل بدونه.", "حاول مرة أخرى", "رجوع"],
+  en: ["No internet", "This page needs the internet. Prayer times, Qibla and adhkar work without it.", "Try again", "Back"],
+  ur: ["انٹرنیٹ نہیں ہے", "اس صفحے کے لیے انٹرنیٹ چاہیے۔ نماز کے اوقات، قبلہ اور اذکار انٹرنیٹ کے بغیر چلتے ہیں۔", "دوبارہ کوشش کریں", "واپس"],
+  id: ["Tidak ada internet", "Halaman ini perlu internet. Waktu salat, kiblat, dan zikir tetap bisa dipakai tanpa internet.", "Coba lagi", "Kembali"],
+  bn: ["ইন্টারনেট নেই", "এই পাতার জন্য ইন্টারনেট দরকার। নামাজের সময়, কিবলা ও জিকির ইন্টারনেট ছাড়াই চলে।", "আবার চেষ্টা করুন", "ফিরে যান"],
+  tr: ["İnternet yok", "Bu sayfa internet gerektirir. Namaz vakitleri, kıble ve zikirler internetsiz çalışır.", "Tekrar dene", "Geri"],
+  fr: ["Pas d'internet", "Cette page a besoin d'internet. Les horaires, la Qibla et les adhkar fonctionnent sans internet.", "Réessayer", "Retour"],
+  it: ["Nessuna connessione", "Questa pagina richiede internet. Orari, Qibla e adhkar funzionano senza.", "Riprova", "Indietro"],
+  es: ["Sin internet", "Esta página necesita internet. Los horarios, la Qibla y los adhkar funcionan sin internet.", "Reintentar", "Volver"],
+  ru: ["Нет интернета", "Для этой страницы нужен интернет. Время намаза, кибла и азкары работают без него.", "Повторить", "Назад"],
+  sw: ["Hakuna intaneti", "Ukurasa huu unahitaji intaneti. Nyakati za swala, Kibla na adhkari hufanya kazi bila intaneti.", "Jaribu tena", "Rudi"],
+  fa: ["اینترنت وصل نیست", "این صفحه به اینترنت نیاز دارد. اوقات نماز، قبله و اذکار بدون اینترنت کار می‌کنند.", "دوباره امتحان کنید", "بازگشت"],
+  ms: ["Tiada internet", "Halaman ini memerlukan internet. Waktu solat, kiblat dan zikir berfungsi tanpa internet.", "Cuba lagi", "Kembali"],
+  ha: ["Babu intanet", "Wannan shafi yana buƙatar intanet. Lokutan salla, Alƙibla da zikiri suna aiki ba tare da intanet ba.", "Sake gwadawa", "Koma"],
+  fil: ["Walang internet", "Kailangan ng internet ang pahinang ito. Gumagana ang oras ng dasal, Qibla at dhikr kahit walang internet.", "Subukan muli", "Bumalik"]
+};
+let l = new URLSearchParams(location.search).get("lang");
+try { l = localStorage.getItem("lang") || l; } catch(_){}
+if (!T[l]) l = "ar";
+document.documentElement.lang = l;
+document.documentElement.dir = /^(ar|ur|fa)$/.test(l) ? "rtl" : "ltr";
+["h", "p", "r", "b"].forEach((id, i) => document.getElementById(id).textContent = T[l][i]);
+document.getElementById("r").onclick = () => location.reload();
+// Inside the Android app "/close" closes the screen
+if (/; wv\)/.test(navigator.userAgent)) document.getElementById("b").href = "/close";
+addEventListener("online", () => location.reload());
+</script>
+</body>
+</html>

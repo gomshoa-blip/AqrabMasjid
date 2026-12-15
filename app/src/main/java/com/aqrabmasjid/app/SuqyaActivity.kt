@@ -11,7 +11,6 @@ import android.webkit.GeolocationPermissions
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 
 /** Section 19: سقيا المساجد (site /suqya/). Donation apps and stores open outside the app. */
 class SuqyaActivity : Activity() {
@@ -33,9 +32,10 @@ class SuqyaActivity : Activity() {
                 callback.invoke(origin, true, false)
             }
         }
-        web.webViewClient = object : WebViewClient() {
+        web.webViewClient = object : OfflineClient(this@SuqyaActivity) {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
+                if (u.path == "/close") { if (view.canGoBack()) view.goBack() else finish(); return true }   // «needs internet» page
                 if (u.host == Uri.parse(Config.SITE_URL).host && (u.path?.startsWith("/suqya") == true || u.path?.startsWith("/map") == true)) return false
                 try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
                 return true
@@ -43,7 +43,7 @@ class SuqyaActivity : Activity() {
         }
         setContentView(web)
         Edge.fit(this)
-        web.loadUrl(Config.SITE_URL + "/suqya/?app=1&lang=" + (if (L.en) "en" else "ar"))
+        web.openSite(Config.SITE_URL + "/suqya/?app=1&lang=" + (if (L.en) "en" else "ar"))
     }
 
     override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }

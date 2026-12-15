@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "ios/**"
+      - "site/offline.js"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
 
@@ -42,3 +43,29 @@ jobs:
         with:
           name: AqrabMasjid-ios-simulator
           path: ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
+
+      # Opens the pages with the site blocked, like a phone with no internet. Look at the pictures in "ios-offline-pictures".
+      - name: Check without internet
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          for h in masjid.gomshoa.com cdn.jsdelivr.net unpkg.com; do echo "127.0.0.1 $h" | sudo tee -a /etc/hosts; echo "::1 $h" | sudo tee -a /etc/hosts; done
+          sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-7] \(" | head -n1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
+          xcrun simctl privacy "$ID" grant location com.aqrabmasjid.app || true
+          mkdir -p shots
+          for p in / /quran/ /qibla/ /baqiyat/ /map/; do
+            xcrun simctl launch --terminate-running-process "$ID" com.aqrabmasjid.app -openPath "$p"
+            sleep 25
+            xcrun simctl io "$ID" screenshot "shots/page$(echo $p | tr / _).png"
+          done
+
+      - name: Upload the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-offline-pictures
+          path: shots
+          if-no-files-found: ignore
