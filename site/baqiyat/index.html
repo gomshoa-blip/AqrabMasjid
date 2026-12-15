@@ -20,9 +20,9 @@
   .ph button{position:relative;min-height:132px;border-radius:18px;border:1.5px solid #C9A227;background:linear-gradient(160deg,#0F5A42,#0B3D2E);color:#F8E7B0;font-family:inherit;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none}
   .ph button:active{transform:scale(.97)}
   /* «أذكار أخرى»: longer adhkar, one card per row */
-  /* Two frames: the 4 adhkar, then «أذكار أخرى»; each has its own total */
+  /* Gold frame = the 4 adhkar only; plain box = «أذكار أخرى»; one total of all at the end */
   .frame{border:3px solid #C9A227;border-radius:24px;padding:12px 10px 14px;margin:14px 0;background:#FFFBF0;box-shadow:0 0 0 4px #F7F1E3,0 0 0 6px rgba(201,162,39,.45)}
-  .frame.f2{border-color:#1E8E5A;box-shadow:0 0 0 4px #F7F1E3,0 0 0 6px rgba(30,142,90,.35)}
+  .frame.f2{border:1.5px solid #D8CBA6;border-radius:18px;background:#fff;box-shadow:none}
   h2.sec{font-size:1.2rem;color:#0B3D2E;text-align:center;margin:0 0 10px}
   .ph.more button{min-height:132px}
   .ph.more .nm{font-size:.98rem;line-height:1.45;padding:0 4px}
@@ -51,6 +51,9 @@
   /* Total of all 4: petrol-pump digits */
   .tot{margin:12px 0 0;padding:14px 12px;border-radius:20px;border:3px solid #C9A227;background:linear-gradient(180deg,#13704F,#0B3D2E);color:#F8E7B0;text-align:center}
   .tot p{margin:0 0 8px;font-weight:800;font-size:1.05rem}
+  .tot{margin-top:16px}
+  .tot .sub{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:.9rem;font-weight:700}
+  .tot .sub em{font-style:normal;color:#FFD54A;font-weight:900;direction:ltr;display:inline-block}
   .odo{direction:ltr;display:flex;justify-content:center;gap:6px}
   .dg{width:min(15vw,64px);height:min(22vw,92px);overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#000 0%,#1a1a1a 18%,#262626 50%,#1a1a1a 82%,#000 100%);box-shadow:inset 0 0 0 2px #C9A227,inset 0 6px 10px rgba(0,0,0,.7);position:relative}
   .dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.6)}
@@ -108,14 +111,15 @@
   <section class="frame f1">
     <h2 class="sec" id="tF1"></h2>
     <div class="ph" id="ph"></div>
-    <div class="tot"><p id="totT"></p><div class="odo" id="odo"></div></div>
   </section>
 
   <section class="frame f2">
     <h2 class="sec" id="tMore"></h2>
     <div class="ph more" id="ph2"></div>
-    <div class="tot2"><span id="totT2"></span><b id="tot2N">0</b></div>
   </section>
+
+  <div class="tot"><p id="totT"></p><div class="odo" id="odo"></div>
+    <div class="sub"><span><span id="totT1"></span>: <em id="tot1N">0</em></span><span><span id="totT2"></span>: <em id="tot2N">0</em></span></div></div>
 
   <div class="goal" id="goal"></div>
   <div id="cg" hidden><input id="cgIn" type="number" inputmode="numeric" min="1" max="99999"><button type="button" id="cgOk"></button></div>
@@ -187,8 +191,9 @@ function addDay(k, n) {
 $("tT").textContent = T("الباقيات الصالحات", "Al-Baqiyat As-Salihat");
 $("tTap").textContent = T("اضغط على البطاقة للعد باللمس، أو شغّل المايك (يمكنك سحبه لأي مكان)", "Tap a card to count by touch, or turn on the mic (you can drag it anywhere)");
 $("tF1").textContent = T("الباقيات الصالحات", "Al-Baqiyat As-Salihat");
-$("totT").textContent = T("مجموع الباقيات الصالحات", "Total of the 4 adhkar");
-$("totT2").textContent = T("مجموع الأذكار الأخرى", "Total of more adhkar");
+$("totT").textContent = T("مجموع الذكر", "Total dhikr");
+$("totT1").textContent = T("الباقيات الصالحات", "Al-Baqiyat");
+$("totT2").textContent = T("أذكار أخرى", "More adhkar");
 $("tMore").textContent = T("أذكار أخرى", "More adhkar");
 $("undo").textContent = T("↶ تراجع", "↶ Undo");
 $("reset").textContent = T("تصفير العدادات", "Reset counters");
@@ -247,7 +252,7 @@ function roll(v) {
   });
 }
 return roll; }
-const roll1 = Odo($("odo")), roll2 = v => $("tot2N").textContent = v;
+const roll1 = Odo($("odo")), roll2 = (a, b) => { $("tot1N").textContent = a; $("tot2N").textContent = b; };
 const sumOf = g => PH.filter(p => (p.g || 1) === g).reduce((a, p) => a + (counts[p.k] || 0), 0);
 
 function draw() {
@@ -258,7 +263,7 @@ function draw() {
     b.querySelector("small").textContent = T("الهدف ", "Goal ") + GOAL;
     b.querySelector(".bar u").style.width = Math.min(100, c / GOAL * 100) + "%";
   });
-  roll1(sumOf(1)); roll2(sumOf(2));
+  roll1(sumOf(1) + sumOf(2)); roll2(sumOf(1), sumOf(2));
   // Android app: show the count in the notification (mic keeps counting when the screen is off)
   try { if (window.AndroidSpeech && AndroidSpeech.count) AndroidSpeech.count(daySum(counts), PH.filter(p => !p.g || counts[p.k]).map(p => T(p.ar, p.en) + " " + (counts[p.k] || 0)).join(" · ")); } catch(_) {}
   document.querySelectorAll("#goal button").forEach(b => b.classList.toggle("on", b.id === "gOwn" ? !GOALS.includes(GOAL) : +b.dataset.g === GOAL));

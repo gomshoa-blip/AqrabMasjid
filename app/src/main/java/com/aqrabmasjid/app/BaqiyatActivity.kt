@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -27,6 +28,21 @@ class BaqiyatActivity : Activity() {
     private var sr: SpeechRecognizer? = null
     private var on = false
     private var lang = "ar-SA"
+    // Mic restarts after each silence and the phone plays a "beep" each time — mute it while the mic is on
+    private val muted = mutableListOf<Int>()
+    private fun muteBeep() {
+        if (muted.isNotEmpty() || Build.VERSION.SDK_INT < 23) return
+        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val list = mutableListOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM)
+        if (!am.isMusicActive) list.add(AudioManager.STREAM_MUSIC)   // keep radio/audio if something is playing
+        for (st in list) try { if (!am.isStreamMute(st)) { am.adjustStreamVolume(st, AudioManager.ADJUST_MUTE, 0); muted.add(st) } } catch (_: Exception) {}
+    }
+    private fun unmuteBeep() {
+        if (muted.isEmpty()) return
+        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        for (st in muted) try { am.adjustStreamVolume(st, AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
+        muted.clear()
+    }
     private val h = Handler(Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
@@ -67,6 +83,7 @@ class BaqiyatActivity : Activity() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { js("spState", "none"); return }
         on = true
         BaqiyatService.start(this)   // keeps the mic counting when the screen is off
+        muteBeep()
         listen()
     }
 
@@ -121,6 +138,7 @@ class BaqiyatActivity : Activity() {
         h.removeCallbacksAndMessages(null)
         try { sr?.cancel(); sr?.destroy() } catch (_: Exception) {}
         sr = null
+        unmuteBeep()
         BaqiyatService.stop(this)
     }
 
