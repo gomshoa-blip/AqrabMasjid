@@ -34,10 +34,60 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             title = body["title"] as? String ?? ""
             artist = body["artist"] as? String ?? ""
             urls = list; idx = 0
+            if rec.on { rec.finish(); }
+            clipStop()
             start()
+        } else if cmd.hasPrefix("rec") {
+            recCommand(cmd, body)
         } else {
             stop(tell: false)
         }
+    }
+
+    // ---- Recordings: save the playing station to a file on the phone (last 5 kept, 10 min max) ----
+    private lazy var rec: RadioClipRecorder = {
+        let r = RadioClipRecorder()
+        r.onChange = { [weak self] msg in self?.recReply(msg) }
+        return r
+    }()
+    private var clip: AVAudioPlayer?
+    private var clipName: String?
+
+    private func recCommand(_ cmd: String, _ body: [String: Any]) {
+        switch cmd {
+        case "recStart":
+            guard player != nil, live, idx < urls.count else { recReply("fail"); return }
+            rec.start(url: urls[idx], station: body["st"] as? String ?? "radio")
+        case "recStop": rec.finish()
+        case "recPlay":
+            guard let n = body["n"] as? String else { return }
+            if player != nil { stop(tell: true) }
+            clipStop()
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+            try? AVAudioSession.sharedInstance().setActive(true)
+            if let p = try? AVAudioPlayer(contentsOf: RadioClipRecorder.dir.appendingPathComponent(n)) {
+                clip = p; clipName = n; p.delegate = self; p.play()
+            }
+            recReply(nil)
+        case "recPause": clipStop(); recReply(nil)
+        case "recDel":
+            if let n = body["n"] as? String {
+                if clipName == n { clipStop() }
+                try? FileManager.default.removeItem(at: RadioClipRecorder.dir.appendingPathComponent(n))
+            }
+            recReply(nil)
+        default: recReply(nil)
+        }
+    }
+
+    private func clipStop() { clip?.stop(); clip = nil; clipName = nil }
+
+    private func recReply(_ msg: String?) {
+        var o: [String: Any] = ["on": rec.on, "at": rec.startedAt, "list": RadioClipRecorder.list()]
+        if let c = clipName { o["playing"] = c }
+        if let m = msg { o["msg"] = m }
+        guard let d = try? JSONSerialization.data(withJSONObject: o), let j = String(data: d, encoding: .utf8) else { return }
+        DispatchQueue.main.async { self.webView?.evaluateJavaScript("window.rRecNative && window.rRecNative(\(j));") }
     }
 
     /// Play from CarPlay (no web page needed).
@@ -107,6 +157,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     }
 
     private func stop(tell: Bool) {
+        if rec.on { rec.finish() }
         clear()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         if tell { send("stopped") }
@@ -158,6 +209,103 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         rc.playCommand.addTarget { [weak self] _ in
             DispatchQueue.main.async { self?.webView?.evaluateJavaScript("typeof radioPlay==='function'&&radioOn===null&&radioPlay(radioSel)") }
             return .success
+        }
+    }
+}
+
+extension RadioBridge: AVAudioPlayerDelegate {
+    func audioPlayerDidFinishPlaying(_ p: AVAudioPlayer, successfully flag: Bool) {
+        DispatchQueue.main.async { self.clipStop(); self.recReply(nil) }
+    }
+}
+
+/// Writes the live stream (MP3/AAC) to a file while it plays. Files stay on the phone only.
+/// File name: rec_<start ms>_<seconds>_<station>.<mp3|aac>
+final class RadioClipRecorder: NSObject, URLSessionDataDelegate {
+    static let maxFiles = 5
+    static let maxSeconds: TimeInterval = 600
+    static var dir: URL {
+        let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("clips", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+    var onChange: ((String?) -> Void)?
+    private(set) var on = false
+    private(set) var startedAt: Double = 0     // ms, for the timer on the page
+    private var session: URLSession?
+    private var out: FileHandle?
+    private var part: URL?
+    private var station = "radio"
+    private var ext = "mp3"
+    private var bytes = 0
+    private var limit: Timer?
+
+    func start(url: URL, station st: String) {
+        guard !on else { return }
+        station = st.filter { $0.isLetter || $0.isNumber }
+        let f = Self.dir.appendingPathComponent("rec_now.part")
+        try? FileManager.default.removeItem(at: f)
+        FileManager.default.createFile(atPath: f.path, contents: nil)
+        guard let h = try? FileHandle(forWritingTo: f) else { onChange?("fail"); return }
+        out = h; part = f; bytes = 0; ext = "mp3"
+        on = true; startedAt = Date().timeIntervalSince1970 * 1000
+        let s = URLSession(configuration: .default, delegate: self, delegateQueue: OperationQueue.main)
+        session = s
+        s.dataTask(with: url).resume()
+        limit = Timer.scheduledTimer(withTimeInterval: Self.maxSeconds, repeats: false) { [weak self] _ in self?.finish() }
+        onChange?(nil)
+    }
+
+    /// Stop and keep the file (nothing is kept if almost nothing was recorded).
+    func finish() {
+        guard on else { return }
+        on = false
+        limit?.invalidate(); limit = nil
+        session?.invalidateAndCancel(); session = nil
+        try? out?.close(); out = nil
+        let secs = Int((Date().timeIntervalSince1970 * 1000 - startedAt) / 1000)
+        var msg: String? = "fail"
+        if let p = part, bytes > 16_000, secs >= 2 {
+            let name = "rec_\(Int64(startedAt))_\(secs)_\(station).\(ext)"
+            try? FileManager.default.moveItem(at: p, to: Self.dir.appendingPathComponent(name))
+            msg = "saved"
+        } else if let p = part { try? FileManager.default.removeItem(at: p) }
+        part = nil
+        Self.prune()
+        onChange?(msg)
+    }
+
+    func urlSession(_ s: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        let t = (response.mimeType ?? "").lowercased()
+        if t.contains("aac") || t.contains("mp4") { ext = "aac" }
+        completionHandler(.allow)
+    }
+
+    func urlSession(_ s: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        guard on, let h = out else { return }
+        h.write(data); bytes += data.count
+    }
+
+    func urlSession(_ s: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if on { finish() }     // the stream dropped: keep what we have
+    }
+
+    static func files() -> [URL] {
+        let all = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        return all.filter { $0.lastPathComponent.hasPrefix("rec_") && $0.pathExtension != "part" }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }
+    }
+
+    static func prune() { for f in files().dropFirst(maxFiles) { try? FileManager.default.removeItem(at: f) } }
+
+    static func list() -> [[String: Any]] {
+        files().prefix(maxFiles).map { f in
+            let p = f.deletingPathExtension().lastPathComponent.split(separator: "_")
+            let t = p.count > 1 ? Double(p[1]) ?? 0 : 0
+            let d = p.count > 2 ? Int(p[2]) ?? 0 : 0
+            let st = p.count > 3 ? String(p[3]) : ""
+            return ["n": f.lastPathComponent, "t": t, "d": d, "st": st]
         }
     }
 }
