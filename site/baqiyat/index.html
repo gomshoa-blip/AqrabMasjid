@@ -349,15 +349,27 @@ function holdTail(t) {
   const w = t.split(" ");
   for (let n = Math.min(w.length, 12); n >= 1; n--) {
     const tail = w.slice(-n);
-    if (PW.some(pw => pw.length > n && tail.every((x, i) => x === pw[i]))) return w.slice(0, -n).join(" ");
+    if (PW.some(pw => pw.length > n && tail.every((x, i) => i === n - 1 ? pw[i].startsWith(x) : x === pw[i]))) return w.slice(0, -n).join(" ");
   }
   return t;
 }
 // Add only what is new since the last partial result of the same speech. Nothing else is shown.
 let ckTm = 0;
+// Whole phrase wins (15 Dec 2026): «سبحان الله العظيم» = +1 on its own card only, «سبحان الله» = +1 only.
+// If speech is corrected and a short dhikr becomes part of a longer one, the short count is taken back.
+// If the phone splits «سبحان الله» | «العظيم» into two results, they are joined.
+let lastEnd = {t: 0, w: ""};
+function fix(k, n) { counts[k] = Math.max(0, (counts[k] || 0) - n); addDay(k, -n); store.set("counts", counts); draw(); }
 function countNew(text, was, partial) {
-  const h = hitsAll(partial ? holdTail(norm(text)) : text); let any = false;
-  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0); if (d > 0) { add(d, p.k); was[p.k] = h[p.k]; any = true; } });
+  let t = norm(text);
+  if (Date.now() - lastEnd.t < 4000 && /^العظيم/.test(t) && lastEnd.w === "s" && !(was.s || was.a)) {
+    fix("s", 1); t = "سبحان الله " + t; lastEnd.t = 0;
+  }
+  const h = hitsAll(partial ? holdTail(t) : t); let any = false;
+  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0);
+    if (d > 0) { add(d, p.k); was[p.k] = h[p.k]; any = true; }
+    else if (d < 0 && p.k === "s" && h.a > (was.a || 0)) { fix("s", -d); was.s = h.s; } });
+  if (!partial) lastEnd = {t: Date.now(), w: /سبحان الله$/.test(t) ? "s" : ""};
   if (any) { const c = $("ck"); c.classList.remove("show"); void c.offsetWidth; c.classList.add("show"); clearTimeout(ckTm); ckTm = setTimeout(() => c.classList.remove("show"), 1200); }
 }
 let listening = false, segSeen = {}, seen = {}, rec = null;
