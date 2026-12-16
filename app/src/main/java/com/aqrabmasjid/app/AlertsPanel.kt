@@ -1,0 +1,367 @@
+package com.aqrabmasjid.app
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.LinearLayout.LayoutParams as LP
+import android.widget.NumberPicker
+import android.widget.TextView
+import android.widget.Toast
+import com.aqrabmasjid.app.Prefs.Sec
+
+/**
+ * Prayer alerts: main switch, the path of the 5 prayers (tap one), and the day line of the chosen prayer:
+ * countdown, before adhan, at adhan, after adhan, at iqama, each with its clock time, minutes, sound and switch.
+ * Used in the main screen settings card and in [AlertsActivity].
+ */
+class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit) : LinearLayout(a) {
+    private val ui = SetUi(a)
+    private fun dp(v: Int) = ui.dp(v)
+    private val min = 60_000L
+    private var cur: Prayer? = null
+    private var undo: List<() -> Unit>? = null
+
+    private val hero = LinearLayout(a).apply { orientation = VERTICAL; setPadding(dp(14), dp(14), dp(14), dp(12))
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.parseColor("#08352A"), Color.parseColor("#0D5440"), Color.parseColor("#14684F"))).apply { cornerRadius = dp(24).toFloat() } }
+    private val bell = ui.icon(R.drawable.s7_bell).apply {
+        background = GradientDrawable().apply { setColor(0x1FFFFFFF); cornerRadius = dp(13).toFloat() } }
+    private val nextTv = ui.text("", 13.5f, Color.parseColor("#CFE3D9"), false)
+    private val sky = Sky(a)
+    private val tabs = LinearLayout(a).apply { orientation = HORIZONTAL }
+    private val skyBox = FrameLayout(a).apply { addView(sky, FrameLayout.LayoutParams(-1, dp(70))); addView(tabs, FrameLayout.LayoutParams(-1, -2)) }
+    private val day = LinearLayout(a).apply { orientation = VERTICAL; setBackgroundResource(R.drawable.set_group); setPadding(dp(14), dp(14), dp(14), dp(14)) }
+    private val times = HashMap<Sec?, TextView>()   // null = countdown
+    private val ring = listOf(R.drawable.s7_fajr, R.drawable.s7_duha, R.drawable.s7_asr, R.drawable.s7_maghrib, R.drawable.s7_isha)
+    private val lift = listOf(22, 7, 0, 7, 22)
+
+    private val tick = object : Runnable { override fun run() { live(); postDelayed(this, 30_000) } }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); removeCallbacks(tick); post(tick) }
+    override fun onDetachedFromWindow() { removeCallbacks(tick); stopPreview(); super.onDetachedFromWindow() }
+    override fun onWindowVisibilityChanged(v: Int) { super.onWindowVisibilityChanged(v); if (v != View.VISIBLE) stopPreview() }
+
+    init {
+        orientation = VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+        addView(hero, LP(-1, -2)); addView(day, LP(-1, -2).also { it.topMargin = dp(12) })
+        build()
+    }
+
+    /** Today, or tomorrow once the Isha iqama has passed. */
+    private fun list(): List<PrayerTime>? {
+        val (lat, lng) = Prefs.location(a) ?: return null
+        val now = System.currentTimeMillis()
+        val t = PrayerCalc.day(a, lat, lng, now).list
+        return if (now > t.last().iqama) PrayerCalc.day(a, lat, lng, now + 1440 * min).list else t
+    }
+
+    private fun isOn(s: Sec?, p: Prayer) = if (s == null) Prefs.cdOn(a, p) else Prefs.alOn(a, s, p)
+
+    /** Clock time of one alert; null when it does not apply (no iqama alerts for Jumuah). */
+    private fun at(s: Sec?, t: PrayerTime): Long? = when (s) {
+        null -> t.adhan - Prefs.cdMin(a, t.prayer) * min
+        Sec.PRE -> t.adhan - Prefs.alMin(a, Sec.PRE, t.prayer) * min
+        Sec.ADHAN -> t.adhan
+        Sec.AFTER -> (t.adhan + Prefs.alMin(a, Sec.AFTER, t.prayer) * min).takeIf { !t.isJumuah && it < t.iqama }
+        Sec.IQAMA -> t.iqama.takeIf { !t.isJumuah }
+    }
+
+    private val kinds: List<Triple<Sec?, String, Int>> get() = listOf(
+        Triple(null, L.t("العد التنازلي", "Countdown"), R.drawable.s7_count),
+        Triple(Sec.PRE, L.t("قبل الأذان", "Before adhan"), R.drawable.s7_before),
+        Triple(Sec.ADHAN, L.t("مع الأذان", "At adhan"), R.drawable.s7_adhan),
+        Triple(Sec.AFTER, L.t("بعد الأذان", "After adhan"), R.drawable.s7_after),
+        Triple(Sec.IQAMA, L.t("عند الإقامة", "At iqama"), R.drawable.s7_iqama))
+
+    fun build() {
+        stopPreview()
+        val on = Prefs.alertsOn(a); val l = list(); val now = System.currentTimeMillis()
+        val p = cur ?: (l?.firstOrNull { it.adhan > now } ?: l?.first())?.prayer ?: Prayer.FAJR
+        if (l != null) cur = p
+        hero.removeAllViews()
+        (bell.parent as? android.view.ViewGroup)?.removeView(bell); (nextTv.parent as? android.view.ViewGroup)?.removeView(nextTv)
+        hero.addView(LinearLayout(a).apply {
+            orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(bell)
+            addView(LinearLayout(a).apply { orientation = VERTICAL
+                addView(ui.text(L.t("تنبيهات الصلاة", "Prayer alerts"), 18f, Color.WHITE, true)); addView(nextTv) }, LP(0, -2, 1f))
+            addView(ui.switch(on, L.t("تنبيهات الصلاة", "Prayer alerts"), true) { v ->
+                onMain(v); build()
+                if (v) android.animation.ObjectAnimator.ofFloat(bell, View.ROTATION, 0f, 14f, -11f, 6f, 0f).setDuration(650).start()
+            }, LP(-2, -2).also { it.marginStart = dp(8) })
+        })
+        day.visibility = if (on) View.VISIBLE else View.GONE
+        if (on) { hero.addView(skyBox, LP(-1, -2).also { it.topMargin = dp(14) }); drawTabs(p, l); drawDay(p, l) }
+        live()
+    }
+
+    private fun drawTabs(p: Prayer, l: List<PrayerTime>?) {
+        tabs.removeAllViews()
+        Prayer.values().forEachIndexed { i, q ->
+            val sel = q == p; val c = if (sel) Color.parseColor("#FFE7A0") else Color.WHITE
+            val t = l?.firstOrNull { it.prayer == q }
+            tabs.addView(LinearLayout(a).apply {
+                orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; isClickable = true; isFocusable = true; isSelected = sel
+                addView(ImageView(a).apply {
+                    setImageResource(ring[i]); setPadding(dp(9), dp(9), dp(9), dp(9))
+                    imageTintList = ColorStateList.valueOf(Color.parseColor(if (sel) "#0A3B2D" else "#DCEBE3"))
+                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL
+                        if (sel) { colors = intArrayOf(Color.parseColor("#FFE9A8"), Color.parseColor("#E5B94A")) }
+                        else { setColor(Color.parseColor("#0D4A39")); setStroke(dp(1), 0x55FFFFFF) } }
+                    if (sel) { scaleX = 1.1f; scaleY = 1.1f }
+                }, LP(dp(42), dp(42)).also { it.topMargin = dp(lift[i] + 3); it.bottomMargin = dp(27 - lift[i]) })
+                addView(ui.text(t?.pname ?: q.ar, 14.5f, c, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; maxLines = 1 })
+                addView(ui.text(t?.let { PrayerCalc.fmtTime(it.adhan) } ?: "", 12f, if (sel) c else Color.parseColor("#CFE3D9"), false)
+                    .apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; maxLines = 1 })
+                setOnClickListener { cur = q; undo = null; build()
+                    day.alpha = 0f; day.translationY = dp(8).toFloat(); day.animate().alpha(1f).translationY(0f).setDuration(240).start() }
+            }, LP(0, -2, 1f))
+        }
+    }
+
+    private fun drawDay(p: Prayer, l: List<PrayerTime>?) {
+        day.removeAllViews(); times.clear()
+        val name = l?.firstOrNull { it.prayer == p }?.pname ?: p.ar
+        day.addView(ui.text(L.t("تنبيهات $name", "$name alerts"), 18f, a.getColor(R.color.text_primary), true).apply { setPadding(dp(2), 0, dp(2), dp(6)) })
+        val ks = kinds
+        ks.forEachIndexed { i, (s, label, ic) -> day.addView(line(s, label, ic, p, i == 0, i == ks.size - 1), LP(-1, -2)) }
+        day.addView(ui.text(if (undo != null) L.t("تراجع عن النسخ", "Undo copy") else L.t("طبّقها على كل الصلوات", "Use for all prayers"),
+            15f, a.getColor(R.color.text_primary), true).apply {
+            gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; minHeight = dp(48); setBackgroundResource(R.drawable.set_soft)
+            isClickable = true; isFocusable = true; setOnClickListener { copyAll(p) }
+        }, LP(-1, -2).also { it.topMargin = dp(10) })
+    }
+
+    private fun line(s: Sec?, label: String, ic: Int, p: Prayer, first: Boolean, last: Boolean): View {
+        val on = isOn(s, p)
+        val row = LinearLayout(a).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(64) }
+        // Icon on the day line
+        row.addView(FrameLayout(a).apply {
+            val c = a.getColor(R.color.set_line)
+            if (!first) addView(View(a).apply { setBackgroundColor(c) }, FrameLayout.LayoutParams(dp(2), dp(18), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+            if (!last) addView(View(a).apply { setBackgroundColor(c) }, FrameLayout.LayoutParams(dp(2), dp(18), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+            addView(ImageView(a).apply {
+                setImageResource(ic); setPadding(dp(7), dp(7), dp(7), dp(7))
+                val gold = s == Sec.ADHAN
+                imageTintList = ColorStateList.valueOf(if (!on) a.getColor(R.color.set_muted) else if (gold) Color.parseColor("#0A3B2D") else Color.WHITE)
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL
+                    setColor(if (!on) a.getColor(R.color.set_soft) else if (gold) Color.parseColor("#E5B94A") else a.getColor(R.color.set_green)) }
+            }, FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
+        }, LP(dp(34), dp(66)).also { it.marginEnd = dp(10) })
+        // Name + clock time, then minutes and sound
+        row.addView(LinearLayout(a).apply {
+            orientation = VERTICAL
+            addView(LinearLayout(a).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                addView(ui.title(label).apply { maxLines = 1 })
+                addView(ui.text("", 13f, a.getColor(R.color.set_muted), false).apply { maxLines = 1; times[s] = this }, LP(-2, -2).also { it.marginStart = dp(7) }) })
+            addView(LinearLayout(a).apply { orientation = HORIZONTAL
+                if (s == null) addView(ui.link(L.t("يبدأ قبل ${Prefs.cdMin(a, p)} د", "Starts ${Prefs.cdMin(a, p)} min before"), on, label) { countDialog(p) })
+                else {
+                    if (s != Sec.ADHAN) addView(ui.link(L.t("${minutes(s, p)} د", "${minutes(s, p)} min"), on, label) { minDialog(s, p) })
+                    addView(ui.link(toneName(Prefs.alTone(a, s, p)).substringBefore(" ("), on, label) { toneDialog(s, p) }, LP(0, -2, 1f))
+                } })
+        }, LP(0, -2, 1f))
+        if (s != null) row.addView(ImageView(a).apply {
+            setImageResource(R.drawable.ic_play); imageTintList = ColorStateList.valueOf(a.getColor(R.color.set_green)); setPadding(dp(9), dp(9), dp(9), dp(9))
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(a.getColor(R.color.set_soft)) }
+            contentDescription = L.t("استمع", "Listen") + ": " + label; isClickable = true; isFocusable = true
+            setOnClickListener { val was = playing?.isPlaying == true && curSec == s; stopPreview(); if (!was) { curPrayer = p; curSec = s; preview(Prefs.alTone(a, s, p)) } }
+        }, LP(dp(38), dp(38)).also { it.marginStart = dp(4) })
+        row.addView(ui.switch(on, label) { v -> if (s == null) Prefs.setCdOn(a, p, v) else Prefs.setAlOn(a, s, p, v); changed() },
+            LP(-2, -2).also { it.marginStart = dp(8) })
+        return row
+    }
+
+    private fun changed() { Alerts.scheduleNext(a); Alerts.refreshCountdown(a); post { build() } }
+
+    /** Live part: clock times, how far the day has gone, and the next alert. */
+    private fun live() {
+        val on = Prefs.alertsOn(a); val now = System.currentTimeMillis()
+        val l = list()
+        if (l != null && cur == null) { build(); return }
+        val ks = kinds
+        l?.firstOrNull { it.prayer == cur }?.let { t -> ks.forEach { (s, _, _) -> times[s]?.text = at(s, t)?.let { PrayerCalc.fmtTime(it) } ?: "" } }
+        var g = 0f
+        l?.forEachIndexed { i, t -> if (now >= t.adhan) g = if (i < l.size - 1) i * .25f + .25f * ((now - t.adhan).toFloat() / (l[i + 1].adhan - t.adhan)).coerceAtMost(1f) else 1f }
+        sky.part = g; sky.invalidate()
+        val loc = Prefs.location(a)
+        nextTv.text = when {
+            !on -> L.t("متوقفة. شغّلها لتختار تنبيهات كل صلاة", "Off. Turn on to choose alerts for each prayer")
+            loc == null -> L.t("حدد موقعك أولًا", "Choose your location first")
+            else -> {
+                val best = PrayerCalc.upcoming(a, loc.first, loc.second, now).flatMap { t -> ks.filter { isOn(it.first, t.prayer) }
+                    .mapNotNull { k -> at(k.first, t)?.takeIf { it > now }?.let { w -> Triple(w, k.second, t.pname) } } }.minByOrNull { it.first }
+                if (best == null) L.t("كل التنبيهات مغلقة", "All alerts are off")
+                else L.t("التالي: ", "Next: ") + best.second + " · " + best.third + " ⁨" + PrayerCalc.fmtTime(best.first).replace(' ', ' ') + "⁩"
+            }
+        }
+    }
+
+    /** Same choices for the 5 prayers (iqama minutes stay as they are); one tap brings the old ones back. */
+    private fun copyAll(p: Prayer) {
+        val u = undo
+        if (u != null) { u.forEach { it() }; undo = null; toast(L.t("رجعت إعداداتك السابقة", "Your earlier settings are back")); changed(); return }
+        val back = mutableListOf<() -> Unit>()
+        for (q in Prayer.values()) if (q != p) {
+            val co = Prefs.cdOn(a, q); val cm = Prefs.cdMin(a, q)
+            back += { Prefs.setCdOn(a, q, co); Prefs.setCdMin(a, q, cm) }
+            Prefs.setCdOn(a, q, Prefs.cdOn(a, p)); Prefs.setCdMin(a, q, Prefs.cdMin(a, p))
+            for (s in Sec.values()) {
+                val o = Prefs.alOn(a, s, q); val tn = Prefs.alTone(a, s, q)
+                back += { Prefs.setAlOn(a, s, q, o); Prefs.setAlTone(a, s, q, tn) }
+                Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p))
+                if (s == Sec.PRE || s == Sec.AFTER) {
+                    val m = Prefs.alMin(a, s, q); val v = Prefs.alMin(a, s, p)
+                    // The reminder after adhan must stay before the iqama of that prayer
+                    if (s == Sec.PRE || v < minutes(Sec.IQAMA, q)) { back += { Prefs.setAlMin(a, s, q, m) }; Prefs.setAlMin(a, s, q, v) }
+                }
+            }
+        }
+        undo = back; toast(L.t("صارت التنبيهات نفسها لكل الصلوات", "All prayers now use these alerts")); changed()
+    }
+
+    private fun toast(t: String) = Toast.makeText(a, t, Toast.LENGTH_SHORT).show()
+
+    private fun minutes(s: Sec, p: Prayer): Int =
+        if (s == Sec.IQAMA) Prefs.location(a)?.let { PrayerCalc.iqamaMinutes(a, it.first, it.second, p) } ?: 20 else Prefs.alMin(a, s, p)
+
+    private fun countDialog(p: Prayer) {
+        val np = NumberPicker(a).apply { minValue = 5; maxValue = 180; value = Prefs.cdMin(a, p).coerceIn(5, 180); wrapSelectorWheel = false }
+        AlertDialog.Builder(a).setTitle(L.t("${p.ar}: يبدأ العد قبل الأذان بكم دقيقة؟", "${p.ar}: start countdown how many minutes before adhan?")).setView(np)
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Prefs.setCdMin(a, p, np.value); changed() }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+    }
+
+    /** Minutes wheel 0–60, with checks so the order stays right (adhan → reminder → iqama). */
+    private fun minDialog(s: Sec, p: Prayer) {
+        val loc = Prefs.location(a) ?: run { toast(L.t("حدد موقعك أولًا", "Choose your location first")); return }
+        val np = NumberPicker(a).apply {
+            minValue = if (s == Sec.IQAMA) 0 else 1; maxValue = 60
+            value = minutes(s, p).coerceIn(minValue, maxValue); wrapSelectorWheel = false
+        }
+        val title = when (s) {
+            Sec.PRE -> L.t("${p.ar}: دقائق قبل الأذان", "${p.ar}: minutes before adhan")
+            Sec.AFTER -> L.t("${p.ar}: دقائق بعد الأذان", "${p.ar}: minutes after adhan")
+            else -> L.t("${p.ar}: الإقامة بعد الأذان (دقيقة)", "${p.ar}: iqama after adhan (min)")
+        }
+        AlertDialog.Builder(a).setTitle(title).setView(np)
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ ->
+                val v = np.value
+                val iq = PrayerCalc.iqamaMinutes(a, loc.first, loc.second, p)
+                val after = Prefs.alMin(a, Sec.AFTER, p)
+                val afterOn = Prefs.alOn(a, Sec.AFTER, p)
+                val bad = when (s) {
+                    Sec.AFTER -> v >= iq
+                    Sec.IQAMA -> afterOn && v <= after
+                    else -> false
+                }
+                if (bad) {
+                    Toast.makeText(a, if (s == Sec.AFTER)
+                        L.t("التذكير لازم يكون قبل الإقامة ($iq د)", "The reminder must be before iqama ($iq min)")
+                    else L.t("الإقامة لازم تكون بعد التذكير ($after د)", "Iqama must be after the reminder ($after min)"),
+                        Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                if (s == Sec.IQAMA) Prefs.setIqama(a, p, v) else Prefs.setAlMin(a, s, p, v)
+                Alerts.scheduleNext(a); changed()
+            }
+            .setNeutralButton(L.t("لكل الصلوات", "All prayers")) { _, _ ->
+                val v = np.value
+                for (q in Prayer.values()) {
+                    val iq = PrayerCalc.iqamaMinutes(a, loc.first, loc.second, q)
+                    when (s) {
+                        Sec.AFTER -> if (v < iq) Prefs.setAlMin(a, s, q, v)
+                        Sec.IQAMA -> if (!Prefs.alOn(a, Sec.AFTER, q) || v > Prefs.alMin(a, Sec.AFTER, q)) Prefs.setIqama(a, q, v)
+                        else -> Prefs.setAlMin(a, s, q, v)
+                    }
+                }
+                Alerts.scheduleNext(a); changed()
+            }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+    }
+
+    private fun toneName(t: Alerts.Tone?): String = when (t) {
+        null -> toneName(Alerts.tone(a))   // nothing chosen: the main sound
+        Alerts.Tone.CUSTOM -> Alerts.customName(a) ?: t.label
+        else -> t.label
+    }
+
+    private var playing: android.media.Ringtone? = null
+    private var curPrayer: Prayer? = null
+    private var curSec: Sec? = null
+
+    /** Play the sound once so the user can hear it before saving. */
+    private fun preview(t0: Alerts.Tone?) {
+        try { playing?.stop() } catch (_: Exception) {}
+        playing = null
+        Adhan.preview(a, null)
+        val t = t0 ?: Alerts.tone(a)
+        when {
+            t == Alerts.Tone.ADHAN -> Adhan.preview(a, curPrayer?.let { Adhan.soundFor(a, it) })
+            t == Alerts.Tone.CUSTOM -> play(Alerts.customUri(a))
+            t == Alerts.Tone.BEEPS -> play(Alerts.soundUri(a, when (curSec) {
+                Sec.ADHAN -> R.raw.tone_beep2; Sec.AFTER -> R.raw.tone_beep3; Sec.IQAMA -> R.raw.tone_beep4; else -> R.raw.tone_beep1 }))
+            t.raw != null -> play(Alerts.soundUri(a, t.raw))
+            t == Alerts.Tone.VIBRATE -> try {
+                @Suppress("DEPRECATION")
+                (a.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator)
+                    .vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 250, 150, 250), -1))
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun play(uri: android.net.Uri?) {
+        if (uri == null) return
+        try { playing = android.media.RingtoneManager.getRingtone(a, uri); playing?.play() } catch (_: Exception) {}
+    }
+
+    private fun stopPreview() {
+        try { playing?.stop() } catch (_: Exception) {}
+        playing = null
+        Adhan.preview(a, null)
+    }
+
+    /** Tap a sound to hear it, then Save. */
+    private fun toneDialog(s: Sec, p: Prayer) {
+        val opts = mutableListOf<Alerts.Tone?>(null)
+        opts += Alerts.Tone.values().filter {
+            (it != Alerts.Tone.ADHAN || s == Sec.ADHAN) && (it != Alerts.Tone.CUSTOM || Alerts.customUri(a) != null)
+        }
+        curPrayer = p; curSec = s
+        var sel = opts.indexOf(Prefs.alTone(a, s, p)).coerceAtLeast(0)
+        AlertDialog.Builder(a).setTitle(L.t("${p.ar}: اضغط للاستماع ثم حفظ", "${p.ar}: tap to listen, then Save"))
+            .setSingleChoiceItems(opts.map { toneName(it) }.toTypedArray(), sel) { _, i -> sel = i; preview(opts[i]) }
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Prefs.setAlTone(a, s, p, opts[sel]); changed() }
+            .setNeutralButton(L.t("لكل الصلوات", "All prayers")) { _, _ ->
+                Prayer.values().forEach { Prefs.setAlTone(a, s, it, opts[sel]) }; changed()
+            }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null)
+            .setOnDismissListener { stopPreview() }
+            .show()
+    }
+}
+
+/** The sun's path over the 5 prayers; the gold part shows how far the day has gone. */
+private class Sky(c: Context) : View(c) {
+    var part = 0f
+    private val d = c.resources.displayMetrics.density
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2 * d; strokeCap = Paint.Cap.ROUND }
+    private val path = Path()
+    override fun onDraw(cv: Canvas) {
+        val w = width.toFloat()
+        path.reset(); path.moveTo(w * .9f, 46 * d); path.quadTo(w * .5f, 2 * d, w * .1f, 46 * d)
+        p.color = 0x38FFFFFF; cv.drawPath(path, p)
+        cv.save(); cv.clipRect(w * .9f - w * .8f * part, 0f, w, height.toFloat())
+        p.color = Color.parseColor("#F2CB63"); if (part > 0f) cv.drawPath(path, p); cv.restore()
+    }
+}

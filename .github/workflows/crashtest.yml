@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "recite = only the background recitation test"
+        description: "recite = only the background recitation test; settings = only pictures of the settings page"
         default: ""
 jobs:
   test:
@@ -19,7 +19,24 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       # Recitation from the mushaf page goes on after the app is closed
+      - name: Settings and alerts page
+        if: inputs.only == 'settings'
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            adb install -r -g app/build/outputs/apk/debug/*.apk
+            bash tools/settings_test.sh
       - name: Background recitation
+        if: inputs.only != 'settings'
         timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -33,7 +50,7 @@ jobs:
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/recite_test.sh
-      - if: inputs.only != 'recite'
+      - if: inputs.only != 'recite' && inputs.only != 'settings'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

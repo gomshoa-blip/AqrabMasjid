@@ -15,11 +15,9 @@ import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import com.aqrabmasjid.app.Prefs.Sec
 
 /**
- * Alerts page: one main switch; when on, one card per prayer with 4 alerts
- * (before adhan, at adhan, after adhan, at iqama): on/off, minutes and its own sound (listen first).
+ * Alerts page: one main switch; when on, the alerts of each prayer ([AlertsPanel]).
  * Then Duha and night prayer (Qiyam) sections.
  */
 class AlertsActivity : Activity() {
@@ -29,6 +27,7 @@ class AlertsActivity : Activity() {
 
     private lateinit var root: LinearLayout
     private lateinit var scroll: ScrollView
+    private var panel: AlertsPanel? = null
     private var duhaCard: View? = null
     private var nightCard: View? = null
     private var lat = 0.0
@@ -72,42 +71,13 @@ class AlertsActivity : Activity() {
         }, LinearLayout.LayoutParams(-2, dp(46)))
         root.addView(text(L.t("🔔 التنبيهات", "🔔 Alerts"), 24f, R.color.title_text, true).apply { setPadding(0, dp(12), 0, dp(8)) })
 
-        // Main switch: all alerts on / off. When on, the list for each prayer opens under it.
-        val allOn = Prefs.alertsOn(this)
-        root.addView(Switch(this).apply {
-            text = L.t("تشغيل التنبيهات", "Alerts on")
-            textSize = 18f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
-            isChecked = allOn
-            setPadding(dp(16), dp(14), dp(16), dp(14)); setBackgroundResource(R.drawable.bg_card_white)
-            setOnCheckedChangeListener { _, on -> Prefs.setAlerts(this@AlertsActivity, on); Alerts.scheduleNext(this@AlertsActivity); build() }
-        }, LinearLayout.LayoutParams(-1, -2))
-
-        if (allOn) {
-            root.addView(text(L.t("لكل صلاة 4 تنبيهات. اضغط على النغمة لتسمعها قبل الحفظ.", "Each prayer has 4 alerts. Tap a sound to hear it before saving."),
-                13f, R.color.text_hint, false).apply { setPadding(dp(4), dp(10), dp(4), 0) })
-            for (p in Prayer.values()) prayerCard(p)
-            otherSection()
-            countSection()
-        }
+        // Main switch, path of the prayers and the 4 alerts of the chosen prayer
+        val pn = panel ?: AlertsPanel(this) { on -> Prefs.setAlerts(this, on); Alerts.scheduleNext(this); root.post { build() } }.also { panel = it }
+        (pn.parent as? android.view.ViewGroup)?.removeView(pn)
+        root.addView(pn, LinearLayout.LayoutParams(-1, -2))
+        if (Prefs.alertsOn(this)) { otherSection(); countSection() }
         silentSection()
         watchSection()
-    }
-
-    /** One card per prayer: before adhan, at adhan, after adhan, at iqama. */
-    private fun prayerCard(p: Prayer) {
-        val c = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_card_white)
-            setPadding(dp(14), dp(12), dp(14), dp(8))
-        }
-        c.addView(text(p.ar, 20f, R.color.title_text, true).apply { setPadding(0, 0, 0, dp(4)) })
-        val parts = listOf(
-            Sec.PRE to L.t("قبل الأذان", "Before adhan"),
-            Sec.ADHAN to L.t("مع الأذان", "At adhan"),
-            Sec.AFTER to L.t("بعد الأذان", "After adhan"),
-            Sec.IQAMA to L.t("عند الإقامة", "At iqama"))
-        for ((s, label) in parts) c.addView(row(s, p, label))
-        root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(12) })
     }
 
     private fun card(title: String, hint: String) = LinearLayout(this).apply {
@@ -132,8 +102,7 @@ class AlertsActivity : Activity() {
     private fun countSection() {
         val a = this
         val c = card(L.t("⏱ العد التنازلي قبل الأذان", "⏱ Countdown before adhan"),
-            L.t("عداد صامت في شريط الإشعارات يبدأ قبل الأذان (60 دقيقة افتراضياً). شغّل أو أوقف أو غيّر الوقت لكل صلاة.",
-                "A silent counter in the notification bar before adhan (60 min by default). Turn on/off or change the time for each prayer."))
+            L.t("عداد صامت في شريط الإشعارات. وقته مع تنبيهات كل صلاة في الأعلى.", "A silent counter in the notification bar. Its time is with the alerts of each prayer above."))
         // Pin on top: the user decides
         c.addView(Switch(a).apply {
             text = L.t("تثبيت العداد في الأعلى", "Keep countdown on top")
@@ -143,20 +112,6 @@ class AlertsActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, -2))
         c.addView(text(L.t("تشغيل: يبقى في الأعلى حتى الأذان. إيقاف: إشعار عادي يمكنك إزالته.",
             "On: stays on top until adhan. Off: a normal notification you can swipe away."), 13f, R.color.text_hint, false).apply { setPadding(0, 0, 0, dp(8)) })
-        for (p in Prayer.values()) {
-            val on = Prefs.cdOn(a, p)
-            c.addView(LinearLayout(a).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6))
-                addView(text(p.ar, 17f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
-                addView(chip(L.t("${Prefs.cdMin(a, p)} د", "${Prefs.cdMin(a, p)} min"), on) {
-                    pickMin(L.t("${p.ar}: يبدأ العد قبل الأذان بكم دقيقة؟", "${p.ar}: start countdown how many minutes before adhan?"), 5, 180, Prefs.cdMin(a, p)) { Prefs.setCdMin(a, p, it) }
-                })
-                addView(Switch(a).apply {
-                    isChecked = on
-                    setOnCheckedChangeListener { _, v -> Prefs.setCdOn(a, p, v); Alerts.scheduleNext(a); build() }
-                })
-            })
-        }
         root.addView(c, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
     }
 
@@ -197,19 +152,6 @@ class AlertsActivity : Activity() {
             })
             addView(Switch(a).apply { isChecked = on; setOnCheckedChangeListener { _, v -> Gentle.set(a, "g_third", v); build() } })
         })
-    }
-
-    private fun extraToneDialog(k: String, name: String) {
-        val opts = mutableListOf<Alerts.Tone?>(null)
-        opts += Alerts.Tone.values().filter { it != Alerts.Tone.ADHAN && (it != Alerts.Tone.CUSTOM || Alerts.customUri(this) != null) }
-        curPrayer = null; curSec = Sec.PRE
-        var sel = opts.indexOf(Prefs.extraTone(this, k)).coerceAtLeast(0)
-        AlertDialog.Builder(this).setTitle(L.t("$name: اضغط للاستماع ثم حفظ", "$name: tap to listen, then Save"))
-            .setSingleChoiceItems(opts.map { toneName(it) }.toTypedArray(), sel) { _, i -> sel = i; preview(opts[i]) }
-            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Prefs.setExtraTone(this, k, opts[sel]); build() }
-            .setNegativeButton(L.t("إلغاء", "Cancel"), null)
-            .setOnDismissListener { stopPreview() }
-            .show()
     }
 
     /** Smart watch: silent vibration at adhan and before iqama (Wear OS, Galaxy Watch, Huawei, Apple Watch via iPhone). */
@@ -296,144 +238,7 @@ class AlertsActivity : Activity() {
         root.addView(card, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
     }
 
-    override fun onResume() { super.onResume(); if (::root.isInitialized) build() }
-
-    private fun section(s: Sec, title: String, hint: String) {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_card_white)
-            setPadding(dp(14), dp(12), dp(14), dp(8))
-        }
-        card.addView(text(title, 19f, R.color.title_text, true))
-        card.addView(text(hint, 13f, R.color.text_hint, false).apply { setPadding(0, 0, 0, dp(6)) })
-        for (p in Prayer.values()) card.addView(row(s, p))
-        root.addView(card, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
-    }
-
-    private fun row(s: Sec, p: Prayer, label: String = p.ar): View {
-        val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6)) }
-        val on = Prefs.alOn(this, s, p)
-        r.addView(text(label, 16f, R.color.text_primary, true), LinearLayout.LayoutParams(0, -2, 1f))
-        if (s != Sec.ADHAN) r.addView(chip(L.t("${minutes(s, p)} د", "${minutes(s, p)} min"), on) { minDialog(s, p) })
-        r.addView(chip(toneName(Prefs.alTone(this, s, p)), on) { toneDialog(s, p) })
-        r.addView(Switch(this).apply {
-            isChecked = on
-            setOnCheckedChangeListener { _, v -> Prefs.setAlOn(this@AlertsActivity, s, p, v); Alerts.scheduleNext(this@AlertsActivity); build() }
-        })
-        return r
-    }
-
-    private fun minutes(s: Sec, p: Prayer) =
-        if (s == Sec.IQAMA) PrayerCalc.iqamaMinutes(this, lat, lng, p) else Prefs.alMin(this, s, p)
-
-    /** Minutes wheel 0–60, with checks so the order stays right (adhan → reminder → iqama). */
-    private fun minDialog(s: Sec, p: Prayer) {
-        val np = NumberPicker(this).apply {
-            minValue = if (s == Sec.IQAMA) 0 else 1; maxValue = 60
-            value = minutes(s, p).coerceIn(minValue, maxValue); wrapSelectorWheel = false
-        }
-        val title = when (s) {
-            Sec.PRE -> L.t("${p.ar}: دقائق قبل الأذان", "${p.ar}: minutes before adhan")
-            Sec.AFTER -> L.t("${p.ar}: دقائق بعد الأذان", "${p.ar}: minutes after adhan")
-            else -> L.t("${p.ar}: الإقامة بعد الأذان (دقيقة)", "${p.ar}: iqama after adhan (min)")
-        }
-        AlertDialog.Builder(this).setTitle(title).setView(np)
-            .setPositiveButton(L.t("حفظ", "Save")) { _, _ ->
-                val v = np.value
-                val iq = PrayerCalc.iqamaMinutes(this, lat, lng, p)
-                val after = Prefs.alMin(this, Sec.AFTER, p)
-                val afterOn = Prefs.alOn(this, Sec.AFTER, p)
-                val bad = when (s) {
-                    Sec.AFTER -> v >= iq
-                    Sec.IQAMA -> afterOn && v <= after
-                    else -> false
-                }
-                if (bad) {
-                    Toast.makeText(this, if (s == Sec.AFTER)
-                        L.t("التذكير لازم يكون قبل الإقامة ($iq د)", "The reminder must be before iqama ($iq min)")
-                    else L.t("الإقامة لازم تكون بعد التذكير ($after د)", "Iqama must be after the reminder ($after min)"),
-                        Toast.LENGTH_LONG).show()
-                    return@setPositiveButton
-                }
-                if (s == Sec.IQAMA) Prefs.setIqama(this, p, v) else Prefs.setAlMin(this, s, p, v)
-                Alerts.scheduleNext(this); build()
-            }
-            .setNeutralButton(L.t("لكل الصلوات", "All prayers")) { _, _ ->
-                val v = np.value
-                for (q in Prayer.values()) {
-                    val iq = PrayerCalc.iqamaMinutes(this, lat, lng, q)
-                    when (s) {
-                        Sec.AFTER -> if (v < iq) Prefs.setAlMin(this, s, q, v)
-                        Sec.IQAMA -> if (!Prefs.alOn(this, Sec.AFTER, q) || v > Prefs.alMin(this, Sec.AFTER, q)) Prefs.setIqama(this, q, v)
-                        else -> Prefs.setAlMin(this, s, q, v)
-                    }
-                }
-                Alerts.scheduleNext(this); build()
-            }
-            .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
-    }
-
-    private fun toneName(t: Alerts.Tone?): String = when (t) {
-        null -> L.t("النغمة العامة", "Main sound")
-        Alerts.Tone.CUSTOM -> Alerts.customName(this) ?: t.label
-        else -> t.label
-    }
-
-    private var playing: android.media.Ringtone? = null
-    private var curPrayer: Prayer? = null
-    private var curSec: Sec? = null
-
-    /** Play the sound once so the user can hear it before saving. */
-    private fun preview(t0: Alerts.Tone?) {
-        try { playing?.stop() } catch (_: Exception) {}
-        playing = null
-        Adhan.preview(this, null)
-        val t = t0 ?: Alerts.tone(this)
-        when {
-            t == Alerts.Tone.ADHAN -> Adhan.preview(this, curPrayer?.let { Adhan.soundFor(this, it) })
-            t == Alerts.Tone.CUSTOM -> play(Alerts.customUri(this))
-            t == Alerts.Tone.BEEPS -> play(Alerts.soundUri(this, when (curSec) {
-                Sec.ADHAN -> R.raw.tone_beep2; Sec.AFTER -> R.raw.tone_beep3; Sec.IQAMA -> R.raw.tone_beep4; else -> R.raw.tone_beep1 }))
-            t.raw != null -> play(Alerts.soundUri(this, t.raw))
-            t == Alerts.Tone.VIBRATE -> try {
-                @Suppress("DEPRECATION")
-                (getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator)
-                    .vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 250, 150, 250), -1))
-            } catch (_: Exception) {}
-        }
-    }
-
-    private fun play(uri: android.net.Uri?) {
-        if (uri == null) return
-        try { playing = android.media.RingtoneManager.getRingtone(this, uri); playing?.play() } catch (_: Exception) {}
-    }
-
-    private fun stopPreview() {
-        try { playing?.stop() } catch (_: Exception) {}
-        playing = null
-        Adhan.preview(this, null)
-    }
-
-    override fun onPause() { super.onPause(); stopPreview() }
-
-    /** Tap a sound to hear it, then Save. */
-    private fun toneDialog(s: Sec, p: Prayer) {
-        val opts = mutableListOf<Alerts.Tone?>(null)
-        opts += Alerts.Tone.values().filter {
-            (it != Alerts.Tone.ADHAN || s == Sec.ADHAN) && (it != Alerts.Tone.CUSTOM || Alerts.customUri(this) != null)
-        }
-        curPrayer = p; curSec = s
-        var sel = opts.indexOf(Prefs.alTone(this, s, p)).coerceAtLeast(0)
-        AlertDialog.Builder(this).setTitle(L.t("${p.ar}: اضغط للاستماع ثم حفظ", "${p.ar}: tap to listen, then Save"))
-            .setSingleChoiceItems(opts.map { toneName(it) }.toTypedArray(), sel) { _, i -> sel = i; preview(opts[i]) }
-            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Prefs.setAlTone(this, s, p, opts[sel]); build() }
-            .setNeutralButton(L.t("لكل الصلوات", "All prayers")) { _, _ ->
-                Prayer.values().forEach { Prefs.setAlTone(this, s, it, opts[sel]) }; build()
-            }
-            .setNegativeButton(L.t("إلغاء", "Cancel"), null)
-            .setOnDismissListener { stopPreview() }
-            .show()
-    }
+    override fun onResume() { super.onResume(); if (::root.isInitialized) { panel?.build(); build() } }
 
     private fun chip(label: String, on: Boolean, click: () -> Unit) = TextView(this).apply {
         text = label; textSize = 13f; maxLines = 1

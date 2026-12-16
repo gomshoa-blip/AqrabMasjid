@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings page icon: same family as the site (S7P in site/index.html) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:fillAlpha="0.26" android:pathData="M4 12h16v5H4z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.75"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4 17v-4.500l2-5.200A2 2 0 0 1 7.9 6h8.200A2 2 0 0 1 18 7.300l2 5.200V17zM4.5 12h15M7.5 14.500h.01M16.5 14.500h.01M6 17v2M18 17v2" />
+</vector>
