@@ -17,8 +17,14 @@ struct Row: View { let h: CGFloat; let w: CGFloat
       LockNext(name: "إقامة الظهر", time: at(12,9), label: "تقام الصلاة بعد", until: Date().addingTimeInterval(1140)).frame(width: w, height: h) }
   } } }
 MainActor.assumeIsolated {
-  let r = ImageRenderer(content: VStack(spacing: 30) { Row(h: 76, w: 172); Row(h: 58, w: 138) }.padding(20).foregroundColor(.white).background(Color(red:0.1,green:0.1,blue:0.17)))
-  r.scale = 3
-  let rep = NSBitmapImageRep(cgImage: r.cgImage!)
+  _ = NSApplication.shared
+  let v = NSHostingView(rootView: VStack(spacing: 30) { Row(h: 76, w: 172); Row(h: 58, w: 138) }.padding(20).foregroundColor(.white).background(Color(red:0.1,green:0.1,blue:0.17)))
+  v.frame = CGRect(origin: .zero, size: v.fittingSize)
+  let win = NSWindow(contentRect: v.frame, styleMask: .borderless, backing: .buffered, defer: false)
+  win.contentView = v; v.layoutSubtreeIfNeeded(); RunLoop.main.run(until: Date().addingTimeInterval(1))
+  let w = Int(v.bounds.width), h = Int(v.bounds.height)
+  let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w * 3, pixelsHigh: h * 3, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+  rep.size = v.bounds.size
+  v.cacheDisplay(in: v.bounds, to: rep)
   try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "shots.png"))
 }

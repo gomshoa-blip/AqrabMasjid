@@ -7,9 +7,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: swiftc -target $(uname -m)-apple-macos14 ios/AqrabWidget/LockViews.swift tmpshots/main.swift -o draw && ./draw
+      - continue-on-error: true
+        run: swiftc -target $(uname -m)-apple-macos14 ios/AqrabWidget/LockViews.swift tmpshots/main.swift -o draw && ./draw
       - uses: actions/upload-artifact@v4
-        with: { name: "shots-${{ matrix.os }}", path: shots.png }
+        with: { name: "shots-${{ matrix.os }}", path: shots.png, if-no-files-found: ignore }
       - run: brew install xcodegen && cd ios && xcodegen generate
       - working-directory: ios
         run: |
