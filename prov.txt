@@ -1,0 +1,9 @@
+  [32] provider ProviderId{user:0, app:10192, cmp:ComponentInfo{com.aqrabmasjid.app/com.aqrabmasjid.app.RadioWidget}}
+    min=(64001x28161)   minResize=(25601x17921) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0c0043 initialKeyguardLayout=#0   zombie=false
+ 
+Widgets:
+ 
+Hosts:
+  [0] hostId=HostId{user:0, app:10169, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
+    callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@e16913d
+    widgets.size=0 zombie=false
