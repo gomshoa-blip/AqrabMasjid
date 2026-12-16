@@ -19,6 +19,6 @@
     </LinearLayout>
     <FrameLayout android:id="@+id/rPlay" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:padding="6dp">
             <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/bg_play_widget" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-            <ImageView android:id="@+id/rIcon" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="22dp" android:src="@drawable/ic_play" android:scaleType="fitCenter" android:tint="#0B4D39" android:contentDescription="@string/widget_radio_name" />
+            <ImageView android:id="@+id/rIcon" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:src="@drawable/ic_play" android:scaleType="fitCenter" android:tint="#0B4D39" android:contentDescription="@string/widget_radio_name" />
         </FrameLayout>
 </LinearLayout>
