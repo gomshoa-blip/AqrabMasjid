@@ -1637,7 +1637,8 @@ class MainActivity : Activity() {
 
     /** Radio bar on the main screen: only while the radio is on. */
     /** Station chosen in the player bar (saved). */
-    private fun radioSel(): String = getSharedPreferences("aqrab", MODE_PRIVATE).getString("radio_sel", "quran") ?: "quran"
+    private fun radioSel(): String = getSharedPreferences("aqrab", MODE_PRIVATE).getString("radio_sel", "quran")
+        ?.takeIf { id -> RadioService.STATIONS.any { it.id == id } } ?: "quran"   // a station removed later: back to the Quran radio
 
     /** Previous / next station; if the radio is on, switch to it right away. */
     private fun radioStep(d: Int) {
@@ -2024,7 +2025,7 @@ class MainActivity : Activity() {
     }
 
     /** Order of the station squares. */
-    private val stationOrder = listOf("quran", "sunnah", "sabah", "masa", "mukhtasar", "siyra", "anbiya", "urdu", "spanish", "french")
+    private val stationOrder = listOf("quran", "sunnah", "mukhtasar", "siyra", "anbiya", "urdu", "spanish", "french")
 
     /** Quick player: 2 favorites on the sides, play / stop in the middle (tap = play / stop, long press = remove). */
     private fun fillFavRow(cur: String?, st: RadioService.Status) {
@@ -2088,7 +2089,6 @@ class MainActivity : Activity() {
         val groups = listOf(
             L.t("القرآن الكريم", "Holy Quran") to listOf("quran"),
             L.t("التفسير والسنة والسيرة", "Tafsir, Sunnah and Seerah") to listOf("mukhtasar", "sunnah", "siyra", "anbiya"),
-            L.t("الأذكار", "Adhkar") to listOf("sabah", "masa"),
             L.t("ترجمات معاني القرآن", "Quran translations") to listOf("urdu", "spanish", "french"))
         val used = groups.flatMap { it.second }.toSet()
         val all = groups + listOf(L.t("أخرى", "Other") to RadioService.STATIONS.map { it.id }.filter { it !in used })
@@ -2282,11 +2282,11 @@ class MainActivity : Activity() {
         }
         fun showVoice() {
             voice.text = L.t("🔊 القارئ: ", "🔊 Reader: ") + (if (CarVoice.adhkarReader(this))
-                L.t("صوت قارئ (إذاعة الأذكار)", "Human reader (adhkar radio)") else L.t("قراءة الجوال", "Phone reading voice")) + "  ›"
+                L.t("صوت قارئ", "Human reader") else L.t("قراءة الجوال", "Phone reading voice")) + "  ›"
         }
         showVoice()
         voice.setOnClickListener {
-            val opts = arrayOf(L.t("🎙️ صوت قارئ (إذاعة الأذكار – يحتاج إنترنت)", "🎙️ Human reader (adhkar radio – needs internet)"),
+            val opts = arrayOf(L.t("🎙️ صوت قارئ (يحتاج إنترنت)", "🎙️ Human reader (needs internet)"),
                 L.t("📱 قراءة الجوال (بدون إنترنت)", "📱 Phone reading voice (no internet)"))
             AlertDialog.Builder(this)
                 .setTitle(L.t("قارئ أذكار الصباح والمساء", "Reader for morning/evening adhkar"))
@@ -2975,6 +2975,7 @@ class MainActivity : Activity() {
             Tour.Step({ head("الباقيات الصالحات", "Al-Baqiyat As-Salihat") }, true),
             Tour.Step({ head("القرآن الكريم", "Holy Quran") }, true),
             Tour.Step({ head("أوقات الصلاة", "Prayer times") }, true),
+            Tour.Step({ head("الإعدادات والتنبيهات", "Settings and alerts") }, true),
             Tour.Step({ head("تواصل معنا", "Contact us") }, true),
             Tour.Step({ null }, false))
         Ga.ev(this, "main", "tour", "start")

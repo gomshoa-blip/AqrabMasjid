@@ -10,8 +10,9 @@ final class CarDua {
     private var player: AVQueuePlayer?
 
     static let duaURL = URL(string: "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3")!
-    static let morning = URL(string: "https://backup.qurango.net/radio/athkar_sabah")!
-    static let evening = URL(string: "https://backup.qurango.net/radio/athkar_masa")!
+    // Full recordings (IslamHouse): start from the first dhikr and stop at the end
+    static let morning = URL(string: "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlSba7.mp3")!
+    static let evening = URL(string: "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlMsa.mp3")!
 
     func play(withAdhkar: Bool) {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])

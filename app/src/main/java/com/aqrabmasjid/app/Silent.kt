@@ -11,11 +11,12 @@ import android.os.Build
 
 /**
  * Auto silent mode for each prayer.
- * Phone goes silent after the "after adhan" reminder, and the sound comes back
- * some minutes after iqama (10 by default). On Friday the sound comes back 60 min after adhan.
+ * Phone goes silent at iqama, and the sound comes back some minutes later (10 by default).
+ * On Friday it is silent for the khutbah: from the "after adhan" time until 60 min after adhan.
  */
 object Silent {
     private const val MIN = 60_000L
+    private const val IQAMA_SOUND = 20_000L
     private fun sp(c: Context) = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE)
 
     fun on(c: Context, p: Prayer) = sp(c).getBoolean("silent_$p", false)
@@ -29,11 +30,15 @@ object Silent {
 
     /** Start and end of the silent time for one prayer. */
     fun window(c: Context, t: PrayerTime): Pair<Long, Long> {
-        val start = t.adhan + Prefs.alMin(c, Prefs.Sec.AFTER, t.prayer) * MIN
-        val end = if (t.isJumuah) t.adhan + 60 * MIN else t.iqama + backMin(c) * MIN
-        // Keep the order right: silent must start before it ends, and not before adhan
-        val s = if (start >= end || (!t.isJumuah && start >= t.iqama)) t.adhan + MIN else start
-        return s to end
+        if (t.isJumuah) {
+            val start = t.adhan + Prefs.alMin(c, Prefs.Sec.AFTER, t.prayer) * MIN
+            val end = t.adhan + 60 * MIN
+            // Silent must start before it ends
+            return (if (start >= end) t.adhan + MIN else start) to end
+        }
+        // Let the iqama alert finish its sound first, then go silent
+        val wait = if (Prefs.alertsOn(c) && Prefs.alOn(c, Prefs.Sec.IQAMA, t.prayer)) IQAMA_SOUND else 0L
+        return t.iqama + wait to t.iqama + backMin(c) * MIN
     }
 
     fun schedule(c: Context) {

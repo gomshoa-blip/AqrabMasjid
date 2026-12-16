@@ -20,7 +20,7 @@ struct ContentView: View {
     @State private var searchStart = Date()
     @State private var searchFailed = false
     @State private var alertsOn = Prefs.alertsOn
-    @AppStorage("beeps") private var beeps = false
+    @AppStorage("beeps") private var beeps = true
     @AppStorage("voice") private var voice = false
     @State private var showIqama = false
     @State private var showNear = false
@@ -474,7 +474,7 @@ struct ContentView: View {
         }
         if alertsOn {
             Toggle(isOn: $beeps) {
-                Text("صفارة بسيطة بدون موسيقى (صفارتان عند الأذان، 3 للإقامة)").font(.body)
+                Text("صفارة تصاعدية بدون موسيقى (1 قبل الأذان، 2 عنده، 3 بعده، 4 عند الإقامة)").font(.body)
             }
             .tint(.brandGold)
             .onChange(of: beeps) { _ in Task { await Alerts.reschedule(nearest: mosques?.first) } }

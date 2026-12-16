@@ -429,10 +429,26 @@
   #tfK{display:flex;gap:6px;margin:8px 0}
   #tfK button{flex:1;min-height:42px;border:2px solid var(--gold);border-radius:12px;background:var(--panel);color:var(--green);font:800 15px system-ui,sans-serif}
   #tfK button.on{background:var(--gold);color:#fff}
+  /* App Store / Google Play «coming soon» buttons above the top bar (website only, never inside the apps) */
+  #stores{display:none}
+  body.st #stores{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 54px);padding:calc(env(safe-area-inset-top) + 5px) 8px 5px;display:flex;justify-content:center;gap:8px;background:#0A4A37;border-bottom:2px solid var(--gold);z-index:3;transition:transform .25s,opacity .25s}
+  #stores button{flex:1;max-width:210px;min-width:0;border:1.5px solid var(--gold);border-radius:12px;background:#111;color:#fff;font:800 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px;white-space:nowrap}
+  #stores small{font:800 13px system-ui,sans-serif;color:#111;background:#F3D77A;border-radius:999px;padding:2px 9px}
+  body.st .top{top:calc(env(safe-area-inset-top) + 54px);height:54px;padding-top:0}
+  body.st.calm .top{transform:translateY(-220%)}
+  body.calm #stores{transform:translateY(-110%);opacity:0;pointer-events:none}
+  body.st:not(.calm) #abar.up{top:calc(env(safe-area-inset-top) + 116px)}
+  @media (max-height:500px){body.st #stores{height:calc(env(safe-area-inset-top) + 44px)}body.st .top{top:calc(env(safe-area-inset-top) + 44px);height:44px}}
+  #iosw p{margin:0 0 12px;line-height:1.8;font-size:16px}
+  #iosw ol{margin:0;padding:0;list-style:none}
+  #iosw li{margin-bottom:12px;line-height:1.7;font-size:16px}
+  #iosw a{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:6px;border-radius:14px;border:2px solid var(--gold);background:#0F6B4F;color:#fff;font:800 16px system-ui,sans-serif;text-decoration:none}
 </style>
 <script defer src="/ga.js"></script>
 </head>
 <body>
+<div id="stores"><button id="stApple"><span dir="ltr">App Store</span><small>قريبًا</small></button><button id="stGoogle"><span dir="ltr">Google Play</span><small>قريبًا</small></button></div>
+<script>/* Inside the iPhone/Android app: no store buttons */if(!/AqrabMasjid|; wv\)/.test(navigator.userAgent)&&!/[?&]app=1/.test(location.search))document.body.classList.add("st")</script>
 <div class="top"><div id="kprog" aria-hidden="true"><i></i></div>
   <div class="ttl"><b><span id="sura"></span> <span id="pno2"></span></b><span id="juz"></span></div>
   <span class="sp"></span>
@@ -493,6 +509,15 @@
 <div id="notew" class="pw" hidden><div class="card"><div class="ph"><b id="nwT">📝 ملاحظتي</b><button data-x aria-label="إغلاق">✕</button></div>
   <textarea id="nwText" placeholder="اكتب ملاحظتك على هذه الآية (تُحفظ في جوالك فقط)"></textarea>
   <div class="acts"><button class="gold" id="nwSave">حفظ</button><button class="red" id="nwDel">حذف</button></div></div></div>
+<!-- App Store button: how to try the iPhone app with TestFlight -->
+<div id="iosw" class="pw" hidden><div class="card"><div class="ph"><b>تجربة التطبيق على الآيفون</b><button data-x aria-label="إغلاق">✕</button></div>
+  <p>السلام عليكم ورحمة الله وبركاته،<br>شاركنا الأجر بتجربة التطبيق وإرسال آرائكم وأي أخطاء تلاحظونها.</p>
+  <p><b>طريقة التجربة على الآيفون:</b></p>
+  <ol>
+    <li>١. حمّل تطبيق TestFlight من متجر أبل:<a href="https://apps.apple.com/app/testflight/id899247664" target="_blank" rel="noopener">تحميل TestFlight</a></li>
+    <li>٢. افتح هذا الرابط:<a href="https://testflight.apple.com/join/RTvW8pkF" target="_blank" rel="noopener">فتح رابط التجربة</a></li>
+    <li>٣. اضغط «Accept» ثم «Install».</li>
+  </ol></div></div>
 <!-- All my notes -->
 <div id="notes" class="pw" hidden><div class="card"><div class="ph"><b>📝 ملاحظاتي</b><button data-x aria-label="إغلاق">✕</button></div><div id="nlBody"></div></div></div>
 <!-- Tap on an ayah: what to do with it -->
@@ -1761,7 +1786,7 @@ let calmT = null;
 function showChrome(){ document.body.classList.remove("calm"); clearTimeout(calmT); calmT = setTimeout(hideChrome, 4000); }
 function hideChrome(){
   // Keep them while a window is open
-  if (!$("list").hidden || !$("opts").hidden || !$("ask").hidden || !$("amenu").hidden || !$("tafs").hidden || !$("repd").hidden || !$("wird").hidden || !$("notew").hidden || !$("notes").hidden) { calmT = setTimeout(hideChrome, 3000); return; }
+  if (!$("list").hidden || !$("opts").hidden || !$("ask").hidden || !$("amenu").hidden || !$("tafs").hidden || !$("repd").hidden || !$("wird").hidden || !$("notew").hidden || !$("notes").hidden || !$("iosw").hidden) { calmT = setTimeout(hideChrome, 3000); return; }
   document.body.classList.add("calm");
 }
 let tapX = 0, tapY = 0, tapAt = 0;
@@ -1777,6 +1802,10 @@ $("view").addEventListener("click", e => {
 $("nav").addEventListener("click", showChrome);
 document.querySelector(".top").addEventListener("click", showChrome);
 showChrome();
+// Store buttons: stay 10 seconds on opening, so people have time to see them
+if (document.body.classList.contains("st")) { clearTimeout(calmT); calmT = setTimeout(hideChrome, 10000); }
+$("stApple").onclick = () => { showChrome(); $("iosw").hidden = false; };
+$("stGoogle").onclick = () => { showChrome(); toast("قريبًا على Google Play إن شاء الله"); };
 
 // ================= Tap on an ayah =================
 let menuV = null;

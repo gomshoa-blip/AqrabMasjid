@@ -8,19 +8,21 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private var list: CPListTemplate?
     private var playing: Int?
 
-    private struct Station { let ar: String; let en: String; let urls: [String] }
+    private struct Station { let ar: String; let en: String; let urls: [String]; var recording = false }
     private let stations: [Station] = [
         Station(ar: "إذاعة القرآن الكريم – السعودية", en: "Holy Quran Radio – Saudi Arabia",
                 urls: ["https://stream.radiojar.com/0tpy1h0kxtzuv", "https://stream.radiojar.com/4wqre23fytzuv", "http://stream.radiojar.com/0tpy1h0kxtzuv"]),
         Station(ar: "إذاعة السنة – المملكة العربية السعودية", en: "Sunnah Radio – Saudi Arabia", urls: ["https://radiosunna.radioca.st/stream"]),
-        Station(ar: "أذكار الصباح", en: "Morning adhkar", urls: ["https://backup.qurango.net/radio/athkar_sabah"]),
-        Station(ar: "أذكار المساء", en: "Evening adhkar", urls: ["https://backup.qurango.net/radio/athkar_masa"]),
         Station(ar: "ترجمة معاني القرآن بالأوردية", en: "Quran translation in Urdu", urls: ["https://backup.qurango.net/radio/translation_quran_urdu_basit"]),
         Station(ar: "ترجمة معاني القرآن بالإسبانية", en: "Quran translation in Spanish", urls: ["https://backup.qurango.net/radio/translation_quran_spanish_afs"]),
         Station(ar: "ترجمة معاني القرآن بالفرنسية", en: "Quran translation in French", urls: ["https://backup.qurango.net/radio/translation_quran_french"]),
         Station(ar: "في ظلال السيرة النبوية", en: "In the shade of the Seerah", urls: ["https://backup.qurango.net/radio/fi_zilal_alsiyra"]),
         Station(ar: "قصص الأنبياء", en: "Stories of the Prophets", urls: ["https://backup.qurango.net/radio/alanbiya"]),
         Station(ar: "المختصر في تفسير القرآن الكريم", en: "Al-Mukhtasar in Quran Tafsir", urls: ["https://backup.qurango.net/radio/mukhtasartafsir"]),
+        // Recordings (not live): own «الأذكار» section, they stop at the end
+        Station(ar: "أذكار الصباح", en: "Morning adhkar", urls: ["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlSba7.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlSba7.mp3"], recording: true),
+        Station(ar: "أذكار المساء", en: "Evening adhkar", urls: ["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlMsa.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlMsa.mp3"], recording: true),
+        Station(ar: "دعاء الركوب", en: "Riding dua", urls: ["https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3"], recording: true),
     ]
 
     private var arabic: Bool {
@@ -36,7 +38,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 self?.refresh()
             }
         }
-        let t = CPListTemplate(title: arabic ? "أقرب مسجد – الإذاعات" : "Aqrab Masjid – Radio", sections: [section()])
+        let t = CPListTemplate(title: arabic ? "أقرب مسجد – الإذاعات" : "Aqrab Masjid – Radio", sections: sections())
         t.tabTitle = arabic ? "الإذاعات" : "Radio"
         list = t
         controller.setRootTemplate(t, animated: false, completion: nil)
@@ -47,8 +49,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         ui = nil; list = nil
     }
 
-    private func section() -> CPListSection {
-        let items: [CPListItem] = stations.enumerated().map { i, s in
+    private func sections() -> [CPListSection] {
+        [section(recordings: false, arabic ? "الإذاعات" : "Radio"), section(recordings: true, arabic ? "الأذكار" : "Adhkar")]
+    }
+
+    private func section(recordings: Bool, _ header: String) -> CPListSection {
+        let items: [CPListItem] = stations.enumerated().filter { $0.element.recording == recordings }.map { i, s in
             let item = CPListItem(text: arabic ? s.ar : s.en, detailText: nil)
             item.isPlaying = (playing == i)
             item.playingIndicatorLocation = .trailing
@@ -58,17 +64,18 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             }
             return item
         }
-        return CPListSection(items: items)
+        return CPListSection(items: items, header: header, sectionIndexTitle: nil)
     }
 
-    private func refresh() { list?.updateSections([section()]) }
+    private func refresh() { list?.updateSections(sections()) }
 
     private func play(_ i: Int) {
         let s = stations[i]
         playing = i
         RadioBridge.shared.playCar(urls: s.urls.compactMap { URL(string: $0) },
                                    title: arabic ? s.ar : s.en,
-                                   artist: arabic ? "أقرب مسجد" : "Aqrab Masjid")
+                                   artist: arabic ? "أقرب مسجد" : "Aqrab Masjid",
+                                   recording: s.recording)
         refresh()
         // Apple's Now Playing screen (stop button, station name)
         let np = CPNowPlayingTemplate.shared

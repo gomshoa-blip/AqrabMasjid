@@ -43,7 +43,7 @@ object CarVoice {
     fun setDua(c: Context, on: Boolean) = sp(c).edit().putBoolean("car_dua", on).apply()
     fun adhkarOn(c: Context): Boolean = sp(c).getBoolean("car_adhkar", true)
     fun setAdhkar(c: Context, on: Boolean) = sp(c).edit().putBoolean("car_adhkar", on).apply()
-    /** Adhkar read by a human reader (MP3Quran adhkar radio) instead of the phone voice. */
+    /** Adhkar read by a human reader (full recording, from the first dhikr) instead of the phone voice. */
     fun adhkarReader(c: Context): Boolean = sp(c).getBoolean("car_adhkar_reader", true)
     fun setAdhkarReader(c: Context, on: Boolean) = sp(c).edit().putBoolean("car_adhkar_reader", on).apply()
 
@@ -249,7 +249,7 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
 
     /** Adhkar after the dua: human reader (radio) or the phone voice; [dua] = the dua still needs the phone voice. */
     private fun startRest(dua: Boolean) {
-        // Human reader: the adhkar radio plays after the dua (or at once if the dua is off)
+        // Human reader: the adhkar recording plays after the dua (or at once if the dua is off)
         radioAfter = adhkarKind != null && CarVoice.adhkarReader(this)
         if (radioAfter && !dua) { startAdhkarRadio(); finish(); return }
         if (dua) queue += "dua" to AdhkarData.RIDING_DUA

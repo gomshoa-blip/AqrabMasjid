@@ -7,6 +7,8 @@ import androidx.car.app.Screen
 import androidx.car.app.ScreenManager
 import androidx.car.app.Session
 import androidx.car.app.validation.HostValidator
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import com.aqrabmasjid.app.Alerts
 
 /** Entry point for Android Auto. */
@@ -27,6 +29,12 @@ class MasjidCarAppService : CarAppService() {
 }
 
 class MasjidSession : Session() {
+
+    init {
+        lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) = CarRadio.releaseIfIdle()
+        })
+    }
 
     private val screens: ScreenManager
         get() = carContext.getCarService(ScreenManager::class.java)
