@@ -11,6 +11,10 @@ enum Alerts {
     private static let fullHours: Double = 24   // full alerts (adhan, iqama, watch) this far ahead
     private static let farDays = 0...14          // adhan-only alerts after that
 
+    /// Default sound everywhere: plain beeps, 1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama.
+    private static var beepsOn: Bool { UserDefaults.standard.object(forKey: "beeps") as? Bool ?? true }
+    private static func beep(_ n: Int) -> UNNotificationSoundName { UNNotificationSoundName("tone_beep\(min(max(n, 1), 4)).wav") }
+
     static func requestPermission() async -> Bool {
         (try? await UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound, .badge])) ?? false
@@ -66,9 +70,9 @@ enum Alerts {
             // After adhan: only «تبقى على إقامة صلاة …», no other text
             content.body = type == "iqama" ? "" : body + " · الإقامة \(PrayerCalc.fmtTime(t.iqama))"
             // "near" has no sound: only a tap on the Apple Watch (or a quiet banner on the iPhone)
-            // Plain beeps option (no music): 2 beeps at adhan, 3 for the iqama reminder
-            let beeps = UserDefaults.standard.bool(forKey: "beeps")
-            let snd = beeps ? UNNotificationSoundName(type == "adhan" ? "tone_beep2.wav" : "tone_beep3.wav") : soundName
+            // Plain beeps (default): 2 beeps at adhan, 3 for the iqama reminder
+            let beeps = beepsOn
+            let snd = beeps ? beep(type == "adhan" ? 2 : 3) : soundName
             content.sound = type == "near" ? nil : UNNotificationSound(named: snd)
             content.threadIdentifier = "prayer"
             return content
@@ -79,7 +83,7 @@ enum Alerts {
         let cut = now.addingTimeInterval(fullHours * 3600)
         var list = planned.filter { $0.at > now.addingTimeInterval(5) && $0.at <= cut }
         let lang = UserDefaults.standard.string(forKey: "appLang") ?? "ar"
-        let beeps = UserDefaults.standard.bool(forKey: "beeps")
+        let beeps = beepsOn
         for t in PrayerCalc.around(lat: loc.lat, lng: loc.lng, now: now, days: farDays) where t.adhan > cut {
             let c = UNMutableNotificationContent()
             let jum = isJumuah(t)
@@ -88,7 +92,7 @@ enum Alerts {
             } else {
                 c.title = jum ? "حان الآن وقت صلاة الجمعة" : "حان الآن وقت أذان \(t.prayer.ar)"
             }
-            c.sound = UNNotificationSound(named: beeps ? UNNotificationSoundName("tone_beep2.wav") : soundName)
+            c.sound = UNNotificationSound(named: beeps ? beep(2) : soundName)
             c.threadIdentifier = "prayer"
             list.append(Planned(at: t.adhan, kind: "adhan", content: c))
         }
@@ -147,19 +151,21 @@ enum Alerts {
         }.sorted { $0.0 < $1.0 }
         // Old list (app not opened for days): use our own plan
         guard list.count >= 3 else { return [] }
-        let beeps = UserDefaults.standard.bool(forKey: "beeps")
+        let beeps = beepsOn
         let voice = UserDefaults.standard.bool(forKey: "voice")
         return list.map { (at, i) in
             let content = UNMutableNotificationContent()
             content.title = i["title"] as? String ?? ""
             content.body = i["body"] as? String ?? ""
             let kind = i["kind"] as? String ?? "adhan"
-            var snd = beeps ? UNNotificationSoundName(kind == "adhan" ? "tone_beep2.wav" : "tone_beep3.wav") : soundName
+            var snd = beeps ? beep(["adhan": 2, "iqama": 3, "iqnow": 4][kind] ?? 1) : soundName
             // Recorded voice: «إقتربت الصلاة» before adhan, «قوموا إلى صلاتكم» at iqama
             if voice && kind == "pre" { snd = UNNotificationSoundName("voice_near.wav") }
             if voice && kind == "iqnow" { snd = UNNotificationSoundName("voice_iqama.wav") }
             // Sound chosen for this alert on the alerts page ("none" = silent, e.g. the countdown)
             if let s = i["snd"] as? String, !s.isEmpty { snd = UNNotificationSoundName(s) }
+            // Beeps: the site sends how many (1-4)
+            if let n = (i["beep"] as? NSNumber)?.intValue { snd = beep(n) }
             content.sound = (i["snd"] as? String) == "none" ? nil : UNNotificationSound(named: snd)
             content.threadIdentifier = "prayer"
             return Planned(at: at, kind: "site", content: content)
