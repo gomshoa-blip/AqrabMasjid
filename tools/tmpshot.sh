@@ -12,7 +12,7 @@ adb shell setprop persist.sys.timezone Asia/Riyadh; adb shell date 121618102026.
 shot() { adb shell am force-stop x; adb shell am start -S -n $P/.WidgetShot; sleep 12; adb exec-out screencap -p > shots/$1.png; }
 shot off
 S="adb shell am start-foreground-service -n $P/.RadioService -a $P.RADIO_WIDGET"
-adb shell date 121618102026.00 ; $S; sleep 15
+adb shell date 121617202026.00 ; $S; sleep 15
 adb shell am start --activity-clear-task -n $P/.WidgetShot; sleep 8; adb exec-out screencap -p > shots/playing.png
 adb shell dumpsys activity services $P > shots/svc_on.txt; $S; sleep 4
 adb shell dumpsys activity services $P > shots/svc_off.txt
