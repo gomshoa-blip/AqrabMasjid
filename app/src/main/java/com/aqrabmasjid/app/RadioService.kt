@@ -80,10 +80,6 @@ class RadioService : Service() {
                 mq("fi_zilal_alsiyra")),
             Station("anbiya", "قصص الأنبياء", "Stories of the Prophets", mq("alanbiya")),
             Station("mukhtasar", "المختصر في تفسير القرآن الكريم", "Al-Mukhtasar in Quran Tafsir", mq("mukhtasartafsir")),
-            Station("sabah", "أذكار الصباح", "Morning adhkar",
-                listOf("https://backup.qurango.net/radio/athkar_sabah", "https://qurango.net/radio/athkar_sabah")),
-            Station("masa", "أذكار المساء", "Evening adhkar",
-                listOf("https://backup.qurango.net/radio/athkar_masa", "https://qurango.net/radio/athkar_masa")),
             Station("urdu", "ترجمة معاني القرآن بالأوردية", "Quran translation in Urdu",
                 listOf("https://backup.qurango.net/radio/translation_quran_urdu_basit", "https://qurango.net/radio/translation_quran_urdu_basit")),
             Station("spanish", "ترجمة معاني القرآن بالإسبانية", "Quran translation in Spanish",
@@ -92,10 +88,21 @@ class RadioService : Service() {
                 listOf("https://backup.qurango.net/radio/translation_quran_french", "https://qurango.net/radio/translation_quran_french"))
         )
 
+        private const val IH = "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/"
+        /** Full recordings (IslamHouse): start from the first dhikr; second link = backup. */
+        val SABAH_URLS = listOf(IH + "ar_1432_Azkar_AlSba7.mp3", IH + "ar_1419_Azkar_AlSba7.mp3")
+        val MASA_URLS = listOf(IH + "ar_1432_Azkar_AlMsa.mp3", IH + "ar_1419_Azkar_AlMsa.mp3")
+        /** Recordings, not live radio: not in the stations list; used in the car. They stop at the end. */
+        val ADHKAR = listOf(
+            Station("sabah", "أذكار الصباح", "Morning adhkar", SABAH_URLS),
+            Station("masa", "أذكار المساء", "Evening adhkar", MASA_URLS),
+            Station("dua", "دعاء الركوب", "Riding dua", listOf(CarVoice.DUA_URL)))
+        fun isRecording(id: String?): Boolean = ADHKAR.any { it.id == id }
+
         /** Radio page groups (Arabic title, English title, station ids). */
         val GROUPS = listOf(
             Triple("📖 القرآن الكريم", "📖 Quran", listOf("quran")),
-            Triple("🕌 السنة والبرامج", "🕌 Sunnah and programs", listOf("sunnah", "sabah", "masa")),
+            Triple("🕌 السنة والبرامج", "🕌 Sunnah and programs", listOf("sunnah")),
             Triple("🎙️ التسجيلات والتفسير", "🎙️ Recordings and tafsir", listOf("mukhtasar")),
             Triple("📜 المحاضرات والسيرة", "📜 Lectures and Seerah", listOf("siyra", "anbiya"))
         )
@@ -111,22 +118,22 @@ class RadioService : Service() {
 
         val paused: Boolean get() = status == Status.PAUSED || status == Status.ERROR
 
-        fun station(id: String?): Station? = STATIONS.firstOrNull { it.id == id }
+        fun station(id: String?): Station? = (STATIONS + ADHKAR).firstOrNull { it.id == id }
 
-        fun play(c: Context, id: String) {
+        fun play(c: Context, id: String, resume: Boolean = false) {
             // Phone radio starts: stop the car-screen radio so both don't play
             runCatching { RadioCarService.pauseCar() }
             ReciteService.stop()   // and the Quran recitation
             current = id
             status = Status.LOADING
-            val i = Intent(c, RadioService::class.java).setAction(ACTION_PLAY).putExtra("id", id)
+            val i = Intent(c, RadioService::class.java).setAction(ACTION_PLAY).putExtra("id", id).putExtra("resume", resume)
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i)
         }
 
         /** Pause, or play again (live: playing again starts from now). */
         fun toggle(c: Context) {
             val id = current ?: return
-            if (paused) play(c, id)
+            if (paused) play(c, id, true)
             else c.startService(Intent(c, RadioService::class.java).setAction(ACTION_TOGGLE))
         }
 
@@ -142,6 +149,8 @@ class RadioService : Service() {
     private var mp: android.media.MediaPlayer? = null
     private var triedMp = false
     private var urlIndex = 0
+    /** Recordings only: where the sound stopped (pause or lost internet), to go on from there. */
+    private var resumeAt = 0L
     private var everPlayed = false
     private var retries = 0
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -158,7 +167,7 @@ class RadioService : Service() {
         if (retries >= 6) { releasePlayer(); status = Status.ERROR; notifyNow(st); return }
         val wait = minOf(2000L shl retries, 15000L)
         retries++
-        val job = Runnable { if (current == st.id && status == Status.LOST) { urlIndex = 0; startPlayer(st) } }
+        val job = Runnable { if (current == st.id && status == Status.LOST) { if (!isRecording(st.id)) urlIndex = 0; startPlayer(st) } }
         retryJob = job
         handler.postDelayed(job, wait)
     }
@@ -174,7 +183,10 @@ class RadioService : Service() {
                 current = st.id
                 status = Status.LOADING
                 startForegroundNow(st)
-                urlIndex = 0; everPlayed = false; retries = 0; triedMp = false; lastError = ""; cancelRetry()
+                val goOn = isRecording(st.id) && intent.getBooleanExtra("resume", false)
+                releasePlayer()
+                if (!goOn) { urlIndex = 0; resumeAt = 0L }
+                everPlayed = false; retries = 0; triedMp = false; lastError = ""; cancelRetry()
                 startPlayer(st)
             }
             ACTION_TOGGLE -> {
@@ -182,7 +194,8 @@ class RadioService : Service() {
                 if (paused) {
                     status = Status.LOADING
                     startForegroundNow(st)
-                    urlIndex = 0; everPlayed = false; retries = 0; triedMp = false; cancelRetry()
+                    if (!isRecording(st.id)) urlIndex = 0
+                    everPlayed = false; retries = 0; triedMp = false; cancelRetry()
                     startPlayer(st)
                 } else {
                     cancelRetry()
@@ -235,7 +248,8 @@ class RadioService : Service() {
                             if (status == Status.PLAYING) { status = Status.LOST; notifyNow(st) }
                             else if (status != Status.LOST) status = Status.LOADING
                         }
-                        Player.STATE_ENDED -> if (current != null) lost(st)   // the station closed the stream
+                        Player.STATE_ENDED -> if (isRecording(st.id)) stopAll()   // the recording finished
+                            else if (current != null) lost(st)   // the station closed the stream
                         else -> {}
                     }
                 }
@@ -247,6 +261,7 @@ class RadioService : Service() {
                     // Try the next address of this station before giving up
                     if (urlIndex + 1 < st.urls.size) {
                         urlIndex++
+                        releasePlayer(); resumeAt = 0L   // another recording: from its start
                         startPlayer(st)
                     } else {
                         releasePlayer()
@@ -257,6 +272,7 @@ class RadioService : Service() {
                 }
             })
             p.setMediaItem(MediaItem.fromUri(st.urls[urlIndex]))
+            if (isRecording(st.id) && resumeAt > 0) p.seekTo(resumeAt)
             p.prepare()
             p.playWhenReady = true
             player = p
@@ -288,7 +304,7 @@ class RadioService : Service() {
                 }
                 true
             }
-            m.setOnCompletionListener { if (mp === m && current != null) { releaseMp(); lost(st) } }
+            m.setOnCompletionListener { if (mp === m && current != null) { if (isRecording(st.id)) stopAll() else { releaseMp(); lost(st) } } }
             mp = m
             m.prepareAsync()
         } catch (e: Exception) {
@@ -377,6 +393,7 @@ class RadioService : Service() {
     }
 
     private fun releasePlayer() {
+        player?.let { if (it.currentPosition > 0) resumeAt = it.currentPosition }
         try { player?.release() } catch (_: Exception) {}
         player = null
         releaseMp()

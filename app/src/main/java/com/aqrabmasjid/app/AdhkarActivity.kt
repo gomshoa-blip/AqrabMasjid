@@ -36,13 +36,13 @@ class AdhkarActivity : Activity() {
     private var player: android.media.MediaPlayer? = null
 
     companion object {
-        /** Recordings: morning / evening (MP3Quran adhkar radios), after prayer and riding (Hisn Al-Muslim). */
+        /** Recordings: morning / evening (IslamHouse, full recordings that start from the first dhikr; second link = backup), the rest Hisn Al-Muslim. */
         val AUDIO = listOf(
-            "https://backup.qurango.net/radio/athkar_sabah",
-            "https://backup.qurango.net/radio/athkar_masa",
-            "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3",
-            "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3",
-            "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3")
+            RadioService.SABAH_URLS,
+            RadioService.MASA_URLS,
+            listOf("https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3"),
+            listOf(CarVoice.DUA_URL),
+            listOf("https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3"))
     }
 
     private fun tajawal(bold: Boolean): Typeface? = try {
@@ -60,8 +60,13 @@ class AdhkarActivity : Activity() {
         player = null; showPlay(false)
     }
 
-    private fun togglePlay(url: String) {
+    private fun togglePlay(urls: List<String>) {
         if (player != null) { stopPlay(); return }
+        startPlay(urls, 0)
+    }
+
+    /** Plays link number [i]; if it does not open, tries the next one. */
+    private fun startPlay(urls: List<String>, i: Int) {
         try { startService(android.content.Intent(this, RadioService::class.java).setAction(RadioService.ACTION_STOP)) } catch (_: Exception) {}
         val mp = android.media.MediaPlayer()
         player = mp; showPlay(true)
@@ -69,10 +74,12 @@ class AdhkarActivity : Activity() {
             mp.setAudioAttributes(android.media.AudioAttributes.Builder()
                 .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                 .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
-            mp.setDataSource(url)
-            mp.setOnPreparedListener { it.start() }
+            mp.setDataSource(urls[i])
+            var started = false
+            mp.setOnPreparedListener { started = true; it.start() }
             mp.setOnCompletionListener { stopPlay() }
             mp.setOnErrorListener { _, _, _ ->
+                if (!started && i + 1 < urls.size) { stopPlay(); startPlay(urls, i + 1); return@setOnErrorListener true }
                 android.widget.Toast.makeText(this, L.t("تعذر التشغيل. تأكد من الإنترنت", "Could not play. Check the internet"), android.widget.Toast.LENGTH_LONG).show()
                 stopPlay(); true }
             mp.prepareAsync()
@@ -166,6 +173,8 @@ class AdhkarActivity : Activity() {
         }
 
         select(listOf(morning, evening, afterPrayer, riding, sleep)[tab])
+        // Riding dua: plays at once when its page opens (not again when the screen turns)
+        if (tab == 3 && savedInstanceState == null) togglePlay(AUDIO[tab])
     }
 
     private fun select(items: List<Dhikr>) {

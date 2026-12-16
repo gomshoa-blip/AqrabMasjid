@@ -20,6 +20,8 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     private var gen = 0
     private var title = "", artist = ""
     private var live = false
+    /// A recording (adhkar in the car), not live radio: it stops at the end.
+    private var recording = false
     private var statusObs: NSKeyValueObservation?
     private var playObs: NSKeyValueObservation?
     private var waitTimer: Timer?
@@ -33,7 +35,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             gen = (body["gen"] as? NSNumber)?.intValue ?? 0
             title = body["title"] as? String ?? ""
             artist = body["artist"] as? String ?? ""
-            urls = list; idx = 0
+            urls = list; idx = 0; recording = false
             if rec.on { rec.finish(); }
             clipStop()
             start()
@@ -128,11 +130,11 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     }
 
     /// Play from CarPlay (no web page needed).
-    func playCar(urls list: [URL], title t: String, artist a: String) {
+    func playCar(urls list: [URL], title t: String, artist a: String, recording r: Bool = false) {
         guard !list.isEmpty else { return }
         gen = -1                     // the page ignores events with another number
         title = t; artist = a
-        urls = list; idx = 0
+        urls = list; idx = 0; recording = r
         start()
     }
 
@@ -163,8 +165,8 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         playObs = p.observe(\.timeControlStatus) { [weak self] pl, _ in
             DispatchQueue.main.async { self?.changed(pl.timeControlStatus) }
         }
-        NotificationCenter.default.addObserver(self, selector: #selector(ended), name: .AVPlayerItemFailedToPlayToEndTime, object: item)
-        NotificationCenter.default.addObserver(self, selector: #selector(ended), name: .AVPlayerItemDidPlayToEndTime, object: item)
+        NotificationCenter.default.addObserver(self, selector: #selector(ended(_:)), name: .AVPlayerItemFailedToPlayToEndTime, object: item)
+        NotificationCenter.default.addObserver(self, selector: #selector(ended(_:)), name: .AVPlayerItemDidPlayToEndTime, object: item)
         // No sound after 20 s: try the next link
         waitTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: false) { [weak self] _ in
             guard let self, !self.live else { return }
@@ -188,8 +190,17 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         }
     }
 
-    @objc private func ended() {
+    @objc private func ended(_ n: Notification) {
+        let finished = n.name == .AVPlayerItemDidPlayToEndTime
         DispatchQueue.main.async {
+            if self.recording, self.live {
+                if finished { self.stop(tell: true); return }
+                // The internet dropped: go on from the same place
+                let at = self.player?.currentTime() ?? .zero
+                self.live = false; self.start()
+                self.player?.seek(to: at)
+                return
+            }
             if self.live { self.live = false; self.idx = 0; self.send("lost"); self.start() } else { self.next() }
         }
     }
@@ -224,7 +235,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     // Lock screen and headphones: show the station, allow stop.
     private func nowPlaying() {
         var info: [String: Any] = [MPMediaItemPropertyTitle: title, MPMediaItemPropertyArtist: artist,
-                                   MPNowPlayingInfoPropertyIsLiveStream: true]
+                                   MPNowPlayingInfoPropertyIsLiveStream: !recording]
         if let img = UIImage(named: "AppIcon") ?? UIImage(named: "icon-1024") {
             info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: img.size) { _ in img }
         }
