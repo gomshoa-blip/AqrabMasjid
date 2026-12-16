@@ -90,3 +90,11 @@ dependencies {
     // Prayer times (Umm Al-Qura and other methods)
     implementation("com.batoulapps.adhan:adhan:1.2.1")
 }
+android.testOptions.unitTests.isIncludeAndroidResources = true
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.car.app:app-testing:1.4.0")
+}
+tasks.withType<Test>().configureEach { testLogging { showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } }
