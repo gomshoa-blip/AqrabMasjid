@@ -245,7 +245,7 @@ class AlertsActivity : Activity() {
         root.addView(card, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(14) })
     }
 
-    /** Auto silent: phone goes silent after the "after adhan" reminder, sound comes back after iqama. */
+    /** Auto silent: phone goes silent at iqama, sound comes back after the chosen minutes. */
     private fun silentSection() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -253,8 +253,8 @@ class AlertsActivity : Activity() {
             setPadding(dp(14), dp(12), dp(14), dp(8))
         }
         card.addView(text(L.t("🔕 الوضع الصامت التلقائي", "🔕 Auto silent mode"), 19f, R.color.title_text, true))
-        card.addView(text(L.t("يصير الجوال صامت بعد تذكير «بعد الأذان»، ويرجع الصوت بعد الإقامة. في الجمعة يرجع بعد الأذان بساعة.",
-            "Phone goes silent after the \"after adhan\" reminder, and the sound comes back after iqama. On Friday it comes back 1 hour after adhan."),
+        card.addView(text(L.t("يصير الجوال صامت عند الإقامة، ويرجع الصوت بعد الدقائق التي تختارها. في الجمعة يبقى صامت وقت الخطبة، ويرجع بعد الأذان بساعة.",
+            "Phone goes silent at iqama, then the sound comes back after the minutes you choose. On Friday it stays silent during the khutbah, until 1 hour after adhan."),
             13f, R.color.text_hint, false).apply { setPadding(0, 0, 0, dp(6)) })
         if (Silent.anyOn(this) && !Silent.hasDnd(this)) {
             card.addView(chip(L.t("⚠️ للصامت الكامل: اسمح بـ«عدم الإزعاج» (الحين: اهتزاز فقط)", "⚠️ For full silent: allow \"Do not disturb\" (now: vibrate only)"), true) {
