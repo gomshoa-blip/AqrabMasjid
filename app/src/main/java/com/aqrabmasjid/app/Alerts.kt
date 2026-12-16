@@ -29,7 +29,7 @@ object Alerts {
     fun brand(s: String): String = L.t("أقرب مسجد | ", "Aqrab Masjid | ") + s.removePrefix("🕌 ")
     // New channel id: Android does not allow changing the sound of an existing channel
     const val CHANNEL = "prayer_soft_v4"
-    const val PRE_CHANNEL = "prayer_pre_v1"
+    const val PRE_CHANNEL = "prayer_count_v2"   // 16 Dec 2026: high importance (v1 was LOW and hidden on some phones)
     const val VOICE_IQAMA = "prayer_voice_iqama_v1"
     /** Smart watch: vibration only, no sound. Long buzz at adhan, short buzz near iqama. */
     const val WATCH_ADHAN_CH = "prayer_watch_adhan_v1"
@@ -71,11 +71,11 @@ object Alerts {
         for (old in listOf("prayer_gong_v1", "prayer_alerts_v2", "prayer_bell_v1", "prayer_bell1_v1", "prayer_chime3_v1",
                 "prayer_wood_v1", "prayer_digital_v1", "prayer_vibrate_v1", "prayer_silent_v1",
                 "prayer_soft_v3", "prayer_bell_v3", "prayer_bell1_v3", "prayer_chime3_v3", "prayer_wood_v3",
-                "prayer_digital_v3", "prayer_vibrate_v3", "prayer_silent_v3"))
+                "prayer_digital_v3", "prayer_vibrate_v3", "prayer_silent_v3", "prayer_pre_v1"))
             nm.deleteNotificationChannel(old)
-        // Quiet channel for the "adhan soon" countdown (30 minutes before adhan)
+        // Countdown to adhan: HIGH importance (always shown in the bar and lock screen), but no sound or vibration
         nm.createNotificationChannel(NotificationChannel(PRE_CHANNEL, L.t("العد التنازلي للأذان", "Countdown to adhan"),
-            NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null); enableVibration(false); setShowBadge(false)
+            NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null); enableVibration(false); setShowBadge(false)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC })
         for ((id, name, pat) in listOf(
                 Triple(WATCH_ADHAN_CH, L.t("الساعة الذكية - دخول الوقت", "Smart watch - prayer time"), longArrayOf(0, 600, 300, 600, 300, 600)),
@@ -196,6 +196,12 @@ object Alerts {
      * 30 minutes before adhan: a quiet notification with a live countdown to the adhan.
      * At adhan it is replaced by the adhan alert, whose countdown goes on to the iqama.
      */
+    /** Put the countdown back after the user swiped it (until the adhan). */
+    fun repost(c: Context, prayer: Prayer, adhan: Long, iqama: Long) {
+        if (System.currentTimeMillis() >= adhan - 2_000) return
+        L.init(c); createChannel(c); showPre(c, prayer, adhan, iqama, sound = false)
+    }
+
     private fun showPre(c: Context, prayer: Prayer, adhan: Long, iqama: Long, sound: Boolean = true, t: Tone = tone(c)) {
         val now = System.currentTimeMillis()
         if (adhan <= now) return
@@ -218,6 +224,14 @@ object Alerts {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setTimeoutAfter(adhan - now + 60_000)
+            // 16 Dec 2026: high importance and can not be removed until adhan
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setOngoing(true).setAutoCancel(false)
+            // Android 14+ lets users swipe even ongoing alerts: if swiped, put it back at once (quietly)
+            .setDeleteIntent(PendingIntent.getBroadcast(c, 203,
+                Intent(c, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_REPOST)
+                    .putExtra("prayer", prayer.name).putExtra("adhan", adhan).putExtra("iqama", iqama),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             .apply {
                 val v = countdownViews(c, prayer, adhan, adhan, L.t("متبقي للأذان", "to adhan"),
                     L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
@@ -535,12 +549,19 @@ object Alerts {
 }
 
 class AlarmReceiver : BroadcastReceiver() {
-    companion object { const val ACTION_CLOSE = "com.aqrabmasjid.app.ALERT_CLOSE" }
+    companion object {
+        const val ACTION_CLOSE = "com.aqrabmasjid.app.ALERT_CLOSE"
+        const val ACTION_REPOST = "com.aqrabmasjid.app.COUNT_REPOST"
+    }
     override fun onReceive(c: Context, i: Intent) {
         // «إغلاق» on the prayer alert: remove it and stop the adhan voice
         if (i.action == ACTION_CLOSE) {
             try { NotificationManagerCompat.from(c).cancel(300) } catch (_: Exception) {}
             Adhan.stop(c); return
+        }
+        if (i.action == ACTION_REPOST) {
+            val pr = i.getStringExtra("prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() } ?: return
+            Alerts.repost(c, pr, i.getLongExtra("adhan", 0), i.getLongExtra("iqama", 0)); return
         }
         val type = i.getStringExtra("type")
         val prayer = i.getStringExtra("prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
