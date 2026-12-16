@@ -453,6 +453,7 @@ object Tr3 {
         "Last hour of Friday (for du'a)" to arrayOf("Последний час пятницы (для дуа)", "Saa ya mwisho ya Ijumaa (kwa dua)", "ساعت آخر جمعه (برای دعا)", "Saat terakhir Jumaat (untuk doa)"),
         "Small: next prayer and counter" to arrayOf("Малый: следующий намаз и отсчёт", "Ndogo: swala ijayo na kihesabu", "کوچک: نماز بعدی و شمارنده", "Kecil: solat seterusnya dan kiraan"),
         "Strip: five prayers in one row" to arrayOf("Полоса: пять намазов в ряд", "Utepe: swala tano mstari mmoja", "نوار: پنج نماز در یک ردیف", "Jalur: lima solat dalam satu baris"),
+        "Radio: the last station you chose" to arrayOf("Радио: последняя выбранная станция", "Redio: kituo cha mwisho ulichochagua", "رادیو: آخرین ایستگاه انتخابی شما", "Radio: stesen terakhir pilihan anda"),
         "Qibla {}° from north" to arrayOf("Кибла {}° от севера", "Qibla {}° kutoka kaskazini", "قبله {}° از شمال", "Kiblat {}° dari utara"),
         "Open the app and allow location" to arrayOf("Откройте приложение и разрешите геолокацию", "Fungua programu na uruhusu mahali", "برنامه را باز کنید و اجازه مکان بدهید", "Buka aplikasi dan benarkan lokasi"),
         "Tap to go to the nearest mosque" to arrayOf("Нажмите, чтобы ехать к мечети", "Gusa kwenda msikiti wa karibu", "برای رفتن به نزدیک‌ترین مسجد بزنید", "Ketik untuk ke masjid terdekat"),

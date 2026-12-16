@@ -450,6 +450,7 @@ object Tr5 {
         "Last hour of Friday (for du'a)" to "Huling oras ng Biyernes (para sa du'a)",
         "Small: next prayer and counter" to "Maliit: susunod na salah at counter",
         "Strip: five prayers in one row" to "Strip: limang salah sa isang hilera",
+        "Radio: the last station you chose" to "Radyo: ang huling istasyong pinili mo",
         "Qibla {}° from north" to "Qibla {}° mula sa hilaga",
         "Open the app and allow location" to "Buksan ang app at payagan ang lokasyon",
         "Tap to go to the nearest mosque" to "Pindutin para pumunta sa pinakamalapit na masjid",

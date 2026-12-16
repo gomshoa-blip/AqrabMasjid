@@ -575,6 +575,7 @@ object Tr2 {
         "Last hour of Friday (for du'a)" to arrayOf("Dernière heure du vendredi (pour l'invocation)", "Ultima ora del venerdì (per la dua)", "Última hora del viernes (para la dua)"),
         "Small: next prayer and counter" to arrayOf("Petit : prochaine prière et compteur", "Piccolo: prossima preghiera e contatore", "Pequeño: próxima oración y contador"),
         "Strip: five prayers in one row" to arrayOf("Bande : cinq prières sur une ligne", "Striscia: cinque preghiere in una riga", "Franja: cinco oraciones en una fila"),
+        "Radio: the last station you chose" to arrayOf("Radio : la dernière station choisie", "Radio: l'ultima stazione scelta", "Radio: la última emisora elegida"),
         "📅 Prayer times in your calendar" to arrayOf("📅 Horaires de prière dans votre calendrier", "📅 Orari di preghiera nel calendario", "📅 Horarios de oración en tu calendario"),
         "⏱️ {} min late for iqama" to arrayOf("⏱️ {} min de retard pour l'iqama", "⏱️ {} min in ritardo per l'iqama", "⏱️ {} min tarde para la iqama"),
         "🕋 First ten days of Dhul-Hijjah" to arrayOf("🕋 Les dix premiers jours de Dhul-Hijja", "🕋 I primi dieci giorni di Dhul-Hijja", "🕋 Los diez primeros días de Dhul-Hiyya"),

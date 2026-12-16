@@ -451,6 +451,7 @@ object Tr4 {
         "Last hour of Friday (for du'a)" to "Sa'ar ƙarshe ta Juma'a (don addu'a)",
         "Small: next prayer and counter" to "Ƙarami: sallah mai zuwa da ƙidaya",
         "Strip: five prayers in one row" to "Layi: salloli biyar a layi ɗaya",
+        "Radio: the last station you chose" to "Rediyo: tashar ƙarshe da ka zaɓa",
         "Qibla {}° from north" to "Alƙibla {}° daga arewa",
         "Open the app and allow location" to "Buɗe manhajar kuma ba da izinin wuri",
         "Tap to go to the nearest mosque" to "Taɓa don zuwa masallaci mafi kusa",

@@ -1650,6 +1650,7 @@ class MainActivity : Activity() {
     /** Select a station; if the radio is on, switch to it right away. */
     private fun radioSelect(id: String) {
         getSharedPreferences("aqrab", MODE_PRIVATE).edit().putString("radio_sel", id).apply()
+        PrayerWidgets.updateRadio(this)
         if (RadioService.current != null && RadioService.current != id) RadioService.play(this, id)
         radioLastShown = ""
         showRadioBar()

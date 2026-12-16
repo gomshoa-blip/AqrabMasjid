@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Radio widget, small box: same ids as widget_radio -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:gravity="center" android:layoutDirection="rtl" android:orientation="vertical" android:padding="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.9"
+        android:gravity="center" android:orientation="horizontal">
+        <ImageView android:layout_width="18dp" android:layout_height="match_parent" android:src="@drawable/ic_logo_pin" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/rTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp"
+            android:includeFontPadding="false" android:maxLines="1" android:text="@string/w_go" android:textColor="#FFFFFF" android:textSize="14dp" android:textStyle="bold" />
+    </LinearLayout>
+    <TextView android:id="@+id/rName" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.2"
+            android:autoSizeMaxTextSize="32dp" android:autoSizeMinTextSize="11dp" android:autoSizeTextType="uniform"
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFF" android:textStyle="bold" android:text="@string/widget_radio_station" />
+    <FrameLayout android:id="@+id/rPlay" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2.4" android:padding="3dp">
+            <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/bg_play_widget" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/rIcon" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="9dp" android:src="@drawable/ic_play" android:scaleType="fitCenter" android:tint="#0B4D39" android:contentDescription="@string/widget_radio_name" />
+        </FrameLayout>
+    <TextView android:id="@+id/rStatus" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.9"
+            android:autoSizeMaxTextSize="20dp" android:autoSizeMinTextSize="9dp" android:autoSizeTextType="uniform"
+            android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:textColor="#F6D46B" android:textStyle="bold" android:text="@string/widget_radio_desc" />
+</LinearLayout>

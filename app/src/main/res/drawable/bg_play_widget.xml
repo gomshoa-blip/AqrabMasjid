@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play / stop button of the radio widget: same as bg_play_royal, with a size so it stays round in any widget size -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <size android:width="96dp" android:height="96dp" />
+    <solid android:color="#FFFFFF" />
+    <stroke android:width="4dp" android:color="#F6D46B" />
+</shape>

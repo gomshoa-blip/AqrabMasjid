@@ -60,6 +60,8 @@ class RadioService : Service() {
         const val ACTION_PLAY = "com.aqrabmasjid.app.RADIO_PLAY"
         const val ACTION_STOP = "com.aqrabmasjid.app.RADIO_STOP"
         const val ACTION_TOGGLE = "com.aqrabmasjid.app.RADIO_TOGGLE"
+        /** Button of the home screen widget: stop if playing, else play the last station. */
+        const val ACTION_WIDGET = "com.aqrabmasjid.app.RADIO_WIDGET"
         /** Some stations refuse unknown players: introduce ourselves like a normal phone browser. */
         const val UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 AqrabMasjid"
 
@@ -120,7 +122,16 @@ class RadioService : Service() {
 
         fun station(id: String?): Station? = (STATIONS + ADHKAR).firstOrNull { it.id == id }
 
+        /** Last station the user chose (adhkar recordings are not stations, so they are not kept). */
+        fun last(c: Context): String = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("radio_sel", null)
+            ?.takeIf { id -> STATIONS.any { it.id == id } } ?: "quran"
+
+        fun remember(c: Context, id: String?) {
+            if (STATIONS.any { it.id == id }) c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).edit().putString("radio_sel", id).apply()
+        }
+
         fun play(c: Context, id: String, resume: Boolean = false) {
+            remember(c, id)
             // Phone radio starts: stop the car-screen radio so both don't play
             runCatching { RadioCarService.pauseCar() }
             ReciteService.stop()   // and the Quran recitation
@@ -128,6 +139,16 @@ class RadioService : Service() {
             status = Status.LOADING
             val i = Intent(c, RadioService::class.java).setAction(ACTION_PLAY).putExtra("id", id).putExtra("resume", resume)
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i)
+        }
+
+        /** Status in words (notification and widget); empty when the radio is off. */
+        fun statusText(): String = when (status) {
+            Status.LOADING -> L.t("جاري التشغيل…", "Starting…")
+            Status.PLAYING -> L.t("يعمل الآن", "Playing now")
+            Status.LOST -> L.t("انقطع البث · نحاول من جديد", "Signal lost · retrying")
+            Status.PAUSED -> L.t("متوقف مؤقتًا", "Paused")
+            Status.ERROR -> L.t("تعذر التشغيل. تأكد من الإنترنت", "Could not play. Check the internet")
+            Status.OFF -> ""
         }
 
         /** Pause, or play again (live: playing again starts from now). */
@@ -182,12 +203,22 @@ class RadioService : Service() {
                 val st = station(intent.getStringExtra("id")) ?: STATIONS[0]
                 current = st.id
                 status = Status.LOADING
-                startForegroundNow(st)
-                val goOn = isRecording(st.id) && intent.getBooleanExtra("resume", false)
-                releasePlayer()
-                if (!goOn) { urlIndex = 0; resumeAt = 0L }
-                everPlayed = false; retries = 0; triedMp = false; lastError = ""; cancelRetry()
-                startPlayer(st)
+                begin(st, isRecording(st.id) && intent.getBooleanExtra("resume", false))
+            }
+            ACTION_WIDGET -> {
+                val on = current != null && !paused
+                val st = station(current) ?: station(last(this)) ?: STATIONS[0]
+                if (on) {
+                    startForegroundNow(st)   // Android asks for this after every widget tap, even to stop
+                    stopAll()
+                    return START_NOT_STICKY
+                }
+                runCatching { RadioCarService.pauseCar() }
+                ReciteService.stop()
+                val goOn = isRecording(st.id) && paused
+                current = st.id
+                status = Status.LOADING
+                begin(st, goOn)
             }
             ACTION_TOGGLE -> {
                 val st = station(current) ?: run { stopAll(); return START_NOT_STICKY }
@@ -206,6 +237,15 @@ class RadioService : Service() {
             }
         }
         return START_NOT_STICKY
+    }
+
+    /** Start the station from new; goOn = a recording continues from where it stopped. */
+    private fun begin(st: Station, goOn: Boolean) {
+        startForegroundNow(st)
+        releasePlayer()
+        if (!goOn) { urlIndex = 0; resumeAt = 0L }
+        everPlayed = false; retries = 0; triedMp = false; lastError = ""; cancelRetry()
+        startPlayer(st)
     }
 
     @androidx.annotation.OptIn(markerClass = [UnstableApi::class])
@@ -318,15 +358,6 @@ class RadioService : Service() {
         mp = null
     }
 
-    private fun statusText(): String = when (status) {
-        Status.LOADING -> L.t("جاري التشغيل…", "Starting…")
-        Status.PLAYING -> L.t("يعمل الآن", "Playing now")
-        Status.LOST -> L.t("انقطع البث · نحاول من جديد", "Signal lost · retrying")
-        Status.PAUSED -> L.t("متوقف مؤقتًا", "Paused")
-        Status.ERROR -> L.t("تعذر التشغيل. تأكد من الإنترنت", "Could not play. Check the internet")
-        Status.OFF -> ""
-    }
-
     private fun buildNotification(st: Station): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
@@ -386,10 +417,12 @@ class RadioService : Service() {
         val n = buildNotification(st)
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         else startForeground(NOTIF_ID, n)
+        PrayerWidgets.updateRadio(this)
     }
 
     private fun notifyNow(st: Station) {
         try { getSystemService(NotificationManager::class.java).notify(NOTIF_ID, buildNotification(st)) } catch (_: Exception) {}
+        PrayerWidgets.updateRadio(this)
     }
 
     private fun releasePlayer() {
@@ -404,6 +437,7 @@ class RadioService : Service() {
         releasePlayer()
         current = null
         status = Status.OFF
+        PrayerWidgets.updateRadio(this)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -418,6 +452,7 @@ class RadioService : Service() {
         releasePlayer()
         current = null
         status = Status.OFF
+        PrayerWidgets.updateRadio(this)
         super.onDestroy()
     }
 }
