@@ -70,19 +70,35 @@ object PrayerWidgets {
             val app = c.applicationContext
             val wm = AppWidgetManager.getInstance(app)
             for (id in wm.getAppWidgetIds(ComponentName(app, RadioWidget::class.java)))
-                wm.updateAppWidget(id, radioViews(app, if (isWide(wm, id)) R.layout.widget_radio else R.layout.widget_radio_small))
+                wm.updateAppWidget(id, radioViews(app, isWide(wm, id),
+                    wm.getAppWidgetOptions(id)?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0))
         } catch (_: Exception) {
         }
     }
 
-    fun radioViews(c: Context, layout: Int): RemoteViews {
-        val v = RemoteViews(c.packageName, layout)
+    /** Station name on the widget: the Quran radio says «إذاعة» above the name. */
+    private fun radioName(st: RadioService.Station): String =
+        if (st.id == "quran") L.t("إذاعة\nالقرآن الكريم", "Holy Quran Radio – Saudi Arabia").substringBefore(" – ") else st.short
+
+    /** Biggest size (dp) for the app name beside the logo that still fits in [room] dp. */
+    private fun titleSize(text: String, room: Float, max: Float): Float {
+        val p = android.graphics.Paint().apply { typeface = android.graphics.Typeface.DEFAULT_BOLD; textSize = 100f }
+        return (room / (p.measureText(text) / 100f) * 0.95f).coerceIn(10f, max)
+    }
+
+    private fun radioViews(c: Context, wide: Boolean, widthDp: Int): RemoteViews {
+        val v = RemoteViews(c.packageName, if (wide) R.layout.widget_radio else R.layout.widget_radio_small)
         v.setInt(R.id.rRoot, "setBackgroundResource", WidgetLook.bg(c))
         paint(v, c, main = intArrayOf(R.id.rTitle, R.id.rName), acc = intArrayOf(R.id.rStatus))
         val on = RadioService.current != null && !RadioService.paused
         val st = RadioService.station(RadioService.current) ?: RadioService.station(RadioService.last(c)) ?: RadioService.STATIONS[0]
-        v.setTextViewText(R.id.rTitle, L.t("أقرب مسجد", "Aqrab Masjid"))
-        v.setTextViewText(R.id.rName, st.short)
+        val title = L.t("أقرب مسجد", "Aqrab Masjid")
+        v.setTextViewText(R.id.rTitle, title)
+        // Room beside the logo: logo + gap = 46dp (wide) / 35dp (small), see the two layouts
+        val w = if (widthDp > 0) widthDp.toFloat() else if (wide) 250f else 110f
+        val size = if (wide) titleSize(title, (w - 20f) * 1.7f / 2.7f - 46f, 26f) else titleSize(title, w - 16f - 35f, 20f)
+        v.setTextViewTextSize(R.id.rTitle, TypedValue.COMPLEX_UNIT_DIP, size)
+        v.setTextViewText(R.id.rName, radioName(st))
         // Radio off: no status line, so the station name and the button get its place
         val status = RadioService.statusText()
         v.setTextViewText(R.id.rStatus, status)

@@ -16,5 +16,5 @@
     <string name="widget_strip_desc">The five prayers in one row</string>
     <string name="widget_radio_name">Last radio station</string>
     <string name="widget_radio_desc">Play the last station you chose</string>
-    <string name="widget_radio_station">Holy Quran</string>
+    <string name="widget_radio_station">Holy Quran Radio</string>
 </resources>
