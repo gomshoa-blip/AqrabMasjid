@@ -1406,6 +1406,7 @@ function pageOfV(v){
 // Play ayah v, turning to its page first if needed
 function goAyah(v){
   if (!v) return;
+  if (sleep && sleep.once) sleep.v = v;   // one ayah only: the ayah before / after is read alone too
   const p = pageOfV(v);
   if (p !== page) { go(p, true); setTimeout(() => playAyah(v), 350); } else playAyah(v);
 }
@@ -1523,10 +1524,10 @@ window.rcNative = o => {
   }
   if (o.gen !== natGen || !active) return;
   if (o.st === "end") {
-    const timed = o.why === "time" || (o.why === "list" && sleep && !sleep.t), reps = "psr".includes(rep.m);
+    const once = sleep && sleep.once, timed = o.why === "time" || (o.why === "list" && sleep && !sleep.t), reps = "psr".includes(rep.m);
     if (timed) sleep = null;
     player._src = ""; stopAudio(); sleepUI();
-    if (timed) toast("⏱ توقفت التلاوة");
+    if (timed) { if (!once) toast("⏱ توقفت التلاوة"); }
     else if (o.why === "list") toast(reps ? "✅ انتهى التكرار" : "صدق الله العظيم");
     else if (o.why === "error") toast("تعذر تشغيل التلاوة. تأكد من الإنترنت");
     return;
@@ -1579,7 +1580,16 @@ function nextAyah(v){
   if (p0 < 604) { const n = ayahsOn(p0 + 1).find(x => x !== v); if (n) return {v: n, p: p0 + 1}; }
   return null;
 }
+// "تلاوة هذه الآية": read this ayah once, then stop
+function playOne(v){
+  if (!v) return;
+  if (surahMode()) { toast("هذا القارئ يقرأ السورة كاملة. اختر قارئًا آخر لتلاوة آية واحدة"); openRecite(); return; }
+  clearTimeout(sleepT); sleep = {m: "v", v, once: true}; sleepUI();
+  goAyah(v);
+}
+const onceOff = () => { if (sleep && sleep.once) { sleep = null; sleepUI(); } };
 function stopAudio(){
+  onceOff();
   player.pause(); player.removeAttribute("src"); active = false; cur = null;
   $("abar").hidden = true; showPlaying(); barInfo(); keepAwake(false);
 }
@@ -1610,7 +1620,7 @@ function sleepEnd(){
     const [s, a] = cur.split(":").map(Number), n = nextAyah(cur);
     stop = (sleep.m === "v" && cur === sleep.v) || sleep.m === "a" || (sleep.m === "p" && (!n || n.p !== pageOfV(cur))) || (sleep.m === "s" && a === AYAS[s - 1]);
   }
-  if (stop) { sleep = null; stopAudio(); toast("⏱ توقفت التلاوة"); sleepUI(); }
+  if (stop) { const once = sleep.once; sleep = null; stopAudio(); if (!once) toast("⏱ توقفت التلاوة"); sleepUI(); }
   return stop;
 }
 player.addEventListener("ended", () => {
@@ -1714,9 +1724,9 @@ $("aNextA").onclick = () => { if (surahMode()) { player.currentTime = Math.min(p
 $("aPrevS").onclick = () => {
   // Inside a surah: back to its start; at its start: the surah before
   const s = cur ? +cur.split(":")[0] : 1, a = cur ? +cur.split(":")[1] : 1;
-  goAyah(a > 1 ? s + ":1" : stepSurah(-1));
+  onceOff(); goAyah(a > 1 ? s + ":1" : stepSurah(-1));
 };
-$("aNextS").onclick = () => { const v = stepSurah(1); if (cur && +cur.split(":")[0] === 114) toast("هذه آخر سورة"); else goAyah(v); };
+$("aNextS").onclick = () => { const v = stepSurah(1); if (cur && +cur.split(":")[0] === 114) toast("هذه آخر سورة"); else { onceOff(); goAyah(v); } };
 // Seek bar: move inside the ayah
 const mmss = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 let seeking = false;
@@ -1820,7 +1830,7 @@ function amClose(){ $("amenu").hidden = true; clearSel(); }
 $("amX").onclick = () => { amClose(); showChrome(); };
 $("amenu").addEventListener("click", e => { if (e.target === $("amenu")) amClose(); });
 $("amTaf").onclick = () => { amClose(); openTafsir(menuV); };
-$("amPlay").onclick = () => { amClose(); goAyah(menuV); };
+$("amPlay").onclick = () => { amClose(); playOne(menuV); };
 $("amMic").onclick = () => { const v = menuV; amClose(); micBegin(v); };
 document.querySelectorAll("#amenu [data-mk]").forEach(b => b.onclick = () => { const v = menuV; amClose(); place(b.dataset.mk, page, v); });
 $("amShare").onclick = async () => { amClose(); const t = await ayahText(menuV); share("﴿" + t + "﴾\n" + ayaName(menuV)); };
@@ -2000,7 +2010,7 @@ $("rpOk").onclick = () => {
   let f = +$("rpF").value, t = +$("rpT").value; if (f > t) [f, t] = [t, f];
   rep = {m: rpT.m, n: rpT.n, from: rpT.s + ":" + f, to: rpT.s + ":" + t, k: 0, v: ""};
   store.set("qrepm", rep.m); store.set("qrepn", String(rep.n));
-  $("repd").hidden = true; barInfo(); natUpdate();
+  $("repd").hidden = true; onceOff(); barInfo(); natUpdate();
   toast(rep.m === "off" ? "التكرار متوقف" : "🔁 " + repName());
   if (rep.m === "r") {   // start the part now (or if the ayah playing is outside it)
     const ca = cur ? +cur.split(":")[1] : 0, cs = cur ? +cur.split(":")[0] : 0;
