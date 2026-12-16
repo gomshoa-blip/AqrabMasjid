@@ -3,9 +3,6 @@ name: Open mosques data
 # Run by hand: refreshes the free open mosques in site/mosques.json (see tools/open_mosques.py)
 on:
   workflow_dispatch:
-  push:
-    branches: [more-mosques]
-    paths: [tools/open_mosques.py]
 permissions:
   contents: write
 jobs:

@@ -9,7 +9,7 @@ rel, path = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "site/mosques.js
 WORD = re.compile(r"مسجد|جامع|مصل[ىي]|mosque|masjid|masjed|\bjam[ei]+a?\b|musall?a", re.I)
 START = re.compile(r"^\s*(ال)?(مسجد|جامع|مصل[ىي])(\s|$)")
 # Not a place to pray: shops, schools, contractors, university (جامعة) ...
-BAD = re.compile(r"جامعة|جامعه|مقاول|مؤسسة|مؤسسه|شركة|شركه|محل |مغسلة|مغسله|سجاد|فرش|حلقات|حلقة|مدرسة|مدرسه|متجر|صيدلية|مطعم|بقالة"
+BAD = re.compile(r"جامعة|جامعه|مقاول|مؤسسة|مؤسسه|شركة|شركه|محل |مغسلة|مغسله|سجاد|فرش|حلقات|حلقة|مدرسة|مدرسه|متجر|متون|قناة|إذاعة|صيدلية|مطعم|بقالة"
                  r"|university|school|company|carpet|store|shop|restaurant|hotel|church|temple", re.I)
 c = duckdb.connect()
 c.sql("install httpfs; load httpfs; set s3_region='us-west-2'")
