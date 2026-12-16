@@ -12,14 +12,10 @@ import androidx.car.app.versioning.CarAppApiLevels
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
 import androidx.car.app.model.CarIcon
-import androidx.car.app.model.CarLocation
 import androidx.car.app.model.Distance
 import androidx.car.app.model.DistanceSpan
 import androidx.car.app.model.ItemList
-import androidx.car.app.model.Metadata
-import androidx.car.app.model.Place
-import androidx.car.app.model.PlaceListMapTemplate
-import androidx.car.app.model.PlaceMarker
+import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
@@ -27,15 +23,18 @@ import com.aqrabmasjid.app.L
 import com.aqrabmasjid.app.LocationHelper
 import com.aqrabmasjid.app.Mosque
 import com.aqrabmasjid.app.GooglePlaces
-import com.aqrabmasjid.app.Prefs
 import com.aqrabmasjid.app.R
 
-/** Main car screen (POI): nearest mosques on a map. Tap one to start navigation. */
+/**
+ * Main car screen (POI): nearest mosques as a list only. Tap one to open it in Google Maps.
+ * No map here on purpose: the Android Auto map can not be touched, and that misled drivers.
+ */
 class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = false) : Screen(carContext) {
 
     private var mosques: List<Mosque>? = null
     private var error: String? = null
     private var loading = true
+    private var refreshesLeft = 2
 
     init {
         load()
@@ -43,10 +42,16 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
 
     /** Refresh button on the car screen (the list does not change by itself while driving). */
     private fun reload() {
+        if (!freeRefresh()) refreshesLeft--
         loading = true
         invalidate()
         load()
     }
+
+    /** Newer cars do not count refreshes. Older ones close an app that shows over 5 screens in a row. */
+    private fun freeRefresh(): Boolean =
+        carContext.carAppApiLevel >= CarAppApiLevels.LEVEL_6 &&
+            carContext.getCarService(ConstraintManager::class.java).isAppDrivenRefreshEnabled
 
     private fun load() {
         loading = true
@@ -70,18 +75,21 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
     }
 
     override fun onGetTemplate(): Template {
-        val b = PlaceListMapTemplate.Builder()
+        val canRefresh = !loading && (refreshesLeft > 0 || freeRefresh())
+        val b = ListTemplate.Builder()
             .setTitle(L.t("أقرب المساجد", "Nearest mosques"))
             .setHeaderAction(if (isRoot) Action.APP_ICON else Action.BACK)
             .setActionStrip(
                 ActionStrip.Builder()
-                    // Android Auto allows only one button with text here, so the radio button is an icon
-                    .addAction(
-                        Action.Builder()
-                            .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_radio)).build())
-                            .setOnClickListener { openRadio() }
-                            .build()
-                    )
+                    // Android Auto allows only one button with text here, so refresh is an icon
+                    .apply {
+                        if (canRefresh) addAction(
+                            Action.Builder()
+                                .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_refresh)).build())
+                                .setOnClickListener { reload() }
+                                .build()
+                        )
+                    }
                     .addAction(
                         Action.Builder()
                             .setTitle(L.t("مواقيت الصلاة", "Prayer times"))
@@ -91,25 +99,15 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
                     .build()
             )
 
-        if (LocationHelper.hasPermission(carContext)) b.setCurrentLocationEnabled(true)
-
-        if (loading) {
-            // Start on the last known place, not on the world map
-            Prefs.location(carContext)?.let { (lat, lng) ->
-                b.setAnchor(Place.Builder(CarLocation.create(lat, lng)).build())
-            }
-            return b.setLoading(true).build()
-        }
-        if (carContext.carAppApiLevel >= CarAppApiLevels.LEVEL_5) b.setOnContentRefreshListener { reload() }
+        if (loading) return b.setLoading(true).build()
 
         val list = ItemList.Builder()
         val m = mosques.orEmpty()
         val note = error ?: if (m.isEmpty()) L.t("لا توجد مساجد قريبة", "No mosques nearby") else null
-        // The car map itself can not be touched (Android Auto rule) and our list misses some mosques:
-        // Google Maps on the car screen has them all, and there the driver can pick on the map.
+        // Our list misses some mosques. Google Maps has them all, and there the driver can touch the map.
         list.addItem(
             Row.Builder()
-                .setTitle(L.t("🔎 ابحث في خرائط Google", "🔎 Search in Google Maps"))
+                .setTitle(L.t("اختر من خرائط Google", "Choose in Google Maps"))
                 .apply { note?.let { addText(it) } }
                 .setBrowsable(true)
                 .setOnClickListener { searchMaps() }
@@ -122,25 +120,22 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
                 .setOnClickListener { openRadio() }
                 .build()
         )
-        m.take((placeLimit() - 2).coerceAtLeast(1)).forEach { mo ->
-            val place = Place.Builder(CarLocation.create(mo.lat, mo.lng))
-                .setMarker(PlaceMarker.Builder().build())
-                .build()
+        m.take((rowLimit() - 2).coerceAtLeast(1)).forEach { mo ->
             list.addItem(
                 Row.Builder()
                     .setTitle(mo.name)
                     .addText(distanceText(mo))
-                    .setMetadata(Metadata.Builder().setPlace(place).build())
+                    .setBrowsable(true)
                     .setOnClickListener { navigate(mo) }
                     .build()
             )
         }
-        return b.setItemList(list.build()).build()
+        return b.setSingleList(list.build()).build()
     }
 
     private fun openRadio() = screenManager.push(RadioScreen(carContext))
 
-    /** Android Auto requires a DistanceSpan in every map-list row. */
+    /** DistanceSpan: the car shows the distance in its own units. */
     private fun distanceText(mo: Mosque): CharSequence {
         val extra = mo.extras().let { if (it.isEmpty()) "" else " · $it" }
         val km = mo.distKm.takeIf { it.isFinite() && it >= 0 } ?: 0.0
@@ -151,12 +146,12 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
         return text
     }
 
-    /** Some cars allow fewer places while driving. */
-    private fun placeLimit(): Int {
+    /** Some cars allow fewer rows while driving. */
+    private fun rowLimit(): Int {
         if (carContext.carAppApiLevel < CarAppApiLevels.LEVEL_2) return 6
         return carContext.getCarService(ConstraintManager::class.java)
-            .getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_PLACE_LIST)
-            .coerceAtMost(6)
+            .getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
+            .coerceAtMost(12)
     }
 
     private fun navigate(m: Mosque) {

@@ -28,8 +28,6 @@
     <!-- Know when the phone connects to the car (riding dua, morning/evening adhkar) -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- Needed for the map list screen in Android Auto -->
-    <uses-permission android:name="androidx.car.app.MAP_TEMPLATES" />
 
     <!-- So the widget can check that Google Maps is installed -->
     <queries>
