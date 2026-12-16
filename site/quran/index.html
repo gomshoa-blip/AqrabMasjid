@@ -499,7 +499,7 @@
     <button class="amr" data-mk="b"><span class="dot b"></span><span class="tx">أضف فاصل ختمة<small id="amSb"></small></span></button>
   </div>
   <div class="amg">
-    <button class="amr" id="amPlay"><span class="ic">▶</span><span class="tx">تلاوة من هذه الآية</span></button>
+    <button class="amr" id="amPlay"><span class="ic">▶</span><span class="tx">تلاوة هذه الآية</span></button>
     <button class="amr" id="amMic" hidden style="display:none"><span class="ic">🎤</span><span class="tx">سمّع من هذه الآية</span></button>
     <button class="amr" id="amTaf"><span class="ic">📖</span><span class="tx">التفسير</span></button>
     <button class="amr" id="amNote"><span class="ic">📝</span><span class="tx" id="amNoteT">ملاحظتي</span></button>
@@ -1725,7 +1725,7 @@ player.addEventListener("timeupdate", () => {
 $("aSeek").addEventListener("input", () => { seeking = true; $("aSeek").style.setProperty("--p", $("aSeek").value + "%"); const d = player.duration || 0; $("aT1").textContent = mmss(d * $("aSeek").value / 100); });
 $("aSeek").addEventListener("change", () => { const d = player.duration || 0; if (d) player.currentTime = d * $("aSeek").value / 100; seeking = false; });
 $("aRep").onclick = openRep;
-// While reciting, a tap only shows the bars (to start from an ayah: long press, then "تلاوة من هذه الآية")
+// While reciting, a tap only shows the bars (to start from an ayah: long press, then "تلاوة هذه الآية")
 // Lock screen and headphone / car buttons
 function media(){
   if (RN || !("mediaSession" in navigator) || !cur) return;
