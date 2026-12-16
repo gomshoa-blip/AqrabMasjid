@@ -105,13 +105,12 @@ object Prefs {
     /** Sound for one alert; null = the main alert sound. */
     fun alTone(c: Context, s: Sec, pr: Prayer): Alerts.Tone? {
         val n = p(c).getString("alt_${s}_${pr}", null)
-        // Nothing chosen: the adhan alert plays the short Haram takbeer (unless the user picked a main sound)
-        if (n == null) return if (s == Sec.ADHAN && !p(c).contains("tone")) Alerts.Tone.TAKBEER else null
-        if (n == "MAIN") return null
+        // Nothing chosen: the main sound (beeps 1-2-3-4 by default)
+        if (n == null || n == "MAIN") return null
         // Old single voice choice at iqama meant «قوموا إلى صلاتكم»
         return runCatching { Alerts.Tone.valueOf(n) }.getOrNull()?.let { if (it == Alerts.Tone.VOICE && s == Sec.IQAMA) Alerts.Tone.VOICE2 else it }
     }
-    /** null = the main sound (saved as "MAIN" so the adhan alert does not fall back to the takbeer). */
+    /** null = the main sound (saved as "MAIN"). */
     fun setAlTone(c: Context, s: Sec, pr: Prayer, t: Alerts.Tone?) =
         p(c).edit().putString("alt_${s}_${pr}", t?.name ?: "MAIN").apply()
 
