@@ -7,6 +7,8 @@ package com.aqrabmasjid.app
 object Tr2 {
     /** Index in each array: 0 = French, 1 = Italian, 2 = Spanish. */
     val MAP: Map<String, Array<String>> = mapOf(
+        "Keep countdown on top" to arrayOf("Garder le compte à rebours en haut", "Tieni il conto alla rovescia in alto", "Mantener la cuenta atrás arriba"),
+        "On: stays on top until adhan. Off: a normal notification you can swipe away." to arrayOf("Activé : reste en haut jusqu'à l'adhan. Désactivé : notification normale que vous pouvez effacer.", "Attivo: resta in alto fino all'adhan. Disattivo: notifica normale che puoi rimuovere.", "Activado: queda arriba hasta el adhan. Desactivado: notificación normal que puede quitar."),
         "Support & contact" to arrayOf("Aide et contact", "Assistenza e contatti", "Ayuda y contacto"),
         "💬 WhatsApp help" to arrayOf("💬 Aide WhatsApp", "💬 Aiuto su WhatsApp", "💬 Ayuda por WhatsApp"),
         "✈️ Telegram channel" to arrayOf("✈️ Chaîne Telegram", "✈️ Canale Telegram", "✈️ Canal de Telegram"),

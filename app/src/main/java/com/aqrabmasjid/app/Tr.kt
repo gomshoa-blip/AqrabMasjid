@@ -8,6 +8,8 @@ package com.aqrabmasjid.app
 object Tr {
     /** Index in each array: 0 = Urdu, 1 = Indonesian, 2 = Bengali, 3 = Turkish. */
     val MAP: Map<String, Array<String>> = mapOf(
+        "Keep countdown on top" to arrayOf("کاؤنٹ ڈاؤن اوپر رکھیں", "Tetapkan hitung mundur di atas", "কাউন্টডাউন উপরে রাখুন", "Geri sayımı üstte tut"),
+        "On: stays on top until adhan. Off: a normal notification you can swipe away." to arrayOf("آن: اذان تک اوپر رہے گا۔ آف: عام اطلاع جسے آپ ہٹا سکتے ہیں۔", "Aktif: tetap di atas sampai azan. Nonaktif: notifikasi biasa yang bisa digeser.", "চালু: আযান পর্যন্ত উপরে থাকবে। বন্ধ: সাধারণ নোটিফিকেশন, সরানো যাবে।", "Açık: ezana kadar üstte kalır. Kapalı: kaydırıp silebileceğiniz normal bildirim."),
         "Support & contact" to arrayOf("مدد اور رابطہ", "Bantuan & kontak", "সহায়তা ও যোগাযোগ", "Destek ve iletişim"),
         "💬 WhatsApp help" to arrayOf("💬 واٹس ایپ پر مدد", "💬 Bantuan WhatsApp", "💬 হোয়াটসঅ্যাপে সাহায্য", "💬 WhatsApp yardım"),
         "✈️ Telegram channel" to arrayOf("✈️ ٹیلیگرام چینل", "✈️ Kanal Telegram", "✈️ টেলিগ্রাম চ্যানেল", "✈️ Telegram kanalı"),

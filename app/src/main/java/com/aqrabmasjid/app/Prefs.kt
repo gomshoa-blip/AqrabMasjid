@@ -119,6 +119,9 @@ object Prefs {
     fun setCdOn(c: Context, pr: Prayer, on: Boolean) = p(c).edit().putBoolean("cd_on_$pr", on).apply()
     fun cdMin(c: Context, pr: Prayer): Int = p(c).getInt("cd_min_$pr", 60)
     fun setCdMin(c: Context, pr: Prayer, m: Int) = p(c).edit().putInt("cd_min_$pr", m).apply()
+    /** Countdown stays on top and can not be removed until adhan (on by default, user can turn it off). */
+    fun cdPin(c: Context): Boolean = p(c).getBoolean("cd_pin", true)
+    fun setCdPin(c: Context, on: Boolean) = p(c).edit().putBoolean("cd_pin", on).apply()
     /** Sound for Duha / night prayer alerts (key "duha" or "third"); null = the main sound. */
     fun extraTone(c: Context, k: String): Alerts.Tone? =
         p(c).getString("xt_$k", null)?.let { n -> runCatching { Alerts.Tone.valueOf(n) }.getOrNull() }
