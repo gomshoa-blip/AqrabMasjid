@@ -32,7 +32,7 @@ PY
 }
 down() { adb shell input swipe 540 1700 540 900 600; sleep 2; }
 adb shell am start -n $P/.MainActivity; sleep 20; shot 00_main
-dump; grep -q "لسماح\|Allow\|حسن" w.xml && adb shell input keyevent 4 && sleep 2
+for i in 1 2 3; do dump; for w in "لاحقًا" "حسناً" "إلغاء"; do grep -q "text=\"$w\"" w.xml && tap "$w"; done; done
 tap "كل الخدمات"; sleep 2
 for i in 1 2 3 4 5; do dump; grep -q 'text="الإعدادات والتنبيهات"' w.xml && break; adb shell input swipe 540 1700 540 900 500; sleep 2; done
 shot 01_services
