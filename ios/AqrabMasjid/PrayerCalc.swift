@@ -161,7 +161,9 @@ enum PrayerCalc {
             adhans = [(.fajr, at(t[0])), (.dhuhr, at(t[2])), (.asr, at(t[3])), (.maghrib, at(t[4])),
                       (.isha, at(t[4] + (ramadan ? 120 : 90)))]
         } else {
-            guard let pt = PrayerTimes(coordinates: Coordinates(latitude: pnt.0, longitude: pnt.1),
+            // Singapore rounds up: nearest minute + 30 s (0.125 deg of longitude), the same way as Android
+            if m == .singapore { params.rounding = .nearest }
+            guard let pt = PrayerTimes(coordinates: Coordinates(latitude: pnt.0, longitude: pnt.1 - (m == .singapore ? 0.125 : 0)),
                                        date: comps, calculationParameters: params) else { return nil }
             adhans = [(.fajr, pt.fajr), (.dhuhr, pt.dhuhr), (.asr, pt.asr), (.maghrib, pt.maghrib), (.isha, pt.isha)]
         }

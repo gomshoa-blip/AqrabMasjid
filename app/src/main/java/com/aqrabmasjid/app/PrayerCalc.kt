@@ -129,8 +129,8 @@ object PrayerCalc {
         Calc("GULF", "منطقة الخليج (عُمان والبحرين)", "Gulf region (Oman, Bahrain)") { other(19.5, 0.0, 90) },
         Calc("LISBON", "البرتغال (لشبونة)", "Portugal (Lisbon)") { other(18.0, 0.0, 77, 3) },
         Calc("MOONSIGHTING", "لجنة رؤية الهلال", "Moonsighting Committee") { CalculationMethod.MOON_SIGHTING_COMMITTEE.parameters },
-        Calc("FR15", "فرنسا 15°", "France 15°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 15.0; it.ishaAngle = 15.0 } },
-        Calc("UOIF12", "فرنسا UOIF 12°", "France UOIF 12°") { CalculationMethod.OTHER.parameters.also { it.fajrAngle = 12.0; it.ishaAngle = 12.0 } }
+        Calc("FR15", "فرنسا 15°", "France 15°") { other(15.0, 15.0) },
+        Calc("UOIF12", "فرنسا UOIF 12°", "France UOIF 12°") { other(12.0, 12.0) }
     )
     /** Official country methods (angles from the AlAdhan methods list, 11 Dec 2026). */
     private fun other(fajr: Double, isha: Double, ishaMin: Int = 0, maghribMin: Int = 0): CalculationParameters =
