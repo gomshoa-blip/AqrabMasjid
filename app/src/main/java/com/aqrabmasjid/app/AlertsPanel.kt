@@ -168,7 +168,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 if (s == null) addView(ui.link(L.t("يبدأ قبل ${Prefs.cdMin(a, p)} د", "Starts ${Prefs.cdMin(a, p)} min before"), on, label) { countDialog(p) })
                 else {
                     if (s != Sec.ADHAN) addView(ui.link(L.t("${minutes(s, p)} د", "${minutes(s, p)} min"), on, label) { minDialog(s, p) })
-                    addView(ui.link(toneName(Prefs.alTone(a, s, p)).substringBefore(" ("), on, label) { toneDialog(s, p) }, LP(0, -2, 1f))
+                    addView(ui.link(toneName(Prefs.alTone(a, s, p)).substringBefore(" ("), on, label) { toneDialog(s, p) }, LP(-2, -2))
                 } })
         }, LP(0, -2, 1f))
         if (s != null) row.addView(ImageView(a).apply {
