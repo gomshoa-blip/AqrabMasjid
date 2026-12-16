@@ -24,7 +24,7 @@ class SetUi(private val a: Activity) {
         textAlignment = View.TEXT_ALIGNMENT_VIEW_START; gravity = Gravity.START
     }
     fun title(t: String) = text(t, 16f, a.getColor(R.color.text_primary), true)
-    fun sub(t: String) = text(t, 13.5f, a.getColor(R.color.set_muted), false)
+    fun sub(t: String) = text(t, 13.5f, a.getColor(R.color.set_muted), false).apply { setLineSpacing(0f, 1.25f) }
 
     /** Section title over a group. */
     fun head(t: String) = text(t, 15.5f, a.getColor(R.color.set_muted), true).apply { setPadding(dp(8), dp(22), dp(8), dp(8)) }
@@ -36,6 +36,7 @@ class SetUi(private val a: Activity) {
     }
 
     fun styled(sw: Switch, gold: Boolean = false) = sw.apply {
+        layoutParams = LinearLayout.LayoutParams(-2, -2)
         text = ""; showText = false; background = null; setPadding(0, dp(9), 0, dp(9)); minWidth = 0; minimumWidth = 0
         thumbTintList = null; trackTintList = null; switchMinWidth = dp(50)
         setThumbResource(R.drawable.set_sw_thumb)
@@ -57,7 +58,7 @@ class SetUi(private val a: Activity) {
         maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         val d = a.getDrawable(R.drawable.ic_chevron_down)?.mutate()?.apply { setBounds(0, 0, dp(13), dp(13)); setTint(currentTextColor) }
         setCompoundDrawablesRelative(null, null, d, null); compoundDrawablePadding = dp(3)
-        setPadding(0, dp(6), dp(10), dp(6)); contentDescription = "$name: $t"; isClickable = true; isFocusable = true
+        setPaddingRelative(0, dp(6), dp(8), dp(6)); contentDescription = "$name: $t"; isClickable = true; isFocusable = true
         setOnClickListener { click() }
     }
 
@@ -68,7 +69,7 @@ class SetUi(private val a: Activity) {
         addView(icon(icon))
         addView(LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
-            addView(title(title)); if (under != null) addView(under)
+            addView(this@SetUi.title(title)); if (under != null) addView(under)
         }, LinearLayout.LayoutParams(0, -2, 1f))
         if (end != null) addView(end, (end.layoutParams ?: LinearLayout.LayoutParams(-2, -2)).let { LinearLayout.LayoutParams(it.width, it.height).also { p -> p.marginStart = dp(8) } })
         else if (click != null) addView(chevron())

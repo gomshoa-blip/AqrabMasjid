@@ -24,6 +24,7 @@ import re,sys
 t=open('w.xml',encoding='utf-8').read()
 for m in re.finditer(r'<node [^>]*>',t):
     n=m.group(0)
+    if sys.argv[1]=="تنبيهات الصلاة" and 'Switch"' not in n: continue
     if re.search(r'(text|content-desc)="%s"'%re.escape(sys.argv[1]),n):
         a,b,c,d=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()); print((a+c)//2,(b+d)//2); break
 PY
@@ -43,9 +44,11 @@ print([x for x in re.findall(r'(?:text|content-desc)="([^"]+)"',open('w.xml',enc
 PY
 tap "الإعدادات والتنبيهات — مغلق"; shot 02_settings
 tap "العصر"; shot 03_asr
-for i in 4 5 6 7 8; do adb shell input swipe 540 1500 540 800 700; sleep 2; shot 0${i}_down; done
-tap "ليلي"; sleep 8; shot 09_night
-adb shell am start -n $P/.AlertsActivity 2>/dev/null; sleep 4; shot 10_alerts
+for i in 4 5 6 7 8 9; do adb shell input swipe 540 1500 540 800 700; sleep 2; shot 0${i}_down; done
+tap "ليلي"; sleep 8
+tap "كل الخدمات"; sleep 2; tap "الإعدادات والتنبيهات — مغلق"; shot 10_night
+tap "تنبيهات الصلاة"; shot 11_night_off; tap "تنبيهات الصلاة"
+adb shell am start -n $P/.AlertsActivity 2>/dev/null; sleep 4; shot 12_alerts; adb shell input swipe 540 1900 540 500 600; sleep 2; shot 13_alerts_down
 adb logcat -d -b crash | tee crash.txt | head -60
 [ -s crash.txt ] && grep -q "$P" crash.txt && BAD=1
 echo "RESULT bad=$BAD"; exit $BAD
