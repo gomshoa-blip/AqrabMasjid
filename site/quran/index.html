@@ -136,6 +136,11 @@
   #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:18px;text-align:center;padding:20px;line-height:1.8}
   #nextp{display:none;margin:14px auto 30px;border:0;border-radius:14px;padding:14px 26px;font:800 18px system-ui,sans-serif;background:var(--btn);color:var(--btnt)}
   #view.scroll #nextp{display:none}
+  /* Close button: always at the top, on the right */
+  .top a,#opts .mhd button,.pw .ph button,#tafs .th button,#amenu #amX{order:-1;flex:none}
+  #amenu #amX{color:var(--green)}
+  #opts .mhd b,.pw .ph b{flex:1}
+  #opts .mhd,.pw .ph{gap:10px}
   #zlbl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 20px;border-radius:14px;font:800 18px system-ui,sans-serif;z-index:9;display:none}
   #list[hidden]{display:none}
   #qh{flex-basis:100%;width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}
@@ -151,7 +156,7 @@
   #list .s .x{border:0;background:none;color:#c0392b;font-size:20px;padding:0 6px}
   #list .empty{color:#888;text-align:center;padding:30px 10px;line-height:1.8}
   #list .credit{color:#888;font-size:12px;text-align:center;margin-top:18px;line-height:1.7}
-  #close{position:sticky;top:0;float:left;border:0;background:var(--btn);color:var(--btnt);border-radius:10px;padding:9px 16px;font:inherit;font-weight:800;z-index:1}
+  #close{position:sticky;top:0;float:right;border:0;background:var(--btn);color:var(--btnt);border-radius:10px;padding:9px 16px;font:inherit;font-weight:800;z-index:1}
   /* Recitation: current ayah colored green, and a player bar above the buttons */
   :is(#sheet,.scopy) .pl{position:absolute;z-index:0;background:rgba(15,107,79,.10);border-radius:8px;pointer-events:none}
   html[data-theme=dark] :is(#sheet,.scopy) .pl{background:rgba(143,217,182,.12)}
@@ -523,7 +528,7 @@
 <!-- Tap on an ayah: what to do with it -->
 <div id="amenu" hidden><div class="card">
   <div class="grab" aria-hidden="true"><i></i></div>
-  <div class="amh"><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
+  <div class="amh"><button id="amX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
   <div class="amg">
     <button class="amr" data-mk="g"><span class="dot g"></span><span class="tx">أضف فاصل تلاوة<small id="amSg"></small></span></button>
     <button class="amr" data-mk="b"><span class="dot b"></span><span class="tx">أضف فاصل ختمة<small id="amSb"></small></span></button>
@@ -534,7 +539,6 @@
     <button class="amr" id="amTaf"><span class="ic">📖</span><span class="tx">التفسير</span></button>
     <button class="amr" id="amNote"><span class="ic">📝</span><span class="tx" id="amNoteT">ملاحظتي</span></button>
   </div>
-  <button id="amX" class="amx">إغلاق</button>
 </div></div>
 <!-- Al-Mukhtasar in Tafsir -->
 <div id="tafs" hidden><div class="card">

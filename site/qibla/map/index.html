@@ -19,7 +19,8 @@
   .bottom{position:fixed;bottom:0;left:0;right:0;z-index:1000;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(11,16,13,.92);display:flex;gap:8px;flex-wrap:wrap}
   .bottom button,.bottom a{flex:1 1 40%;border:0;border-radius:12px;padding:12px 8px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;text-align:center;text-decoration:none;background:rgba(255,255,255,.14);color:#fff}
   .bottom .gold{background:linear-gradient(135deg,#E2BE4E,#C79A22);color:#1B1606}
-  #close{position:fixed;top:calc(env(safe-area-inset-top) + 12px);inset-inline-start:12px;z-index:1001;background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:800}
+  .top h1,.top p{padding-left:52px;padding-right:52px}   /* room for the close button */
+  #close{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:1001;background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:800}
   #msg{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 130px);z-index:1000;background:#3a2a06;border:1px solid #C79A22;border-radius:12px;padding:10px;text-align:center;line-height:1.6}
   #msg[hidden]{display:none}
   .north{position:fixed;z-index:999;inset-inline-end:12px;top:calc(env(safe-area-inset-top) + 130px);background:rgba(11,16,13,.85);border-radius:999px;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;line-height:1}
