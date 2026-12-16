@@ -202,6 +202,10 @@ object Alerts {
         L.init(c); createChannel(c); showPre(c, prayer, adhan, iqama, sound = false)
     }
 
+    /** Can this phone pin our countdown on top (Android 16+ Live Updates, and the user did not turn it off)? */
+    private fun canPin(c: Context): Boolean = Build.VERSION.SDK_INT >= 36 &&
+        runCatching { c.getSystemService(NotificationManager::class.java).canPostPromotedNotifications() }.getOrDefault(false)
+
     private fun showPre(c: Context, prayer: Prayer, adhan: Long, iqama: Long, sound: Boolean = true, t: Tone = tone(c)) {
         val now = System.currentTimeMillis()
         if (adhan <= now) return
@@ -233,6 +237,14 @@ object Alerts {
                     .putExtra("prayer", prayer.name).putExtra("adhan", adhan).putExtra("iqama", iqama),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             .apply {
+                if (canPin(c)) {
+                    // Android 16+: "Live Update" — the system pins it on top, in the status bar and on the lock screen
+                    // (Samsung: Now Bar). Own layouts are not allowed there, so the system's countdown clock is used.
+                    setContentTitle("${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}")
+                    setWhen(adhan).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+                    addExtras(android.os.Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
+                    return@apply
+                }
                 val v = countdownViews(c, prayer, adhan, adhan, L.t("متبقي للأذان", "to adhan"),
                     L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
                 setStyle(NotificationCompat.DecoratedCustomViewStyle())
