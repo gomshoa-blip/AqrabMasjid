@@ -7,8 +7,13 @@ printf '<?xml version="1.0" encoding="utf-8"?><map><string name="lat">24.7136</s
 printf '<?xml version="1.0" encoding="utf-8"?><map><boolean name="tourDone" value="true"/><boolean name="drive" value="false"/></map>' > ui.xml
 adb push aqrab.xml /data/data/$P/shared_prefs/aqrab.xml; adb push ui.xml /data/data/$P/shared_prefs/ui.xml
 U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "chown -R $U:$U /data/data/$P/shared_prefs; restorecon -R /data/data/$P"
-adb shell setprop persist.sys.timezone Asia/Riyadh
-shot() { adb exec-out screencap -p > "shots/$1.png"; }
+adb shell cmd alarm set-timezone Asia/Riyadh || true
+# The picture is also printed small in the log (line starting with PIC), to look at it without downloading the files
+pip install -q pillow 2>/dev/null || pip install -q --break-system-packages pillow
+shot() {
+  adb exec-out screencap -p > "shots/$1.png"
+  python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i=i.resize((540,540*i.height//i.width));b=io.BytesIO();i.save(b,'JPEG',quality=72);print('PIC',sys.argv[2],base64.b64encode(b.getvalue()).decode())" "shots/$1.png" "$1"
+}
 dump() { adb shell uiautomator dump /sdcard/w.xml >/dev/null 2>&1; adb pull /sdcard/w.xml w.xml >/dev/null 2>&1; }
 # tap WORD : tap the middle of the first item with this text
 tap() {
@@ -27,7 +32,9 @@ PY
 }
 down() { adb shell input swipe 540 1700 540 900 600; sleep 2; }
 adb shell am start -n $P/.MainActivity; sleep 20; shot 00_main
-for i in 1 2 3; do dump; grep -q 'text="الإعدادات والتنبيهات' w.xml && break; adb shell input keyevent 4; sleep 2; adb shell am start -n $P/.MainActivity; sleep 4; adb shell input swipe 540 2000 540 500 400; sleep 3; done
+dump; grep -q "لسماح\|Allow\|حسن" w.xml && adb shell input keyevent 4 && sleep 2
+tap "كل الخدمات"; sleep 2
+for i in 1 2 3 4 5; do dump; grep -q 'text="الإعدادات والتنبيهات"' w.xml && break; adb shell input swipe 540 1700 540 900 500; sleep 2; done
 shot 01_services
 python3 - <<'PY'
 import re
