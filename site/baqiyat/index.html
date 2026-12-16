@@ -59,8 +59,11 @@
   .mid{margin:18px 0 14px}
   #goMore{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:10px;border-radius:14px;border:2px solid #C9A227;background:#F6D46B;color:#0B3D2E;font-family:inherit;font-weight:900;font-size:1.2rem;cursor:pointer}
   #goMore svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;animation:nod 1.6s ease-in-out infinite}
-  @keyframes nod{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
-  .frame.f2{scroll-margin-top:calc(env(safe-area-inset-top) + 60px)}
+  @keyframes nod{0%,100%{translate:-3px 0}50%{translate:3px 0}}
+  html[dir=ltr] #goMore svg{transform:scaleX(-1)}
+  /* Two pages in one file (so the mic and counters keep working): body.p2 = «أذكار أخرى» */
+  body:not(.p2) .v2,body.p2 .v1{display:none!important}
+  .row.r2{margin-bottom:14px}
   .tot .sub{display:flex;justify-content:center;gap:4px 18px;flex-wrap:wrap;margin-top:6px;font-size:.9rem;font-weight:700}
   .tot .sub em{font-style:normal;color:#FFD54A;font-weight:900;direction:ltr;display:inline-block}
   .odo{direction:ltr;display:flex;justify-content:center;gap:6px}
@@ -113,20 +116,20 @@
 <a id="close" href="/" aria-label="إغلاق">✕</a>
 <main>
   <h1 id="tT">الباقيات الصالحات</h1>
-  <p class="ayah" id="tA">﴿وَالْبَاقِيَاتُ الصَّالِحَاتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا﴾</p>
+  <p class="ayah v1" id="tA">﴿وَالْبَاقِيَاتُ الصَّالِحَاتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا﴾</p>
 
   <p class="tap" id="tTap"></p>
 
-  <section class="frame f1">
+  <section class="frame f1 v1">
     <h2 class="sec" id="tF1"></h2>
     <div class="ph" id="ph"></div>
   </section>
 
-  <section class="mid">
+  <section class="mid v1">
   <div class="tot"><p id="totT"></p><div class="odo" id="odo"></div>
     <div class="sub"><span><span id="totT1"></span>: <em id="tot1N">0</em></span><span><span id="totT2"></span>: <em id="tot2N">0</em></span></div></div>
 
-  <button type="button" id="goMore"><span id="goMoreT"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+  <button type="button" id="goMore"><span id="goMoreT"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
   <div class="goal" id="goal"></div>
   <div id="cg" hidden><input id="cgIn" type="number" inputmode="numeric" min="1" max="99999"><button type="button" id="cgOk"></button></div>
@@ -134,15 +137,16 @@
   <div class="row"><button type="button" id="undo"></button><button type="button" id="vib"></button><button type="button" id="snd"></button><button type="button" id="reset"></button></div>
   </section>
 
-  <section class="frame f2">
-    <h2 class="sec" id="tMore"></h2>
+  <section class="frame f2 v2">
     <div class="ph more" id="ph2"></div>
+    <div class="tot2"><span id="tot2T"></span><b id="tot2B">0</b></div>
   </section>
+  <div class="row r2 v2"><button type="button" id="undo2"></button><button type="button" id="goBack"></button></div>
 
-  <div class="today"><span id="tdT"></span><b id="tdN">0</b><button type="button" id="hBtn"></button></div>
-  <div id="hist" hidden></div>
+  <div class="today v1"><span id="tdT"></span><b id="tdN">0</b><button type="button" id="hBtn"></button></div>
+  <div id="hist" class="v1" hidden></div>
 
-  <div class="note"><b id="nT"></b><span id="nB"></span></div>
+  <div class="note v1"><b id="nT"></b><span id="nB"></span></div>
 </main>
 
 <div id="st"></div>
@@ -206,9 +210,10 @@ $("tF1").textContent = T("الباقيات الصالحات", "Al-Baqiyat As-Sal
 $("totT").textContent = T("مجموع الذكر", "Total dhikr");
 $("totT1").textContent = T("الباقيات الصالحات", "Al-Baqiyat");
 $("totT2").textContent = T("أذكار أخرى", "More adhkar");
-$("tMore").textContent = T("أذكار أخرى", "More adhkar");
+$("tot2T").textContent = T("مجموع الأذكار الأخرى", "Total");
+$("goBack").textContent = T("رجوع", "Back");
 $("goMoreT").textContent = T("أذكار أخرى", "More adhkar");
-$("undo").textContent = T("↶ تراجع", "↶ Undo");
+$("undo").textContent = $("undo2").textContent = T("↶ تراجع", "↶ Undo");
 $("reset").textContent = T("تصفير العدادات", "Reset counters");
 $("cgOk").textContent = T("تم", "OK"); $("cgIn").placeholder = "1 - 99999";
 $("tdT").textContent = T("إنجاز اليوم", "Today"); $("hBtn").textContent = T("السجل", "History");
@@ -218,7 +223,7 @@ $("nT").textContent = T("🔒 خصوصيتك محفوظة", "🔒 Your privacy")
 $("nB").textContent = T("عند تشغيل المايك يستمع البرنامج فقط إلى أذكار هذه الصفحة: سبحان الله، الحمد لله، لا إله إلا الله، الله أكبر، وأذكار قسم «أذكار أخرى» — بأي ترتيب وبأي عدد — ويضيفها إلى البطاقات. أي كلام آخر لا يُحسب ولا يُعرض. صوتك لا يُسجَّل ولا يُحفظ ولا يُرسل لأي أحد.",
                         "When the mic is on, the app listens only for the adhkar on this page: SubhanAllah, Alhamdulillah, La ilaha illa Allah, Allahu Akbar, and the «More adhkar» section — in any order, any number of times — and adds them to the cards. Any other words are not counted or shown. Your voice is not recorded, saved or sent to anyone.");
 if (inApp) $("close").href = "#";
-$("close").addEventListener("click", e => { if (inApp) { e.preventDefault(); if (window.AndroidSpeech && AndroidSpeech.close) AndroidSpeech.close(); else history.back(); } });
+$("close").addEventListener("click", e => { if (more) { e.preventDefault(); closeMore(); return; } if (inApp) { e.preventDefault(); if (window.AndroidSpeech && AndroidSpeech.close) AndroidSpeech.close(); else history.back(); } });
 
 // ---- 4 cards ----
 PH.forEach(p => {
@@ -258,14 +263,14 @@ function roll(v) {
   s.padStart(len, "0").split("").map(Number).forEach((n, i) => {
     const col = wheels[i], old = shown[i];
     if (n === old) return;
-    const step = col.firstChild.offsetHeight;
+    const step = col.firstChild.offsetHeight || 50;   // 0 while the other page is open
     if (old === 9 && n === 0) { col.style.transform = "translateY(" + (-10 * step) + "px)"; setTimeout(() => { col.style.transition = "none"; col.style.transform = "translateY(0)"; col.offsetHeight; col.style.transition = ""; }, 360); }
     else col.style.transform = "translateY(" + (-n * step) + "px)";
     shown[i] = n;
   });
 }
 return roll; }
-const roll1 = Odo($("odo")), roll2 = (a, b) => { $("tot1N").textContent = a; $("tot2N").textContent = b; };
+const roll1 = Odo($("odo")), roll2 = (a, b) => { $("tot1N").textContent = a; $("tot2N").textContent = $("tot2B").textContent = b; };
 const sumOf = g => PH.filter(p => (p.g || 1) === g).reduce((a, p) => a + (counts[p.k] || 0), 0);
 
 function draw() {
@@ -283,7 +288,7 @@ function draw() {
   $("gOwn").textContent = GOALS.includes(GOAL) ? T("عدد آخر", "Other") : T("عدد آخر: ", "Other: ") + GOAL;
   $("vib").textContent = T("الاهتزاز: ", "Vibration: ") + (vibOn ? T("يعمل", "on") : T("متوقف", "off")); $("vib").classList.toggle("on", vibOn);
   $("snd").textContent = T("صوت العد: ", "Sound: ") + (sndOn ? T("يعمل", "on") : T("متوقف", "off")); $("snd").classList.toggle("on", sndOn);
-  $("undo").disabled = !undoStack.length; $("undo").style.opacity = undoStack.length ? 1 : .45;
+  ["undo", "undo2"].forEach(i => { $(i).disabled = !undoStack.length; $(i).style.opacity = undoStack.length ? 1 : .45; });
   $("tdN").textContent = daySum(days[dayKey()]);
   if (!$("hist").hidden) drawHist();
 }
@@ -314,7 +319,7 @@ function undo() {
   if (u.all) { counts = u.all; } else { counts[u.k] = u.prev; addDay(u.k, -u.day); }
   store.set("counts", counts); $("toast").hidden = true; draw(); ev("undo");
 }
-$("undo").addEventListener("click", undo);
+$("undo").addEventListener("click", undo); $("undo2").addEventListener("click", undo);
 $("toastU").addEventListener("click", undo);
 $("vib").addEventListener("click", () => { vibOn = !vibOn; store.set("vib", vibOn); draw(); });
 $("snd").addEventListener("click", () => { sndOn = !sndOn; store.set("snd", sndOn); if (sndOn) click(); draw(); });
@@ -378,8 +383,32 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const glide = (el, block) => el.scrollIntoView({behavior: calm ? "auto" : "smooth", block});
 let touchedAt = 0;
 ["touchstart", "touchmove", "wheel", "pointerdown"].forEach(n => addEventListener(n, () => { touchedAt = Date.now(); }, {passive: true}));
-$("goMore").addEventListener("click", () => { glide(document.querySelector(".f2"), "start"); ev("go_more"); });
+// «أذكار أخرى» page: opens with the button, or by itself when one of its adhkar is said. Phone back button returns.
+let more = false, leaving = false, mainY = 0, after = null;
+function showPage(m) {
+  if (m && !more) mainY = scrollY;
+  more = m; leaving = false;
+  document.body.classList.toggle("p2", m);
+  $("tT").textContent = m ? T("أذكار أخرى", "More adhkar") : T("الباقيات الصالحات", "Al-Baqiyat As-Salihat");
+  $("close").setAttribute("aria-label", m ? T("رجوع", "Back") : T("إغلاق", "Close"));
+  scrollTo(0, m ? 0 : mainY);
+  const f = after; after = null; if (f) f();
+}
+function openMore() { if (more || leaving) return; history.pushState({more: 1}, ""); showPage(true); }
+function closeMore() { if (!more || leaving) return; leaving = true; history.back(); }
+try { history.scrollRestoration = "manual"; } catch(_) {}
+addEventListener("popstate", e => showPage(!!(e.state && e.state.more)));
+if (history.state && history.state.more) showPage(true);
+$("goMore").addEventListener("click", () => { openMore(); ev("go_more"); });
+$("goBack").addEventListener("click", closeMore);
 function showCard(k) {
+  const onP2 = PH.find(p => p.k === k).g === 2;
+  if (onP2 !== more) {
+    if (leaving || Date.now() - touchedAt < 2500) return;
+    after = () => showCard(k);
+    if (onP2) openMore(); else closeMore();
+    return;
+  }
   const b = document.querySelector('.ph button[data-k="' + k + '"]'), r = b.getBoundingClientRect();
   if ((r.top >= 0 && r.bottom <= innerHeight) || Date.now() - touchedAt < 2500) return;
   glide(b, "center");
