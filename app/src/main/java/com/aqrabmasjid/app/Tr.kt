@@ -558,7 +558,6 @@ object Tr {
         "Last hour of Friday (for du'a)" to arrayOf("جمعہ کی آخری گھڑی (دعا کے لیے)", "Saat terakhir Jumat (untuk doa)", "শুক্রবারের শেষ প্রহর (দোয়ার জন্য)", "Cumanın son saati (dua için)"),
         "Small: next prayer and counter" to arrayOf("چھوٹا: اگلی نماز اور گنتی", "Kecil: salat berikutnya dan hitungan", "ছোট: পরের নামাজ ও গণনা", "Küçük: sonraki namaz ve sayaç"),
         "Strip: five prayers in one row" to arrayOf("پٹی: ایک قطار میں پانچ نمازیں", "Strip: lima salat dalam satu baris", "স্ট্রিপ: এক সারিতে পাঁচ নামাজ", "Şerit: tek satırda beş namaz"),
-        "Last station" to arrayOf("آخری اسٹیشن", "Stasiun terakhir", "শেষ স্টেশন", "Son istasyon"),
         "Radio: the last station you chose" to arrayOf("ریڈیو: آپ کا آخری منتخب اسٹیشن", "Radio: stasiun terakhir pilihan Anda", "রেডিও: আপনার শেষ বেছে নেওয়া স্টেশন", "Radyo: seçtiğiniz son istasyon"),
         "Open the app and allow location" to arrayOf("ایپ کھولیں اور مقام کی اجازت دیں", "Buka aplikasi dan izinkan lokasi", "অ্যাপ খুলে অবস্থানের অনুমতি দিন", "Uygulamayı açıp konuma izin verin"),
         "📅 Prayer times in your calendar" to arrayOf("📅 آپ کے کیلنڈر میں نماز کے اوقات", "📅 Jadwal salat di kalender Anda", "📅 আপনার ক্যালেন্ডারে নামাজের সময়", "📅 Takviminizde namaz vakitleri"),
