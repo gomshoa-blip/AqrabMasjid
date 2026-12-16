@@ -78,6 +78,7 @@ class AlertsActivity : Activity() {
         if (Prefs.alertsOn(this)) { otherSection(); countSection() }
         silentSection()
         watchSection()
+        SetUi(this).allSwitches(root)
     }
 
     private fun card(title: String, hint: String) = LinearLayout(this).apply {
@@ -101,7 +102,7 @@ class AlertsActivity : Activity() {
     /** Live countdown in the notification bar before adhan (60 min by default), per prayer. */
     private fun countSection() {
         val a = this
-        val c = card(L.t("⏱ العد التنازلي قبل الأذان", "⏱ Countdown before adhan"),
+        val c = card(L.t("العد التنازلي قبل الأذان", "⏱ Countdown before adhan"),
             L.t("عداد صامت في شريط الإشعارات. وقته مع تنبيهات كل صلاة في الأعلى.", "A silent counter in the notification bar. Its time is with the alerts of each prayer above."))
         // Pin on top: the user decides
         c.addView(Switch(a).apply {

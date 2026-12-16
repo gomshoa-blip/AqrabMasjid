@@ -41,6 +41,13 @@ class SetUi(private val a: Activity) {
         thumbTintList = null; trackTintList = null; switchMinWidth = dp(50)
         setThumbResource(R.drawable.set_sw_thumb)
         setTrackResource(if (gold) R.drawable.set_sw_track_gold else R.drawable.set_sw_track)
+        if (gold) tag = "gold"
+    }
+    /** Same switch look for every switch inside a page (texts stay). */
+    fun allSwitches(v: View) {
+        if (v is Switch) v.apply { if (text.isNullOrEmpty()) showText = false; thumbTintList = null; trackTintList = null; switchMinWidth = dp(50)
+            if (tag != "gold") { setThumbResource(R.drawable.set_sw_thumb); setTrackResource(R.drawable.set_sw_track) } }
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) allSwitches(v.getChildAt(i))
     }
     fun switch(on: Boolean, name: String, gold: Boolean = false, set: (Boolean) -> Unit) = styled(Switch(a), gold).apply {
         isChecked = on; contentDescription = name; setOnCheckedChangeListener { _, v -> set(v) }
@@ -54,11 +61,11 @@ class SetUi(private val a: Activity) {
     }
 
     /** Small value the user can tap to change (with a little down arrow). */
-    fun link(t: String, on: Boolean, name: String, click: () -> Unit) = text(t, 13.5f, a.getColor(if (on) R.color.set_green else R.color.set_muted), true).apply {
+    fun link(t: String, on: Boolean, name: String, click: () -> Unit) = text(t, 13f, a.getColor(if (on) R.color.set_green else R.color.set_muted), true).apply {
         maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
-        val d = a.getDrawable(R.drawable.ic_chevron_down)?.mutate()?.apply { setBounds(0, 0, dp(13), dp(13)); setTint(currentTextColor) }
-        setCompoundDrawablesRelative(null, null, d, null); compoundDrawablePadding = dp(3)
-        setPaddingRelative(0, dp(6), dp(8), dp(6)); contentDescription = "$name: $t"; isClickable = true; isFocusable = true
+        val d = a.getDrawable(R.drawable.ic_chevron_down)?.mutate()?.apply { setBounds(0, 0, dp(12), dp(12)); setTint(currentTextColor) }
+        setCompoundDrawablesRelative(null, null, d, null); compoundDrawablePadding = dp(2)
+        setPaddingRelative(0, dp(6), dp(6), dp(6)); contentDescription = "$name: $t"; isClickable = true; isFocusable = true
         setOnClickListener { click() }
     }
 

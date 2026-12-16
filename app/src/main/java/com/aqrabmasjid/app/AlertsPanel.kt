@@ -41,7 +41,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
     private val sky = Sky(a)
     private val tabs = LinearLayout(a).apply { orientation = HORIZONTAL }
     private val skyBox = FrameLayout(a).apply { addView(sky, FrameLayout.LayoutParams(-1, dp(70))); addView(tabs, FrameLayout.LayoutParams(-1, -2)) }
-    private val day = LinearLayout(a).apply { orientation = VERTICAL; setBackgroundResource(R.drawable.set_group); setPadding(dp(14), dp(14), dp(14), dp(14)) }
+    private val day = LinearLayout(a).apply { orientation = VERTICAL; setBackgroundResource(R.drawable.set_group); setPadding(dp(12), dp(14), dp(12), dp(14)) }
     private val times = HashMap<Sec?, TextView>()   // null = countdown
     private val ring = listOf(R.drawable.s7_fajr, R.drawable.s7_duha, R.drawable.s7_asr, R.drawable.s7_maghrib, R.drawable.s7_isha)
     private val lift = listOf(22, 7, 0, 7, 22)
@@ -157,7 +157,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL
                     setColor(if (!on) a.getColor(R.color.set_soft) else if (gold) Color.parseColor("#E5B94A") else a.getColor(R.color.set_green)) }
             }, FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
-        }, LP(dp(34), dp(66)).also { it.marginEnd = dp(10) })
+        }, LP(dp(34), dp(66)).also { it.marginEnd = dp(8) })
         // Name + clock time, then minutes and sound
         row.addView(LinearLayout(a).apply {
             orientation = VERTICAL
@@ -172,13 +172,13 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 } })
         }, LP(0, -2, 1f))
         if (s != null) row.addView(ImageView(a).apply {
-            setImageResource(R.drawable.ic_play); imageTintList = ColorStateList.valueOf(a.getColor(R.color.set_green)); setPadding(dp(9), dp(9), dp(9), dp(9))
+            setImageResource(R.drawable.ic_play); imageTintList = ColorStateList.valueOf(a.getColor(R.color.set_green)); setPadding(dp(8), dp(8), dp(8), dp(8))
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(a.getColor(R.color.set_soft)) }
             contentDescription = L.t("استمع", "Listen") + ": " + label; isClickable = true; isFocusable = true
             setOnClickListener { val was = playing?.isPlaying == true && curSec == s; stopPreview(); if (!was) { curPrayer = p; curSec = s; preview(Prefs.alTone(a, s, p)) } }
-        }, LP(dp(38), dp(38)).also { it.marginStart = dp(4) })
+        }, LP(dp(36), dp(36)).also { it.marginStart = dp(2) })
         row.addView(ui.switch(on, label) { v -> if (s == null) Prefs.setCdOn(a, p, v) else Prefs.setAlOn(a, s, p, v); changed() },
-            LP(-2, -2).also { it.marginStart = dp(8) })
+            LP(-2, -2).also { it.marginStart = dp(6) })
         return row
     }
 

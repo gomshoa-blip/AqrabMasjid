@@ -44,11 +44,13 @@ print([x for x in re.findall(r'(?:text|content-desc)="([^"]+)"',open('w.xml',enc
 PY
 tap "الإعدادات والتنبيهات — مغلق"; shot 02_settings
 tap "العصر"; shot 03_asr
+adb shell input swipe 540 1500 540 1000 700; sleep 2; tap "طبّقها على كل الصلوات"; shot 031_copied; tap "تراجع عن النسخ"; adb shell input swipe 540 900 540 1500 400; sleep 2
 for i in 4 5 6 7 8 9; do adb shell input swipe 540 1500 540 800 700; sleep 2; shot 0${i}_down; done
+for i in 1 2 3 4; do dump; grep -q 'text="ليلي"' w.xml && break; adb shell input swipe 540 1000 540 1300 600; sleep 2; done
 tap "ليلي"; sleep 8
 tap "كل الخدمات"; sleep 2; tap "الإعدادات والتنبيهات — مغلق"; shot 10_night
 tap "تنبيهات الصلاة"; shot 11_night_off; tap "تنبيهات الصلاة"
-adb shell am start -n $P/.AlertsActivity 2>/dev/null; sleep 4; shot 12_alerts; adb shell input swipe 540 1900 540 500 600; sleep 2; shot 13_alerts_down
+adb shell am start -n $P/.AlertsActivity 2>/dev/null; sleep 4; shot 12_alerts; adb shell input swipe 540 1900 540 500 600; sleep 2; shot 13_alerts_down; adb shell input swipe 540 1900 540 500 600; sleep 2; shot 14_alerts_end
 adb logcat -d -b crash | tee crash.txt | head -60
 [ -s crash.txt ] && grep -q "$P" crash.txt && BAD=1
 echo "RESULT bad=$BAD"; exit $BAD
