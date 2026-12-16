@@ -14,4 +14,7 @@
     <string name="widget_strip_name">Aujourd\'hui – bande</string>
     <string name="widget_mini_desc">Prochaine prière et compteur</string>
     <string name="widget_strip_desc">Les cinq prières sur une ligne</string>
+    <string name="widget_radio_name">Dernière radio</string>
+    <string name="widget_radio_desc">Écouter la dernière radio choisie</string>
+    <string name="widget_radio_station">Saint Coran</string>
 </resources>

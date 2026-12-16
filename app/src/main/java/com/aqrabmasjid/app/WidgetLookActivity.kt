@@ -112,7 +112,8 @@ class WidgetLookActivity : Activity() {
             MiniPrayerWidget::class.java to L.t("صغير: الصلاة القادمة والعداد", "Small: next prayer and counter"),
             NextPrayerWidget::class.java to L.t("متوسط: الصلاة القادمة وزر أقرب مسجد", "Medium: next prayer and nearest mosque button"),
             DayPrayerWidget::class.java to L.t("كبير: مواقيت اليوم كاملة", "Large: all of today's times"),
-            StripPrayerWidget::class.java to L.t("شريط: الصلوات الخمس في سطر", "Strip: five prayers in one row")
+            StripPrayerWidget::class.java to L.t("شريط: الصلوات الخمس في سطر", "Strip: five prayers in one row"),
+            RadioWidget::class.java to L.t("الإذاعة: آخر إذاعة اخترتها", "Radio: the last station you chose")
         )
         val wm = AppWidgetManager.getInstance(this)
         val canPin = wm.isRequestPinAppWidgetSupported

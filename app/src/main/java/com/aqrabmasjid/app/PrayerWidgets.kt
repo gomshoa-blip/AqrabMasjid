@@ -20,6 +20,7 @@ import android.widget.RemoteViews
  * - DayPrayerWidget: today's five prayers, the coming one highlighted.
  * - MiniPrayerWidget: small box, next prayer + big counter (1x1 to 3x2).
  * - StripPrayerWidget: wide light strip, the five prayers in one row.
+ * - RadioWidget: the last radio station the user chose, with a play / stop button.
  * Look (style, light/dark, color, text size) comes from WidgetLook, chosen in WidgetLookActivity.
  * The countdown is a Chronometer, so it ticks by itself without waking the app.
  * The widgets are refreshed at each adhan / iqama (alarm below), and every 30 minutes by Android.
@@ -34,6 +35,7 @@ object PrayerWidgets {
         val app = c.applicationContext
         try {
             L.init(app)
+            updateRadio(app)
             val wm = AppWidgetManager.getInstance(app)
             val nextIds = wm.getAppWidgetIds(ComponentName(app, NextPrayerWidget::class.java))
             val dayIds = wm.getAppWidgetIds(ComponentName(app, DayPrayerWidget::class.java))
@@ -45,11 +47,50 @@ object PrayerWidgets {
                 refreshNearest(app)
             }
             if (dayIds.isNotEmpty()) wm.updateAppWidget(dayIds, dayViews(app))
-            if (miniIds.isNotEmpty()) wm.updateAppWidget(miniIds, counterViews(app, R.layout.widget_mini, R.id.mRoot, R.id.mLabel, R.id.mName, R.id.mChrono, R.id.mTime))
+            for (id in miniIds) wm.updateAppWidget(id, counterViews(app,
+                if (isWide(wm, id)) R.layout.widget_mini_wide else R.layout.widget_mini,
+                R.id.mRoot, R.id.mLabel, R.id.mName, R.id.mChrono, R.id.mTime))
             if (stripIds.isNotEmpty()) wm.updateAppWidget(stripIds, stripViews(app))
             scheduleTick(app)
         } catch (_: Exception) {
         }
+    }
+
+    /** True when the user made this widget much wider than high: the wide layout fills it with bigger letters. */
+    private fun isWide(wm: AppWidgetManager, id: Int): Boolean {
+        val o = wm.getAppWidgetOptions(id) ?: return false
+        val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)    // size when the phone is upright
+        val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+        return w >= 200 && w >= h * 1.3f
+    }
+
+    /** Radio widget: called at every change of the radio, so the button and the text are always right. */
+    fun updateRadio(c: Context) {
+        try {
+            val app = c.applicationContext
+            val wm = AppWidgetManager.getInstance(app)
+            for (id in wm.getAppWidgetIds(ComponentName(app, RadioWidget::class.java)))
+                wm.updateAppWidget(id, radioViews(app, if (isWide(wm, id)) R.layout.widget_radio else R.layout.widget_radio_small))
+        } catch (_: Exception) {
+        }
+    }
+
+    fun radioViews(c: Context, layout: Int): RemoteViews {
+        val v = RemoteViews(c.packageName, layout)
+        v.setInt(R.id.rRoot, "setBackgroundResource", WidgetLook.bg(c))
+        paint(v, c, main = intArrayOf(R.id.rTitle, R.id.rName), acc = intArrayOf(R.id.rStatus))
+        val on = RadioService.current != null && !RadioService.paused
+        val st = RadioService.station(RadioService.current) ?: RadioService.station(RadioService.last(c)) ?: RadioService.STATIONS[0]
+        v.setTextViewText(R.id.rTitle, L.t("أقرب مسجد", "Aqrab Masjid"))
+        v.setTextViewText(R.id.rName, st.short)
+        v.setTextViewText(R.id.rStatus, RadioService.statusText().ifEmpty { L.t("آخر إذاعة", "Last station") })
+        v.setImageViewResource(R.id.rIcon, if (on) R.drawable.ic_stop else R.drawable.ic_play)
+        v.setContentDescription(R.id.rIcon, if (on) L.t("إيقاف", "Stop") else L.t("تشغيل", "Play"))
+        v.setOnClickPendingIntent(R.id.rRoot, openApp(c))
+        v.setOnClickPendingIntent(R.id.rPlay, PendingIntent.getForegroundService(
+            c, 420, Intent(c, RadioService::class.java).setAction(RadioService.ACTION_WIDGET),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        return v
     }
 
     /** What the widgets show now. */
@@ -245,7 +286,6 @@ object PrayerWidgets {
         paint(v, c, main = intArrayOf(name), soft = intArrayOf(time), acc = intArrayOf(label, chrono))
         v.setTextColor(R.id.mTitle, WidgetLook.pal(c).main)
         v.setTextViewText(R.id.mTitle, L.t("أقرب مسجد", "Aqrab Masjid"))
-        size(v, c, chrono, 22f)
         val loc = Prefs.location(c)
         if (loc == null) {
             v.setTextViewText(label, L.t("أقرب مسجد", "Aqrab Masjid"))
@@ -297,6 +337,13 @@ object PrayerWidgets {
 
     private val sIqamaIds = intArrayOf(R.id.sIqama0, R.id.sIqama1, R.id.sIqama2, R.id.sIqama3, R.id.sIqama4)
 
+    /** Time without «ص / م» (the prayer name says it), so the digits are bigger in the narrow columns.
+     *  A one-digit hour gets small side spaces: all columns then have the same letter size. */
+    private fun shortTime(ms: Long): String {
+        val s = PrayerCalc.fmtTime(ms).split(' ', '\u00A0', '\u202F').firstOrNull { ':' in it } ?: PrayerCalc.fmtTime(ms)
+        return if (s.length < 5) "\u00A0$s\u00A0" else s
+    }
+
     /** Five prayers side by side: app name and dates, then name, adhan and iqama; the coming one in green. */
     private fun stripViews(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_strip)
@@ -319,8 +366,8 @@ object PrayerWidgets {
             if (i > 4) break
             val on = p.prayer == n.prayer
             v.setTextViewText(sNameIds[i], p.pname)
-            v.setTextViewText(sTimeIds[i], PrayerCalc.fmtTime(p.adhan))
-            v.setTextViewText(sIqamaIds[i], PrayerCalc.fmtTime(p.iqama))
+            v.setTextViewText(sTimeIds[i], shortTime(p.adhan))
+            v.setTextViewText(sIqamaIds[i], shortTime(p.iqama))
             v.setTextColor(sIqamaIds[i], if (on) 0xFFFFFFFF.toInt() else pal.soft)
             v.setInt(sColIds[i], "setBackgroundResource", if (on) R.drawable.widget_strip_on else R.drawable.widget_row_off)
             v.setTextColor(sNameIds[i], if (on) 0xFFFFFFFF.toInt() else pal.main)
@@ -370,6 +417,8 @@ class DayPrayerWidget : AppWidgetProvider() {
 }
 
 class MiniPrayerWidget : AppWidgetProvider() {
+    /** The user changed the size: choose the right layout again. */
+    override fun onAppWidgetOptionsChanged(c: Context, wm: AppWidgetManager, id: Int, o: android.os.Bundle) = PrayerWidgets.updateAll(c)
     override fun onUpdate(c: Context, wm: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(c)
 }
 
@@ -378,3 +427,14 @@ class StripPrayerWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, wm: AppWidgetManager, ids: IntArray) = PrayerWidgets.updateAll(c)
 }
 
+class RadioWidget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, wm: AppWidgetManager, ids: IntArray) {
+        L.init(c)
+        PrayerWidgets.updateRadio(c)
+    }
+    /** The user changed the size: choose the right layout again. */
+    override fun onAppWidgetOptionsChanged(c: Context, wm: AppWidgetManager, id: Int, o: android.os.Bundle) {
+        L.init(c)
+        PrayerWidgets.updateRadio(c)
+    }
+}
