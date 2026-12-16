@@ -1,0 +1,11 @@
+name: tmp lock shots
+on: { push: { branches: [tmp-lock-shots] } }
+jobs:
+  draw:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swiftc -O -target x86_64-apple-macos14 ios/AqrabWidget/LockViews.swift tmpshots/main.swift -o draw && ./draw
+      - uses: actions/upload-artifact@v4
+        with: { name: shots, path: shots.png }
