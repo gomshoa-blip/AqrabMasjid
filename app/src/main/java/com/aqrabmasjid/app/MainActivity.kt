@@ -1696,9 +1696,10 @@ class MainActivity : Activity() {
         val spin = findViewById<android.widget.ProgressBar>(R.id.radioSpin)
         spin?.visibility = if (st == RadioService.Status.LOADING || st == RadioService.Status.LOST) View.VISIBLE else View.GONE
         spin?.indeterminateTintList = android.content.res.ColorStateList.valueOf(
-            if (st == RadioService.Status.LOST) 0xFFEF4444.toInt() else 0xFFFFF6D6.toInt())
+            if (st == RadioService.Status.LOST) 0xFFEF4444.toInt() else 0xFFC9A227.toInt())   // gold: seen on the white button
 
-        // Status pill and line
+        // Status line: «الإذاعة» shows only when the radio is off, so the longer texts stay on one line
+        findViewById<View>(R.id.radioLabel)?.visibility = if (st == RadioService.Status.OFF) View.VISIBLE else View.GONE
         val dot = findViewById<View>(R.id.radioDot)
         val txt = findViewById<TextView>(R.id.radioStatus)
         val name = RadioService.station(sel)?.label ?: ""
