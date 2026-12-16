@@ -5,6 +5,7 @@ import UIKit
 /// and opens Apple's «Now Playing» screen. Same stations and links as the site (RADIOS in site/index.html).
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     private var ui: CPInterfaceController?
+    private weak var carScene: CPTemplateApplicationScene?
     private var list: CPListTemplate?
     private var playing: Int?
 
@@ -32,6 +33,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect controller: CPInterfaceController) {
         ui = controller
+        carScene = scene
         RadioBridge.shared.onPlaying = { [weak self] on in
             DispatchQueue.main.async {
                 if !on { self?.playing = nil }
@@ -50,7 +52,25 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func sections() -> [CPListSection] {
-        [section(recordings: false, arabic ? "الإذاعات" : "Radio"), section(recordings: true, arabic ? "الأذكار" : "Adhkar")]
+        [mosqueSection(), section(recordings: false, arabic ? "الإذاعات" : "Radio"), section(recordings: true, arabic ? "الأذكار" : "Adhkar")]
+    }
+
+    // «أقرب مسجد» row: opens Google Maps (or Apple Maps) on the car screen searching «مسجد».
+    // Our CarPlay category is Audio — if Apple App Review rejects this row, delete mosqueSection().
+    private func mosqueSection() -> CPListSection {
+        let item = CPListItem(text: arabic ? "أقرب مسجد" : "Nearest mosque",
+                              detailText: arabic ? "يفتح الخريطة ويبحث عن «مسجد»" : "Opens the map and searches «mosque»")
+        item.handler = { [weak self] _, done in self?.openMosques(); done() }
+        return CPListSection(items: [item])
+    }
+
+    private func openMosques() {
+        let q = "مسجد".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        guard let scene = carScene, let google = URL(string: "comgooglemaps://?q=\(q)"),
+              let apple = URL(string: "maps://?q=\(q)") else { return }
+        scene.open(google, options: nil) { ok in
+            if !ok { scene.open(apple, options: nil, completionHandler: nil) }
+        }
     }
 
     private func section(recordings: Bool, _ header: String) -> CPListSection {
