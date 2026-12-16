@@ -664,6 +664,14 @@
   .cd3.red{background:rgba(170,20,30,.18);border-color:#FF5A5F}.cd3.red span,.cd3.red b{color:#FF4D4F}
   .cd3:empty,.cd3.off{display:none}
   #hero.need .prow3,#hero.need .cd3,#hero.need .tag3{display:none}
+  /* 16 Dec 2026: the prayer card takes the free space (same as Android), so no empty area stays under the services button */
+  body .carPanel .pcard3{flex:1 0 auto;justify-content:space-evenly}
+  body .carPanel{height:auto;min-height:calc(100dvh - var(--soonH,0px))}
+  @media (max-height:700px){.pcard3{gap:6px;padding-block:8px}}
+  body .carPanel .wrap2{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  body #acc{margin-top:4px}
+  @media (min-height:800px){.pcard3{gap:8px}.tag3{font-size:1.1rem!important}.cd3{padding-block:11px}.cd3 span{font-size:1.2rem!important}.cd3 b{font-size:1.95rem!important}}
+  @media (min-width:700px) and (min-height:900px){.prow3 .pn{font-size:5.3rem!important}.ptm3{font-size:4.6rem!important}.psep3{height:120px}.tag3{font-size:1.5rem!important}.cd3 span{font-size:1.6rem!important}.cd3 b{font-size:2.8rem!important}}
   /* Temperature next to each prayer: a clear small pill, not faint text */
   #times .wT{display:inline-block;font:800 .78rem "Tajawal",sans-serif!important;opacity:1!important;color:#7A5B00!important;background:#F6E7B0;border:1px solid #D9B648;border-radius:999px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle;line-height:1.5}
   /* The open card's title stays fixed at the top while you scroll, so one tap closes it */
