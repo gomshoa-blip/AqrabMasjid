@@ -41,7 +41,7 @@ class MasjidSession : Session() {
 
     override fun onCreateScreen(intent: Intent): Screen {
         com.aqrabmasjid.app.L.init(carContext)
-        // POI app: the first car screen is always the nearest mosques map
+        // POI app: the first car screen is always the nearest mosques list
         return MosqueListScreen(carContext, isRoot = true)
     }
 
