@@ -2,10 +2,17 @@ name: tmp lock shots
 on: { push: { branches: [tmp-lock-shots] } }
 jobs:
   draw:
-    runs-on: macos-15-intel
-    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { os: [macos-14, macos-15, macos-26, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: swiftc -O -target x86_64-apple-macos14 ios/AqrabWidget/LockViews.swift tmpshots/main.swift -o draw && ./draw
+      - run: swiftc -target $(uname -m)-apple-macos14 ios/AqrabWidget/LockViews.swift tmpshots/main.swift -o draw && ./draw
       - uses: actions/upload-artifact@v4
-        with: { name: shots, path: shots.png }
+        with: { name: "shots-${{ matrix.os }}", path: shots.png }
+      - run: brew install xcodegen && cd ios && xcodegen generate
+      - working-directory: ios
+        run: |
+          xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1; code=$?
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | head -40; exit $code
+        shell: bash {0}
