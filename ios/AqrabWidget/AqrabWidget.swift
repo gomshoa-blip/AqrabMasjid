@@ -276,27 +276,19 @@ struct LockView: View {
     var body: some View {
         Group {
             if let s = entry.state {
+                // After the adhan: the iqama time and the countdown to it
+                let after = s.phase == .after
+                let time = after ? s.iqama : s.adhan
                 switch family {
                 case .accessoryCircular:
                     ZStack {
                         AccessoryWidgetBackground()
-                        VStack(spacing: 0) {
-                            Text(s.name).font(W.font(12)).lineLimit(1).minimumScaleFactor(0.6)
-                            Text(PrayerCalc.fmtTime(s.adhan).replacingOccurrences(of: " ص", with: "")
-                                .replacingOccurrences(of: " م", with: ""))
-                                .font(W.font(14)).monospacedDigit().minimumScaleFactor(0.6)
-                        }
-                        .padding(4)
+                        LockNextCircle(name: after ? "الإقامة" : s.name, time: time)
                     }
                 case .accessoryInline:
-                    Text("🕌 \(s.name) \(PrayerCalc.fmtTime(s.adhan))")
+                    Text(LockText.rtl("\(after ? "إقامة " : "")\(s.name) \(LockText.short(time))"))
                 default:
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("\(s.name) · \(PrayerCalc.fmtTime(s.adhan))").font(W.font(16)).lineLimit(1)
-                        Counter(s: s, size: 18, framed: false).foregroundColor(.primary)
-                        Text(W.label(s)).font(W.font(12)).lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    LockNext(name: after ? "إقامة \(s.name)" : s.name, time: time, label: W.label(s), until: time)
                 }
             } else {
                 Text("افتح أقرب مسجد").font(W.font(13))
@@ -313,6 +305,63 @@ struct PrayerLockWidget: Widget {
             .configurationDisplayName("الصلاة القادمة – شاشة القفل")
             .description("الصلاة القادمة ووقتها على شاشة القفل.")
             .supportedFamilies([.accessoryRectangular, .accessoryCircular, .accessoryInline])
+    }
+}
+
+// MARK: - Lock screen: the whole day, radio, qibla (16 Dec 2026)
+
+struct LockDayView: View {
+    let entry: PrayerEntry
+    var body: some View {
+        Group {
+            if let s = entry.state {
+                LockDay(items: s.today.map { .init(name: WidgetData.name($0), time: $0.adhan) }, next: s.nextIndex)
+            } else {
+                Text("افتح أقرب مسجد").font(W.font(13))
+            }
+        }
+        .widgetBackground(Color.clear)
+    }
+}
+
+struct PrayerDayLockWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "PrayerDayLock", provider: PrayerProvider()) { LockDayView(entry: $0) }
+            .configurationDisplayName("كل الأوقات – شاشة القفل")
+            .description("الصلوات الخمس، والصلاة القادمة داخل إطار.")
+            .supportedFamilies([.accessoryRectangular])
+    }
+}
+
+struct RadioLockWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "RadioLock", provider: NearOnlyProvider()) { _ in
+            ZStack {
+                AccessoryWidgetBackground()
+                LockButton(title: "الإذاعة") { Image(systemName: "play.fill").font(.system(size: 22, weight: .bold)) }
+            }
+            .widgetBackground(Color.clear)
+            .widgetURL(Go.radio)
+        }
+        .configurationDisplayName("الإذاعة")
+        .description("ضغطة واحدة تفتح التطبيق وتشغّل آخر إذاعة اخترتها.")
+        .supportedFamilies([.accessoryCircular])
+    }
+}
+
+struct QiblaLockWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "QiblaLock", provider: NearOnlyProvider()) { _ in
+            ZStack {
+                AccessoryWidgetBackground()
+                LockButton(title: "القبلة") { Image(systemName: "location.north.fill").font(.system(size: 22, weight: .bold)) }
+            }
+            .widgetBackground(Color.clear)
+            .widgetURL(Go.qibla)
+        }
+        .configurationDisplayName("القبلة")
+        .description("ضغطة واحدة تفتح اتجاه القبلة.")
+        .supportedFamilies([.accessoryCircular])
     }
 }
 
@@ -360,6 +409,8 @@ private enum Go {
     static let car = URL(string: "aqrabmasjid://go?mode=car")!
     static let walk = URL(string: "aqrabmasjid://go?mode=walk")!
     static let list = URL(string: "aqrabmasjid://go?mode=list")!
+    static let radio = URL(string: "aqrabmasjid://go?mode=radio")!
+    static let qibla = URL(string: "aqrabmasjid://go?mode=qibla")!
     static let yellow = Color(red: 0.97, green: 0.84, blue: 0.38)
 }
 
@@ -440,10 +491,7 @@ struct NearOnlyView: View {
             if family == .accessoryCircular {
                 ZStack {
                     AccessoryWidgetBackground()
-                    VStack(spacing: 0) {
-                        Image(systemName: "mappin.and.ellipse").font(.system(size: 16, weight: .bold))
-                        Text("مسجد").font(W.font(11)).lineLimit(1).minimumScaleFactor(0.6)
-                    }
+                    LockButton(title: "أقرب مسجد") { MosqueIcon() }
                 }
                 .widgetBackground(Color.clear)
             } else {
@@ -480,5 +528,8 @@ struct AqrabWidgets: WidgetBundle {
         PrayerHomeWidget()
         PrayerDayWidget()
         PrayerLockWidget()
+        PrayerDayLockWidget()
+        RadioLockWidget()
+        QiblaLockWidget()
     }
 }
