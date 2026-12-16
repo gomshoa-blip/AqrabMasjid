@@ -140,6 +140,7 @@ class AdhanService : Service() {
                 setOnCompletionListener { end() }
                 setOnErrorListener { _, _, _ -> end(); true }
                 prepare()
+                ReciteService.hold()   // silent during the adhan
                 start()
             }
             watchFlip()
@@ -199,6 +200,7 @@ class AdhanService : Service() {
     private fun end() {
         try { flipSm?.unregisterListener(flipL) } catch (_: Exception) {}
         flipSm = null
+        ReciteService.release()
         try { mp?.release() } catch (_: Exception) {}
         mp = null
         try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Exception) {}

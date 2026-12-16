@@ -89,6 +89,7 @@ class BaqiyatActivity : Activity() {
     private fun listen() {
         if (!on) return
         try { sr?.destroy() } catch (_: Exception) {}
+        ReciteService.pause()      // the microphone must not hear the recitation
         val r = SpeechRecognizer.createSpeechRecognizer(this)
         sr = r
         r.setRecognitionListener(object : RecognitionListener {

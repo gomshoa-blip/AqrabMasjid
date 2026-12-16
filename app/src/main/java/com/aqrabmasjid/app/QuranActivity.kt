@@ -40,6 +40,9 @@ class QuranActivity : Activity() {
         // Saved recitation (listen without internet)
         audio = QuranAudio(this, web)
         web.addJavascriptInterface(audio, "AqrabAudio")
+        // Recitation that keeps going after this screen or the app is closed
+        web.addJavascriptInterface(ReciteBridge(applicationContext, web), "AqrabRecite")
+        ReciteService.attach(web)
         // «صحّح تلاوتي» (trial): speech to text for the mushaf page
         mic = QuranMic(this, web)
         web.addJavascriptInterface(mic, "AqrabMic")
@@ -78,6 +81,13 @@ class QuranActivity : Activity() {
             val page = intent.getIntExtra("page", 0)
             web.openSite(if (page in 1..604) Config.QURAN_URL + "#p" + page else Config.QURAN_URL)
         }
+    }
+
+    // Already open (Friday alert, recitation notification): go to the page if one is asked for
+    override fun onNewIntent(i: android.content.Intent) {
+        super.onNewIntent(i)
+        val p = i.getIntExtra("page", 0)
+        if (p in 1..604) try { web.evaluateJavascript("window.go && go($p)", null) } catch (_: Exception) {}
     }
 
     // The bars come back after a window or another app: hide them again each time
@@ -120,6 +130,7 @@ class QuranActivity : Activity() {
     }
 
     override fun onDestroy() {
+        ReciteService.detach(web)
         audio.cancel()
         mic.end()
         web.destroy()

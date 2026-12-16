@@ -64,6 +64,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         case "recStop": rec.finish()
         case "recPlay":
             guard let n = body["n"] as? String else { return }
+            ReciteBridge.shared.stop("stop")
             if player != nil { stop(tell: true) }
             clipStop()
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
@@ -139,7 +140,14 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
 
     var isPlaying: Bool { player != nil }
 
+    /// The Quran recitation starts: close the radio and any recording that plays.
+    func quiet() {
+        if player != nil { stop(tell: true) }
+        if clip != nil { clipStop(); recReply(nil) }
+    }
+
     private func start() {
+        ReciteBridge.shared.stop("stop")     // only one sound: close the Quran recitation
         clear()
         live = false
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
@@ -235,7 +243,8 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         commandsReady = true
         let rc = MPRemoteCommandCenter.shared()
         let off: (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus = { [weak self] _ in
-            DispatchQueue.main.async { self?.stop(tell: true) }
+            // The recitation uses the same lock-screen buttons: not for the radio then
+            DispatchQueue.main.async { if !ReciteBridge.shared.isOn { self?.stop(tell: true) } }
             return .success
         }
         rc.pauseCommand.addTarget(handler: off)
@@ -243,7 +252,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         rc.togglePlayPauseCommand.addTarget(handler: off)
         // Play from the lock screen: let the site start its selected station (keeps the screen in step)
         rc.playCommand.addTarget { [weak self] _ in
-            DispatchQueue.main.async { self?.webView?.evaluateJavaScript("typeof radioPlay==='function'&&radioOn===null&&radioPlay(radioSel)") }
+            DispatchQueue.main.async { if !ReciteBridge.shared.isOn { self?.webView?.evaluateJavaScript("typeof radioPlay==='function'&&radioOn===null&&radioPlay(radioSel)") } }
             return .success
         }
     }

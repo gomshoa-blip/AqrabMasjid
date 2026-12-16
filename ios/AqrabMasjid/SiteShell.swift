@@ -110,6 +110,9 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         // Radio with Apple's own player (the web player can not play some stations on iPhone)
         cfg.userContentController.add(radio, name: "radio")
         radio.webView = webView
+        // Quran recitation with Apple's own player (keeps going with the screen locked)
+        cfg.userContentController.add(ReciteBridge.shared, name: "recite")
+        ReciteBridge.shared.webView = webView
         cfg.userContentController.add(compass, name: "compass")
         compass.webView = webView
         cfg.userContentController.add(speech, name: "speech")
