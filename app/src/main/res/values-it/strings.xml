@@ -16,5 +16,5 @@
     <string name="widget_strip_desc">Le cinque preghiere in una riga</string>
     <string name="widget_radio_name">Ultima radio</string>
     <string name="widget_radio_desc">Ascolta l\'ultima radio scelta</string>
-    <string name="widget_radio_station">Sacro Corano</string>
+    <string name="widget_radio_station">Radio del Sacro Corano</string>
 </resources>
