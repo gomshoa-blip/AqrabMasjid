@@ -6,6 +6,8 @@ package com.aqrabmasjid.app
  */
 object Tr4 {
     val MAP: Map<String, String> = mapOf(
+        "Keep countdown on top" to "Ajiye ƙirgen lokaci a sama",
+        "On: stays on top until adhan. Off: a normal notification you can swipe away." to "A kunne: yana sama har zuwa kiran sallah. A kashe: sanarwa ta yau da kullum da za ka iya cirewa.",
         "Support & contact" to "Taimako da tuntuɓa",
         "💬 WhatsApp help" to "💬 Taimako ta WhatsApp",
         "✈️ Telegram channel" to "✈️ Tashar Telegram",

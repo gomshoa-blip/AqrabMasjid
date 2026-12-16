@@ -134,6 +134,15 @@ class AlertsActivity : Activity() {
         val c = card(L.t("⏱ العد التنازلي قبل الأذان", "⏱ Countdown before adhan"),
             L.t("عداد صامت في شريط الإشعارات يبدأ قبل الأذان (60 دقيقة افتراضياً). شغّل أو أوقف أو غيّر الوقت لكل صلاة.",
                 "A silent counter in the notification bar before adhan (60 min by default). Turn on/off or change the time for each prayer."))
+        // Pin on top: the user decides
+        c.addView(Switch(a).apply {
+            text = L.t("تثبيت العداد في الأعلى", "Keep countdown on top")
+            textSize = 17f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
+            isChecked = Prefs.cdPin(a); setPadding(0, dp(8), 0, dp(2))
+            setOnCheckedChangeListener { _, v -> Prefs.setCdPin(a, v); Alerts.refreshCountdown(a) }
+        }, LinearLayout.LayoutParams(-1, -2))
+        c.addView(text(L.t("تشغيل: يبقى في الأعلى حتى الأذان. إيقاف: إشعار عادي يمكنك إزالته.",
+            "On: stays on top until adhan. Off: a normal notification you can swipe away."), 13f, R.color.text_hint, false).apply { setPadding(0, 0, 0, dp(8)) })
         for (p in Prayer.values()) {
             val on = Prefs.cdOn(a, p)
             c.addView(LinearLayout(a).apply {

@@ -202,6 +202,20 @@ object Alerts {
         L.init(c); createChannel(c); showPre(c, prayer, adhan, iqama, sound = false)
     }
 
+    /** Can this phone pin our countdown on top (Android 16+ Live Updates, and the user did not turn it off)? */
+    private fun canPin(c: Context): Boolean = Prefs.cdPin(c) && Build.VERSION.SDK_INT >= 36 &&
+        runCatching { c.getSystemService(NotificationManager::class.java).canPostPromotedNotifications() }.getOrDefault(false)
+
+    /** The user changed «تثبيت العداد في الأعلى»: redraw the countdown if it is showing now (never an adhan alert). */
+    fun refreshCountdown(c: Context) {
+        try {
+            val x = c.getSystemService(NotificationManager::class.java).activeNotifications
+                .firstOrNull { it.id == 300 }?.notification?.extras ?: return
+            val pr = x.getString("cd_prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() } ?: return
+            repost(c, pr, x.getLong("cd_adhan"), x.getLong("cd_iqama"))
+        } catch (_: Exception) {}
+    }
+
     private fun showPre(c: Context, prayer: Prayer, adhan: Long, iqama: Long, sound: Boolean = true, t: Tone = tone(c)) {
         val now = System.currentTimeMillis()
         if (adhan <= now) return
@@ -226,13 +240,25 @@ object Alerts {
             .setTimeoutAfter(adhan - now + 60_000)
             // 16 Dec 2026: high importance and can not be removed until adhan
             .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setOngoing(true).setAutoCancel(false)
+            .setOngoing(Prefs.cdPin(c)).setAutoCancel(false)
             // Android 14+ lets users swipe even ongoing alerts: if swiped, put it back at once (quietly)
-            .setDeleteIntent(PendingIntent.getBroadcast(c, 203,
+            // (only when the user keeps it pinned)
+            .setDeleteIntent(if (!Prefs.cdPin(c)) null else PendingIntent.getBroadcast(c, 203,
                 Intent(c, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_REPOST)
                     .putExtra("prayer", prayer.name).putExtra("adhan", adhan).putExtra("iqama", iqama),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .addExtras(android.os.Bundle().apply {
+                putString("cd_prayer", prayer.name); putLong("cd_adhan", adhan); putLong("cd_iqama", iqama)
+            })
             .apply {
+                if (canPin(c)) {
+                    // Android 16+: "Live Update" — the system pins it on top, in the status bar and on the lock screen
+                    // (Samsung: Now Bar). Own layouts are not allowed there, so the system's countdown clock is used.
+                    setContentTitle("${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}")
+                    setWhen(adhan).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+                    addExtras(android.os.Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
+                    return@apply
+                }
                 val v = countdownViews(c, prayer, adhan, adhan, L.t("متبقي للأذان", "to adhan"),
                     L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
                 setStyle(NotificationCompat.DecoratedCustomViewStyle())

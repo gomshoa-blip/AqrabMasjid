@@ -6,6 +6,8 @@ package com.aqrabmasjid.app
  */
 object Tr5 {
     val MAP: Map<String, String> = mapOf(
+        "Keep countdown on top" to "Panatilihin sa itaas ang countdown",
+        "On: stays on top until adhan. Off: a normal notification you can swipe away." to "Naka-on: nasa itaas hanggang adhan. Naka-off: karaniwang notification na puwedeng alisin.",
         "Support & contact" to "Suporta at kontak",
         "💬 WhatsApp help" to "💬 Tulong sa WhatsApp",
         "✈️ Telegram channel" to "✈️ Telegram channel",

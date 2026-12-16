@@ -18,6 +18,8 @@
     <!-- Read the place where a mosque photo was taken (add-a-mosque check). Only the photo the user picks. -->
     <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16+: pin the adhan countdown on top (Live Update) -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Section 14: add prayer times to the phone calendar (Google Calendar) -->
