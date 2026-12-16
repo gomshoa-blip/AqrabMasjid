@@ -1794,18 +1794,20 @@ class MainActivity : Activity() {
             text = L.t("آخر 5 تسجيلات – محفوظة في جوالك فقط", "Last 5 clips – saved on your phone only")
             setTextColor(Color.parseColor("#C3CBE6")); textSize = 13f
         }
-        root.addView(title); root.addView(sub)
+        // Close button: top right
+        val close = TextView(this).apply {
+            setCompoundDrawablesRelative(XIcon.get(this@MainActivity, Color.parseColor("#F6D46B"), dp(32)), null, null, null)
+            setPadding(dp(4), dp(6), dp(8), dp(6)); isClickable = true
+            contentDescription = L.t("إغلاق", "Close"); setOnClickListener { d.dismiss() }
+        }
+        root.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(close); addView(title)
+        })
+        root.addView(sub)
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val scroll = android.widget.ScrollView(this).apply { addView(list) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(12) })
-        val close = TextView(this).apply {
-            text = L.t("إغلاق", "Close"); gravity = Gravity.CENTER
-            setTextColor(Color.parseColor("#151D3B")); textSize = 16f; setTypeface(typeface, Typeface.BOLD)
-            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setColor(Color.parseColor("#F6D46B")) }
-            setOnClickListener { d.dismiss() }
-        }
-        root.addView(close, LinearLayout.LayoutParams(-1, dp(48)).also { it.topMargin = dp(14) })
-
         fun fill() {
             list.removeAllViews()
             val files = RadioRecorder.list(this)

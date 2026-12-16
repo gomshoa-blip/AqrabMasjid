@@ -117,16 +117,16 @@ class QiblaActivity : ComponentActivity(), SensorEventListener {
         overlay = Overlay(this)
         root.addView(overlay, FrameLayout.LayoutParams(-1, -1))
 
-        // Close button (tapping the screen no longer closes it by mistake)
+        // Close button: top right in every language (tapping the screen no longer closes it by mistake)
         val close = pill("", 18f).apply { setCompoundDrawablesRelative(XIcon.get(context, android.graphics.Color.WHITE, (26 * d).toInt()), null, null, null) }
         close.setOnClickListener { finish() }
-        root.addView(close, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
+        root.addView(close, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.RIGHT).apply {
             setMargins((12 * d).toInt(), (24 * d).toInt(), (12 * d).toInt(), 0)
         })
         // Change location (map)
         val loc = pill(L.t("📍 تغيير الموقع", "📍 Change location"), 13f)
         loc.setOnClickListener { openMap() }
-        root.addView(loc, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
+        root.addView(loc, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.LEFT).apply {
             setMargins((12 * d).toInt(), (24 * d).toInt(), (12 * d).toInt(), 0)
         })
 

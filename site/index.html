@@ -96,6 +96,10 @@
   .sheet label{display:block;font-weight:700;margin:10px 0 4px}
   .sheet input,.sheet select,.sheet textarea{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
   .sheet textarea{min-height:64px;resize:vertical}
+  /* Close button of every window: top right, stays there while scrolling */
+  .sheet>.mx{float:right;position:sticky;top:0;z-index:5;width:44px;height:44px;margin:-8px -6px 4px 8px;padding:0;border:0;border-radius:50%;background:#EAF2EC;color:#0B3D2E;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .sheet>.mx svg{width:28px;height:28px}
+  #nearClose,#islamClose,#qrClose,#dkClose,#recClose,#radioClose,#cityCancel,#gmClose,#dkX,#carIosX{display:none!important}
   .sheet .two{display:flex;gap:8px;margin-top:14px}
   .sheet .two .big{flex:1;margin:0}
   .sheet .msg{margin:10px 0 0;font-weight:700;text-align:center;min-height:1.2em}
@@ -2292,6 +2296,14 @@ $("instTop").addEventListener("click", install);
   setTimeout(() => { document.body.appendChild(bar); track("install_tip_shown", {platform: inApp ? "app" : "ios"}); }, 4000);
 })();
 $("closeM").addEventListener("click", ()=> $("modal").hidden = true);
+// Every window gets the same close button at the top right (it presses the window's own close / cancel)
+document.querySelectorAll(".modal > .sheet").forEach(s => {
+  const m = s.parentNode, b = document.createElement("button");
+  b.type = "button"; b.className = "mx"; b.id = m.id + "X"; b.setAttribute("aria-label", "إغلاق · Close");
+  b.innerHTML = '<svg class="xc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>';
+  b.addEventListener("click", () => { const c = s.querySelector('[id$="Close"],[id$="Cancel"],#carIosX,#closeM'); if (c) c.click(); else m.hidden = true; });
+  s.prepend(b);
+});
 $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").hidden = true; });
 // ---------- Prayer alerts (10 min before adhan, and at adhan) ----------
 function notifOK(){ return ("Notification" in window); }
