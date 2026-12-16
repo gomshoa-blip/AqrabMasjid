@@ -252,8 +252,13 @@
   #repd .rr{display:flex;gap:8px;align-items:center;font:800 17px system-ui,sans-serif;color:var(--ink);margin-bottom:10px}
   #repd select{flex:1;min-width:0;min-height:50px;font:800 17px system-ui,sans-serif;border:2px solid var(--gold);border-radius:12px;background:var(--paper);color:var(--ink)}
   #repd .ok{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#fff;font:800 18px system-ui,sans-serif;margin-top:6px}
-  #abar #aInfo small.rec{cursor:pointer;color:var(--green);text-decoration:underline dotted}
-  #abar #aInfo small.rp{color:var(--gold)}
+  /* Player title: ayah, then the reciter in its own frame, then (small player only) the repeat line */
+  #abar #aInfo{display:flex;flex-direction:column;align-items:center;gap:5px}
+  #abar #aInfo .rec{display:flex;align-items:center;gap:6px;max-width:100%;min-height:34px;padding:2px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);color:var(--green);font:800 14px system-ui,sans-serif}
+  #abar #aInfo .rec span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #abar #aInfo .rec svg{width:14px;height:14px;flex:none;fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  #abar #aInfo .rp{display:none;max-width:100%;min-height:26px;padding:0 10px;color:var(--soft);font:800 13px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #abar.mini #aInfo .rp{display:block}
   .wdc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
   .wdc button{min-height:50px;border:2px solid var(--line);border-radius:12px;background:var(--btn);color:var(--btnt);font:800 15px system-ui,sans-serif;padding:2px}
   .wdc button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
@@ -473,7 +478,7 @@
 <div id="view"><div id="sheet"></div><button id="nextp">الصفحة التالية ←</button><div id="msg">جاري التحميل…</div></div>
 <div id="nav">
   <button id="bList"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 7h9M8 12h9M8 17h9"/><circle cx="5" cy="7" r=".6"/><circle cx="5" cy="12" r=".6"/><circle cx="5" cy="17" r=".6"/></svg></span><small>الفهرس</small><small id="pno" hidden></small></button>
-  <button id="bPlay"><span class="ni"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.5-4.5-2-7-1.6v10c2.5-.4 5 .1 7 1.6 2-1.5 4.5-2 7-1.6v-10C16.5 5 14 5.5 12 7z"/><path d="M12 7v10"/><path d="M7 21l10-4M17 21L7 17"/></svg></span><small>التلاوة</small></button>
+  <button id="bPlay"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><small>التلاوة</small></button>
   <button id="bMicN" hidden style="display:none"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><small>صحّح تلاوتي</small></button>
   <button id="bMarks"><span class="ni"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/><path d="M12 7.2l1 1.8 2-.3-1.2 1.6 1.2 1.6-2-.3-1 1.8-1-1.8-2 .3 1.2-1.6L9 8.7l2 .3z"/></svg></span><small>علاماتي</small></button>
   <button id="bOpts"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><small>المزيد</small></button>
@@ -1329,10 +1334,10 @@ let dlNow = null;   // {label, done, total}
 function kbps(){ const m = reciter.match(/(\d+)kbps/i); return m ? +m[1] : 128; }
 function fullMB(){ return Math.round(kbps() * 7.9); }   // about 18 hours of recitation
 function dlBox(){
-  if (surahMode()) return `<div class="dlb"><h2>🎧 التلاوة الصوتية</h2><div class="empty">التحميل غير متاح لهذا القارئ حاليًا. اختر قارئًا آخر من «التلاوة».</div></div>`;
-  if (!NAT) return `<div class="dlb"><h2>🎧 التلاوة الصوتية</h2><div class="empty">تحميل التلاوة الصوتية متاح في تطبيق «أقرب مسجد» على الجوال.</div></div>`;
+  if (surahMode()) return `<div class="dlb"><h2>التلاوة الصوتية</h2><div class="empty">التحميل غير متاح لهذا القارئ حاليًا. اختر قارئًا آخر من «التلاوة».</div></div>`;
+  if (!NAT) return `<div class="dlb"><h2>التلاوة الصوتية</h2><div class="empty">تحميل التلاوة الصوتية متاح في تطبيق «أقرب مسجد» على الجوال.</div></div>`;
   const mb = NAT.sizeMB(reciter), busy = NAT.busy();
-  let h = `<div class="dlb"><h2>🎧 التلاوة الصوتية – ${recName()}</h2>`;
+  let h = `<div class="dlb"><h2>التلاوة الصوتية – ${recName()}</h2>`;
   if (busy && dlNow) h += `<div class="dlp"><div style="width:${Math.round(dlNow.done / Math.max(1, dlNow.total) * 100)}%"></div></div><div class="dlt">${dlNow.label}: ${AR(dlNow.done)} من ${AR(dlNow.total)}</div><button class="dlbtn" data-dl="stop">⏹ إيقاف التحميل</button>`;
   else h += `<button class="dlbtn" data-dl="cur">⬇️ تحميل السورة الحالية (${"سورة " + D.s[(cur ? +cur.split(":")[0] : D.p[page-1][2]) - 1][0]})</button>` +
     `<button class="dlbtn" data-dl="pick">⬇️ اختر سورة للتحميل</button>` +
@@ -1432,7 +1437,7 @@ function showPlaying(){
 }
 function barInfo(){
   $("aInfo").innerHTML = (cur ? (surahMode() ? "سورة " + D.s[+cur.split(":")[0] - 1][0] + " – تلاوة كاملة" : ayaName(cur)) : "") +
-    `<small class="rec">🎧 ${recName()} ▾</small>` + (rep.m !== "off" ? `<small class="rp">🔁 ${repName()}</small>` : "");
+    `<button class="rec" aria-label="تغيير القارئ"><span>${recName()}</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>` + (rep.m !== "off" ? `<button class="rp">${repName()}</button>` : "");
   document.querySelectorAll("#aPrevA small,#aNextA small").forEach((e, i) => e.textContent = surahMode() ? "١٥ ث" : "آية");
   const ico = player.paused ? '<svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>' : '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   $("aPlay").innerHTML = ico; $("aPlay2").innerHTML = ico;
@@ -1585,7 +1590,7 @@ function sleepUI(){
   const on = !!sleep;
   $("aSleep").classList.toggle("on", on);
   $("aSleepT").textContent = !on ? "" : sleep.t ? AR(Math.max(1, Math.ceil((sleep.t - Date.now()) / 60000))) + " د" : sleep.m === "v" ? "الآية " + AR(sleep.v.split(":")[1]) : SLEEP.find(x => x[0] === sleep.m)[1];
-  $("aRepT").textContent = rep.m !== "off" ? repName() : "";
+  $("aRepT").textContent = rep.m !== "off" ? repName().replace("تكرار ", "") : "";
 }
 setInterval(() => { if (sleep && sleep.t) sleepUI(); }, 30000);
 function sleepSet(m){
@@ -1648,7 +1653,7 @@ player.addEventListener("pause", barInfo);
 player.addEventListener("error", () => { if (active && player.getAttribute("src")) { toast("تعذر تشغيل التلاوة. تأكد من الإنترنت"); player.pause(); barInfo(); } });
 function setReciter(id){
   reciter = id; store.set("qreciter", id);
-  toast("🎧 " + recName());
+  toast("" + recName());
   if (active && cur) playAyah(cur);
 }
 function startPlay(){
@@ -1960,7 +1965,7 @@ function placeBar(){
 if (window.ResizeObserver) new ResizeObserver(fitPlayer).observe($("abar"));
 new MutationObserver(fitPlayer).observe($("abar"), {attributes: true, attributeFilter: ["hidden", "class"]});
 // Tap the reciter's name: choose another reciter
-$("aInfo").addEventListener("click", e => { if (e.target.closest(".rec")) openRecite(); });
+$("aInfo").addEventListener("click", e => { if (e.target.closest(".rec")) openRecite(); else if (e.target.closest(".rp")) openRep(); });
 
 // ================= Repeat window =================
 const REPN = {off: "بدون تكرار", a: "الآية", p: "الصفحة", s: "السورة", r: "مقطع"};
@@ -2384,7 +2389,7 @@ function savedBox(){
   const rows = RECITERS.filter(r => !r[0].startsWith("SURAH:")).map(([id, n]) => [id, n, NAT.sizeMB(id)]).filter(x => x[2] > 0);
   if (!rows.length) return "";
   return `<div class="dlb"><h2>💾 المحفوظ في الجوال</h2>` + rows.map(([id, n, mb]) =>
-    `<div class="s"><span>🎧 ${n}<small style="display:block;color:#888">${AR(mb)} ميجابايت</small></span><button class="dlbtn red" style="width:auto;min-height:40px;margin:0;padding:0 14px" data-dl="rm:${id}">🗑 حذف</button></div>`).join("") + `</div>`;
+    `<div class="s"><span>${n}<small style="display:block;color:#888">${AR(mb)} ميجابايت</small></span><button class="dlbtn red" style="width:auto;min-height:40px;margin:0;padding:0 14px" data-dl="rm:${id}">🗑 حذف</button></div>`).join("") + `</div>`;
 }
 function openDl(){ tab = "d"; if (!pg.busy) pg.have = null; $("opts").hidden = true; $("list").classList.add("solo"); fillList(); $("list").hidden = false; $("slist").scrollTop = 0; }
 $("bDl").onclick = openDl;
