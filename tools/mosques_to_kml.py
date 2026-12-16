@@ -4,7 +4,8 @@ Run by GitHub Actions every time mosques.json changes."""
 import json, html, sys
 src = sys.argv[1] if len(sys.argv) > 1 else "site/mosques.json"
 out = sys.argv[2] if len(sys.argv) > 2 else "site/mosques.kml"
-data = json.load(open(src, encoding="utf-8"))
+# Only our reviewed rows: My Maps can not take thousands of places
+data = [m for m in json.load(open(src, encoding="utf-8")) if m.get("src") != "open"]
 def kind(t, n):
     s = (t or "") + " " + (n or "")
     if "نساء" in s or "women" in s.lower(): return "مصلى نساء"

@@ -111,7 +111,7 @@ const T = {
   timesFor:"أوقات الصلاة في", here:"هذا المكان", approx:"الوقت تقريبي (لم نعرف المنطقة الزمنية لهذا المكان).",
   iqNoteSA:"الإقامة حسب المعمول به في السعودية.", iqNoteX:m=>"الإقامة بعد الأذان بـ " + m + " دقيقة (تقدر تغيرها من الصفحة الرئيسية).",
   method:"طريقة الحساب: ", km:"كم", m:"م", qibla:d=>"🕋 القبلة " + d + "° من الشمال", you:"أنت هنا", kaaba:"الكعبة المشرفة",
-  src:"البيانات من OpenStreetMap وقائمتنا المراجعة، وتتحدث تلقائيًا."},
+  src:"البيانات من OpenStreetMap وOverture Maps وقائمتنا المراجعة، وتتحدث تلقائيًا."},
  en:{search:"Search a city or mosque…", me:"📍 My location", sat:"🛰️ Satellite", map:"🗺️ Map", add:"➕ Add a mosque",
   cMosque:"🕌 Mosques", cWomen:"👩 Women's rooms", cGrave:"🪦 Cemeteries", cFuneral:"⚱️ Riyadh funerals", cQibla:"🕋 Qibla line",
   zoom:"Zoom in to see mosques", loading:"Loading mosques…", netFail:"Could not load mosques now. Move the map to try again.",
@@ -124,7 +124,7 @@ const T = {
   timesFor:"Prayer times in", here:"this place", approx:"Times are approximate (time zone not found).",
   iqNoteSA:"Iqama as used in Saudi Arabia.", iqNoteX:m=>"Iqama " + m + " minutes after adhan (change it on the main page).",
   method:"Method: ", km:"km", m:"m", qibla:d=>"🕋 Qibla " + d + "° from north", you:"You are here", kaaba:"The Kaaba",
-  src:"Data from OpenStreetMap and our reviewed list, updated live."}
+  src:"Data from OpenStreetMap, Overture Maps and our reviewed list, updated live."}
 }[lang];
 if (lang === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
 const $ = id => document.getElementById(id);
@@ -311,17 +311,29 @@ function addPlace(p){
 }
 for (const [ar, en, la, lo, ph] of FUNERAL) addPlace({name: lang === "ar" ? ar : en, lat: la, lng: lo, kind: "funeral", phone: ph});
 for (const [ar, en, la, lo] of GRAVES_RY) addPlace({name: lang === "ar" ? ar : en, lat: la, lng: lo, kind: "grave"});
-let OURS = [];
+let OURS = [], OPEN = [];
 fetch("/mosques.json", {cache: "no-cache"}).then(r => r.json()).then(list => {
   OURS = Array.isArray(list) ? list : [];
   for (const o of OURS) {
     if (!isFinite(o.lat) || !isFinite(o.lng)) continue;
+    if (o.src === "open") { OPEN.push(o); continue; }   // thousands: shown only for the area on screen
     const name = o.name || T.kMosque;
     const t = o.type || "";
     const kind = /نساء|women/i.test(t) ? "women" : /مصلى|room/i.test(t) ? "room" : /جامع|jami/i.test(t) ? "jami" : kindOf(name, {});
     addPlace({name, lat: +o.lat, lng: +o.lng, kind, ours: true, women: o.women === true, parking: o.parking === true, stroller: o.stroller === true});
   }
+  showOpen();
 }).catch(() => {});
+function showOpen(){
+  if (!OPEN.length || map.getZoom() < 13) return;
+  const b = map.getBounds().pad(0.2);
+  OPEN = OPEN.filter(o => {
+    if (!b.contains([o.lat, o.lng])) return true;
+    addPlace({name: o.name, lat: +o.lat, lng: +o.lng, kind: kindOf(o.name, {})});
+    return false;
+  });
+}
+map.on("moveend", showOpen);
 
 // OpenStreetMap: mosques in the visible area (by place type, so مصلى and دار عبادة show too)
 const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];

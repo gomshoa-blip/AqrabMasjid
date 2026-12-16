@@ -1,0 +1,22 @@
+name: Open mosques data
+
+# Run by hand: refreshes the free open mosques in site/mosques.json (see tools/open_mosques.py)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q duckdb
+      - run: |
+          REL=$(aws s3 ls --no-sign-request --region us-west-2 s3://overturemaps-us-west-2/release/ | awk '{print $2}' | tr -d / | sort | tail -1)
+          python tools/open_mosques.py "$REL"
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add site/mosques.json
+          git diff --cached --quiet || (git commit -m "Update open mosques data" && git push)
