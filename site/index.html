@@ -1557,22 +1557,14 @@ let me = null, mosques = [], statusKey = "locating", ptArgs = null, ptCountryM =
 // ---------- Prayer times ----------
 // Pick the calculation method used in the user's country (from the phone's time zone)
 for (const lg in T) { const n = (window.AQ_NAMES || {})[lg === "ar" ? "ar" : "en"]; if (n) T[lg].methods = Object.assign({}, n, T[lg].methods || {}); }
-const TZ_METHOD = {
-  "Asia/Riyadh":"UmmAlQura", "Asia/Aden":"UmmAlQura",
-  "Africa/Cairo":"Egyptian", "Africa/Khartoum":"Egyptian", "Africa/Tripoli":"Egyptian", "Asia/Damascus":"Egyptian",
-  "Asia/Beirut":"Egyptian", "Asia/Amman":"Egyptian", "Asia/Gaza":"Egyptian", "Asia/Hebron":"Egyptian", "Asia/Baghdad":"Egyptian",
-  "Asia/Dubai":"Dubai", "Asia/Muscat":"Dubai", "Asia/Kuwait":"Kuwait", "Asia/Bahrain":"Kuwait", "Asia/Qatar":"Qatar",
-  "Europe/Istanbul":"Turkey", "Asia/Karachi":"Karachi", "Asia/Kolkata":"Karachi", "Asia/Calcutta":"Karachi", "Asia/Dhaka":"Karachi",
-  "Asia/Kabul":"Karachi", "Asia/Tehran":"Tehran", "Asia/Singapore":"Singapore", "Asia/Kuala_Lumpur":"Singapore", "Asia/Jakarta":"Singapore",
-  // France: most mosques (Toulouse too) use 15° for Fajr and Isha
-  "Europe/Paris":"France15"
-};
-Object.assign(TZ_METHOD, window.AQ_TZ || {});
+// Country of the user's place: from the same lookup as the city name, saved on the phone (works offline after)
+let ccCache = {}; try { ccCache = JSON.parse(localStorage.getItem("ccCache") || "{}") || {}; } catch(_){}
+const ccKey = (la, lo) => la.toFixed(1) + "," + lo.toFixed(1);
+const placeCC = () => ptArgs && ptArgs[2] === "byLoc" ? ccCache[ccKey(ptArgs[0], ptArgs[1])] || "" : "";
 function pickMethod(useDevice){
   if (!useDevice) return {m:"UmmAlQura"};
-  let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch(_){}
-  let m = TZ_METHOD[tz] || (tz.startsWith("America/") ? "NorthAmerica" : "MuslimWorldLeague");
-  return {m, hanafi: tz === "Asia/Karachi"};
+  const cc = placeCC(), tz = deviceTZ();
+  return {m: AQ_METHOD(cc, tz), hanafi: cc ? cc === "PK" : tz === "Asia/Karachi"};
 }
 // The user's own choice (method and extra minutes), saved on the phone
 function userCalc(){ try { return JSON.parse(localStorage.getItem("calc") || "null") || {}; } catch(_) { return {}; } }
@@ -1679,30 +1671,34 @@ const cityKey = (la, lo) => la.toFixed(2) + "," + lo.toFixed(2) + "," + lang;
 function cityName(la, lo, labelKey){
   if (labelKey !== "byLoc") return RIYADH_NAME[lang] || "Riyadh";
   const k = cityKey(la, lo);
-  if (cityCache[k]) return cityCache[k];
+  if (cityCache[k]) { if (!ccCache[ccKey(la, lo)] && !cityFail[k]) lookupCity(la, lo, k); return cityCache[k]; }
   lookupCity(la, lo, k);
   return "";
 }
 let cityBusy = "", cityFail = {};
 async function lookupCity(la, lo, k){
   if (cityBusy === k) return; cityBusy = k;
-  let name = "";
+  let name = "", cc = "";
   try {
     // Free service made for websites (no key); OpenStreetMap as a backup
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
     const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=${lang}`, {signal: ctl.signal});
     clearTimeout(tm);
     const j = await r.json();
+    cc = j.countryCode || "";
     name = [...new Set([j.locality, j.city || j.principalSubdivision].filter(Boolean))].join(lang === "ar" || lang === "ur" ? "، " : ", ");
   } catch(_) {}
   if (!name) try {
     const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&lat=${la}&lon=${lo}`, {headers: {"Accept-Language": lang}});
     const j = await r.json(), a = (j && j.address) || {};
+    cc = cc || a.country_code || "";
     name = [...new Set([a.suburb || a.neighbourhood || a.quarter, a.city || a.town || a.village || a.county || a.state].filter(Boolean))].join(lang === "ar" || lang === "ur" ? "، " : ", ");
   } catch(_) {}
   cityBusy = "";
+  if (cc) { ccCache[ccKey(la, lo)] = cc.toUpperCase(); try { localStorage.setItem("ccCache", JSON.stringify(ccCache)); } catch(_){} }
+  else cityFail[k] = true;
   if (!name) { cityFail[k] = true; if (ptArgs) prayerTimes(...ptArgs); return; }
-  delete cityFail[k];
+  if (cc) delete cityFail[k];
   cityCache[k] = name;
   try { localStorage.setItem("cityCache", JSON.stringify(cityCache)); } catch(_){}
   if (ptArgs) prayerTimes(...ptArgs);
@@ -1720,14 +1716,12 @@ function prayerTimes(lat, lng, labelKey){
   for (const qb of [document.getElementById("goRajhi")]) if (qb) { const R = 6371, rad = x => x * Math.PI / 180, dLa = rad(lat - 24.7136), dLo = rad(lng - 46.6753);
     const km = 2 * R * Math.asin(Math.sqrt(Math.sin(dLa/2)**2 + Math.cos(rad(lat)) * Math.cos(rad(24.7136)) * Math.sin(dLo/2)**2));
     qb.hidden = !(labelKey === "byLoc" && km <= 70); qb.style.display = qb.hidden ? "none" : ""; }
-  const mlc = manualLoc(), CC_M = {SA:"UmmAlQura", YE:"UmmAlQura", EG:"Egyptian", SD:"Egyptian", LY:"Egyptian", SY:"Egyptian", LB:"Egyptian", JO:"Egyptian", PS:"Egyptian", IQ:"Egyptian",
-    AE:"Dubai", OM:"Dubai", KW:"Kuwait", BH:"Kuwait", QA:"Qatar", TR:"Turkey", PK:"Karachi", IN:"Karachi", BD:"Karachi", AF:"Karachi", IR:"Tehran",
-    SG:"Singapore", MY:"Singapore", ID:"Singapore", US:"NorthAmerica", CA:"NorthAmerica", FR:"France15", ...(window.AQ_CC || {})};
+  const mlc = manualLoc();
   // A city chosen by hand: the method of that city's country (not of the phone)
-  const mt0 = mlc && mlc.cc ? {m: CC_M[mlc.cc] || "MuslimWorldLeague", hanafi: mlc.cc === "PK"} : pickMethod(labelKey === "byLoc"), uc = userCalc();
+  const mt0 = mlc && mlc.cc ? {m: AQ_METHOD(mlc.cc, ""), hanafi: mlc.cc === "PK"} : pickMethod(labelKey === "byLoc"), uc = userCalc();
   const mt = uc.m ? {m: uc.m, hanafi: mt0.hanafi} : mt0;
   ptCountryM = mt0.m;
-  saudi = labelKey !== "byLoc" || deviceTZ() === "Asia/Riyadh";
+  saudi = labelKey !== "byLoc" || (placeCC() ? placeCC() === "SA" : deviceTZ() === "Asia/Riyadh");
   // Calendar export (section 14): same place as the prayer table
   $("calBtn").href = labelKey === "byLoc" ? `/cal/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}` : "/cal/";
   let params;

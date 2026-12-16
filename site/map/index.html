@@ -415,10 +415,6 @@ $("sf").addEventListener("submit", async e => {
 document.addEventListener("click", e => { if (!e.target.closest("#res,#sf")) $("res").hidden = true; });
 
 // ---------- Prayer times for any place (adhan and iqama, in that place's local time) ----------
-const TZ_METHOD = {"Asia/Riyadh":"UmmAlQura","Africa/Cairo":"Egyptian","Africa/Khartoum":"Egyptian","Africa/Tripoli":"Egyptian","Asia/Damascus":"Egyptian",
-  "Asia/Beirut":"Egyptian","Asia/Amman":"Egyptian","Asia/Gaza":"Egyptian","Asia/Hebron":"Egyptian","Asia/Baghdad":"Egyptian","Asia/Dubai":"Dubai","Asia/Muscat":"Dubai",
-  "Asia/Kuwait":"Kuwait","Asia/Bahrain":"Kuwait","Asia/Qatar":"Qatar","Europe/Istanbul":"Turkey","Asia/Karachi":"Karachi","Asia/Kolkata":"Karachi","Asia/Calcutta":"Karachi",
-  "Asia/Dhaka":"Karachi","Asia/Kabul":"Karachi","Asia/Tehran":"Tehran","Asia/Singapore":"Singapore","Asia/Kuala_Lumpur":"Singapore","Asia/Jakarta":"Singapore"};
 const METHOD_NAME = {UmmAlQura:"أم القرى / Umm Al-Qura", Egyptian:"Egyptian", Dubai:"Dubai", Kuwait:"Kuwait", Qatar:"Qatar", Turkey:"Diyanet", Karachi:"Karachi",
   Tehran:"Tehran", Singapore:"Singapore", NorthAmerica:"ISNA", MuslimWorldLeague:"Muslim World League"};
 const IQ_SA = {fajr:25, dhuhr:20, asr:20, maghrib:10, isha:20};
@@ -451,7 +447,7 @@ async function showTimes(lat, lng, title){
   // Time zone service down: Saudi Arabia is one zone
   if (!tz && lat >= 16.3 && lat <= 32.2 && lng >= 34.4 && lng <= 55.7 && !(lat > 29.3 && lng < 36.1)) tz = "Asia/Riyadh";
   const saudi = tz === "Asia/Riyadh";
-  const m = (window.AQ_TZ || {})[tz] || TZ_METHOD[tz] || (tz.startsWith("America/") ? "NorthAmerica" : "MuslimWorldLeague");
+  const m = AQ_METHOD("", tz);
   const params = adhan.CalculationMethod[m]();
   if (tz === "Asia/Karachi") params.madhab = adhan.Madhab.Hanafi;
   let userIq = {}; try { userIq = JSON.parse(localStorage.getItem("iq") || "{}") || {}; } catch(_){}
