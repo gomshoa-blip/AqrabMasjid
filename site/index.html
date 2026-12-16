@@ -96,6 +96,10 @@
   .sheet label{display:block;font-weight:700;margin:10px 0 4px}
   .sheet input,.sheet select,.sheet textarea{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
   .sheet textarea{min-height:64px;resize:vertical}
+  /* Close button of every window: top right, stays there while scrolling */
+  .sheet>.mx{float:right;position:sticky;top:0;z-index:5;width:44px;height:44px;margin:-8px -6px 4px 8px;padding:0;border:0;border-radius:50%;background:#EAF2EC;color:#0B3D2E;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .sheet>.mx svg{width:28px;height:28px}
+  #nearClose,#islamClose,#qrClose,#dkClose,#recClose,#radioClose,#cityCancel,#gmClose,#dkX,#carIosX{display:none!important}
   .sheet .two{display:flex;gap:8px;margin-top:14px}
   .sheet .two .big{flex:1;margin:0}
   .sheet .msg{margin:10px 0 0;font-weight:700;text-align:center;min-height:1.2em}
@@ -365,7 +369,9 @@
   .cNb{background:none;border:0;color:inherit;font-size:1.8rem;padding:0 12px;cursor:pointer}
   .cGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center;font-weight:400}
   .cGrid .wd{font-size:.72rem;opacity:.7;font-weight:700}
-  .cGrid .d{border-radius:10px;padding:4px 0;line-height:1.2}
+  /* Flex column + fixed smallest height: the day boxes can not shrink to thin lines (seen on iPhone) */
+  .cGrid .d{border-radius:10px;padding:4px 0;line-height:1.2;display:flex;flex-direction:column;align-items:center;min-height:46px}
+  .cGrid .d b,.cGrid .d i{flex:none;min-height:1.2em}
   .cGrid .d b{display:block;font-size:1rem}
   .cGrid .d i{font-style:normal;font-size:.72rem;opacity:.7}
   .cGrid .d.h1 i{color:#C9A227;opacity:1;font-weight:800}
@@ -2226,6 +2232,16 @@ $("cSw").onclick = () => { try { localStorage.setItem("calMain", calMainH() ? "g
 $("cPrev").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1, 12); drawCal(true); };
 $("cNext").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1, 12); drawCal(true); };
 setTimeout(() => { try { drawCal(); } catch(_){} }, 0);
+// iPhone sometimes lost the day numbers while the calendar was open: check, and draw the month again
+function calHeal(){
+  const g = $("cGrid"); if (!g || !g.offsetParent) return;
+  const b = g.querySelector(".d b"), r = document.createRange(); if (b) r.selectNodeContents(b);
+  if (b && b.textContent && r.getBoundingClientRect().height > 4) return;
+  g.style.display = "none"; g.textContent = ""; void g.offsetHeight; g.style.display = "";
+  drawCal(true);
+}
+setInterval(() => { if (!document.hidden) try { calHeal(); } catch(_){} }, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => { try { calHeal(); } catch(_){} }, 100); });
 function manualLoc(){ try { return JSON.parse(localStorage.getItem("manualLoc") || "null"); } catch(_) { return null; } }
 function locLine(){
   const ml = manualLoc(), ak = lang === "ar";
@@ -2300,6 +2316,14 @@ $("instTop").addEventListener("click", install);
   setTimeout(() => { document.body.appendChild(bar); track("install_tip_shown", {platform: inApp ? "app" : "ios"}); }, 4000);
 })();
 $("closeM").addEventListener("click", ()=> $("modal").hidden = true);
+// Every window gets the same close button at the top right (it presses the window's own close / cancel)
+document.querySelectorAll(".modal > .sheet").forEach(s => {
+  const m = s.parentNode, b = document.createElement("button");
+  b.type = "button"; b.className = "mx"; b.id = m.id + "X"; b.setAttribute("aria-label", "إغلاق · Close");
+  b.innerHTML = '<svg class="xc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>';
+  b.addEventListener("click", () => { const c = s.querySelector('[id$="Close"],[id$="Cancel"],#carIosX,#closeM'); if (c) c.click(); m.hidden = true; });
+  s.prepend(b);
+});
 $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").hidden = true; });
 // ---------- Prayer alerts (10 min before adhan, and at adhan) ----------
 function notifOK(){ return ("Notification" in window); }
