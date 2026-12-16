@@ -26,7 +26,7 @@ import androidx.core.graphics.drawable.IconCompat
 import com.aqrabmasjid.app.L
 import com.aqrabmasjid.app.LocationHelper
 import com.aqrabmasjid.app.Mosque
-import com.aqrabmasjid.app.MosqueRepo
+import com.aqrabmasjid.app.GooglePlaces
 import com.aqrabmasjid.app.Prefs
 import com.aqrabmasjid.app.R
 
@@ -57,7 +57,7 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
                 invalidate()
                 return@get
             }
-            MosqueRepo.nearby(carContext, loc.first, loc.second) { list ->
+            GooglePlaces.nearby(carContext, loc.first, loc.second) { list ->
                 // Mosques with no name on the map: show their street, so the rows are not all «مسجد»
                 CarNames.addStreets(carContext, list.orEmpty()) { named ->
                     loading = false
