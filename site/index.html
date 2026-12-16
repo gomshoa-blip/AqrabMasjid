@@ -680,6 +680,18 @@
   @media (max-height:760px){body #radioBar .rCtl{display:grid!important;margin-top:6px!important}.rBig{display:none}body #radioBar .rPlay{width:52px!important;height:52px!important}body #radioBar .rName{font-size:1.05rem!important;margin:2px 0!important}body #radioBar .rSt{min-height:38px!important;padding:4px!important;font-size:.92rem!important}body #radioBar .rNameRow{margin-top:0}}
   @media (max-height:700px){body #radioBar .rPlay{width:44px!important;height:44px!important}body #radioBar .rSt{min-height:34px!important;padding:2px 4px!important}body #radioBar .rName{font-size:.98rem!important;margin:0!important}body #radioBar{padding-top:6px!important;padding-bottom:6px!important}body #radioBar .rCtl{margin-top:4px!important}}
   @media (prefers-reduced-motion: reduce){#radioBar.st-live .rBig i{animation:none}}
+  /* 16 Dec 2026: compact radio card, no empty space: play button, then the name with the status under it; favorites in one row (same as Android) */
+  body #radioBar{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:12px!important;text-align:start}
+  body #radioBar .rNameRow{display:contents}
+  body #radioBar .rPlay{grid-column:1;grid-row:1/3;width:60px!important;height:60px!important;margin:2px}
+  body #radioBar .rName{grid-column:2/4;grid-row:1;align-self:end;text-align:start!important;margin:0!important;font-size:1.15rem!important;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body #radioBar .rHead{grid-column:2;grid-row:2;align-self:start;justify-content:flex-start;gap:8px;min-width:0}
+  body #radioBar .rStatus{background:none!important;padding:0;min-width:0;line-height:1.3}
+  body #radioBar .rBig{display:none}
+  body #radioBar .rNameRow .rBig:last-child{display:flex;grid-column:3;grid-row:2;height:20px;align-self:start}
+  body #radioBar .rCtl{grid-column:1/4;margin:10px 0 0!important}
+  body #radioBar .rRec{grid-column:1/4;margin:8px 0 0}
+  @media (max-height:760px){body #radioBar{padding:8px 12px!important}body #radioBar .rPlay{width:52px!important;height:52px!important}body #radioBar .rCtl{margin-top:6px!important}}
   /* Prayer times table: bigger rows with a gold line under each prayer */
   body #times .r{padding:16px 6px;font-size:1.2rem;border-radius:0;border-bottom:1.5px solid rgba(201,162,39,.45);align-items:center}
   body #times .r.h{padding:8px 6px 10px;font-size:.95rem;border-bottom:2.5px solid #C9A227}

@@ -1687,8 +1687,8 @@ class MainActivity : Activity() {
             pb.setBackgroundResource(R.drawable.bg_play_royal)
             pb.imageTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#0B3D2E"))
         }
-        // Sound waves on both sides move only while the radio plays
-        for (id in listOf(R.id.radioWaveL, R.id.radioWaveR)) findViewById<android.widget.ImageView>(id)?.let { w ->
+        // The sound wave moves only while the radio plays
+        findViewById<android.widget.ImageView>(R.id.radioWave)?.let { w ->
             val a = w.drawable as? android.graphics.drawable.AnimationDrawable
             w.alpha = if (live) 1f else 0.45f
             if (live) a?.start() else { a?.stop(); a?.selectDrawable(0) }
@@ -1726,9 +1726,6 @@ class MainActivity : Activity() {
             name.isNotEmpty() -> name
             else -> L.t("اختر إذاعة", "Choose a station")
         }
-        // Favorites label with the long-press hint
-        findViewById<TextView>(R.id.radioFavLabel)?.text =
-            L.t("المفضلة · اضغط مطولاً على أي إذاعة لإضافتها", "Favorites · long press any station to add it")
     }
 
     // ---- Radio clips: save the last 3 minutes, keep the last 5 ----
@@ -1978,8 +1975,8 @@ class MainActivity : Activity() {
         val t = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
-            minimumHeight = dp(if (small) 72 else 86)
-            setPadding(dp(6), dp(8), dp(6), dp(8))
+            minimumHeight = dp(if (small) 50 else 86)
+            val pv = dp(if (small) 4 else 8); setPadding(dp(6), pv, dp(6), pv)
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
                 if (small) {   // royal favorites: gold when chosen, dark with a gold line when not
@@ -2010,12 +2007,13 @@ class MainActivity : Activity() {
             textSize = 12f; maxLines = 2; gravity = android.view.Gravity.CENTER
             setTextColor(getColor(R.color.text_secondary))
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(2) })
-        if (live) t.addView(android.widget.ImageView(this).apply {   // moving wave on the station that plays
+        // Favorites (small) stay one size: the line above them already shows the status and the wave
+        if (live && !small) t.addView(android.widget.ImageView(this).apply {   // moving wave on the station that plays
             setImageResource(R.drawable.anim_wave)
             imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.station_sel_stroke))
             post { (drawable as? android.graphics.drawable.AnimationDrawable)?.start() }
         }, LinearLayout.LayoutParams(dp(54), dp(18)).also { it.topMargin = dp(4); it.gravity = android.view.Gravity.CENTER_HORIZONTAL })
-        else if (loading) t.addView(TextView(this).apply {
+        else if (loading && !small) t.addView(TextView(this).apply {
             text = L.t("جاري الاتصال", "Connecting"); textSize = 12f; gravity = android.view.Gravity.CENTER
             setTextColor(getColor(R.color.jami_gold)); setTypeface(typeface, android.graphics.Typeface.BOLD)
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
@@ -2037,7 +2035,7 @@ class MainActivity : Activity() {
             if (stn != null) slot.addView(stationTile(stn, cur, st, true), android.widget.FrameLayout.LayoutParams(-1, -2))
             else slot.addView(TextView(this).apply {   // empty place: tells how to add
                 text = L.t("أضف من «كل الخدمات»", "Add from All services")
-                textSize = 13f; gravity = android.view.Gravity.CENTER; minHeight = dp(84)
+                textSize = 13f; gravity = android.view.Gravity.CENTER; minHeight = dp(50)
                 setTextColor(Color.parseColor("#D9FFFFFF"))
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = dp(18).toFloat(); setStroke(dp(2), Color.parseColor("#80FFFFFF"), dp(6).toFloat(), dp(4).toFloat())
