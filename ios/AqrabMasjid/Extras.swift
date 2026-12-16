@@ -56,8 +56,6 @@ final class RadioPlayer: ObservableObject {
     static let stations: [Station] = [
         ("إذاعة القرآن الكريم – السعودية", "https://stream.radiojar.com/0tpy1h0kxtzuv"),
         ("إذاعة السنة – السعودية", "https://radiosunna.radioca.st/stream"),
-        ("أذكار الصباح", "https://backup.qurango.net/radio/athkar_sabah"),
-        ("أذكار المساء", "https://backup.qurango.net/radio/athkar_masa"),
         ("المختصر في تفسير القرآن", "https://backup.qurango.net/radio/mukhtasartafsir"),
         ("في ظلال السيرة النبوية", "https://backup.qurango.net/radio/fi_zilal_alsiyra"),
         ("قصص الأنبياء", "https://backup.qurango.net/radio/alanbiya"),
@@ -142,8 +140,9 @@ struct AdhkarView: View {
     @State private var left: [Int: Int] = [:]
     @State private var player: AVPlayer?
     private static let titles = ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "دعاء الركوب", "أذكار النوم"]
-    /// Recordings: morning / evening (MP3Quran adhkar radios), after prayer and riding (Hisn Al-Muslim)
-    private static let audio = ["https://backup.qurango.net/radio/athkar_sabah", "https://backup.qurango.net/radio/athkar_masa",
+    /// Recordings: morning / evening (IslamHouse, full recordings), after prayer and riding (Hisn Al-Muslim)
+    private static let audio = ["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlSba7.mp3",
+        "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlMsa.mp3",
         "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3", "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3", "https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3"]
     private var list: [Dhikr] { [AdhkarData.morning, AdhkarData.evening, AdhkarData.afterPrayer, AdhkarData.riding, AdhkarData.sleep][min(max(tab, 0), 4)] }
 
@@ -152,11 +151,7 @@ struct AdhkarView: View {
             ScrollView {
                 VStack(spacing: 10) {
                     Button {
-                        if let p = player { p.pause(); player = nil }
-                        else if let u = URL(string: Self.audio[min(max(tab, 0), 4)]) {
-                            try? AVAudioSession.sharedInstance().setCategory(.playback); try? AVAudioSession.sharedInstance().setActive(true)
-                            let p = AVPlayer(url: u); player = p; p.play()
-                        }
+                        if let p = player { p.pause(); player = nil } else { listen() }
                     } label: {
                         Text(player == nil ? "استمع للأذكار" : "إيقاف الاستماع").font(.clear(19))
                             .foregroundColor(player == nil ? .royalGreen : .royalCream)
@@ -187,9 +182,19 @@ struct AdhkarView: View {
             .background(Color.brandBg.ignoresSafeArea())
             .navigationTitle(Self.titles[min(max(tab, 0), 4)]).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button { player?.pause(); player = nil; dismiss() } label: { Image(systemName: "xmark.circle.fill") } } }
+            .onAppear { if tab == 3, player == nil { listen() } }   // riding dua plays at once
+            .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { n in
+                if let it = n.object as? AVPlayerItem, it === player?.currentItem { player = nil }
+            }
             .onDisappear { player?.pause(); player = nil }
         }
         .environment(\.layoutDirection, .rightToLeft)
+    }
+
+    private func listen() {
+        guard let u = URL(string: Self.audio[min(max(tab, 0), 4)]) else { return }
+        try? AVAudioSession.sharedInstance().setCategory(.playback); try? AVAudioSession.sharedInstance().setActive(true)
+        let p = AVPlayer(url: u); player = p; p.play()
     }
 }
 

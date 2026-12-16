@@ -90,10 +90,15 @@ class RadioCarService : MediaLibraryService() {
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(st.label)
-                    .setArtist(L.t("بث مباشر", "Live"))
+                    .setArtist(if (RadioService.isRecording(st.id)) L.t("أقرب مسجد", "Aqrab Masjid") else L.t("بث مباشر", "Live"))
                     .setIsBrowsable(false)
                     .setIsPlayable(true)
-                    .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+                    .setMediaType(if (RadioService.isRecording(st.id)) MediaMetadata.MEDIA_TYPE_MUSIC else MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+                    // Two titled groups on the car screen: radio stations, then adhkar recordings
+                    .setExtras(android.os.Bundle().apply {
+                        putString("android.media.browse.CONTENT_STYLE_GROUP_TITLE_HINT",
+                            if (RadioService.isRecording(st.id)) L.t("الأذكار", "Adhkar") else L.t("الإذاعات", "Radio"))
+                    })
                     .setArtworkUri(Uri.parse("android.resource://$packageName/${R.mipmap.ic_launcher}"))
                     .build()
             )
@@ -122,7 +127,7 @@ class RadioCarService : MediaLibraryService() {
             session: MediaLibrarySession, browser: MediaSession.ControllerInfo, parentId: String,
             page: Int, pageSize: Int, params: LibraryParams?
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-            val list = if (parentId == ROOT) RadioService.STATIONS.map { item(it) } else emptyList()
+            val list = if (parentId == ROOT) (RadioService.STATIONS + RadioService.ADHKAR).map { item(it) } else emptyList()
             return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.copyOf(list), params))
         }
 

@@ -2788,7 +2788,8 @@ const DK = {
   "الركوب":[["بسم الله، والحمد لله، سبحان الذي سخر لنا هذا وما كنا له مقرنين، وإنا إلى ربنا لمنقلبون. الحمد لله، الحمد لله، الحمد لله، الله أكبر، الله أكبر، الله أكبر، سبحانك اللهم إني ظلمت نفسي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت",1]]
 };
 const DK_T = {"الصباح":["أذكار الصباح","Morning adhkar"],"المساء":["أذكار المساء","Evening adhkar"],"بعد الصلاة":["أذكار بعد الصلاة","Adhkar after prayer"],"الركوب":["دعاء الركوب","Riding dua"],"النوم":["أذكار النوم","Sleep adhkar"]};
-const DK_A = {"الصباح":"https://backup.qurango.net/radio/athkar_sabah","المساء":"https://backup.qurango.net/radio/athkar_masa",
+// Morning / evening: full recordings (IslamHouse) that start from the first dhikr; second link = backup
+const DK_A = {"الصباح":["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlSba7.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlSba7.mp3"],"المساء":["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlMsa.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlMsa.mp3"],
   "بعد الصلاة":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3","الركوب":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3","النوم":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3"};
 let dkCur = "الصباح";
 function dkPlayTxt(){ const on = !$("dkAudio").paused; $("dkPlay").textContent = (on ? X("إيقاف الاستماع", "Stop listening") : X("استمع للأذكار", "Listen")); $("dkPlay").classList.toggle("on", on); }
@@ -2807,14 +2808,21 @@ function dkShow(name){
     show(); c.appendChild(p); c.appendChild(k); box.appendChild(c);
   });
 }
-document.querySelectorAll("[data-dk]").forEach(b => b.addEventListener("click", () => { dkShow(b.dataset.dk); $("dkModal").hidden = false; track("adhkar_open_" + b.dataset.dk); }));
-$("dkPlay").addEventListener("click", () => {
+document.querySelectorAll("[data-dk]").forEach(b => b.addEventListener("click", () => { dkShow(b.dataset.dk); $("dkModal").hidden = false; track("adhkar_open_" + b.dataset.dk);
+  if (b.dataset.dk === "الركوب" && $("dkAudio").paused) dkListen(); }));   // riding dua plays at once
+$("dkPlay").addEventListener("click", dkListen);
+function dkListen(){
   const au = $("dkAudio");
   if (!au.paused) { dkStop(); return; }
   try { if (radioOn !== null) radioClose(); } catch(_){}
-  au.src = DK_A[dkCur]; au.play().then(dkPlayTxt).catch(() => { toast(X("تعذر التشغيل. تأكد من الإنترنت", "Could not play. Check the internet")); dkPlayTxt(); });
+  const name = dkCur, links = [].concat(DK_A[name]);
+  const go = i => { au.src = links[i]; au.play().then(dkPlayTxt).catch(e => {
+    if ((e && e.name === "AbortError") || dkCur !== name || $("dkModal").hidden) return;   // closed or changed by the user
+    if (i + 1 < links.length) return go(i + 1);
+    toast(X("تعذر التشغيل. تأكد من الإنترنت", "Could not play. Check the internet")); dkPlayTxt(); }); };
+  go(0);
   track("adhkar_listen");
-});
+}
 $("dkAudio").addEventListener("ended", dkPlayTxt); $("dkAudio").addEventListener("pause", dkPlayTxt);
 $("adhkarBtn").addEventListener("click", () => {
   const h = new Date().getHours();
@@ -2849,7 +2857,6 @@ function apply(){
 //   idle (selected, not started) · connecting · live (audio is arriving) · lost (stream stopped, retrying) · error
 // "live" is set only when audio.currentTime keeps moving, so the wave shows only while sound really arrives.
 const RADIOS = [{k:"radioQ", url:"https://stream.radiojar.com/0tpy1h0kxtzuv", alt:["https://stream.radiojar.com/4wqre23fytzuv", "http://stream.radiojar.com/0tpy1h0kxtzuv"]}, {k:"radioS", url:"https://radiosunna.radioca.st/stream"},
-  {k:"rSabah", url:"https://backup.qurango.net/radio/athkar_sabah"}, {k:"rMasa", url:"https://backup.qurango.net/radio/athkar_masa"},
   {k:"rUrdu", url:"https://backup.qurango.net/radio/translation_quran_urdu_basit"}, {k:"rEs", url:"https://backup.qurango.net/radio/translation_quran_spanish_afs"}, {k:"rFr", url:"https://backup.qurango.net/radio/translation_quran_french"},
   {k:"rSiyra", url:"https://backup.qurango.net/radio/fi_zilal_alsiyra"}, {k:"rAnbiya", url:"https://backup.qurango.net/radio/alanbiya"}, {k:"rMukh", url:"https://backup.qurango.net/radio/mukhtasartafsir"}];
 // Station name in the page language (new stations may have only Arabic and English names)
@@ -2858,6 +2865,14 @@ const R_PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="tru
 const R_PAUSE = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5" fill="currentColor"/></svg>';
 const R_STALL = 3500, R_SLOW = 7000, R_TIMEOUT = 25000, R_RETRY_TIMEOUT = 12000, R_MAX_TRY = 6;
 let radioOn = null;                       // station index while the user wants sound, else null
+// 16 Dec 2026: the two adhkar stations (2, 3) left the list: move the saved numbers once
+try { if (localStorage.getItem("radioList") !== "2") {
+  const mv = i => i < 2 ? i : i < 4 ? -1 : i - 2;
+  const s = localStorage.getItem("radioSel"); if (s !== null) localStorage.setItem("radioSel", Math.max(0, mv(+s || 0)));
+  const f = JSON.parse(localStorage.getItem("radioFav") || "null");
+  if (Array.isArray(f)) { const g = f.map(mv).filter(i => i >= 0); for (const d of [0, 1]) if (g.length < 2 && !g.includes(d)) g.push(d); localStorage.setItem("radioFav", JSON.stringify(g)); }
+  localStorage.setItem("radioList", "2");
+} } catch(_){}
 let radioSel = 0; try { radioSel = +(localStorage.getItem("radioSel") || 0) || 0; } catch(_){}
 let radioFav = [0, 1]; try { const f = JSON.parse(localStorage.getItem("radioFav") || "null"); if (Array.isArray(f) && f.length >= 2) { const g = f.slice(0, 2); if (g[0] !== g[1] && g.every(i => Number.isInteger(i) && i >= 0 && i < RADIOS.length)) radioFav = g; } } catch(_){}
 if (!RADIOS[radioSel]) radioSel = 0;
@@ -2870,14 +2885,14 @@ function drawRadioBar(){
   bar.className = "rBar st-" + rState;
   $("rName").textContent = rLabel(t, RADIOS[sel].k);
   $("rPrev").textContent = "‹"; $("rNext").textContent = "›";   // mirrored by the browser in Arabic/Urdu
-  const ICON = ["📖","🕌","🌅","🌙","🌍","🌍","🌍","📜","🐪","📚"];
+  const ICON = ["📖","🕌","🌍","🌍","🌍","📜","🐪","📚"];
   // Simple list: favorites first (with a star), each row has its own play / stop
   const order = [...radioFav.filter(i => RADIOS[i]), ...RADIOS.map((_, i) => i).filter(i => !radioFav.includes(i))];
   const lk = lang + "|" + rState + "|" + radioOn + "|" + radioFav.join(",");
   if ($("rList").dataset.k !== lk) {
     $("rList").dataset.k = lk;
-    const RGRP = [["q", X("القرآن الكريم", "Holy Quran"), [0, 10]], ["t", X("التفسير والسنة والسيرة", "Tafsir, Sunnah and Seerah"), [9, 1, 7, 8]],
-      ["a", X("الأذكار", "Adhkar"), [2, 3]], ["l", X("ترجمات معاني القرآن", "Quran translations"), [4, 5, 6]]];
+    const RGRP = [["q", X("القرآن الكريم", "Holy Quran"), [0]], ["t", X("التفسير والسنة والسيرة", "Tafsir, Sunnah and Seerah"), [7, 1, 5, 6]],
+      ["l", X("ترجمات معاني القرآن", "Quran translations"), [2, 3, 4]]];
     const seen = new Set(), grpOf = i => RGRP.find(g => g[2].includes(i));
     const byType = RGRP.flatMap(g => g[2]).filter(i => RADIOS[i]).concat(RADIOS.map((_, i) => i).filter(i => !RGRP.some(g => g[2].includes(i))));
     $("rList").innerHTML = byType.map(i => {
@@ -3122,7 +3137,7 @@ function recDraw(){
   $("recNote").textContent = X("آخر 5 تسجيلات – محفوظة في جوالك فقط (10 دقائق كحد أقصى)", "Last 5 clips – saved on your phone only (10 min max)");
   const t = L(), box = $("recList");
   if (!recClips.length) { box.innerHTML = `<div class="msg">${X("لا توجد تسجيلات. شغّل الإذاعة ثم اضغط «تسجيل».", "No clips. Play the radio, then press Record.")}</div>`; return; }
-  box.innerHTML = recClips.map(c => { const r = RADIOS.find(x => x.k === c.st), d = new Date(c.t);
+  box.innerHTML = recClips.map(c => { const r = RADIOS.find(x => x.k === c.st) || (T.ar[c.st] ? {k: c.st} : null), d = new Date(c.t);
     return `<div class="recRow"><b>${r ? rLabel(t, r.k) : X("إذاعة", "Radio")}<small>${d.toLocaleDateString("en-GB")} ${d.toTimeString().slice(0,5)} · ${X("المدة ", "Length ")}${mmssR(c.d)}</small></b>`
       + `<button type="button" class="p" data-p="${c.n}">${recPlayN === c.n ? X("إيقاف", "Stop") : X("تشغيل", "Play")}</button>`
       + (recShare ? `<button type="button" data-s="${c.n}">${X("مشاركة", "Share")}</button>` : "")
