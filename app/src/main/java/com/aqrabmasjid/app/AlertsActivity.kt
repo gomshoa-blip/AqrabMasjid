@@ -163,7 +163,7 @@ class AlertsActivity : Activity() {
             setBackgroundResource(R.drawable.bg_card_white)
             setPadding(dp(14), dp(12), dp(14), dp(8))
         }
-        card.addView(text(L.t("⌚ الساعة الذكية", "⌚ Smart watch"), 19f, R.color.title_text, true))
+        card.addView(text(L.t("الساعة الذكية", "⌚ Smart watch"), 19f, R.color.title_text, true))
         card.addView(text(L.t("اهتزاز صامت بدون صوت في الساعة المربوطة بالجوال: اهتزاز طويل عند دخول الوقت، واهتزاز قصير قبل الإقامة. يعمل مع Wear OS وساعات سامسونج وهواوي وغيرها. لازم تسمح بإشعارات «أقرب مسجد» في تطبيق الساعة على الجوال.",
             "Silent vibration on the watch paired with your phone: a long buzz at prayer time, a short buzz before iqama. Works with Wear OS, Galaxy Watch, Huawei and others. Allow \"Aqrab Masjid\" notifications in your watch app on the phone."),
             13f, R.color.text_hint, false).apply { setPadding(0, 0, 0, dp(6)) })
