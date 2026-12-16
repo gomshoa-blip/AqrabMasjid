@@ -369,7 +369,9 @@
   .cNb{background:none;border:0;color:inherit;font-size:1.8rem;padding:0 12px;cursor:pointer}
   .cGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center;font-weight:400}
   .cGrid .wd{font-size:.72rem;opacity:.7;font-weight:700}
-  .cGrid .d{border-radius:10px;padding:4px 0;line-height:1.2}
+  /* Flex column + fixed smallest height: the day boxes can not shrink to thin lines (seen on iPhone) */
+  .cGrid .d{border-radius:10px;padding:4px 0;line-height:1.2;display:flex;flex-direction:column;align-items:center;min-height:46px}
+  .cGrid .d b,.cGrid .d i{flex:none;min-height:1.2em}
   .cGrid .d b{display:block;font-size:1rem}
   .cGrid .d i{font-style:normal;font-size:.72rem;opacity:.7}
   .cGrid .d.h1 i{color:#C9A227;opacity:1;font-weight:800}
@@ -2222,6 +2224,16 @@ $("cSw").onclick = () => { try { localStorage.setItem("calMain", calMainH() ? "g
 $("cPrev").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1, 12); drawCal(true); };
 $("cNext").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1, 12); drawCal(true); };
 setTimeout(() => { try { drawCal(); } catch(_){} }, 0);
+// iPhone sometimes lost the day numbers while the calendar was open: check, and draw the month again
+function calHeal(){
+  const g = $("cGrid"); if (!g || !g.offsetParent) return;
+  const b = g.querySelector(".d b"), r = document.createRange(); if (b) r.selectNodeContents(b);
+  if (b && b.textContent && r.getBoundingClientRect().height > 4) return;
+  g.style.display = "none"; g.textContent = ""; void g.offsetHeight; g.style.display = "";
+  drawCal(true);
+}
+setInterval(() => { if (!document.hidden) try { calHeal(); } catch(_){} }, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => { try { calHeal(); } catch(_){} }, 100); });
 function manualLoc(){ try { return JSON.parse(localStorage.getItem("manualLoc") || "null"); } catch(_) { return null; } }
 function locLine(){
   const ml = manualLoc(), ak = lang === "ar";
