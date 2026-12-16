@@ -332,6 +332,8 @@
   #nav button.on .ni::before,#nav button.on .ni::after{background:var(--gold);border-color:var(--gold)}
   #nav button.on .ni{color:#fff}
   #nav button.on{background:transparent}#nav button.on small{color:var(--green)}
+  #nav #bHide{flex:1.25}#nav #bHide.on .sl{display:none}   /* hide / show the ayahs */
+  @media(max-width:350px){#nav{gap:2px;padding-left:3px;padding-right:3px}#nav button small{font-size:11.5px}}
   /* "المزيد" window: clean cards */
   #opts .card{padding:12px 12px 16px;background:var(--panel)}
   #opts .mhd{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px}
@@ -517,6 +519,7 @@
   <button id="bPlay"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><small>التلاوة</small></button>
   <button id="bMicN" hidden style="display:none"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><small>صحّح تلاوتي</small></button>
   <button id="bMarks"><span class="ni"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/><path d="M12 7.2l1 1.8 2-.3-1.2 1.6 1.2 1.6-2-.3-1 1.8-1-1.8-2 .3 1.2-1.6L9 8.7l2 .3z"/></svg></span><small>علاماتي</small></button>
+  <button id="bHide" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="sl" d="M4.5 4.5l15 15"/></svg></span><small id="bHideT">إخفاء الآيات</small></button>
   <button id="bOpts"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><small>المزيد</small></button>
 </div>
 <div id="bind"><div class="spine"></div><div class="edges"></div></div>
@@ -2273,7 +2276,11 @@ function byAyah(){ const by = {}; const sh = $("sheet"); if (sh) sh.querySelecto
 let memoOn = store.get("qmemo", "0") === "1", memoP = 0;
 const memoSeen = new Set();
 const memoTxt = () => memoOn ? "🙈 إخفاء الآيات للحفظ: نعم (اضغط الآية لإظهارها)" : "🙈 إخفاء الآيات للحفظ: لا";
-function memoBtn(){ $("bMemo").textContent = memoTxt(); }
+function memoBtn(){
+  $("bMemo").textContent = memoTxt();
+  $("bHide").classList.toggle("on", memoOn); $("bHide").setAttribute("aria-pressed", memoOn);
+  $("bHideT").textContent = memoOn ? "إظهار الآيات" : "إخفاء الآيات";
+}
 function memoDraw(){
   if (memoP !== page) { memoP = page; memoSeen.clear(); }
   const by = byAyah();
@@ -2284,6 +2291,7 @@ $("bMemo").onclick = () => {
   memoOn = !memoOn; memoSeen.clear(); store.set("qmemo", memoOn ? "1" : "0"); memoBtn(); memoDraw();
   $("opts").hidden = true; toast(memoOn ? "🙈 الآيات مخفية: اضغط على الآية لإظهارها" : "👁 ظهرت الآيات");
 };
+$("bHide").onclick = () => $("bMemo").onclick();   // same switch, on the main bar
 $("bFlip").onclick = () => { flipMode = {slide: "vert", vert: "flip", flip: "slide"}[flipMode] || "slide"; store.set("qflip", flipMode); flipBtn(); };
 
 // My notes on ayahs (saved on this phone only)
