@@ -14,8 +14,8 @@ class WidgetShot : Activity() {
         fun mini(l: Int) = call("counterViews", this, l, R.id.mRoot, R.id.mLabel, R.id.mName, R.id.mChrono, R.id.mTime)
         fun row(vararg v: Triple<RemoteViews, Int, Int>) { val r = LinearLayout(this); r.gravity = Gravity.CENTER; for ((x, w, h) in v) { val f = FrameLayout(this); f.addView(x.apply(applicationContext, f), FrameLayout.LayoutParams(-1, -1)); r.addView(f, LinearLayout.LayoutParams((w*d).toInt(), (h*d).toInt()).also { it.setMargins(8, 10, 8, 10) }) }; root.addView(r) }
         row(Triple(mini(R.layout.widget_mini), 165, 170), Triple(P.radioViews(this, R.layout.widget_radio_small), 165, 170))
-        row(Triple(call("stripViews", this), 342, 186))
-        row(Triple(mini(R.layout.widget_mini_wide), 342, 186))
-        row(Triple(P.radioViews(this, R.layout.widget_radio), 342, 150))
+        row(Triple(call("stripViews", this), 342, 170))
+        row(Triple(mini(R.layout.widget_mini_wide), 342, 170))
+        row(Triple(P.radioViews(this, R.layout.widget_radio), 342, 110))
     }
 }
