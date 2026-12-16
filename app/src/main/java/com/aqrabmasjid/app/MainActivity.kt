@@ -2975,6 +2975,7 @@ class MainActivity : Activity() {
             Tour.Step({ head("الباقيات الصالحات", "Al-Baqiyat As-Salihat") }, true),
             Tour.Step({ head("القرآن الكريم", "Holy Quran") }, true),
             Tour.Step({ head("أوقات الصلاة", "Prayer times") }, true),
+            Tour.Step({ head("الإعدادات والتنبيهات", "Settings and alerts") }, true),
             Tour.Step({ head("تواصل معنا", "Contact us") }, true),
             Tour.Step({ null }, false))
         Ga.ev(this, "main", "tour", "start")
