@@ -44,7 +44,7 @@ class PrayerScreen(carContext: CarContext) : Screen(carContext), DefaultLifecycl
     }
 
     private fun openMosques() {
-        // The mosques map is the main screen under this one
+        // The mosques list is the main screen under this one
         screenManager.pop()
     }
 

@@ -123,9 +123,9 @@ class AdhkarActivity : Activity() {
         }
         root.addView(LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            addView(View(this@AdhkarActivity), LinearLayout.LayoutParams(dp(50), 1))   // keeps the title in the middle
+            addView(close, LinearLayout.LayoutParams(dp(50), LinearLayout.LayoutParams.WRAP_CONTENT))   // first = right (the page is always right to left)
             addView(head, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(close, LinearLayout.LayoutParams(dp(50), LinearLayout.LayoutParams.WRAP_CONTENT))
+            addView(View(this@AdhkarActivity), LinearLayout.LayoutParams(dp(50), 1))   // keeps the title in the middle
         })
 
         // Listen to the recording of this group
