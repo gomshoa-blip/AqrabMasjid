@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 24dp white circle with a clear 3dp edge (an <inset> would move the track under it) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#FFFFFF" /><stroke android:width="6dp" android:color="#00FFFFFF" /><size android:width="30dp" android:height="30dp" />
+</shape>

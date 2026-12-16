@@ -96,6 +96,10 @@
   .sheet label{display:block;font-weight:700;margin:10px 0 4px}
   .sheet input,.sheet select,.sheet textarea{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
   .sheet textarea{min-height:64px;resize:vertical}
+  /* Close button of every window: top right, stays there while scrolling */
+  .sheet>.mx{float:right;position:sticky;top:0;z-index:5;width:44px;height:44px;margin:-8px -6px 4px 8px;padding:0;border:0;border-radius:50%;background:#EAF2EC;color:#0B3D2E;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .sheet>.mx svg{width:28px;height:28px}
+  #nearClose,#islamClose,#qrClose,#dkClose,#recClose,#radioClose,#cityCancel,#gmClose,#dkX,#carIosX{display:none!important}
   .sheet .two{display:flex;gap:8px;margin-top:14px}
   .sheet .two .big{flex:1;margin:0}
   .sheet .msg{margin:10px 0 0;font-weight:700;text-align:center;min-height:1.2em}
@@ -365,7 +369,9 @@
   .cNb{background:none;border:0;color:inherit;font-size:1.8rem;padding:0 12px;cursor:pointer}
   .cGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center;font-weight:400}
   .cGrid .wd{font-size:.72rem;opacity:.7;font-weight:700}
-  .cGrid .d{border-radius:10px;padding:4px 0;line-height:1.2}
+  /* Flex column + fixed smallest height: the day boxes can not shrink to thin lines (seen on iPhone) */
+  .cGrid .d{border-radius:10px;padding:4px 0;line-height:1.2;display:flex;flex-direction:column;align-items:center;min-height:46px}
+  .cGrid .d b,.cGrid .d i{flex:none;min-height:1.2em}
   .cGrid .d b{display:block;font-size:1rem}
   .cGrid .d i{font-style:normal;font-size:.72rem;opacity:.7}
   .cGrid .d.h1 i{color:#C9A227;opacity:1;font-weight:800}
@@ -658,6 +664,14 @@
   .cd3.red{background:rgba(170,20,30,.18);border-color:#FF5A5F}.cd3.red span,.cd3.red b{color:#FF4D4F}
   .cd3:empty,.cd3.off{display:none}
   #hero.need .prow3,#hero.need .cd3,#hero.need .tag3{display:none}
+  /* 16 Dec 2026: the prayer card takes the free space (same as Android), so no empty area stays under the services button */
+  body .carPanel .pcard3{flex:1 0 auto;justify-content:space-evenly}
+  body .carPanel{height:auto;min-height:calc(100dvh - var(--soonH,0px))}
+  @media (max-height:700px){.pcard3{gap:6px;padding-block:8px}}
+  body .carPanel .wrap2{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  body #acc{margin-top:4px}
+  @media (min-height:800px){.pcard3{gap:8px}.tag3{font-size:1.1rem!important}.cd3{padding-block:11px}.cd3 span{font-size:1.2rem!important}.cd3 b{font-size:1.95rem!important}}
+  @media (min-width:700px) and (min-height:900px){.prow3 .pn{font-size:5.3rem!important}.ptm3{font-size:4.6rem!important}.psep3{height:120px}.tag3{font-size:1.5rem!important}.cd3 span{font-size:1.6rem!important}.cd3 b{font-size:2.8rem!important}}
   /* Temperature next to each prayer: a clear small pill, not faint text */
   #times .wT{display:inline-block;font:800 .78rem "Tajawal",sans-serif!important;opacity:1!important;color:#7A5B00!important;background:#F6E7B0;border:1px solid #D9B648;border-radius:999px;padding:1px 7px;margin-inline-start:6px;vertical-align:middle;line-height:1.5}
   /* The open card's title stays fixed at the top while you scroll, so one tap closes it */
@@ -765,9 +779,79 @@
   @media (min-width:900px){.wrap{max-width:760px}}
   @media (max-width:360px){body{font-size:14px}.wrap{padding:8px}}
   @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-.psG{font-weight:800;font-size:17px;margin:20px 4px 8px;color:var(--title,#0B3D2E)}
+  /* ===== Settings and alerts page (Dec 2026): one icon family, sky path of the 5 prayers, one day line per prayer ===== */
+  #acc>#setSec.fold.fold{--s7t:#12261D;--s7m:#54635B;--s7b:#fff;--s7l:#EAE2CC;--s7k:#0F6B4F;--s7f:#F3EFE2;padding:22px 10px 18px}
+  @media (prefers-color-scheme: dark){#acc>#setSec.fold.fold{--s7t:#F1F5F2;--s7m:#A9B7AF;--s7b:#18211D;--s7l:#2A3730;--s7k:#2E9C76;--s7f:#222E28;background:#0E1512}}
+  .s7{color:var(--s7t);font-weight:500}
+  .s7 b{font-weight:800}.s7 small{display:block;font-size:.84rem;font-weight:500;color:var(--s7m);line-height:1.5}
+  .s7 [hidden]{display:none!important}
+  .s7 button,.s7 select{font-family:inherit}
+  .s7 :focus-visible{outline:2px solid #C9A227;outline-offset:2px}
+  .s7h{margin:24px 8px 8px;font:800 1rem/1.4 "Tajawal",sans-serif!important;color:var(--s7m)}
+  .s7g{background:var(--s7b);border-radius:20px;margin-top:12px;overflow:hidden;box-shadow:0 1px 2px rgba(20,50,38,.06),0 6px 18px rgba(20,50,38,.05)}
+  .s7h+.s7g{margin-top:0}
+  .s7r{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:64px;padding:10px 14px;border:0;background:none;color:inherit;font-size:1rem;text-align:start;text-decoration:none;cursor:pointer;position:relative}
+  .s7r+.s7r::before,#alExtra+.s7r::before{content:"";position:absolute;top:0;inset-inline:66px 14px;height:1px;background:var(--s7l)}
+  button.s7r:active,a.s7r:active{background:var(--s7f)}
+  .s7tx{flex:1;min-width:0;line-height:1.45}.s7tx b{display:block}
+  .s7i{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#F6D98A;background:linear-gradient(155deg,#16805F,#0A4434);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+  .s7i svg{width:23px;height:23px;display:block}
+  .s7 .ln7{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.s7 .fl7{fill:currentColor;opacity:.26}
+  .s7c{flex:none;width:9px;height:9px;border:solid var(--s7m);border-width:0 0 2px 2px;transform:rotate(45deg);opacity:.75}
+  .s7s{-webkit-appearance:none;appearance:none;flex:none;max-width:56%;min-height:40px;padding:4px 14px;border:0;border-radius:12px;background:var(--s7f);color:var(--s7t);font-weight:800;font-size:.95rem;text-align:center;text-align-last:center;cursor:pointer}
+  .s7n{margin:8px 10px 0;font-size:.84rem;line-height:1.7;color:var(--s7m)}
+  .s7sw{-webkit-appearance:none;appearance:none;flex:none;position:relative;box-sizing:border-box;width:50px;height:30px;margin:0;padding:0;border:0;border-radius:15px;background:#8B9690;cursor:pointer;transition:background .25s}
+  .s7sw::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:inset-inline-start .28s cubic-bezier(.3,1.5,.5,1),width .15s}
+  .s7sw::after{content:"";position:absolute;inset:-8px -4px}
+  .s7sw:active::before{width:28px}
+  .s7sw:checked,.s7sw[aria-checked="true"]{background:var(--s7k)}
+  .s7sw:checked::before,.s7sw[aria-checked="true"]::before{inset-inline-start:23px}
+  /* Top panel: main switch and the path of the day */
+  .s7hero{border-radius:24px;padding:14px 12px 12px;color:#fff;background:radial-gradient(120% 90% at 50% 118%,#1B8A67 0,#0D5440 48%,#08352A 100%)}
+  .s7hero .s7i{background:rgba(255,255,255,.12)}
+  .s7top{display:flex;align-items:center;gap:12px;padding:0 4px}
+  .s7top b{font-size:1.15rem}.s7hero small{color:#CFE3D9}
+  .s7hero .s7sw{background:rgba(255,255,255,.28)}.s7hero .s7sw[aria-checked="true"]{background:#E5B94A}
+  .s7hero.on .s7top .s7i{color:#FFE08A}.s7hero.ring .s7top .s7i svg{animation:s7ring .7s ease;transform-origin:50% 10%}
+  @keyframes s7ring{20%{transform:rotate(14deg)}45%{transform:rotate(-11deg)}70%{transform:rotate(6deg)}}
+  .s7sky{position:relative;margin-top:14px;padding-top:2px}
+  .s7sky>svg{position:absolute;inset:0 0 auto;width:100%;height:62px;overflow:visible}
+  .s7sky path{vector-effect:non-scaling-stroke;fill:none;stroke-width:2;stroke-linecap:round}
+  .s7sky .a0{stroke:rgba(255,255,255,.22)}.s7sky .a1{stroke:#F2CB63}#s7Arc{clip-path:inset(-9px 0 -9px 90%);transition:clip-path .9s ease}
+  .s7tabs{position:relative;display:grid;grid-template-columns:repeat(5,1fr)}
+  .s7tab{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0 0 4px;border:0;background:none;color:#fff;font-size:.95rem;font-weight:800;cursor:pointer}
+  .s7tab small{font-size:.78rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .s7tab i{display:grid;place-items:center;width:42px;height:42px;margin-top:var(--y);margin-bottom:calc(24px - var(--y));border-radius:50%;background:#0D4A39;box-shadow:0 0 0 1.5px rgba(255,255,255,.28);color:#DCEBE3;transition:background .25s,color .25s,transform .28s cubic-bezier(.3,1.5,.5,1)}
+  .s7tab i svg{width:24px;height:24px}
+  .s7tab.nx i{box-shadow:0 0 0 2px #F2CB63}
+  .s7tab[aria-selected="true"] i{background:linear-gradient(160deg,#FFE9A8,#E5B94A);color:#0A3B2D;transform:scale(1.12);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+  .s7tab[aria-selected="true"]{color:#FFE7A0}.s7tab[aria-selected="true"] small{color:#FFE7A0}
+  .s7hero:not(.on) .s7sky{display:none}
+  /* Day line of the chosen prayer: countdown, before, adhan, after, iqama */
+  .s7day{padding:14px 14px 12px}
+  .s7dh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 6px;font-size:1.15rem}.s7dh small{font-size:.88rem}
+  .s7d{display:flex;align-items:center;gap:10px;min-height:62px;position:relative}
+  .s7d .dot{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--s7f);color:var(--s7m);position:relative;z-index:1;transition:background .25s,color .25s}
+  .s7d .dot svg{width:20px;height:20px}
+  .s7d:not(:last-of-type)::after{content:"";position:absolute;inset-inline-start:16px;top:50%;height:100%;width:2px;background:var(--s7l)}
+  .s7d.on .dot{background:var(--s7k);color:#fff}.s7d.ad.on .dot{background:#E5B94A;color:#0A3B2D}
+  .s7d .s7tx{display:flex;flex-direction:column;align-items:flex-start}
+  .s7d .t{font-weight:500;font-size:.86rem;color:var(--s7m);margin:0 7px;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+  html:not([lang="ar"]):not([lang="ur"]):not([lang="fa"]) :is(.s7d .t,.s7 select,.s7 small){direction:ltr}
+  .s7tx small,.s7h,.s7n{text-align:right}
+  .s7d b>span:first-child{white-space:nowrap}
+  @media (max-width:370px){.s7d{gap:7px}.s7d .dot{width:30px;height:30px}.s7d:not(:last-of-type)::after{inset-inline-start:14px}.s7day{padding-inline:10px}.s7d .t{font-size:.78rem;margin:0 4px}.s7d select{font-size:.84rem}.s7d .alP{width:34px;height:34px}.s7tab{font-size:.82rem}.s7tab small{font-size:.7rem}}
+  .s7d select,.s7r .s7q{-webkit-appearance:none;appearance:none;border:0;max-width:100%;min-height:30px!important;margin:0;padding:0 0 0 16px;background:none;color:var(--s7k);font-size:.9rem;font-weight:800;text-overflow:ellipsis;field-sizing:content;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-position:left 1px center,left 6px center;background-repeat:no-repeat}
+  .s7d:not(.on) select{color:var(--s7m)}
+  .s7d .alP{width:38px;height:38px;background:var(--s7f);color:var(--s7k)}.s7d .alP.on{background:#E5B94A;color:#0A3B2D}
+  .s7all{display:block;width:100%;min-height:46px;margin-top:10px;border:0;border-radius:14px;background:var(--s7f);color:var(--s7t);font-weight:800;font-size:.95rem;cursor:pointer}
+  .s7in{animation:s7in .28s ease}@keyframes s7in{from{opacity:0;transform:translateY(8px)}}
+  .s7w{cursor:default;flex-wrap:wrap}.s7w .s7tx{flex:1 1 80px}
+  .s7seg{flex:1 1 190px;display:flex;padding:3px;border-radius:14px;background:var(--s7f)}
+  .s7seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 6px;border:0;border-radius:11px;background:none;color:var(--s7m);font-size:.9rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+  .s7seg svg{width:18px;height:18px}
+  .s7seg button.on{background:var(--s7k);color:#fff;box-shadow:0 2px 6px rgba(10,60,45,.22)}
 .psBox{background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.35);border-radius:16px;padding:12px 14px;margin:10px 0;font-weight:700;line-height:1.7}
-.pset .iqpill{width:100%;margin:6px 0}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -854,33 +938,41 @@
   </div></div>
   <button type="button" class="rTog tab c6" data-fold="setSec" aria-expanded="false" aria-controls="setSec"><span id="setT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="setSec" hidden>
-<div class="pset" id="psetBox">
-    <div class="psG" id="psAlT"></div>
-    <button class="wideBtn" id="notifBtn" type="button"></button>
+<div class="s7" id="psetBox">
+    <div class="s7hero" id="s7Hero">
+      <div class="s7top"><span class="s7i" data-i="bell"></span><div class="s7tx"><b id="psAlT"></b><small id="s7Next" aria-live="polite"></small></div>
+        <button class="s7sw" id="notifBtn" type="button" role="switch" aria-checked="false"></button></div>
+      <div class="s7sky" id="s7Sky"><svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path class="a0" d="M90 27Q50 -9 10 27"/></svg><svg id="s7Arc" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path class="a1" d="M90 27Q50 -9 10 27"/></svg><div class="s7tabs" id="s7Tabs" role="tablist"></div></div>
+    </div>
     <div id="alSub">
-  <label class="optRow"><span data-t="preL"></span><select id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
-  <div id="alRows"></div>
-    <div id="alCount"></div>
+      <div class="s7g s7day" id="alRows" role="tabpanel"></div>
+      <div class="s7g">
+        <label class="s7r"><span class="s7i" data-i="before"></span><span class="s7tx"><b id="preT"></b></span><select class="s7s" id="preSel"><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option></select></label>
+        <label class="s7r"><span class="s7i" data-i="after"></span><span class="s7tx"><b id="aftT"></b></span><select class="s7s" id="aftSel"></select></label>
+      </div>
     </div>
-    <button class="iqpill" id="iqSet" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span data-t="iqSet"></span></button>
-    <div class="psG" id="psXT"></div>
-    <div id="alExtra"></div>
-    <div class="psBox" id="psTemp"></div>
-    <div class="psG" id="psCalAlT"></div>
-    <a class="iqpill" id="psCalAl" href="/cal/" style="text-decoration:none;justify-content:center"><span id="psCalAlBT"></span></a>
-    <div class="psG" id="psCalcT"></div>
-    <div class="psBox" id="psMethod"></div>
-    <div class="tiles2">
-    <button class="tile tl" id="calcSet" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span id="calcSetT"></span></button>
+    <div class="s7g">
+      <button class="s7r" id="iqSet" type="button"><span class="s7i" data-i="iqama"></span><span class="s7tx"><b data-t="iqSet"></b></span><span class="s7c" aria-hidden="true"></span></button>
     </div>
-    <p class="pwarn" id="psetWarn"></p>
+    <h3 class="s7h" id="psXT"></h3>
+    <div class="s7g">
+      <div id="alExtra"></div>
+      <a class="s7r" id="psCalAl" href="/cal/"><span class="s7i" data-i="calendar"></span><span class="s7tx"><b id="psCalAlT"></b><small id="psCalAlBT"></small></span><span class="s7c" aria-hidden="true"></span></a>
+    </div>
+    <h3 class="s7h" id="psCalcT"></h3>
+    <div class="s7g">
+      <button class="s7r" id="calcSet" type="button"><span class="s7i" data-i="method"></span><span class="s7tx"><b id="calcSetT"></b><small id="psMethod"></small></span><span class="s7c" aria-hidden="true"></span></button>
+    </div>
+    <p class="s7n" id="psetWarn"></p>
     <button class="wideBtn" id="fastBtn" type="button" hidden></button>
-  </div>
-  <div class="psG" id="psSetT"></div>
-  <div class="optRow lookRow"><span data-t="lookL"></span><div class="seg" id="lookSeg" role="radiogroup"><button type="button" data-look="auto" data-t="lookAuto"></button><button type="button" data-look="day" data-t="lookDay"></button><button type="button" data-look="night" data-t="lookNight"></button></div></div>
-  <div class="tiles">
-    <button class="tile" id="carIosBtn" type="button" style="grid-column:1/-1" hidden><span id="carIosT"></span></button>
-    <button class="tile" id="instBtn" type="button" style="grid-column:1/-1"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></span><span data-t="instT"></span></button>
+    <h3 class="s7h" id="psSetT"></h3>
+    <div class="s7g">
+      <div class="s7r s7w"><span class="s7i" data-i="look"></span><span class="s7tx"><b id="lookT"></b></span><div class="s7seg" id="lookSeg" role="radiogroup"><button type="button" role="radio" data-look="auto"></button><button type="button" role="radio" data-look="day"></button><button type="button" role="radio" data-look="night"></button></div></div>
+      <div class="s7r s7w"><span class="s7i" data-i="temp"></span><span class="s7tx"><b id="tempT"></b></span><div class="s7seg" id="psTemp" role="radiogroup"><button type="button" role="radio" data-w="c" dir="ltr">°C</button><button type="button" role="radio" data-w="f" dir="ltr">°F</button><button type="button" role="radio" data-w="off"></button></div></div>
+      <button class="s7r" id="carIosBtn" type="button" hidden><span class="s7i" data-i="car"></span><span class="s7tx"><b id="carIosT"></b><small id="carIosS"></small></span><span class="s7c" aria-hidden="true"></span></button>
+      <button class="s7r" id="instBtn" type="button"><span class="s7i" data-i="install"></span><span class="s7tx"><b data-t="instT"></b></span><span class="s7c" aria-hidden="true"></span></button>
+      <button class="s7r" id="tourBtn" type="button"><span class="s7i" data-i="guide"></span><span class="s7tx"><b id="tourT"></b></span><span class="s7c" aria-hidden="true"></span></button>
+    </div>
   </div>
   </div>
   <button type="button" class="rTog tab c7" data-fold="conSec" aria-expanded="false" aria-controls="conSec"><span id="conSecT"></span><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1455,7 +1547,7 @@ const X = (ar, en) => lang === "ar" ? ar : ((XT[en] || {})[lang] || en);
 const IOS_APP = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.alerts);
 // New iPhone app: the radio plays with Apple's own player (the web player can not play some stations there)
 const IOS_RADIO = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.radio);
-var iosReplan = () => {}, iosLast = "";
+var iosReplan = () => {}, iosLast = "", s7T = null;
 // Each prayer has its own 4 alerts; old global setting is the fallback
 function alOn(k, p){ try { if (p) { const v = localStorage.getItem("al_" + p + "_" + k); if (v !== null) return v !== "0"; }
   return localStorage.getItem("al_" + k) !== "0"; } catch(_){ return true; } }
@@ -1740,7 +1832,8 @@ function prayerTimes(lat, lng, labelKey){
   let today = make(now), todayKey = now.toDateString();
   const plus = (t, k) => new Date(t.getTime() + iqDelay(k)*60000);
   // iPhone app: send the next 3 days of alerts to the phone (same times as this screen)
-  iosReplan = () => iosPlan(make, plus);
+  s7T = {make, plus};
+  iosReplan = () => { iosPlan(make, plus); s7Live(); };
   iosReplan();
   const render = () => {
     const n = new Date();
@@ -1828,10 +1921,9 @@ function prayerTimes(lat, lng, labelKey){
     // Method and temperature now live in «إعدادات الصلاة والتنبيهات» (10 Dec 2026)
     const meta1 = (hj2 ? "<b>" + esc(hj2) + "</b><br>" : "") + "<b>" + esc(gr2) + "</b>";
     if ($("ptMeta").innerHTML !== meta1) $("ptMeta").innerHTML = meta1;
-    const pm = esc(mLbl + " " + L().methods[mt.m]) + (labelKey === "byRiyadhHint" ? "<br>" + esc(L()[labelKey]) : "");
+    const pm = esc(L().methods[mt.m]) + (labelKey === "byRiyadhHint" ? "<br>" + esc(L()[labelKey]) : "");
     if ($("psMethod") && $("psMethod").innerHTML !== pm) $("psMethod").innerHTML = pm;
-    const pt = `<a href="#" class="wSw" onclick="wCycle();return false">${esc(X("درجة الحرارة بجانب كل صلاة: ", "Temperature next to each prayer: ") + (wMode() === "f" ? X("فهرنهايت °F", "Fahrenheit °F") : wMode() === "off" ? X("مخفية", "hidden") : X("مئوية °C", "Celsius °C")) + X(" · اضغط للتغيير", " · tap to change"))}</a>`;
-    if ($("psTemp") && $("psTemp").innerHTML !== pt) $("psTemp").innerHTML = pt;
+    s7Live();
     wLoad(lat, lng);
   };
   ptRender = render;
@@ -1882,15 +1974,52 @@ function clearCity(){ try { localStorage.removeItem("manualLoc"); } catch(_){} l
 // ---------- Calculation method and extra minutes (the user's choice) ----------
 const CALC_M = ["UmmAlQura","MuslimWorldLeague","Egyptian","Jordan","Kuwait","Qatar","Dubai","Gulf","Turkey","Morocco","Algeria","Tunisia","Karachi","Tehran","Singapore","JAKIM","Kemenag","Russia","Lisbon","NorthAmerica","MoonsightingCommittee","France15","UOIF12"];
 const ar = () => lang === "ar";
+// ---------- One icon family for the settings page: 24 grid, one line weight, soft second tone ----------
+const S7P = {
+  bell:["M6 16.5V11a6 6 0 0 1 12 0v5.5z","M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0M12 5V3.2"],
+  count:["M12 13V6.5a6.5 6.5 0 0 1 6.5 6.5z","M12 6.5a7 7 0 1 0 7 7M12 13.5l4.2-4.2M9.5 2.8h5M19 8.5l.01 0"],
+  before:["M4 12a8 8 0 0 1 8-8v8z","M12 4a8 8 0 1 1-8 8M12 7.5V12l3 2M4.6 8.2l.01 0M7.4 5.3l.01 0"],
+  adhan:["M4 10v4h3.5L13 18V6L7.5 10z","M4 10v4h3.500L13 18V6L7.5 10zM16.2 9.300a4 4 0 0 1 0 5.400M18.8 6.800a7.5 7.5 0 0 1 0 10.4"],
+  after:["M12 4a8 8 0 0 1 8 8h-8z","M12 4a8 8 0 1 0 8 8M12 7.500V12l-3 2M19.4 8.200l.01 0M16.6 5.300l.01 0"],
+  iqama:["M5 20v-7a7 7 0 0 1 14 0v7z","M5 20v-7c0-4 3-6 7-9 4 3 7 5 7 9v7M3.5 20h17M9.5 20v-4.500a2.5 2.5 0 0 1 5 0V20"],
+  method:["M4 18a8 8 0 0 1 16 0z","M3 18h18M5.5 18a6.5 6.5 0 0 1 13 0M12 18l3.2-4.200M12 8V5M5 10.8 3.3 9.100M19 10.800l1.7-1.7"],
+  duha:["M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z","M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v1.800M12 19.200V21M3 12h1.800M19.2 12H21M5.7 5.7 6.9 6.900M17.1 17.100l1.2 1.200M5.7 18.300l1.2-1.200M17.1 6.900l1.2-1.2"],
+  qiyam:["M19.5 14.500A8 8 0 0 1 9.5 4.500a8 8 0 1 0 10 10z","M19.5 14.500A8 8 0 0 1 9.5 4.500a8 8 0 1 0 10 10zM17 4v4M15 6h4"],
+  calendar:["M4 6.500h16V10H4z","M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M8.5 3v4M15.5 3v4M9 15l2 2 4-4"],
+  look:["M12 4a8 8 0 0 1 0 16z","M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 4v16M12 9l5.5-2.200M12 14l7.3-2.9"],
+  temp:["M10 12h4v3a3 3 0 1 1-4 0z","M10 14.200V5.500a2 2 0 0 1 4 0v8.700a3.7 3.7 0 1 1-4 0zM17 6h2.500M17 9.500h1.5"],
+  car:["M4 12h16v5H4z","M4 17v-4.500l2-5.200A2 2 0 0 1 7.9 6h8.200A2 2 0 0 1 18 7.300l2 5.200V17zM4.5 12h15M7.5 14.500h.01M16.5 14.500h.01M6 17v2M18 17v2"],
+  install:["M4 15h16v5H4z","M12 4v10.500M7.8 10.500l4.2 4 4.2-4M4 15.500V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5"],
+  guide:["M12 6c2-1.5 5-1.8 8-1v13c-3-.8-6-.5-8 1z","M12 6c-2-1.5-5-1.8-8-1v13c3-.8 6-.5 8 1 2-1.5 5-1.8 8-1V5c-3-.8-6-.5-8 1zM12 6v13"],
+  phone:["M8 15h8v5H8z","M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"],
+  fajr:["M7 16a5 5 0 0 1 10 0z","M3 16h18M7 16a5 5 0 0 1 10 0M12 8V5M9.8 6.8 12 4.600l2.2 2.200M6.5 19.500h11"],
+  asr:["M12 9a3.5 3.5 0 1 0 0 7z","M12 9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 4.500V6M4.5 12.500H6M18 12.500h1.500M6.7 7.200l1 1M17.3 7.200l-1 1M5 20h14"],
+  maghrib:["M7 16a5 5 0 0 1 10 0z","M3 16h18M7 16a5 5 0 0 1 10 0M12 4.500v3.500M9.8 6 12 8.2 14.2 6M6.5 19.500h11"],
+  isha:["M19 14A7.5 7.5 0 0 1 10 5a7.5 7.5 0 1 0 9 9z","M19 14A7.5 7.5 0 0 1 10 5a7.5 7.5 0 1 0 9 9z"]};
+S7P.sun = S7P.dhuhr = S7P.duha; S7P.moon = S7P.isha;
+const S7I = n => S7P[n] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl7" d="${S7P[n][0]}"/><path class="ln7" d="${S7P[n][1]}"/></svg>` : "";
+document.querySelectorAll(".s7i[data-i]").forEach(e => e.innerHTML = S7I(e.dataset.i));
+const minL = v => v + " " + (lang === "ar" && v > 10 ? "دقيقة" : L().minW);
+const noEmo = t => String(t || "").replace(/^[^\p{L}\p{N}]+/u, "");
+const tempMark = () => $("psTemp").querySelectorAll("[data-w]").forEach(b => { const on = b.dataset.w === wMode(); b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); });
+$("psTemp").addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (!b) return;
+  try { localStorage.setItem("wMode", b.dataset.w); } catch(_){} tempMark(); if (ptArgs) prayerTimes(...ptArgs); });
 function psetTexts(){
   const a = lang === "ar", r = (L().trRule || T.en.trRule);
   $("psetBtnT").textContent = a ? "الإعدادات والتنبيهات" : "Settings and alerts";
-  $("psAlT").textContent = a ? "🔔 تنبيهات الصلاة" : "🔔 Prayer alerts";
-  $("psCalAlT").textContent = a ? "📅 تنبيهات التقويم" : "📅 Calendar alerts";
-  $("psCalAlBT").textContent = a ? "أضف الأذان والإقامة إلى تقويمك مع تذكير  ›" : "Add adhan and iqama to your calendar with a reminder  ›";
-  $("psSetT").textContent = a ? "⚙️ الإعدادات" : "⚙️ Settings";
+  $("psAlT").textContent = a ? "تنبيهات الصلاة" : "Prayer alerts";
+  $("psCalAlT").textContent = a ? "تنبيهات التقويم" : "Calendar alerts";
+  $("psCalAlBT").textContent = a ? "أضف الأذان والإقامة إلى تقويمك مع تذكير" : "Add adhan and iqama to your calendar with a reminder";
+  $("psSetT").textContent = a ? "العرض والتطبيق" : "Display and app";
+  $("tempT").textContent = a ? "درجة الحرارة بجانب كل صلاة" : X("درجة الحرارة بجانب كل صلاة: ", "Temperature next to each prayer: ").replace(/[:：\s]+$/, "");
+  $("preT").textContent = noEmo(L().preL || T.en.preL);
+  $("aftT").textContent = a ? "التنبيه بعد الأذان" : "Alert after adhan";
+  $("lookT").textContent = noEmo(L().lookL || T.en.lookL);
+  for (const [k, n, i] of [["auto", "lookAuto", "phone"], ["day", "lookDay", "sun"], ["night", "lookNight", "moon"]])
+    $("lookSeg").querySelector(`[data-look=${k}]`).innerHTML = S7I(i) + "<span>" + esc(noEmo(L()[n] || T.en[n])) + "</span>";
+  $("psTemp").querySelector("[data-w=off]").textContent = X("مخفية", "hidden"); tempMark();
   $("psXT").textContent = a ? "تنبيهات أخرى" : "Other alerts";
-  $("psCalcT").textContent = a ? "⚙️ طريقة الحساب" : "⚙️ Calculation method";
+  $("psCalcT").textContent = a ? "طريقة الحساب" : "Calculation method";
   $("hisnT").textContent = a ? "حصن المسلم" : "Hisn al-Muslim";
   $("timesSecT").textContent = a ? "أوقات الصلاة" : "Prayer times";
   $("conSecT").textContent = a ? "تواصل معنا" : "Contact us";
@@ -1909,7 +2038,7 @@ function psetTexts(){
   $("womenT").textContent = X("أضف مصلى نساء", "Add a women's prayer room");
   if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : "Show Sunrise / Duha in the prayer table"; }
   $("shareT").textContent = a ? "مشاركة" : X("مشاركة", "Share");
-  $("psetWarn").textContent = a ? "⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
+  $("psetWarn").textContent = a ? "تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
 }
 // «الإعدادات والتنبيهات» button in the prayer times: open that section
 $("psetBtn").addEventListener("click", () => { const t = document.querySelector('[data-fold="setSec"]'); if (!t) return;
@@ -2218,6 +2347,16 @@ $("cSw").onclick = () => { try { localStorage.setItem("calMain", calMainH() ? "g
 $("cPrev").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() - 1, 1, 12); drawCal(true); };
 $("cNext").onclick = () => { calM = new Date(calM.getFullYear(), calM.getMonth() + 1, 1, 12); drawCal(true); };
 setTimeout(() => { try { drawCal(); } catch(_){} }, 0);
+// iPhone sometimes lost the day numbers while the calendar was open: check, and draw the month again
+function calHeal(){
+  const g = $("cGrid"); if (!g || !g.offsetParent) return;
+  const b = g.querySelector(".d b"), r = document.createRange(); if (b) r.selectNodeContents(b);
+  if (b && b.textContent && r.getBoundingClientRect().height > 4) return;
+  g.style.display = "none"; g.textContent = ""; void g.offsetHeight; g.style.display = "";
+  drawCal(true);
+}
+setInterval(() => { if (!document.hidden) try { calHeal(); } catch(_){} }, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => { try { calHeal(); } catch(_){} }, 100); });
 function manualLoc(){ try { return JSON.parse(localStorage.getItem("manualLoc") || "null"); } catch(_) { return null; } }
 function locLine(){
   const ml = manualLoc(), ak = lang === "ar";
@@ -2292,6 +2431,14 @@ $("instTop").addEventListener("click", install);
   setTimeout(() => { document.body.appendChild(bar); track("install_tip_shown", {platform: inApp ? "app" : "ios"}); }, 4000);
 })();
 $("closeM").addEventListener("click", ()=> $("modal").hidden = true);
+// Every window gets the same close button at the top right (it presses the window's own close / cancel)
+document.querySelectorAll(".modal > .sheet").forEach(s => {
+  const m = s.parentNode, b = document.createElement("button");
+  b.type = "button"; b.className = "mx"; b.id = m.id + "X"; b.setAttribute("aria-label", "إغلاق · Close");
+  b.innerHTML = '<svg class="xc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg>';
+  b.addEventListener("click", () => { const c = s.querySelector('[id$="Close"],[id$="Cancel"],#carIosX,#closeM'); if (c) c.click(); m.hidden = true; });
+  s.prepend(b);
+});
 $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("modal").hidden = true; });
 // ---------- Prayer alerts (10 min before adhan, and at adhan) ----------
 function notifOK(){ return ("Notification" in window); }
@@ -2302,8 +2449,9 @@ try { notifSent = JSON.parse(localStorage.getItem("notifSent") || "{}") || {}; }
 function notifBtnText(){
   const b = $("notifBtn"); if (!b) return;
   const on = IOS_APP ? iosOn() : (notifOn && notifOK() && Notification.permission === "granted");
-  b.textContent = on ? L().nOff : L().nOn;
+  b.setAttribute("aria-checked", on ? "true" : "false"); b.setAttribute("aria-label", $("psAlT").textContent || noEmo(L().nOn));
   b.title = L().nHint;
+  const h = $("s7Hero"); if (h.classList.contains("on") !== on) { h.classList.toggle("on", on); s7Live(); }
   // Main switch: the list for each prayer shows only when alerts are on
   if ($("alSub")) $("alSub").hidden = !on;
 }
@@ -2366,7 +2514,8 @@ async function toggleNotif(){
   notifBtnText(); toast(L().nDone);
   try { if (window.gtag) gtag("event", "prayer_alert_on"); } catch(_){}
 }
-if ($("notifBtn")) $("notifBtn").addEventListener("click", toggleNotif);
+if ($("notifBtn")) $("notifBtn").addEventListener("click", async () => { await toggleNotif(); s7Live();
+  if ($("s7Hero").classList.contains("on")) { $("s7Hero").classList.remove("ring"); void $("s7Hero").offsetWidth; $("s7Hero").classList.add("ring"); } });
 
 // Monday and Thursday fasting: a separate reminder, the night before at 9 pm
 var fastOn = false; // Mon/Thu reminder removed 10 Dec 2026
@@ -2421,64 +2570,115 @@ const lookMark = () => $("lookSeg").querySelectorAll("[data-look]").forEach(b =>
 lookMark();
 $("lookSeg").addEventListener("click", e => { const b = e.target.closest("[data-look]"); if (!b) return;
   look = b.dataset.look; try { localStorage.setItem("look", look); } catch(_){} applyLook(look); lookMark(); });
-// Alerts per prayer: each prayer has 4 alerts (before adhan, at adhan, after adhan, at iqama)
-function alRows(){
+// Alerts per prayer. The sky path picks the prayer; its day line shows the countdown and the 4 alerts in time order.
+const S7K = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+let s7P = null, s7Und = null;
+const s7Set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(_){} };
+const s7Get = k => { try { return localStorage.getItem(k); } catch(_){ return null; } };
+const s7Jum = (p, d) => p === "dhuhr" && d.getDay() === 5;
+const s7Name = (p, d) => s7Jum(p, d) ? L().jumua : L().names[p];
+const s7Kinds = () => { const ar = lang === "ar"; return [["count", ar ? "العد التنازلي" : "Countdown"], ["pre", ar ? "قبل الأذان" : "Before adhan"],
+  ["adhan", ar ? "مع الأذان" : "At adhan"], ["after", ar ? "بعد الأذان" : "After adhan"], ["iq", ar ? "عند الإقامة" : "At iqama"]]; };
+// Clock time of one alert (null when it does not apply: no iqama alerts on Friday noon)
+function s7At(k, p, t, d){
+  if (!(t instanceof Date)) return null;
+  if (k === "count") return new Date(t - cdMin(p)*60000);
+  if (k === "pre") return new Date(t - preMin()*60000);
+  if (k === "adhan") return t;
+  if (s7Jum(p, d)) return null;
+  return k === "after" ? (iqDelay(p) > afterMin() + (IOS_APP ? 1 : 0) ? new Date(+t + afterMin()*60000) : null) : s7T.plus(t, p);
+}
+// After the Isha iqama the page shows tomorrow
+function s7Day(){ const n = new Date(), d = new Date(); if (s7T && n > s7T.plus(s7T.make(d).isha, "isha")) d.setDate(d.getDate() + 1); return d; }
+const s7On = (k, p) => k === "count" ? cdOn(p) : alOn(k, p);
+function s7NextP(){ if (!s7T) return null; const n = new Date(), pt = s7T.make(s7Day()); return S7K.find(p => pt[p] > n) || "fajr"; }
+// Live part: prayer times, how far the day has gone, and the next alert. Runs with the screen clock.
+function s7Live(){
+  if (!$("s7Tabs") || !$("s7Tabs").children.length) return;
+  if (s7T && !s7P) return alRows();   // the location came in: start on the next prayer
+  const n = new Date(), dy = s7Day(), pt = s7T ? s7T.make(dy) : {}, nx = s7NextP();
+  for (const b of $("s7Tabs").children) { const p = b.dataset.p, ft = pt[p] instanceof Date ? fmt(pt[p]) : "";
+    b.classList.toggle("nx", p === nx); const sm = b.querySelector("small"), nm = b.querySelector("b");
+    if (sm.textContent !== ft) sm.textContent = ft; if (nm.textContent !== s7Name(p, dy)) nm.textContent = s7Name(p, dy); }
+  if (!s7T) return;
+  // Each prayer is at 0, 25, 50, 75, 100 on the path
+  let g = 0; for (let i = 0; i < 5; i++) { const a = pt[S7K[i]], b = pt[S7K[i + 1]]; if (n >= a) g = b ? i*25 + 25*Math.min(1, (n - a)/(b - a)) : 100; }
+  $("s7Arc").style.clipPath = "inset(-9px 0 -9px " + (90 - g*0.8).toFixed(1) + "%)";
+  document.querySelectorAll("#alRows .s7d").forEach(r => { const t = s7At(r.dataset.k, s7P, pt[s7P], dy), x = t ? fmt(t) : ""; const e = r.querySelector(".t"); if (e.textContent !== x) e.textContent = x; });
+  let best = null;
+  const kinds = s7Kinds();
+  for (let i = 0; i < 2; i++) { const d = new Date(); d.setDate(d.getDate() + i); const q = s7T.make(d);
+    for (const p of S7K) for (const [k, lb] of kinds) { if ((k === "count" && !IOS_APP) || !s7On(k, p)) continue;
+      const t = s7At(k, p, q[p], d); if (t && t > n && (!best || t < best.t)) best = {t, x: lb + " · " + s7Name(p, d)}; } }
+  const a = lang === "ar", on = $("s7Hero").classList.contains("on");
+  const m = !on ? (a ? "متوقفة. شغّلها لتختار تنبيهات كل صلاة" : "Off. Turn on to choose alerts for each prayer")
+    : best ? (a ? "التالي: " : "Next: ") + best.x + " \u2068" + fmt(best.t).replace(/\s/g, "\u00a0") + "\u2069" : (a ? "كل التنبيهات مغلقة" : "All alerts are off");
+  if ($("s7Next").textContent !== m) $("s7Next").textContent = m;
+}
+setInterval(s7Live, 30000);
+function alRows(anim){
   const box = $("alRows"); if (!box) return;
-  const ar = lang === "ar", am = afterMin();
-  const kinds = [["pre", ar ? "قبل الأذان" : "Before adhan"], ["adhan", ar ? "مع الأذان" : "At adhan"],
-    ["after", ar ? "بعد الأذان" : "After adhan"], ["iq", ar ? "عند الإقامة" : "At iqama"]];
+  const ar = lang === "ar", now = s7Day();
+  if (!s7P) s7P = s7NextP();
+  const p = s7P || "fajr";
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const pick = (cls, vals, cur, lbl, save, name) => { const s = el("select", cls); if (!vals.includes(cur)) vals = [...vals, cur].sort((a, b) => a - b);
+    for (const v of vals) { const o = el("option", "", lbl(v)); o.value = v; o.selected = v === cur; s.append(o); }
+    s.setAttribute("aria-label", name); s.onchange = () => { save(s.value); iosReplan(); s7Live(); }; return s; };
+  const sw = (on, name, save) => { const c = el("input", "s7sw"); c.type = "checkbox"; c.setAttribute("role", "switch"); c.checked = on; c.setAttribute("aria-label", name);
+    c.onchange = () => { save(c.checked); iosReplan(); s7Live(); }; return c; };
+  const minW = v => v + (ar ? " دقيقة" : " min");
+  // Prayers on the path
+  const tabs = $("s7Tabs"), Y = [22, 7, 0, 7, 22];
+  if (!tabs.children.length) S7K.forEach((q, i) => { const b = el("button", "s7tab"); b.type = "button"; b.dataset.p = q; b.style.setProperty("--y", Y[i] + "px"); b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "alRows");
+    b.innerHTML = "<i>" + S7I(q) + "</i><b></b><small></small>"; b.onclick = () => { s7P = q; s7Und = null; alRows(true); }; tabs.append(b); });
+  for (const b of tabs.children) { b.setAttribute("aria-selected", b.dataset.p === p ? "true" : "false"); b.querySelector("b").textContent = s7Name(b.dataset.p, now); }
+  // Day line of the chosen prayer
+  const SN = [["beep", ar ? "صفارة تصاعدية" : "Rising beeps"], ["takbeer", ar ? "تكبير الحرم" : "Haram takbeer"], ["chime", ar ? "نغمة هادئة" : "Soft chime"],
+    ["near", ar ? "إقتربت الصلاة" : "Prayer is near"], ["iqama", ar ? "قوموا إلى صلاتكم" : "Rise for prayer"], ["none", ar ? "صامت" : "Silent"]];
+  if (toneAu) { try { toneAu.pause(); } catch(_){} toneAu = toneBtn = null; }
   box.innerHTML = "";
-  // Minutes after adhan (7 by default)
-  const ml = document.createElement("label"); ml.className = "optRow";
-  const ms = document.createElement("span"); ms.textContent = ar ? "⏳ تنبيه بعد الأذان بـ" : "⏳ After-adhan alert";
-  const sel = document.createElement("select");
-  for (const v of [3,5,7,10,12,15,20]) { const o = document.createElement("option"); o.value = v; o.textContent = v + (ar ? " دقائق" : " min"); if (v === am) o.selected = true; sel.append(o); }
-  if (![3,5,7,10,12,15,20].includes(am)) { const o = document.createElement("option"); o.value = am; o.textContent = am + (ar ? " دقائق" : " min"); o.selected = true; sel.append(o); }
-  sel.onchange = () => { try { localStorage.setItem("afterMin", sel.value); } catch(_){} iosReplan(); };
-  ml.append(ms, sel); box.append(ml);
-  const SN = [["beep", ar ? "صفارة تصاعدية (1-2-3-4)" : "Beeps (1-2-3-4)"], ["takbeer", ar ? "🕋 تكبير الحرم" : "🕋 Haram takbeer"], ["chime", ar ? "نغمة هادئة" : "Soft chime"],
-    ["near", ar ? "🎙 إقتربت الصلاة" : "🎙 Prayer is near"], ["iqama", ar ? "🎙 قوموا إلى صلاتكم" : "🎙 Rise for prayer"], ["none", ar ? "صامت" : "Silent"]];
-  const sndSel = (k, p) => { const s = document.createElement("select"); s.className = "alS";
-    for (const [v, t] of SN) { const o = document.createElement("option"); o.value = v; o.textContent = t; if (v === alSnd(k, p)) o.selected = true; s.append(o); }
-    s.onchange = () => { try { localStorage.setItem("snd_" + p + "_" + k, s.value); } catch(_){} iosReplan(); };
-    // «▶ استمع»: hear the chosen tone before keeping it
-    const b = document.createElement("button"); b.type = "button"; b.className = "alP"; toneIcon(b, false);
-    b.onclick = e => { e.preventDefault(); e.stopPropagation(); tonePlay(s.value, b, k); };
-    const w = document.createElement("span"); w.className = "alW"; w.append(s, b); return w; };
-  const ttl = t => { const h = document.createElement("div"); h.className = "alH"; h.style.marginTop = "14px"; h.textContent = t; box.append(h); };
-  const minSel = (vals, cur, lbl, save) => { const s = document.createElement("select"); s.className = "alS";
-    for (const v of vals) { const o = document.createElement("option"); o.value = v; o.textContent = lbl(v); if (v === cur) o.selected = true; s.append(o); }
-    s.onchange = () => { save(+s.value); iosReplan(); }; return s; };
-  const chk = (on, save) => { const c = document.createElement("input"); c.type = "checkbox"; c.checked = on; c.onchange = () => { save(c.checked); iosReplan(); }; return c; };
-  const line = (label, ...els) => { const l = document.createElement("label"); l.className = "alI"; const sp = document.createElement("span"); sp.textContent = label; sp.style.flex = "1"; l.append(els[0], sp, ...els.slice(1)); return l; };
-  // Countdown before adhan (60 min by default): last, after the 5 prayers and the other alerts
-  const cb = $("alCount") || box; cb.innerHTML = "";
-  { const h = document.createElement("div"); h.className = "alH"; h.style.marginTop = "14px"; h.textContent = ar ? "⏱ العد التنازلي قبل الأذان" : "⏱ Countdown before adhan"; cb.append(h); }
-  { const card = document.createElement("div"); card.className = "alCard";
-    for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"])
-      card.append(line(L().names[p], chk(cdOn(p), v => { try { localStorage.setItem("cd_" + p, v ? "1" : "0"); } catch(_){} }),
-        minSel([5,10,15,20,30,45,60,90,120,180], cdMin(p), v => v + (ar ? " د" : " min"), v => { try { localStorage.setItem("cdm_" + p, v); } catch(_){} })));
-    cb.append(card); }
-  // 1) Each prayer has its own 4 alerts (before adhan, at adhan, after adhan, at iqama)
-  for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
-    ttl(L().names[p]);
-    const card = document.createElement("div"); card.className = "alCard";
-    for (const [k, label] of kinds)
-      card.append(line(label, chk(alOn(k, p), v => { try { localStorage.setItem("al_" + p + "_" + k, v ? "1" : "0"); } catch(_){} }), sndSel(k, p)));
-    box.append(card);
+  const hd = el("div", "s7dh"); hd.append(el("b", "", (ar ? "تنبيهات " : "") + s7Name(p, now) + (ar ? "" : " alerts"))); box.append(hd);
+  for (const [k, label] of s7Kinds()) {
+    const on = s7On(k, p), r = el("div", "s7d" + (on ? " on" : "") + (k === "adhan" ? " ad" : "")); r.dataset.k = k;
+    const dot = el("span", "dot"); dot.innerHTML = S7I({count:"count", pre:"before", adhan:"adhan", after:"after", iq:"iqama"}[k]);
+    const tx = el("span", "s7tx"), b = el("b"), t = el("span", "t"); b.append(el("span", "", label), t); tx.append(b);
+    const c = sw(on, label, v => { s7Set(k === "count" ? "cd_" + p : "al_" + p + "_" + k, v ? "1" : "0"); r.classList.toggle("on", v); });
+    if (k === "count") { tx.append(pick("", [5,10,15,20,30,45,60,90,120,180], cdMin(p), v => (ar ? "يبدأ قبل " : "Starts ") + minW(v) + (ar ? "" : " before"), v => s7Set("cdm_" + p, v), label)); r.append(dot, tx, c); }
+    else { const s = el("select"); s.setAttribute("aria-label", (ar ? "نغمة " : "Sound: ") + label);
+      for (const [v, n] of SN) { const o = el("option", "", n); o.value = v; o.selected = v === alSnd(k, p); s.append(o); }
+      s.onchange = () => { s7Set("snd_" + p + "_" + k, s.value); iosReplan(); };
+      const pl = el("button", "alP"); pl.type = "button"; toneIcon(pl, false); pl.onclick = () => tonePlay(s.value, pl, k);
+      tx.append(s); r.append(dot, tx, pl, c); }
+    box.append(r);
   }
-  // 2) Other alerts: Duha and night prayer in one card. Each is one alert: on/off + time only.
-  const xb = $("alExtra") || box; xb.innerHTML = "";
-  { const card = document.createElement("div"); card.className = "alCard";
-    card.append(line(ar ? "☀️ صلاة الضحى" : "☀️ Duha prayer", chk(xOn("duha"), v => { try { localStorage.setItem("x_duha", v ? "1" : "0"); } catch(_){} }),
-      minSel([15,20,25,30,45,60,90,120,180], duhaMin(), v => (ar ? "بعد الشروق " + v + " د" : v + " min after sunrise"), v => { try { localStorage.setItem("duhaMin", v); } catch(_){} })));
-    card.append(line(ar ? "🌙 قيام الليل" : "🌙 Night prayer", chk(xOn("qiyam"), v => { try { localStorage.setItem("x_qiyam", v ? "1" : "0"); } catch(_){} }),
-      minSel([0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : "Last third") : (ar ? "قبل الفجر " + v + " د" : v + " min before Fajr"), v => { try { localStorage.setItem("qiyamMin", v); } catch(_){} })));
-    xb.append(card); }
+  // Same choices for the 5 prayers, with one tap to undo
+  const all = el("button", "s7all", s7Und ? (ar ? "تراجع عن النسخ" : "Undo copy") : (ar ? "طبّقها على كل الصلوات" : "Use for all prayers")); all.type = "button";
+  all.onclick = () => {
+    if (s7Und) { for (const [k, v] of s7Und) s7Set(k, v); s7Und = null; toast(ar ? "رجعت إعداداتك السابقة" : "Your earlier settings are back"); }
+    else { s7Und = [];
+      for (const q of S7K) if (q !== p) { const w = (key, v) => { s7Und.push([key, s7Get(key)]); s7Set(key, String(v)); };
+        w("cd_" + q, cdOn(p) ? "1" : "0"); w("cdm_" + q, cdMin(p));
+        for (const k of ["pre", "adhan", "after", "iq"]) { w("al_" + q + "_" + k, alOn(k, p) ? "1" : "0"); w("snd_" + q + "_" + k, alSnd(k, p)); } }
+      toast(ar ? "صارت التنبيهات نفسها لكل الصلوات" : "All prayers now use these alerts"); }
+    iosReplan(); alRows(); };
+  box.append(all);
+  if (anim) { box.classList.remove("s7in"); void box.offsetWidth; box.classList.add("s7in"); }
+  // Minutes after adhan (7 by default), for all prayers
+  const as = $("aftSel"), am = afterMin(); as.innerHTML = ""; const av = [3,5,7,10,12,15,20]; if (!av.includes(am)) av.push(am);
+  for (const v of av) { const o = el("option", "", minL(v)); o.value = v; o.selected = v === am; as.append(o); }
+  as.onchange = () => { s7Set("afterMin", as.value); iosReplan(); s7Live(); };
+  // Other alerts: Duha and night prayer. Each is one alert: on/off + time only.
+  const xb = $("alExtra"); xb.innerHTML = "";
+  const xRow = (icon, name, key, sel) => { const r = el("div", "s7r"), i = el("span", "s7i"), tx = el("span", "s7tx"); r.style.cursor = "default"; i.innerHTML = S7I(icon); sel.className = "s7q"; tx.append(el("b", "", name), sel);
+    r.append(i, tx, sw(xOn(key), name, v => s7Set("x_" + key, v ? "1" : "0"))); xb.append(r); };
+  xRow("duha", ar ? "صلاة الضحى" : "Duha prayer", "duha", pick("", [15,20,25,30,45,60,90,120,180], duhaMin(), v => ar ? "بعد الشروق بـ " + minW(v) : v + " min after sunrise", v => s7Set("duhaMin", v), ar ? "وقت الضحى" : "Duha time"));
+  xRow("qiyam", ar ? "قيام الليل" : "Night prayer", "qiyam", pick("", [0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : "Start of the last third") : ar ? "قبل الفجر بـ " + minW(v) : v + " min before Fajr", v => s7Set("qiyamMin", v), ar ? "وقت القيام" : "Night prayer time"));
+  s7Live();
 }
 alRows();
 $("preSel").value = String(preMin());
-$("preSel").addEventListener("change", e => { try { localStorage.setItem("preMin", e.target.value); } catch(_){} iosReplan(); });
+$("preSel").addEventListener("change", e => { try { localStorage.setItem("preMin", e.target.value); } catch(_){} iosReplan(); s7Live(); });
 
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.js").catch(()=>{}); } catch(_){} }
 
@@ -2493,7 +2693,8 @@ const track = (name, p) => { try { if (window.gtag) gtag("event", name, p || {})
 // ---------- iPhone app: link with the car (Apple «Shortcuts» automation) ----------
 function carIosTexts(){
   const a = lang === "ar";
-  $("carIosT").textContent = a ? "🚗 ربط الجوال بالسيارة (دعاء الركوب والأذكار)" : "🚗 Link the phone with the car (riding dua and adhkar)";
+  $("carIosT").textContent = a ? "ربط الجوال بالسيارة" : "Link the phone with the car";
+  $("carIosS").textContent = a ? "دعاء الركوب والأذكار عند الاتصال" : "Riding dua and adhkar when you connect";
   $("carIosH").textContent = a ? "ربط الجوال بالسيارة" : "Link the phone with the car";
   $("carIosP").textContent = a ? "آيفون لا يسمح للتطبيق أن يعرف وحده متى اتصل الجوال بالسيارة. اعملها مرة واحدة من تطبيق «الاختصارات» في جوالك، وبعدها يشتغل دعاء الركوب ثم أذكار الصباح أو المساء تلقائياً عند الاتصال بالسيارة."
     : "iPhone does not let an app know by itself when the phone joins the car. Set it up once in the «Shortcuts» app, then the riding dua and the morning or evening adhkar play by themselves when you connect.";
@@ -2837,7 +3038,7 @@ function apply(){
   try { calcTexts(); } catch(_){}
   try { $("verLine").textContent = X("الإصدار", "Version") + " " + SITE_VER + " (" + X("تحديث", "update") + " " + SITE_BUILD + ")"; } catch(_){}
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = L()[e.dataset.t] ?? T.en[e.dataset.t]);
-  try { alRows(); rRecText(); fastBtnText(); waLinks(); try { carIosTexts(); } catch(_){} [...$("preSel").options].forEach(o => o.textContent = o.value + " " + L().minW); if (!$("radioModal").hidden) drawFav(); } catch(_){}
+  try { alRows(); rRecText(); fastBtnText(); waLinks(); try { carIosTexts(); } catch(_){} [...$("preSel").options].forEach(o => o.textContent = minL(+o.value)); if (!$("radioModal").hidden) drawFav(); } catch(_){}
   $("langBtn").textContent = lang.toUpperCase() + " ▾";
   if ($("modeBtn")) setMode(document.body.classList.contains("drive"));
   document.title = lang==="ar" ? "أقرب مسجد – ومواقيت الصلاة" : L().title + " – " + (lang==="en" ? "Prayer Times" : L().prayerH);
@@ -3400,11 +3601,7 @@ window.startTour = function(){
 };
 addEventListener("resize", place); addEventListener("scroll", place, {passive: true});
 // Replay button in Settings
-const tl = document.querySelector("#setSec .tiles");
-if (tl) { const b = document.createElement("button"); b.className = "tile"; b.type = "button"; b.id = "tourBtn"; b.style.gridColumn = "1/-1";
-  const sp = document.createElement("span"); b.appendChild(sp); tl.appendChild(b);
-  const lbl = () => { sp.textContent = tt().b[3]; }; lbl(); setInterval(lbl, 1500);
-  b.onclick = () => startTour(); }
+{ const lbl = () => { $("tourT").textContent = noEmo(tt().b[3]); }; lbl(); setInterval(lbl, 1500); $("tourBtn").onclick = () => startTour(); }
 // First open only: wait until the page is ready and no window is open
 let done = false; try { done = localStorage.getItem("tourDone") === "1"; } catch(_){}
 if (!done) { let n = 0; const go = () => { n++;
