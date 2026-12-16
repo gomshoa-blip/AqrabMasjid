@@ -83,7 +83,10 @@ object PrayerWidgets {
         val st = RadioService.station(RadioService.current) ?: RadioService.station(RadioService.last(c)) ?: RadioService.STATIONS[0]
         v.setTextViewText(R.id.rTitle, L.t("أقرب مسجد", "Aqrab Masjid"))
         v.setTextViewText(R.id.rName, st.short)
-        v.setTextViewText(R.id.rStatus, RadioService.statusText().ifEmpty { L.t("آخر إذاعة", "Last station") })
+        // Radio off: no status line, so the station name and the button get its place
+        val status = RadioService.statusText()
+        v.setTextViewText(R.id.rStatus, status)
+        v.setViewVisibility(R.id.rStatus, if (status.isEmpty()) View.GONE else View.VISIBLE)
         v.setImageViewResource(R.id.rIcon, if (on) R.drawable.ic_stop else R.drawable.ic_play)
         v.setContentDescription(R.id.rIcon, if (on) L.t("إيقاف", "Stop") else L.t("تشغيل", "Play"))
         v.setOnClickPendingIntent(R.id.rRoot, openApp(c))
