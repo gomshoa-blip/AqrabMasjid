@@ -326,7 +326,7 @@ class MainActivity : Activity() {
         // Calculation method and extra minutes (in More)
         calcBtn = moreBtn(L.t("⚙️ طريقة الحساب وتعديل الدقائق  ›", "Calculation method and minutes  ›")) { calcDialog() }
         // Section 16: virtues and rewards
-        addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "Add a mosque  ›")) { addKindDialog() }
+        addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "Add a mosque  ›")) { addMosqueDialog() }
         // Home-screen widgets: own section
         widgetsBtn = moreBtn(L.t("إعدادات الشاشة والعناصر المصغّرة  ›", "Screen and widgets settings  ›")) {
             startActivity(WidgetLookActivity.intent(this)) }
@@ -1268,26 +1268,6 @@ class MainActivity : Activity() {
 
     /** Add a mosque: opens our Google Form (reviewed by the admin). */
     private fun addMosqueDialog() { openUrl(Config.ADD_MOSQUE_FORM) }
-
-    /** «أضف مسجدًا»: choose the kind first (the women's prayer room is one of the kinds), then the same form opens. */
-    private fun addKindDialog() {
-        val kinds = arrayOf(L.t("مسجد", "Mosque"), L.t("جامع (فيه جمعة)", "Jami (Friday prayer)"),
-            L.t("👩 مصلى نساء", "👩 Women's prayer room"), L.t("🛍️ مصلى في مول أو مستشفى أو محطة", "🛍️ Prayer room in a mall, hospital or station"))
-        AlertDialog.Builder(this)
-            .setTitle(L.t("أضف مسجدًا", "Add a mosque"))
-            .setItems(kinds) { _, i -> if (i == 2) womenNote() else addMosqueDialog() }
-            .setNegativeButton(L.t("إغلاق", "Close"), null).show()
-    }
-
-    /** The form has no «مصلى نساء» kind, so explain how to write it. We approve it first. */
-    private fun womenNote() {
-        AlertDialog.Builder(this)
-            .setTitle(L.t("أضف مصلى نساء", "Add a women's prayer room"))
-            .setMessage(L.t("في النموذج: اختر النوع «مصلى»، واكتب في الوصف «مصلى نساء» ومميزاته (مدخل خاص، دورة مياه، مكان الوضوء، الدور)، وأرفق صورة وموقع خرائط Google. نراجع الطلب قبل إضافته.",
-                "In the form: choose type «Prayer room», write «Women's prayer room» and its features (own entrance, toilet, wudu area, floor) in the description, add a photo and the Google Maps location. We review it before adding."))
-            .setPositiveButton(L.t("فتح النموذج", "Open the form")) { _, _ -> addMosqueDialog() }
-            .setNegativeButton(L.t("إغلاق", "Close"), null).show()
-    }
 
     @Suppress("unused")
     private fun addMosqueDialogOld() {

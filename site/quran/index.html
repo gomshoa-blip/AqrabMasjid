@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
   :root{--paper:#FBF7EC;--ink:#1b1b1b;--green:#0F6B4F;--gold:#C9A227;--line:#e4dcc5;--frame:#fff8e2;--soft:#7a6a3f;--btn:#DCEEE5;--btnt:#0A4A37;--panel:#fff}
+  html[data-theme=green]{--paper:#EAF4EC;--line:#C9DFCF;--frame:#F3FAF4;--soft:#4F6B57;--btn:#D2E9DB;--panel:#F7FCF8}
+  html[data-theme=blue]{--paper:#EAF1F8;--ink:#17202b;--green:#1D4E79;--line:#C8D8E8;--frame:#F3F8FD;--soft:#4E6480;--btn:#D6E5F3;--btnt:#123A5E;--panel:#F7FAFE}
   html[data-theme=dark]{--paper:#111613;--ink:#ECE7D8;--green:#8FD9B6;--line:#2A3730;--frame:#1B231E;--soft:#A99A6A;--btn:#1C3A2E;--btnt:#A6E8C8;--panel:#18211D}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;font-family:system-ui,sans-serif}
@@ -128,6 +130,8 @@
   :is(#sheet,.scopy) .ln{display:flex;flex-direction:row;justify-content:center;align-items:center;white-space:nowrap;line-height:1;direction:rtl}
   :is(#sheet,.scopy) .ln.j{justify-content:space-between}
   :is(#sheet,.scopy) .ln{position:relative;z-index:1}
+  :is(#sheet,.scopy) .qm{position:absolute;z-index:3;transform:translateY(-50%);writing-mode:vertical-rl;font:bold 11px/1 system-ui,sans-serif;white-space:nowrap;padding:6px 2px;border-radius:9px;background:rgba(15,107,79,.88);color:#fff;border:1px solid var(--gold);pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  :is(#sheet,.scopy) .qm.big{background:var(--gold);color:#3a2a00;font-size:12px}
   #sheet,.scopy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   :is(#sheet,.scopy) .hl{position:absolute;z-index:0;background:rgba(201,162,39,.32);border-radius:8px;pointer-events:none}
   #view.marking :is(#sheet,.scopy) .ln span[data-v]{cursor:pointer}
@@ -673,6 +677,8 @@ function measure(p){
 
 // Hizb quarter (1-240) for each page, and Makki (1) / Madani (0) for each surah
 const HIZB = [1,1,1,1,2,2,3,3,4,4,5,5,5,6,6,6,7,7,8,8,8,9,9,10,10,10,11,11,12,12,12,13,13,14,14,14,15,15,16,16,16,17,17,18,18,19,19,19,20,20,21,21,21,22,22,23,23,23,24,24,24,25,25,26,26,26,27,27,28,28,28,29,29,30,30,30,31,31,32,32,32,33,33,34,34,34,35,35,36,36,36,37,37,38,38,38,39,39,39,40,40,41,41,42,42,43,43,43,44,44,44,45,45,46,46,46,47,47,48,48,49,49,49,50,50,51,51,51,52,52,52,53,53,54,54,54,55,55,55,56,56,57,57,58,58,59,59,60,60,60,61,61,61,62,62,63,63,64,64,64,64,65,65,66,66,66,67,67,67,68,68,68,69,69,70,70,71,71,72,72,72,73,73,74,74,74,75,75,76,76,76,77,77,78,78,79,79,79,80,80,81,81,81,82,82,83,83,83,84,84,84,85,85,86,86,86,87,87,88,88,88,89,89,90,90,91,91,92,92,92,93,93,94,94,94,95,95,96,96,96,96,97,97,98,98,98,99,99,100,100,100,101,101,102,102,103,103,103,104,104,104,105,105,106,106,106,107,107,107,108,108,109,109,109,110,110,111,111,111,112,112,113,113,114,114,114,115,115,116,116,116,117,117,117,118,118,119,119,120,120,120,121,121,122,122,123,123,123,124,124,124,125,125,125,126,126,127,127,128,128,128,129,129,130,130,131,131,131,132,132,132,133,133,134,134,135,135,135,136,136,136,137,137,138,138,138,139,139,139,140,140,141,141,142,142,143,143,143,144,144,144,145,145,146,146,146,147,147,148,148,149,149,149,150,150,150,151,151,152,152,152,153,153,154,154,155,155,155,156,156,156,157,157,158,158,159,159,159,160,160,160,161,161,162,162,162,163,163,163,164,164,164,165,165,166,166,166,167,167,168,168,169,169,169,170,171,171,171,172,172,173,173,174,174,174,175,175,175,176,176,176,177,177,178,178,179,179,179,180,180,181,181,181,182,182,183,183,183,184,184,184,185,185,186,186,186,187,187,188,188,188,189,189,190,190,190,191,191,192,192,192,193,193,194,194,195,195,196,196,196,197,197,198,198,198,199,199,199,200,200,200,201,201,201,202,202,203,203,203,204,204,204,205,205,206,206,207,207,208,208,208,209,209,210,210,211,211,211,212,212,213,213,213,214,214,215,215,215,216,216,216,217,217,218,218,218,219,219,219,220,220,220,221,222,222,222,222,223,223,224,224,225,225,226,226,227,227,227,228,228,228,229,229,229,230,230,231,231,232,232,232,233,233,233,234,234,235,235,236,236,237,237,237,238,238,239,239,239,240,240,240,240,240,240];
+// First ayah of each hizb quarter (1-240), for the side marks
+const QS = ["1:1","2:26","2:44","2:60","2:75","2:92","2:106","2:124","2:142","2:158","2:177","2:189","2:203","2:219","2:233","2:243","2:253","2:263","2:272","2:283","3:15","3:33","3:52","3:75","3:93","3:113","3:133","3:153","3:171","3:186","4:1","4:12","4:24","4:36","4:58","4:74","4:88","4:100","4:114","4:135","4:148","4:163","5:1","5:12","5:27","5:41","5:51","5:67","5:82","5:97","5:109","6:13","6:36","6:59","6:74","6:95","6:111","6:127","6:141","6:151","7:1","7:31","7:47","7:65","7:88","7:117","7:142","7:156","7:171","7:189","8:1","8:22","8:41","8:61","9:1","9:19","9:34","9:46","9:60","9:75","9:93","9:111","9:122","10:11","10:26","10:53","10:71","10:90","11:6","11:24","11:41","11:61","11:84","11:108","12:7","12:30","12:53","12:77","12:101","13:5","13:19","13:35","14:10","14:28","15:1","15:50","16:1","16:30","16:51","16:75","16:90","16:111","17:1","17:23","17:50","17:70","17:99","18:17","18:32","18:51","18:75","18:99","19:22","19:59","20:1","20:55","20:83","20:111","21:1","21:29","21:51","21:83","22:1","22:19","22:38","22:60","23:1","23:36","23:75","24:1","24:21","24:35","24:53","25:1","25:21","25:53","26:1","26:52","26:111","26:181","27:1","27:27","27:56","27:82","28:12","28:29","28:51","28:76","29:1","29:26","29:46","30:1","30:31","30:54","31:22","32:11","33:1","33:18","33:31","33:51","33:60","34:10","34:24","34:46","35:15","35:41","36:28","36:60","37:22","37:83","37:145","38:21","38:52","39:8","39:32","39:53","40:1","40:21","40:41","40:66","41:9","41:25","41:47","42:13","42:27","42:51","43:24","43:57","44:17","45:12","46:1","46:21","47:10","47:33","48:18","49:1","49:14","50:27","51:31","52:24","53:26","54:9","55:1","56:1","56:75","57:16","58:1","58:14","59:11","60:7","62:1","63:4","65:1","66:1","67:1","68:1","69:1","70:19","72:1","73:20","75:1","76:19","78:1","80:1","82:1","84:1","87:1","90:1","94:1","100:9"];
 const MAKKI = [1,0,0,0,0,1,1,0,0,1,1,1,0,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1];
 let renderId = 0;
 async function render(keep){
@@ -739,6 +745,7 @@ function layout(keep){
   });
   sheet.innerHTML = html;
   showMarks();
+  try { sideMarks(); } catch(_){}
   if (keep) {
     // Keep the pinched point in the same place on the screen
     view.scrollTop = 0; view.scrollLeft = view.scrollWidth;
@@ -792,11 +799,11 @@ let theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMod
 function applyTheme(){
   theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMode;
   document.documentElement.dataset.theme = theme;
-  $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : theme === "dark" ? "🌙 الوضع: ليلي" : "☀️ الوضع: نهاري";
+  $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : ({dark:"🌙 الوضع: ليلي",green:"🟢 الوضع: أخضر",blue:"🔵 الوضع: أزرق"})[theme] || "☀️ الوضع: نهاري";
   $("bDay").textContent = theme === "dark" ? "☀️" : "🌙";
-  document.querySelector('meta[name=theme-color]').content = theme === "dark" ? "#111613" : "#FBF7EC";
+  document.querySelector('meta[name=theme-color]').content = ({dark:"#111613",green:"#EAF4EC",blue:"#EAF1F8"})[theme] || "#FBF7EC";
 }
-$("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
+$("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "green", green: "blue", blue: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
 // The moon/sun button switches night/day directly
 $("bDay").onclick = () => { themeMode = theme === "dark" ? "light" : "dark"; store.set("qthemeMode", themeMode); applyTheme(); };
 try { darkQ.addEventListener("change", () => { if (themeMode === "auto") applyTheme(); }); } catch(_) {}
@@ -876,6 +883,19 @@ $("bAuto").onclick = e => { e.stopPropagation(); if (AS.on) { asStop(); return; 
 $("asSlow").onclick = () => { AS.lv = Math.max(1, AS.lv - 1); store.set("qaslv", AS.lv); asUI(); if (AS.on) asTick(); };
 $("asFast").onclick = () => { AS.lv = Math.min(10, AS.lv + 1); store.set("qaslv", AS.lv); asUI(); if (AS.on) asTick(); };
 asUI();
+// Juz / hizb / quarter marks floating on the outer side of the page, next to the line where they start
+function sideMarks(){
+  const sheet = $("sheet");
+  sheet.querySelectorAll(".qm").forEach(e => e.remove());
+  QS.forEach((v, i) => {
+    const sp = sheet.querySelector(`span[data-v="${v}"]`); if (!sp) return;
+    const ln = sp.closest(".ln"); if (!ln) return;
+    const r = i + 1, h = Math.ceil(r / 4), q = (r - 1) % 4;
+    const t = q ? ["", "¼", "½", "¾"][q] + " الحزب " + AR(h) : (h % 2 ? "الجزء " + AR((h + 1) / 2) : "الحزب " + AR(h));
+    const side = page % 2 ? "right" : "left";
+    sheet.insertAdjacentHTML("beforeend", `<span class="qm${q ? "" : " big"}" style="${side}:-19px;top:${ln.offsetTop + ln.offsetHeight / 2}px">${t}</span>`);
+  });
+}
 function showMarks(){
   const sheet = $("sheet");
   sheet.querySelectorAll(".hl,.rib,.hov,.ring,.bmk").forEach(e => e.remove());
@@ -1087,8 +1107,7 @@ function fillList(){
     html = Object.keys(first).map(h => { const pg = first[h], x = D.p[pg-1];
       return `<div class="s${+h === cur ? " cur" : ""}" data-p="${pg}"><span class="no"><i>${AR(h)}</i></span><span class="nm2">الحزب ${AR(h)}<small>الجزء ${AR(x[1])} · سورة ${D.s[x[2]-1][0]}</small></span><span>صفحة ${AR(pg)}</span></div>`; }).join("");
   } else if (tab === "r") {
-    html = rcBox() + `<div class="rh">اختر القارئ</div>` + [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<div class="s${id === reciter ? " on" : ""}" data-r="${id}"><span>${n}</span><span>${id === reciter ? "✓ المختار" : ""}</span></div>`).join("")
-      + `<div class="dlb"><button class="dlbtn" data-dl="open">⬇️ التحميلات: الاستماع والقراءة بدون إنترنت</button></div>`;
+    html = rcBox() + `<div class="dlb"><button class="dlbtn" data-dl="open">⬇️ التحميلات: الاستماع والقراءة بدون إنترنت</button></div>`;
   } else if (tab === "d") {
     html = `<div class="dlb"><h2 style="font-size:20px!important">⬇️ التحميلات</h2><div class="dlt">ما تحمّله هنا يعمل بدون إنترنت</div></div>` + pgBox() + tfBox() + dlBox() + savedBox();
   } else { fillMarks($("slist")); return; }
@@ -1381,7 +1400,8 @@ const player = RN ? new NatAudio() : new Audio(), pre = new Audio();
 player.preload = "auto"; pre.preload = "auto";
 let cur = null, basmala = false, active = false, wake = null;
 // Repeat: m = off | a (ayah) | p (page) | s (surah) | r (part, from..to); n = times (0 = always)
-let rep = {m: store.get("qrepm", "off"), n: +store.get("qrepn", "0") || 0, from: "", to: "", k: 0, v: ""};
+let rep = {m: store.get("qrepm", "off"), n: +store.get("qrepn", "0") || 0, from: store.get("qrepf", ""), to: store.get("qrept", ""), k: 0, v: ""};
+if (rep.m === "r" && !(rep.from && rep.to)) rep.m = "off";   // a part with no start/end saved cannot repeat
 if (rep.m === "r") rep.m = "off";
 const p3 = n => String(n).padStart(3, "0");
 const urlOf = (s, a) => `https://everyayah.com/data/${reciter}/${p3(s)}${p3(a)}.mp3`;
@@ -1735,23 +1755,30 @@ function rcInit(){
   const m = getMark(), list = ayahsOn(page);
   const v = m && m.p === page && m.v && list.includes(m.v) ? m.v : list[0];
   const [s, a] = v.split(":").map(Number);
-  rc = {s, f: a, t: AYAS[s-1]};
+  rc = {s, f: a, t: AYAS[s-1], n: rep.m === "r" ? rep.n : -1};
 }
+const RCN = [[-1, "بدون تكرار"], [2, "مرتان"], [3, "٣ مرات"], [5, "٥ مرات"], [10, "١٠ مرات"], [0, "دائمًا"]];
 function rcOpts(n, sel, from){ let o = ""; for (let i = from || 1; i <= n; i++) o += `<option value="${i}"${i === sel ? " selected" : ""}>${AR(i)}</option>`; return o; }
 function rcBox(){
   if (!rc) rcInit();
   const sOpt = D.s.map((x, i) => `<option value="${i + 1}"${i + 1 === rc.s ? " selected" : ""}>${AR(i + 1)}. ${x[0]}</option>`).join("");
+  const rOpt = [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<option value="${id}"${id === reciter ? " selected" : ""}>${n}</option>`).join("");
+  const nOpt = RCN.map(([k, n]) => `<option value="${k}"${k === rc.n ? " selected" : ""}>${n}</option>`).join("");
   return `<div class="rh">حدد التلاوة</div><div class="rcb">
+    <div class="rr2"><b>القارئ</b><select id="rcR">${rOpt}</select></div>
     <div class="rr2"><b>السورة</b><select id="rcS">${sOpt}</select></div>
     <div class="rr2"><b>من الآية</b><select id="rcF">${rcOpts(AYAS[rc.s-1], rc.f)}</select></div>
     <div class="rr2"><b>إلى الآية</b><select id="rcT">${rcOpts(AYAS[rc.s-1], rc.t, rc.f)}</select></div>
+    <div class="rr2"><b>التكرار</b><select id="rcN">${nOpt}</select></div>
     <button class="rgo" data-start="1">▶ ابدأ التلاوة</button>
-    <div class="hint">تتوقف التلاوة تلقائيًا عند آخر آية تختارها.</div></div>`;
+    <div class="hint">تتوقف التلاوة عند آخر آية، أو بعد آخر مرة تكرار.</div></div>`;
 }
 $("slist").addEventListener("change", e => {
-  const id = e.target.id; if (!/^rc[SFT]$/.test(id)) return;
+  const id = e.target.id; if (!/^rc[SFTRN]$/.test(id)) return;
+  if (id === "rcR") { setReciter(e.target.value); return; }
   const v = +e.target.value;
-  if (id === "rcS") rc = {s: v, f: 1, t: AYAS[v-1]};
+  if (id === "rcN") { rc.n = v; return; }
+  if (id === "rcS") rc = {s: v, f: 1, t: AYAS[v-1], n: rc.n};
   else if (id === "rcF") { rc.f = v; if (rc.t < v) rc.t = v; }
   else rc.t = v;
   fillList();
@@ -1759,10 +1786,17 @@ $("slist").addEventListener("change", e => {
 function rcStart(){
   if (!rc) rcInit();
   const s = rc.s, f = Math.min(rc.f, rc.t), t = Math.max(rc.f, rc.t);
-  clearTimeout(sleepT); sleep = t < AYAS[s-1] || f === t ? {m: "v", v: s + ":" + t} : {m: "s"}; sleepUI();
+  clearTimeout(sleepT);
+  if (rc.n >= 0) {   // repeat this part: the repeat stops it at the end, not the "stop after"
+    rep = {m: "r", n: rc.n, from: s + ":" + f, to: s + ":" + t, k: 0, v: ""}; sleep = null;
+  } else {
+    if (rep.m !== "off") rep = {m: "off", n: rep.n, from: "", to: "", k: 0, v: ""};
+    sleep = t < AYAS[s-1] || f === t ? {m: "v", v: s + ":" + t, range: true} : {m: "s", range: true};
+  }
+  repSave(); sleepUI();
   if (active && player.paused === false) player.pause();
   goAyah(s + ":" + f);
-  toast("▶ سورة " + D.s[s-1][0] + " من " + AR(f) + " إلى " + AR(t));
+  toast("▶ سورة " + D.s[s-1][0] + " من " + AR(f) + " إلى " + AR(t) + (rc.n >= 0 ? " · 🔁 " + RCN.find(x => x[0] === rc.n)[1] : ""));
 }
 // "التلاوة": choose the reciter first; the recitation starts only with the ▶ button
 function openRecite(){ rcInit(); tab = "r"; $("list").classList.add("solo"); fillList(); $("list").hidden = false; }
@@ -2040,6 +2074,7 @@ new MutationObserver(fitPlayer).observe($("abar"), {attributes: true, attributeF
 $("aInfo").addEventListener("click", e => { if (e.target.closest(".rec")) openRecite(); else if (e.target.closest(".rp")) openRep(); });
 
 // ================= Repeat window =================
+function repSave(){ store.set("qrepm", rep.m); store.set("qrepn", String(rep.n)); store.set("qrepf", rep.from || ""); store.set("qrept", rep.to || ""); }
 const REPN = {off: "بدون تكرار", a: "الآية", p: "الصفحة", s: "السورة", r: "مقطع"};
 function repName(){
   let t = "تكرار " + REPN[rep.m];
@@ -2071,8 +2106,9 @@ $("repd").addEventListener("click", e => { if (e.target === $("repd")) $("repd")
 $("rpOk").onclick = () => {
   let f = +$("rpF").value, t = +$("rpT").value; if (f > t) [f, t] = [t, f];
   rep = {m: rpT.m, n: rpT.n, from: rpT.s + ":" + f, to: rpT.s + ":" + t, k: 0, v: ""};
-  store.set("qrepm", rep.m); store.set("qrepn", String(rep.n));
-  $("repd").hidden = true; onceOff(); barInfo(); natUpdate();
+  repSave();
+  if (rep.m !== "off" && sleep && sleep.range) sleep = null;   // the end of «حدد التلاوة» must not stop the repeat
+  $("repd").hidden = true; onceOff(); sleepUI(); barInfo(); natUpdate();
   toast(rep.m === "off" ? "التكرار متوقف" : "🔁 " + repName());
   if (rep.m === "r") {   // start the part now (or if the ayah playing is outside it)
     const ca = cur ? +cur.split(":")[1] : 0, cs = cur ? +cur.split(":")[0] : 0;
