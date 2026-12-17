@@ -78,7 +78,7 @@ class CalendarActivity : Activity() {
                 }, 14f, if (days <= 1) R.color.title_text else R.color.text_secondary, days <= 1))
             })
         }
-        // The occasions reminder is now in «الإعدادات والتنبيهات» on the main screen
+        // The occasions reminder is now in «إعدادات وتنبيهات التقويم» on the main screen
         root.addView(c, lp())
     }
 

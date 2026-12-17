@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run by the "Crash test (emulator)" action (only = settings): opens «الإعدادات والتنبيهات», taps its controls and takes pictures.
+# Run by the "Crash test (emulator)" action (only = settings): opens «تنبيهات الصلاة», taps its controls and takes pictures.
 P=com.aqrabmasjid.app; mkdir -p shots; BAD=0
 adb root; sleep 5
 adb shell am force-stop $P; adb shell mkdir -p /data/data/$P/shared_prefs
@@ -36,19 +36,24 @@ down() { adb shell input swipe 540 1700 540 900 600; sleep 2; }
 adb shell am start -n $P/.MainActivity; sleep 20; shot 00_main
 for i in 1 2 3; do dump; for w in "Wait" "لاحقًا" "حسناً" "إلغاء"; do grep -q "text=\"$w\"" w.xml && tap "$w"; done; done
 tap "كل الخدمات"; sleep 2
-for i in 1 2 3 4 5; do dump; grep -q 'text="الإعدادات والتنبيهات"' w.xml && break; adb shell input swipe 540 1700 540 900 500; sleep 2; done
+for i in 1 2 3 4 5; do dump; grep -q 'text="تنبيهات الصلاة"' w.xml && break; adb shell input swipe 540 1700 540 900 500; sleep 2; done
 shot 01_services
 python3 - <<'PY'
 import re
 print([x for x in re.findall(r'(?:text|content-desc)="([^"]+)"',open('w.xml',encoding='utf-8').read())])
 PY
-tap "الإعدادات والتنبيهات — مغلق"; shot 02_settings
+tap "تنبيهات الصلاة — مغلق"; shot 02_settings
 tap "العصر"; shot 03_asr
 adb shell input swipe 540 1500 540 1000 700; sleep 2; tap "طبّقها على كل الصلوات"; shot 031_copied; tap "تراجع عن النسخ"; adb shell input swipe 540 900 540 1500 400; sleep 2
 for i in 4 5 6 7 8 9; do adb shell input swipe 540 1500 540 800 700; sleep 2; shot 0${i}_down; done
+find_card() { for i in 1 2 3 4 5 6 7 8; do dump; grep -q "content-desc=\"$1 — " w.xml && return; adb shell input swipe 540 1500 540 900 600; sleep 2; done; }
+adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12; tap "كل الخدمات"; sleep 2
+C="إعدادات وتنبيهات التقويم"; find_card "$C"; tap "$C — مغلق"; shot 094_calendar; tap "$C — مفتوح"
+C="تواصل معنا"; find_card "$C"; tap "$C — مغلق"; shot 095_contact; tap "$C — مفتوح"
+C="الإعدادات"; find_card "$C"; tap "$C — مغلق"; shot 096_look
 for i in 1 2 3 4; do dump; grep -q 'text="ليلي"' w.xml && break; adb shell input swipe 540 1000 540 1300 600; sleep 2; done
 tap "ليلي"; sleep 8
-tap "كل الخدمات"; sleep 2; tap "الإعدادات والتنبيهات — مغلق"; shot 10_night
+tap "كل الخدمات"; sleep 2; tap "تنبيهات الصلاة — مغلق"; shot 10_night
 tap "تنبيهات الصلاة"; shot 11_night_off; tap "تنبيهات الصلاة"
 adb shell am start -n $P/.AlertsActivity 2>/dev/null; sleep 4; shot 12_alerts; adb shell input swipe 540 1900 540 500 600; sleep 2; shot 13_alerts_down; adb shell input swipe 540 1900 540 500 600; sleep 2; shot 14_alerts_end
 adb logcat -d -b crash | tee crash.txt | head -60
