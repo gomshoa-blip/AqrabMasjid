@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "recite = only the background recitation test; settings / contact = only pictures of that page"
+        description: "recite = only the background recitation test; settings / contact = only pictures of that page; count = only pictures of the countdown notification"
         default: ""
 jobs:
   test:
@@ -35,8 +35,24 @@ jobs:
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/${{ inputs.only }}_test.sh
+      - name: Countdown notification (Android 16)
+        if: inputs.only == 'count'
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            adb install -r -g app/build/outputs/apk/debug/*.apk
+            bash tools/count_test.sh
       - name: Background recitation
-        if: inputs.only != 'settings' && inputs.only != 'contact'
+        if: inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'count'
         timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -50,7 +66,7 @@ jobs:
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/recite_test.sh
-      - if: inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact'
+      - if: inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'count'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
