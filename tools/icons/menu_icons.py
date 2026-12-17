@@ -73,8 +73,22 @@ def headset():
             ("f", "M13.500,20.500V35.500H11A7.500,7.500 0 0 1 11,20.500z"), ("f", "M34.500,20.500V35.500H37A7.500,7.500 0 0 0 37,20.500z"),
             ("s", "M38.500,35C37.800,40 33.500,42 28,42.200", 2.4), ("f", rrect(20.5, 39.7, 8.5, 5, 2.5))]
 
+def gear():
+    """Settings: a gear with 8 teeth."""
+    p = []
+    for i in range(8):
+        for d, r in ((-14, 14.5), (-9, 20), (9, 20), (14, 14.5)):
+            a = math.radians(i * 45 + d); p.append((24 + r * math.sin(a), 24 - r * math.cos(a)))
+    return [("f", pts(p) + circ(24, 24, 6.5))]
+
+def calbell():
+    """Calendar alerts: the calendar with a small bell inside."""
+    c = cal()
+    return c[:4] + [("f", "M24,22.300a1.500,1.500 0 0 1 1.450,1.950C28,25 29.300,27 29.300,29.600C29.300,32.800 29.900,33.900 31.300,35.200V36H16.700V35.200C18.100,33.900 18.700,32.800 18.700,29.600C18.700,27 20,25 22.550,24.250A1.500,1.500 0 0 1 24,22.300z"),
+                    ("f", "M21.900,36.900H26.100a2.100,2 0 0 1 -4.200,0z")]
+
 ICONS = {"radio": radio, "baqiyat": beads, "quran": book, "times": mosque, "adhkar": hands,
-         "calendar": cal, "apps": star, "settings": bell, "contact": headset}
+         "calendar": cal, "apps": star, "alerts": bell, "calset": calbell, "settings": gear, "contact": headset}
 
 def svg(parts):
     s = ""

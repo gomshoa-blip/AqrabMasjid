@@ -386,7 +386,7 @@ class MainActivity : Activity() {
         PrayerWidgets.updateAll(this)
         // Update the location automatically when the app comes back
         if (resumedOnce && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) refresh()
-        if (resumedOnce) alertsPanel?.build()
+        if (resumedOnce) { alertsPanel?.build(); silentPanel?.build() }
         resumedOnce = true
     }
 
@@ -687,7 +687,7 @@ class MainActivity : Activity() {
         // Method, temperature, iqama and alerts are now inside «إعدادات الصلاة والتنبيهات» (10 Dec 2026)
         methodNameNow = day.methodName; methodTv?.text = methodNameNow
         // Everything about prayer and alerts, on its own page
-        layoutTimes.addView(iconPill(R.drawable.ic_sliders, L.t("الإعدادات والتنبيهات", "Settings and alerts")) { openSettingsCard() },
+        layoutTimes.addView(iconPill(R.drawable.ic_sliders, L.t("تنبيهات الصلاة", "Prayer alerts")) { openSettingsCard() },
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
     }
 
@@ -755,10 +755,14 @@ class MainActivity : Activity() {
     /** Prayer settings and alerts page (made in [orderHome], shown full screen). */
     private var methodNameNow = ""
     private var alertsPanel: AlertsPanel? = null
+    private var silentPanel: SilentPanel? = null
     private var suhoorShow: () -> Unit = {}
     private var methodTv: TextView? = null
     private val prayerPage: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(8)) } }
-    /** «الإعدادات والتنبيهات» card on the main screen: open it and scroll to it. */
+    /** «إعدادات وتنبيهات التقويم» and «الإعدادات» (look, temperature, screen, car): their own cards. */
+    private val calSetPage: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(8)) } }
+    private val lookPage: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(8)) } }
+    /** «تنبيهات الصلاة» card on the main screen: open it and scroll to it. */
     private var settingsCard: AccCard? = null
     private fun openSettingsCard() {
         methodTv?.text = methodNameNow
@@ -2822,11 +2826,11 @@ class MainActivity : Activity() {
             recViews += row
         }
         foldSection(home, L.t("تطبيقات ومواقع ننصح بها", "Recommended apps and sites"), R.drawable.mi_apps, recViews)
-        // 7. Settings: look, screen and widgets, car connection
-        // «شرح التطبيق»: play the first-open guide again
-        // Prayer alerts, other alerts, calendar alerts and method first, then look, widgets, car, guide
-        settingsCard = foldSection(home, L.t("الإعدادات والتنبيهات", "Settings and alerts"), R.drawable.mi_settings, listOf(prayerPage))
-        (settingsCard?.box?.background as? android.graphics.drawable.GradientDrawable)?.setColor(getColor(R.color.bg))
+        // 7. Prayer alerts, then calendar settings and alerts, then settings (look, temperature, screen, car)
+        settingsCard = foldSection(home, L.t("تنبيهات الصلاة", "Prayer alerts"), R.drawable.mi_alerts, listOf(prayerPage))
+        val calSetCard = foldSection(home, L.t("إعدادات وتنبيهات التقويم", "Calendar settings and alerts"), R.drawable.mi_calset, listOf(calSetPage))
+        val lookCard = foldSection(home, L.t("الإعدادات", "Settings"), R.drawable.mi_settings, listOf(lookPage))
+        for (c in listOf(settingsCard, calSetCard, lookCard)) (c?.box?.background as? android.graphics.drawable.GradientDrawable)?.setColor(getColor(R.color.bg))
         // 8. Contact us: WhatsApp, Telegram, email, then share and QR code, about, privacy
         detach(contactTitle); holder.addView(contactTitle)
         // Every row: same width, same height, same text size, words in the center
@@ -2849,6 +2853,7 @@ class MainActivity : Activity() {
                 minHeight = dp(48); setPadding(dp(4), 0, dp(4), 0) }
             links.addView(v, LinearLayout.LayoutParams(0, -2, 1f)) }
         foldSection(home, L.t("تواصل معنا", "Contact us"), R.drawable.mi_contact, listOfNotNull(contactRow, cRow(addMosqueBtn),
+            cRow(Tour.replayLabel()) { startTour() },   // «شرح التطبيق»: play the first-open guide again
             groupTitle(L.t("مشاركة", "Share")),
             cRow(L.t("شارك أوقات الأذان والإقامة عبر التقويم", "Share adhan & iqama times via calendar")) { startActivity(Intent(this, CalExportActivity::class.java)) },
             cRow(L.t("شارك التطبيق", "Share the app")) { share() },
@@ -2859,20 +2864,19 @@ class MainActivity : Activity() {
 
         // Prayer settings and alerts page
         val pg = prayerPage
-        pg.removeAllViews()
+        for (x in listOf(pg, calSetPage, lookPage)) x.removeAllViews()
         val ui = SetUi(this)
-        fun add(v: View, top: Int = 12) { detach(v); pg.addView(v, lp(top)) }
+        fun add(v: View, top: Int = 12, to: LinearLayout = pg) { detach(v); to.addView(v, lp(top)) }
         // Hidden: old controls that other code still reads (main switch, alerts page button, alert sound)
         alertViews.forEach { detach(it); it.visibility = View.GONE; pg.addView(it) }
         listOf<View>(widgetsBtn, calcBtn).forEach { detach(it); holder.addView(it) }
-        // 1) Prayer alerts: main switch, path of the 5 prayers, the 4 alerts and the countdown of the chosen prayer
+        // 1) Prayer alerts: main switch, general alerts, then the 5 prayers with their own alerts
         alertsPanel = AlertsPanel(this) { on -> (alertViews[0] as Switch).let { if (it.isChecked != on) it.isChecked = on else Prefs.setAlerts(this, on) } }
         add(alertsPanel!!, 14)
-        add(ui.group(ui.row(R.drawable.s7_adhan, L.t("الصامت التلقائي والساعة الذكية", "Auto silent and smart watch"),
-            ui.sub(L.t("وتثبيت العداد في الأعلى", "And keep the countdown on top"))) { startActivity(AlertsActivity.intent(this)) }))
-        // 2) Iqama time
-        add(ui.group(ui.row(R.drawable.s7_iqama, L.t("تعديل وقت الإقامة", "Change iqama time")) { iqamaDialog() }))
-        // 3) Other alerts: Duha, night prayer, suhoor, calendar
+        // 2) Auto silent: each prayer with its own minutes
+        add(ui.head(L.t("التحويل إلى صامت وقت الصلاة", "🔕 Auto silent mode")), 0)
+        silentPanel = SilentPanel(this); add(silentPanel!!, 0)
+        // 3) Other alerts: Duha, night prayer, suhoor, smart watch
         add(ui.head(L.t("تنبيهات أخرى", "Other alerts")), 0)
         /** One simple alert: name, time to change, on/off. */
         fun one(icon: Int, name: String, isOn: () -> Boolean, set: (Boolean) -> Unit, time: () -> String, pick: (() -> Unit) -> Unit): View {
@@ -2903,18 +2907,24 @@ class MainActivity : Activity() {
                 minPick(L.t("وقت تنبيه قيام الليل", "Night prayer alert time"), 0, 30, Gentle.thirdMin(this) / 10, { nightLbl(it * 10) }) {
                     Gentle.setThirdMin(this, it * 10); refresh() } },
             suhoorRow,
-            // Occasions reminder (moved from «أدوات التقويم»)
-            ui.row(R.drawable.s7_calendar, L.t("تنبيهات التقويم", "Calendar alerts"),
-                ui.sub(L.t("تذكير بالمناسبات مساء اليوم الذي قبلها (8 م)", "Occasions reminder the evening before (8 PM)")),
-                ui.switch(Occasions.remindOn(this), L.t("تنبيهات التقويم", "Calendar alerts")) { v -> Occasions.setRemind(this, v); Occasions.schedule(this) })), 0)
-        // 4) Calculation method and minutes
+            ui.row(R.drawable.s7_count, L.t("الساعة الذكية", "Smart watch"),
+                ui.sub(L.t("وتثبيت العداد في الأعلى", "And keep the countdown on top"))) { startActivity(AlertsActivity.intent(this)) }), 0)
+        // 4) Calculation method and minutes, iqama time
         add(ui.head(L.t("طريقة الحساب", "Calculation method")), 0)
         add(ui.group(ui.row(R.drawable.s7_method, L.t("طريقة الحساب وتعديل الدقائق", "Calculation method and minutes"),
-            ui.sub(methodNameNow).also { methodTv = it }) { calcDialog() }), 0)
+            ui.sub(methodNameNow).also { methodTv = it }) { calcDialog() },
+            ui.row(R.drawable.s7_iqama, L.t("تعديل وقت الإقامة", "Change iqama time")) { iqamaDialog() }), 0)
         add(ui.sub(L.t("تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية.",
             "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.")).apply { setPadding(dp(10), 0, dp(10), 0) }, 8)
-        // 5) Display and app: look, temperature, screen and widgets, car, guide
-        add(ui.head(L.t("العرض والتطبيق", "Display and app")), 0)
+        // Card: calendar settings and alerts
+        add(ui.group(
+            ui.row(R.drawable.s7_calendar, L.t("تنبيهات التقويم", "Calendar alerts"),
+                ui.sub(L.t("تذكير بالمناسبات مساء اليوم الذي قبلها (8 م)", "Occasions reminder the evening before (8 PM)")),
+                ui.switch(Occasions.remindOn(this), L.t("تنبيهات التقويم", "Calendar alerts")) { v -> Occasions.setRemind(this, v); Occasions.schedule(this) }),
+            ui.row(R.drawable.s7_adhan, L.t("أضف الأذان والإقامة إلى التقويم", "📤 Add adhan and iqama to the calendar")) { startActivity(Intent(this, CalExportActivity::class.java)) },
+            ui.row(R.drawable.s7_method, L.t("أدوات التقويم", "Calendar tools"),
+                ui.sub(L.t("المناسبات وتحويل التاريخ وتصحيح الهجري", "Occasions, convert a date, fix the Hijri date"))) { startActivity(Intent(this, CalendarActivity::class.java)) }), 14, calSetPage)
+        // Card: settings (look, temperature, screen and widgets, car)
         val look = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
             addView(ui.row(R.drawable.s7_look, L.t("المظهر", "Look")).apply { setPadding(dp(14), dp(12), dp(14), 0) })
             addView(ui.seg(listOf(Triple("auto", L.t("تلقائي", "📱 Auto"), R.drawable.s7_phone), Triple("day", L.t("نهاري", "☀️ Light"), R.drawable.s7_duha),
@@ -2927,9 +2937,8 @@ class MainActivity : Activity() {
                 Weather.setMode(this, id); lastTableKey = ""; renderTimes(); drawTemp() }) }
         drawTemp()
         add(ui.group(look, temp,
-            ui.row(R.drawable.s7_phone, L.t("إعدادات الشاشة والعناصر المصغّرة", "Screen and widgets settings")) { startActivity(WidgetLookActivity.intent(this)) },
-            ui.row(R.drawable.s7_guide, Tour.replayLabel()) { startTour() }), 0)
-        add(ui.group(carBoxV))
+            ui.row(R.drawable.s7_phone, L.t("إعدادات الشاشة والعناصر المصغّرة", "Screen and widgets settings")) { startActivity(WidgetLookActivity.intent(this)) }), 14, lookPage)
+        add(ui.group(carBoxV), 12, lookPage)
         themeV?.let { detach(it); holder.addView(it) }
     }
     private fun minPick(title: String, min: Int, max: Int, cur: Int, label: ((Int) -> String)?, save: (Int) -> Unit) {
@@ -2959,7 +2968,7 @@ class MainActivity : Activity() {
             Tour.Step({ head("الباقيات الصالحات", "Al-Baqiyat As-Salihat") }, true),
             Tour.Step({ head("القرآن الكريم", "Holy Quran") }, true),
             Tour.Step({ head("أوقات الصلاة", "Prayer times") }, true),
-            Tour.Step({ head("الإعدادات والتنبيهات", "Settings and alerts") }, true),
+            Tour.Step({ head("تنبيهات الصلاة", "Prayer alerts") }, true),
             Tour.Step({ head("تواصل معنا", "Contact us") }, true),
             Tour.Step({ null }, false))
         Ga.ev(this, "main", "tour", "start")

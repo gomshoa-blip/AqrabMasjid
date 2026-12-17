@@ -11,7 +11,7 @@ import android.os.Build
 
 /**
  * Auto silent mode for each prayer.
- * Phone goes silent at iqama, and the sound comes back some minutes later (10 by default).
+ * Phone goes silent at iqama, and the sound comes back some minutes later (10 by default, its own for each prayer).
  * On Friday it is silent for the khutbah: from the "after adhan" time until 60 min after adhan.
  */
 object Silent {
@@ -21,8 +21,9 @@ object Silent {
 
     fun on(c: Context, p: Prayer) = sp(c).getBoolean("silent_$p", false)
     fun setOn(c: Context, p: Prayer, v: Boolean) = sp(c).edit().putBoolean("silent_$p", v).apply()
-    fun backMin(c: Context) = sp(c).getInt("silent_back", 10)
-    fun setBackMin(c: Context, m: Int) = sp(c).edit().putInt("silent_back", m).apply()
+    /** Minutes from the iqama until the sound comes back (the old single value is the fallback). */
+    fun backMin(c: Context, p: Prayer) = sp(c).getInt("silent_back_$p", sp(c).getInt("silent_back", 10))
+    fun setBackMin(c: Context, p: Prayer, m: Int) = sp(c).edit().putInt("silent_back_$p", m).apply()
     fun anyOn(c: Context) = Prayer.values().any { on(c, it) }
 
     /** Full silent needs "Do not disturb" access; without it we use vibrate. */
@@ -38,7 +39,7 @@ object Silent {
         }
         // Let the iqama alert finish its sound first, then go silent
         val wait = if (Prefs.alertsOn(c) && Prefs.alOn(c, Prefs.Sec.IQAMA, t.prayer)) IQAMA_SOUND else 0L
-        return t.iqama + wait to t.iqama + backMin(c) * MIN
+        return t.iqama + wait to t.iqama + backMin(c, t.prayer) * MIN
     }
 
     fun schedule(c: Context) {
