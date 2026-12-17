@@ -1,0 +1,33 @@
+name: CarPlay test
+
+# Plays every car station in the iPhone simulator and prints the result + the mosque list (CARTEST lines).
+# Tapping the simulator's CarPlay screen did not work on GitHub (17 Dec 2026): the look needs a real car.
+on:
+  push:
+    branches: ["carplay-*"]
+    paths: ["ios/**", ".github/workflows/carplay-test.yml"]
+
+jobs:
+  car:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Build
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES build > build.log 2>&1 \
+            || { grep -E "error:" build.log | head -40; tail -n 30 build.log; exit 1; }
+      - name: Sound of every station + mosque list
+        run: |
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-7] \(" | head -n1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
+          xcrun simctl launch --console-pty "$ID" com.aqrabmasjid.app -carTest YES > car.txt 2>&1 &
+          for i in $(seq 1 120); do sleep 2; grep -aq "CARTEST done" car.txt && break; done
+          grep -aE "^CARTEST" car.txt | cut -c1-900
+          [ $(grep -acE "^CARTEST [0-9]+ .*: live" car.txt) -ge 9 ]

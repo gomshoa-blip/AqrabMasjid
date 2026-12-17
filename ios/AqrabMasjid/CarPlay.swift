@@ -1,30 +1,41 @@
 import CarPlay
+import CoreLocation
+import Network
 import UIKit
 
 /// CarPlay (Audio category): three tabs that always stay on the car screen — radio, adhkar, nearest mosque.
-/// A tap plays a station on the same screen; a «stop» row shows at the top while sound is playing. Same stations and links as the site (RADIOS in site/index.html).
-final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+/// A tap plays a station on the same screen; the first row says what happens (starting, playing = stop, failed + reason). Same stations and links as the site (RADIOS in site/index.html).
+final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPTabBarTemplateDelegate {
     private var ui: CPInterfaceController?
     private weak var carScene: CPTemplateApplicationScene?
     private var radioTab: CPListTemplate?
     private var adhkarTab: CPListTemplate?
+    private var mosqueTab: CPListTemplate?
     private var playing: Int?
+    private var state: RadioBridge.CarState = .stopped
+    private var rows: [Int: CPListItem] = [:]       // one row per station, kept (not made again on every change)
+    private var finding: Task<Void, Never>?
+    private var foundAt = Date.distantPast
+    private let net = NWPathMonitor()
+    private var online = true
 
-    private struct Station { let ar: String; let en: String; let urls: [String]; var recording = false }
+    private struct Station { let ar: String; let en: String; let urls: [String]; var recording = false
+        /// Picture on the tile: an SF Symbol name, or short letters
+        var icon = "radio"; var letters: String? = nil }
     private let stations: [Station] = [
         Station(ar: "إذاعة القرآن الكريم – السعودية", en: "Holy Quran Radio – Saudi Arabia",
-                urls: ["https://stream.radiojar.com/0tpy1h0kxtzuv", "https://stream.radiojar.com/4wqre23fytzuv", "http://stream.radiojar.com/0tpy1h0kxtzuv"]),
-        Station(ar: "إذاعة السنة – المملكة العربية السعودية", en: "Sunnah Radio – Saudi Arabia", urls: ["https://radiosunna.radioca.st/stream"]),
-        Station(ar: "ترجمة معاني القرآن بالأوردية", en: "Quran translation in Urdu", urls: ["https://backup.qurango.net/radio/translation_quran_urdu_basit"]),
-        Station(ar: "ترجمة معاني القرآن بالإسبانية", en: "Quran translation in Spanish", urls: ["https://backup.qurango.net/radio/translation_quran_spanish_afs"]),
-        Station(ar: "ترجمة معاني القرآن بالفرنسية", en: "Quran translation in French", urls: ["https://backup.qurango.net/radio/translation_quran_french"]),
-        Station(ar: "في ظلال السيرة النبوية", en: "In the shade of the Seerah", urls: ["https://backup.qurango.net/radio/fi_zilal_alsiyra"]),
-        Station(ar: "قصص الأنبياء", en: "Stories of the Prophets", urls: ["https://backup.qurango.net/radio/alanbiya"]),
-        Station(ar: "المختصر في تفسير القرآن الكريم", en: "Al-Mukhtasar in Quran Tafsir", urls: ["https://backup.qurango.net/radio/mukhtasartafsir"]),
+                urls: ["https://stream.radiojar.com/0tpy1h0kxtzuv", "https://stream.radiojar.com/4wqre23fytzuv", "http://stream.radiojar.com/0tpy1h0kxtzuv"], icon: "book.fill"),
+        Station(ar: "إذاعة السنة – المملكة العربية السعودية", en: "Sunnah Radio – Saudi Arabia", urls: ["https://radiosunna.radioca.st/stream"], icon: "quote.bubble.fill"),
+        Station(ar: "ترجمة معاني القرآن بالأوردية", en: "Quran translation in Urdu", urls: ["https://backup.qurango.net/radio/translation_quran_urdu_basit"], letters: "UR"),
+        Station(ar: "ترجمة معاني القرآن بالإسبانية", en: "Quran translation in Spanish", urls: ["https://backup.qurango.net/radio/translation_quran_spanish_afs"], letters: "ES"),
+        Station(ar: "ترجمة معاني القرآن بالفرنسية", en: "Quran translation in French", urls: ["https://backup.qurango.net/radio/translation_quran_french"], letters: "FR"),
+        Station(ar: "في ظلال السيرة النبوية", en: "In the shade of the Seerah", urls: ["https://backup.qurango.net/radio/fi_zilal_alsiyra"], icon: "moon.stars.fill"),
+        Station(ar: "قصص الأنبياء", en: "Stories of the Prophets", urls: ["https://backup.qurango.net/radio/alanbiya"], icon: "books.vertical.fill"),
+        Station(ar: "المختصر في تفسير القرآن الكريم", en: "Al-Mukhtasar in Quran Tafsir", urls: ["https://backup.qurango.net/radio/mukhtasartafsir"], icon: "text.book.closed.fill"),
         // Recordings (not live): own «الأذكار» section, they stop at the end
-        Station(ar: "أذكار الصباح", en: "Morning adhkar", urls: ["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlSba7.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlSba7.mp3"], recording: true),
-        Station(ar: "أذكار المساء", en: "Evening adhkar", urls: ["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlMsa.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlMsa.mp3"], recording: true),
-        Station(ar: "دعاء الركوب", en: "Riding dua", urls: ["https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3"], recording: true),
+        Station(ar: "أذكار الصباح", en: "Morning adhkar", urls: ["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlSba7.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlSba7.mp3"], recording: true, icon: "sunrise.fill"),
+        Station(ar: "أذكار المساء", en: "Evening adhkar", urls: ["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlMsa.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlMsa.mp3"], recording: true, icon: "moon.fill"),
+        Station(ar: "دعاء الركوب", en: "Riding dua", urls: ["https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3"], recording: true, icon: "car.fill"),
     ]
 
     private var arabic: Bool {
@@ -35,19 +46,57 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect controller: CPInterfaceController) {
         ui = controller
         carScene = scene
-        RadioBridge.shared.onPlaying = { [weak self] on in
+        listen()
+        net.pathUpdateHandler = { [weak self] p in
+            let on = p.status == .satisfied
+            DispatchQueue.main.async { self?.online = on }
+        }
+        net.start(queue: .global(qos: .utility))
+        let radio = tab(arabic ? "الإذاعات" : "Radio", "radio", sections(recordings: false))
+        let adhkar = tab(arabic ? "الأذكار" : "Adhkar", "book", sections(recordings: true))
+        let mosque = tab(arabic ? "أقرب مسجد" : "Nearest mosque", "map", [note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")])
+        radioTab = radio; adhkarTab = adhkar; mosqueTab = mosque
+        setupNowPlaying()
+        let bar = CPTabBarTemplate(templates: [radio, adhkar, mosque])
+        bar.delegate = self
+        controller.setRootTemplate(bar, animated: false, completion: nil)
+        findMosques()
+    }
+
+    /// Open the mosque tab: look again if the list is older than 1 minute (the car moves).
+    func tabBarTemplate(_ tabBarTemplate: CPTabBarTemplate, didSelect selectedTemplate: CPTemplate) {
+        if selectedTemplate === mosqueTab, Date().timeIntervalSince(foundAt) > 60 { findMosques() }
+    }
+
+    private func listen() {
+        RadioBridge.shared.onState = { [weak self] st in
             DispatchQueue.main.async {
-                if !on { self?.playing = nil }
+                #if DEBUG
+                print("CAR \(self?.playing ?? -1) \(st)")
+                #endif
+                self?.state = st
+                if st == .stopped { self?.playing = nil }
                 self?.refresh()
             }
         }
-        let radio = tab(arabic ? "الإذاعات" : "Radio", "radio", sections(recordings: false))
-        let adhkar = tab(arabic ? "الأذكار" : "Adhkar", "book", sections(recordings: true))
-        let mosque = tab(arabic ? "أقرب مسجد" : "Nearest mosque", "map", [mosqueSection()])
-        radioTab = radio; adhkarTab = adhkar
-        setupNowPlaying()
-        controller.setRootTemplate(CPTabBarTemplate(templates: [radio, adhkar, mosque]), animated: false, completion: nil)
     }
+
+    #if DEBUG
+    /// Tests (-carTest YES): play every station like a tap in the car and print what happens, then the mosque list.
+    func selfTest() async {
+        listen()
+        for i in stations.indices {
+            play(i)
+            for _ in 0..<50 { try? await Task.sleep(nanoseconds: 500_000_000); if state == .live || playing == nil { break }; if case .failed = state { break } }
+            print("CARTEST \(i) \(stations[i].en): \(state)")
+            RadioBridge.shared.stopCar()
+            try? await Task.sleep(nanoseconds: 500_000_000)
+        }
+        let list = await CarMosques.near(lat: 24.7136, lng: 46.6753, arabic: true)
+        print("CARTEST mosques \(list.count): " + list.map { "\($0.name) \(String(format: "%.2f", $0.distKm))" }.joined(separator: " | "))
+        print("CARTEST done")
+    }
+    #endif
 
     private func tab(_ title: String, _ icon: String, _ sections: [CPListSection]) -> CPListTemplate {
         let t = CPListTemplate(title: title, sections: sections)
@@ -79,50 +128,54 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didDisconnectInterfaceController controller: CPInterfaceController) {
-        RadioBridge.shared.onPlaying = nil
-        ui = nil; radioTab = nil; adhkarTab = nil
+        RadioBridge.shared.onState = nil
+        finding?.cancel(); finding = nil
+        net.cancel()
+        ui = nil; radioTab = nil; adhkarTab = nil; mosqueTab = nil
     }
 
     private func sections(recordings: Bool) -> [CPListSection] {
         let list = section(recordings: recordings)
-        return RadioBridge.shared.isPlaying ? [stopSection(), list] : [list]
+        guard let top = statusRow() else { return [list] }
+        return [CPListSection(items: [top]), list]
     }
 
-    /// First row while sound is playing: one tap stops it.
-    private func stopSection() -> CPListSection {
-        let item = CPListItem(text: arabic ? "إيقاف الصوت" : "Stop", detailText: playing.map { arabic ? stations[$0].ar : stations[$0].en },
-                              image: UIImage(systemName: "stop.circle.fill"))
-        item.handler = { _, done in RadioBridge.shared.stopCar(); done() }
-        return CPListSection(items: [item])
-    }
-
-    // «أقرب مسجد» row: opens Google Maps (or Apple Maps) on the car screen searching «مسجد».
-    // Our CarPlay category is Audio — if Apple App Review rejects this row, delete mosqueSection().
-    private func mosqueSection() -> CPListSection {
-        let item = CPListItem(text: arabic ? "أقرب مسجد" : "Nearest mosque",
-                              detailText: arabic ? "يفتح الخريطة ويبحث عن «مسجد»" : "Opens the map and searches «mosque»")
-        item.handler = { [weak self] _, done in self?.openMosques(); done() }
-        return CPListSection(items: [item])
-    }
-
-    private func openMosques() {
-        let q = "مسجد".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        guard let scene = carScene, let google = URL(string: "comgooglemaps://?q=\(q)"),
-              let apple = URL(string: "maps://?q=\(q)") else { return }
-        scene.open(google, options: nil) { ok in
-            if !ok { scene.open(apple, options: nil, completionHandler: nil) }
+    /// First row: starting / playing (one tap stops) / no sound (one tap tries again, with a short reason code).
+    private func statusRow() -> CPListItem? {
+        guard let i = playing else { return nil }
+        let name = arabic ? stations[i].ar : stations[i].en
+        let item: CPListItem
+        switch state {
+        case .stopped: return nil
+        case .connecting:
+            item = CPListItem(text: arabic ? "جارٍ التشغيل…" : "Starting…", detailText: name, image: CarTile.image(symbol: "hourglass", gold: true))
+            item.handler = { _, done in RadioBridge.shared.stopCar(); done() }
+        case .live:
+            item = CPListItem(text: arabic ? "إيقاف الصوت" : "Stop", detailText: name, image: CarTile.image(symbol: "stop.fill", gold: true))
+            item.handler = { _, done in RadioBridge.shared.stopCar(); done() }
+        case .failed(let code):
+            // NSURLError -1009 / -1020: no internet or no mobile data
+            let cut = !online || code.contains("-1009") || code.contains("-1020")
+            item = CPListItem(text: cut ? (arabic ? "لا يوجد إنترنت" : "No internet") : (arabic ? "لم يعمل الصوت" : "No sound"),
+                              detailText: (arabic ? "اضغط للمحاولة مرة أخرى" : "Tap to try again") + (cut ? "" : " (\(code))"),
+                              image: CarTile.image(symbol: cut ? "wifi.slash" : "exclamationmark.triangle.fill", gold: true))
+            item.handler = { [weak self] _, done in self?.play(i); done() }
         }
+        return item
     }
 
     private func section(recordings: Bool) -> CPListSection {
         let items: [CPListItem] = stations.enumerated().filter { $0.element.recording == recordings }.map { i, s in
-            let item = CPListItem(text: arabic ? s.ar : s.en, detailText: nil)
-            item.isPlaying = (playing == i)
-            item.playingIndicatorLocation = .trailing
-            item.handler = { [weak self] _, done in
-                self?.play(i)
-                done()
-            }
+            let item = rows[i] ?? {
+                let it = CPListItem(text: arabic ? s.ar : s.en,
+                                    detailText: s.recording ? (arabic ? "تسجيل كامل" : "Full recording") : (arabic ? "بث مباشر" : "Live"),
+                                    image: CarTile.image(symbol: s.icon, letters: s.letters))
+                it.playingIndicatorLocation = .trailing
+                it.handler = { [weak self] _, done in self?.play(i); done() }
+                rows[i] = it
+                return it
+            }()
+            item.isPlaying = playing == i && state == .live
             return item
         }
         return CPListSection(items: items)
@@ -136,10 +189,103 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private func play(_ i: Int) {
         let s = stations[i]
         playing = i
+        state = .connecting
+        guard online else {       // say it at once, not after a long wait
+            RadioBridge.shared.stopCar()
+            DispatchQueue.main.async { self.playing = i; self.state = .failed("-1009"); self.refresh() }
+            return
+        }
         RadioBridge.shared.playCar(urls: s.urls.compactMap { URL(string: $0) },
                                    title: arabic ? s.ar : s.en,
                                    artist: arabic ? "أقرب مسجد" : "Aqrab Masjid",
                                    recording: s.recording)
-        refresh()
+    }
+
+    // MARK: Nearest mosque
+    // Google Maps on the car screen ignores a search link («مسجد») and opens an empty map (17 Dec 2026),
+    // so we show the mosques here and send Google Maps one place to drive to.
+    // Our CarPlay category is Audio — if Apple App Review rejects this tab, remove it from the tab bar.
+
+    private func note(_ text: String, _ detail: String? = nil, tap: (() -> Void)? = nil) -> CPListSection {
+        let item = CPListItem(text: text, detailText: detail)
+        item.handler = { _, done in tap?(); done() }
+        return CPListSection(items: [item])
+    }
+
+    private func findMosques() {
+        finding?.cancel()
+        foundAt = Date()
+        mosqueTab?.updateSections([note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")])
+        finding = Task { [weak self] in
+            let here: (lat: Double, lng: Double)?
+            if let quick = OneShotLocation.fresh(CLLocationManager().location, maxAge: 30) { here = quick }
+            else { here = await OneShotLocation().get(timeout: 8) }
+            guard let self, !Task.isCancelled else { return }
+            let again: () -> Void = { [weak self] in self?.findMosques() }
+            guard let here else {
+                self.mosqueTab?.updateSections([self.note(self.arabic ? "لم نعرف موقعك – اضغط للمحاولة" : "Your place is not known – tap to try again",
+                    self.arabic ? "اسمح للتطبيق بالموقع من إعدادات الجوال" : "Allow location for the app in the phone settings", tap: again)])
+                return
+            }
+            let list = await CarMosques.near(lat: here.lat, lng: here.lng, arabic: self.arabic)
+            guard !Task.isCancelled else { return }
+            if list.isEmpty {
+                self.mosqueTab?.updateSections([self.note(self.arabic ? "لم نجد مساجد – اضغط للمحاولة" : "No mosques found – tap to try again",
+                    self.arabic ? "تأكد من الإنترنت" : "Check the internet", tap: again)])
+                return
+            }
+            let items = list.enumerated().map { n, m -> CPListItem in
+                let far = self.arabic ? MosqueRepo.fmtDistance(m.distKm) : (m.distKm < 1 ? "\(Int(m.distKm * 1000)) m" : String(format: "%.1f km", m.distKm))
+                let item = CPListItem(text: m.name, detailText: m.near ? (self.arabic ? "أنت قريب من المسجد" : "You are near the mosque") : far,
+                                      image: n == 0 ? CarTile.image(symbol: "mappin.and.ellipse", gold: true) : CarTile.image(symbol: "", letters: "\(n + 1)"))
+                item.handler = { [weak self] _, done in self?.drive(to: m); done() }
+                return item
+            }
+            let refresh = CPListItem(text: self.arabic ? "تحديث القائمة" : "Refresh the list", detailText: nil, image: CarTile.image(symbol: "arrow.clockwise"))
+            refresh.handler = { _, done in again(); done() }
+            self.mosqueTab?.updateSections([
+                CPListSection(items: [items[0]], header: self.arabic ? "الأقرب إليك" : "Nearest to you", sectionIndexTitle: nil),
+                CPListSection(items: Array(items.dropFirst()) + [refresh], header: self.arabic ? "مساجد أخرى" : "More mosques", sectionIndexTitle: nil)])
+        }
+    }
+
+    /// Google Maps on the car screen (Apple Maps if it is not on the phone) with the way to this mosque.
+    private func drive(to m: Mosque) {
+        guard let scene = carScene, let google = URL(string: "comgooglemaps://?daddr=\(m.lat),\(m.lng)&directionsmode=driving"),
+              let apple = URL(string: "maps://?daddr=\(m.lat),\(m.lng)&dirflg=d") else { return }
+        if UIApplication.shared.canOpenURL(google) {
+            scene.open(google, options: nil) { ok in if !ok { scene.open(apple, options: nil, completionHandler: nil) } }
+        } else { scene.open(apple, options: nil, completionHandler: nil) }
+    }
+}
+
+/// Small green and gold tiles for the car rows (Apple draws the rest of the CarPlay screen itself).
+enum CarTile {
+    static func image(symbol: String, letters: String? = nil, gold: Bool = false) -> UIImage {
+        let side = CPListItem.maximumImageSize.width > 10 ? CPListItem.maximumImageSize.width : 44
+        let box = CGRect(x: 0, y: 0, width: side, height: side)
+        let green = [UIColor(red: 0.07, green: 0.40, blue: 0.30, alpha: 1), UIColor(red: 0.02, green: 0.22, blue: 0.16, alpha: 1)]
+        let yellow = [UIColor(red: 0.96, green: 0.80, blue: 0.42, alpha: 1), UIColor(red: 0.80, green: 0.58, blue: 0.18, alpha: 1)]
+        let ink = gold ? green[1] : yellow[0]
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = 3; f.opaque = false
+        return UIGraphicsImageRenderer(size: box.size, format: f).image { c in
+            let shape = UIBezierPath(roundedRect: box.insetBy(dx: 1, dy: 1), cornerRadius: side * 0.24)
+            c.cgContext.saveGState()
+            shape.addClip()
+            if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: (gold ? yellow : green).map(\.cgColor) as CFArray, locations: [0, 1]) {
+                c.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: side), options: [])
+            }
+            c.cgContext.restoreGState()
+            yellow[1].setStroke(); shape.lineWidth = 1.5; shape.stroke()
+            if let t = letters {
+                let a: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: side * 0.42, weight: .bold), .foregroundColor: ink]
+                let z = (t as NSString).size(withAttributes: a)
+                (t as NSString).draw(at: CGPoint(x: (side - z.width) / 2, y: (side - z.height) / 2), withAttributes: a)
+            } else if let i = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: side * 0.46, weight: .semibold))?
+                        .withTintColor(ink, renderingMode: .alwaysOriginal) {
+                i.draw(at: CGPoint(x: (side - i.size.width) / 2, y: (side - i.size.height) / 2))
+            }
+        }
     }
 }
