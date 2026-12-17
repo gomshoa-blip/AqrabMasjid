@@ -10,7 +10,7 @@ on:
 jobs:
   testflight:
     # Apple needs the iOS 26 SDK (Xcode 26) for uploads
-    runs-on: macos-15-intel   # arm64 Macs were full (jobs never started, 14 Dec)
+    runs-on: macos-15-intel   # works on main (17 Dec); macos-26 never started (16 Dec)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +36,28 @@ jobs:
 
       # Archive without signing (automatic signing needs a registered iPhone).
       # The export step signs it for the App Store with Apple's cloud signing.
+      # Read only: which capabilities Apple has on our App IDs (no secrets printed)
+      - name: Show App ID capabilities
+        continue-on-error: true
+        env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pyjwt cryptography
+          /tmp/v/bin/python - <<'PY'
+          import jwt, time, os, json, urllib.request
+          kid = os.environ['KID']
+          key = open(os.path.expanduser(f'~/private_keys/AuthKey_{kid}.p8')).read()
+          t = jwt.encode({'iss': os.environ['ISS'], 'iat': int(time.time()), 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'}, key, algorithm='ES256', headers={'kid': kid})
+          def get(u):
+              q = urllib.request.Request('https://api.appstoreconnect.apple.com' + u, headers={'Authorization': 'Bearer ' + t})
+              return json.load(urllib.request.urlopen(q))
+          for b in get('/v1/bundleIds?limit=50')['data']:
+              print(b['attributes']['identifier'])
+              for c in get(f"/v1/bundleIds/{b['id']}/bundleIdCapabilities")['data']:
+                  print('   ', c['attributes'].get('capabilityType'))
+          PY
+
       - name: Archive
         working-directory: ios
         run: |
@@ -48,6 +70,22 @@ jobs:
             DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGNING_ALLOWED=NO \
             CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER archive > archive.log 2>&1 || { tail -n 60 archive.log; exit 1; }
           tail -n 5 archive.log
+
+      # The archive is not signed, so it carries no entitlements (CarPlay, app group, time-sensitive).
+      # Sign it locally with them; the export step keeps them when it signs for the App Store.
+      - name: Add entitlements to the archive
+        working-directory: ios
+        run: |
+          APP=build/AqrabMasjid.xcarchive/Products/Applications/AqrabMasjid.app
+          for f in "$APP"/Frameworks/*; do [ -e "$f" ] && codesign -f -s - "$f"; done
+          for x in "$APP"/PlugIns/*.appex; do [ -e "$x" ] && codesign -f -s - "$x"; done
+          # Only CarPlay for now: App Groups and Time Sensitive are not enabled on the App IDs (17 Dec),
+          # and Xcode cannot sign with them until they are.
+          cp AqrabMasjid/AqrabMasjid.entitlements /tmp/app.entitlements
+          /usr/libexec/PlistBuddy -c "Delete :com.apple.security.application-groups" /tmp/app.entitlements
+          /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.usernotifications.time-sensitive" /tmp/app.entitlements
+          plutil -p /tmp/app.entitlements
+          codesign -f -s - --entitlements /tmp/app.entitlements "$APP"
 
       - name: Make the .ipa
         working-directory: ios
@@ -68,7 +106,21 @@ jobs:
             -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
             -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
 
+      # Stop here if the signed app has no CarPlay permission (the car would not show the app)
+      - name: Check the CarPlay permission is inside the app
+        run: |
+          mkdir -p /tmp/ipa && unzip -q -o ios/build/ipa/*.ipa -d /tmp/ipa
+          codesign -d --entitlements - --xml /tmp/ipa/Payload/*.app > /tmp/ent.plist
+          plutil -p /tmp/ent.plist
+          plutil -p /tmp/ent.plist | grep -q carplay-audio
+
+      - name: Show export logs (only if it failed)
+        if: failure()
+        run: |
+          for f in $(find /var/folders -name "IDEDistribution*.log" 2>/dev/null); do echo "== $f"; grep -i -E "error|fail|entitle|profile|capab|status" "$f" | cut -c1-500 | head -80; done
+
       - name: Upload to TestFlight
+        if: github.ref == 'refs/heads/main'
         run: |
           xcrun altool --upload-app -f ios/build/ipa/*.ipa -t ios \
             --apiKey ${{ secrets.ASC_KEY_ID }} --apiIssuer ${{ secrets.ASC_ISSUER_ID }}
