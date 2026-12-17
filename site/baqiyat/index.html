@@ -21,9 +21,6 @@
   .ph button:active{transform:scale(.97)}
   .frame{border:3px solid #C9A227;border-radius:24px;padding:12px 10px 14px;margin:14px 0;background:#FFFBF0;box-shadow:0 0 0 4px #F7F1E3,0 0 0 6px rgba(201,162,39,.45)}
   h2.sec{font-size:1.2rem;color:#0B3D2E;text-align:center;margin:0 0 10px}
-  .ph.more button{min-height:132px}
-  .ph.more .nm{font-size:.98rem;line-height:1.45;padding:0 4px}
-  .ph.more button:last-child:nth-child(odd){grid-column:1 / -1}
   .ph .nm{font-weight:800;font-size:1.1rem}
   .ph .n{font:900 2.3rem/1.1 "Courier New",ui-monospace,monospace;color:#FFD54A;direction:ltr}
   .ph small{font-size:.9rem;font-weight:700;opacity:.9}
@@ -100,6 +97,49 @@
   #st.show{display:block}
   #toast{position:fixed;top:calc(env(safe-area-inset-top) + 60px);left:50%;transform:translateX(-50%);background:#0B3D2E;color:#F8E7B0;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-weight:800;z-index:8}
   #toast button{border:0;background:#F6D46B;color:#0B3D2E;border-radius:10px;padding:6px 12px;font-family:inherit;font-weight:900;font-size:.95rem}
+  /* «أذكار أخرى» (17 Dec 2026): list of cards by section, ring + bar + (+1), total bar at the bottom with the mic in it */
+  @font-face{font-family:"Taj2";font-weight:500;font-display:swap;src:url(/fonts/tajawal-ar-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+  @font-face{font-family:"Taj2";font-weight:500;font-display:swap;src:url(/fonts/tajawal-la-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+  @font-face{font-family:"Taj2";font-weight:800;font-display:swap;src:url(/fonts/tajawal-ar-800.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+  @font-face{font-family:"Taj2";font-weight:800;font-display:swap;src:url(/fonts/tajawal-la-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+  body.p2{font-family:"Taj2","Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  body.p2 h1{position:sticky;top:0;z-index:4;background:#F7F1E3;color:#1B1B1B;font-weight:800;font-size:1.45rem;margin:calc(-14px - env(safe-area-inset-top)) -14px 0;padding:calc(env(safe-area-inset-top) + 14px) 58px 8px}
+  body.p2 .ayah{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#1B1B1B;font-weight:500;font-size:1.08rem;margin:10px 0 14px}
+  body.p2 #close{border:0;background:#F7F1E3;color:#A9852B;font-size:1.5rem}
+  body.p2 .tap{display:none}
+  body.p2.novoice .tap{display:block;margin:0 0 10px}
+  #cats{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 14px;padding:2px 14px;scrollbar-width:none}
+  #cats::-webkit-scrollbar{display:none}
+  #cats button{flex:none;min-height:44px;padding:4px 16px;border-radius:999px;border:1.5px solid #0F4D3A;background:transparent;color:#1B1B1B;font-family:inherit;font-weight:500;font-size:1rem;line-height:1.4;cursor:pointer}
+  #cats button.on{background:#0F4D3A;color:#fff}
+  .dk{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto 68px;align-items:center;column-gap:10px;row-gap:8px;margin-bottom:12px;padding:12px 14px;border:1.5px solid #BFA05A;border-radius:16px;background:#FBFAF2;box-shadow:0 2px 4px rgba(60,45,10,.14);user-select:none;-webkit-user-select:none}
+  .dk.first{padding-top:42px}
+  .dk .cat{position:absolute;top:0;inset-inline-start:0;inset-inline-end:92px;height:31px;padding:0 14px;line-height:33px;background:#0F4D3A;color:#fff;font-weight:500;font-size:1rem;border-start-start-radius:14px;border-end-end-radius:16px;pointer-events:none}
+  .dk .tapA{position:absolute;inset:0;width:100%;border:0;border-radius:15px;background:transparent;cursor:pointer;touch-action:manipulation}
+  .dk .tapA:focus-visible{outline:3px solid #0F4D3A}
+  .dk:has(.tapA:active){transform:scale(.985)}
+  .dk .nm{grid-column:1;font-weight:500;font-size:1.14rem;line-height:1.5;color:#111;pointer-events:none}
+  .dk .p1{grid-column:2;min-width:50px;padding:5px 10px 3px;border:1.5px solid #BFA05A;border-radius:11px;background:#EFE3C4;color:#1B1B1B;font-weight:800;font-size:1rem;text-align:center;direction:ltr;pointer-events:none}
+  .dk .ring{grid-column:3;grid-row:1 / span 2;align-self:center;width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(closest-side,#FBFAF2 83%,transparent 85%),conic-gradient(#BD9A48 var(--p,0%),#DDD6CA 0);pointer-events:none}
+  .dk .ring b{direction:ltr;font-weight:800;font-size:.86rem;line-height:1.15;text-align:center;color:#1B1B1B;padding-top:2px}
+  .dk .ring.big b span{display:block}
+  .dk .bar{grid-column:1 / 3;height:7px;border-radius:9px;background:#DDD6CA;overflow:hidden;pointer-events:none}
+  .dk .bar u{display:block;height:100%;width:0;border-radius:9px;background:#BD9A48;transition:width .25s}
+  .dk.full{border-color:#1E8E5A;background:#F3F8EE}
+  .dk.full .ring{background:radial-gradient(closest-side,#F3F8EE 83%,transparent 85%),conic-gradient(#1E8E5A 100%,#1E8E5A 0)}
+  .dk.full .bar u{background:#1E8E5A}
+  .dk.hit{animation:flash .6s}
+  .dk.look{animation:look 2.4s}
+  .dk .plus{inset-inline-start:auto;inset-inline-end:92px;direction:ltr;position:absolute;top:6px;z-index:2;background:#1E8E5A;color:#fff;border-radius:999px;padding:1px 9px;font:900 .95rem/1.5 sans-serif;animation:up .9s forwards;pointer-events:none}
+  body.p2 .mid .tot{display:none}
+  body.p2 main{padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
+  #sumBar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0F4D3A;color:#fff;border-radius:18px 18px 0 0;box-shadow:0 -3px 12px rgba(0,0,0,.2);padding:0 18px calc(env(safe-area-inset-bottom));font-weight:500;font-size:1.2rem}
+  #sumBar p{max-width:560px;height:64px;margin:0 auto;display:flex;align-items:center;gap:8px;padding-inline-start:92px;justify-content:flex-end}
+  #sumBar b{direction:ltr;font-weight:800;font-size:1.35rem;letter-spacing:1px;padding-top:2px;font-variant-numeric:tabular-nums}
+  html[dir=ltr] #sumBar p{padding:0 92px 0 0;justify-content:flex-start}
+  body.p2 #micDock{left:auto!important;top:auto!important;right:max(16px,calc((100vw - 560px)/2))!important;bottom:calc(env(safe-area-inset-bottom) + 18px)!important}
+  body.p2 #mic:not(.on){background:#0F4D3A;color:#D8B24A;border-width:2px}
+  @media (prefers-reduced-motion:reduce){.dk,.dk .bar u{animation:none!important;transition:none}}
   [hidden]{display:none!important}
 </style>
 <script defer src="/ga.js"></script>
@@ -108,16 +148,17 @@
 <a id="close" href="/" aria-label="إغلاق">✕</a>
 <main>
   <h1 id="tT">الباقيات الصالحات</h1>
-  <p class="ayah v1">﴿وَالْبَاقِيَاتُ الصَّالِحَاتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا﴾</p>
-  <p class="ayah v2">﴿يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا﴾</p>
+  <p class="ayah v1" dir="rtl">﴿وَالْبَاقِيَاتُ الصَّالِحَاتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا﴾</p>
+  <p class="ayah v2" dir="rtl">﴿يَا أَيُّهَا الَّذِينَ آمَنُوا اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا﴾</p>
 
   <p class="tap" id="tTap"></p>
 
-  <section class="frame">
+  <section class="frame v1">
     <h2 class="sec" id="tF1"></h2>
-    <div class="ph v1" id="ph"></div>
-    <div class="ph more v2" id="ph2"></div>
+    <div class="ph" id="ph"></div>
   </section>
+  <div id="cats" class="v2"></div>
+  <div id="ph2" class="v2"></div>
 
   <section class="mid">
   <div class="tot"><p id="totT"></p><div class="odo" id="odo"></div></div>
@@ -138,6 +179,7 @@
   <button type="button" id="goMore" class="v1"><span id="goMoreT"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 </main>
 
+<div id="sumBar" class="v2"><p><span id="sumT"></span><b id="sumN">0000</b></p></div>
 <div id="st"></div>
 <div id="micDock">
   <button type="button" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg><i class="ck" id="ck">✓</i></button>
@@ -146,7 +188,7 @@
 <div id="toast" hidden><span id="toastT"></span><button type="button" id="toastU"></button></div>
 
 <script>
-// Two separate pages with the same design: «الباقيات الصالحات» (4 adhkar) and «أذكار أخرى» (5 adhkar).
+// Two separate pages with the same design: «الباقيات الصالحات» (4 adhkar) and «أذكار أخرى» (sections, from 17 Dec 2026).
 // Each page has its own cards (no upper limit; ✓ when the goal is reached), total, goal, undo, reset, sounds, today and history.
 // Nothing is shared between them. Count by tapping a card or by voice.
 // Voice counts only the adhkar of the page that is open, in any order and any number of times. Other words: nothing is counted or shown.
@@ -163,13 +205,27 @@ const PH = [
   {k:"h", ar:"الحمد لله",       en:"Alhamdulillah",       re:/الحمد\s*لله/g},
   {k:"t", ar:"لا إله إلا الله", en:"La ilaha illa Allah", re:/لا\s*اله\s*الا\s*الله/g},
   {k:"k", ar:"الله أكبر",       en:"Allahu Akbar",        re:/الله\s*اكبر/g},
-  // «أذكار أخرى» (14 Dec 2026)
-  {k:"a", g:2, sh:["سبحان الله العظيم", "Subhan. Azim"], ar:"سبحان الله العظيم", en:"SubhanAllahil-Azim", re:/سبحان\s*الله\s*العظيم/g},
-  {k:"i", g:2, sh:["أستغفر الله وأتوب إليه", "Astaghfir"], ar:"أستغفر الله وأتوب إليه", en:"Astaghfirullah wa atubu ilayh", re:/استغفر\s*الله\s*واتوب\s*اليه/g},
-  {k:"l", g:2, sh:["لا حول ولا قوة", "La hawla"], ar:"لا حول ولا قوة إلا بالله", en:"La hawla wa la quwwata illa billah", re:/لا\s*حول\s*ولا\s*قوه\s*الا\s*بالله/g},
-  {k:"y", g:2, sh:["لا إله إلا أنت سبحانك", "La ilaha illa anta"], ar:"لا إله إلا أنت سبحانك إني كنت من الظالمين", en:"La ilaha illa anta subhanaka inni kuntu minaz-zalimin", re:/لا\s*اله\s*الا\s*انت\s*سبحانك\s*اني\s*كنت\s*من\s*الظالمين/g},
-  {k:"q", g:2, sh:["أستغفر الله الذي لا إله إلا هو", "Astaghfir (long)"], ar:"أستغفر الله الذي لا إله إلا هو الحي القيوم وأتوب إليه", en:"Astaghfirullah alladhi la ilaha illa huwal-Hayyul-Qayyum wa atubu ilayh", re:/استغفر\s*الله\s*الذي\s*لا\s*اله\s*الا\s*هو\s*الحي\s*القيوم(\s*واتوب\s*اليه)?/g},
+  // «أذكار أخرى» (14 Dec 2026, sections added 17 Dec 2026). c = section
+  {k:"i", g:2, c:"ist", ar:"أستغفر الله وأتوب إليه", en:"Astaghfirullah wa atubu ilayh", re:/استغفر\s*الله\s*واتوب\s*اليه/g},
+  {k:"q", g:2, c:"ist", ar:"أستغفر الله الذي لا إله إلا هو الحي القيوم وأتوب إليه", en:"Astaghfirullah alladhi la ilaha illa huwal-Hayyul-Qayyum wa atubu ilayh", re:/استغفر\s*الله\s*الذي\s*لا\s*اله\s*الا\s*هو\s*الحي\s*القيوم(\s*واتوب\s*اليه)?/g},
+  {k:"a", g:2, c:"tas", ar:"سبحان الله العظيم", en:"SubhanAllahil-Azim", re:/سبحان\s*الله\s*العظيم/g},
+  {k:"b", g:2, c:"tas", ar:"سبحان الله وبحمده", en:"SubhanAllahi wa bihamdih", re:/سبحان\s*الله\s*وبحمده/g},
+  {k:"t1", g:2, c:"tah", ar:"لا إله إلا الله", en:"La ilaha illa Allah", re:/لا\s*اله\s*الا\s*الله/g},
+  {k:"t2", g:2, c:"tah", ar:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", en:"La ilaha illa Allahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa ala kulli shay’in qadir", re:/لا\s*اله\s*الا\s*الله\s*وحده\s*لا\s*شريك\s*له\s*له\s*الملك\s*وله\s*الحمد(\s*وهو\s*علي\s*كل\s*شيء?\s*قدير)?/g},
+  {k:"h1", g:2, c:"tmd", ar:"الحمد لله", en:"Alhamdulillah", re:/الحمد\s*لله/g},
+  {k:"k1", g:2, c:"tmd", ar:"الله أكبر", en:"Allahu Akbar", re:/الله\s*اكبر/g},
+  {k:"f4", g:2, c:"tmd", ar:"سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر", en:"SubhanAllah, walhamdulillah, wa la ilaha illa Allah, wallahu Akbar", re:/سبحان\s*الله\s*والحمد\s*لله\s*ولا\s*اله\s*الا\s*الله\s*والله\s*اكبر/g},
+  {k:"l", g:2, c:"haw", ar:"لا حول ولا قوة إلا بالله", en:"La hawla wa la quwwata illa billah", re:/لا\s*حول\s*ولا\s*قوه\s*الا\s*بالله/g},
+  {k:"y", g:2, c:"dua", ar:"لا إله إلا أنت سبحانك إني كنت من الظالمين", en:"La ilaha illa anta subhanaka inni kuntu minaz-zalimin", re:/لا\s*اله\s*الا\s*انت\s*سبحانك\s*اني\s*كنت\s*من\s*الظالمين/g},
+  {k:"w", g:2, c:"sal", ar:"اللهم صل وسلم على نبينا محمد", en:"Allahumma salli wa sallim ala nabiyyina Muhammad", re:/اللهم\s*صلي?\s*وسلم\s*علي\s*(نبينا\s*|سيدنا\s*)?محمد/g},
 ];
+// Sections of «أذكار أخرى», in page order
+const CATS = [
+  {c:"ist", ar:"الاستغفار", en:"Istighfar"}, {c:"tas", ar:"التسبيح", en:"Tasbih"}, {c:"tah", ar:"التهليل", en:"Tahlil"},
+  {c:"tmd", ar:"التحميد والتكبير", en:"Tahmid & Takbir"}, {c:"haw", ar:"الحوقلة", en:"Hawqala"}, {c:"dua", ar:"أدعية عامة", en:"General duas"},
+  {c:"sal", ar:"الصلاة على النبي ﷺ", en:"Salawat"},
+];
+const CHIPS = [{f:"all", ar:"الكل", en:"All"}, ...CATS.map(c => ({f:c.c, ar:c.ar, en:c.en}))];
 // "سبحان الله العظيم" must not also count as "سبحان الله"
 PH[0].re = /سبحان\s*الله(?!\s*العظيم)/g;
 const ZERO = () => Object.fromEntries(PH.map(p => [p.k, 0]));
@@ -182,7 +238,9 @@ const PG = [1, 2].map(n => ({n, x: n === 2 ? "2" : "", list: PH.filter(p => (p.g
   vib: store.get(n === 2 ? "vib2" : "vib", store.get("vib", true)),
   snd: store.get(n === 2 ? "snd2" : "snd", store.get("snd", false))}));
 let P = PG[0];   // the page that is open
+const cardOf = k => document.querySelector('#ph [data-k="' + k + '"], #ph2 [data-k="' + k + '"]');
 const setOpt = (k, v) => { P[k] = v; store.set(k + P.x, v); };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ev = n => { try { window.gtag && gtag("event", "baqiyat_" + n); } catch(_) {} };
 
 // ---- daily history: {"2026-12-12": {s:..,h:..,t:..,k:..}} ----
@@ -212,7 +270,7 @@ $("nT").textContent = T("🔒 خصوصيتك محفوظة", "🔒 Your privacy")
 function pageTexts() {
   const two = P.n === 2;
   $("tT").textContent = $("tF1").textContent = two ? T("أذكار أخرى", "More adhkar") : T("الباقيات الصالحات", "Al-Baqiyat As-Salihat");
-  $("totT").textContent = T("مجموع الأذكار", "Total dhikr");
+  $("totT").textContent = T("مجموع الأذكار", "Total dhikr"); $("sumT").textContent = T("مجموع الأذكار:", "Total dhikr:");
   const names = P.list.map(p => T(p.ar, p.en)).join(T("، ", ", "));
   $("nB").textContent = T("عند تشغيل المايك يستمع البرنامج فقط إلى أذكار هذه الصفحة: " + names + " — بأي ترتيب وبأي عدد — ويضيفها إلى البطاقات. أي كلام آخر لا يُحسب ولا يُعرض. صوتك لا يُسجَّل ولا يُحفظ ولا يُرسل لأي أحد.",
     "When the mic is on, the app listens only for the adhkar on this page: " + names + " — in any order, any number of times — and adds them to the cards. Any other words are not counted or shown. Your voice is not recorded, saved or sent to anyone.");
@@ -221,14 +279,36 @@ if (inApp) $("close").href = "#";
 $("close").addEventListener("click", e => { if (more) { e.preventDefault(); closeMore(); return; } if (inApp) { e.preventDefault(); if (window.AndroidSpeech && AndroidSpeech.close) AndroidSpeech.close(); else history.back(); } });
 
 // ---- cards ----
-PH.forEach(p => {
+PG[0].list.forEach(p => {
   const b = document.createElement("button");
   b.type = "button"; b.dataset.k = p.k;
   b.innerHTML = '<i class="ok">✓</i><span class="nm"></span><span class="n">0</span><small></small><span class="bar"><u></u></span>';
   b.querySelector(".nm").textContent = en ? p.en : p.ar;
   b.addEventListener("click", () => add(1, p.k));
-  $(p.g === 2 ? "ph2" : "ph").appendChild(b);
+  $("ph").appendChild(b);
 });
+// «أذكار أخرى»: the whole card counts
+PG[1].list.forEach((p, i, l) => {
+  const d = document.createElement("div"), cat = CATS.find(c => c.c === p.c), first = !i || l[i-1].c !== p.c;
+  d.className = "dk" + (first ? " first" : ""); d.dataset.k = p.k; d.dataset.f = cat.c;
+  d.innerHTML = '<button type="button" class="tapA"></button>' + (first ? '<span class="cat"></span>' : "") +
+    '<span class="nm"></span><span class="p1">+1</span><span class="ring"><b><span class="c"></span><span class="g"></span></b></span><span class="bar"><u></u></span>';
+  if (first) d.querySelector(".cat").textContent = T(cat.ar, cat.en);
+  d.querySelector(".nm").textContent = T(p.ar, p.en);
+  d.querySelector(".tapA").addEventListener("click", () => add(1, p.k));
+  $("ph2").appendChild(d);
+});
+// Section buttons
+function setCat(f) {
+  document.querySelectorAll("#cats button").forEach(b => { b.classList.toggle("on", b.dataset.f === f); b.setAttribute("aria-pressed", b.dataset.f === f); });
+  document.querySelectorAll("#ph2 .dk").forEach(d => d.hidden = f !== "all" && d.dataset.f !== f);
+}
+CHIPS.forEach(c => {
+  const b = document.createElement("button"); b.type = "button"; b.dataset.f = c.f; b.textContent = T(c.ar, c.en);
+  b.addEventListener("click", () => { setCat(c.f); b.scrollIntoView({behavior: calm ? "auto" : "smooth", inline: "center", block: "nearest"}); ev("cat_" + c.f); });
+  $("cats").appendChild(b);
+});
+setCat("all");
 
 // ---- goal ----
 function setGoal(g) { setOpt("goal", g); draw(); }
@@ -269,6 +349,15 @@ const roll1 = Odo($("odo"));
 
 function draw() {
   const GOAL = P.goal;
+  if (P.n === 2) P.list.forEach(p => {
+    const d = cardOf(p.k), c = counts[p.k] || 0, g = GOAL, pc = Math.min(100, c / g * 100) + "%", rg = d.querySelector(".ring");
+    d.classList.toggle("full", c >= g);
+    rg.style.setProperty("--p", pc); d.querySelector(".bar u").style.width = pc;
+    const big = (c + " / " + g).length > 8; rg.classList.toggle("big", big);
+    rg.querySelector(".c").textContent = c; rg.querySelector(".g").textContent = (big ? "/ " : " / ") + g;
+    d.querySelector(".tapA").setAttribute("aria-label", T(p.ar, p.en) + " " + c + " / " + g);
+  });
+  $("sumN").textContent = String(daySum(counts)).padStart(4, "0");
   document.querySelectorAll(".ph button").forEach(b => {
     const c = counts[b.dataset.k] || 0;
     b.classList.toggle("full", c >= GOAL);
@@ -278,7 +367,7 @@ function draw() {
   });
   roll1(daySum(counts));
   // Android app: show the count in the notification (mic keeps counting when the screen is off)
-  try { if (window.AndroidSpeech && AndroidSpeech.count) AndroidSpeech.count(daySum(counts), P.list.map(p => T(p.ar, p.en) + " " + (counts[p.k] || 0)).join(" · ")); } catch(_) {}
+  try { if (window.AndroidSpeech && AndroidSpeech.count) AndroidSpeech.count(daySum(counts), P.list.filter(p => P.n === 1 || counts[p.k]).map(p => T(p.ar, p.en) + " " + (counts[p.k] || 0)).join(" · ")); } catch(_) {}
   document.querySelectorAll("#goal button").forEach(b => b.classList.toggle("on", b.id === "gOwn" ? !GOALS.includes(GOAL) : +b.dataset.g === GOAL));
   $("gOwn").textContent = GOALS.includes(GOAL) ? T("عدد آخر", "Other") : T("عدد آخر: ", "Other: ") + GOAL;
   $("vib").textContent = T("الاهتزاز: ", "Vibration: ") + (P.vib ? T("يعمل", "on") : T("متوقف", "off")); $("vib").classList.toggle("on", P.vib);
@@ -300,7 +389,7 @@ function add(n, k) {
   if (P.vib) try { navigator.vibrate && navigator.vibrate(reached ? [200, 100, 200] : 25); } catch(_) {}
   if (P.snd) click();
   draw();
-  const b = document.querySelector('.ph button[data-k="' + k + '"]');
+  const b = cardOf(k);
   if (b) { b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit");
     const pl = document.createElement("i"); pl.className = "plus"; pl.textContent = "+" + n; b.appendChild(pl); setTimeout(() => pl.remove(), 900); }
   if (reached) ev("done_" + k);
@@ -336,13 +425,14 @@ function drawHist() {
   const ks = Object.keys(days).filter(k => daySum(days[k]) > 0).sort().reverse().slice(0, 30);
   if (!ks.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = T("لا يوجد سجل بعد", "No history yet"); h.appendChild(e); return; }
   const tb = document.createElement("table");
-  const hd = [T("اليوم", "Day")].concat(P.list.map(p => p.sh ? T(...p.sh) : T(p.ar, p.en)), [T("المجموع", "Total")]);
+  const cols = P.n === 1 ? P.list.map(p => ({t: T(p.ar, p.en), ks: [p.k]})) : CATS.map(c => ({t: T(c.ar, c.en), ks: P.list.filter(p => p.c === c.c).map(p => p.k)}));
+  const hd = [T("اليوم", "Day")].concat(cols.map(c => c.t), [T("المجموع", "Total")]);
   tb.innerHTML = "<thead><tr>" + hd.map(() => "<th></th>").join("") + "</tr></thead><tbody></tbody>";
   tb.querySelectorAll("th").forEach((th, i) => th.textContent = hd[i]);
   ks.forEach(k => {
     const d = days[k], tr = document.createElement("tr");
     const lbl = k === dayKey() ? T("اليوم", "Today") : new Date(k + "T12:00:00").toLocaleDateString(en ? "en-GB" : "ar-SA-u-ca-gregory-nu-latn", {weekday:"short", day:"numeric", month:"short"});
-    [lbl].concat(P.list.map(p => d.x !== undefined && d[p.k] === undefined ? "-" : (d[p.k] || 0)), [daySum(d)]).forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    [lbl].concat(cols.map(c => P.n === 1 && d.x !== undefined && d[c.ks[0]] === undefined ? "-" : c.ks.reduce((a, k) => a + (d[k] || 0), 0)), [daySum(d)]).forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
     tb.tBodies[0].appendChild(tr);
   });
   h.appendChild(tb);
@@ -355,25 +445,26 @@ function norm(s) {
     .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
 }
 function hitsAll(text) {
-  const t = norm(text), o = {};
-  PH.forEach(p => { const m = t.match(p.re); o[p.k] = m ? m.length : 0; });
+  let t = norm(text); const o = {};
+  // Longest dhikr first; its words are taken out so a shorter one inside it is not counted too
+  [...P.list].sort((a, b) => b.ar.length - a.ar.length).forEach(p => { o[p.k] = 0; t = t.replace(p.re, () => { o[p.k]++; return " | "; }); });
   return o;
 }
 // Words of each dhikr, to know if the end of a partial result may still grow
 // (e.g. «سبحان الله» may become «سبحان الله العظيم»): those last words wait for more speech or the final result.
-const PW = PH.map(p => norm(p.ar).split(" "));
+const PW = {1: PH.filter(p => !p.g || p.k === "a"), 2: PH.filter(p => p.g)};
+[1, 2].forEach(n => PW[n] = PW[n].map(p => norm(p.ar).split(" ")));
 function holdTail(t) {
   const w = t.split(" ");
-  for (let n = Math.min(w.length, 12); n >= 1; n--) {
+  for (let n = Math.min(w.length, 20); n >= 1; n--) {
     const tail = w.slice(-n);
-    if (PW.some(pw => pw.length > n && tail.every((x, i) => x === pw[i]))) return w.slice(0, -n).join(" ");
+    if (PW[P.n].some(pw => pw.length > n && tail.every((x, i) => x === pw[i]))) return w.slice(0, -n).join(" ");
   }
   return t;
 }
 // Add only what is new since the last partial result of the same speech. Nothing else is shown.
 let ckTm = 0;
 // Page moves to the counted card when it is off the screen (not while the user is touching or scrolling)
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const glide = (el, block) => el.scrollIntoView({behavior: calm ? "auto" : "smooth", block});
 let touchedAt = 0;
 ["touchstart", "touchmove", "wheel", "pointerdown"].forEach(n => addEventListener(n, () => { touchedAt = Date.now(); }, {passive: true}));
@@ -398,14 +489,14 @@ addEventListener("popstate", e => showPage(!!(e.state && e.state.more)));
 $("goMore").addEventListener("click", () => { openMore(); ev("go_more"); });
 $("goBack").addEventListener("click", closeMore);
 function showCard(k) {
-  const b = document.querySelector('.ph button[data-k="' + k + '"]'), r = b.getBoundingClientRect();
-  if ((r.top >= 0 && r.bottom <= innerHeight) || Date.now() - touchedAt < 2500) return;
+  const b = cardOf(k), r = b.getBoundingClientRect();
+  if (b.hidden || (r.top >= 0 && r.bottom <= innerHeight - (P.n === 2 ? 90 : 0)) || Date.now() - touchedAt < 2500) return;
   glide(b, "center");
   b.classList.remove("look"); void b.offsetWidth; b.classList.add("look"); setTimeout(() => b.classList.remove("look"), 2500);
 }
 function countNew(text, was, partial) {
   const h = hitsAll(partial ? holdTail(norm(text)) : text); let any = "";
-  PH.forEach(p => { const d = h[p.k] - (was[p.k] || 0); if (d > 0) { was[p.k] = h[p.k]; if (P.list.includes(p)) { add(d, p.k); any = p.k; } } });
+  P.list.forEach(p => { const d = h[p.k] - (was[p.k] || 0); if (d > 0) { was[p.k] = h[p.k]; add(d, p.k); any = p.k; } });
   if (any) showCard(any);
   if (any) { const c = $("ck"); c.classList.remove("show"); void c.offsetWidth; c.classList.add("show"); clearTimeout(ckTm); ckTm = setTimeout(() => c.classList.remove("show"), 1200); }
 }
@@ -454,7 +545,7 @@ function startWeb() {
   const saved = store.get("micPos", null);
   if (saved) requestAnimationFrame(() => place(saved[0] * innerWidth, saved[1] * innerHeight));
   let sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
-  dock.addEventListener("pointerdown", e => { down = true; moved = false; sx = e.clientX; sy = e.clientY; const r = dock.getBoundingClientRect(); ox = r.left; oy = r.top; try { dock.setPointerCapture(e.pointerId); } catch(_) {} });
+  dock.addEventListener("pointerdown", e => { if (P.n === 2) { moved = false; return; } down = true; moved = false; sx = e.clientX; sy = e.clientY; const r = dock.getBoundingClientRect(); ox = r.left; oy = r.top; try { dock.setPointerCapture(e.pointerId); } catch(_) {} });
   dock.addEventListener("pointermove", e => { if (!down) return; const dx = e.clientX - sx, dy = e.clientY - sy;
     if (!moved && Math.hypot(dx, dy) < 10) return; moved = true; dock.classList.add("drag"); place(ox + dx, oy + dy); e.preventDefault(); });
   const up = () => { if (!down) return; down = false; dock.classList.remove("drag");
@@ -462,7 +553,7 @@ function startWeb() {
   dock.addEventListener("pointerup", up); dock.addEventListener("pointercancel", up);
   // A drag must not also tap the mic
   dock.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-  addEventListener("resize", () => { if (dock.style.left) { const r = dock.getBoundingClientRect(); place(r.left, r.top); } });
+  addEventListener("resize", () => { if (dock.style.left && P.n === 1) { const r = dock.getBoundingClientRect(); place(r.left, r.top); } });
 }
 $("mic").addEventListener("click", () => {
   if (listening) {
@@ -483,7 +574,7 @@ keepOn();
 window.addEventListener("pagehide", () => { if (listening) $("mic").click(); });
 
 setMic(); showPage(!!(history.state && history.state.more));
-if (!SR && !NATIVE) { $("micDock").hidden = true; $("tTap").textContent = T("اضغط على البطاقة للعد. العد بالصوت غير متاح في هذا المتصفح.", "Tap a card to count. Voice counting is not available in this browser."); }
+if (!SR && !NATIVE) { $("micDock").hidden = true; document.body.classList.add("novoice"); $("tTap").textContent = T("اضغط على البطاقة للعد. العد بالصوت غير متاح في هذا المتصفح.", "Tap a card to count. Voice counting is not available in this browser."); }
 </script>
 </body>
 </html>
