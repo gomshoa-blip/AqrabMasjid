@@ -1,12 +1,13 @@
 import CarPlay
 import UIKit
 
-/// CarPlay (Audio category): the car screen shows the radio stations; a tap plays one
-/// and opens Apple's «Now Playing» screen. Same stations and links as the site (RADIOS in site/index.html).
+/// CarPlay (Audio category): three tabs that always stay on the car screen — radio, adhkar, nearest mosque.
+/// A tap plays a station on the same screen; a «stop» row shows at the top while sound is playing. Same stations and links as the site (RADIOS in site/index.html).
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     private var ui: CPInterfaceController?
     private weak var carScene: CPTemplateApplicationScene?
-    private var list: CPListTemplate?
+    private var radioTab: CPListTemplate?
+    private var adhkarTab: CPListTemplate?
     private var playing: Int?
 
     private struct Station { let ar: String; let en: String; let urls: [String]; var recording = false }
@@ -40,19 +41,59 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 self?.refresh()
             }
         }
-        let t = CPListTemplate(title: arabic ? "أقرب مسجد – الإذاعات" : "Aqrab Masjid – Radio", sections: sections())
-        t.tabTitle = arabic ? "الإذاعات" : "Radio"
-        list = t
-        controller.setRootTemplate(t, animated: false, completion: nil)
+        let radio = tab(arabic ? "الإذاعات" : "Radio", "radio", sections(recordings: false))
+        let adhkar = tab(arabic ? "الأذكار" : "Adhkar", "book", sections(recordings: true))
+        let mosque = tab(arabic ? "أقرب مسجد" : "Nearest mosque", "map", [mosqueSection()])
+        radioTab = radio; adhkarTab = adhkar
+        setupNowPlaying()
+        controller.setRootTemplate(CPTabBarTemplate(templates: [radio, adhkar, mosque]), animated: false, completion: nil)
+    }
+
+    private func tab(_ title: String, _ icon: String, _ sections: [CPListSection]) -> CPListTemplate {
+        let t = CPListTemplate(title: title, sections: sections)
+        t.tabTitle = title
+        t.tabImage = UIImage(systemName: icon)
+        return t
+    }
+
+    /// Apple's «Now Playing» screen (opened from the car's own button): add «stop» and «back to the lists».
+    private func setupNowPlaying() {
+        var buttons: [CPNowPlayingButton] = []
+        if let img = UIImage(systemName: "stop.fill") {
+            buttons.append(CPNowPlayingImageButton(image: img) { [weak self] _ in self?.stopAndBack() })
+        }
+        if let img = UIImage(systemName: "list.bullet") {
+            buttons.append(CPNowPlayingImageButton(image: img) { [weak self] _ in self?.backToLists() })
+        }
+        CPNowPlayingTemplate.shared.updateNowPlayingButtons(buttons)
+    }
+
+    private func stopAndBack() {
+        RadioBridge.shared.stopCar()
+        backToLists()
+    }
+
+    private func backToLists() {
+        guard let ui, ui.templates.count > 1 else { return }
+        ui.popToRootTemplate(animated: true, completion: nil)
     }
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didDisconnectInterfaceController controller: CPInterfaceController) {
         RadioBridge.shared.onPlaying = nil
-        ui = nil; list = nil
+        ui = nil; radioTab = nil; adhkarTab = nil
     }
 
-    private func sections() -> [CPListSection] {
-        [mosqueSection(), section(recordings: false, arabic ? "الإذاعات" : "Radio"), section(recordings: true, arabic ? "الأذكار" : "Adhkar")]
+    private func sections(recordings: Bool) -> [CPListSection] {
+        let list = section(recordings: recordings)
+        return RadioBridge.shared.isPlaying ? [stopSection(), list] : [list]
+    }
+
+    /// First row while sound is playing: one tap stops it.
+    private func stopSection() -> CPListSection {
+        let item = CPListItem(text: arabic ? "إيقاف الصوت" : "Stop", detailText: playing.map { arabic ? stations[$0].ar : stations[$0].en },
+                              image: UIImage(systemName: "stop.circle.fill"))
+        item.handler = { _, done in RadioBridge.shared.stopCar(); done() }
+        return CPListSection(items: [item])
     }
 
     // «أقرب مسجد» row: opens Google Maps (or Apple Maps) on the car screen searching «مسجد».
@@ -73,7 +114,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         }
     }
 
-    private func section(recordings: Bool, _ header: String) -> CPListSection {
+    private func section(recordings: Bool) -> CPListSection {
         let items: [CPListItem] = stations.enumerated().filter { $0.element.recording == recordings }.map { i, s in
             let item = CPListItem(text: arabic ? s.ar : s.en, detailText: nil)
             item.isPlaying = (playing == i)
@@ -84,10 +125,13 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             }
             return item
         }
-        return CPListSection(items: items, header: header, sectionIndexTitle: nil)
+        return CPListSection(items: items)
     }
 
-    private func refresh() { list?.updateSections(sections()) }
+    private func refresh() {
+        radioTab?.updateSections(sections(recordings: false))
+        adhkarTab?.updateSections(sections(recordings: true))
+    }
 
     private func play(_ i: Int) {
         let s = stations[i]
@@ -97,8 +141,5 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                                    artist: arabic ? "أقرب مسجد" : "Aqrab Masjid",
                                    recording: s.recording)
         refresh()
-        // Apple's Now Playing screen (stop button, station name)
-        let np = CPNowPlayingTemplate.shared
-        if ui?.topTemplate !== np { ui?.pushTemplate(np, animated: true, completion: nil) }
     }
 }
