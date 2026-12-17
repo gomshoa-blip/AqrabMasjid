@@ -1,4 +1,4 @@
-const C = "masjid-v103";
+const C = "masjid-v104";
 // Inside the iPhone/Android app: always take the newest page from the internet (saved copy only with no internet)
 const APP = /AqrabMasjid|; wv\)/.test(self.navigator.userAgent);
 const KEEP = ["quran-offline"];   // the mushaf saved from «التحميلات»: never deleted on update
