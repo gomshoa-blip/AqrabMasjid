@@ -79,8 +79,8 @@ jobs:
           look "/quran/?again=1" "QCF4_Hafs_01"
           # Phone sideways: the mushaf turns, the main screen stays upright (look at the pictures)
           TURN="-sideways YES"
-          look "/quran/?turn=1" "QCF4_Hafs_01"
-          look "/?turn=1" "القبلة|Qibla"
+          look "/quran/?turn=1" "turned.{1,4}true.*QCF4_Hafs_01"
+          look "/?turn=1" "turned.{1,4}false.*(القبلة|Qibla)"
           echo "RESULT bad=$BAD"; exit $BAD
 
       - name: Upload the pictures

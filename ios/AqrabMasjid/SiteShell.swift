@@ -277,7 +277,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         // Tests read the page text from the console
         if UserDefaults.standard.string(forKey: "openPath") != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
-                let js = "JSON.stringify({u:location.href,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),lines:document.querySelectorAll('#sheet *').length,d:(typeof D!=='undefined'&&!!D),t:document.body.innerText.slice(0,300)})"
+                let js = "JSON.stringify({u:location.href,turned:innerWidth>innerHeight,size:innerWidth+'x'+innerHeight,side:getComputedStyle(document.querySelector('.top')||document.body).paddingLeft,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),lines:document.querySelectorAll('#sheet *').length,d:(typeof D!=='undefined'&&!!D),t:document.body.innerText.slice(0,300)})"
                 webView.evaluateJavaScript(js) { v, e in print("PAGE", v ?? "nil", e.map { "\($0)" } ?? ""); fflush(stdout) }
             }
         }
