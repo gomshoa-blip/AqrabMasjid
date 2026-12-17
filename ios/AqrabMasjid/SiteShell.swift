@@ -315,7 +315,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
             try? await Task.sleep(nanoseconds: 12_000_000_000)
             guard !Task.isCancelled, let self else { return }
             self.webView.stopLoading()
-            self.openSaved(url)
+            if !self.openSaved(url) { self.failed = true }
         }
     }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
@@ -346,14 +346,25 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         present(message, cancel: true, completionHandler)
     }
+    // Question with a text box (map page: «ما الخطأ؟» when a visitor reports a mosque)
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
+        let a = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
+        a.addTextField { $0.text = defaultText }
+        a.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in completionHandler(nil) })
+        a.addAction(UIAlertAction(title: "تم", style: .default) { [weak a] _ in completionHandler(a?.textFields?.first?.text ?? "") })
+        if let top = topController() { top.present(a, animated: true) } else { completionHandler(nil) }
+    }
+    private func topController() -> UIViewController? {
+        var top = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
+        while let p = top?.presentedViewController { top = p }
+        return top
+    }
     private func present(_ msg: String, cancel: Bool, _ done: @escaping (Bool) -> Void) {
         let a = UIAlertController(title: nil, message: msg, preferredStyle: .alert)
         if cancel { a.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in done(false) }) }
         a.addAction(UIAlertAction(title: "تم", style: .default) { _ in done(true) })
-        let root = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
-        var top = root
-        while let p = top?.presentedViewController { top = p }
-        if let top { top.present(a, animated: true) } else { done(false) }
+        if let top = topController() { top.present(a, animated: true) } else { done(false) }
     }
 }
 
@@ -493,6 +504,11 @@ final class AlertsBridge: NSObject, WKScriptMessageHandler {
         if let items = body["items"] as? [[String: Any]],
            let data = try? JSONSerialization.data(withJSONObject: items) {
             UserDefaults.standard.set(data, forKey: "site_alerts")
+        }
+        // Adhan alerts for the coming 30 days (only the prayers the user left on)
+        if let far = body["far"] as? [[String: Any]],
+           let data = try? JSONSerialization.data(withJSONObject: far) {
+            UserDefaults.standard.set(data, forKey: "site_far")
         }
         // Prayer times for the widgets (same as the screen)
         if let times = body["times"] as? [[String: Any]] {
