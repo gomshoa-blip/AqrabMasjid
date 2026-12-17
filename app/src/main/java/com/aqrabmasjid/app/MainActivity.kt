@@ -325,16 +325,7 @@ class MainActivity : Activity() {
         // Calculation method and extra minutes (in More)
         calcBtn = moreBtn(L.t("⚙️ طريقة الحساب وتعديل الدقائق  ›", "Calculation method and minutes  ›")) { calcDialog() }
         // Section 16: virtues and rewards
-        addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "Add a mosque  ›")) { addMosqueDialog() }
-        // Women's prayer room: same review form (choose «مصلى» and write «مصلى نساء» with its features); we approve it first
-        womenBtn = moreBtn(L.t("أضف مصلى نساء  ›", "Add a women's prayer room  ›")) {
-            android.app.AlertDialog.Builder(this)
-                .setTitle(L.t("أضف مصلى نساء", "Add a women's prayer room"))
-                .setMessage(L.t("في النموذج: اختر النوع «مصلى»، واكتب في الوصف «مصلى نساء» ومميزاته (مدخل خاص، دورة مياه، مكان الوضوء، الدور)، وأرفق صورة وموقع خرائط Google. نراجع الطلب قبل إضافته.",
-                    "In the form: choose type «Prayer room», write «Women's prayer room» and its features (own entrance, toilet, wudu area, floor) in the description, add a photo and the Google Maps location. We review it before adding."))
-                .setPositiveButton(L.t("فتح النموذج", "Open the form")) { _, _ -> addMosqueDialog() }
-                .setNegativeButton(L.t("إغلاق", "Close"), null).show()
-        }
+        addMosqueBtn = moreBtn(L.t("🕌 أضف مسجدًا  ›", "Add a mosque  ›")) { addKindDialog() }
         // Home-screen widgets: own section
         widgetsBtn = moreBtn(L.t("إعدادات الشاشة والعناصر المصغّرة  ›", "Screen and widgets settings  ›")) {
             startActivity(WidgetLookActivity.intent(this)) }
@@ -1273,6 +1264,26 @@ class MainActivity : Activity() {
     /** Add a mosque: opens our Google Form (reviewed by the admin). */
     private fun addMosqueDialog() { openUrl(Config.ADD_MOSQUE_FORM) }
 
+    /** «أضف مسجدًا»: choose the kind first (the women's prayer room is one of the kinds), then the same form opens. */
+    private fun addKindDialog() {
+        val kinds = arrayOf(L.t("مسجد", "Mosque"), L.t("جامع (فيه جمعة)", "Jami (Friday prayer)"),
+            L.t("👩 مصلى نساء", "👩 Women's prayer room"), L.t("🛍️ مصلى في مول أو مستشفى أو محطة", "🛍️ Prayer room in a mall, hospital or station"))
+        AlertDialog.Builder(this)
+            .setTitle(L.t("أضف مسجدًا", "Add a mosque"))
+            .setItems(kinds) { _, i -> if (i == 2) womenNote() else addMosqueDialog() }
+            .setNegativeButton(L.t("إغلاق", "Close"), null).show()
+    }
+
+    /** The form has no «مصلى نساء» kind, so explain how to write it. We approve it first. */
+    private fun womenNote() {
+        AlertDialog.Builder(this)
+            .setTitle(L.t("أضف مصلى نساء", "Add a women's prayer room"))
+            .setMessage(L.t("في النموذج: اختر النوع «مصلى»، واكتب في الوصف «مصلى نساء» ومميزاته (مدخل خاص، دورة مياه، مكان الوضوء، الدور)، وأرفق صورة وموقع خرائط Google. نراجع الطلب قبل إضافته.",
+                "In the form: choose type «Prayer room», write «Women's prayer room» and its features (own entrance, toilet, wudu area, floor) in the description, add a photo and the Google Maps location. We review it before adding."))
+            .setPositiveButton(L.t("فتح النموذج", "Open the form")) { _, _ -> addMosqueDialog() }
+            .setNegativeButton(L.t("إغلاق", "Close"), null).show()
+    }
+
     @Suppress("unused")
     private fun addMosqueDialogOld() {
         addPhoto = null; addPhotoInfo = null
@@ -1735,11 +1746,12 @@ class MainActivity : Activity() {
         if (RadioRecorder.recording) {
             val sec = (System.currentTimeMillis() - RadioRecorder.recStartedAt) / 1000
             v.text = L.t("إيقاف التسجيل  ", "Stop recording  ") + mmss(sec)
-            v.setTextColor(0xFFE5484D.toInt()); v.alpha = 1f
+            v.setBackgroundResource(R.drawable.bg_rec_on); v.setTextColor(Color.WHITE)
         } else {
             v.text = L.t("تسجيل", "Record")
-            v.setTextColor(getColor(R.color.text_primary))
-            v.alpha = if (RadioService.current != null && !RadioService.paused) 1f else 0.55f
+            v.setBackgroundResource(R.drawable.bg_rec_idle)
+            // Softer text while no radio plays (the button itself keeps its look)
+            v.setTextColor(Color.parseColor(if (RadioService.current != null && !RadioService.paused) "#FFF6D6" else "#A6FFF6D6"))
         }
     }
 
@@ -2569,7 +2581,6 @@ class MainActivity : Activity() {
     private lateinit var suqyaBtn: TextView
     private lateinit var calcBtn: TextView
     private lateinit var addMosqueBtn: TextView
-    private lateinit var womenBtn: TextView
     private var radioCard: AccCard? = null
     private lateinit var widgetsBtn: TextView
 
@@ -2834,21 +2845,31 @@ class MainActivity : Activity() {
         (settingsCard?.box?.background as? android.graphics.drawable.GradientDrawable)?.setColor(getColor(R.color.bg))
         // 8. Contact us: WhatsApp, Telegram, email, then share and QR code, about, privacy
         detach(contactTitle); holder.addView(contactTitle)
-        shareRow.findViewById<View>(R.id.tileGcal).let { g -> shareRow.removeView(g); shareRow.addView(g, 0) }
-        shareRow.findViewById<TextView>(R.id.tileGcalText)?.maxLines = 4
-        val qrTile = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER
-            setBackgroundResource(R.drawable.bg_tile); minimumHeight = dp(72)
-            setPadding(dp(10), dp(10), dp(10), dp(10)); isClickable = true; isFocusable = true
-            addView(TextView(this@MainActivity).apply {
-                text = L.t("رمز QR للطباعة", "QR code to print"); textSize = 16f; maxLines = 2
-                gravity = android.view.Gravity.CENTER; setTypeface(typeface, Typeface.BOLD)
-                setTextColor(getColor(R.color.text_primary))
-            })
-            setOnClickListener { qrDialog() }
+        // Every row: same width, same height, same text size, words in the center
+        fun cRow(v: TextView) = v.apply {
+            text = text.toString().trim()
+            textSize = 17f; gravity = android.view.Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
+            setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_tile)
+            minHeight = dp(58); maxLines = 2; setPadding(dp(12), dp(8), dp(12), dp(8)); isClickable = true; isFocusable = true
         }
-        foldSection(home, L.t("تواصل معنا", "Contact us"),
-            listOf(contactRow, addMosqueBtn, womenBtn, groupTitle(L.t("مشاركة", "Share")), shareRow, qrTile) + endViews)
+        fun cRow(label: String, click: () -> Unit) = cRow(TextView(this)).apply { text = label; setOnClickListener { click() } }
+        // Old share squares stay hidden (other code still looks for them)
+        detach(shareRow); holder.addView(shareRow)
+        // The three contact boxes line up with the edges of the rows under them
+        for (i in 0 until contactRow.childCount) (contactRow.getChildAt(i).layoutParams as LinearLayout.LayoutParams).let {
+            it.marginStart = if (i == 0) 0 else dp(5); it.marginEnd = if (i == contactRow.childCount - 1) 0 else dp(5) }
+        // About and privacy: two small links side by side
+        val links = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for (id in listOf(R.id.btnAbout, R.id.btnPrivacy)) endViews.firstOrNull { it.id == id }?.let { v ->
+            detach(v); (v as TextView).apply { textSize = 14f; gravity = android.view.Gravity.CENTER; setTextColor(getColor(R.color.icon))
+                minHeight = dp(48); setPadding(dp(4), 0, dp(4), 0) }
+            links.addView(v, LinearLayout.LayoutParams(0, -2, 1f)) }
+        foldSection(home, L.t("تواصل معنا", "Contact us"), listOfNotNull(contactRow, cRow(addMosqueBtn),
+            groupTitle(L.t("مشاركة", "Share")),
+            cRow(L.t("شارك أوقات الأذان والإقامة عبر التقويم", "Share adhan & iqama times via calendar")) { startActivity(Intent(this, CalExportActivity::class.java)) },
+            cRow(L.t("شارك التطبيق", "Share the app")) { share() },
+            cRow(L.t("رمز QR للطباعة", "QR code to print")) { qrDialog() },
+            endViews.firstOrNull { it.id == R.id.btnExact }, links))
         home.addView(holder)
         accFit()
 
