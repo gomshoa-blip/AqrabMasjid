@@ -1,6 +1,7 @@
 name: CarPlay test
 
-# Plays every car station in the iPhone simulator, then opens the CarPlay screen, taps it and takes pictures.
+# Opens the app on the simulator's CarPlay screen, taps it and prints the pictures in the log
+# (PIC lines, base64), then plays every car station and prints the result (CARTEST lines).
 on:
   push:
     branches: ["carplay-*"]
@@ -9,61 +10,62 @@ on:
 jobs:
   car:
     runs-on: macos-15-intel
-    timeout-minutes: 50
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen cliclick
       - name: Build (signed for the simulator, so the CarPlay permission is inside)
         working-directory: ios
         run: |
+          swiftc -O tests/find_text.swift -o /tmp/find_text
           xcodegen generate
           xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES build > build.log 2>&1 \
             || { grep -E "error:" build.log | head -40; tail -n 30 build.log; exit 1; }
-      - name: Sound of every station + mosque list
+      - name: Start the simulator in Arabic
         run: |
-          defaults write com.apple.iphonesimulator CarPlay -bool YES
           ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-7] \(" | head -n1 | grep -oE "[0-9A-F-]{36}")
           echo "ID=$ID" >> $GITHUB_ENV
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array ar
+          xcrun simctl spawn "$ID" defaults write -g AppleLocale ar_SA
+          xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
           xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
           xcrun simctl privacy "$ID" grant location com.aqrabmasjid.app || true
           xcrun simctl location "$ID" set 24.7136,46.6753
-          mkdir -p shots
-          xcrun simctl launch --console-pty "$ID" com.aqrabmasjid.app -carTest YES > car.txt 2>&1 &
-          for i in $(seq 1 180); do sleep 2; grep -aq "CARTEST done" car.txt && break; done
-          grep -aE "^CAR" car.txt | cut -c1-900
-          xcrun simctl terminate "$ID" com.aqrabmasjid.app || true
       - name: The CarPlay screen
         continue-on-error: true
         timeout-minutes: 12
         run: |
+          set +e
           open -a Simulator --args -CurrentDeviceUDID "$ID"; sleep 25
-          osascript -e 'tell application "System Events" to tell process "Simulator" to click menu item "CarPlay" of menu 1 of menu item "External Displays" of menu 1 of menu bar item "I/O" of menu bar 1' || true
-          sleep 15
-          wins() { osascript -e 'tell application "System Events" to tell process "Simulator" to get {name, position, size} of windows'; }
-          wins || true
-          xcrun simctl launch "$ID" com.aqrabmasjid.app -lang ar || true; sleep 8
-          pic() { screencapture -x shots/desk$1.png || true; xcrun simctl io "$ID" screenshot --display=external shots/car$1.png || true; }
-          pic 1
-          # Car window: click places are parts of its size
-          W=$(osascript -e 'tell application "System Events" to tell process "Simulator"
-            repeat with w in windows
-              if name of w contains "CarPlay" then
-                set p to position of w
-                set z to size of w
-                return (item 1 of p as text) & " " & (item 2 of p) & " " & (item 1 of z) & " " & (item 2 of z)
-              end if
-            end repeat
-          end tell' || true)
-          echo "car window: $W"
-          tap() { set -- $W $1 $2; [ -n "$6" ] && cliclick c:$(python3 -c "print(int($1+$3*$5),',',int($2+28+($4-28)*$6),sep='')"); sleep 6; }
-          echo "$W" > shots/window.txt
-          # page 1 / page 2 of the car home screen are looked at first in the pictures
-          [ -n "$CARTAPS" ] && { n=2; for t in $CARTAPS; do tap ${t%,*} ${t#*,}; pic $n; n=$((n+1)); done; } || true
-        env:
-          CARTAPS: ""
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: car-pictures, path: shots, if-no-files-found: ignore }
+          osascript -e 'tell application "System Events" to tell process "Simulator" to click menu item "CarPlay" of menu 1 of menu item "External Displays" of menu 1 of menu bar item "I/O" of menu bar 1'
+          sleep 20
+          pic() { xcrun simctl io "$ID" screenshot --display=external p.png > /dev/null 2>&1; }
+          show() { pic; sips -s format jpeg -s formatOptions 60 p.png --out p.jpg > /dev/null 2>&1; echo "PIC $1 $(base64 -i p.jpg | tr -d '\n')"; }
+          place() { osascript -e 'tell application "System Events" to tell process "Simulator"
+            set w to first window whose name contains "CarPlay"
+            perform action "AXRaise" of w
+            set p to position of w
+            set z to size of w
+            return (item 1 of p as text) & " " & (item 2 of p) & " " & (item 1 of z) & " " & (item 2 of z)
+          end tell'; }
+          W=$(place); echo "WIN $W"
+          click() { set -- $W $1 $2; cliclick c:$(( $1 + $5 * $3 / 800 )),$(( $2 + $4 - 240 * $3 / 400 + $6 * $3 / 800 )); }
+          tap() { pic; XY=$(/tmp/find_text p.png "$1" $2); echo "TAP $1 at $XY"; [ -n "$XY" ] || return 1; click $XY; sleep ${3:-5}; }
+          show home
+          tap "أقرب/اقرب/مسجد" "" 12
+          show radio
+          tap "السنة/السعودية" "" 2; show tapped
+          sleep 12; show playing
+          tap "الأذكار/الاذكار" "" 4; show adhkar
+          tap "إيقاف/ايقاف" "" 4; show stopped
+          tap "أقرب/اقرب" "" 12; show mosques
+      - name: Sound of every station + mosque list
+        run: |
+          xcrun simctl terminate "$ID" com.aqrabmasjid.app || true
+          xcrun simctl launch --console-pty "$ID" com.aqrabmasjid.app -carTest YES > car.txt 2>&1 &
+          for i in $(seq 1 120); do sleep 2; grep -aq "CARTEST done" car.txt && break; done
+          grep -aE "^CARTEST" car.txt | cut -c1-900
+          [ $(grep -acE "^CARTEST [0-9]+ .*: live" car.txt) -ge 9 ]
