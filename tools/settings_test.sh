@@ -43,8 +43,11 @@ import re
 print([x for x in re.findall(r'(?:text|content-desc)="([^"]+)"',open('w.xml',encoding='utf-8').read())])
 PY
 tap "تنبيهات الصلاة — مغلق"; shot 02_settings
-tap "العصر"; shot 03_asr
-adb shell input swipe 540 1500 540 1000 700; sleep 2; tap "طبّقها على كل الصلوات"; shot 031_copied; tap "تراجع عن النسخ"; adb shell input swipe 540 900 540 1500 400; sleep 2
+tap "قبل الأذان: لكل الصلوات"; shot 021_general_off; tap "قبل الأذان: لكل الصلوات"
+adb shell input swipe 540 1500 540 900 700; sleep 2; tap "العصر"; shot 03_asr
+adb shell input swipe 540 1500 540 700 700; sleep 2; tap "طبّقها على كل الصلوات"; shot 031_copied; tap "تراجع عن النسخ"; adb shell input swipe 540 900 540 1500 400; sleep 2
+for i in 1 2 3 4; do dump; grep -q 'العصر: من الإقامة' w.xml && break; adb shell input swipe 540 1500 540 1000 700; sleep 2; done
+tap "الوضع الصامت التلقائي: العصر"; tap "العصر: من الإقامة: 10 دقائق"; tap "5 دقائق"; shot 032_silent_pick; tap "حفظ"; shot 033_silent_5
 for i in 4 5 6 7 8 9; do adb shell input swipe 540 1500 540 800 700; sleep 2; shot 0${i}_down; done
 find_card() { for i in 1 2 3 4 5 6 7 8; do dump; grep -q "content-desc=\"$1 — " w.xml && return; adb shell input swipe 540 1500 540 900 600; sleep 2; done; }
 adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12; tap "كل الخدمات"; sleep 2
