@@ -11,13 +11,11 @@ def rrect(x, y, w, h, r):
 def pts(p): return "M" + "L".join(f"{x:.2f},{y:.2f}" for x, y in p) + "z"
 def mir(p): return [(48 - x, y) for x, y in p]
 
-def gear():
-    p = []
-    for i in range(8):
-        a = i * math.pi / 4 - math.pi / 2
-        for d, r in ((-.27, 14.6), (-.17, 20), (.17, 20), (.27, 14.6)):
-            p.append((24 + r * math.cos(a + d), 24 + r * math.sin(a + d)))
-    return [("f", pts(p) + circ(24, 24, 8))]
+def radio():
+    """Classic radio set: antenna, speaker, tuning window and two knobs."""
+    return [("s", "M12,15.500L35.500,5.500", 2.4), ("f", circ(36.5, 5.1, 2.6)),
+            ("f", rrect(3.5, 15.5, 41, 27.5, 5.5) + circ(16.5, 29.2, 9.2) + rrect(29.3, 20.5, 11.2, 7, 1.5) + circ(31.8, 35, 2.9) + circ(39, 35, 2.9)),
+            ("f", circ(16.5, 29.2, 6.6) + circ(16.5, 29.2, 2.7)), ("f", rrect(35.2, 21.6, 1.8, 4.8, .9))]
 
 def beads():
     n, out = 17, ""
@@ -75,7 +73,7 @@ def headset():
             ("f", "M13.500,20.500V35.500H11A7.500,7.500 0 0 1 11,20.500z"), ("f", "M34.500,20.500V35.500H37A7.500,7.500 0 0 0 37,20.500z"),
             ("s", "M38.500,35C37.800,40 33.500,42 28,42.200", 2.4), ("f", rrect(20.5, 39.7, 8.5, 5, 2.5))]
 
-ICONS = {"radio": gear, "baqiyat": beads, "quran": book, "times": mosque, "adhkar": hands,
+ICONS = {"radio": radio, "baqiyat": beads, "quran": book, "times": mosque, "adhkar": hands,
          "calendar": cal, "apps": star, "settings": bell, "contact": headset}
 
 def svg(parts):
