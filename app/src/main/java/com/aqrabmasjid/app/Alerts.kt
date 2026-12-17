@@ -466,8 +466,6 @@ object Alerts {
             val left = ((iqama - System.currentTimeMillis()) / MIN).toInt()
             if (left > 0) L.t("إقامة ${pn(prayer, adhan)} بعد $left ${if (left in 3..10) "دقائق" else "دقيقة"}", "${pn(prayer, adhan)} iqama in $left min") else L.t("حان وقت إقامة ${pn(prayer, adhan)}", "Time for ${pn(prayer, adhan)} iqama")
         } else L.t("حان الآن وقت أذان ${pn(prayer, adhan)}", "It is time for ${pn(prayer, adhan)} adhan")
-        // Saved mosque may be old (user moved to another city) -> show it only if still close
-        val nearest = Prefs.nearest(c)?.takeIf { it.distKm <= 5.0 }
         // Phone alert: a short reminder for this prayer + iqama time
         // Ramadan Maghrib: iftar dua first
         val iftar = type == "adhan" && prayer == Prayer.MAGHRIB && PrayerCalc.isRamadan(adhan)
@@ -480,8 +478,9 @@ object Alerts {
             else -> null
         }
         val text = buildString {
-            if (nearest != null) append(L.t("أقرب مسجد: ${nearest.name} على بعد ${MosqueRepo.fmtDistance(nearest.distKm)}", "Nearest mosque: ${nearest.name}, ${MosqueRepo.fmtDistance(nearest.distKm)} away"))
-            else append(L.t("اضغط للذهاب لأقرب مسجد", "Tap to go to the nearest mosque"))
+            // No mosque name: our free list misses some mosques and the saved one can be old.
+            // Google Maps opens on tap and knows far more mosques.
+            append(L.t("اضغط لأقرب مسجد", "Tap for the nearest mosque"))
             append(L.t(" · الإقامة ${PrayerCalc.fmtTime(iqama)}", " · Iqama ${PrayerCalc.fmtTime(iqama)}"))
         }
 
@@ -491,9 +490,17 @@ object Alerts {
         val carPending = CarPendingIntent.getCarApp(
             c, 200, carIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        // Tap on the phone -> opens the app
+        // Friday Dhuhr = Jumuah: a khutbah, no fixed iqama, so no countdown
+        val now = System.currentTimeMillis()
+        val jumuah = prayer == Prayer.DHUHR &&
+            java.util.Calendar.getInstance().apply { timeInMillis = adhan }.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY
+        val countdown = !jumuah && iqama > now
+        // Tap on the phone -> Google Maps when the alert says «اضغط لأقرب مسجد», else the app
+        val toMaps = phoneText == null && !countdown
         val phonePending = PendingIntent.getActivity(
-            c, 201, Intent(c, MainActivity::class.java),
+            c, if (toMaps) 207 else 201,
+            if (toMaps) Intent(c, VoiceActivity::class.java).putExtra("f", "mosque").putExtra("src", "alert")
+            else Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -526,11 +533,7 @@ object Alerts {
             .extend(watchExt(c, phonePending))
 
         // Live countdown to iqama (the clock in the alert counts down by itself).
-        // Not on Friday Dhuhr: Jumuah has a khutbah, no fixed iqama.
-        val now = System.currentTimeMillis()
-        val jumuah = prayer == Prayer.DHUHR &&
-            java.util.Calendar.getInstance().apply { timeInMillis = adhan }.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY
-        if (!jumuah && iqama > now) {
+        if (countdown) {
             // After adhan: only «تبقى على إقامة صلاة الفجر» and a red mm:ss counter, no other text
             val head = L.t("تبقى على إقامة صلاة ${pn(prayer, adhan)}", "${pn(prayer, adhan)} iqama in")
             nb.setShowWhen(false)

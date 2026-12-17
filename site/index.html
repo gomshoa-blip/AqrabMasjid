@@ -1580,10 +1580,17 @@ function tonePlay(v, btn, k){
   toneAu.play().catch(() => { if (toneBtn === btn) toneIcon(btn, false); });
 }
 function iosOn(){ try { return localStorage.getItem("notif") !== "0"; } catch(_){ return true; } }
+// Alert at iqama (and the Friday adhan): «اضغط لأقرب مسجد», no mosque name. A tap opens the Google Maps search
+const GO_URL = "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B3%D8%AC%D8%AF";
+const GO_TXT = {ar: "اضغط لأقرب مسجد", en: "Tap for the nearest mosque", ur: "قریب ترین مسجد کے لیے دبائیں", id: "Ketuk untuk masjid terdekat",
+  bn: "নিকটতম মসজিদের জন্য চাপুন", tr: "En yakın cami için dokunun", fr: "Touchez pour la mosquée la plus proche", it: "Tocca per la moschea più vicina",
+  es: "Toca para la mezquita más cercana", ha: "Taɓa don masallaci mafi kusa", ru: "Нажмите, чтобы найти ближайшую мечеть", sw: "Gusa kupata msikiti wa karibu",
+  fa: "برای نزدیک‌ترین مسجد بزنید", ms: "Ketik untuk masjid terdekat", fil: "Pindutin para sa pinakamalapit na masjid"};
+const goTxt = () => GO_TXT[lang] || GO_TXT.en;
 function iosPlan(make, plus){
   if (!IOS_APP) return;
   const items = [], now = Date.now(), pm = preMin();
-  const add = (at, title, kind, sk, p) => { if (at > now + 5000) { const it = {t: at, title: title, body: "", kind: kind};
+  const add = (at, title, kind, sk, p, go) => { if (at > now + 5000) { const it = {t: at, title: title, body: go ? goTxt() : "", kind: kind}; if (go) it.go = "mosque";
     const sv = sk ? alSnd(sk, sk.startsWith("x_") ? "x" : p) : "none";
     // «beep» = how many beeps; «snd» is for older iPhone builds, which only have the 2 and 3 beep files
     if (sv === "beep") { it.beep = beepN(sk); it.snd = it.beep < 3 ? "tone_beep2.wav" : "tone_beep3.wav"; } else it.snd = SND_FILE[sv] || "none";
@@ -1596,11 +1603,11 @@ function iosPlan(make, plus){
       const jum = fri && k === "dhuhr", nm = jum ? L().jumua : L().names[k];
       if (cdOn(k)) add(t.getTime() - cdMin(k)*60000, (lang === "ar" ? "⏱ بقي " + cdMin(k) + " دقيقة على أذان " + nm : "⏱ " + cdMin(k) + " min to " + nm + " adhan"), "count");
       if (alOn("pre", k)) add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre", "pre", k);
-      if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan", "adhan", k);
+      if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan", "adhan", k, jum);
       if (!jum) {
         const iqm = iqDelay(k), am = afterMin();
         if (iqm > am + 1 && alOn("after", k)) add(t.getTime() + am*60000, L().nIq(nm, iqm - am), "iqama", "after", k);
-        if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqnow", "iq", k);
+        if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqnow", "iq", k, true);
       }
     }
     // Duha (sunrise + the user's minutes) and night prayer (last third, or minutes before Fajr)
@@ -2455,22 +2462,24 @@ function notifBtnText(){
   // Main switch: the list for each prayer shows only when alerts are on
   if ($("alSub")) $("alSub").hidden = !on;
 }
-function showNotif(title, tag, body){
+function showNotif(title, tag, body, go){
   const opt = { body: body || L().nBody, icon: "/icon-192.png", badge: "/icon-192.png", tag: tag, lang: (X("ar", "en")), dir: (X("rtl", "ltr")), vibrate: [200, 100, 200] };
+  if (go) { opt.body = goTxt(); opt.data = {url: GO_URL}; }
+  const plain = () => { const x = new Notification(title, opt); if (go) x.onclick = () => { window.open(GO_URL, "_blank"); x.close(); }; };
   try {
     if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
-      navigator.serviceWorker.ready.then(r => r.showNotification(title, opt)).catch(() => { try { new Notification(title, opt); } catch(_){} });
-    } else { new Notification(title, opt); }
+      navigator.serviceWorker.ready.then(r => r.showNotification(title, opt)).catch(() => { try { plain(); } catch(_){} });
+    } else plain();
   } catch(_){}
   try { if (window.gtag) gtag("event", "prayer_alert_shown", { tag: tag }); } catch(_){}
 }
-function sendOnce(id, title, body){
+function sendOnce(id, title, body, go){
   if (notifSent[id]) return;
   notifSent[id] = Date.now();
   const cut = Date.now() - 2*86400000;
   Object.keys(notifSent).forEach(k => { if (notifSent[k] < cut) delete notifSent[k]; });
   try { localStorage.setItem("notifSent", JSON.stringify(notifSent)); } catch(_){}
-  showNotif(title, id, body);
+  showNotif(title, id, body, go);
 }
 function preMin(){ let m = 15; try { m = +(localStorage.getItem("preMin") || 15); } catch(_){} return [5,10,15,20].includes(m) ? m : 15; }
 function notifTick(key, t, cur, curT, n, nameOf){
@@ -2485,7 +2494,7 @@ function notifTick(key, t, cur, curT, n, nameOf){
   if (cur && curT) {
     const since = n - curT;
     // 1) at adhan
-    if (alOn("adhan", cur) && since >= 0 && since < 5*60000) sendOnce("now-" + cur + "-" + curT.toDateString(), L().nNow(nameOf(cur)));
+    if (alOn("adhan", cur) && since >= 0 && since < 5*60000) sendOnce("now-" + cur + "-" + curT.toDateString(), L().nNow(nameOf(cur)), "", n.getDay() === 5 && cur === "dhuhr");
     // 2) 7 minutes after adhan: iqama reminder; 3) at the iqama (not for Jumuah)
     const jumuah = n.getDay() === 5 && cur === "dhuhr";
     const iqm = iqDelay(cur);
@@ -2496,7 +2505,7 @@ function notifTick(key, t, cur, curT, n, nameOf){
         lang === "ar" && REMIND[cur] ? REMIND[cur][new Date().getDate() % REMIND[cur].length] : "");
     }
     if (alOn("iq", cur) && !jumuah && iqm > 8 && since >= iqm*60000 && since < (iqm+5)*60000)
-      sendOnce("iqnow-" + cur + "-" + curT.toDateString(), L().nIqNow(nameOf(cur)));
+      sendOnce("iqnow-" + cur + "-" + curT.toDateString(), L().nIqNow(nameOf(cur)), "", true);
   }
 }
 async function toggleNotif(){

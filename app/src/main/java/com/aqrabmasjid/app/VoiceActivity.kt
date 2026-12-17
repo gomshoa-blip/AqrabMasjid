@@ -28,7 +28,7 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
         CrashLog.install(this)
         L.init(this)
         val f = key(intent.getStringExtra("f") ?: intent.getStringExtra("feature") ?: "next")
-        Ga.ev(this, "voice", f, "ask")
+        Ga.ev(this, if (intent.getStringExtra("src") == "alert") "alert" else "voice", f, "ask")
         say = answer(f) ?: run { finish(); return }
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER

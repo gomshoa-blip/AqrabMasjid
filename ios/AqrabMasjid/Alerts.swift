@@ -63,12 +63,11 @@ enum Alerts {
             } else {
                 content.title = "حان الآن وقت أذان \(t.prayer.ar)"
             }
-            var body = "اضغط للذهاب لأقرب مسجد"
-            if let m = nearest, MosqueRepo.distanceKm(loc.lat, loc.lng, m.lat, m.lng) <= 5 {
-                body = "أقرب مسجد: \(m.name) على بعد \(MosqueRepo.fmtDistance(m.distKm))"
-            }
+            // No mosque name: our free list misses some mosques and the saved one can be old
+            let body = "اضغط لأقرب مسجد"
             // After adhan: only «تبقى على إقامة صلاة …», no other text
             content.body = type == "iqama" ? "" : body + " · الإقامة \(PrayerCalc.fmtTime(t.iqama))"
+            if type == "adhan" { content.userInfo = ["go": "mosque"] }
             // "near" has no sound: only a tap on the Apple Watch (or a quiet banner on the iPhone)
             // Plain beeps (default): 2 beeps at adhan, 3 for the iqama reminder
             let beeps = beepsOn
@@ -157,6 +156,8 @@ enum Alerts {
             let content = UNMutableNotificationContent()
             content.title = i["title"] as? String ?? ""
             content.body = i["body"] as? String ?? ""
+            // «اضغط لأقرب مسجد»: a tap opens Google Maps
+            if i["go"] as? String == "mosque" { content.userInfo = ["go": "mosque"] }
             let kind = i["kind"] as? String ?? "adhan"
             var snd = beeps ? beep(["adhan": 2, "iqama": 3, "iqnow": 4][kind] ?? 1) : soundName
             // Recorded voice: «إقتربت الصلاة» before adhan, «قوموا إلى صلاتكم» at iqama
