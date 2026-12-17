@@ -209,6 +209,7 @@ object PrayerWidgets {
             v.setViewVisibility(R.id.wChrono, View.GONE)
             return v
         }
+        v.setViewVisibility(R.id.wTop, View.VISIBLE)   // it was hidden while the place was not known
         // In the 10 minutes after the iqama the line below says «أقيمت الصلاة», so no «الصلاة القادمة» on top
         v.setTextViewText(R.id.wTop, if (n.countTo == null) "" else L.t("الصلاة القادمة", "Next prayer"))
         v.setTextViewText(R.id.wName, n.name)

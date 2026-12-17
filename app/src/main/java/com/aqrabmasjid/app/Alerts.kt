@@ -292,6 +292,7 @@ object Alerts {
 
     fun scheduleNext(c: Context) {
         val app = c.applicationContext
+        L.init(app)   // also sets the Hijri fix and the clock of a city chosen by hand (the app may be closed)
         val am = app.getSystemService(AlarmManager::class.java)
         val pi = PendingIntent.getBroadcast(
             app, 100, Intent(app, AlarmReceiver::class.java),
@@ -307,7 +308,7 @@ object Alerts {
 
         val now = System.currentTimeMillis()
         data class Ev(val at: Long, val type: String, val t: PrayerTime)
-        val events = PrayerCalc.upcoming(app, lat, lng, now).flatMap {
+        val events = PrayerCalc.around(app, lat, lng, now).flatMap {
             val p = it.prayer
             val evs = mutableListOf<Ev>()
             // Silent live countdown in the notification bar (60 min before adhan by default)
@@ -354,11 +355,11 @@ object Alerts {
         }
         val next = events.filter { it.at > now + 5_000 }.minByOrNull { it.at } ?: return
 
+        // Everything due at that same time goes together (e.g. Friday: the countdown and «بكّر إلى المسجد» are both
+        // 60 min before adhan). The quiet countdown comes first, so the alert with sound replaces it.
+        val batch = events.filter { it.at in next.at..next.at + 5_000 }.sortedBy { if (it.type == "count") 0 else 1 }
         val intent = Intent(app, AlarmReceiver::class.java)
-            .putExtra("type", next.type)
-            .putExtra("prayer", next.t.prayer.name)
-            .putExtra("adhan", next.t.adhan)
-            .putExtra("iqama", next.t.iqama)
+            .putExtra("evs", batch.map { "${it.type}|${it.t.prayer.name}|${it.t.adhan}|${it.t.iqama}" }.toTypedArray())
         val pending = PendingIntent.getBroadcast(
             app, 100, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -426,7 +427,7 @@ object Alerts {
             .extend(watchExt(c, open))
             .setTimeoutAfter(if (near) (iqama - now + 2 * MIN).coerceAtLeast(MIN) else 15 * MIN)
             .build()
-        try { NotificationManagerCompat.from(c).notify(320, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(322, n) } catch (_: SecurityException) {}
     }
 
     /** Ramadan: time for suhoor, Fajr adhan at … */
@@ -461,6 +462,7 @@ object Alerts {
         ) return
         L.init(c)
         createChannel(c)
+        if (type0 != "count") BeepMute.restore(c)   // the dhikr mic turned the sounds off: this alert must be heard
         if (type0 == "count") { showPre(c, prayer, adhan, iqama, sound = false); return }
         if (type == "pre") { showPre(c, prayer, adhan, iqama, t = t); return }
         if (type == "kahf" || type == "early") { showFriday(c, type, adhan); return }
@@ -598,11 +600,12 @@ class AlarmReceiver : BroadcastReceiver() {
             val pr = i.getStringExtra("prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() } ?: return
             Alerts.repost(c, pr, i.getLongExtra("adhan", 0), i.getLongExtra("iqama", 0)); return
         }
-        val type = i.getStringExtra("type")
-        val prayer = i.getStringExtra("prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }
-        if (type != null && prayer != null) {
-            Alerts.show(c, type, prayer, i.getLongExtra("adhan", 0), i.getLongExtra("iqama", 0))
-            if (type == "adhan") runCatching { RateAsk.onAdhan(c) }
+        L.init(c)
+        for (e in i.getStringArrayExtra("evs").orEmpty()) {
+            val p = e.split("|")
+            val prayer = runCatching { Prayer.valueOf(p[1]) }.getOrNull() ?: continue
+            Alerts.show(c, p[0], prayer, p[2].toLongOrNull() ?: continue, p[3].toLongOrNull() ?: continue)
+            if (p[0] == "adhan") runCatching { RateAsk.onAdhan(c) }
         }
         Alerts.scheduleNext(c)
         PrayerWidgets.updateAll(c)

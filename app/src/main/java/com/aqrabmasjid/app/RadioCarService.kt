@@ -55,17 +55,20 @@ class RadioCarService : MediaLibraryService() {
                 true
             )
             .setHandleAudioBecomingNoisy(true)
+            .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = tryNextUrl()
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 // Car radio started: stop the phone radio, so they don't play together
-                if (isPlaying) ReciteService.stop()
+                if (isPlaying) { rounds = 0; ReciteService.stop() }
                 if (isPlaying) { RadioService.remember(this@RadioCarService, player?.currentMediaItem?.mediaId); PrayerWidgets.updateRadio(this@RadioCarService) }
                 if (isPlaying && RadioService.current != null) RadioService.stop(this@RadioCarService)
             }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) urlIndex = 0
+                // Our own change to the next address is PLAYLIST_CHANGED: do not start again from the first one
+                if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT &&
+                    reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) urlIndex = 0
             }
         })
         player = p
@@ -73,12 +76,28 @@ class RadioCarService : MediaLibraryService() {
         instance = this
     }
 
+    /** All addresses failed (tunnel, no internet): wait and try again, up to 8 times. */
+    private var rounds = 0
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
     /** A station stream failed: try its next address (each station has backups). */
     private fun tryNextUrl() {
         val p = player ?: return
         val st = RadioService.station(p.currentMediaItem?.mediaId) ?: return
         urlIndex++
-        if (urlIndex >= st.urls.size) { urlIndex = 0; return }
+        if (urlIndex < st.urls.size) { open(p, st); return }
+        urlIndex = 0
+        if (RadioService.isRecording(st.id) || rounds >= 8) { rounds = 0; return }
+        val wait = minOf(2_000L shl rounds, 30_000L)
+        rounds++
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed({
+            // Only if the driver did not stop it, or choose another station, meanwhile
+            if (player === p && p.playWhenReady && p.playbackState == Player.STATE_IDLE && p.currentMediaItem?.mediaId == st.id) open(p, st)
+        }, wait)
+    }
+
+    private fun open(p: ExoPlayer, st: RadioService.Station) {
         p.setMediaItem(item(st, urlIndex))
         p.prepare()
         p.play()
@@ -146,7 +165,7 @@ class RadioCarService : MediaLibraryService() {
         override fun onAddMediaItems(
             mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>
         ): ListenableFuture<MutableList<MediaItem>> {
-            urlIndex = 0
+            urlIndex = 0; rounds = 0
             val out = mediaItems.mapNotNull { m -> RadioService.station(m.mediaId)?.let { item(it) } }.toMutableList()
             return Futures.immediateFuture(out)
         }
@@ -161,6 +180,7 @@ class RadioCarService : MediaLibraryService() {
 
     override fun onDestroy() {
         instance = null
+        handler.removeCallbacksAndMessages(null)
         session?.release()
         session = null
         player?.release()

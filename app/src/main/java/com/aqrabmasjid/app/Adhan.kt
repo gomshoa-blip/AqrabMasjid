@@ -85,12 +85,17 @@ object Adhan {
         // Phone on silent or vibrate: no adhan sound
         val am = c.getSystemService(AudioManager::class.java)
         if (am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) return false
+        // In a phone or internet call: only the short alert, not the full adhan
+        if (am != null && inCall(am)) return false
         return try {
             val i = Intent(c, AdhanService::class.java).putExtra("file", f.absolutePath).putExtra("title", title)
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i)
             true
         } catch (_: Exception) { false }
     }
+
+    fun inCall(am: AudioManager) = am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION ||
+        am.mode == AudioManager.MODE_RINGTONE
 
     fun stop(c: Context) {
         try { c.startService(Intent(c, AdhanService::class.java).setAction(AdhanService.ACTION_STOP)) } catch (_: Exception) {}
@@ -141,6 +146,7 @@ class AdhanService : Service() {
                 setOnErrorListener { _, _, _ -> end(); true }
                 prepare()
                 ReciteService.hold()   // silent during the adhan
+                takeFocus()            // the radio (phone or car) and other apps pause, then go on after the adhan
                 start()
             }
             watchFlip()
@@ -197,7 +203,29 @@ class AdhanService : Service() {
         } catch (_: Exception) {}
     }
 
+    // Audio focus: other sounds pause during the adhan. A phone call that comes in stops the adhan.
+    private var focus: android.media.AudioFocusRequest? = null
+    private fun takeFocus() {
+        try {
+            dropFocus()
+            val am = getSystemService(AudioManager::class.java)
+            val f = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setOnAudioFocusChangeListener { ch ->
+                    if ((ch == AudioManager.AUDIOFOCUS_LOSS || ch == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) && Adhan.inCall(am)) end()
+                }.build()
+            am.requestAudioFocus(f)
+            focus = f
+        } catch (_: Exception) {}
+    }
+    private fun dropFocus() {
+        focus?.let { try { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) } catch (_: Exception) {} }
+        focus = null
+    }
+
     private fun end() {
+        dropFocus()
         try { flipSm?.unregisterListener(flipL) } catch (_: Exception) {}
         flipSm = null
         ReciteService.release()
@@ -208,6 +236,7 @@ class AdhanService : Service() {
     }
 
     override fun onDestroy() {
+        dropFocus()
         try { flipSm?.unregisterListener(flipL) } catch (_: Exception) {}
         try { mp?.release() } catch (_: Exception) {}
         mp = null

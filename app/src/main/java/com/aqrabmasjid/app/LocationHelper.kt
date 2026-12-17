@@ -155,7 +155,12 @@ object LocationHelper {
                 @Suppress("DEPRECATION")
                 val list = Geocoder(c, Locale.ENGLISH).getFromLocation(lat, lng, 1)
                 val code = list?.firstOrNull()?.countryCode
-                if (!code.isNullOrBlank()) Prefs.saveCountry(c, code.uppercase(Locale.US))
+                if (!code.isNullOrBlank()) {
+                    val old = Prefs.country(c)
+                    Prefs.saveCountry(c, code.uppercase(Locale.US))
+                    // New country = other method and iqama: set the alerts and widgets again
+                    if (old != code.uppercase(Locale.US)) Handler(Looper.getMainLooper()).post { Alerts.scheduleNext(c); PrayerWidgets.updateAll(c) }
+                }
                 // City name for the prayer table, in Arabic and English
                 val name = { a: android.location.Address -> listOfNotNull(
                     (a.locality ?: a.subAdminArea ?: a.adminArea)?.takeIf { it.isNotBlank() }) }  // city only, like iPhone

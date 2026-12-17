@@ -51,7 +51,7 @@ object Silent {
         // Sound still off from us and nothing more to do: bring it back later at the right time
         val (lat, lng) = Prefs.location(app) ?: return
         val evs = mutableListOf<Pair<Long, Boolean>>()   // time, mute?
-        for (t in PrayerCalc.upcoming(app, lat, lng, now)) {
+        for (t in PrayerCalc.around(app, lat, lng, now)) {
             if (!on(app, t.prayer)) continue
             val (s, e) = window(app, t)
             evs += s to true; evs += e to false
@@ -73,7 +73,7 @@ object Silent {
         val now = System.currentTimeMillis()
         val (lat, lng) = Prefs.location(c) ?: return
         // When to bring the sound back: end of the current window
-        val until = PrayerCalc.upcoming(c, lat, lng, now - 3 * 60 * MIN)
+        val until = PrayerCalc.around(c, lat, lng, now)
             .filter { on(c, it.prayer) }.map { window(c, it) }
             .firstOrNull { now >= it.first - MIN && now < it.second }?.second ?: return
         if (am.ringerMode == AudioManager.RINGER_MODE_SILENT) return   // already silent by the user

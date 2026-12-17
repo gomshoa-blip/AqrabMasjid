@@ -172,7 +172,7 @@ object CarVoice {
             .extend(CarAppExtender.Builder().setContentTitle(L.t("🚗 دعاء الركوب", "🚗 Riding dua"))
                 .setContentText(AdhkarData.RIDING_DUA).build())
             .build()
-        try { NotificationManagerCompat.from(c).notify(510, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(512, n) } catch (_: SecurityException) {}
     }
 
     /** Is this Bluetooth device a car (car audio or hands-free)? */
@@ -295,7 +295,7 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
             // No Arabic voice on this phone: keep the dua on screen only
             stopForeground(STOP_FOREGROUND_REMOVE)
             try {
-                NotificationManagerCompat.from(this).notify(510, CarVoice.notification(this,
+                NotificationManagerCompat.from(this).notify(512, CarVoice.notification(this,
                     L.t("🚗 دعاء الركوب", "🚗 Riding dua"), AdhkarData.RIDING_DUA, false))
             } catch (_: SecurityException) {}
             stopSelf(); return

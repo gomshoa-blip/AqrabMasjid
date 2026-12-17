@@ -26,22 +26,10 @@ class BaqiyatActivity : Activity() {
     private lateinit var web: WebView
     private var sr: SpeechRecognizer? = null
     private var on = false
+        set(v) { field = v; micOn = v }
+    companion object { @Volatile var micOn = false; private set }
     private var lang = "ar-SA"
     // Mic restarts after each silence and the phone plays a "beep" each time — mute it while the mic is on
-    private val muted = mutableListOf<Int>()
-    private fun muteBeep() {
-        if (muted.isNotEmpty() || Build.VERSION.SDK_INT < 23) return
-        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val list = mutableListOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM)
-        if (!am.isMusicActive) list.add(AudioManager.STREAM_MUSIC)   // keep radio/audio if something is playing
-        for (st in list) try { if (!am.isStreamMute(st)) { am.adjustStreamVolume(st, AudioManager.ADJUST_MUTE, 0); muted.add(st) } } catch (_: Exception) {}
-    }
-    private fun unmuteBeep() {
-        if (muted.isEmpty()) return
-        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        for (st in muted) try { am.adjustStreamVolume(st, AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
-        muted.clear()
-    }
     private val h = Handler(Looper.getMainLooper())
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
@@ -82,13 +70,13 @@ class BaqiyatActivity : Activity() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { js("spState", "none"); return }
         on = true
         BaqiyatService.start(this)   // keeps the mic counting when the screen is off
-        muteBeep()
         listen()
     }
 
     private fun listen() {
         if (!on) return
         try { sr?.destroy() } catch (_: Exception) {}
+        BeepMute.mute(this)
         ReciteService.pause()      // the microphone must not hear the recitation
         val r = SpeechRecognizer.createSpeechRecognizer(this)
         sr = r
@@ -109,8 +97,8 @@ class BaqiyatActivity : Activity() {
             override fun onError(e: Int) {
                 js("spFinal", "")
                 when (e) {
-                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> { on = false; js("spState", "denied") }
-                    12, 13 -> { on = false; js("spState", "offline") }   // language not supported / pack not downloaded
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> { end(); js("spState", "denied") }
+                    12, 13 -> { end(); js("spState", "offline") }   // language not supported / pack not downloaded
                     SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> if (on) h.postDelayed({ listen() }, 400)
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> if (on) h.postDelayed({ listen() }, 1500)
                     else -> if (on) h.postDelayed({ listen() }, 100)   // no match / silence: keep listening
@@ -138,7 +126,7 @@ class BaqiyatActivity : Activity() {
         h.removeCallbacksAndMessages(null)
         try { sr?.cancel(); sr?.destroy() } catch (_: Exception) {}
         sr = null
-        unmuteBeep()
+        BeepMute.restore(this)
         BaqiyatService.stop(this)
     }
 
@@ -152,4 +140,35 @@ class BaqiyatActivity : Activity() {
     override fun onPause() { super.onPause() }
     override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
     override fun onDestroy() { BaqiyatService.onStop = null; end(); web.destroy(); super.onDestroy() }
+}
+
+/** Turns the mic "beep" off while the dhikr mic is on. The muted sounds are saved on the phone, so they always
+ *  come back: at each prayer alert, when the mic stops, and when the app opens after it was killed. */
+object BeepMute {
+    private const val K = "beep_muted"
+    private const val ALERT_MS = 20_000L
+    private var holdUntil = 0L
+    private fun sp(c: Context) = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE)
+
+    fun mute(c: Context) {
+        // A prayer alert is ringing: leave the sound on for a few seconds
+        if (System.currentTimeMillis() < holdUntil || sp(c).contains(K)) return
+        val am = c.getSystemService(AudioManager::class.java)
+        val list = mutableListOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM)
+        if (!am.isMusicActive) list.add(AudioManager.STREAM_MUSIC)   // keep radio/audio if something is playing
+        val todo = list.filter { try { !am.isStreamMute(it) } catch (_: Exception) { false } }
+        if (todo.isEmpty()) return
+        sp(c).edit().putString(K, todo.joinToString(",")).commit()   // saved first: the phone may kill the app any time
+        for (st in todo) try { am.adjustStreamVolume(st, AudioManager.ADJUST_MUTE, 0) } catch (_: Exception) {}
+    }
+
+    /** Sounds back on. Does nothing when the mic did not mute them. */
+    fun restore(c: Context) {
+        val s = sp(c).getString(K, null) ?: return
+        holdUntil = System.currentTimeMillis() + ALERT_MS
+        val am = c.getSystemService(AudioManager::class.java)
+        for (st in s.split(",").mapNotNull { it.toIntOrNull() })
+            try { am.adjustStreamVolume(st, AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
+        sp(c).edit().remove(K).apply()
+    }
 }
