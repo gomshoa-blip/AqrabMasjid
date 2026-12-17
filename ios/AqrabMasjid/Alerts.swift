@@ -63,10 +63,8 @@ enum Alerts {
             } else {
                 content.title = "حان الآن وقت أذان \(t.prayer.ar)"
             }
-            var body = "اضغط للذهاب لأقرب مسجد"
-            if let m = nearest, MosqueRepo.distanceKm(loc.lat, loc.lng, m.lat, m.lng) <= 5 {
-                body = "أقرب مسجد: \(m.name) على بعد \(MosqueRepo.fmtDistance(m.distKm))"
-            }
+            // No mosque name: our free list misses some mosques and the saved one can be old
+            let body = "اضغط لأقرب مسجد"
             // After adhan: only «تبقى على إقامة صلاة …», no other text
             content.body = type == "iqama" ? "" : body + " · الإقامة \(PrayerCalc.fmtTime(t.iqama))"
             // "near" has no sound: only a tap on the Apple Watch (or a quiet banner on the iPhone)
