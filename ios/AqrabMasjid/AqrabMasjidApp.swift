@@ -76,4 +76,20 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .sound, .list])
     }
+
+    /// Tap on an alert that says «اضغط لأقرب مسجد»: Google Maps searches mosques near the phone.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        let toMaps = response.actionIdentifier == UNNotificationDefaultActionIdentifier
+            && response.notification.request.content.userInfo["go"] as? String == "mosque"
+        completionHandler()
+        guard toMaps else { return }
+        Task { @MainActor in
+            // Another app can be opened only when ours is on the screen (wait up to 5 s)
+            for _ in 0..<50 where UIApplication.shared.applicationState != .active {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+            _ = await NearestGo.go(walk: false)
+        }
+    }
 }
