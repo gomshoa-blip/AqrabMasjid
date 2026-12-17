@@ -1735,11 +1735,12 @@ class MainActivity : Activity() {
         if (RadioRecorder.recording) {
             val sec = (System.currentTimeMillis() - RadioRecorder.recStartedAt) / 1000
             v.text = L.t("إيقاف التسجيل  ", "Stop recording  ") + mmss(sec)
-            v.setTextColor(0xFFE5484D.toInt()); v.alpha = 1f
+            v.setBackgroundResource(R.drawable.bg_rec_on); v.setTextColor(Color.WHITE)
         } else {
             v.text = L.t("تسجيل", "Record")
-            v.setTextColor(getColor(R.color.text_primary))
-            v.alpha = if (RadioService.current != null && !RadioService.paused) 1f else 0.55f
+            v.setBackgroundResource(R.drawable.bg_rec_idle)
+            // Softer text while no radio plays (the button itself keeps its look)
+            v.setTextColor(Color.parseColor(if (RadioService.current != null && !RadioService.paused) "#FFF6D6" else "#A6FFF6D6"))
         }
     }
 

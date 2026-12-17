@@ -704,7 +704,8 @@
   body #radioBar .rBig{display:none}
   body #radioBar .rNameRow .rBig:last-child{display:flex;grid-column:3;grid-row:2;height:20px;align-self:start}
   body #radioBar .rCtl{grid-column:1/4;margin:10px 0 0!important}
-  body #radioBar .rRec{grid-column:1/4;margin:8px 0 0}
+  body #radioBar .rRec{grid-column:1/4;margin:10px 0 0;min-height:44px;border-radius:18px;border:1px solid rgba(226,192,100,.6);background:rgba(255,255,255,.12);color:#FFF6D6;-webkit-text-fill-color:currentColor}
+  body #radioBar .rRec.on{background:#C62828;border-color:#FFB4AB;color:#fff}
   @media (max-height:760px){body #radioBar{padding:8px 12px!important}body #radioBar .rPlay{width:52px!important;height:52px!important}body #radioBar .rCtl{margin-top:6px!important}}
   /* Prayer times table: bigger rows with a gold line under each prayer */
   body #times .r{padding:16px 6px;font-size:1.2rem;border-radius:0;border-bottom:1.5px solid rgba(201,162,39,.45);align-items:center}
@@ -889,7 +890,7 @@
     <a class="go2 plainB" id="goJami" hidden style="display:none" href="https://www.google.com/maps/search/?api=1&query=%D8%AC%D8%A7%D9%85%D8%B9" target="_blank" rel="noopener"><span class="gi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11a7 7 0 0 1 14 0v9"/><path d="M3 20h18"/><path d="M12 4V2"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg></span><span class="tx"><b data-t="jamiT"></b></span></a>
   </div>
   <div class="ayah2" id="ayah" hidden></div>
-  <div class="rBar st-idle" id="radioBar"><div class="rHead"><span class="rLbl"><span data-t="radioT"></span></span><span class="rStatus" id="rStatus" role="status" aria-live="polite"><span class="dot"></span><span id="rStTxt"></span></span></div><div class="rName" id="rName"></div><div class="rNameRow"><span class="rBig" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button type="button" class="rArr" id="rPrev" aria-label="previous" hidden style="display:none"></button><button type="button" class="rPlay" id="rPlay" aria-label="play/pause"></button><button type="button" class="rArr" id="rNext" aria-label="next" hidden style="display:none"></button><span class="rBig" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><div class="rCtl"><button type="button" class="rSt" id="rSt0" aria-pressed="true"><span class="rStN" id="rStN0"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" class="rSt" id="rSt1" aria-pressed="false"><span class="rStN" id="rStN1"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div><div class="rStrip" id="rStrip" hidden style="display:none"></div><button type="button" class="rRec" id="rRec">🎧 <span id="rRecT"></span></button></div>
+  <div class="rBar st-idle" id="radioBar"><div class="rHead"><span class="rLbl"><span data-t="radioT"></span></span><span class="rStatus" id="rStatus" role="status" aria-live="polite"><span class="dot"></span><span id="rStTxt"></span></span></div><div class="rName" id="rName"></div><div class="rNameRow"><span class="rBig" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button type="button" class="rArr" id="rPrev" aria-label="previous" hidden style="display:none"></button><button type="button" class="rPlay" id="rPlay" aria-label="play/pause"></button><button type="button" class="rArr" id="rNext" aria-label="next" hidden style="display:none"></button><span class="rBig" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><div class="rCtl"><button type="button" class="rSt" id="rSt0" aria-pressed="true"><span class="rStN" id="rStN0"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><button type="button" class="rSt" id="rSt1" aria-pressed="false"><span class="rStN" id="rStN1"></span><span class="rWave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div><div class="rStrip" id="rStrip" hidden style="display:none"></div><button type="button" class="rRec" id="rRec"><span id="rRecT"></span></button></div>
   <div class="modeRow"><button class="modeBtn" id="modeBtn" type="button"></button></div>
 </div></div>
 
@@ -3328,7 +3329,7 @@ function drawFav(){
   drawFav(); drawRadioBar();
 }));
 // Row 3 of the radio card: recordings (only in the Android app; the browser cannot record the radio)
-function rRecText(){ const e = $("rRecT"); if (e) e.textContent = (typeof recOn !== "undefined" && recOn) ? X("جاري التسجيل…", "Recording…") : X("تسجيلات", "Recordings"); }
+function rRecText(){ $("rRec").classList.toggle("on", typeof recOn !== "undefined" && !!recOn); const e = $("rRecT"); if (e) e.textContent = (typeof recOn !== "undefined" && recOn) ? X("جاري التسجيل…", "Recording…") : X("تسجيلات", "Recordings"); }
 // iPhone app: the phone records the playing station and keeps the last 5 clips (on the phone only)
 var recOn = false, recAt = 0, recClips = [], recT = null, recPlayN = null, recShare = false;   // recShare: this app version can share clips
 const recPost = m => { try { window.webkit.messageHandlers.radio.postMessage(m); } catch(_){} };
