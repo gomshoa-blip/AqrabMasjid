@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
   :root{--paper:#FBF7EC;--ink:#1b1b1b;--green:#0F6B4F;--gold:#C9A227;--line:#e4dcc5;--frame:#fff8e2;--soft:#7a6a3f;--btn:#DCEEE5;--btnt:#0A4A37;--panel:#fff}
+  html[data-theme=green]{--paper:#EAF4EC;--line:#C9DFCF;--frame:#F3FAF4;--soft:#4F6B57;--btn:#D2E9DB;--panel:#F7FCF8}
+  html[data-theme=blue]{--paper:#EAF1F8;--ink:#17202b;--green:#1D4E79;--line:#C8D8E8;--frame:#F3F8FD;--soft:#4E6480;--btn:#D6E5F3;--btnt:#123A5E;--panel:#F7FAFE}
   html[data-theme=dark]{--paper:#111613;--ink:#ECE7D8;--green:#8FD9B6;--line:#2A3730;--frame:#1B231E;--soft:#A99A6A;--btn:#1C3A2E;--btnt:#A6E8C8;--panel:#18211D}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;font-family:system-ui,sans-serif}
@@ -792,11 +794,11 @@ let theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMod
 function applyTheme(){
   theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMode;
   document.documentElement.dataset.theme = theme;
-  $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : theme === "dark" ? "🌙 الوضع: ليلي" : "☀️ الوضع: نهاري";
+  $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : ({dark:"🌙 الوضع: ليلي",green:"🟢 الوضع: أخضر",blue:"🔵 الوضع: أزرق"})[theme] || "☀️ الوضع: نهاري";
   $("bDay").textContent = theme === "dark" ? "☀️" : "🌙";
-  document.querySelector('meta[name=theme-color]').content = theme === "dark" ? "#111613" : "#FBF7EC";
+  document.querySelector('meta[name=theme-color]').content = ({dark:"#111613",green:"#EAF4EC",blue:"#EAF1F8"})[theme] || "#FBF7EC";
 }
-$("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
+$("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "green", green: "blue", blue: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
 // The moon/sun button switches night/day directly
 $("bDay").onclick = () => { themeMode = theme === "dark" ? "light" : "dark"; store.set("qthemeMode", themeMode); applyTheme(); };
 try { darkQ.addEventListener("change", () => { if (themeMode === "auto") applyTheme(); }); } catch(_) {}
