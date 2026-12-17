@@ -29,6 +29,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             task.expirationHandler = { job.cancel(); task.setTaskCompleted(success: false) }
         }
         Self.planRefresh()
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "carTest") { Task { @MainActor in let t = CarPlaySceneDelegate(); await t.selfTest() } }
+        #endif
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             Self.planMissYou()
         }

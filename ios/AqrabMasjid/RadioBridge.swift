@@ -12,8 +12,15 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     /// One player for the phone screen and CarPlay (so they never play two stations at once).
     static let shared = RadioBridge()
     weak var webView: WKWebView?
-    /// CarPlay listens here: true = sound is playing, false = stopped.
-    var onPlaying: ((Bool) -> Void)?
+    /// CarPlay listens here, so the car screen always says what happens (also when there is no sound).
+    enum CarState: Equatable { case connecting, live, stopped, failed(String) }
+    var onState: ((CarState) -> Void)?
+    /// The last station started from the car: the car's own «play» button starts it again.
+    private var carAgain: (() -> Void)?
+    private var fromCar: Bool { gen == -1 }
+    private var startedCarAt = Date.distantPast
+    /// Why there was no sound (short code, shown in the car and useful in user reports)
+    private var why = ""
     private var player: AVPlayer?
     private var urls: [URL] = []
     private var idx = 0
@@ -36,12 +43,13 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             title = body["title"] as? String ?? ""
             artist = body["artist"] as? String ?? ""
             urls = list; idx = 0; recording = false
+            carAgain = nil
             if rec.on { rec.finish(); }
             clipStop()
             start()
         } else if cmd.hasPrefix("rec") {
             recCommand(cmd, body)
-        } else {
+        } else if !(fromCar && player != nil) {     // the page closes its own radio, never the car's
             stop(tell: false)
         }
     }
@@ -132,9 +140,15 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     /// Play from CarPlay (no web page needed).
     func playCar(urls list: [URL], title t: String, artist a: String, recording r: Bool = false) {
         guard !list.isEmpty else { return }
+        if rec.on { rec.finish() }
+        clipStop()
+        let pageWasOn = player != nil && !fromCar
         gen = -1                     // the page ignores events with another number
+        if pageWasOn { send("stopped") }     // the phone page shows its radio as closed
         title = t; artist = a
         urls = list; idx = 0; recording = r
+        startedCarAt = Date()
+        carAgain = { [weak self] in self?.playCar(urls: list, title: t, artist: a, recording: r) }
         start()
     }
 
@@ -152,8 +166,8 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         ReciteBridge.shared.stop("stop")     // only one sound: close the Quran recitation
         clear()
         live = false
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-        try? AVAudioSession.sharedInstance().setActive(true)
+        why = ""
+        openSession()
         setupCommands()
         let item = AVPlayerItem(url: urls[idx])
         let p = AVPlayer(playerItem: item)
@@ -174,6 +188,23 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         }
         p.play()
         nowPlaying()
+        onState?(.connecting)
+    }
+
+    /// Take the sound. From the car, with the app not open on the phone, iOS can refuse to stop the sound of
+    /// other apps (error 560557684, cannotInterruptOthers) and then nothing plays: play next to them instead.
+    private func openSession() {
+        let s = AVAudioSession.sharedInstance()
+        do {
+            try s.setCategory(.playback, mode: .default)
+            try s.setActive(true)
+        } catch {
+            why = "S\((error as NSError).code)"
+            do {
+                try s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+                try s.setActive(true)
+            } catch { why += "/\((error as NSError).code)" }
+        }
     }
 
     private func changed(_ s: AVPlayer.TimeControlStatus) {
@@ -183,7 +214,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             waitTimer?.invalidate()
             live = true
             send("live")
-            onPlaying?(true)
+            onState?(.live)
         case .waitingToPlayAtSpecifiedRate:
             if live { send("lost") }
         default: break
@@ -208,7 +239,11 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     /// This link did not work: try the next one, or tell the site it failed.
     private func next() {
         guard player != nil else { return }
-        if idx + 1 < urls.count { idx += 1; start() } else { stop(tell: false); send("error") }
+        if idx + 1 < urls.count { idx += 1; start(); return }
+        let e = player?.currentItem?.error as NSError?
+        let code = [why, e.map { "P\($0.code)" } ?? "T"].filter { !$0.isEmpty }.joined(separator: " ")
+        stop(tell: false); send("error")
+        onState?(.failed(code))
     }
 
     private func stop(tell: Bool) {
@@ -216,7 +251,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         clear()
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         if tell { send("stopped") }
-        onPlaying?(false)
+        onState?(.stopped)
     }
 
     private func clear() {
@@ -255,15 +290,30 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         let rc = MPRemoteCommandCenter.shared()
         let off: (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus = { [weak self] _ in
             // The recitation uses the same lock-screen buttons: not for the radio then
-            DispatchQueue.main.async { if !ReciteBridge.shared.isOn { self?.stop(tell: true) } }
+            DispatchQueue.main.async {
+                guard let self, !ReciteBridge.shared.isOn else { return }
+                // Some cars send pause / toggle by themselves when the sound moves to the iPhone
+                if self.fromCar, self.player != nil, Date().timeIntervalSince(self.startedCarAt) < 3 { return }
+                self.stop(tell: true)
+            }
             return .success
         }
         rc.pauseCommand.addTarget(handler: off)
         rc.stopCommand.addTarget(handler: off)
-        rc.togglePlayPauseCommand.addTarget(handler: off)
+        rc.togglePlayPauseCommand.addTarget { [weak self] e in
+            // One button for both: start the car's last station again if nothing plays
+            guard let self, self.player == nil, !ReciteBridge.shared.isOn, let again = self.carAgain else { return off(e) }
+            DispatchQueue.main.async { again() }
+            return .success
+        }
         // Play from the lock screen: let the site start its selected station (keeps the screen in step)
         rc.playCommand.addTarget { [weak self] _ in
-            DispatchQueue.main.async { if !ReciteBridge.shared.isOn { self?.webView?.evaluateJavaScript("typeof radioPlay==='function'&&radioOn===null&&radioPlay(radioSel)") } }
+            DispatchQueue.main.async {
+                guard let self, !ReciteBridge.shared.isOn else { return }
+                if self.fromCar, self.player != nil { return }            // the car's station already plays
+                if let again = self.carAgain { again(); return }
+                self.webView?.evaluateJavaScript("typeof radioPlay==='function'&&radioOn===null&&radioPlay(radioSel)")
+            }
             return .success
         }
     }

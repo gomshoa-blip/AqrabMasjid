@@ -1,0 +1,51 @@
+name: CarPlay test
+
+# Plays every car station in the iPhone simulator, then opens the CarPlay screen, taps it and takes pictures.
+on:
+  push:
+    branches: ["carplay-*"]
+    paths: ["ios/**", ".github/workflows/carplay-test.yml"]
+
+jobs:
+  car:
+    runs-on: macos-15-intel
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen cliclick
+      - name: Build (signed for the simulator, so the CarPlay permission is inside)
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES build > build.log 2>&1 \
+            || { grep -E "error:" build.log | head -40; tail -n 30 build.log; exit 1; }
+      - name: Sound of every station + mosque list
+        run: |
+          defaults write com.apple.iphonesimulator CarPlay -bool YES
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-7] \(" | head -n1 | grep -oE "[0-9A-F-]{36}")
+          echo "ID=$ID" >> $GITHUB_ENV
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
+          xcrun simctl privacy "$ID" grant location com.aqrabmasjid.app || true
+          xcrun simctl location "$ID" set 24.7136,46.6753
+          mkdir -p shots
+          xcrun simctl launch --console-pty "$ID" com.aqrabmasjid.app -carTest YES > car.txt 2>&1 &
+          for i in $(seq 1 180); do sleep 2; grep -aq "CARTEST done" car.txt && break; done
+          grep -aE "^CAR" car.txt | cut -c1-900
+          xcrun simctl terminate "$ID" com.aqrabmasjid.app || true
+      - name: The CarPlay screen
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          open -a Simulator --args -CurrentDeviceUDID "$ID"; sleep 25
+          osascript -e 'tell application "System Events" to tell process "Simulator" to click menu item "CarPlay" of menu 1 of menu item "External Displays" of menu 1 of menu bar item "I/O" of menu bar 1' || true
+          sleep 15
+          osascript -e 'tell application "System Events" to tell process "Simulator" to get {name, position, size} of windows' || true
+          xcrun simctl io "$ID" enumerate | grep -iE "screen|display|class|size" | head -40 || true
+          screencapture -x shots/desk1.png || true
+          xcrun simctl io "$ID" screenshot --display=external shots/car1.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: car-pictures, path: shots, if-no-files-found: ignore }
