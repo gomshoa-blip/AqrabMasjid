@@ -138,6 +138,7 @@ class MainActivity : Activity() {
         matchSystemBars()
         fitSystemBars()
         Alerts.createChannel(this)
+        if (!BaqiyatActivity.micOn) BeepMute.restore(this)   // the app was killed while the dhikr mic was on
 
         tvHijri = findViewById(R.id.tvHijri)
         tvWeekday = findViewById(R.id.tvWeekday)

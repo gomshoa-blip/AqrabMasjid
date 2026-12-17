@@ -227,7 +227,7 @@ object PrayerCalc {
             listOf(Prayer.FAJR to at(uq[0] + a.fajr), Prayer.DHUHR to at(uq[2] + a.dhuhr), Prayer.ASR to at(uq[3] + a.asr),
                 Prayer.MAGHRIB to at(uq[4] + a.maghrib), Prayer.ISHA to at(uq[4] + params.ishaInterval + a.isha))
         } else {
-            val pt = PrayerTimes(libPoint(key, p0), date, params)
+            val pt = libTimes(libPoint(key, p0), date, params)
             val maghrib = if (key == "TEHRAN") tehranMaghrib(p0, date, params) else pt.maghrib
             listOf(Prayer.FAJR to pt.fajr, Prayer.DHUHR to pt.dhuhr, Prayer.ASR to pt.asr,
                 Prayer.MAGHRIB to maghrib, Prayer.ISHA to pt.isha)
@@ -244,7 +244,7 @@ object PrayerCalc {
     private fun tehranMaghrib(p: Coordinates, date: DateComponents, params: CalculationParameters): Date {
         val isha = params.ishaAngle; val adj = params.adjustments.isha
         params.ishaAngle = 4.5; params.adjustments.isha = params.adjustments.maghrib
-        return PrayerTimes(p, date, params).isha.also { params.ishaAngle = isha; params.adjustments.isha = adj }
+        return libTimes(p, date, params).isha.also { params.ishaAngle = isha; params.adjustments.isha = adj }
     }
 
     /** Sunrise (shuruq) for the day that contains [dayMillis]. */
@@ -256,8 +256,23 @@ object PrayerCalc {
         if (key == "UMM_AL_QURA") uqMinutes(p0.latitude, p0.longitude, date.year, date.month, date.day)?.let {
             return utcDay(date.year, date.month, date.day) + (it[1] + params.adjustments.sunrise) * MIN
         }
-        return PrayerTimes(libPoint(key, p0), date, params).sunrise.time
+        return libTimes(libPoint(key, p0), date, params).sunrise.time
     }
+
+    /** Far north / south: on days with no sunrise or sunset the library gives no times (null).
+     *  Then use the nearest latitude, on the same longitude, that has them. */
+    private fun libTimes(p: Coordinates, date: DateComponents, params: CalculationParameters): PrayerTimes {
+        var la = p.latitude
+        while (true) {
+            val t = PrayerTimes(Coordinates(la, p.longitude), date, params)
+            if (t.fajr != null || Math.abs(la) <= 45) return t
+            la -= Math.signum(la) * 0.5
+        }
+    }
+
+    /** Yesterday + today + tomorrow: in north Europe in summer, yesterday's Isha can be after midnight. */
+    fun around(c: Context, lat: Double, lng: Double, now: Long = System.currentTimeMillis()): List<PrayerTime> =
+        day(c, lat, lng, now - DAY).list + upcoming(c, lat, lng, now)
 
     /** Today + tomorrow, sorted. */
     fun upcoming(c: Context, lat: Double, lng: Double, now: Long = System.currentTimeMillis()): List<PrayerTime> =

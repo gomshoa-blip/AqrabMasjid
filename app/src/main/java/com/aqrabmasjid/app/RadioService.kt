@@ -269,6 +269,7 @@ class RadioService : Service() {
                     .build(),
                 true
             )
+            p.setHandleAudioBecomingNoisy(true)   // headphones out: pause, not through the speaker
             p.setWakeMode(C.WAKE_MODE_NETWORK)
             p.addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -277,6 +278,17 @@ class RadioService : Service() {
                         // Sound is really coming out
                         everPlayed = true; retries = 0; cancelRetry()
                         if (status != Status.PLAYING) { status = Status.PLAYING; notifyNow(st) }
+                    }
+                }
+
+                // Headphones out, or another app took the sound for good: show «paused», not «playing»
+                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                    if (player !== p || playWhenReady) return
+                    if (reason != Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS &&
+                        reason != Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) return
+                    handler.post {
+                        if (player !== p) return@post
+                        cancelRetry(); releasePlayer(); status = Status.PAUSED; notifyNow(st)
                     }
                 }
 
@@ -380,8 +392,9 @@ class RadioService : Service() {
         val ms = session ?: android.support.v4.media.session.MediaSessionCompat(this, "AqrabRadio").also { m ->
             m.setCallback(object : android.support.v4.media.session.MediaSessionCompat.Callback() {
                 fun send(a: String) { try { startService(Intent(this@RadioService, RadioService::class.java).setAction(a)) } catch (_: Exception) {} }
-                override fun onPlay() = send(ACTION_TOGGLE)
-                override fun onPause() = send(ACTION_TOGGLE)
+                // The car sends «play» by itself when it connects: it must not stop a playing radio
+                override fun onPlay() { if (paused) send(ACTION_TOGGLE) }
+                override fun onPause() { if (!paused) send(ACTION_TOGGLE) }
                 override fun onStop() = send(ACTION_STOP)
             })
             m.isActive = true
