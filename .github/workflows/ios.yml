@@ -38,6 +38,11 @@ jobs:
           if [ $code -ne 0 ]; then tail -n 40 build.log; fi
           exit $code
 
+      - name: Check the privacy files are inside the app and the widget
+        run: |
+          APP=ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
+          plutil -lint "$APP/PrivacyInfo.xcprivacy" "$APP"/PlugIns/AqrabWidget.appex/PrivacyInfo.xcprivacy
+
       - name: Upload the simulator app
         uses: actions/upload-artifact@v4
         with:

@@ -1673,7 +1673,19 @@ function iosPlan(make, plus){
       const t = pt[k]; if (t instanceof Date) times.push({k: k, a: t.getTime(), i: plus(t, k).getTime(), w: wAt(t)});
     }
   }
-  const msg = {on: iosOn(), items: items.slice(0, 60), times: times}, key = JSON.stringify(msg);
+  // Adhan alerts for the next 30 days, only the prayers the user left on (the app not opened for days)
+  const far = [];
+  if (iosOn()) for (let i = 0; i < 30; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    const pt = make(d);
+    for (const k of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
+      const t = pt[k]; if (!(t instanceof Date) || t.getTime() <= now || !alOn("adhan", k)) continue;
+      const it = {t: t.getTime(), k: k, title: L().nNow(d.getDay() === 5 && k === "dhuhr" ? L().jumua : L().names[k]), kind: "adhan"}, sv = alSnd("adhan", k);
+      if (sv === "beep") it.beep = 2; else it.snd = SND_FILE[sv] || "none";
+      far.push(it);
+    }
+  }
+  const msg = {on: iosOn(), items: items.slice(0, 60), times: times, far: far}, key = JSON.stringify(msg);
   if (key === iosLast) return;   // same plan already sent
   iosLast = key;
   try { window.webkit.messageHandlers.alerts.postMessage(msg); } catch(_){}
@@ -1847,7 +1859,7 @@ async function lookupCity(la, lo, k){
   if (ptArgs) prayerTimes(...ptArgs);
 }
 function dayNavHtml(vn){
-  const ar = lang === "ar", d = vn.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : lang === "en" ? "en-GB" : L().locale + "-u-ca-gregory", {weekday:"long", day:"numeric", month:"long"});
+  const ar = lang === "ar", d = vn.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : lang === "en" ? "en-GB" : L().locale.split("-u-")[0] + "-u-ca-gregory-nu-latn", {weekday:"long", day:"numeric", month:"long"});
   const mid = ptOff ? `<button type="button" class="dnMid" onclick="ptDay(0)">${esc(d)}<small>${esc(X("↺ ارجع لليوم", "↺ Back to today"))}</small></button>`
                     : `<span class="dnMid">${esc(X("اليوم", "Today"))}<small>${esc(d)}</small></span>`;
   return `<div class="dNav"><button type="button" class="dnB" onclick="ptDay(-1)">${esc(X("السابق", "Previous"))}</button>${mid}<button type="button" class="dnB" onclick="ptDay(1)">${esc(X("التالي", "Next"))}</button></div>`;
@@ -1957,7 +1969,7 @@ function prayerTimes(lat, lng, labelKey){
     const vd = ptOff ? make(vn) : today, vFri = vn.getDay() === 5;
     const vName = k => (vFri && k === "dhuhr") ? L().jumua : L().names[k], vJ = k => vFri && k === "dhuhr";
     let hj2 = ""; try { hj2 = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale.replace("-u-nu-latn",""))+"-u-ca-islamic-umalqura"+(lang==="ar"?"-nu-latn":""),{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(ptOff ? vn : hijriDay(n)); } catch(_){}
-    const gr2 = vn.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale + "-u-ca-gregory", {day:"numeric",month:"long",year:"numeric", timeZone: viewTZ()});
+    const gr2 = vn.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale.split("-u-")[0] + "-u-ca-gregory-nu-latn", {day:"numeric",month:"long",year:"numeric", timeZone: viewTZ()});
     const dates = `<div class="tdate">${hj2}<br>${gr2}</div><a class="calOpen" href="/hijri/">📅 ${ak2 ? "افتح التقويم" : "Open the calendar"}</a>`;
     drawCal();
     $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : "Change city"}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + dayNavHtml(vn) + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
@@ -1967,7 +1979,7 @@ function prayerTimes(lat, lng, labelKey){
     $("dDay").textContent = n.toLocaleDateString(L().locale, {weekday:"long"});
     $("dClock").textContent = fmt(n);
     try { $("dHijri").textContent = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale.replace("-u-nu-latn",""))+"-u-ca-islamic-umalqura"+(lang==="ar"?"-nu-latn":""),{day:"numeric",month:"long",year:"numeric"}).format(hijriDay(n)); } catch(_){}
-    $("dGreg").textContent = n.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale + "-u-ca-gregory", {day:"numeric",month:"long",year:"numeric"});
+    $("dGreg").textContent = n.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale.split("-u-")[0] + "-u-ca-gregory-nu-latn", {day:"numeric",month:"long",year:"numeric"});
     const mLbl = lang === "ar" ? "طريقة الحساب المعتمدة:" : lang === "en" ? "Calculation method:" : L().method;
     // Method and temperature now live in «إعدادات الصلاة والتنبيهات» (10 Dec 2026)
     const meta1 = (hj2 ? "<b>" + esc(hj2) + "</b><br>" : "") + "<b>" + esc(gr2) + "</b>";
@@ -3330,6 +3342,7 @@ window.rNative = (ev, gen) => {
     if (!rLiveOnce) track("radio_play", {station: RADIOS[radioOn].k});
     rLiveOnce = true; rTry = 0; rBusy = true; clearTimeout(rRetry); rSet("live");
   } else if (ev === "lost") { if (rState === "live") rSet("lost"); }
+  else if (ev === "call") { if (rState === "live") rSet("lost"); rStartAt = Date.now() + 4*3600e3; }   // phone call: wait, do not give up
   else if (ev === "error") rError();
 };
 function radioPlay(i){

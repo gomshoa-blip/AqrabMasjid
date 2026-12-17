@@ -33,6 +33,8 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     private var playObs: NSKeyValueObservation?
     private var waitTimer: Timer?
     private var commandsReady = false
+    private var onCall = false            // a phone call (or Siri, an alarm) took the sound: wait for its end
+    private var watching = false
 
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let cmd = body["cmd"] as? String else { return }
@@ -169,6 +171,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         why = ""
         openSession()
         setupCommands()
+        watchSound()
         let item = AVPlayerItem(url: urls[idx])
         let p = AVPlayer(playerItem: item)
         p.automaticallyWaitsToMinimizeStalling = true
@@ -207,10 +210,44 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         }
     }
 
+    /// Phone calls and headphones (kept for the whole life of the app).
+    private func watchSound() {
+        guard !watching else { return }
+        watching = true
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in self?.interrupted(n) }
+        nc.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] n in
+            // Headphones out or car left: iOS stops the sound, so the buttons must say stopped
+            guard let self, self.player != nil,
+                  (n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt) == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue,
+                  !(self.fromCar && Date().timeIntervalSince(self.startedCarAt) < 3) else { return }
+            self.stop(tell: true)
+        }
+    }
+
+    private func interrupted(_ n: Notification) {
+        guard player != nil, let v = n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt else { return }
+        if v == AVAudioSession.InterruptionType.began.rawValue {
+            onCall = true
+            waitTimer?.invalidate()
+            send("call")
+            onState?(.connecting)
+        } else if onCall {
+            onCall = false
+            let opt = AVAudioSession.InterruptionOptions(rawValue: n.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
+            guard opt.contains(.shouldResume) else { stop(tell: true); return }
+            // Live radio starts again now; a recording goes on from the same place
+            let at = recording ? player?.currentTime() : nil
+            start()
+            if let at { player?.seek(to: at) }
+        }
+    }
+
     private func changed(_ s: AVPlayer.TimeControlStatus) {
         guard player != nil else { return }
         switch s {
         case .playing:
+            onCall = false
             waitTimer?.invalidate()
             live = true
             send("live")
@@ -224,6 +261,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     @objc private func ended(_ n: Notification) {
         let finished = n.name == .AVPlayerItemDidPlayToEndTime
         DispatchQueue.main.async {
+            if self.onCall { return }        // started again after the call
             if self.recording, self.live {
                 if finished { self.stop(tell: true); return }
                 // The internet dropped: go on from the same place
@@ -238,7 +276,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
 
     /// This link did not work: try the next one, or tell the site it failed.
     private func next() {
-        guard player != nil else { return }
+        guard player != nil, !onCall else { return }
         if idx + 1 < urls.count { idx += 1; start(); return }
         let e = player?.currentItem?.error as NSError?
         let code = [why, e.map { "P\($0.code)" } ?? "T"].filter { !$0.isEmpty }.joined(separator: " ")
@@ -255,6 +293,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     }
 
     private func clear() {
+        onCall = false
         waitTimer?.invalidate(); waitTimer = nil
         statusObs = nil; playObs = nil
         NotificationCenter.default.removeObserver(self)

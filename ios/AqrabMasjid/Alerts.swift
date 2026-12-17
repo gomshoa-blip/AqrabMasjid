@@ -7,7 +7,7 @@ import UserNotifications
 /// a reminder to open the app before the list ends, and a daily background refresh.
 enum Alerts {
     static let soundName = UNNotificationSoundName("prayer_chime.wav")
-    private static let maxPending = 62          // + renew reminder + day-5 reminder = Apple's 64
+    private static let maxPending = 61          // + renew, day-5 and Quran wird reminders = Apple's 64
     private static let fullHours: Double = 24   // full alerts (adhan, iqama, watch) this far ahead
     private static let farDays = 0...14          // adhan-only alerts after that
 
@@ -20,7 +20,17 @@ enum Alerts {
             .requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
-    static func reschedule(nearest: Mosque?) async {
+    /// One plan at a time: the app start, a new place and the site can all ask together,
+    /// and two plans mixed together could ring twice.
+    @MainActor private static var running: Task<Void, Never>?
+    @MainActor static func reschedule(nearest: Mosque?) async {
+        let before = running
+        let job = Task { await before?.value; await plan(nearest: nearest) }
+        running = job
+        await job.value
+    }
+
+    private static func plan(nearest: Mosque?) async {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         // Old prayer alerts already shown: clear them, so they do not pile up (iPhone and watch)
@@ -31,7 +41,9 @@ enum Alerts {
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
         let now = Date()
         var planned: [Planned] = sitePlan(now: now)
-        let fromSite = !planned.isEmpty
+        let far = siteFar()
+        // The site already sent the user's choices: never replace them with our own full plan
+        let fromSite = !planned.isEmpty || far != nil
 
         var events: [(Date, String, PrayerTime)] = []
         for t in PrayerCalc.around(lat: loc.lat, lng: loc.lng, now: now, days: 0...1) {
@@ -47,7 +59,7 @@ enum Alerts {
         }
         events = events.filter { $0.0 > now.addingTimeInterval(5) }.sorted { $0.0 < $1.0 }
         if !fromSite { planned = events.map { e in Planned(at: e.0, kind: e.1, content: content(e.1, e.2, e.0, nearest, loc)) } }
-        await schedule(center, planned, now: now, loc: loc)
+        await schedule(center, planned, far: far, now: now, loc: loc)
     }
 
     struct Planned { let at: Date; let kind: String; let content: UNMutableNotificationContent }
@@ -78,12 +90,22 @@ enum Alerts {
     }
 
     /// Full alerts for 24 hours, then adhan-only alerts for later days, then one reminder.
-    private static func schedule(_ center: UNUserNotificationCenter, _ planned: [Planned], now: Date, loc: (lat: Double, lng: Double)) async {
+    private static func schedule(_ center: UNUserNotificationCenter, _ planned: [Planned], far: [FarAdhan]?, now: Date, loc: (lat: Double, lng: Double)) async {
         let cut = now.addingTimeInterval(fullHours * 3600)
         var list = planned.filter { $0.at > now.addingTimeInterval(5) && $0.at <= cut }
         let lang = UserDefaults.standard.string(forKey: "appLang") ?? "ar"
         let beeps = beepsOn
-        for t in PrayerCalc.around(lat: loc.lat, lng: loc.lng, now: now, days: farDays) where t.adhan > cut {
+        // Later days: the site's own adhan list (the user's times, sounds and only the prayers left on).
+        // It starts where the full list ends, so no adhan is missed or doubled.
+        let next = far.map { _ in min(cut, planned.map(\.at).max() ?? now) } ?? cut
+        for f in far ?? [] where f.at > next && f.at > now.addingTimeInterval(5) {
+            list.append(Planned(at: f.at, kind: "far", content: content(site: f.item)))
+        }
+        // After the site's list (30 days), or an old page that sends none: our own times
+        let ownFrom = max(next, far?.map(\.at).max() ?? next)
+        let allowed = far.map { Set($0.map(\.prayer)) }
+        for t in PrayerCalc.around(lat: loc.lat, lng: loc.lng, now: now, days: farDays)
+        where t.adhan > ownFrom.addingTimeInterval(60) && (allowed?.contains(t.prayer.rawValue) ?? true) {
             let c = UNMutableNotificationContent()
             let jum = isJumuah(t)
             if lang == "en" {
@@ -139,6 +161,18 @@ enum Alerts {
         }
     }
 
+    struct FarAdhan { let at: Date; let prayer: String; let item: [String: Any] }
+
+    /// Adhan list from the site for 30 days. Nil = the site never sent one; empty = all adhan alerts are off.
+    private static func siteFar() -> [FarAdhan]? {
+        guard let data = UserDefaults.standard.data(forKey: "site_far"),
+              let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
+        return items.compactMap { i in
+            guard let ms = (i["t"] as? NSNumber)?.doubleValue, let k = i["k"] as? String else { return nil }
+            return FarAdhan(at: Date(timeIntervalSince1970: ms / 1000), prayer: k, item: i)
+        }
+    }
+
     /// Alerts the site planned (user's method, minutes, iqama and before-adhan choice). Empty = none left.
     private static func sitePlan(now: Date) -> [Planned] {
         guard let data = UserDefaults.standard.data(forKey: "site_alerts"),
@@ -148,11 +182,13 @@ enum Alerts {
             let d = Date(timeIntervalSince1970: ms / 1000)
             return d > now.addingTimeInterval(5) ? (d, i) : nil
         }.sorted { $0.0 < $1.0 }
-        // Old list (app not opened for days): use our own plan
-        guard list.count >= 3 else { return [] }
-        let beeps = beepsOn
-        let voice = UserDefaults.standard.bool(forKey: "voice")
-        return list.map { (at, i) in
+        return list.map { (at, i) in Planned(at: at, kind: "site", content: content(site: i)) }
+    }
+
+    /// Text and sound of one alert from the site.
+    private static func content(site i: [String: Any]) -> UNMutableNotificationContent {
+            let beeps = beepsOn
+            let voice = UserDefaults.standard.bool(forKey: "voice")
             let content = UNMutableNotificationContent()
             content.title = i["title"] as? String ?? ""
             content.body = i["body"] as? String ?? ""
@@ -169,8 +205,7 @@ enum Alerts {
             if let n = (i["beep"] as? NSNumber)?.intValue { snd = beep(n) }
             content.sound = (i["snd"] as? String) == "none" ? nil : UNNotificationSound(named: snd)
             content.threadIdentifier = "prayer"
-            return Planned(at: at, kind: "site", content: content)
-        }
+            return content
     }
 
     /// Smart watch alert before iqama (on by default, 3 minutes).
