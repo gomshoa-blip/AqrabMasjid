@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/icons/menu_icons.py: do not edit by hand -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="38dp" android:height="38dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M9,24V20a15,15 0 0 1 30,0V24">
+        <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+    <path android:fillType="evenOdd" android:pathData="M13.500,20.500V35.500H11A7.500,7.500 0 0 1 11,20.500z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+    <path android:fillType="evenOdd" android:pathData="M34.500,20.500V35.500H37A7.500,7.500 0 0 0 37,20.500z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+    <path android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M38.500,35C37.800,40 33.500,42 28,42.200">
+        <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+    <path android:fillType="evenOdd" android:pathData="M23.0,39.7h3.5a2.5,2.5 0 0 1 2.5,2.5v0.0a2.5,2.5 0 0 1 -2.5,2.5h-3.5a2.5,2.5 0 0 1 -2.5,-2.5v-0.0a2.5,2.5 0 0 1 2.5,-2.5z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+</vector>

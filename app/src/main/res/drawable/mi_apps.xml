@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/icons/menu_icons.py: do not edit by hand -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="38dp" android:height="38dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillType="evenOdd" android:pathData="M13.5,5.5h21a8,8 0 0 1 8,8v21a8,8 0 0 1 -8,8h-21a8,8 0 0 1 -8,-8v-21a8,8 0 0 1 8,-8zM24.00,12.30L26.94,20.75L35.89,20.94L28.76,26.35L31.35,34.91L24.00,29.80L16.65,34.91L19.24,26.35L12.11,20.94L21.06,20.75z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+</vector>
