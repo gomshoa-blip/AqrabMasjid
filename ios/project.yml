@@ -61,10 +61,11 @@ targets:
         UIBackgroundModes: [audio, fetch]
         # CarPlay: the car shows the radio list (CarPlay.swift)
         UIApplicationSceneManifest:
-          UIApplicationSupportsMultipleScenes: false
+          UIApplicationSupportsMultipleScenes: true   # as in Apple's CarPlay example; phone + car are two scenes
           UISceneConfigurations:
             CPTemplateApplicationSceneSessionRoleApplication:
-              - UISceneConfigurationName: CarPlay
+              - UISceneClassName: CPTemplateApplicationScene
+                UISceneConfigurationName: CarPlay
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarPlaySceneDelegate
         BGTaskSchedulerPermittedIdentifiers: [com.aqrabmasjid.refresh]
         NSAppTransportSecurity:

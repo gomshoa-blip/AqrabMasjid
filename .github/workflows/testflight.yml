@@ -113,6 +113,13 @@ jobs:
           codesign -d --entitlements - --xml /tmp/ipa/Payload/*.app > /tmp/ent.plist
           plutil -p /tmp/ent.plist
           plutil -p /tmp/ent.plist | grep -q carplay-audio
+          # The Apple profile inside the app must allow CarPlay too, and the car scene must be declared
+          APP=$(ls -d /tmp/ipa/Payload/*.app)
+          security cms -D -i "$APP/embedded.mobileprovision" > /tmp/prof.plist
+          /usr/libexec/PlistBuddy -x -c "Print :Entitlements" /tmp/prof.plist | grep -E "<key>"
+          /usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.developer.carplay-audio" /tmp/prof.plist
+          /usr/libexec/PlistBuddy -c "Print :UIApplicationSceneManifest" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0:UISceneClassName" "$APP/Info.plist"
 
       - name: Show export logs (only if it failed)
         if: failure()
