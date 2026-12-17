@@ -178,8 +178,9 @@ object Alerts {
      * next to the prayer and its adhan time, and the iqama (or a note) under it.
      * [target] is the time the countdown goes to; [left] says what it counts to.
      */
-    private fun countdownViews(c: Context, prayer: Prayer, adhan: Long, target: Long, left: String, sub: String, head: String? = null): android.widget.RemoteViews {
-        val v = android.widget.RemoteViews(c.packageName, R.layout.notif_countdown)
+    private fun countdownViews(c: Context, prayer: Prayer, adhan: Long, target: Long, left: String, sub: String, head: String? = null, small: Boolean = false): android.widget.RemoteViews {
+        // small = closed notification (48dp only): smaller text, so the countdown is not cut
+        val v = android.widget.RemoteViews(c.packageName, if (small) R.layout.notif_countdown_small else R.layout.notif_countdown)
         val now = System.currentTimeMillis()
         // Clean alert: no date line, only prayer, countdown and one short line
         v.setTextViewText(R.id.nDate, left)
@@ -259,11 +260,11 @@ object Alerts {
                     addExtras(android.os.Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
                     return@apply
                 }
-                val v = countdownViews(c, prayer, adhan, adhan, L.t("متبقي للأذان", "to adhan"),
-                    L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
+                fun v(small: Boolean) = countdownViews(c, prayer, adhan, adhan, L.t("متبقي للأذان", "to adhan"),
+                    L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"), small = small)
                 setStyle(NotificationCompat.DecoratedCustomViewStyle())
-                setCustomContentView(v)
-                setCustomBigContentView(v)
+                setCustomContentView(v(true))
+                setCustomBigContentView(v(false))
             }
             .build()
         try {
@@ -539,13 +540,14 @@ object Alerts {
             nb.setShowWhen(false)
                 .setContentTitle(brand(head)).setContentText(null).setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .also {
-                    val v = countdownViews(c, prayer, adhan, iqama, "", "", head)
-                    v.setViewVisibility(R.id.nSub, android.view.View.GONE)
-                    v.setTextColor(R.id.nChrono, android.graphics.Color.parseColor("#E53935"))
-                    v.setChronometer(R.id.nChrono, android.os.SystemClock.elapsedRealtime() + (iqama - now), L.t("%s دقيقة", "%s min"), true)
-                    v.setChronometerCountDown(R.id.nChrono, true)
-                    it.setCustomContentView(v)
-                    it.setCustomBigContentView(v)
+                    fun view(small: Boolean) = countdownViews(c, prayer, adhan, iqama, "", "", head, small).also { v ->
+                        v.setViewVisibility(R.id.nSub, android.view.View.GONE)
+                        v.setTextColor(R.id.nChrono, android.graphics.Color.parseColor("#E53935"))
+                        v.setChronometer(R.id.nChrono, android.os.SystemClock.elapsedRealtime() + (iqama - now), L.t("%s دقيقة", "%s min"), true)
+                        v.setChronometerCountDown(R.id.nChrono, true)
+                    }
+                    it.setCustomContentView(view(true))
+                    it.setCustomBigContentView(view(false))
                 }
                 // Remove the alert a few minutes after iqama
                 .setTimeoutAfter(iqama - now + 5 * MIN)
