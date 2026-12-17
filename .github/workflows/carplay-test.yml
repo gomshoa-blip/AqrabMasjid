@@ -69,14 +69,22 @@ jobs:
               1) cliclick m:$X,$Y w:300 dd:$X,$Y w:200 du:$X,$Y;;
               2) osascript -e "tell application \"System Events\" to click at {$X, $Y}";;
               3) /tmp/mouse $X $Y;;
+              4) osascript -e 'tell application "System Events" to key code 125' -e 'delay 1' -e 'tell application "System Events" to key code 36';;
             esac; }
           tap() { pic; XY=$(/tmp/find_text p.png "$1" $2); echo "TAP $1 at $XY"; [ -n "$XY" ] || return 1; click $XY; sleep ${3:-5}; }
           show home
-          for M in 1 2 3; do
+          desk() { screencapture -x d.png; sips -Z 1400 -s format jpeg -s formatOptions 50 d.png --out d.jpg > /dev/null 2>&1; echo "PIC $1 $(base64 -i d.jpg | tr -d '\n')"; }
+          desk desk1
+          front() { osascript -e 'tell application "Simulator" to activate' -e 'delay 1' -e 'tell application "System Events" to tell process "Simulator" to perform action "AXRaise" of (first window whose name contains "CarPlay")'; sleep 1; }
+          front
+          W=$(place); echo "WIN $W"
+          for M in 3 1 4; do
+            front
             tap "أقرب/اقرب/مسجد" "" 12
             pic; /tmp/find_text p.png "الإعدادات" > /dev/null || break     # the car home screen is gone: the app is open
             echo "click way $M did not work"
           done
+          desk desk2
           show radio
           tap "السنة/السعودية" "" 2; show tapped
           sleep 12; show playing
