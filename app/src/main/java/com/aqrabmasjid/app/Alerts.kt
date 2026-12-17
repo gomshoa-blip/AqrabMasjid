@@ -192,6 +192,16 @@ object Alerts {
         return v
     }
 
+    /** Closed notification: prayer and its time, «متبقي على الأذان», and the big countdown beside them (low height, never cut). */
+    private fun preRow(c: Context, prayer: Prayer, adhan: Long): android.widget.RemoteViews {
+        val v = android.widget.RemoteViews(c.packageName, R.layout.notif_countdown_row)
+        v.setTextViewText(R.id.nPrayer, "${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}")
+        v.setTextViewText(R.id.nSub, L.t("متبقي على الأذان", "Time to adhan"))
+        v.setChronometer(R.id.nChrono, android.os.SystemClock.elapsedRealtime() + (adhan - System.currentTimeMillis()), null, true)
+        v.setChronometerCountDown(R.id.nChrono, true)
+        return v
+    }
+
     /**
      * 30 minutes before adhan: a quiet notification with a live countdown to the adhan.
      * At adhan it is replaced by the adhan alert, whose countdown goes on to the iqama.
@@ -201,10 +211,6 @@ object Alerts {
         if (System.currentTimeMillis() >= adhan - 2_000) return
         L.init(c); createChannel(c); showPre(c, prayer, adhan, iqama, sound = false)
     }
-
-    /** Can this phone pin our countdown on top (Android 16+ Live Updates, and the user did not turn it off)? */
-    private fun canPin(c: Context): Boolean = Prefs.cdPin(c) && Build.VERSION.SDK_INT >= 36 &&
-        runCatching { c.getSystemService(NotificationManager::class.java).canPostPromotedNotifications() }.getOrDefault(false)
 
     /** The user changed «تثبيت العداد في الأعلى»: redraw the countdown if it is showing now (never an adhan alert). */
     fun refreshCountdown(c: Context) {
@@ -225,7 +231,8 @@ object Alerts {
         )
         // At the chosen time it rings once with the user's tone; opened later (app start) it stays quiet
         val n = NotificationCompat.Builder(c, if (sound) channelFor(c, false, t) else PRE_CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(if (sound) NotifLogo.get(c) else null)   // quiet countdown: one logo is enough, more room for the clock
+            .setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(Alerts.brand(L.t("${pn(prayer, adhan)} · الأذان ${PrayerCalc.fmtTime(adhan)}", "${pn(prayer, adhan)} · Adhan ${PrayerCalc.fmtTime(adhan)}")))
             .setContentText(L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
@@ -250,21 +257,12 @@ object Alerts {
             .addExtras(android.os.Bundle().apply {
                 putString("cd_prayer", prayer.name); putLong("cd_adhan", adhan); putLong("cd_iqama", iqama)
             })
-            .apply {
-                if (canPin(c)) {
-                    // Android 16+: "Live Update" — the system pins it on top, in the status bar and on the lock screen
-                    // (Samsung: Now Bar). Own layouts are not allowed there, so the system's countdown clock is used.
-                    setContentTitle("${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}")
-                    setWhen(adhan).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
-                    addExtras(android.os.Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
-                    return@apply
-                }
-                val v = countdownViews(c, prayer, adhan, adhan, L.t("متبقي للأذان", "to adhan"),
-                    L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
-                setStyle(NotificationCompat.DecoratedCustomViewStyle())
-                setCustomContentView(v)
-                setCustomBigContentView(v)
-            }
+            // 17 Dec 2026: always our own big countdown. The Android 16 "Live Update" does not allow own layouts,
+            // so there the countdown was only a small grey system clock stuck to the title.
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(preRow(c, prayer, adhan))
+            .setCustomBigContentView(countdownViews(c, prayer, adhan, adhan, "",
+                L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}")))
             .build()
         try {
             if (sound) NotificationManagerCompat.from(c).cancel(300)   // new alert pops up; quiet updates stay quiet
