@@ -768,8 +768,6 @@
   #conSec .tiles2:not(.sup) .tile{min-height:58px;padding:8px 12px;margin:0}
   #conSec .secT{margin:16px 4px 4px}
   #homeSection #acc #conSec .tiles2:not(.sup) .tile span{font-size:1.1rem}
-  #akList button{display:block;width:100%;min-height:56px;margin-top:10px;padding:8px 12px;font:inherit;font-size:1.1rem;font-weight:800;text-align:center;cursor:pointer;
-    background:#FFFDF6;color:#1A1A1A;border:1.5px solid #C9A227;border-radius:14px}
   #conSec .secT, #recSec .secT, #calSec .iqpill, #timesSec .iqpill{color:#1A1A1A !important}
   #timesSec .iqpill, #calSec .iqpill{background:#FFFDF6 !important;border-color:#C9A227 !important}
   .alCard{margin-top:10px;border:1.5px solid #C9A227;border-radius:16px;padding:10px 12px;background:var(--sf);color:var(--tx)}
@@ -1202,18 +1200,6 @@
   <div class="sheet">
     <h2>🌐 اللغة · Language</h2>
     <div id="langList" style="display:grid;gap:8px"></div>
-  </div>
-</div>
-<div class="modal" id="akModal" hidden>
-  <div class="sheet">
-    <h2 data-t="addT"></h2>
-    <div id="akList">
-      <button type="button" data-k="m" data-t="fTypeM"></button>
-      <button type="button" data-k="j" data-t="fTypeJ"></button>
-      <button type="button" data-k="w" data-t="fTypeW"></button>
-      <button type="button" data-k="p" data-t="fTypeP"></button>
-    </div>
-    <div id="akWomen" hidden><p id="akNote"></p><button class="big" id="akGo" type="button"></button></div>
   </div>
 </div>
 <div class="modal" id="gmModal" hidden>
@@ -2854,7 +2840,7 @@ function fMsg(key, cls){ const m = $("fMsg"); m.textContent = key ? L()[key] : "
 function resetLoc(){ pinSet = false; $("fLat").value = ""; $("fLng").value = ""; const b = $("fLoc"); b.classList.remove("done"); b.textContent = L().fLoc; }
 // Add a mosque: our Google Form (type, name, Google Maps link) — reviewed by the admin
 const ADD_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdANI9qCeeqVszr2_4jF8vAd7WAoFgpJnjYIf2Wi7mDCr2y0Q/viewform";
-function openAdd(){ try { gtag && gtag('event','add_mosque_form'); } catch(_){} const w = window.open(ADD_FORM, "_blank", "noopener"); if (!w) location.href = ADD_FORM; }
+function openAdd(){ track("add_mosque_form"); const a = document.createElement("a"); a.href = ADD_FORM; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
 function openAddOld(){
   $("addForm").reset(); resetLoc(); fMsg(""); $("fSend").disabled = false; $("fSend").textContent = L().fSend;
   photo = null; photoExif = null; $("fPhMsg").textContent = tx("fPhotoHint");
@@ -2870,17 +2856,10 @@ function openGm(){
   $("gmModal").hidden = false;
   track("add_mosque_google_open");
 }
-// «أضف مسجدًا»: choose the kind first (the women's prayer room is one of the kinds), then the same form opens
-$("addBtn").addEventListener("click", () => { $("akWomen").hidden = true; $("akList").hidden = false; $("akModal").hidden = false; });
-$("akList").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.k !== "w") { $("akModal").hidden = true; openAdd(); return; }
-  $("akNote").textContent = X("في النموذج: اختر النوع «مصلى»، واكتب في الوصف «مصلى نساء» ومميزاته (مدخل خاص، دورة مياه، مكان الوضوء، الدور)، وأرفق صورة وموقع خرائط Google. نراجع الطلب قبل إضافته.",
-    "In the form: choose type «Prayer room», write «Women's prayer room» and its features (own entrance, toilet, wudu area, floor) in the description, add a photo and the Google Maps location. We review it before adding.");
-  $("akGo").textContent = X("فتح النموذج", "Open the form");
-  $("akList").hidden = true; $("akWomen").hidden = false; });
-$("akGo").addEventListener("click", () => { $("akModal").hidden = true; openAdd(); });
-// Opened from the app ("pick on the map"): /#add opens the form
-if (location.hash === "#add") setTimeout(openAdd, 300);
+// «أضف مسجدًا»: one tap opens the form
+$("addBtn").addEventListener("click", openAdd);
+// Opened from the app or the map: /#add goes to the form (same tab: without a tap, a new tab is blocked)
+if (location.hash === "#add") setTimeout(() => { track("add_mosque_form"); history.replaceState(null, "", location.pathname + location.search); location.href = ADD_FORM; }, 300);
 $("gmClose").addEventListener("click", () => $("gmModal").hidden = true);
 $("gmGo").addEventListener("click", () => { track("add_mosque_google_go"); setTimeout(() => $("gmModal").hidden = true, 500); });
 $("fCancel").addEventListener("click", () => $("addModal").hidden = true);
