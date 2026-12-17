@@ -99,7 +99,8 @@
             android:name=".QuranActivity"
             android:launchMode="singleTop"
             android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
 
         <!-- Adhkar: morning, evening, after prayer -->
         <activity

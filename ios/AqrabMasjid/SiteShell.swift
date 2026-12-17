@@ -13,13 +13,16 @@ struct SiteShell: View {
     @StateObject private var lm = LocationManager()
     @StateObject private var model = WebModel()
     @Environment(\.scenePhase) private var phase
+    @Environment(\.verticalSizeClass) private var vSize   // compact = phone sideways
     @State private var going: String?      // "searching" message while the widget button works
     @State private var goMsg: String?
 
     var body: some View {
         ZStack {
             siteBg.ignoresSafeArea()
+            // Phone sideways (mushaf): use the whole screen; the page itself keeps away from the camera
             WebViewBox(model: model)
+                .ignoresSafeArea(.container, edges: vSize == .compact ? .all : [])
             if model.failed {
                 VStack(spacing: 18) {
                     Text("لا يوجد اتصال بالإنترنت").font(.title2.bold())
@@ -253,6 +256,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         print("NAV show", webView.url?.path ?? "-"); fflush(stdout)
         #endif
         compass.userContentController(webView.configuration.userContentController, didReceiveStop: ())
+        // Mushaf: turns sideways with the phone
+        AppDelegate.allowSideways(webView.url?.path.hasPrefix("/quran") ?? false)
         // الباقيات الصالحات: keep the screen on while the counter page is open
         UIApplication.shared.isIdleTimerDisabled = webView.url?.path.contains("/baqiyat") ?? false
     }
@@ -263,10 +268,16 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         syncMenuLang()
         runQuickAction()
         #if DEBUG
+        // Tests turn the phone sideways: -sideways YES
+        if UserDefaults.standard.bool(forKey: "sideways") {
+            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { e in print("TURN refused", e) }
+            }
+        }
         // Tests read the page text from the console
         if UserDefaults.standard.string(forKey: "openPath") != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
-                let js = "JSON.stringify({u:location.href,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),lines:document.querySelectorAll('#sheet *').length,d:(typeof D!=='undefined'&&!!D),t:document.body.innerText.slice(0,300)})"
+                let js = "JSON.stringify({u:location.href,turned:innerWidth>innerHeight,size:innerWidth+'x'+innerHeight,side:getComputedStyle(document.querySelector('.top')||document.body).paddingLeft,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),lines:document.querySelectorAll('#sheet *').length,d:(typeof D!=='undefined'&&!!D),t:document.body.innerText.slice(0,300)})"
                 webView.evaluateJavaScript(js) { v, e in print("PAGE", v ?? "nil", e.map { "\($0)" } ?? ""); fflush(stdout) }
             }
         }

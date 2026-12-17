@@ -35,6 +35,22 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
+    /// The mushaf page turns sideways with the phone; every other page stays upright.
+    private static var sideways = false
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        Self.sideways ? .allButUpsideDown : .portrait
+    }
+    @MainActor
+    static func allowSideways(_ on: Bool) {
+        guard on != sideways else { return }
+        sideways = on
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for w in scene.windows { w.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() }
+            // Leaving the mushaf with the phone sideways: turn the screen back upright
+            if !on { scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in } }
+        }
+    }
+
     /// «اشتقنا لك»: a gentle reminder if the app is not opened for 5 days (moved forward on every open).
     static func planMissYou() {
         let c = UNUserNotificationCenter.current()
