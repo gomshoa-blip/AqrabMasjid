@@ -2846,6 +2846,7 @@ class MainActivity : Activity() {
         detach(contactTitle); holder.addView(contactTitle)
         // Every row: same width, same height, same text size, words in the center
         fun cRow(v: TextView) = v.apply {
+            text = text.toString().trim()
             textSize = 17f; gravity = android.view.Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER
             setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_tile)
             minHeight = dp(58); maxLines = 2; setPadding(dp(12), dp(8), dp(12), dp(8)); isClickable = true; isFocusable = true
