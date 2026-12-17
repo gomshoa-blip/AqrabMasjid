@@ -192,11 +192,18 @@ object Alerts {
         return v
     }
 
-    /** Closed notification: prayer and its time, «متبقي على الأذان», and the big countdown beside them (low height, never cut). */
-    private fun preRow(c: Context, prayer: Prayer, adhan: Long): android.widget.RemoteViews {
+    /** Countdown to adhan: prayer and its time, «متبقي على الأذان», and the big countdown beside them. Open ([iqama] given): bigger, with the iqama time. */
+    private fun preRow(c: Context, prayer: Prayer, adhan: Long, iqama: Long? = null): android.widget.RemoteViews {
         val v = android.widget.RemoteViews(c.packageName, R.layout.notif_countdown_row)
         v.setTextViewText(R.id.nPrayer, "${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}")
-        v.setTextViewText(R.id.nSub, L.t("متبقي على الأذان", "Time to adhan"))
+        v.setTextViewText(R.id.nSub, L.t("متبقي على الأذان", "Time to adhan") +
+            (iqama?.let { "\n" + L.t("الإقامة ${PrayerCalc.fmtTime(it)}", "Iqama ${PrayerCalc.fmtTime(it)}") } ?: ""))
+        if (iqama != null) {
+            v.setInt(R.id.nSub, "setMaxLines", 2)
+            v.setTextViewTextSize(R.id.nPrayer, android.util.TypedValue.COMPLEX_UNIT_SP, 18f)
+            v.setTextViewTextSize(R.id.nSub, android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+            v.setTextViewTextSize(R.id.nChrono, android.util.TypedValue.COMPLEX_UNIT_SP, 34f)
+        }
         v.setChronometer(R.id.nChrono, android.os.SystemClock.elapsedRealtime() + (adhan - System.currentTimeMillis()), null, true)
         v.setChronometerCountDown(R.id.nChrono, true)
         return v
@@ -244,7 +251,7 @@ object Alerts {
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
-            .setTimeoutAfter(adhan - now + 60_000)
+            .setTimeoutAfter(adhan - now + 3_000)   // gone at adhan, so it never counts below zero (-00:24)
             // 16 Dec 2026: high importance and can not be removed until adhan
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setOngoing(Prefs.cdPin(c)).setAutoCancel(false)
@@ -261,8 +268,7 @@ object Alerts {
             // so there the countdown was only a small grey system clock stuck to the title.
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(preRow(c, prayer, adhan))
-            .setCustomBigContentView(countdownViews(c, prayer, adhan, adhan, "",
-                L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}")))
+            .setCustomBigContentView(preRow(c, prayer, adhan, iqama))
             .build()
         try {
             if (sound) NotificationManagerCompat.from(c).cancel(300)   // new alert pops up; quiet updates stay quiet

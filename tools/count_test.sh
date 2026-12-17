@@ -16,14 +16,14 @@ shot() {
   python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i=i.resize((540,540*i.height//i.width));b=io.BytesIO();i.save(b,'JPEG',quality=72);print('PIC',sys.argv[2],base64.b64encode(b.getvalue()).decode())" "shots/$1.png" "$1"
 }
 # 17 Dec 2026, Maghrib is 17:08 in Riyadh
-adb shell settings put global auto_time 0; adb shell date 121717042026.00
+adb shell appops set $P SCHEDULE_EXACT_ALARM allow; adb shell settings put global auto_time 0; adb shell date 121717042026.00
 adb shell am start -n $P/.MainActivity; sleep 25; adb shell input keyevent HOME; sleep 2
 adb shell cmd statusbar expand-notifications; sleep 3; shot 01_before
 adb shell cmd statusbar expand-settings; sleep 1; adb shell cmd statusbar collapse; sleep 1
 adb shell dumpsys notification --noredact | grep -E "id=300|android.title=|flags=" | head -8
 adb shell dumpsys notification --noredact | grep -q "id=300" || { echo "FAIL no countdown before adhan"; BAD=1; }
 adb shell cmd uimode night yes; sleep 3; adb shell cmd statusbar expand-notifications; sleep 3; shot 02_before_night
-adb shell input swipe 540 500 540 1100 600; sleep 2; shot 03_before_open
+adb shell input tap 958 674; sleep 2; shot 03_before_closed
 adb shell cmd statusbar collapse; adb shell cmd uimode night no
 adb shell date; sleep 1
 while [ "$(adb shell date +%H%M | tr -d '\r')" -lt 1708 ]; do sleep 5; done; sleep 20
