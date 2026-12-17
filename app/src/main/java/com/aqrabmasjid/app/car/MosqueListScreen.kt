@@ -27,6 +27,8 @@ import com.aqrabmasjid.app.R
 
 /**
  * Main car screen (POI): nearest mosques as a list only. Tap one to open it in Google Maps.
+ * Only mosques here: Google Play does not allow prayer times or radio inside a POI car app.
+ * The radio is its own media app in the car (RadioCarService).
  * No map here on purpose: the Android Auto map can not be touched, and that misled drivers.
  */
 class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = false) : Screen(carContext) {
@@ -79,25 +81,17 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
         val b = ListTemplate.Builder()
             .setTitle(L.t("أقرب المساجد", "Nearest mosques"))
             .setHeaderAction(if (isRoot) Action.APP_ICON else Action.BACK)
-            .setActionStrip(
-                ActionStrip.Builder()
-                    // Android Auto allows only one button with text here, so refresh is an icon
-                    .apply {
-                        if (canRefresh) addAction(
-                            Action.Builder()
-                                .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_refresh)).build())
-                                .setOnClickListener { reload() }
-                                .build()
-                        )
-                    }
-                    .addAction(
-                        Action.Builder()
-                            .setTitle(L.t("مواقيت الصلاة", "Prayer times"))
-                            .setOnClickListener { screenManager.push(PrayerScreen(carContext)) }
-                            .build()
-                    )
-                    .build()
-            )
+        // An empty action strip crashes, so it is added only with the refresh button
+        if (canRefresh) b.setActionStrip(
+            ActionStrip.Builder()
+                .addAction(
+                    Action.Builder()
+                        .setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_refresh)).build())
+                        .setOnClickListener { reload() }
+                        .build()
+                )
+                .build()
+        )
 
         if (loading) return b.setLoading(true).build()
 
@@ -113,14 +107,7 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
                 .setOnClickListener { searchMaps() }
                 .build()
         )
-        list.addItem(
-            Row.Builder()
-                .setTitle(L.t("الإذاعات", "Radio"))
-                .setBrowsable(true)
-                .setOnClickListener { openRadio() }
-                .build()
-        )
-        m.take((rowLimit() - 2).coerceAtLeast(1)).forEach { mo ->
+        m.take((rowLimit() - 1).coerceAtLeast(1)).forEach { mo ->
             list.addItem(
                 Row.Builder()
                     .setTitle(mo.name)
@@ -132,8 +119,6 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
         }
         return b.setSingleList(list.build()).build()
     }
-
-    private fun openRadio() = screenManager.push(RadioScreen(carContext))
 
     /** DistanceSpan: the car shows the distance in its own units. */
     private fun distanceText(mo: Mosque): CharSequence {
