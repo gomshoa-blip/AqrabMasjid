@@ -78,8 +78,14 @@ jobs:
         run: |
           APP=build/AqrabMasjid.xcarchive/Products/Applications/AqrabMasjid.app
           for f in "$APP"/Frameworks/*; do [ -e "$f" ] && codesign -f -s - "$f"; done
-          for x in "$APP"/PlugIns/*.appex; do [ -e "$x" ] && codesign -f -s - --entitlements AqrabWidget/AqrabWidget.entitlements "$x"; done
-          codesign -f -s - --entitlements AqrabMasjid/AqrabMasjid.entitlements "$APP"
+          for x in "$APP"/PlugIns/*.appex; do [ -e "$x" ] && codesign -f -s - "$x"; done
+          # Only CarPlay for now: App Groups and Time Sensitive are not enabled on the App IDs (17 Dec),
+          # and Xcode cannot sign with them until they are.
+          cp AqrabMasjid/AqrabMasjid.entitlements /tmp/app.entitlements
+          /usr/libexec/PlistBuddy -c "Delete :com.apple.security.application-groups" /tmp/app.entitlements
+          /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.usernotifications.time-sensitive" /tmp/app.entitlements
+          plutil -p /tmp/app.entitlements
+          codesign -f -s - --entitlements /tmp/app.entitlements "$APP"
 
       - name: Make the .ipa
         working-directory: ios
