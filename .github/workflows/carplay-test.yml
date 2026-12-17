@@ -18,6 +18,17 @@ jobs:
         working-directory: ios
         run: |
           swiftc -O tests/find_text.swift -o /tmp/find_text
+          cat > /tmp/mouse.swift <<'S'
+          import CoreGraphics
+          import Foundation
+          let p = CGPoint(x: Double(CommandLine.arguments[1])!, y: Double(CommandLine.arguments[2])!)
+          let src = CGEventSource(stateID: .hidSystemState)
+          for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+            CGEvent(mouseEventSource: src, mouseType: t, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
+            usleep(300_000)
+          }
+          S
+          swiftc -O /tmp/mouse.swift -o /tmp/mouse
           xcodegen generate
           xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 \
@@ -52,10 +63,20 @@ jobs:
             return (item 1 of p as text) & " " & (item 2 of p) & " " & (item 1 of z) & " " & (item 2 of z)
           end tell'; }
           W=$(place); echo "WIN $W"
-          click() { set -- $W $1 $2; cliclick c:$(( $1 + $5 * $3 / 800 )),$(( $2 + $4 - 240 * $3 / 400 + $6 * $3 / 800 )); }
+          M=1
+          click() { set -- $W $1 $2; X=$(( $1 + $5 * $3 / 800 )); Y=$(( $2 + $4 - 240 * $3 / 400 + $6 * $3 / 800 ))
+            case $M in
+              1) cliclick m:$X,$Y w:300 dd:$X,$Y w:200 du:$X,$Y;;
+              2) osascript -e "tell application \"System Events\" to click at {$X, $Y}";;
+              3) /tmp/mouse $X $Y;;
+            esac; }
           tap() { pic; XY=$(/tmp/find_text p.png "$1" $2); echo "TAP $1 at $XY"; [ -n "$XY" ] || return 1; click $XY; sleep ${3:-5}; }
           show home
-          tap "أقرب/اقرب/مسجد" "" 12
+          for M in 1 2 3; do
+            tap "أقرب/اقرب/مسجد" "" 12
+            pic; /tmp/find_text p.png "الإعدادات" > /dev/null || break     # the car home screen is gone: the app is open
+            echo "click way $M did not work"
+          done
           show radio
           tap "السنة/السعودية" "" 2; show tapped
           sleep 12; show playing
