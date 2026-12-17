@@ -47,7 +47,7 @@ tap "قبل الأذان: لكل الصلوات"; shot 021_general_off; tap "ق�
 adb shell input swipe 540 1500 540 900 700; sleep 2; tap "العصر"; shot 03_asr
 for i in 1 2 3 4; do dump; grep -q 'طبّقها على كل' w.xml && break; adb shell input swipe 540 1500 540 1000 700; sleep 2; done; tap "طبّقها على كل الصلوات"; shot 031_copied; tap "تراجع عن النسخ"
 for i in 1 2 3 4; do dump; grep -q 'العصر: من الإقامة' w.xml && break; adb shell input swipe 540 1500 540 1000 700; sleep 2; done
-tap "الوضع الصامت التلقائي: العصر"; tap "العصر: من الإقامة: 10 دقائق"; tap "5 دقائق"; shot 032_silent_pick; tap "حفظ"; shot 033_silent_5
+tap "الوضع الصامت التلقائي: العصر"; adb shell input swipe 540 1500 540 1200 700; sleep 2; tap "العصر: من الإقامة: 10 دقائق"; tap "5 دقائق"; shot 032_silent_pick; tap "حفظ"; shot 033_silent_5
 for i in 4 5 6 7 8 9; do adb shell input swipe 540 1500 540 800 700; sleep 2; shot 0${i}_down; done
 find_card() { for i in 1 2 3 4 5 6 7 8; do dump; grep -q "content-desc=\"$1 — " w.xml && return; adb shell input swipe 540 1500 540 900 600; sleep 2; done; }
 adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12; tap "كل الخدمات"; sleep 2
