@@ -42,7 +42,7 @@
   #card td{padding:5px 4px;border-top:1px solid #eee;text-align:center;font-variant-numeric:tabular-nums}
   #card td:first-child{text-align:start;font-weight:800}
   #card tr.nx td{background:#FFF6D6}
-  #card .x{float:inline-end;border:0;background:#eef2ef;border-radius:999px;width:30px;height:30px;font-size:1rem;cursor:pointer}
+  #card .x{float:right;margin-left:8px;border:0;background:#eef2ef;border-radius:999px;width:30px;height:30px;font-size:1rem;cursor:pointer}
   #card .note{font-size:.75rem;color:#7a5a17;margin-top:6px}
   .pin{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;background:#fff;border:2.5px solid #1F5C45;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .pin.jami{border-color:#C79A22;border-width:3.5px}
@@ -61,6 +61,7 @@
   .pop .pb .g{background:#1F5C45;color:#fff}
   .pop .ok{color:#1F5C45;font-weight:700;font-size:.85rem;margin-top:4px}
   #close{position:static}
+  html[dir=rtl] #close{order:-1}   /* close button: always on the right, in every language */
   .leaflet-control-attribution{font-size:9px}
 </style>
 <script defer src="/ga.js"></script>
@@ -111,7 +112,7 @@ const T = {
   timesFor:"أوقات الصلاة في", here:"هذا المكان", approx:"الوقت تقريبي (لم نعرف المنطقة الزمنية لهذا المكان).",
   iqNoteSA:"الإقامة حسب المعمول به في السعودية.", iqNoteX:m=>"الإقامة بعد الأذان بـ " + m + " دقيقة (تقدر تغيرها من الصفحة الرئيسية).",
   method:"طريقة الحساب: ", km:"كم", m:"م", qibla:d=>"🕋 القبلة " + d + "° من الشمال", you:"أنت هنا", kaaba:"الكعبة المشرفة",
-  src:"البيانات من OpenStreetMap وقائمتنا المراجعة، وتتحدث تلقائيًا."},
+  src:"البيانات من OpenStreetMap وOverture Maps وقائمتنا المراجعة، وتتحدث تلقائيًا."},
  en:{search:"Search a city or mosque…", me:"📍 My location", sat:"🛰️ Satellite", map:"🗺️ Map", add:"➕ Add a mosque",
   cMosque:"🕌 Mosques", cWomen:"👩 Women's rooms", cGrave:"🪦 Cemeteries", cFuneral:"⚱️ Riyadh funerals", cQibla:"🕋 Qibla line",
   zoom:"Zoom in to see mosques", loading:"Loading mosques…", netFail:"Could not load mosques now. Move the map to try again.",
@@ -124,7 +125,7 @@ const T = {
   timesFor:"Prayer times in", here:"this place", approx:"Times are approximate (time zone not found).",
   iqNoteSA:"Iqama as used in Saudi Arabia.", iqNoteX:m=>"Iqama " + m + " minutes after adhan (change it on the main page).",
   method:"Method: ", km:"km", m:"m", qibla:d=>"🕋 Qibla " + d + "° from north", you:"You are here", kaaba:"The Kaaba",
-  src:"Data from OpenStreetMap and our reviewed list, updated live."}
+  src:"Data from OpenStreetMap, Overture Maps and our reviewed list, updated live."}
 }[lang];
 if (lang === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
 const $ = id => document.getElementById(id);
@@ -311,17 +312,29 @@ function addPlace(p){
 }
 for (const [ar, en, la, lo, ph] of FUNERAL) addPlace({name: lang === "ar" ? ar : en, lat: la, lng: lo, kind: "funeral", phone: ph});
 for (const [ar, en, la, lo] of GRAVES_RY) addPlace({name: lang === "ar" ? ar : en, lat: la, lng: lo, kind: "grave"});
-let OURS = [];
+let OURS = [], OPEN = [];
 fetch("/mosques.json", {cache: "no-cache"}).then(r => r.json()).then(list => {
   OURS = Array.isArray(list) ? list : [];
   for (const o of OURS) {
     if (!isFinite(o.lat) || !isFinite(o.lng)) continue;
+    if (o.src === "open") { OPEN.push(o); continue; }   // thousands: shown only for the area on screen
     const name = o.name || T.kMosque;
     const t = o.type || "";
     const kind = /نساء|women/i.test(t) ? "women" : /مصلى|room/i.test(t) ? "room" : /جامع|jami/i.test(t) ? "jami" : kindOf(name, {});
     addPlace({name, lat: +o.lat, lng: +o.lng, kind, ours: true, women: o.women === true, parking: o.parking === true, stroller: o.stroller === true});
   }
+  showOpen();
 }).catch(() => {});
+function showOpen(){
+  if (!OPEN.length || map.getZoom() < 13) return;
+  const b = map.getBounds().pad(0.2);
+  OPEN = OPEN.filter(o => {
+    if (!b.contains([o.lat, o.lng])) return true;
+    addPlace({name: o.name, lat: +o.lat, lng: +o.lng, kind: kindOf(o.name, {})});
+    return false;
+  });
+}
+map.on("moveend", showOpen);
 
 // OpenStreetMap: mosques in the visible area (by place type, so مصلى and دار عبادة show too)
 const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
@@ -415,10 +428,6 @@ $("sf").addEventListener("submit", async e => {
 document.addEventListener("click", e => { if (!e.target.closest("#res,#sf")) $("res").hidden = true; });
 
 // ---------- Prayer times for any place (adhan and iqama, in that place's local time) ----------
-const TZ_METHOD = {"Asia/Riyadh":"UmmAlQura","Africa/Cairo":"Egyptian","Africa/Khartoum":"Egyptian","Africa/Tripoli":"Egyptian","Asia/Damascus":"Egyptian",
-  "Asia/Beirut":"Egyptian","Asia/Amman":"Egyptian","Asia/Gaza":"Egyptian","Asia/Hebron":"Egyptian","Asia/Baghdad":"Egyptian","Asia/Dubai":"Dubai","Asia/Muscat":"Dubai",
-  "Asia/Kuwait":"Kuwait","Asia/Bahrain":"Kuwait","Asia/Qatar":"Qatar","Europe/Istanbul":"Turkey","Asia/Karachi":"Karachi","Asia/Kolkata":"Karachi","Asia/Calcutta":"Karachi",
-  "Asia/Dhaka":"Karachi","Asia/Kabul":"Karachi","Asia/Tehran":"Tehran","Asia/Singapore":"Singapore","Asia/Kuala_Lumpur":"Singapore","Asia/Jakarta":"Singapore"};
 const METHOD_NAME = {UmmAlQura:"أم القرى / Umm Al-Qura", Egyptian:"Egyptian", Dubai:"Dubai", Kuwait:"Kuwait", Qatar:"Qatar", Turkey:"Diyanet", Karachi:"Karachi",
   Tehran:"Tehran", Singapore:"Singapore", NorthAmerica:"ISNA", MuslimWorldLeague:"Muslim World League"};
 const IQ_SA = {fajr:25, dhuhr:20, asr:20, maghrib:10, isha:20};
@@ -451,7 +460,7 @@ async function showTimes(lat, lng, title){
   // Time zone service down: Saudi Arabia is one zone
   if (!tz && lat >= 16.3 && lat <= 32.2 && lng >= 34.4 && lng <= 55.7 && !(lat > 29.3 && lng < 36.1)) tz = "Asia/Riyadh";
   const saudi = tz === "Asia/Riyadh";
-  const m = (window.AQ_TZ || {})[tz] || TZ_METHOD[tz] || (tz.startsWith("America/") ? "NorthAmerica" : "MuslimWorldLeague");
+  const m = AQ_METHOD("", tz);
   const params = adhan.CalculationMethod[m]();
   if (tz === "Asia/Karachi") params.madhab = adhan.Madhab.Hanafi;
   let userIq = {}; try { userIq = JSON.parse(localStorage.getItem("iq") || "{}") || {}; } catch(_){}

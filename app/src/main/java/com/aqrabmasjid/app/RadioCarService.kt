@@ -61,6 +61,7 @@ class RadioCarService : MediaLibraryService() {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 // Car radio started: stop the phone radio, so they don't play together
                 if (isPlaying) ReciteService.stop()
+                if (isPlaying) { RadioService.remember(this@RadioCarService, player?.currentMediaItem?.mediaId); PrayerWidgets.updateRadio(this@RadioCarService) }
                 if (isPlaying && RadioService.current != null) RadioService.stop(this@RadioCarService)
             }
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {

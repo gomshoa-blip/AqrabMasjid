@@ -298,7 +298,6 @@ class MainActivity : Activity() {
             Prefs.setAlerts(this, on)
             Alerts.scheduleNext(this)
             updateAlertBanner()
-            alertsSync()
             if (on) {
                 // Turned on again: explain what is missing (if anything) right away
                 getSharedPreferences("ui", MODE_PRIVATE).edit().remove("notifAsked").remove("exactAsked").apply()
@@ -358,7 +357,7 @@ class MainActivity : Activity() {
             suhoorLabel(this)
             isChecked = Prefs.suhoorOn(this@MainActivity)
             setOnCheckedChangeListener { sw, on ->
-                Prefs.setSuhoor(this@MainActivity, on); Alerts.scheduleNext(this@MainActivity)
+                Prefs.setSuhoor(this@MainActivity, on); Alerts.scheduleNext(this@MainActivity); suhoorShow()
                 if (on) suhoorMinDialog(sw as Switch)
             }
         }
@@ -395,6 +394,7 @@ class MainActivity : Activity() {
         PrayerWidgets.updateAll(this)
         // Update the location automatically when the app comes back
         if (resumedOnce && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) refresh()
+        if (resumedOnce) alertsPanel?.build()
         resumedOnce = true
     }
 
@@ -693,7 +693,7 @@ class MainActivity : Activity() {
         layoutTimes.addView(dateLine(PrayerCalc.hijriText(vNow), 16f, R.color.title_text, true), LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
         layoutTimes.addView(dateLine(java.text.SimpleDateFormat("EEEE d MMMM yyyy", L.locale).format(java.util.Date(vNow)) + L.t(" م", ""), 15f, R.color.text_primary, true))
         // Method, temperature, iqama and alerts are now inside «إعدادات الصلاة والتنبيهات» (10 Dec 2026)
-        methodNameNow = day.methodName
+        methodNameNow = day.methodName; methodTv?.text = methodNameNow
         // Everything about prayer and alerts, on its own page
         layoutTimes.addView(iconPill(R.drawable.ic_sliders, L.t("الإعدادات والتنبيهات", "Settings and alerts")) { openSettingsCard() },
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
@@ -762,23 +762,14 @@ class MainActivity : Activity() {
 
     /** Prayer settings and alerts page (made in [orderHome], shown full screen). */
     private var methodNameNow = ""
-    private var alertsSync: () -> Unit = {}
+    private var alertsPanel: AlertsPanel? = null
+    private var suhoorShow: () -> Unit = {}
     private var methodTv: TextView? = null
-    private fun tempLabel() = L.t("درجة الحرارة بجانب كل صلاة: ", "Temperature next to each prayer: ") + when (Weather.mode(this)) {
-        "f" -> L.t("فهرنهايت °F", "Fahrenheit °F"); "off" -> L.t("مخفية", "hidden"); else -> L.t("مئوية °C", "Celsius °C") } + "  ›"
-    private fun tempDialog(after: () -> Unit) {
-        val modes = listOf("c", "f", "off")
-        android.app.AlertDialog.Builder(this)
-            .setTitle(L.t("درجة الحرارة بجانب كل صلاة", "Temperature next to each prayer"))
-            .setSingleChoiceItems(arrayOf(L.t("مئوية °C", "Celsius °C"), L.t("فهرنهايت °F", "Fahrenheit °F"), L.t("إخفاء", "Hide")),
-                modes.indexOf(Weather.mode(this))) { d, i -> Weather.setMode(this, modes[i]); d.dismiss(); lastTableKey = ""; renderTimes(); after() }
-            .show()
-    }
     private val prayerPage: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(8)) } }
     /** «الإعدادات والتنبيهات» card on the main screen: open it and scroll to it. */
     private var settingsCard: AccCard? = null
     private fun openSettingsCard() {
-        methodTv?.text = L.t("طريقة الحساب المعتمدة: ", "Calculation method: ") + methodNameNow
+        methodTv?.text = methodNameNow
         settingsCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, true) }
     }
 
@@ -903,7 +894,7 @@ class MainActivity : Activity() {
                 Prefs.setCalcMethod(this, keys[spin.selectedItemPosition])
                 pickers.forEach { (k, np) -> Prefs.setAdj(this, k, np.value - 30) }
                 lastTableKey = ""
-                renderTimes(); Alerts.scheduleNext(this)
+                renderTimes(); Alerts.scheduleNext(this); alertsPanel?.build()
                 Toast.makeText(this, L.t("تم الحفظ", "Saved"), Toast.LENGTH_SHORT).show()
             }
             .setNeutralButton(L.t("الافتراضي", "Default")) { _, _ ->
@@ -1650,6 +1641,7 @@ class MainActivity : Activity() {
     /** Select a station; if the radio is on, switch to it right away. */
     private fun radioSelect(id: String) {
         getSharedPreferences("aqrab", MODE_PRIVATE).edit().putString("radio_sel", id).apply()
+        PrayerWidgets.updateRadio(this)
         if (RadioService.current != null && RadioService.current != id) RadioService.play(this, id)
         radioLastShown = ""
         showRadioBar()
@@ -1793,18 +1785,20 @@ class MainActivity : Activity() {
             text = L.t("آخر 5 تسجيلات – محفوظة في جوالك فقط", "Last 5 clips – saved on your phone only")
             setTextColor(Color.parseColor("#C3CBE6")); textSize = 13f
         }
-        root.addView(title); root.addView(sub)
+        // Close button: top right
+        val close = TextView(this).apply {
+            setCompoundDrawablesRelative(XIcon.get(this@MainActivity, Color.parseColor("#F6D46B"), dp(32)), null, null, null)
+            setPadding(dp(4), dp(6), dp(8), dp(6)); isClickable = true
+            contentDescription = L.t("إغلاق", "Close"); setOnClickListener { d.dismiss() }
+        }
+        root.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(close); addView(title)
+        })
+        root.addView(sub)
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val scroll = android.widget.ScrollView(this).apply { addView(list) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(12) })
-        val close = TextView(this).apply {
-            text = L.t("إغلاق", "Close"); gravity = Gravity.CENTER
-            setTextColor(Color.parseColor("#151D3B")); textSize = 16f; setTypeface(typeface, Typeface.BOLD)
-            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setColor(Color.parseColor("#F6D46B")) }
-            setOnClickListener { d.dismiss() }
-        }
-        root.addView(close, LinearLayout.LayoutParams(-1, dp(48)).also { it.topMargin = dp(14) })
-
         fun fill() {
             list.removeAllViews()
             val files = RadioRecorder.list(this)
@@ -2206,10 +2200,7 @@ class MainActivity : Activity() {
         return listOf(hs, ms).filter { it.isNotEmpty() }.joinToString(L.t(" و", " ")).ifEmpty { L.t("5 دقائق", "5 min") }
     }
 
-    private fun suhoorLabel(sw: Switch) {
-        val t = suhoorTime(Prefs.suhoorMin(this))
-        sw.text = L.t("🌙 تنبيه السحور: قبل الفجر بـ $t", "Suhoor alert: $t before Fajr")
-    }
+    private fun suhoorLabel(@Suppress("UNUSED_PARAMETER") sw: Switch) = suhoorShow()
 
     /** How long before Fajr for the suhoor alert: 5 minutes to 4 hours. */
     private fun suhoorMinDialog(sw: Switch) {
@@ -2256,23 +2247,21 @@ class MainActivity : Activity() {
         parent.removeView(swDua); parent.removeView(swAdhkar)
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_surface)
-            setPadding(dp(14), dp(12), dp(14), dp(12))
+            setPadding(dp(14), dp(4), dp(14), dp(12))
         }
         fun note(ar: String, en: String) = TextView(this).apply {
             text = L.t(ar, en); textSize = 13f; setTextColor(getColor(R.color.text_secondary))
         }
-        box.addView(TextView(this).apply {
-            text = L.t("🚗 إعدادات الربط بالسيارة", "🚗 Car connection settings"); textSize = 16f
-            setTypeface(typeface, android.graphics.Typeface.BOLD); setTextColor(getColor(R.color.title_text))
-        })
+        box.addView(SetUi(this).row(R.drawable.s7_car, L.t("إعدادات الربط بالسيارة", "🚗 Car connection settings")).apply { setPadding(0, dp(8), 0, 0) })
         box.addView(note("تعمل عند اتصال الجوال بالبلوتوث أو الكيبل بالسيارة.", "Works when the phone connects to the car by Bluetooth or cable."),
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(4) })
-        fun sw(v: Switch) = box.addView(v.apply { background = null; setPadding(0, dp(8), 0, dp(8)) },
+        fun sw(v: Switch) = box.addView(v.apply { background = null; setPadding(0, dp(8), 0, dp(8))
+            thumbTintList = null; trackTintList = null; switchMinWidth = dp(50)
+            setThumbResource(R.drawable.set_sw_thumb); setTrackResource(R.drawable.set_sw_track) },
             LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(6) })
         sw(swDua)
         box.addView(note("🔊 الصوت: قراءة الجوال", "🔊 Voice: phone reading voice"))
-        box.addView(View(this).apply { setBackgroundColor(getColor(R.color.card_border)) },
+        box.addView(View(this).apply { setBackgroundColor(getColor(R.color.set_line)) },
             LinearLayout.LayoutParams(-1, dp(1)).also { it.topMargin = dp(12); it.bottomMargin = dp(4) })
         sw(swAdhkar)
         val voice = TextView(this).apply {
@@ -2475,7 +2464,7 @@ class MainActivity : Activity() {
             .setView(sc)
             .setPositiveButton(L.t("حفظ", "Save")) { _, _ ->
                 pickers.forEach { (p, np) -> Prefs.setIqama(this, p, np.value) }
-                renderTimes(); Alerts.scheduleNext(this)
+                renderTimes(); Alerts.scheduleNext(this); alertsPanel?.build()
             }
             .setNeutralButton(L.t("الافتراضي", "Default")) { _, _ ->
                 Prayer.values().forEach { Prefs.setIqama(this, it, -1) }
@@ -2840,9 +2829,9 @@ class MainActivity : Activity() {
         foldSection(home, L.t("تطبيقات ومواقع ننصح بها", "Recommended apps and sites"), recViews)
         // 7. Settings: look, screen and widgets, car connection
         // «شرح التطبيق»: play the first-open guide again
-        val tourBtn = moreBtnTxt(Tour.replayLabel()) { startTour() }
         // Prayer alerts, other alerts, calendar alerts and method first, then look, widgets, car, guide
-        settingsCard = foldSection(home, L.t("الإعدادات والتنبيهات", "Settings and alerts"), listOfNotNull(prayerPage, themeV, widgetsBtn, carBoxV, tourBtn))
+        settingsCard = foldSection(home, L.t("الإعدادات والتنبيهات", "Settings and alerts"), listOf(prayerPage))
+        (settingsCard?.box?.background as? android.graphics.drawable.GradientDrawable)?.setColor(getColor(R.color.bg))
         // 8. Contact us: WhatsApp, Telegram, email, then share and QR code, about, privacy
         detach(contactTitle); holder.addView(contactTitle)
         shareRow.findViewById<View>(R.id.tileGcal).let { g -> shareRow.removeView(g); shareRow.addView(g, 0) }
@@ -2866,88 +2855,78 @@ class MainActivity : Activity() {
         // Prayer settings and alerts page
         val pg = prayerPage
         pg.removeAllViews()
-        fun pgRow(t: String, click: () -> Unit) = TextView(this).apply {
-            text = t; textSize = 15f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
-            setPadding(dp(16), dp(16), dp(16), dp(16)); isClickable = true; setOnClickListener { click() }
-        }
-        // Hidden: the old summary switch and the alert sound row (each alert has its own sound in the alerts page)
-        alertViews.getOrNull(0)?.let { detach(it); it.visibility = View.GONE; pg.addView(it) }
-        alertViews.getOrNull(2)?.let { detach(it); it.visibility = View.GONE; pg.addView(it) }
-        // 1) Prayer alerts: the page with 4 alerts for each prayer
-        pg.addView(groupTitle(L.t("تنبيهات الصلاة", "Prayer alerts")), tlp())
-        alertViews.getOrNull(1)?.let { detach(it); it.visibility = View.VISIBLE; pg.addView(it, lp(10)) }
+        val ui = SetUi(this)
+        fun add(v: View, top: Int = 12) { detach(v); pg.addView(v, lp(top)) }
+        // Hidden: old controls that other code still reads (main switch, alerts page button, alert sound)
+        alertViews.forEach { detach(it); it.visibility = View.GONE; pg.addView(it) }
+        listOf<View>(widgetsBtn, calcBtn).forEach { detach(it); holder.addView(it) }
+        // 1) Prayer alerts: main switch, path of the 5 prayers, the 4 alerts and the countdown of the chosen prayer
+        alertsPanel = AlertsPanel(this) { on -> (alertViews[0] as Switch).let { if (it.isChecked != on) it.isChecked = on else Prefs.setAlerts(this, on) } }
+        add(alertsPanel!!, 14)
+        add(ui.group(ui.row(R.drawable.s7_adhan, L.t("الصامت التلقائي والساعة الذكية", "Auto silent and smart watch"),
+            ui.sub(L.t("وتثبيت العداد في الأعلى", "And keep the countdown on top"))) { startActivity(AlertsActivity.intent(this)) }))
         // 2) Iqama time
-        pg.addView(pgRow(L.t("⏱ تعديل وقت الإقامة  ›", "⏱ Change iqama time  ›")) { iqamaDialog() }, lp(10))
-        // 3) Other alerts: Duha, night prayer, temperature, suhoor
-        pg.addView(groupTitle(L.t("تنبيهات أخرى", "Other alerts")), tlp())
-        val duhaRow = oneAlertRow(L.t("☀️ صلاة الضحى", "☀️ Duha prayer"), "g_duha",
-            { Gentle.duhaOn(this) }, { L.t("بعد الشروق ${Gentle.duhaMin(this)} د", "${Gentle.duhaMin(this)} min after sunrise") }) { refresh ->
-            minPick(L.t("الضحى: بعد الشروق بكم دقيقة؟", "Duha: how many minutes after sunrise?"), 15, 300, Gentle.duhaMin(this), null) {
-                Gentle.setDuhaMin(this, it); Gentle.schedule(this); refresh() }
+        add(ui.group(ui.row(R.drawable.s7_iqama, L.t("تعديل وقت الإقامة", "Change iqama time")) { iqamaDialog() }))
+        // 3) Other alerts: Duha, night prayer, suhoor, calendar
+        add(ui.head(L.t("تنبيهات أخرى", "Other alerts")), 0)
+        /** One simple alert: name, time to change, on/off. */
+        fun one(icon: Int, name: String, isOn: () -> Boolean, set: (Boolean) -> Unit, time: () -> String, pick: (() -> Unit) -> Unit): View {
+            val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            fun draw() { box.removeAllViews(); box.addView(ui.link(time(), isOn(), name) { pick { draw() } }, LinearLayout.LayoutParams(-2, -2)) }
+            draw()
+            return ui.row(icon, name, box, ui.switch(isOn(), name) { v -> set(v); draw() })
         }
         val nightLbl = { v: Int -> if (v == 0) L.t("بداية الثلث الأخير", "Start of last third") else L.t("قبل الفجر $v د", "$v min before Fajr") }
-        val nightRow = oneAlertRow(L.t("🌙 قيام الليل", "🌙 Night prayer"), "g_third",
-            { Gentle.thirdOn(this) }, { nightLbl(Gentle.thirdMin(this)) }) { refresh ->
-            minPick(L.t("وقت تنبيه قيام الليل", "Night prayer alert time"), 0, 30, Gentle.thirdMin(this) / 10, { nightLbl(it * 10) }) {
-                Gentle.setThirdMin(this, it * 10); refresh() }
+        val suhoorRow = (suhoorV as? Switch)?.let { sw ->
+            detach(sw); ui.styled(sw)
+            val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            suhoorShow = {
+                val n = L.t("تنبيه السحور", "Suhoor alert"); val t = suhoorTime(Prefs.suhoorMin(this))
+                sw.contentDescription = n; box.removeAllViews()
+                box.addView(ui.link(L.t("قبل الفجر بـ $t", "$t before Fajr"), Prefs.suhoorOn(this), n) { suhoorMinDialog(sw) }, LinearLayout.LayoutParams(-2, -2))
+            }
+            suhoorShow()
+            ui.row(R.drawable.s7_fajr, L.t("تنبيه السحور", "Suhoor alert"), box, sw)
         }
-        pg.addView(duhaRow, lp(10)); pg.addView(nightRow, lp(10))
-        lateinit var tempRow: TextView
-        tempRow = pgRow(tempLabel()) { tempDialog { tempRow.text = tempLabel() } }
-        pg.addView(tempRow, lp(10))
-        if (suhoorV != null) { detach(suhoorV); pg.addView(suhoorV, lp(10)) }
-        alertsSync = { }
-        // 4) Calendar alerts: occasions reminder (moved from «أدوات التقويم»)
-        pg.addView(groupTitle(L.t("تنبيهات التقويم", "Calendar alerts")), tlp())
-        pg.addView(Switch(this).apply {
-            text = L.t("🔔 تذكير بالمناسبات مساء اليوم الذي قبلها (8 م)", "🔔 Occasions reminder the evening before (8 PM)")
-            textSize = 15f; setTextColor(getColor(R.color.text_primary)); setBackgroundResource(R.drawable.bg_surface)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            isChecked = Occasions.remindOn(this@MainActivity)
-            setOnCheckedChangeListener { _, v -> Occasions.setRemind(this@MainActivity, v); Occasions.schedule(this@MainActivity) }
-        }, lp(10))
-        // 5) Calculation method and minutes
-        pg.addView(groupTitle(L.t("طريقة الحساب", "Calculation method")), tlp())
-        pg.addView(TextView(this).apply {
-            methodTv = this
-            text = L.t("طريقة الحساب المعتمدة: ", "Calculation method: ") + methodNameNow
-            textSize = 14f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary)); setPadding(dp(4), dp(6), dp(4), 0)
-        })
-        detach(calcBtn); pg.addView(calcBtn, lp(10))
-        pg.addView(TextView(this).apply {
-            text = L.t("⚠️ تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية.",
-                "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.")
-            textSize = 13f; setTypeface(typeface, Typeface.BOLD); setTextColor(Color.parseColor("#E67E6E"))
-        }, lp(10))
-        // Settings title for the look / widgets / car rows that follow
-        pg.addView(groupTitle(L.t("الإعدادات", "Settings")), tlp())
-        royalText(pg)
+        add(ui.group(
+            one(R.drawable.s7_duha, L.t("صلاة الضحى", "Duha prayer"), { Gentle.duhaOn(this) }, { Gentle.set(this, "g_duha", it) },
+                { L.t("بعد الشروق ${Gentle.duhaMin(this)} د", "${Gentle.duhaMin(this)} min after sunrise") }) { refresh ->
+                minPick(L.t("الضحى: بعد الشروق بكم دقيقة؟", "Duha: how many minutes after sunrise?"), 15, 300, Gentle.duhaMin(this), null) {
+                    Gentle.setDuhaMin(this, it); Gentle.schedule(this); refresh() } },
+            one(R.drawable.s7_qiyam, L.t("قيام الليل", "Night prayer"), { Gentle.thirdOn(this) }, { Gentle.set(this, "g_third", it) },
+                { nightLbl(Gentle.thirdMin(this)) }) { refresh ->
+                minPick(L.t("وقت تنبيه قيام الليل", "Night prayer alert time"), 0, 30, Gentle.thirdMin(this) / 10, { nightLbl(it * 10) }) {
+                    Gentle.setThirdMin(this, it * 10); refresh() } },
+            suhoorRow,
+            // Occasions reminder (moved from «أدوات التقويم»)
+            ui.row(R.drawable.s7_calendar, L.t("تنبيهات التقويم", "Calendar alerts"),
+                ui.sub(L.t("تذكير بالمناسبات مساء اليوم الذي قبلها (8 م)", "Occasions reminder the evening before (8 PM)")),
+                ui.switch(Occasions.remindOn(this), L.t("تنبيهات التقويم", "Calendar alerts")) { v -> Occasions.setRemind(this, v); Occasions.schedule(this) })), 0)
+        // 4) Calculation method and minutes
+        add(ui.head(L.t("طريقة الحساب", "Calculation method")), 0)
+        add(ui.group(ui.row(R.drawable.s7_method, L.t("طريقة الحساب وتعديل الدقائق", "Calculation method and minutes"),
+            ui.sub(methodNameNow).also { methodTv = it }) { calcDialog() }), 0)
+        add(ui.sub(L.t("تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية.",
+            "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.")).apply { setPadding(dp(10), 0, dp(10), 0) }, 8)
+        // 5) Display and app: look, temperature, screen and widgets, car, guide
+        add(ui.head(L.t("العرض والتطبيق", "Display and app")), 0)
+        val look = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
+            addView(ui.row(R.drawable.s7_look, L.t("المظهر", "Look")).apply { setPadding(dp(14), dp(12), dp(14), 0) })
+            addView(ui.seg(listOf(Triple("auto", L.t("تلقائي", "📱 Auto"), R.drawable.s7_phone), Triple("day", L.t("نهاري", "☀️ Light"), R.drawable.s7_duha),
+                Triple("night", L.t("ليلي", "Dark"), R.drawable.s7_isha)), Prefs.theme(this@MainActivity)) { id ->
+                Prefs.setTheme(this@MainActivity, id); Look.apply(this@MainActivity); recreate() }) }
+        val temp = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun drawTemp() { temp.removeAllViews()
+            temp.addView(ui.row(R.drawable.s7_temp, L.t("درجة الحرارة بجانب كل صلاة", "Temperature next to each prayer")).apply { setPadding(dp(14), dp(12), dp(14), 0) })
+            temp.addView(ui.seg(listOf(Triple("c", "\u200E°C", 0), Triple("f", "\u200E°F", 0), Triple("off", L.t("إخفاء", "Hide"), 0)), Weather.mode(this)) { id ->
+                Weather.setMode(this, id); lastTableKey = ""; renderTimes(); drawTemp() }) }
+        drawTemp()
+        add(ui.group(look, temp,
+            ui.row(R.drawable.s7_phone, L.t("إعدادات الشاشة والعناصر المصغّرة", "Screen and widgets settings")) { startActivity(WidgetLookActivity.intent(this)) },
+            ui.row(R.drawable.s7_guide, Tour.replayLabel()) { startTour() }), 0)
+        add(ui.group(carBoxV))
+        themeV?.let { detach(it); holder.addView(it) }
     }
-    /** One simple alert row (Duha / night prayer): name, time button, on/off switch. */
-    private fun oneAlertRow(name: String, key: String, isOn: () -> Boolean, timeText: () -> String,
-                            pickTime: (refresh: () -> Unit) -> Unit): View {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
-            setBackgroundResource(R.drawable.bg_surface); setPadding(dp(16), dp(10), dp(12), dp(10))
-        }
-        row.addView(TextView(this).apply {
-            text = name; textSize = 16f; setTypeface(typeface, Typeface.BOLD); setTextColor(getColor(R.color.text_primary))
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        val chip = TextView(this).apply {
-            textSize = 13f; maxLines = 1; setTextColor(getColor(R.color.accent_text)); setBackgroundResource(R.drawable.bg_btn_outline)
-            setPadding(dp(10), dp(6), dp(10), dp(6)); isClickable = true
-        }
-        fun refresh() { chip.text = timeText(); chip.alpha = if (isOn()) 1f else 0.45f }
-        chip.setOnClickListener { pickTime { refresh() } }
-        row.addView(chip, LinearLayout.LayoutParams(-2, -2).also { it.marginEnd = dp(8) })
-        row.addView(android.widget.Switch(this).apply {
-            isChecked = isOn()
-            setOnCheckedChangeListener { _, v -> Gentle.set(this@MainActivity, key, v); refresh() }
-        })
-        refresh()
-        return row
-    }
-
     private fun minPick(title: String, min: Int, max: Int, cur: Int, label: ((Int) -> String)?, save: (Int) -> Unit) {
         val np = android.widget.NumberPicker(this).apply {
             minValue = min; maxValue = max; value = cur.coerceIn(min, max); wrapSelectorWheel = false

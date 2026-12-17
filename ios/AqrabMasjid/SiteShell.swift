@@ -49,11 +49,17 @@ struct SiteShell: View {
         .alert(goMsg ?? "", isPresented: Binding(get: { goMsg != nil }, set: { if !$0 { goMsg = nil } })) {
             Button("حسناً", role: .cancel) {}
         }
-        // Widget buttons: aqrabmasjid://go?mode=car | walk | list
+        // Widget buttons: aqrabmasjid://go?mode=car | walk | list | radio | qibla
         .onOpenURL { url in
             guard url.scheme == "aqrabmasjid", url.host == "go" else { return }
             let mode = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "mode" })?.value ?? "list"
+            // Lock-screen circles: radio and qibla, same path as the app-icon menu
+            if mode == "radio" || mode == "qibla" {
+                QuickActions.pending = mode
+                model.runQuickAction()
+                return
+            }
             // All widget buttons (أقرب مسجد, car, walk) search Google Maps around the phone:
             // our free mosque list misses mosques (e.g. the one in front of a user's house)
             going = "جاري البحث عن أقرب مسجد..."
@@ -164,6 +170,19 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         if a == "map" {
             QuickActions.pending = nil
             webView.load(URLRequest(url: siteURL.appendingPathComponent("map/")))
+            return
+        }
+        if a == "qibla" {
+            // App just opened: wait for the first page (didFinish calls this again), or it would replace the Qibla
+            if webView.url == nil || webView.isLoading { return }
+            QuickActions.pending = nil
+            if webView.url?.path.hasPrefix("/qibla") == true { return }
+            var u = URLComponents(url: siteURL.appendingPathComponent("qibla/"), resolvingAgainstBaseURL: false)!
+            if let l = Prefs.location {
+                u.queryItems = [URLQueryItem(name: "lat", value: String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), l.lat)),
+                                URLQueryItem(name: "lng", value: String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), l.lng))]
+            }
+            webView.load(URLRequest(url: u.url!))
             return
         }
         let onMain = webView.url?.host == siteURL.host && (webView.url?.path ?? "/") == "/"

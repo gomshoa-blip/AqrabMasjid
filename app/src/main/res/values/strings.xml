@@ -19,4 +19,7 @@
     <string name="widget_strip_name">مواقيت اليوم – شريط</string>
     <string name="widget_mini_desc">الصلاة القادمة والعداد في مربع صغير</string>
     <string name="widget_strip_desc">الصلوات الخمس في سطر واحد</string>
+    <string name="widget_radio_name">آخر إذاعة</string>
+    <string name="widget_radio_desc">تشغيل آخر إذاعة اخترتها</string>
+    <string name="widget_radio_station">إذاعة\nالقرآن الكريم</string>
 </resources>

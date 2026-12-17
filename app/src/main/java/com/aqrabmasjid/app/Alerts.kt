@@ -29,7 +29,7 @@ object Alerts {
     fun brand(s: String): String = L.t("أقرب مسجد | ", "Aqrab Masjid | ") + s.removePrefix("🕌 ")
     // New channel id: Android does not allow changing the sound of an existing channel
     const val CHANNEL = "prayer_soft_v4"
-    const val PRE_CHANNEL = "prayer_pre_v1"
+    const val PRE_CHANNEL = "prayer_count_v2"   // 16 Dec 2026: high importance (v1 was LOW and hidden on some phones)
     const val VOICE_IQAMA = "prayer_voice_iqama_v1"
     /** Smart watch: vibration only, no sound. Long buzz at adhan, short buzz near iqama. */
     const val WATCH_ADHAN_CH = "prayer_watch_adhan_v1"
@@ -71,11 +71,11 @@ object Alerts {
         for (old in listOf("prayer_gong_v1", "prayer_alerts_v2", "prayer_bell_v1", "prayer_bell1_v1", "prayer_chime3_v1",
                 "prayer_wood_v1", "prayer_digital_v1", "prayer_vibrate_v1", "prayer_silent_v1",
                 "prayer_soft_v3", "prayer_bell_v3", "prayer_bell1_v3", "prayer_chime3_v3", "prayer_wood_v3",
-                "prayer_digital_v3", "prayer_vibrate_v3", "prayer_silent_v3"))
+                "prayer_digital_v3", "prayer_vibrate_v3", "prayer_silent_v3", "prayer_pre_v1"))
             nm.deleteNotificationChannel(old)
-        // Quiet channel for the "adhan soon" countdown (30 minutes before adhan)
+        // Countdown to adhan: HIGH importance (always shown in the bar and lock screen), but no sound or vibration
         nm.createNotificationChannel(NotificationChannel(PRE_CHANNEL, L.t("العد التنازلي للأذان", "Countdown to adhan"),
-            NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null); enableVibration(false); setShowBadge(false)
+            NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null); enableVibration(false); setShowBadge(false)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC })
         for ((id, name, pat) in listOf(
                 Triple(WATCH_ADHAN_CH, L.t("الساعة الذكية - دخول الوقت", "Smart watch - prayer time"), longArrayOf(0, 600, 300, 600, 300, 600)),
@@ -196,6 +196,26 @@ object Alerts {
      * 30 minutes before adhan: a quiet notification with a live countdown to the adhan.
      * At adhan it is replaced by the adhan alert, whose countdown goes on to the iqama.
      */
+    /** Put the countdown back after the user swiped it (until the adhan). */
+    fun repost(c: Context, prayer: Prayer, adhan: Long, iqama: Long) {
+        if (System.currentTimeMillis() >= adhan - 2_000) return
+        L.init(c); createChannel(c); showPre(c, prayer, adhan, iqama, sound = false)
+    }
+
+    /** Can this phone pin our countdown on top (Android 16+ Live Updates, and the user did not turn it off)? */
+    private fun canPin(c: Context): Boolean = Prefs.cdPin(c) && Build.VERSION.SDK_INT >= 36 &&
+        runCatching { c.getSystemService(NotificationManager::class.java).canPostPromotedNotifications() }.getOrDefault(false)
+
+    /** The user changed «تثبيت العداد في الأعلى»: redraw the countdown if it is showing now (never an adhan alert). */
+    fun refreshCountdown(c: Context) {
+        try {
+            val x = c.getSystemService(NotificationManager::class.java).activeNotifications
+                .firstOrNull { it.id == 300 }?.notification?.extras ?: return
+            val pr = x.getString("cd_prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() } ?: return
+            repost(c, pr, x.getLong("cd_adhan"), x.getLong("cd_iqama"))
+        } catch (_: Exception) {}
+    }
+
     private fun showPre(c: Context, prayer: Prayer, adhan: Long, iqama: Long, sound: Boolean = true, t: Tone = tone(c)) {
         val now = System.currentTimeMillis()
         if (adhan <= now) return
@@ -218,7 +238,27 @@ object Alerts {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setTimeoutAfter(adhan - now + 60_000)
+            // 16 Dec 2026: high importance and can not be removed until adhan
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setOngoing(Prefs.cdPin(c)).setAutoCancel(false)
+            // Android 14+ lets users swipe even ongoing alerts: if swiped, put it back at once (quietly)
+            // (only when the user keeps it pinned)
+            .setDeleteIntent(if (!Prefs.cdPin(c)) null else PendingIntent.getBroadcast(c, 203,
+                Intent(c, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_REPOST)
+                    .putExtra("prayer", prayer.name).putExtra("adhan", adhan).putExtra("iqama", iqama),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .addExtras(android.os.Bundle().apply {
+                putString("cd_prayer", prayer.name); putLong("cd_adhan", adhan); putLong("cd_iqama", iqama)
+            })
             .apply {
+                if (canPin(c)) {
+                    // Android 16+: "Live Update" — the system pins it on top, in the status bar and on the lock screen
+                    // (Samsung: Now Bar). Own layouts are not allowed there, so the system's countdown clock is used.
+                    setContentTitle("${pn(prayer, adhan)} ${PrayerCalc.fmtTime(adhan)}")
+                    setWhen(adhan).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+                    addExtras(android.os.Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
+                    return@apply
+                }
                 val v = countdownViews(c, prayer, adhan, adhan, L.t("متبقي للأذان", "to adhan"),
                     L.t("الإقامة ${PrayerCalc.fmtTime(iqama)}", "Iqama ${PrayerCalc.fmtTime(iqama)}"))
                 setStyle(NotificationCompat.DecoratedCustomViewStyle())
@@ -426,8 +466,6 @@ object Alerts {
             val left = ((iqama - System.currentTimeMillis()) / MIN).toInt()
             if (left > 0) L.t("إقامة ${pn(prayer, adhan)} بعد $left ${if (left in 3..10) "دقائق" else "دقيقة"}", "${pn(prayer, adhan)} iqama in $left min") else L.t("حان وقت إقامة ${pn(prayer, adhan)}", "Time for ${pn(prayer, adhan)} iqama")
         } else L.t("حان الآن وقت أذان ${pn(prayer, adhan)}", "It is time for ${pn(prayer, adhan)} adhan")
-        // Saved mosque may be old (user moved to another city) -> show it only if still close
-        val nearest = Prefs.nearest(c)?.takeIf { it.distKm <= 5.0 }
         // Phone alert: a short reminder for this prayer + iqama time
         // Ramadan Maghrib: iftar dua first
         val iftar = type == "adhan" && prayer == Prayer.MAGHRIB && PrayerCalc.isRamadan(adhan)
@@ -440,8 +478,9 @@ object Alerts {
             else -> null
         }
         val text = buildString {
-            if (nearest != null) append(L.t("أقرب مسجد: ${nearest.name} على بعد ${MosqueRepo.fmtDistance(nearest.distKm)}", "Nearest mosque: ${nearest.name}, ${MosqueRepo.fmtDistance(nearest.distKm)} away"))
-            else append(L.t("اضغط للذهاب لأقرب مسجد", "Tap to go to the nearest mosque"))
+            // No mosque name: our free list misses some mosques and the saved one can be old.
+            // Google Maps opens on tap and knows far more mosques.
+            append(L.t("اضغط لأقرب مسجد", "Tap for the nearest mosque"))
             append(L.t(" · الإقامة ${PrayerCalc.fmtTime(iqama)}", " · Iqama ${PrayerCalc.fmtTime(iqama)}"))
         }
 
@@ -451,9 +490,17 @@ object Alerts {
         val carPending = CarPendingIntent.getCarApp(
             c, 200, carIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        // Tap on the phone -> opens the app
+        // Friday Dhuhr = Jumuah: a khutbah, no fixed iqama, so no countdown
+        val now = System.currentTimeMillis()
+        val jumuah = prayer == Prayer.DHUHR &&
+            java.util.Calendar.getInstance().apply { timeInMillis = adhan }.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY
+        val countdown = !jumuah && iqama > now
+        // Tap on the phone -> Google Maps when the alert says «اضغط لأقرب مسجد», else the app
+        val toMaps = phoneText == null && !countdown
         val phonePending = PendingIntent.getActivity(
-            c, 201, Intent(c, MainActivity::class.java),
+            c, if (toMaps) 207 else 201,
+            if (toMaps) Intent(c, VoiceActivity::class.java).putExtra("f", "mosque").putExtra("src", "alert")
+            else Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -486,11 +533,7 @@ object Alerts {
             .extend(watchExt(c, phonePending))
 
         // Live countdown to iqama (the clock in the alert counts down by itself).
-        // Not on Friday Dhuhr: Jumuah has a khutbah, no fixed iqama.
-        val now = System.currentTimeMillis()
-        val jumuah = prayer == Prayer.DHUHR &&
-            java.util.Calendar.getInstance().apply { timeInMillis = adhan }.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY
-        if (!jumuah && iqama > now) {
+        if (countdown) {
             // After adhan: only «تبقى على إقامة صلاة الفجر» and a red mm:ss counter, no other text
             val head = L.t("تبقى على إقامة صلاة ${pn(prayer, adhan)}", "${pn(prayer, adhan)} iqama in")
             nb.setShowWhen(false)
@@ -535,12 +578,19 @@ object Alerts {
 }
 
 class AlarmReceiver : BroadcastReceiver() {
-    companion object { const val ACTION_CLOSE = "com.aqrabmasjid.app.ALERT_CLOSE" }
+    companion object {
+        const val ACTION_CLOSE = "com.aqrabmasjid.app.ALERT_CLOSE"
+        const val ACTION_REPOST = "com.aqrabmasjid.app.COUNT_REPOST"
+    }
     override fun onReceive(c: Context, i: Intent) {
         // «إغلاق» on the prayer alert: remove it and stop the adhan voice
         if (i.action == ACTION_CLOSE) {
             try { NotificationManagerCompat.from(c).cancel(300) } catch (_: Exception) {}
             Adhan.stop(c); return
+        }
+        if (i.action == ACTION_REPOST) {
+            val pr = i.getStringExtra("prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() } ?: return
+            Alerts.repost(c, pr, i.getLongExtra("adhan", 0), i.getLongExtra("iqama", 0)); return
         }
         val type = i.getStringExtra("type")
         val prayer = i.getStringExtra("prayer")?.let { runCatching { Prayer.valueOf(it) }.getOrNull() }

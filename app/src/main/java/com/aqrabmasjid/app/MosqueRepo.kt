@@ -304,11 +304,19 @@ object MosqueRepo {
         return out
     }
 
-    /** Same place listed twice (within ~40 m) -> keep one, prefer a real name, keep women/parking info. */
+    /** Name without مسجد / جامع and spelling differences, to find the same mosque in two lists. */
+    private fun sameName(n: String): String = n.replace(Regex("[أإآ]"), "ا").replace('ة', 'ه').replace('ى', 'ي')
+        .replace(Regex("مسجد|جامع|الشيخ|\\bال|\\s"), "")
+
+    /** Same place listed twice (within ~40 m -> keep one, prefer a real name, keep women/parking info. */
     private fun dedupe(list: List<Mosque>): List<Mosque> {
         val out = ArrayList<Mosque>()
         for (m in list.sortedBy { if (it.name == "مسجد") 1 else 0 }) {
-            val i = out.indexOfFirst { distanceKm(it.lat, it.lng, m.lat, m.lng) < 0.04 }
+            val key = sameName(m.name)
+            val i = out.indexOfFirst {
+                val d = distanceKm(it.lat, it.lng, m.lat, m.lng)
+                d < 0.04 || (d < 0.25 && key.isNotEmpty() && key == sameName(it.name))
+            }
             if (i < 0) out += m
             else out[i] = out[i].copy(women = out[i].women ?: m.women, parking = out[i].parking ?: m.parking,
                 kind = out[i].kind ?: m.kind, stroller = out[i].stroller ?: m.stroller)

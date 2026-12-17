@@ -18,6 +18,8 @@
     <!-- Read the place where a mosque photo was taken (add-a-mosque check). Only the photo the user picks. -->
     <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16+: pin the adhan countdown on top (Live Update) -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Section 14: add prayer times to the phone calendar (Google Calendar) -->
@@ -26,8 +28,6 @@
     <!-- Know when the phone connects to the car (riding dua, morning/evening adhkar) -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- Needed for the map list screen in Android Auto -->
-    <uses-permission android:name="androidx.car.app.MAP_TEMPLATES" />
 
     <!-- So the widget can check that Google Maps is installed -->
     <queries>
@@ -274,6 +274,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_strip_info" />
+        </receiver>
+        <receiver
+            android:name=".RadioWidget"
+            android:exported="false"
+            android:label="@string/widget_radio_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_radio_info" />
         </receiver>
 
         <receiver

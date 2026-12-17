@@ -7,6 +7,8 @@ package com.aqrabmasjid.app
 object Tr2 {
     /** Index in each array: 0 = French, 1 = Italian, 2 = Spanish. */
     val MAP: Map<String, Array<String>> = mapOf(
+        "Keep countdown on top" to arrayOf("Garder le compte à rebours en haut", "Tieni il conto alla rovescia in alto", "Mantener la cuenta atrás arriba"),
+        "On: stays on top until adhan. Off: a normal notification you can swipe away." to arrayOf("Activé : reste en haut jusqu'à l'adhan. Désactivé : notification normale que vous pouvez effacer.", "Attivo: resta in alto fino all'adhan. Disattivo: notifica normale che puoi rimuovere.", "Activado: queda arriba hasta el adhan. Desactivado: notificación normal que puede quitar."),
         "Support & contact" to arrayOf("Aide et contact", "Assistenza e contatti", "Ayuda y contacto"),
         "💬 WhatsApp help" to arrayOf("💬 Aide WhatsApp", "💬 Aiuto su WhatsApp", "💬 Ayuda por WhatsApp"),
         "✈️ Telegram channel" to arrayOf("✈️ Chaîne Telegram", "✈️ Canale Telegram", "✈️ Canal de Telegram"),
@@ -573,6 +575,7 @@ object Tr2 {
         "Last hour of Friday (for du'a)" to arrayOf("Dernière heure du vendredi (pour l'invocation)", "Ultima ora del venerdì (per la dua)", "Última hora del viernes (para la dua)"),
         "Small: next prayer and counter" to arrayOf("Petit : prochaine prière et compteur", "Piccolo: prossima preghiera e contatore", "Pequeño: próxima oración y contador"),
         "Strip: five prayers in one row" to arrayOf("Bande : cinq prières sur une ligne", "Striscia: cinque preghiere in una riga", "Franja: cinco oraciones en una fila"),
+        "Radio: the last station you chose" to arrayOf("Radio : la dernière station choisie", "Radio: l'ultima stazione scelta", "Radio: la última emisora elegida"),
         "📅 Prayer times in your calendar" to arrayOf("📅 Horaires de prière dans votre calendrier", "📅 Orari di preghiera nel calendario", "📅 Horarios de oración en tu calendario"),
         "⏱️ {} min late for iqama" to arrayOf("⏱️ {} min de retard pour l'iqama", "⏱️ {} min in ritardo per l'iqama", "⏱️ {} min tarde para la iqama"),
         "🕋 First ten days of Dhul-Hijjah" to arrayOf("🕋 Les dix premiers jours de Dhul-Hijja", "🕋 I primi dieci giorni di Dhul-Hijja", "🕋 Los diez primeros días de Dhul-Hiyya"),

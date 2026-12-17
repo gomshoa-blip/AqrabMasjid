@@ -28,4 +28,9 @@
     <color name="station_idle_stroke">#4D000000</color>
     <!-- Notification countdown (clear on light and dark) -->
     <color name="notif_count">#0F6B4F</color>
+    <!-- Settings and alerts page -->
+    <color name="set_soft">#F3EFE2</color>
+    <color name="set_line">#EAE2CC</color>
+    <color name="set_green">#0F6B4F</color>
+    <color name="set_muted">#54635B</color>
 </resources>

@@ -10,7 +10,7 @@ on:
 jobs:
   testflight:
     # Apple needs the iOS 26 SDK (Xcode 26) for uploads
-    runs-on: macos-26   # macos-15-intel never started (16 Dec)
+    runs-on: macos-15-intel   # works on main (17 Dec); macos-26 never started (16 Dec)
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

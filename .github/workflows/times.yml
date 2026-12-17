@@ -1,0 +1,46 @@
+name: Prayer times check
+
+# The site, Android and iPhone must give the same prayer times, and Saudi times must match the official Umm Al-Qura tables.
+on:
+  push:
+    paths:
+      - "site/methods.js"
+      - "site/adhan.js"
+      - "app/src/main/java/com/aqrabmasjid/app/PrayerCalc.kt"
+      - "ios/AqrabMasjid/PrayerCalc.swift"
+      - "tools/times/**"
+      - ".github/workflows/times.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  times:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - name: Site and official tables
+        run: node tools/times/site.js
+      - name: Android
+        if: always()
+        run: |
+          mkdir -p /tmp/kt && cd /tmp/kt
+          M=https://repo1.maven.org/maven2
+          curl -fsSLo adhan.jar $M/com/batoulapps/adhan/adhan/1.2.1/adhan-1.2.1.jar
+          curl -fsSLo icu.jar $M/com/ibm/icu/icu4j/74.2/icu4j-74.2.jar
+          cp $GITHUB_WORKSPACE/tools/times/kotlin/*.kt .
+          sed 's/android\.icu\./com.ibm.icu./g' $GITHUB_WORKSPACE/app/src/main/java/com/aqrabmasjid/app/PrayerCalc.kt > PrayerCalc.kt
+          kotlinc -nowarn -cp adhan.jar:icu.jar *.kt -include-runtime -d t.jar
+          cd $GITHUB_WORKSPACE
+          java -cp /tmp/kt/t.jar:/tmp/kt/adhan.jar:/tmp/kt/icu.jar com.aqrabmasjid.app.MainKt
+          node tools/times/compare.js /tmp/site.txt /tmp/android.txt android
+      - name: iPhone
+        if: always()
+        run: |
+          cp ios/AqrabMasjid/PrayerCalc.swift tools/times/swift/Sources/times/
+          cd tools/times/swift && swift run times $GITHUB_WORKSPACE
+          cd $GITHUB_WORKSPACE && node tools/times/compare.js /tmp/site.txt /tmp/iphone.txt iphone

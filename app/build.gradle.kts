@@ -14,7 +14,10 @@ android {
         // Each GitHub build gets a higher number (Google Play needs this to accept updates)
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
         versionName = "1.2"
+        // Google Places key (GitHub secret GOOGLE_PLACES_KEY). Empty = the car list uses the free data.
+        buildConfigField("String", "PLACES_KEY", "\"${System.getenv("GOOGLE_PLACES_KEY")?.trim().orEmpty()}\"")
     }
+    buildFeatures { buildConfig = true }
 
     // Upload key for Google Play. The values come from GitHub secrets, never from the code.
     val ksFile = System.getenv("ANDROID_KEYSTORE_FILE")
