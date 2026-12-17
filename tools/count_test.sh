@@ -27,7 +27,7 @@ adb shell input tap 958 674; sleep 2; shot 03_before_closed
 adb shell cmd statusbar collapse; adb shell cmd uimode night no
 adb shell date; sleep 1
 while [ "$(adb shell date +%H%M | tr -d '\r')" -lt 1708 ]; do sleep 5; done; sleep 20
-adb shell cmd statusbar expand-notifications; sleep 3; shot 04_after_adhan
+adb shell cmd statusbar expand-notifications; sleep 3; shot 04_after_adhan; adb shell input tap 958 674; sleep 2; shot 05_after_adhan_closed
 adb shell dumpsys notification --noredact | grep -q "id=300" || { echo "FAIL no alert after adhan"; BAD=1; }
 adb logcat -d -b crash | tee crash.txt | head -60
 [ -s crash.txt ] && grep -q "$P" crash.txt && BAD=1
