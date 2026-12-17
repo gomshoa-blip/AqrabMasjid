@@ -108,11 +108,16 @@
   #under{position:absolute;inset:0;opacity:0}
   /* Binding: which side of the open mushaf this page is on.
      Right page (odd number): the spine is on its left. Left page (even): the spine is on its right. */
-  #bind{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px);pointer-events:none;z-index:2}
+  #bind{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px);pointer-events:none;z-index:0}
   #bind .spine{position:absolute;top:0;bottom:0;width:22px}
   /* Thin gold frame around the page (was 3 lines on one side that covered the text) */
   #bind .edges{position:absolute;inset:0 3px;border:1.5px solid var(--edge);border-radius:10px}
   #bind .edges::after{content:"";position:absolute;inset:3px;border:1px solid var(--edge);border-radius:7px;opacity:.55}
+  /* The 3 page-edge lines stay, but behind the text */
+  #bind .lines{position:absolute;top:4px;bottom:4px;width:11px;background:linear-gradient(90deg,var(--edge) 0 2px,transparent 2px 4.5px,var(--edge) 4.5px 6.5px,transparent 6.5px 9px,var(--edge) 9px 11px);opacity:.55}
+  #bind.r .lines{right:8px}
+  #bind.l .lines{left:8px}
+  #view{z-index:1}
   #bind{--edge:#8a7a55}html[data-theme=dark] #bind{--edge:#b9a978}
   #bind.r .spine{left:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 45%,rgba(0,0,0,0))}
   #bind.l .spine{right:0;background:linear-gradient(270deg,rgba(0,0,0,.28),rgba(0,0,0,.08) 45%,rgba(0,0,0,0))}
@@ -526,7 +531,7 @@
   <button id="bHide" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="sl" d="M4.5 4.5l15 15"/></svg></span><small id="bHideT">إخفاء الآيات</small></button>
   <button id="bOpts"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><small>المزيد</small></button>
 </div>
-<div id="bind"><div class="spine"></div><div class="edges"></div></div>
+<div id="bind"><div class="spine"></div><div class="lines"></div><div class="edges"></div></div>
 <div id="zlbl"></div>
 <button id="gomark" hidden></button>
 <div id="toast"></div>
