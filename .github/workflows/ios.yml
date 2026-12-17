@@ -58,7 +58,7 @@ jobs:
           mkdir -p shots
           BAD=0
           look() {   # path, words that must be on the page
-            xcrun simctl launch --terminate-running-process --console-pty "$ID" com.aqrabmasjid.app -openPath "$1" > out.txt 2>&1 &
+            xcrun simctl launch --terminate-running-process --console-pty "$ID" com.aqrabmasjid.app -openPath "$1" $TURN > out.txt 2>&1 &
             for i in $(seq 1 45); do sleep 2; grep -aq "^PAGE" out.txt && break; done
             xcrun simctl io "$ID" screenshot "shots/page$(echo $1 | tr '/?=' '___').png" >/dev/null 2>&1
             xcrun simctl terminate "$ID" com.aqrabmasjid.app || true
@@ -77,6 +77,10 @@ jobs:
           for h in cdn.jsdelivr.net unpkg.com; do echo "127.0.0.1 $h" | sudo tee -a /etc/hosts; echo "::1 $h" | sudo tee -a /etc/hosts; done
           sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true; sleep 5
           look "/quran/?again=1" "QCF4_Hafs_01"
+          # Phone sideways: the mushaf turns, the main screen stays upright (look at the pictures)
+          TURN="-sideways YES"
+          look "/quran/?turn=1" "QCF4_Hafs_01"
+          look "/?turn=1" "القبلة|Qibla"
           echo "RESULT bad=$BAD"; exit $BAD
 
       - name: Upload the pictures

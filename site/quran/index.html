@@ -16,7 +16,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;font-family:system-ui,sans-serif}
   /* Top and bottom info */
-  .top{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 54px);padding:env(safe-area-inset-top) 8px 0;display:flex;align-items:center;gap:6px;font-size:15px;color:var(--soft);z-index:3;background:var(--paper)}
+  .top{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 54px);padding:env(safe-area-inset-top) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);display:flex;align-items:center;gap:6px;font-size:15px;color:var(--soft);z-index:3;background:var(--paper)}
   .top b{font-weight:800;color:var(--green);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .top .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.25;padding-inline-start:4px}
   .top .ttl>span{font-size:14px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -32,18 +32,18 @@
   @media (max-height:500px){
     .top{height:calc(env(safe-area-inset-top) + 44px)}.top button,.top a{width:38px;height:38px;font-size:18px}
     html #nav{height:calc(env(safe-area-inset-bottom) + 52px);padding-top:5px;padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
-    html #nav button{font-size:18px}html #nav #bList small{display:inline;margin-right:6px}
+    html #nav button{font-size:18px}
   }
   /* Bottom: previous on the right, next on the left, like a paper mushaf */
   #nav{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 72px);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:8px;background:var(--panel);border-top:1px solid var(--line);z-index:3}
-  #nav{gap:5px;padding-left:6px;padding-right:6px}
+  #nav{gap:5px;padding-left:calc(env(safe-area-inset-left) + 6px);padding-right:calc(env(safe-area-inset-right) + 6px)}
   #nav button{flex:1;min-width:0;border:0;border-radius:14px;font:800 15px system-ui,sans-serif;background:transparent;color:var(--btnt);padding:2px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
   #nav button b{font-size:22px;line-height:1}
   #nav button small{font-size:13px;font-weight:800;white-space:nowrap;color:var(--green)}
   #nav #bPrev,#nav #bNext{background:var(--btn)}
   #nav button.on{background:var(--gold)}#nav button.on small{color:#fff}
   /* Bookmark tray: three ribbons in the top corner, ready to be dragged */
-  #tray{position:fixed;top:calc(env(safe-area-inset-top) + 50px);left:8px;z-index:4;display:flex;gap:4px;touch-action:none}
+  #tray{position:fixed;top:calc(env(safe-area-inset-top) + 50px);left:calc(env(safe-area-inset-left) + 8px);z-index:4;display:flex;gap:4px;touch-action:none}
   /* Each ribbon is thin and short (like the silk ribbon of a paper mushaf); the touch area is wider than what you see */
   #tray .rb{width:24px;height:34px;position:relative;cursor:grab;touch-action:none}
   #tray div.rb i{left:7px;right:7px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
@@ -122,7 +122,7 @@
   #gomark{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);z-index:5;border:2px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:11px 18px;font:800 16px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   #gomark[hidden]{display:none}
   /* The page area */
-  #view{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px + var(--ab,0px));overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #view{position:fixed;left:env(safe-area-inset-left);right:env(safe-area-inset-right);top:calc(env(safe-area-inset-top) + 6px);bottom:calc(env(safe-area-inset-bottom) + 6px + var(--ab,0px));overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   #view.scroll{overflow:auto}
   #sheet,.scopy{margin:0 auto;direction:rtl;color:var(--ink);position:relative}
   :is(#sheet,.scopy) .ln{display:flex;flex-direction:row;justify-content:center;align-items:center;white-space:nowrap;line-height:1;direction:rtl}
@@ -154,7 +154,7 @@
   #qh{flex-basis:100%;width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}
   #qh small{color:var(--soft);font-weight:700;width:100%}
   #qh button{border:1px solid var(--line);background:var(--btn);color:var(--btnt);border-radius:999px;padding:5px 12px;font:700 14px system-ui,sans-serif}
-  #list{position:fixed;inset:0;background:var(--panel);z-index:6;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 20px}
+  #list{position:fixed;inset:0;background:var(--panel);z-index:6;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) 20px calc(env(safe-area-inset-left) + 12px)}
   #list h2{margin:16px 0 8px;color:var(--green);font-size:18px}
   #tabs{display:flex;gap:6px;margin:4px 0 6px}
   #tabs button{flex:1;border:0;border-radius:12px;padding:12px 4px;font:800 16px system-ui,sans-serif;background:var(--btn);color:var(--btnt);opacity:.6}
@@ -169,7 +169,7 @@
   :is(#sheet,.scopy) .pl{position:absolute;z-index:0;background:rgba(15,107,79,.10);border-radius:8px;pointer-events:none}
   html[data-theme=dark] :is(#sheet,.scopy) .pl{background:rgba(143,217,182,.12)}
   /* Recitation player: paper card with a double gold frame, an 8-point star (۞) play button */
-  #abar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:5;display:flex;flex-direction:column;gap:4px;padding:12px 12px 10px;
+  #abar{position:fixed;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:5;display:flex;flex-direction:column;gap:4px;padding:12px 12px 10px;
     background:var(--panel);border:1.5px solid var(--gold);border-radius:22px;box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px rgba(201,162,39,.45),0 8px 24px rgba(0,0,0,.22)}
   #abar[hidden]{display:none}
   #abar .orn{position:absolute;top:-11px;left:50%;width:22px;height:22px;transform:translateX(-50%) rotate(45deg);background:var(--panel);border:1.5px solid var(--gold);border-radius:3px}
