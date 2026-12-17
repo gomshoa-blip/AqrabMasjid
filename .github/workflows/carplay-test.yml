@@ -1,7 +1,7 @@
 name: CarPlay test
 
-# Opens the app on the simulator's CarPlay screen, taps it and prints the pictures in the log
-# (PIC lines, base64), then plays every car station and prints the result (CARTEST lines).
+# Plays every car station in the iPhone simulator and prints the result + the mosque list (CARTEST lines).
+# Tapping the simulator's CarPlay screen did not work on GitHub (17 Dec 2026): the look needs a real car.
 on:
   push:
     branches: ["carplay-*"]
@@ -10,90 +10,23 @@ on:
 jobs:
   car:
     runs-on: macos-15-intel
-    timeout-minutes: 55
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen cliclick
-      - name: Build (signed for the simulator, so the CarPlay permission is inside)
+      - run: brew install xcodegen
+      - name: Build
         working-directory: ios
         run: |
-          swiftc -O tests/find_text.swift -o /tmp/find_text
-          cat > /tmp/mouse.swift <<'S'
-          import CoreGraphics
-          import Foundation
-          let p = CGPoint(x: Double(CommandLine.arguments[1])!, y: Double(CommandLine.arguments[2])!)
-          let src = CGEventSource(stateID: .hidSystemState)
-          for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
-            CGEvent(mouseEventSource: src, mouseType: t, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
-            usleep(300_000)
-          }
-          S
-          swiftc -O /tmp/mouse.swift -o /tmp/mouse
           xcodegen generate
           xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES build > build.log 2>&1 \
             || { grep -E "error:" build.log | head -40; tail -n 30 build.log; exit 1; }
-      - name: Start the simulator in Arabic
-        run: |
-          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-7] \(" | head -n1 | grep -oE "[0-9A-F-]{36}")
-          echo "ID=$ID" >> $GITHUB_ENV
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
-          xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array ar
-          xcrun simctl spawn "$ID" defaults write -g AppleLocale ar_SA
-          xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
-          xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
-          xcrun simctl privacy "$ID" grant location com.aqrabmasjid.app || true
-          xcrun simctl location "$ID" set 24.7136,46.6753
-      - name: The CarPlay screen
-        continue-on-error: true
-        timeout-minutes: 12
-        run: |
-          set +e
-          open -a Simulator --args -CurrentDeviceUDID "$ID"; sleep 25
-          osascript -e 'tell application "System Events" to tell process "Simulator" to click menu item "CarPlay" of menu 1 of menu item "External Displays" of menu 1 of menu bar item "I/O" of menu bar 1'
-          sleep 20
-          pic() { xcrun simctl io "$ID" screenshot --display=external p.png > /dev/null 2>&1; }
-          show() { pic; sips -s format jpeg -s formatOptions 60 p.png --out p.jpg > /dev/null 2>&1; echo "PIC $1 $(base64 -i p.jpg | tr -d '\n')"; }
-          place() { osascript -e 'tell application "System Events" to tell process "Simulator"
-            set w to first window whose name contains "CarPlay"
-            perform action "AXRaise" of w
-            set p to position of w
-            set z to size of w
-            return (item 1 of p as text) & " " & (item 2 of p) & " " & (item 1 of z) & " " & (item 2 of z)
-          end tell'; }
-          W=$(place); echo "WIN $W"
-          M=1
-          click() { set -- $W $1 $2; X=$(( $1 + $5 * $3 / 800 )); Y=$(( $2 + $4 - 240 * $3 / 400 + $6 * $3 / 800 ))
-            case $M in
-              1) cliclick m:$X,$Y w:300 dd:$X,$Y w:200 du:$X,$Y;;
-              2) osascript -e "tell application \"System Events\" to click at {$X, $Y}";;
-              3) /tmp/mouse $X $Y;;
-              4) osascript -e 'tell application "System Events" to key code 125' -e 'delay 1' -e 'tell application "System Events" to key code 36';;
-            esac; }
-          tap() { pic; XY=$(/tmp/find_text p.png "$1" $2); echo "TAP $1 at $XY"; [ -n "$XY" ] || return 1; click $XY; sleep ${3:-5}; }
-          show home
-          desk() { screencapture -x d.png; sips -Z 1400 -s format jpeg -s formatOptions 50 d.png --out d.jpg > /dev/null 2>&1; echo "PIC $1 $(base64 -i d.jpg | tr -d '\n')"; }
-          desk desk1
-          front() { osascript -e 'tell application "Simulator" to activate' -e 'delay 1' -e 'tell application "System Events" to tell process "Simulator" to perform action "AXRaise" of (first window whose name contains "CarPlay")'; sleep 1; }
-          front
-          W=$(place); echo "WIN $W"
-          for M in 3 1 4; do
-            front
-            tap "أقرب/اقرب/مسجد" "" 12
-            pic; /tmp/find_text p.png "الإعدادات" > /dev/null || break     # the car home screen is gone: the app is open
-            echo "click way $M did not work"
-          done
-          desk desk2
-          show radio
-          tap "السنة/السعودية" "" 2; show tapped
-          sleep 12; show playing
-          tap "الأذكار/الاذكار" "" 4; show adhkar
-          tap "إيقاف/ايقاف" "" 4; show stopped
-          tap "أقرب/اقرب" "" 12; show mosques
       - name: Sound of every station + mosque list
         run: |
-          xcrun simctl terminate "$ID" com.aqrabmasjid.app || true
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-7] \(" | head -n1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
           xcrun simctl launch --console-pty "$ID" com.aqrabmasjid.app -carTest YES > car.txt 2>&1 &
           for i in $(seq 1 120); do sleep 2; grep -aq "CARTEST done" car.txt && break; done
           grep -aE "^CARTEST" car.txt | cut -c1-900
