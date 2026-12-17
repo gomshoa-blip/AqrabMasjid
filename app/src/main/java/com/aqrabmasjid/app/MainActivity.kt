@@ -658,7 +658,7 @@ class MainActivity : Activity() {
         for (p in vDay.list) {
             layoutTimes.addView(
                 row(p.pname, PrayerCalc.fmtTime(p.adhan), PrayerCalc.fmtTime(p.iqama),
-                    header = false, highlight = dayOff == 0 && p.prayer == st.time.prayer, temp = if (dayOff == 0) Weather.at(this, p.adhan) else "")
+                    header = false, highlight = dayOff == 0 && p.prayer == st.time.prayer, temp = if (dayOff in -7..7) Weather.at(this, p.adhan) else "")
             )
             // One row after Fajr: sunrise under adhan, Duha under iqama (tap to change Duha minutes)
             if (p.prayer == Prayer.FAJR && Gentle.duhaRow(this)) {

@@ -1973,7 +1973,7 @@ function prayerTimes(lat, lng, labelKey){
     const dates = `<div class="tdate">${hj2}<br>${gr2}</div><a class="calOpen" href="/hijri/">📅 ${ak2 ? "افتح التقويم" : "Open the calendar"}</a>`;
     drawCal();
     $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : "Change city"}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + dayNavHtml(vn) + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
-      ORDER.map(k => `<div class="r ${k===hl && !ptOff ? 'on':''}"><span>${vName(k)}${!ptOff && wAt(vd[k]) ? " <small class=\"wT\">" + THERMO + "<bdi>" + wAt(vd[k]) + "</bdi></small>" : ""}</span><span>${fmt(vd[k])}</span><span>${vJ(k) ? L().khutba : fmt(plus(vd[k], k))}</span></div>` +
+      ORDER.map(k => `<div class="r ${k===hl && !ptOff ? 'on':''}"><span>${vName(k)}${Math.abs(ptOff) <= 7 && wAt(vd[k]) ? " <small class=\"wT\">" + THERMO + "<bdi>" + wAt(vd[k]) + "</bdi></small>" : ""}</span><span>${fmt(vd[k])}</span><span>${vJ(k) ? L().khutba : fmt(plus(vd[k], k))}</span></div>` +
         // One row after Fajr: sunrise under adhan, Duha (sunrise + 15 min, tap to change) under iqama
         (k === "fajr" && vd.sunrise && duhaShown() ? `<div class="r" onclick="duhaPick()" style="cursor:pointer"><span>${nameOf("sunrise")} / ${ak2 ? "الضحى" : X("الضحى", "Duha")}</span><span>${fmt(vd.sunrise)}</span><span>${fmt(new Date(+vd.sunrise + duhaMin() * 60000))}</span></div>` : "")).join("");
     $("dDay").textContent = n.toLocaleDateString(L().locale, {weekday:"long"});
@@ -3230,7 +3230,7 @@ try { if ("mediaSession" in navigator) {
   navigator.mediaSession.setActionHandler("stop", () => radioClose());
 } } catch(_){}
 
-// Temperature next to each prayer (free Open-Meteo). Mode: c (default), f, off
+// Temperature next to each prayer, 7 days back to 7 days ahead (free Open-Meteo). Mode: c (default), f, off
 let wData = null, wBusy = false;
 function wMode(){ try { return localStorage.getItem("wMode") || "c"; } catch(_) { return "c"; } }
 function wCycle(){ const m = {c:"f", f:"off", off:"c"}[wMode()]; try { localStorage.setItem("wMode", m); } catch(_){} if (ptArgs) prayerTimes(...ptArgs); }
@@ -3247,7 +3247,7 @@ function wLoad(lat, lng){
   const key = lat.toFixed(2) + "," + lng.toFixed(2);
   if (wData && wData.k === key && Date.now() - wData.at < 3 * 3600e3) return;
   wBusy = true;
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&hourly=temperature_2m&timeformat=unixtime&forecast_days=2`)
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&hourly=temperature_2m&timeformat=unixtime&past_days=8&forecast_days=9`)
     .then(r => r.json()).then(j => { wData = {k: key, at: Date.now(), t: j.hourly.time, v: j.hourly.temperature_2m}; wBusy = false; if (ptArgs) prayerTimes(...ptArgs); })
     .catch(() => { wBusy = false; wData = {k: key, at: Date.now() - 3 * 3600e3 + 600e3, t: [], v: []}; });
 }
