@@ -2612,7 +2612,7 @@ class MainActivity : Activity() {
             canvas.drawRoundRect(r, w, w, thumb); canvas.drawRoundRect(r, w, w, edge)
         }
     }
-    private class AccCard(val head: TextView, val box: MaxScroll, val title: String)
+    private class AccCard(val head: TextView, val box: MaxScroll, val title: String, val icon: Int)
     private val accCards = mutableListOf<AccCard>()
     private val royalFont: Typeface by lazy { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.reem_kufi_bold) ?: Typeface.DEFAULT_BOLD }
     /** Clear, sharp font for all normal texts and numbers (Reem Kufi only for big titles). */
@@ -2652,7 +2652,10 @@ class MainActivity : Activity() {
         // Open / close arrow at the end of every card title
         val chev = getDrawable(if (open) R.drawable.ic_chevron_up else R.drawable.ic_chevron_down)?.mutate()
         chev?.setTint(Color.parseColor(if (open) "#0B3D2E" else "#E5B321"))
-        c.head.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, chev, null)
+        // Gold icon at the start (dark green when the card is open)
+        val icon = getDrawable(c.icon)?.mutate()
+        if (open) icon?.setTint(Color.parseColor("#0B3D2E"))
+        c.head.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, chev, null)
         c.head.compoundDrawablePadding = dp(6)
         c.head.contentDescription = c.title + L.t(if (open) " — مفتوح" else " — مغلق", if (open) " — open" else " — closed")
     }
@@ -2675,7 +2678,7 @@ class MainActivity : Activity() {
     }
 
     /** One card: a title button and its body under it (closed at start). */
-    private fun foldSection(home: ViewGroup, title: String, views: List<View>, open: Boolean = false): AccCard {
+    private fun foldSection(home: ViewGroup, title: String, icon: Int, views: List<View>, open: Boolean = false): AccCard {
         val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(8)) }
         views.forEach { v -> (v.parent as? ViewGroup)?.removeView(v)
             body.addView(v, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) }) }
@@ -2693,7 +2696,7 @@ class MainActivity : Activity() {
             minHeight = dp(64); maxLines = 2; elevation = dp(4).toFloat()
             setPadding(dp(16), dp(10), dp(16), dp(10)); isClickable = true; isFocusable = true
         }
-        val c = AccCard(head, box, title)
+        val c = AccCard(head, box, title, icon)
         accCards += c
         accDraw(c)
         head.setOnClickListener { accOpen(c, true) }
@@ -2786,7 +2789,7 @@ class MainActivity : Activity() {
         if (rs != null) { rs.setPadding(0, 0, 0, 0)
             findViewById<View>(R.id.radioList)?.visibility = View.VISIBLE
             findViewById<View>(R.id.tvStations)?.visibility = View.GONE
-            radioCard = foldSection(home, L.t("الإذاعات", "Radio"), listOf(rs)) }
+            radioCard = foldSection(home, L.t("الإذاعات", "Radio"), R.drawable.mi_radio, listOf(rs)) }
         // Adhkar: morning, evening, after prayer (Quran is its own section)
         findViewById<View>(R.id.tileAdhkar)?.visibility = View.GONE
         fun dk(label: String, tab: Int) = TextView(this).apply {
@@ -2807,25 +2810,25 @@ class MainActivity : Activity() {
         }
         // 2. Al-Baqiyat As-Salihat: own section right under the radio
         // Tap the title to open the page directly (no inner button)
-        foldSection(home, L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), emptyList()).head.setOnClickListener {
+        foldSection(home, L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat"), R.drawable.mi_baqiyat, emptyList()).head.setOnClickListener {
             Ga.ev(this@MainActivity, "main", "baqiyat", "tap"); startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java)) }
         // 3. Holy Quran: own section (tap the title to open the mushaf directly)
         detach(quranRow)
-        foldSection(home, L.t("القرآن الكريم", "Holy Quran"), emptyList()).head.setOnClickListener {
+        foldSection(home, L.t("القرآن الكريم", "Holy Quran"), R.drawable.mi_quran, emptyList()).head.setOnClickListener {
             Ga.ev(this@MainActivity, "main", "quran", "tap"); startActivity(Intent(this@MainActivity, QuranActivity::class.java)) }
         // 4. Prayer times
-        foldSection(home, L.t("أوقات الصلاة", "Prayer times"), listOf(layoutTimes))
+        foldSection(home, L.t("أوقات الصلاة", "Prayer times"), R.drawable.mi_times, listOf(layoutTimes))
         val sq = dp(140)
         fun dkRow(a: View, b: View) = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
             addView(a, LinearLayout.LayoutParams(0, sq, 1f).also { it.marginEnd = dp(5) })
             addView(b, LinearLayout.LayoutParams(0, sq, 1f).also { it.marginStart = dp(5) }) }
-        val dkSec = foldSection(home, L.t("الأذكار", "Adhkar"), listOf(
+        val dkSec = foldSection(home, L.t("الأذكار", "Adhkar"), R.drawable.mi_adhkar, listOf(
             dkRow(dk(L.t("أذكار الصباح", "Morning adhkar"), 0), dk(L.t("أذكار المساء", "Evening adhkar"), 1)),
             dkRow(dk(L.t("أذكار بعد الصلاة", "After prayer"), 2), dk(L.t("أذكار النوم", "Sleep adhkar"), 4)),
             dk(L.t("دعاء الركوب", "Riding dua"), 3).also { it.minHeight = dp(96); it.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) } }))
         dkSec.box.post { forClear(dkSec.box) }
         // 4. Calendar
-        foldSection(home, L.t("التقويم", "Calendar"), listOf(calBox))
+        foldSection(home, L.t("التقويم", "Calendar"), R.drawable.mi_calendar, listOf(calBox))
         // 6. Recommended apps and sites (water for mosques first, then 2 in a row)
         holder.addView(recTitle)
         // Water for mosques: text in the center, no arrow
@@ -2838,11 +2841,11 @@ class MainActivity : Activity() {
             if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
             recViews += row
         }
-        foldSection(home, L.t("تطبيقات ومواقع ننصح بها", "Recommended apps and sites"), recViews)
+        foldSection(home, L.t("تطبيقات ومواقع ننصح بها", "Recommended apps and sites"), R.drawable.mi_apps, recViews)
         // 7. Settings: look, screen and widgets, car connection
         // «شرح التطبيق»: play the first-open guide again
         // Prayer alerts, other alerts, calendar alerts and method first, then look, widgets, car, guide
-        settingsCard = foldSection(home, L.t("الإعدادات والتنبيهات", "Settings and alerts"), listOf(prayerPage))
+        settingsCard = foldSection(home, L.t("الإعدادات والتنبيهات", "Settings and alerts"), R.drawable.mi_settings, listOf(prayerPage))
         (settingsCard?.box?.background as? android.graphics.drawable.GradientDrawable)?.setColor(getColor(R.color.bg))
         // 8. Contact us: WhatsApp, Telegram, email, then share and QR code, about, privacy
         detach(contactTitle); holder.addView(contactTitle)
@@ -2865,7 +2868,7 @@ class MainActivity : Activity() {
             detach(v); (v as TextView).apply { textSize = 14f; gravity = android.view.Gravity.CENTER; setTextColor(getColor(R.color.icon))
                 minHeight = dp(48); setPadding(dp(4), 0, dp(4), 0) }
             links.addView(v, LinearLayout.LayoutParams(0, -2, 1f)) }
-        foldSection(home, L.t("تواصل معنا", "Contact us"), listOfNotNull(contactRow, cRow(addMosqueBtn),
+        foldSection(home, L.t("تواصل معنا", "Contact us"), R.drawable.mi_contact, listOfNotNull(contactRow, cRow(addMosqueBtn),
             groupTitle(L.t("مشاركة", "Share")),
             cRow(L.t("شارك أوقات الأذان والإقامة عبر التقويم", "Share adhan & iqama times via calendar")) { startActivity(Intent(this, CalExportActivity::class.java)) },
             cRow(L.t("شارك التطبيق", "Share the app")) { share() },
