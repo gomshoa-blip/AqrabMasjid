@@ -2584,7 +2584,7 @@ function micUI(heard){
   $("micT").textContent = ayaName(MIC.v) + (bad ? " · أخطاء " + AR(bad) : "");
   if (heard !== undefined) $("micH").textContent = heard ? "« " + heard + " »" : "";
   $("micpill").classList.toggle("on", !!MIC.listen);
-  $("micS").textContent = MIC.listen ? "يستمع الآن… اضغط الميكروفون للإيقاف" : "لحظة…";
+  $("micS").textContent = MIC.listen ? "يستمع الآن… اضغط المايك للإيقاف" : "لحظة…";
 }
 // A short buzz for a mistake (the app vibrates itself; browsers that can, too)
 function micBuzz(){ try { if (MIC_NAT && MIC_NAT.vibrate) MIC_NAT.vibrate(250); else navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch(_){} }
@@ -2667,7 +2667,7 @@ function micListen(){
     }
     if (part.trim()) micPreview(part.trim());
   };
-  r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { micStop(); toast("🎤 اسمح باستخدام الميكروفون من إعدادات المتصفح"); } };
+  r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { micStop(); toast("🎤 اسمح باستخدام المايك من إعدادات المتصفح"); } };
   r.onend = () => { if (MIC && MIC.rec === r) { MIC.listen = false; micUI(); setTimeout(() => MIC && MIC.rec === r && micListen(), 300); } };
   try { r.start(); } catch(_) {}
 }
@@ -2676,7 +2676,7 @@ window.micText = t => micHeard(t);
 window.micPart = t => micPreview(t);
 window.micState = s => {
   if (!MIC) return;
-  if (s === "denied") { micStop(); toast("🎤 اسمح للتطبيق باستخدام الميكروفون"); return; }
+  if (s === "denied") { micStop(); toast("🎤 اسمح للتطبيق باستخدام المايك"); return; }
   if (s === "none") { micStop(); toast("التعرف على الكلام غير متاح في هذا الجوال"); return; }
   MIC.listen = s === "listening"; micUI();
 };
@@ -2708,7 +2708,7 @@ $("view").addEventListener("click", e => {
   e.stopPropagation(); micPick = false; micStart(w.dataset.v);
 }, true);
 function micPickStart(){ micPick = true; showChrome(); toast("👆 اضغط على الآية التي تبدأ منها"); }
-const micAsk = v => ask("🎤 صحّح تلاوتي\n\n⚠️ تنبيه: هذه ميزة في طور التجربة، وقد لا تعطي النتائج المرجوة.\n\nتكشف الكلمات الناقصة أو الخطأ فقط، ولا تصحح أحكام التجويد. تحتاج إلى الإنترنت وإذن الميكروفون.\n\nاختر: من أول الصفحة، أو من آية تحددها. ويمكنك إخفاء الآيات للتسميع من حفظك. اقرأ بصوت واضح في مكان هادئ.\n\n✨ ضوء ذهبي يتبع الكلمة التي تقرؤها\n🟩 أخضر = صحيحة · 🟥 أحمر = خطأ أو ناقصة",
+const micAsk = v => ask("🎤 صحّح تلاوتي\n\n⚠️ تنبيه: هذه ميزة في طور التجربة، وقد لا تعطي النتائج المرجوة.\n\nتكشف الكلمات الناقصة أو الخطأ فقط، ولا تصحح أحكام التجويد. تحتاج إلى الإنترنت وإذن المايك.\n\nاختر: من أول الصفحة، أو من آية تحددها. ويمكنك إخفاء الآيات للتسميع من حفظك. اقرأ بصوت واضح في مكان هادئ.\n\n✨ ضوء ذهبي يتبع الكلمة التي تقرؤها\n🟩 أخضر = صحيحة · 🟥 أحمر = خطأ أو ناقصة",
   v ? [["ابدأ من " + ayaName(v), "gold", () => micStart(v)], ["إلغاء", "", null]]
     : [["▶ ابدأ من أول الصفحة", "gold", () => micStart()], ["👆 اختر آية البداية", "", micPickStart], ["إلغاء", "", null]]);
 $("micX").onclick = () => { micStop(); toast("⏹ توقف التصحيح"); };
