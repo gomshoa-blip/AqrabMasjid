@@ -137,6 +137,7 @@
   :is(#sheet,.scopy) .ln{position:relative;z-index:1}
   :is(#sheet,.scopy) .qm{position:absolute;z-index:3;transform:translateY(-50%);writing-mode:vertical-rl;font:bold 11px/1 system-ui,sans-serif;white-space:nowrap;padding:6px 2px;border-radius:9px;background:rgba(15,107,79,.88);color:#fff;border:1px solid var(--gold);pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
   :is(#sheet,.scopy) .qm.big{background:var(--gold);color:#3a2a00;font-size:12px}
+  :is(#sheet,.scopy) .qm.sj{background:#7a1f1f;color:#fff;border-color:var(--gold);font-size:12px}
   #sheet,.scopy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   :is(#sheet,.scopy) .hl{position:absolute;z-index:0;background:rgba(201,162,39,.32);border-radius:8px;pointer-events:none}
   #view.marking :is(#sheet,.scopy) .ln span[data-v]{cursor:pointer}
@@ -900,7 +901,19 @@ function sideMarks(){
     const side = page % 2 ? "right" : "left";
     sheet.insertAdjacentHTML("beforeend", `<span class="qm${q ? "" : " big"}" style="${side}:-19px;top:${ln.offsetTop + ln.offsetHeight / 2}px">${t}</span>`);
   });
+  // Sajda (prostration) marks: on the outer side, next to the line where the sajda ayah ends
+  const used = [...sheet.querySelectorAll(".qm")].map(e => parseFloat(e.style.top));
+  SAJDA.forEach(v => {
+    const ws = sheet.querySelectorAll(`span[data-v="${v}"]`); if (!ws.length) return;
+    const ln = ws[ws.length - 1].closest(".ln"); if (!ln) return;
+    let top = ln.offsetTop + ln.offsetHeight / 2;
+    if (used.some(t => Math.abs(t - top) < 70)) top += 75;
+    const side = page % 2 ? "right" : "left";
+    sheet.insertAdjacentHTML("beforeend", `<span class="qm sj" style="${side}:-19px;top:${top}px">۩ سجدة</span>`);
+  });
 }
+// The 15 sajda ayahs of the Madinah mushaf
+const SAJDA = ["7:206","13:15","16:50","17:109","19:58","22:18","22:77","25:60","27:26","32:15","38:24","41:38","53:62","84:21","96:19"];
 function showMarks(){
   const sheet = $("sheet");
   sheet.querySelectorAll(".hl,.rib,.hov,.ring,.bmk").forEach(e => e.remove());
