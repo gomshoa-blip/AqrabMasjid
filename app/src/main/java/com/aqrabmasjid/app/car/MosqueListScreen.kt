@@ -2,6 +2,8 @@ package com.aqrabmasjid.app.car
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.text.SpannableString
 import android.text.Spanned
 import androidx.car.app.CarContext
@@ -19,9 +21,12 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import com.aqrabmasjid.app.L
 import com.aqrabmasjid.app.LocationHelper
 import com.aqrabmasjid.app.Mosque
+import com.aqrabmasjid.app.MosqueRepo
 import com.aqrabmasjid.app.GooglePlaces
 import com.aqrabmasjid.app.R
 
@@ -37,9 +42,30 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
     private var error: String? = null
     private var loading = true
     private var refreshesLeft = 2
+    private var lastAt: Pair<Double, Double>? = null    // where the list was made
+    private var retried = false
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** The list updates by itself: every 45 s, if the car moved 700 m or more, look again (only in cars that allow it). */
+    private val watch = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, 45_000)
+            if (loading || !freeRefresh()) return
+            LocationHelper.get(carContext) { loc ->
+                val old = lastAt
+                if (loc != null && (old == null || MosqueRepo.distanceKm(old.first, old.second, loc.first, loc.second) >= 0.7)) {
+                    loading = true; invalidate(); load()
+                }
+            }
+        }
+    }
 
     init {
         load()
+        lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) { handler.postDelayed(watch, 45_000) }
+            override fun onStop(owner: LifecycleOwner) { handler.removeCallbacks(watch) }
+        })
     }
 
     /** Refresh button on the car screen (the list does not change by itself while driving). */
@@ -66,10 +92,18 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
             }
             GooglePlaces.nearby(carContext, loc.first, loc.second) { list ->
                 // Mosques with no name on the map: show their street, so the rows are not all «مسجد»
+                // Weak signal for a moment, or the free map is slow: try once more by itself
+                if (list.isNullOrEmpty() && !retried) {
+                    retried = true
+                    handler.postDelayed({ load() }, 3000)
+                    return@nearby
+                }
+                retried = false
                 CarNames.addStreets(carContext, list.orEmpty()) { named ->
                     loading = false
-                    mosques = named
-                    error = if (list == null) L.t("تعذر الاتصال بالإنترنت", "No internet connection") else null
+                    if (named.isNotEmpty() || mosques == null) mosques = named   // keep the old list if this try found nothing
+                    if (list != null) lastAt = loc
+                    error = if (list == null) L.t("لم نجد المساجد الآن، قد تكون الشبكة ضعيفة – اضغط تحديث", "Could not get mosques now, the signal may be weak – tap refresh") else null
                     invalidate()
                 }
             }
