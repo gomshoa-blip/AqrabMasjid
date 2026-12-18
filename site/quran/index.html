@@ -343,6 +343,11 @@
   #nav button.on .ni{color:#fff}
   #nav button.on{background:transparent}#nav button.on small{color:var(--green)}
   #nav #bTj .ni svg circle{fill:currentColor;stroke:none}#nav #bTj.on .ni svg circle{fill:var(--gold)}
+  #tjh .card{max-height:88vh;overflow:auto}#tjh .tn{font:800 15px system-ui,sans-serif;color:var(--green);margin:6px 2px}#tjh .ta{font:500 22px/1.9 "Amiri Quran","KFGQPC Uthmanic Script HAFS","Traditional Arabic",serif;color:var(--ink);background:var(--frame);border-radius:14px;padding:8px 12px;border:1px solid var(--line)}
+  #tjh #thOn{width:100%;margin:6px 0;padding:10px;border:0;border-radius:12px;font:800 15px system-ui,sans-serif;background:var(--gold);color:#fff}
+  #tjh .r{padding:10px 4px;border-bottom:1px solid var(--line)}#tjh .r:last-child{border-bottom:0}#tjh .r b{display:flex;align-items:center;gap:10px;font:800 16px system-ui,sans-serif;color:var(--ink)}
+  #tjh .r i{flex:none;width:22px;height:22px;border-radius:7px}#tjh .r p{margin:5px 32px 0 0;font:500 15px/1.7 system-ui,sans-serif;color:var(--ink)}#tjh .r em{font-style:normal;color:var(--green);font-weight:800}
+  #tjh .tsrc{margin-top:10px;font:500 12.5px/1.6 system-ui,sans-serif;opacity:.75}
   #tjw .lg{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font:700 16px system-ui,sans-serif;color:var(--ink)}#tjw .lg:last-child{border-bottom:0}#tjw .lg i{flex:none;width:26px;height:26px;border-radius:8px}
   #nav #bHide{flex:1.25}#nav #bHide.on .sl{display:none}   /* hide / show the ayahs */
   @media(max-width:350px){#nav{gap:2px;padding-left:3px;padding-right:3px}#nav button small{font-size:11.5px}}
@@ -521,6 +526,13 @@
 <!-- Wird, stats and reminder -->
 <div id="wird" class="pw" hidden><div class="card"><div class="ph"><b>📊 وردي وإنجازي</b><button data-x aria-label="إغلاق">✕</button></div><div id="wdBody"></div></div></div>
 <!-- Tajweed colors -->
+<!-- Tajweed rules for an ayah (simple guide) -->
+<div id="tjh" class="pw" hidden><div class="card"><div class="ph"><b>🎨 أحكام التجويد</b><button data-x aria-label="إغلاق">✕</button></div>
+  <div class="tn" id="thName"></div><div class="ta" id="thAyah"></div>
+  <button class="gold" id="thOn" hidden>🎨 أظهر ألوان التجويد في المصحف</button>
+  <div class="bx" id="thL"></div>
+  <div class="tsrc">شرح مبسط لرواية حفص عن عاصم. الألوان من مصحف المدينة الملوّن (Quran Foundation). للتعلم الصحيح اقرأ على معلم مجاز.</div>
+</div></div>
 <div id="tjw" class="pw" hidden><div class="card"><div class="ph"><b>🎨 ألوان التجويد</b><button data-x aria-label="إغلاق">✕</button></div><div class="bx" id="tjL"></div></div></div>
 <!-- My note on an ayah -->
 <div id="notew" class="pw" hidden><div class="card"><div class="ph"><b id="nwT">📝 ملاحظتي</b><button data-x aria-label="إغلاق">✕</button></div>
@@ -540,6 +552,7 @@
     <button class="amr" id="amPlay"><span class="ic">▶</span><span class="tx">تلاوة هذه الآية</span></button>
     <button class="amr" id="amMic" hidden style="display:none"><span class="ic">🎤</span><span class="tx">سمّع من هذه الآية</span></button>
     <button class="amr" id="amTaf"><span class="ic">📖</span><span class="tx">التفسير</span></button>
+    <button class="amr" id="amTjw"><span class="ic">🎨</span><span class="tx">أحكام التجويد</span></button>
     <button class="amr" id="amNote"><span class="ic">📝</span><span class="tx" id="amNoteT">ملاحظتي</span></button>
   </div>
 </div></div>
@@ -1907,7 +1920,7 @@ let calmT = null;
 function showChrome(){ document.body.classList.remove("calm"); clearTimeout(calmT); calmT = setTimeout(hideChrome, 4000); }
 function hideChrome(){
   // Keep them while a window is open
-  if (!$("list").hidden || !$("opts").hidden || !$("ask").hidden || !$("amenu").hidden || !$("tafs").hidden || !$("repd").hidden || !$("wird").hidden || !$("notew").hidden || !$("notes").hidden || !$("tjw").hidden) { calmT = setTimeout(hideChrome, 3000); return; }
+  if (!$("list").hidden || !$("opts").hidden || !$("ask").hidden || !$("amenu").hidden || !$("tafs").hidden || !$("repd").hidden || !$("wird").hidden || !$("notew").hidden || !$("notes").hidden || !$("tjw").hidden || !$("tjh").hidden) { calmT = setTimeout(hideChrome, 3000); return; }
   document.body.classList.add("calm");
 }
 let tapX = 0, tapY = 0, tapAt = 0;
@@ -2403,6 +2416,26 @@ $("nwSave").onclick = () => {
 };
 $("nwDel").onclick = () => { const n = notesAll(); delete n[noteV]; store.set("qnotes", JSON.stringify(n)); $("notew").hidden = true; noteDraw(); toast("🗑 حُذفت الملاحظة"); };
 $("amNote").onclick = () => { const v = menuV; amClose(); openNote(v); };
+// ===== Tajweed rules: simple guide for each color (long press on an ayah) =====
+const TJR = [
+  ["مد لازم: ٦ حركات", "حرف مد بعده سكون ثابت. يُمد دائمًا ٦ حركات.", "الضَّالِّين"],
+  ["مد واجب متصل: ٤ أو ٥ حركات", "حرف مد بعده همزة في نفس الكلمة.", "السَّمَاء"],
+  ["مد جائز: ٢ أو ٤ أو ٦ حركات", "حرف مد بعده همزة في الكلمة التالية، أو بعده سكون عند الوقف. يجوز فيه أكثر من مقدار.", "نَسْتَعِين (عند الوقف)"],
+  ["مد طبيعي: حركتان", "يُمد بمقدار حركتين فقط.", ""],
+  ["غنة وإخفاء", "صوت يخرج من الأنف بمقدار حركتين: في النون والميم المشددتين، والإخفاء، والإدغام بغنة.", "إِنَّ"],
+  ["تفخيم", "يُنطق الحرف ممتلئًا مفخّمًا.", "رَبِّ"],
+  ["قلقلة", "حروف «قطب جد» إذا كانت ساكنة تُنطق بنبرة خفيفة.", "أَحَدْ"],
+  ["حروف لا تُنطق", "تُكتب ولا تُقرأ، مثل همزة الوصل في وسط الكلام واللام الشمسية.", "الشَّمْس"]];
+async function openTjRules(v){
+  clearTimeout(calmT);
+  $("thName").textContent = ayaName(v); $("thAyah").textContent = "…";
+  $("thOn").hidden = tjOn;
+  $("thL").innerHTML = TJR.map((r, i) => `<div class="r"><b><i style="background:${TJL[i][0]}"></i>${r[0]}</b><p>${r[1]}${r[2] ? `<br>مثال: <em>${r[2]}</em>` : ""}</p></div>`).join("");
+  $("tjh").hidden = false;
+  try { $("thAyah").textContent = "﴿" + (await ayahText(v)) + "﴾"; } catch(_) { $("thAyah").textContent = ""; }
+}
+$("amTjw").onclick = () => { const v = menuV; amClose(); openTjRules(v); };
+$("thOn").onclick = () => { $("tjh").hidden = true; if (!tjOn) tjToggle(); };
 function notesList(){
   const n = notesAll(), ks = Object.keys(n).sort((a, b) => vNum(a) - vNum(b));
   $("nlBody").innerHTML = ks.length ? ks.map(v => `<button class="nl" data-v="${v}"><b>${esc(ayaName(v))}</b><br>${esc(n[v].t.slice(0, 160))}</button>`).join("")
