@@ -430,13 +430,89 @@ private struct GoCell: View {
     }
 }
 
+/// Green half of the «أقرب مسجد» widget (18 Dec 2026): Hijri date, prayer name, adhan + iqama boxes,
+/// countdown with a gold bar that fills up, then «بعدها» with the prayer after it.
+private struct NearBlock: View {
+    let s: WidgetState
+
+    private var hijri: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ar_SA@numbers=latn")
+        f.calendar = Calendar(identifier: .islamicUmmAlQura)
+        f.dateFormat = "EEEE d MMMM"
+        return f.string(from: s.adhan)
+    }
+
+    /// Start of the bar: previous adhan (or the adhan, after it, to the iqama).
+    private var start: Date {
+        if s.phase == .after { return s.adhan }
+        if let i = s.nextIndex {
+            return i > 0 ? s.today[i - 1].adhan : s.adhan.addingTimeInterval(-6 * 3600)
+        }
+        return s.today.last?.adhan ?? s.adhan.addingTimeInterval(-6 * 3600)
+    }
+
+    private var after: String? {
+        guard let i = s.nextIndex, i + 1 < s.today.count else { return nil }
+        let t = s.today[i + 1]
+        return "بعدها: \(WidgetData.name(t)) \(PrayerCalc.fmtTime(t.adhan))"
+    }
+
+    private func cell(_ title: String, _ value: String, _ h: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Text(title).font(W.font(h * 0.075)).foregroundColor(W.cream.opacity(0.75))
+            Text(value).font(W.font(h * 0.105)).foregroundColor(.white).monospacedDigit()
+        }
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity).padding(.vertical, 2)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.2)))
+    }
+
+    var body: some View {
+        GeometryReader { g in
+            let h = g.size.height
+            let to = s.phase == .after ? s.iqama : s.adhan
+            VStack(spacing: h * 0.03) {
+                HStack {
+                    Text("الصلاة القادمة")
+                    Spacer(minLength: 4)
+                    Text(hijri)
+                }
+                .font(W.font(h * 0.075)).foregroundColor(W.gold).lineLimit(1).minimumScaleFactor(0.6)
+                Text(s.name).font(W.font(h * 0.2)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.5)
+                HStack(spacing: 6) {
+                    cell("الأذان", PrayerCalc.fmtTime(s.adhan), h)
+                    cell(s.jumuah ? "الخطبة" : "الإقامة", PrayerCalc.fmtTime(s.iqama), h)
+                }
+                VStack(spacing: 1) {
+                    Text(W.label(s)).font(W.font(h * 0.075)).foregroundColor(W.color(s).opacity(0.9))
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Counter(s: s, size: h * 0.13, framed: false)
+                    ProgressView(timerInterval: min(start, to)...max(Date(), to), countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+                        .progressViewStyle(.linear)
+                        .tint(W.gold)
+                        .environment(\.layoutDirection, .rightToLeft)
+                }
+                .padding(.horizontal, 8).padding(.vertical, 3)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.18)))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(W.gold, lineWidth: 1.5))
+                if let a = after {
+                    Text(a).font(W.font(h * 0.075)).foregroundColor(W.cream.opacity(0.75))
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                }
+            }
+            .frame(width: g.size.width, height: h)
+        }
+    }
+}
+
 struct NearView: View {
     let entry: NearEntry
     var body: some View {
         HStack(spacing: 8) {
             // Prayer half: name, adhan, «متبقي على الأذان», countdown (then to the iqama)
             Group {
-                if let s = entry.state { NextBlock(s: s, nameColor: .white) } else { NoPlace() }
+                if let s = entry.state { NearBlock(s: s) } else { NoPlace() }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Yellow-orange half (11 Dec 2026, like Android): «أقرب مسجد» on top, the app icon under it — opens the map
