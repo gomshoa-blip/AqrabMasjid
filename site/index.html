@@ -345,6 +345,17 @@
   .soonF button{font:inherit;font-weight:800;padding:6px 14px;border:0;border-radius:10px;background:#25D366;color:#fff;cursor:pointer}
   #soonOk{display:block;margin-top:6px;color:#F3D77A;font-weight:800}
   .soon [hidden]{display:none!important}
+  /* App Store / Google Play «coming soon» buttons (website only, hidden inside the apps with soonBox) */
+  .stores{display:flex;justify-content:center;gap:8px;margin:2px auto 8px;max-width:440px}
+  .stores button{flex:1;min-width:0;min-height:42px;border:1.5px solid #C9A227;border-radius:12px;background:#111;color:#fff;font:800 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px;white-space:nowrap;cursor:pointer}
+  .stores small{font:800 13px system-ui,sans-serif;color:#111;background:#F3D77A;border-radius:999px;padding:2px 9px}
+  #iosw{border:2px solid #C9A227;border-radius:18px;padding:16px;max-width:360px;width:calc(100% - 32px);direction:rtl;text-align:right;color:#111;background:#fff}
+  #iosw::backdrop{background:rgba(0,0,0,.5)}
+  #iosw .ih{display:flex;gap:10px;justify-content:flex-start;align-items:center;margin-bottom:8px;font-size:17px}
+  #iosw .ih button{border:0;background:none;font-size:20px;cursor:pointer}
+  #iosw p,#iosw li{margin:0 0 10px;line-height:1.7;font-size:16px}
+  #iosw ol{margin:0;padding:0;list-style:none}
+  #iosw a{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:6px;border-radius:14px;border:2px solid #C9A227;background:#0F6B4F;color:#fff;font:800 16px system-ui,sans-serif;text-decoration:none}
   /* Iqama button under the prayer table */
   .iqpill{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 2px;padding:10px 20px;border:1.5px solid var(--bd);border-radius:999px;background:var(--sf);color:var(--tx);font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
   .iqpill[hidden]{display:none}
@@ -893,7 +904,17 @@
 </head>
 <body>
 <span id="instTop" hidden></span>
-<div class="soon" id="soonBox"><b data-t="soonT"></b> <span data-t="soonS"></span> <a id="soonC" href="https://wa.me/966556512678" target="_blank" rel="noopener" data-t="soonC"></a><button type="button" id="soonN" class="soonN" data-t="soonN"></button><form id="soonF" class="soonF" hidden><select id="soonCC" aria-label="Country code"><option value="966">🇸🇦 +966</option><option value="971">🇦🇪 +971</option><option value="965">🇰🇼 +965</option><option value="974">🇶🇦 +974</option><option value="973">🇧🇭 +973</option><option value="968">🇴🇲 +968</option><option value="20">🇪🇬 +20</option><option value="962">🇯🇴 +962</option><option value="964">🇮🇶 +964</option><option value="967">🇾🇪 +967</option><option value="249">🇸🇩 +249</option><option value="92">🇵🇰 +92</option><option value="91">🇮🇳 +91</option><option value="880">🇧🇩 +880</option><option value="62">🇮🇩 +62</option><option value="63">🇵🇭 +63</option><option value="90">🇹🇷 +90</option><option value="44">🇬🇧 +44</option><option value="1">🇺🇸 +1</option><option value="" data-t="soonOther"></option></select><input id="soonCCx" type="tel" inputmode="numeric" placeholder="+" maxlength="4" hidden aria-label="Code"><input id="soonPh" type="tel" inputmode="numeric" dir="ltr" placeholder="5xxxxxxxx" maxlength="15" required aria-label="Phone"><button type="submit" data-t="soonSend"></button></form><span id="soonOk" hidden></span></div>
+<div class="soon" id="soonBox"><div class="stores"><button type="button" id="stApple"><span dir="ltr">App Store</span><small>قريبًا</small></button><button type="button" id="stGoogle"><span dir="ltr">Google Play</span><small>قريبًا</small></button></div><b data-t="soonT"></b> <span data-t="soonS"></span> <a id="soonC" href="https://wa.me/966556512678" target="_blank" rel="noopener" data-t="soonC"></a><button type="button" id="soonN" class="soonN" data-t="soonN"></button><form id="soonF" class="soonF" hidden><select id="soonCC" aria-label="Country code"><option value="966">🇸🇦 +966</option><option value="971">🇦🇪 +971</option><option value="965">🇰🇼 +965</option><option value="974">🇶🇦 +974</option><option value="973">🇧🇭 +973</option><option value="968">🇴🇲 +968</option><option value="20">🇪🇬 +20</option><option value="962">🇯🇴 +962</option><option value="964">🇮🇶 +964</option><option value="967">🇾🇪 +967</option><option value="249">🇸🇩 +249</option><option value="92">🇵🇰 +92</option><option value="91">🇮🇳 +91</option><option value="880">🇧🇩 +880</option><option value="62">🇮🇩 +62</option><option value="63">🇵🇭 +63</option><option value="90">🇹🇷 +90</option><option value="44">🇬🇧 +44</option><option value="1">🇺🇸 +1</option><option value="" data-t="soonOther"></option></select><input id="soonCCx" type="tel" inputmode="numeric" placeholder="+" maxlength="4" hidden aria-label="Code"><input id="soonPh" type="tel" inputmode="numeric" dir="ltr" placeholder="5xxxxxxxx" maxlength="15" required aria-label="Phone"><button type="submit" data-t="soonSend"></button></form><span id="soonOk" hidden></span></div>
+<!-- App Store button: how to try the iPhone app with TestFlight -->
+<dialog id="iosw"><div class="ih"><button type="button" id="ioswX" aria-label="إغلاق">✕</button><b>تجربة التطبيق على الآيفون</b></div>
+  <p>السلام عليكم ورحمة الله وبركاته،<br>شاركنا الأجر بتجربة التطبيق وإرسال آرائكم وأي أخطاء تلاحظونها.</p>
+  <p><b>طريقة التجربة على الآيفون:</b></p>
+  <ol>
+    <li>١. حمّل تطبيق TestFlight من متجر أبل:<a href="https://apps.apple.com/app/testflight/id899247664" target="_blank" rel="noopener">تحميل TestFlight</a></li>
+    <li>٢. افتح هذا الرابط:<a href="https://testflight.apple.com/join/RTvW8pkF" target="_blank" rel="noopener">فتح رابط التجربة</a></li>
+    <li>٣. اضغط «Accept» ثم «Install».</li>
+  </ol></dialog>
+<script>(function(){const d=document.getElementById("iosw");document.getElementById("stApple").onclick=()=>{d.showModal();try{track("store_btn",{store:"apple"})}catch(_){}};document.getElementById("ioswX").onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};document.getElementById("stGoogle").onclick=()=>{try{toast("قريبًا على Google Play إن شاء الله");track("store_btn",{store:"google"})}catch(_){}}})()</script>
 <script>/* Inside the iPhone/Android app: no "coming to the stores" banner */if(/AqrabMasjid|; wv\)/.test(navigator.userAgent))document.getElementById("soonBox").style.display="none"</script>
 <!-- Part 1: in the car -->
 <div class="carPanel" id="carSection"><div class="wrap2">
