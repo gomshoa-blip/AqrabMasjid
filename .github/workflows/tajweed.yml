@@ -1,0 +1,21 @@
+name: Tajweed data
+on:
+  workflow_dispatch:
+  push:
+    branches: [tajweed-rules]
+    paths: [tools/tajweed/**, .github/workflows/tajweed.yml]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/tajweed/fetch.py
+        env:
+          QF_CLIENT_ID: ${{ secrets.QF_CLIENT_ID }}
+          QF_CLIENT_SECRET: ${{ secrets.QF_CLIENT_SECRET }}
+      - run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add site/quran/tajweed.json
+          git diff --cached --quiet || { git commit -m "Tajweed data from Quran Foundation"; git push; }

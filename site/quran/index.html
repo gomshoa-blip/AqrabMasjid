@@ -347,7 +347,7 @@
   #tjh #thOn{width:100%;margin:6px 0;padding:10px;border:0;border-radius:12px;font:800 15px system-ui,sans-serif;background:var(--gold);color:#fff}
   #tjh .r{padding:10px 4px;border-bottom:1px solid var(--line)}#tjh .r:last-child{border-bottom:0}#tjh .r b{display:flex;align-items:center;gap:10px;font:800 16px system-ui,sans-serif;color:var(--ink)}
   #tjh .r i{flex:none;width:22px;height:22px;border-radius:7px}#tjh .r p{margin:5px 32px 0 0;font:500 15px/1.7 system-ui,sans-serif;color:var(--ink)}#tjh .r em{font-style:normal;color:var(--green);font-weight:800}
-  #tjh .tsrc{margin-top:10px;font:500 12.5px/1.6 system-ui,sans-serif;opacity:.75}
+  #tjh .w{font:500 19px "Amiri Quran","KFGQPC Uthmanic Script HAFS",serif;color:var(--green)}#tjh .tsrc{margin-top:10px;font:500 12.5px/1.6 system-ui,sans-serif;opacity:.75}
   #tjw .lg{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font:700 16px system-ui,sans-serif;color:var(--ink)}#tjw .lg:last-child{border-bottom:0}#tjw .lg i{flex:none;width:26px;height:26px;border-radius:8px}
   #nav #bHide{flex:1.25}#nav #bHide.on .sl{display:none}   /* hide / show the ayahs */
   @media(max-width:350px){#nav{gap:2px;padding-left:3px;padding-right:3px}#nav button small{font-size:11.5px}}
@@ -530,6 +530,8 @@
 <div id="tjh" class="pw" hidden><div class="card"><div class="ph"><b>🎨 أحكام التجويد</b><button data-x aria-label="إغلاق">✕</button></div>
   <div class="tn" id="thName"></div><div class="ta" id="thAyah"></div>
   <button class="gold" id="thOn" hidden>🎨 أظهر ألوان التجويد في المصحف</button>
+  <div class="bx" id="thA"></div>
+  <div class="tn">شرح الألوان</div>
   <div class="bx" id="thL"></div>
   <div class="tsrc">شرح مبسط لرواية حفص عن عاصم. الألوان من مصحف المدينة الملوّن (Quran Foundation). للتعلم الصحيح اقرأ على معلم مجاز.</div>
 </div></div>
@@ -2426,7 +2428,26 @@ const TJR = [
   ["تفخيم", "يُنطق الحرف ممتلئًا مفخّمًا.", "رَبِّ"],
   ["قلقلة", "حروف «قطب جد» إذا كانت ساكنة تُنطق بنبرة خفيفة.", "أَحَدْ"],
   ["حروف لا تُنطق", "تُكتب ولا تُقرأ، مثل همزة الوصل في وسط الكلام واللام الشمسية.", "الشَّمْس"]];
+// Rules of each ayah: tajweed.json, built from the Quran Foundation API (tools/tajweed). [name, short note, color number in TJL]
+const TJC2 = {ham_wasl:["همزة وصل","لا تُنطق في وسط الكلام",7], slnt:["حرف لا يُنطق","",7], laam_shamsiyah:["لام شمسية","لا تُنطق، ويُشدّد الحرف بعدها",7],
+  madda_normal:["مد حركتان","",3], madda_permissible:["مد جائز","٢ أو ٤ أو ٦ حركات",2], madda_necessary:["مد لازم","٦ حركات",0], madda_obligatory:["مد واجب متصل","٤ أو ٥ حركات",1],
+  qalaqah:["قلقلة","نبرة خفيفة على الحرف الساكن",6], ikhafa:["إخفاء","النون الساكنة أو التنوين تُخفى مع غنة",4], ikhafa_shafawi:["إخفاء شفوي","الميم الساكنة قبل الباء، مع غنة",4],
+  idgham_shafawi:["إدغام شفوي","ميم ساكنة في ميم، مع غنة",4], iqlab:["إقلاب","النون الساكنة أو التنوين تُقلب ميمًا قبل الباء",4], idgham_ghunnah:["إدغام بغنة","في حروف «ينمو»",4],
+  idgham_wo_ghunnah:["إدغام بلا غنة","في اللام والراء",7], idgham_mutajanisayn:["إدغام متجانسين","",7], idgham_mutaqaribayn:["إدغام متقاربين","",7], ghunnah:["غنة","النون والميم المشددتان: حركتان",4]};
+let TJD = null;
+async function tjData(){ if (!TJD) { const r = await fetch("/quran/tajweed.json"); if (!r.ok) throw 0; TJD = await r.json(); } return TJD; }
+async function tjAyah(v){
+  $("thA").innerHTML = "⏳ …";
+  try {
+    const list = (await tjData())[v] || [], g = {};
+    list.forEach(([c, w]) => { (g[c] = g[c] || []).includes(w) || g[c].push(w); });
+    const h = Object.keys(g).map(c => { const [n, t, i] = TJC2[c] || [c, "", 7];
+      return `<div class="r"><b><i style="background:${TJL[i][0]}"></i>${n}</b><p>${t ? t + "<br>" : ""}<span class="w">${g[c].join("، ")}</span></p></div>`; }).join("");
+    if ($("tjh").dataset.v === v) $("thA").innerHTML = h || "لا توجد أحكام ملوّنة في هذه الآية.";
+  } catch(_) { if ($("tjh").dataset.v === v) $("thA").innerHTML = ""; }
+}
 async function openTjRules(v){
+  $("tjh").dataset.v = v; tjAyah(v);
   clearTimeout(calmT);
   $("thName").textContent = ayaName(v); $("thAyah").textContent = "…";
   $("thOn").hidden = tjOn;
