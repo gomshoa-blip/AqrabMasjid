@@ -139,6 +139,11 @@ struct AdhkarView: View {
     let tab: Int
     @State private var left: [Int: Int] = [:]
     @State private var player: AVPlayer?
+    @State private var playing = false
+    @State private var cur: Double = 0
+    @State private var dur: Double = 0
+    @State private var dragging = false
+    private let clock = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
     private static let titles = ["أذكار الصباح", "أذكار المساء", "أذكار بعد الصلاة", "دعاء الركوب", "أذكار النوم"]
     /// Recordings: morning / evening (IslamHouse, full recordings), after prayer and riding (Hisn Al-Muslim)
     private static let audio = ["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlSba7.mp3",
@@ -150,15 +155,42 @@ struct AdhkarView: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 10) {
-                    Button {
-                        if let p = player { p.pause(); player = nil } else { listen() }
-                    } label: {
-                        Text(player == nil ? "استمع للأذكار" : "إيقاف الاستماع").font(.clear(19))
-                            .foregroundColor(player == nil ? .royalGreen : .royalCream)
-                            .frame(maxWidth: .infinity, minHeight: 54)
-                            .background(player == nil ? AnyView(LinearGradient(colors: [Color(red: 1, green: 0.96, blue: 0.82), Color(red: 0.96, green: 0.84, blue: 0.49), Color(red: 0.89, green: 0.71, blue: 0.29)], startPoint: .top, endPoint: .bottom)) : AnyView(Color.royalGreen))
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold, lineWidth: 1.5))
+                    if player == nil {
+                        Button { listen() } label: {
+                            Label("استمع للأذكار", systemImage: "play.fill").font(.clear(19))
+                                .foregroundColor(.royalGreen)
+                                .frame(maxWidth: .infinity, minHeight: 54)
+                                .background(LinearGradient(colors: [Color(red: 1, green: 0.96, blue: 0.82), Color(red: 0.96, green: 0.84, blue: 0.49), Color(red: 0.89, green: 0.71, blue: 0.29)], startPoint: .top, endPoint: .bottom))
+                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold, lineWidth: 1.5))
+                        }
+                    } else {
+                        // Player: play/pause, seek with time, stop
+                        HStack(spacing: 10) {
+                            Button { if playing { player?.pause() } else { player?.play() }; playing.toggle() } label: {
+                                Image(systemName: playing ? "pause.fill" : "play.fill").font(.system(size: 22, weight: .bold))
+                                    .foregroundColor(.royalGreen).frame(width: 52, height: 52)
+                                    .background(Circle().fill(LinearGradient(colors: [Color(red: 1, green: 0.96, blue: 0.82), Color(red: 0.89, green: 0.71, blue: 0.29)], startPoint: .top, endPoint: .bottom)))
+                            }.accessibilityLabel(playing ? "إيقاف مؤقت" : "تشغيل")
+                            VStack(spacing: 2) {
+                                Slider(value: $cur, in: 0...max(dur, 1), onEditingChanged: { e in
+                                    dragging = e
+                                    if !e { player?.seek(to: CMTime(seconds: cur, preferredTimescale: 600)) } })
+                                    .tint(Color.brandGold)
+                                HStack { Text(Self.fmt(cur)); Spacer(); Text(dur > 0 ? Self.fmt(dur) : "--:--") }
+                                    .font(.clear(14)).foregroundColor(.royalCream)
+                            }
+                            Button { stop() } label: {
+                                Image(systemName: "stop.fill").font(.system(size: 18, weight: .bold))
+                                    .foregroundColor(.royalCream).frame(width: 44, height: 44)
+                                    .background(Circle().fill(Color.royalCream.opacity(0.15)))
+                                    .overlay(Circle().stroke(Color.royalCream.opacity(0.4), lineWidth: 1))
+                            }.accessibilityLabel("إيقاف")
+                        }
+                        .padding(10)
+                        .background(Color.royalGreen)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.brandGold, lineWidth: 1.5))
                     }
                     ForEach(Array(list.enumerated()), id: \.offset) { i, d in
                         let n = left[i] ?? d.count
@@ -181,12 +213,17 @@ struct AdhkarView: View {
             }
             .background(Color.brandBg.ignoresSafeArea())
             .navigationTitle(Self.titles[min(max(tab, 0), 4)]).navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { player?.pause(); player = nil; dismiss() } label: { Image(systemName: "xmark.circle.fill") } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { stop(); dismiss() } label: { Image(systemName: "xmark.circle.fill") } } }
             .onAppear { if tab == 3, player == nil { listen() } }   // riding dua plays at once
             .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { n in
-                if let it = n.object as? AVPlayerItem, it === player?.currentItem { player = nil }
+                if let it = n.object as? AVPlayerItem, it === player?.currentItem { stop() }
             }
-            .onDisappear { player?.pause(); player = nil }
+            .onReceive(clock) { _ in
+                guard let it = player?.currentItem, !dragging else { return }
+                cur = it.currentTime().seconds.isFinite ? it.currentTime().seconds : 0
+                let d = it.duration.seconds; if d.isFinite, d > 0 { dur = d }
+            }
+            .onDisappear { stop() }
         }
         .environment(\.layoutDirection, .rightToLeft)
     }
@@ -194,7 +231,14 @@ struct AdhkarView: View {
     private func listen() {
         guard let u = URL(string: Self.audio[min(max(tab, 0), 4)]) else { return }
         try? AVAudioSession.sharedInstance().setCategory(.playback); try? AVAudioSession.sharedInstance().setActive(true)
-        let p = AVPlayer(url: u); player = p; p.play()
+        let p = AVPlayer(url: u); cur = 0; dur = 0; player = p; p.play(); playing = true
+    }
+
+    private func stop() { player?.pause(); player = nil; playing = false; cur = 0; dur = 0 }
+
+    private static func fmt(_ t: Double) -> String {
+        guard t.isFinite, t >= 0 else { return "0:00" }
+        return String(format: "%d:%02d", Int(t) / 60, Int(t) % 60)
     }
 }
 
