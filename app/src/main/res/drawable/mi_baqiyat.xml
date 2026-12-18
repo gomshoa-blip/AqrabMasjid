@@ -2,16 +2,32 @@
 <!-- Made by tools/icons/menu_icons.py: do not edit by hand -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="38dp" android:height="38dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillType="evenOdd" android:pathData="M14.22,32.80a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM9.88,29.13a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM7.31,24.29a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM6.84,18.94a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM8.55,13.81a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM12.21,9.57a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM17.32,6.81a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM23.18,5.90a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM29.02,6.96a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM34.03,9.85a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM37.55,14.18a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM39.10,19.36a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM38.47,24.70a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM35.74,29.47a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM31.28,33.02a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM25.70,34.89a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0zM19.74,34.81a2.55,2.55 0 1 0 5.10,0a2.55,2.55 0 1 0 -5.10,0z">
+    <path android:fillType="evenOdd" android:pathData="M8.36,26.53a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM4.75,23.09a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM2.97,18.60a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM3.33,13.83a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM5.77,9.61a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM9.87,6.66a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM14.91,5.51a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM20.03,6.34a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM24.34,9.01a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM27.10,13.07a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM27.82,17.80a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM26.39,22.40a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM23.05,26.06a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM18.37,28.16a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0zM13.18,28.33a2.15,2.15 0 1 0 4.30,0a2.15,2.15 0 1 0 -4.30,0z">
         <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
             android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
     </path>
-    <path android:fillType="evenOdd" android:pathData="M16.53,36.24a2.3,2.3 0 1 0 4.60,0a2.3,2.3 0 1 0 -4.60,0z">
+    <path android:fillType="evenOdd" android:pathData="M10.37,29.56a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0z">
         <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
             android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
     </path>
-    <path android:fillType="evenOdd" android:pathData="M17.43,39.24h2.8l2.2,7.4q-3.6,1.4 -7.2,0z">
+    <path android:fillType="evenOdd" android:pathData="M11.12,32.06h2.4l1.9,6.2q-3.1,1.2 -6.2,0z">
         <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+    <path android:fillType="evenOdd" android:pathData="M37.5,21h0.0a4.5,4.5 0 0 1 4.5,4.5v5.0a4.5,4.5 0 0 1 -4.5,4.5h-0.0a4.5,4.5 0 0 1 -4.5,-4.5v-5.0a4.5,4.5 0 0 1 4.5,-4.5z">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+    <path android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M30.500,30.500a7,7 0 0 0 14,0">
+        <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+    <path android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M37.500,37.500V42.500">
+        <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
+            android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
+    </path>
+    <path android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M33,43.500H42">
+        <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"
             android:startColor="#FFFFF1B8" android:centerColor="#FFF6D65E" android:endColor="#FFE5B321" /></aapt:attr>
     </path>
 </vector>

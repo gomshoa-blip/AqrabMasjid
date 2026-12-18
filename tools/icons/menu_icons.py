@@ -18,13 +18,16 @@ def radio():
             ("f", circ(16.5, 29.2, 6.6) + circ(16.5, 29.2, 2.7)), ("f", rrect(35.2, 21.6, 1.8, 4.8, .9))]
 
 def beads():
-    n, out = 17, ""
+    """Prayer beads (small, top left) and a microphone (bottom right): count dhikr by voice."""
+    n, out, cx, cy, rx, ry = 15, "", 17.5, 17, 12.5, 11.5
     for i in range(n):
         a = math.radians(112 + 360 * (i + .5) / n)
-        out += circ(25.5 + 16.2 * math.cos(a), 20.5 + 14.6 * math.sin(a), 2.55)
-    a = math.radians(112); x, y = 25.5 + 16.2 * math.cos(a), 20.5 + 14.6 * math.sin(a)
-    return [("f", out), ("f", circ(x - .6, y + 2.2, 2.3)),
-            ("f", f"M{x-2:.2f},{y+5.2:.2f}h2.8l2.2,7.4q-3.6,1.4 -7.2,0z")]
+        out += circ(cx + rx * math.cos(a), cy + ry * math.sin(a), 2.15)
+    a = math.radians(112); x, y = cx + rx * math.cos(a), cy + ry * math.sin(a)
+    return [("f", out), ("f", circ(x - .5, y + 1.9, 1.95)),
+            ("f", f"M{x-1.7:.2f},{y+4.4:.2f}h2.4l1.9,6.2q-3.1,1.2 -6.2,0z"),
+            ("f", rrect(33, 21, 9, 14, 4.5)), ("s", "M30.500,30.500a7,7 0 0 0 14,0", 2.4),
+            ("s", "M37.500,37.500V42.500", 2.4), ("s", "M33,43.500H42", 2.4)]
 
 def book():
     l = "M23,13C18.500,8.500 13,7.500 8.500,7.500V31.500C14,31.500 19,33 23,36.800z"
