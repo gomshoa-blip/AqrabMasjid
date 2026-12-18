@@ -1,3 +1,4 @@
+# Run again: push a change here.
 # Builds site/quran/tajweed.json: the tajweed rules of each ayah, from the Quran Foundation API.
 # Run by GitHub Actions (tajweed.yml). Needs QF_CLIENT_ID and QF_CLIENT_SECRET.
 import base64, json, os, re, sys, time, urllib.parse, urllib.request
