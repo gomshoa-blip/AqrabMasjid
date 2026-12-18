@@ -2,20 +2,29 @@
 # Builds site/quran/tajweed.json: the tajweed rules of each ayah, from the Quran Foundation API.
 # Run by GitHub Actions (tajweed.yml). Needs QF_CLIENT_ID and QF_CLIENT_SECRET.
 import base64, json, os, re, sys, time, urllib.parse, urllib.request
-ID, SEC = os.environ["QF_CLIENT_ID"], os.environ["QF_CLIENT_SECRET"]
+ID, SEC = os.environ["QF_CLIENT_ID"].strip(), os.environ["QF_CLIENT_SECRET"].strip()
+API = "https://apis.quran.foundation"
 UA = {"User-Agent": "AqrabMasjid/1.0"}
 def token():
-    for scope in ("content.quran.read", "content"):
-        req = urllib.request.Request("https://oauth2.quran.foundation/oauth2/token",
-            data=urllib.parse.urlencode({"grant_type": "client_credentials", "scope": scope}).encode(),
-            headers={**UA, "Content-Type": "application/x-www-form-urlencoded",
-                     "Authorization": "Basic " + base64.b64encode(f"{ID}:{SEC}".encode()).decode()})
-        try: return json.load(urllib.request.urlopen(req, timeout=30))["access_token"]
-        except urllib.error.HTTPError as e: print("token", scope, e.code, e.read()[:200])
-    sys.exit("no token")
+    # Production first, then prelive (new keys may be test keys). Basic auth, then secret in the body.
+    global API
+    for env, auth_url, api in (("prod", "https://oauth2.quran.foundation", "https://apis.quran.foundation"),
+                               ("prelive", "https://prelive-oauth2.quran.foundation", "https://apis-prelive.quran.foundation")):
+        for scope in ("content.quran.read", "content"):
+            for basic in (True, False):
+                body = {"grant_type": "client_credentials", "scope": scope}
+                h = {**UA, "Content-Type": "application/x-www-form-urlencoded"}
+                if basic: h["Authorization"] = "Basic " + base64.b64encode(f"{ID}:{SEC}".encode()).decode()
+                else: body.update(client_id=ID, client_secret=SEC)
+                req = urllib.request.Request(auth_url + "/oauth2/token", data=urllib.parse.urlencode(body).encode(), headers=h)
+                try:
+                    t = json.load(urllib.request.urlopen(req, timeout=30))["access_token"]; API = api
+                    print("token ok:", env, scope, "basic" if basic else "body"); return t
+                except Exception as e: print("token", env, scope, basic, getattr(e, "code", e))
+    print("id length", len(ID), "secret length", len(SEC)); sys.exit("no token")
 TOK = token()
 def get(ch):
-    url = f"https://apis.quran.foundation/content/api/v4/quran/verses/uthmani_tajweed?chapter_number={ch}"
+    url = f"{API}/content/api/v4/quran/verses/uthmani_tajweed?chapter_number={ch}"
     for i in range(4):
         try:
             req = urllib.request.Request(url, headers={**UA, "x-auth-token": TOK, "x-client-id": ID})
