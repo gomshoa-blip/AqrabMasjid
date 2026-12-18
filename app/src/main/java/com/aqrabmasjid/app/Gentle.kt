@@ -75,6 +75,10 @@ object Gentle {
     /** Night prayer (قيام الليل): 0 = start of the last third, else minutes before Fajr. */
     fun thirdMin(c: Context) = sp(c).getInt("g_third_min", 0)
     fun setThirdMin(c: Context, m: Int) { sp(c).edit().putInt("g_third_min", m).apply(); schedule(c) }
+    // Friday and adhkar alerts (off by default)
+    fun xOn(c: Context, k: String) = sp(c).getBoolean("g_$k", false)
+    fun xMin(c: Context, k: String) = sp(c).getInt("g_${k}_min", when (k) { "kahf" -> 9; "jum" -> 60; else -> 30 })
+    fun setXMin(c: Context, k: String, m: Int) { sp(c).edit().putInt("g_${k}_min", m).apply(); schedule(c) }
     fun set(c: Context, key: String, on: Boolean) { sp(c).edit().putBoolean(key, on).apply(); schedule(c) }
     /** Daily Quran wird reminder (set from the mushaf page). */
     fun wirdOn(c: Context) = sp(c).getBoolean("g_wird", false)
@@ -91,7 +95,8 @@ object Gentle {
         val am = app.getSystemService(AlarmManager::class.java)
         val now = System.currentTimeMillis()
         val pd = pi(app, "daily", 120); val pu = pi(app, "duha", 121); val pf = pi(app, "frihour", 122); val pt = pi(app, "third", 123); val pw = pi(app, "wird", 124)
-        listOf(pd, pu, pf, pt, pw).forEach { am.cancel(it) }
+        val pk = pi(app, "kahf", 125); val pj = pi(app, "jum", 126); val ps = pi(app, "sabah", 127); val pm = pi(app, "masa", 128)
+        listOf(pd, pu, pf, pt, pw, pk, pj, ps, pm).forEach { am.cancel(it) }
         fun at(t: Long, p: PendingIntent) = am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p)
         if (dailyOn(app)) {
             val (h, m) = dailyTime(app).split(":").map { it.toIntOrNull() ?: 10 }
@@ -114,6 +119,18 @@ object Gentle {
             val t = listOf(0L, day).map { PrayerCalc.sunrise(app, lat, lng, now + it) + duhaMin(app) * MIN }.firstOrNull { it > now + 2_000 }
             if (t != null) at(t, pu)
         }
+        fun isFri(ms: Long) = Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+        fun adhan(ms: Long, p: Prayer) = PrayerCalc.day(app, lat, lng, ms).list.first { it.prayer == p }.adhan
+        // Surat Al-Kahf: Friday at the user's hour (9 AM by default)
+        if (xOn(app, "kahf")) for (d in 0..7) { val ms = now + d * day; if (!isFri(ms)) continue
+            val t = Calendar.getInstance().apply { timeInMillis = ms; set(Calendar.HOUR_OF_DAY, xMin(app, "kahf")); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
+            if (t > now + 2_000) { at(t, pk); break } }
+        // Go early to Friday prayer: minutes before the Friday adhan
+        if (xOn(app, "jum")) for (d in 0..7) { val ms = now + d * day; if (!isFri(ms)) continue
+            val t = adhan(ms, Prayer.DHUHR) - xMin(app, "jum") * MIN; if (t > now + 2_000) { at(t, pj); break } }
+        // Morning adhkar after Fajr, evening adhkar after Asr
+        if (xOn(app, "sabah")) listOf(0L, day).map { adhan(now + it, Prayer.FAJR) + xMin(app, "sabah") * MIN }.firstOrNull { it > now + 2_000 }?.let { at(it, ps) }
+        if (xOn(app, "masa")) listOf(0L, day).map { adhan(now + it, Prayer.ASR) + xMin(app, "masa") * MIN }.firstOrNull { it > now + 2_000 }?.let { at(it, pm) }
         // Last hour of Friday: one hour before Maghrib
         if (friHourOn(app)) {
             for (d in 0..7) {
@@ -152,6 +169,13 @@ object Gentle {
             "wird" -> L.t("📖 وردك اليومي من القرآن", "📖 Your daily Quran reading") to
                 L.t("«اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه» رواه مسلم",
                     "“Read the Quran, for it will come on the Day of Resurrection as an intercessor for its companions.” (Muslim)")
+            "kahf" -> L.t("📖 سورة الكهف يوم الجمعة", "📖 Surat Al-Kahf on Friday") to
+                L.t("«من قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين» رواه الحاكم والبيهقي وصححه الألباني",
+                    "“Whoever reads Surat Al-Kahf on Friday, a light will shine for him between the two Fridays.” (Al-Hakim, Al-Bayhaqi; graded authentic by Al-Albani)")
+            "jum" -> L.t("🕌 صلاة الجمعة بعد ${xMin(c, "jum")} دقيقة", "🕌 Friday prayer in ${xMin(c, "jum")} min") to
+                L.t("بكّر إلى صلاة الجمعة. اضغط لأقرب جامع", "Go early to the Friday prayer. Tap for the nearest mosque")
+            "sabah" -> L.t("🌅 أذكار الصباح", "🌅 Morning adhkar") to L.t("اضغط لفتح أذكار الصباح", "Tap to open the morning adhkar")
+            "masa" -> L.t("🌇 أذكار المساء", "🌇 Evening adhkar") to L.t("اضغط لفتح أذكار المساء", "Tap to open the evening adhkar")
             else -> L.t("🌿 تذكير لطيف", "🌿 A gentle reminder") to (text(it) + "\n" + source(it))
         }
         Alerts.createChannel(c)
@@ -167,7 +191,7 @@ object Gentle {
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .setTimeoutAfter(if (kind == "frihour") 60 * MIN else 3 * 60 * MIN)
             .build()
-        val id = when (kind) { "duha" -> 341; "frihour" -> 342; "third" -> 343; "wird" -> 344; else -> 340 }
+        val id = when (kind) { "kahf" -> 345; "jum" -> 346; "sabah" -> 347; "masa" -> 348; "duha" -> 341; "frihour" -> 342; "third" -> 343; "wird" -> 344; else -> 340 }
         try { NotificationManagerCompat.from(c).notify(id, n) } catch (_: SecurityException) {}
     }
 }

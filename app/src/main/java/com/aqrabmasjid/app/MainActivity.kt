@@ -2907,6 +2907,18 @@ class MainActivity : Activity() {
                 minPick(L.t("وقت تنبيه قيام الليل", "Night prayer alert time"), 0, 30, Gentle.thirdMin(this) / 10, { nightLbl(it * 10) }) {
                     Gentle.setThirdMin(this, it * 10); refresh() } },
             suhoorRow,
+            one(R.drawable.s7_adhan, L.t("سورة الكهف (الجمعة)", "Surat Al-Kahf (Friday)"), { Gentle.xOn(this, "kahf") }, { Gentle.set(this, "g_kahf", it) },
+                { val h = Gentle.xMin(this, "kahf"); val hh = if (h > 12) h - 12 else h; L.t("الجمعة الساعة $hh ${if (h < 12) "ص" else "م"}", "Friday at $hh ${if (h < 12) "AM" else "PM"}") }) { refresh ->
+                minPick(L.t("الجمعة: الساعة كم؟", "Friday: what hour?"), 6, 20, Gentle.xMin(this, "kahf"), null) { Gentle.setXMin(this, "kahf", it); refresh() } },
+            one(R.drawable.s7_adhan, L.t("التبكير لصلاة الجمعة", "Go early to Friday prayer"), { Gentle.xOn(this, "jum") }, { Gentle.set(this, "g_jum", it) },
+                { L.t("قبل الأذان ${Gentle.xMin(this, "jum")} د", "${Gentle.xMin(this, "jum")} min before adhan") }) { refresh ->
+                minPick(L.t("قبل أذان الجمعة بكم دقيقة؟", "How many minutes before the Friday adhan?"), 15, 240, Gentle.xMin(this, "jum"), null) { Gentle.setXMin(this, "jum", it); refresh() } },
+            one(R.drawable.s7_fajr, L.t("أذكار الصباح", "Morning adhkar"), { Gentle.xOn(this, "sabah") }, { Gentle.set(this, "g_sabah", it) },
+                { L.t("بعد أذان الفجر ${Gentle.xMin(this, "sabah")} د", "${Gentle.xMin(this, "sabah")} min after Fajr") }) { refresh ->
+                minPick(L.t("بعد أذان الفجر بكم دقيقة؟", "How many minutes after Fajr?"), 5, 180, Gentle.xMin(this, "sabah"), null) { Gentle.setXMin(this, "sabah", it); refresh() } },
+            one(R.drawable.s7_asr, L.t("أذكار المساء", "Evening adhkar"), { Gentle.xOn(this, "masa") }, { Gentle.set(this, "g_masa", it) },
+                { L.t("بعد أذان العصر ${Gentle.xMin(this, "masa")} د", "${Gentle.xMin(this, "masa")} min after Asr") }) { refresh ->
+                minPick(L.t("بعد أذان العصر بكم دقيقة؟", "How many minutes after Asr?"), 5, 120, Gentle.xMin(this, "masa"), null) { Gentle.setXMin(this, "masa", it); refresh() } },
             ui.row(R.drawable.s7_count, L.t("الساعة الذكية", "Smart watch"),
                 ui.sub(L.t("وتثبيت العداد في الأعلى", "And keep the countdown on top"))) { startActivity(AlertsActivity.intent(this)) }), 0)
         // 4) Calculation method and minutes, iqama time

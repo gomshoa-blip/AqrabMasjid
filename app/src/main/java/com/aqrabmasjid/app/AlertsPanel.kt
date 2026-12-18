@@ -39,6 +39,11 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
     private val hero = dark()
     private val path = dark()
     private val gen = white()
+    private val cdBox = white()
+    /** The 5 prayers one by one: shown only when «same for all prayers» is No. */
+    private val each = LinearLayout(a).apply { orientation = VERTICAL }
+    private fun sp() = a.getSharedPreferences("aqrab", Context.MODE_PRIVATE)
+    private fun allSame(k: String) = sp().getBoolean(k, true)
     private val bell = ui.icon(R.drawable.s7_bell).apply {
         background = GradientDrawable().apply { setColor(0x1FFFFFFF); cornerRadius = dp(13).toFloat() } }
     private val nextTv = ui.text("", 13.5f, Color.parseColor("#CFE3D9"), false)
@@ -61,9 +66,11 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         orientation = VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
         addView(hero, LP(-1, -2)); addView(body, LP(-1, -2))
         path.addView(skyBox, LP(-1, -2))
-        body.addView(ui.head(L.t("تنبيهات عامة لكل الصلوات", "For all prayers"))); body.addView(gen, LP(-1, -2))
-        body.addView(ui.head(L.t("تنبيهات كل صلاة", "For each prayer"))); body.addView(path, LP(-1, -2))
-        body.addView(day, LP(-1, -2).also { it.topMargin = dp(12) })
+        body.addView(ui.head(L.t("العد التنازلي", "Countdown"))); body.addView(cdBox, LP(-1, -2))
+        body.addView(ui.head(L.t("التنبيهات", "Alerts"))); body.addView(gen, LP(-1, -2))
+        body.addView(each, LP(-1, -2))
+        each.addView(ui.head(L.t("تنبيهات كل صلاة", "For each prayer"))); each.addView(path, LP(-1, -2))
+        each.addView(day, LP(-1, -2).also { it.topMargin = dp(12) })
         build()
     }
 
@@ -111,14 +118,48 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
             }, LP(-2, -2).also { it.marginStart = dp(8) })
         })
         body.visibility = if (on) View.VISIBLE else View.GONE
-        if (on) { drawGen(); drawTabs(p, l); drawDay(p, l) }
+        if (on) { drawCd(p, l); drawGen(p); val al = allSame("alAll"); each.visibility = if (al) View.GONE else View.VISIBLE
+            if (!al) { drawTabs(p, l); drawDay(p, l) } }
         live()
     }
 
     /** General alerts: one switch, minutes and sound for the 5 prayers together. */
-    private fun drawGen() {
+    /** «Same for all prayers?» Yes / No. Yes copies prayer p to the other 4. */
+    private fun yesNo(key: String, p: Prayer, copy: (Prayer) -> Unit) = LinearLayout(a).apply {
+        orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(56)
+        addView(ui.title(L.t("طبّقه على كل الصلوات", "Same for all prayers")), LP(0, -2, 1f))
+        val cur = if (allSame(key)) "1" else "0"
+        addView(ui.seg(listOf(Triple("1", L.t("نعم", "Yes"), 0), Triple("0", L.t("لا", "No"), 0)), cur) { v ->
+            sp().edit().putBoolean(key, v == "1").apply()
+            if (v == "1") Prayer.values().filter { it != p }.forEach(copy)
+            undo = null; changed() }.also { it.layoutParams = LP(dp(150), -2) })
+    }
+
+    /** Countdown to the next prayer (60 min by default): one row for all, or one row per prayer. */
+    private fun drawCd(p: Prayer, l: List<PrayerTime>?) {
+        cdBox.removeAllViews(); val all = Prayer.values()
+        fun row(qs: List<Prayer>, ic: Int, label: String) {
+            val n = qs.count { Prefs.cdOn(a, it) }; val on = n > 0; val m = qs.map { Prefs.cdMin(a, it) }.distinct()
+            val r = LinearLayout(a).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(64) }
+            r.addView(dot(ic, on, false), LP(dp(34), dp(34)).also { it.marginEnd = dp(8) })
+            r.addView(LinearLayout(a).apply { orientation = VERTICAL
+                addView(LinearLayout(a).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    addView(ui.title(label).apply { maxLines = 1 })
+                    if (qs.size > 1 && n in 1 until qs.size) addView(ui.text(L.t("$n من ${qs.size}", "$n of ${qs.size}"), 13f, a.getColor(R.color.set_muted), false), LP(-2, -2).also { it.marginStart = dp(7) }) })
+                addView(ui.link(if (m.size == 1) L.t("يبدأ قبل الأذان بـ ${m[0]} د", "Starts ${m[0]} min before adhan") else L.t("مختلف", "Mixed"), on, label) { countDialog(qs) }, LP(-2, -2))
+            }, LP(0, -2, 1f))
+            r.addView(ui.switch(n == qs.size, label) { v -> qs.forEach { Prefs.setCdOn(a, it, v) }; changed() }, LP(-2, -2).also { it.marginStart = dp(6) })
+            cdBox.addView(r, LP(-1, -2))
+        }
+        val same = allSame("cdAll")
+        if (same) row(all.toList(), R.drawable.s7_count, L.t("العد التنازلي للصلاة القادمة", "Countdown to the next prayer"))
+        cdBox.addView(yesNo("cdAll", p) { q -> Prefs.setCdOn(a, q, Prefs.cdOn(a, p)); Prefs.setCdMin(a, q, Prefs.cdMin(a, p)) }, LP(-1, -2))
+        if (!same) all.forEachIndexed { i, q -> row(listOf(q), ring[i], l?.firstOrNull { it.prayer == q }?.pname ?: q.ar) }
+    }
+
+    private fun drawGen(p: Prayer) {
         gen.removeAllViews(); val all = Prayer.values()
-        for ((s0, label, ic) in kinds) { val s = s0 ?: continue
+        if (allSame("alAll")) for ((s0, label, ic) in kinds) { val s = s0 ?: continue
             val n = all.count { Prefs.alOn(a, s, it) }; val on = n > 0
             val row = LinearLayout(a).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(64) }
             row.addView(dot(ic, on, s == Sec.ADHAN), LP(dp(34), dp(34)).also { it.marginEnd = dp(8) })
@@ -139,6 +180,8 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 LP(-2, -2).also { it.marginStart = dp(6) })
             gen.addView(row, LP(-1, -2))
         }
+        gen.addView(yesNo("alAll", p) { q -> for (s in Sec.values()) { Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p))
+            if (s == Sec.PRE || (s == Sec.AFTER && Prefs.alMin(a, s, p) < minutes(Sec.IQAMA, q))) Prefs.setAlMin(a, s, q, Prefs.alMin(a, s, p)) } }, LP(-1, -2))
     }
 
     private fun genMinDialog(s: Sec) {
@@ -203,13 +246,8 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         day.removeAllViews(); times.clear()
         val name = l?.firstOrNull { it.prayer == p }?.pname ?: p.ar
         day.addView(ui.text(L.t("تنبيهات $name", "$name alerts"), 18f, a.getColor(R.color.text_primary), true).apply { setPadding(dp(2), 0, dp(2), dp(6)) })
-        val ks = kinds
+        val ks = kinds.filter { it.first != null }
         ks.forEachIndexed { i, (s, label, ic) -> day.addView(line(s, label, ic, p, i == 0, i == ks.size - 1), LP(-1, -2)) }
-        day.addView(ui.text(if (undo != null) L.t("تراجع عن النسخ", "Undo copy") else L.t("طبّقها على كل الصلوات", "Use for all prayers"),
-            15f, a.getColor(R.color.text_primary), true).apply {
-            gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; minHeight = dp(48); setBackgroundResource(R.drawable.set_soft)
-            isClickable = true; isFocusable = true; setOnClickListener { copyAll(p) }
-        }, LP(-1, -2).also { it.topMargin = dp(10) })
     }
 
     private fun line(s: Sec?, label: String, ic: Int, p: Prayer, first: Boolean, last: Boolean): View {
@@ -229,7 +267,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 addView(ui.title(label).apply { maxLines = 1 })
                 addView(ui.text("", 13f, a.getColor(R.color.set_muted), false).apply { maxLines = 1; times[s] = this }, LP(-2, -2).also { it.marginStart = dp(7) }) })
             addView(LinearLayout(a).apply { orientation = HORIZONTAL
-                if (s == null) addView(ui.link(L.t("يبدأ قبل ${Prefs.cdMin(a, p)} د", "Starts ${Prefs.cdMin(a, p)} min before"), on, label) { countDialog(p) })
+                if (s == null) addView(ui.link(L.t("يبدأ قبل ${Prefs.cdMin(a, p)} د", "Starts ${Prefs.cdMin(a, p)} min before"), on, label) { countDialog(listOf(p)) })
                 else {
                     if (s != Sec.ADHAN) addView(ui.link(L.t("${minutes(s, p)} د", "${minutes(s, p)} min"), on, label) { minDialog(s, p) })
                     addView(ui.link(toneName(Prefs.alTone(a, s, p)).substringBefore(" ("), on, label) { toneDialog(s, p) }, LP(-2, -2))
@@ -294,10 +332,11 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
     private fun minutes(s: Sec, p: Prayer): Int =
         if (s == Sec.IQAMA) Prefs.location(a)?.let { PrayerCalc.iqamaMinutes(a, it.first, it.second, p) } ?: 20 else Prefs.alMin(a, s, p)
 
-    private fun countDialog(p: Prayer) {
-        val np = NumberPicker(a).apply { minValue = 5; maxValue = 180; value = Prefs.cdMin(a, p).coerceIn(5, 180); wrapSelectorWheel = false }
-        AlertDialog.Builder(a).setTitle(L.t("${p.ar}: يبدأ العد قبل الأذان بكم دقيقة؟", "${p.ar}: start countdown how many minutes before adhan?")).setView(np)
-            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> Prefs.setCdMin(a, p, np.value); changed() }
+    private fun countDialog(qs: List<Prayer>) {
+        val np = NumberPicker(a).apply { minValue = 5; maxValue = 180; value = Prefs.cdMin(a, qs[0]).coerceIn(5, 180); wrapSelectorWheel = false }
+        val who = if (qs.size == 1) qs[0].ar + ": " else ""
+        AlertDialog.Builder(a).setTitle(L.t("${who}يبدأ العد قبل الأذان بكم دقيقة؟", "${who}Start the countdown how many minutes before adhan?")).setView(np)
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> qs.forEach { Prefs.setCdMin(a, it, np.value) }; changed() }
             .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
     }
 

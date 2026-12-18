@@ -1003,13 +1003,17 @@
         <button class="s7sw" id="notifBtn" type="button" role="switch" aria-checked="false"></button></div>
     </div>
     <div id="alSub">
+      <h3 class="s7h" id="psCdT"></h3>
+      <div class="s7g s7day" id="alCd"></div>
       <h3 class="s7h" id="psGenT"></h3>
       <div class="s7g s7day" id="alGen"></div>
+      <div id="alEach" hidden>
       <h3 class="s7h" id="psEachT"></h3>
       <div class="s7hero s7pth">
       <div class="s7sky" id="s7Sky"><svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path class="a0" d="M90 27Q50 -9 10 27"/></svg><svg id="s7Arc" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path class="a1" d="M90 27Q50 -9 10 27"/></svg><div class="s7tabs" id="s7Tabs" role="tablist"></div></div>
       </div>
       <div class="s7g s7day" id="alRows" role="tabpanel"></div>
+      </div>
     </div>
     <h3 class="s7h" id="psXT"></h3>
     <div class="s7g">
@@ -1642,6 +1646,9 @@ function cdOn(p){ try { return localStorage.getItem("cd_" + p) !== "0"; } catch(
 function cdMin(p){ let m = 60; try { m = parseInt(localStorage.getItem("cdm_" + p) || "60", 10); } catch(_){} return m > 0 && m <= 180 ? m : 60; }
 // Duha and night prayer (قيام الليل) alerts: the user sets the time and the sound
 function xOn(k){ try { return localStorage.getItem("x_" + k) === "1"; } catch(_){ return false; } }
+// Friday and adhkar alerts (times the user can change)
+const xNum = (k, d) => { try { return +localStorage.getItem(k) || d; } catch(_){ return d; } };
+const kahfH = () => xNum("kahfH", 9), jumMin = () => xNum("jumMin", 60), sabahMin = () => xNum("sabahMin", 30), masaMin = () => xNum("masaMin", 30);
 function qiyamMin(){ try { return +localStorage.getItem("qiyamMin") || 0; } catch(_){ return 0; } }
 // Tone preview (one at a time; tap again to stop)
 let toneAu = null, toneBtn = null;
@@ -1692,6 +1699,10 @@ function iosPlan(make, plus){
     // Duha (sunrise + the user's minutes) and night prayer (last third, or minutes before Fajr)
     const ar = lang === "ar";
     if (xOn("duha") && pt.sunrise instanceof Date) add(pt.sunrise.getTime() + duhaMin()*60000, ar ? "☀️ دخل وقت صلاة الضحى" : "☀️ Time for the Duha prayer", "duha", "x_duha");
+    if (fri && xOn("kahf")) { const k2 = new Date(d); k2.setHours(kahfH(), 0, 0, 0); add(k2.getTime(), ar ? "📖 سورة الكهف يوم الجمعة" : "📖 Surat Al-Kahf on Friday", "kahf", "x_kahf"); }
+    if (fri && xOn("jumuah") && pt.dhuhr instanceof Date) add(pt.dhuhr.getTime() - jumMin()*60000, ar ? "🕌 صلاة الجمعة بعد " + jumMin() + " دقيقة · بكّر إليها" : "🕌 Friday prayer in " + jumMin() + " min", "jumuah", "x_jumuah");
+    if (xOn("sabah") && pt.fajr instanceof Date) add(pt.fajr.getTime() + sabahMin()*60000, ar ? "🌅 أذكار الصباح" : "🌅 Morning adhkar", "sabah", "x_sabah");
+    if (xOn("masa") && pt.asr instanceof Date) add(pt.asr.getTime() + masaMin()*60000, ar ? "🌇 أذكار المساء" : "🌇 Evening adhkar", "masa", "x_masa");
     if (xOn("qiyam") && pt.maghrib instanceof Date) {
       const d2 = new Date(d); d2.setDate(d2.getDate() + 1); const f2 = make(d2).fajr;
       if (f2 instanceof Date) { const q = qiyamMin() > 0 ? f2.getTime() - qiyamMin()*60000 : f2.getTime() - (f2 - pt.maghrib) / 3;
@@ -2095,6 +2106,7 @@ const S7P = {
   asr:["M12 9a3.5 3.5 0 1 0 0 7z","M12 9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 4.500V6M4.5 12.500H6M18 12.500h1.500M6.7 7.200l1 1M17.3 7.200l-1 1M5 20h14"],
   maghrib:["M7 16a5 5 0 0 1 10 0z","M3 16h18M7 16a5 5 0 0 1 10 0M12 4.500v3.500M9.8 6 12 8.2 14.2 6M6.5 19.500h11"],
   isha:["M19 14A7.5 7.5 0 0 1 10 5a7.5 7.5 0 1 0 9 9z","M19 14A7.5 7.5 0 0 1 10 5a7.5 7.5 0 1 0 9 9z"]};
+S7P.book = ["M4 5.5C6.5 4.5 9.5 4.5 12 6v13c-2.5-1.5-5.5-1.5-8-.5zM20 5.5c-2.5-1-5.5-1-8 .5v13c2.5-1.5 5.5-1.5 8-.5z", "M12 6v13M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"];
 S7P.sun = S7P.dhuhr = S7P.duha; S7P.moon = S7P.isha;
 const S7I = n => S7P[n] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl7" d="${S7P[n][0]}"/><path class="ln7" d="${S7P[n][1]}"/></svg>` : "";
 document.querySelectorAll(".s7i[data-i]").forEach(e => e.innerHTML = S7I(e.dataset.i));
@@ -2107,7 +2119,8 @@ function psetTexts(){
   const a = lang === "ar", r = (L().trRule || T.en.trRule);
   $("psetBtnT").textContent = $("alSecT").textContent = X("تنبيهات الصلاة", "Prayer alerts");
   $("psAlT").textContent = X("تنبيهات الصلاة", "Prayer alerts");
-  $("psGenT").textContent = X("تنبيهات عامة لكل الصلوات", "For all prayers");
+  $("psCdT").textContent = X("العد التنازلي", "Countdown");
+  $("psGenT").textContent = X("التنبيهات", "Alerts");
   $("psEachT").textContent = X("تنبيهات كل صلاة", "For each prayer");
   $("calSetT").textContent = X("إعدادات وتنبيهات التقويم", "Calendar settings and alerts");
   $("psCalTlT").textContent = a ? "أدوات التقويم" : "Calendar tools";
@@ -2766,10 +2779,29 @@ function alRows(anim){
       ln.append(s); tx.append(b, ln);
       r.append(dot, tx, pl, sw(nOn === 5, label + (ar ? "، كل الصلوات" : ", all prayers"), v => { for (const q of S7K) s7Set("al_" + q + "_" + k, v ? "1" : "0"); done(); }));
       g.append(r); } };
-  gen();
+  // «Same for all prayers?» Yes / No. Yes copies the chosen prayer's settings to the other 4.
+  const yn = (key, copy) => { const r = el("div", "s7r s7w"), tx = el("span", "s7tx"), sg = el("div", "s7seg"), cur = s7Get(key) || "1"; r.style.cursor = "default";
+    tx.append(el("b", "", ar ? "طبّقه على كل الصلوات" : "Same for all prayers")); sg.setAttribute("role", "radiogroup");
+    for (const [v, n] of [["1", ar ? "نعم" : "Yes"], ["0", ar ? "لا" : "No"]]) { const b = el("button", v === cur ? "on" : "", n); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", v === cur ? "true" : "false");
+      b.onclick = () => { if (v === cur) return; s7Set(key, v); if (v === "1") for (const q of S7K) if (q !== p) copy(q); iosReplan(); alRows(); }; sg.append(b); }
+    sg.style.flex = "0 0 150px"; r.append(tx, sg); return r; };
+  const cdAll = (s7Get("cdAll") || "1") === "1", alAll = (s7Get("alAll") || "1") === "1";
+  // 1) Countdown to the next prayer (60 min by default)
+  const cb = $("alCd"); cb.innerHTML = "";
+  const cdRow = (qs, icon, name) => { const nOn = qs.filter(cdOn).length, r = el("div", "s7d" + (nOn ? " on" : "")), dot = el("span", "dot"), tx = el("span", "s7tx"), b = el("b");
+    dot.innerHTML = S7I(icon); b.append(el("span", "", name)); if (qs.length > 1 && nOn && nOn < 5) b.append(el("span", "t", nOn + (ar ? " من 5" : " of 5")));
+    tx.append(b, pick("", [5,10,15,20,30,45,60,90,120,180], cdMin(qs.length > 1 ? p : qs[0]), v => (ar ? "يبدأ قبل الأذان بـ " : "Starts ") + minW(v) + (ar ? "" : " before adhan"), v => { for (const q of qs) s7Set("cdm_" + q, v); }, name));
+    r.append(dot, tx, sw(nOn === qs.length, name, v => { for (const q of qs) s7Set("cd_" + q, v ? "1" : "0"); alRows(); })); cb.append(r); };
+  if (cdAll) cdRow(S7K, "count", ar ? "العد التنازلي للصلاة القادمة" : "Countdown to the next prayer");
+  cb.append(yn("cdAll", q => { s7Set("cd_" + q, cdOn(p) ? "1" : "0"); s7Set("cdm_" + q, cdMin(p)); }));
+  if (!cdAll) for (const q of S7K) cdRow([q], q, s7Name(q, now));
+  // 2) Alerts: same for all prayers, or open the 5 prayers one by one
+  if (alAll) gen(); else $("alGen").innerHTML = "";
+  $("alGen").append(yn("alAll", q => { for (const k of ["pre", "adhan", "after", "iq"]) { s7Set("al_" + q + "_" + k, alOn(k, p) ? "1" : "0"); s7Set("snd_" + q + "_" + k, alSnd(k, p)); } }));
+  $("alEach").hidden = alAll;
   box.innerHTML = "";
   const hd = el("div", "s7dh"); hd.append(el("b", "", (ar ? "تنبيهات " : "") + s7Name(p, now) + (ar ? "" : " alerts"))); box.append(hd);
-  for (const [k, label] of s7Kinds()) {
+  for (const [k, label] of s7Kinds()) { if (k === "count") continue;
     const on = s7On(k, p), r = el("div", "s7d" + (on ? " on" : "") + (k === "adhan" ? " ad" : "")); r.dataset.k = k;
     const dot = el("span", "dot"); dot.innerHTML = S7I(DOT[k]);
     const tx = el("span", "s7tx"), b = el("b"), t = el("span", "t"); b.append(el("span", "", label), t); tx.append(b);
@@ -2782,17 +2814,6 @@ function alRows(anim){
       tx.append(s); r.append(dot, tx, pl, c); }
     box.append(r);
   }
-  // Same choices for the 5 prayers, with one tap to undo
-  const all = el("button", "s7all", s7Und ? (ar ? "تراجع عن النسخ" : "Undo copy") : (ar ? "طبّقها على كل الصلوات" : "Use for all prayers")); all.type = "button";
-  all.onclick = () => {
-    if (s7Und) { for (const [k, v] of s7Und) s7Set(k, v); s7Und = null; toast(ar ? "رجعت إعداداتك السابقة" : "Your earlier settings are back"); }
-    else { s7Und = [];
-      for (const q of S7K) if (q !== p) { const w = (key, v) => { s7Und.push([key, s7Get(key)]); s7Set(key, String(v)); };
-        w("cd_" + q, cdOn(p) ? "1" : "0"); w("cdm_" + q, cdMin(p));
-        for (const k of ["pre", "adhan", "after", "iq"]) { w("al_" + q + "_" + k, alOn(k, p) ? "1" : "0"); w("snd_" + q + "_" + k, alSnd(k, p)); } }
-      toast(ar ? "صارت التنبيهات نفسها لكل الصلوات" : "All prayers now use these alerts"); }
-    iosReplan(); alRows(); };
-  box.append(all);
   if (anim) { box.classList.remove("s7in"); void box.offsetWidth; box.classList.add("s7in"); }
   // Other alerts: Duha and night prayer. Each is one alert: on/off + time only.
   const xb = $("alExtra"); xb.innerHTML = "";
@@ -2800,6 +2821,11 @@ function alRows(anim){
     r.append(i, tx, sw(xOn(key), name, v => s7Set("x_" + key, v ? "1" : "0"))); xb.append(r); };
   xRow("duha", ar ? "صلاة الضحى" : "Duha prayer", "duha", pick("", [15,20,25,30,45,60,90,120,180], duhaMin(), v => ar ? "بعد الشروق بـ " + minW(v) : v + " min after sunrise", v => s7Set("duhaMin", v), ar ? "وقت الضحى" : "Duha time"));
   xRow("qiyam", ar ? "قيام الليل" : "Night prayer", "qiyam", pick("", [0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : "Start of the last third") : ar ? "قبل الفجر بـ " + minW(v) : v + " min before Fajr", v => s7Set("qiyamMin", v), ar ? "وقت القيام" : "Night prayer time"));
+  const hr = h => ar ? (h > 12 ? h - 12 : h) + (h < 12 ? " ص" : " م") : (h > 12 ? h - 12 : h) + (h < 12 ? " AM" : " PM");
+  xRow("book", ar ? "سورة الكهف (الجمعة)" : "Surat Al-Kahf (Friday)", "kahf", pick("", [6,7,8,9,10,11,13,16], kahfH(), v => ar ? "الجمعة الساعة " + hr(v) : "Friday at " + hr(v), v => s7Set("kahfH", v), ar ? "وقت تنبيه الكهف" : "Al-Kahf alert time"));
+  xRow("adhan", ar ? "التبكير لصلاة الجمعة" : "Go early to Friday prayer", "jumuah", pick("", [30,45,60,90,120,180], jumMin(), v => ar ? "قبل الأذان بـ " + minW(v) : v + " min before adhan", v => s7Set("jumMin", v), ar ? "وقت تنبيه الجمعة" : "Friday alert time"));
+  xRow("fajr", ar ? "أذكار الصباح" : "Morning adhkar", "sabah", pick("", [15,30,45,60,90,120], sabahMin(), v => ar ? "بعد أذان الفجر بـ " + minW(v) : v + " min after Fajr", v => s7Set("sabahMin", v), ar ? "وقت أذكار الصباح" : "Morning adhkar time"));
+  xRow("asr", ar ? "أذكار المساء" : "Evening adhkar", "masa", pick("", [15,30,45,60,90], masaMin(), v => ar ? "بعد أذان العصر بـ " + minW(v) : v + " min after Asr", v => s7Set("masaMin", v), ar ? "وقت أذكار المساء" : "Evening adhkar time"));
   s7Live();
 }
 alRows();
