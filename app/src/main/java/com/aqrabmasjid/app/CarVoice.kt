@@ -257,7 +257,7 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
             val list = if (kind == "morning") AdhkarData.morning else AdhkarData.evening
             queue += "intro" to if (kind == "morning") "أذكار الصباح" else "أذكار المساء"
             // Quran (Ayat Al-Kursi and the 3 surahs) is not read by the machine voice
-            list.filter { !it.text.startsWith("آية الكرسي") && !it.text.startsWith("قراءة") }
+            list.filter { !it.text.startsWith("آية الكرسي") && !it.text.startsWith("المعوذات") }
                 .forEachIndexed { n2, d ->
                     val text = d.text.substringAfter(":\n")
                     val times = if (d.count in 2..3) d.count else 1
