@@ -189,6 +189,13 @@ struct HomeView: View {
                         Rectangle().fill(W.gold.opacity(0.5)).frame(width: 1).padding(.vertical, 6)
                         DayList(s: s)
                     }
+                } else if family == .systemLarge {
+                    // 18 Dec 2026: large size — next prayer on top, today's times under it
+                    VStack(spacing: 8) {
+                        NextBlock(s: s).frame(maxHeight: .infinity)
+                        Rectangle().fill(W.gold.opacity(0.5)).frame(height: 1).padding(.horizontal, 10)
+                        DayList(s: s).scaleEffect(1.15).padding(.vertical, 12)
+                    }
                 } else {
                     NextBlock(s: s)
                 }
@@ -196,7 +203,7 @@ struct HomeView: View {
                 NoPlace()
             }
         }
-        .padding(family == .systemMedium ? 4 : 0)
+        .padding(family == .systemSmall ? 0 : 4)
         .environment(\.layoutDirection, .rightToLeft)
         .widgetBackground(W.bg)
     }
@@ -207,7 +214,7 @@ struct PrayerHomeWidget: Widget {
         StaticConfiguration(kind: "PrayerHome", provider: PrayerProvider()) { HomeView(entry: $0) }
             .configurationDisplayName("الصلاة القادمة")
             .description("اسم الصلاة القادمة، والعداد، ووقت الأذان والإقامة.")
-            .supportedFamilies([.systemSmall])
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -507,8 +514,42 @@ private struct NearBlock: View {
 }
 
 struct NearView: View {
+    @Environment(\.widgetFamily) var family
     let entry: NearEntry
     var body: some View {
+        if family == .systemLarge { large } else { medium }
+    }
+
+    /// 18 Dec 2026: large size — prayer card on top, today's times, yellow «أقرب مسجد» bar at the bottom.
+    private var large: some View {
+        VStack(spacing: 8) {
+            Group {
+                if let s = entry.state { NearBlock(s: s) } else { NoPlace() }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .layoutPriority(1)
+            if let s = entry.state {
+                DayList(s: s)
+            }
+            Link(destination: Go.list) {
+                HStack(spacing: 10) {
+                    Text("أقرب مسجد").font(W.font(24)).foregroundColor(W.deep)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                    Image("LogoPin").resizable().scaledToFit().frame(height: 44)
+                        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                }
+                .frame(maxWidth: .infinity).frame(height: 58)
+                .background(RoundedRectangle(cornerRadius: 16).fill(
+                    LinearGradient(colors: [W.yellow, W.orange], startPoint: .top, endPoint: .bottom)))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(W.gold, lineWidth: 1.5))
+            }
+        }
+        .padding(4)
+        .environment(\.layoutDirection, .rightToLeft)
+        .widgetBackground(W.bg)
+    }
+
+    private var medium: some View {
         HStack(spacing: 8) {
             // Prayer half: name, adhan, «متبقي على الأذان», countdown (then to the iqama)
             Group {
@@ -544,7 +585,7 @@ struct NearestMosqueWidget: Widget {
         StaticConfiguration(kind: "NearestMosque", provider: NearProvider()) { NearView(entry: $0) }
             .configurationDisplayName("أقرب مسجد")
             .description("الصلاة القادمة، وزر أقرب مسجد يفتح الخريطة.")
-            .supportedFamilies([.systemMedium])
+            .supportedFamilies([.systemMedium, .systemLarge])
     }
 }
 
