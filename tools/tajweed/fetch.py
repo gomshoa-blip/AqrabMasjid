@@ -23,8 +23,8 @@ def token():
                 except Exception as e: print("token", env, scope, basic, getattr(e, "code", e))
     print("id length", len(ID), "secret length", len(SEC)); sys.exit("no token")
 TOK = token()
-def get(ch):
-    url = f"{API}/content/api/v4/quran/verses/uthmani_tajweed?chapter_number={ch}"
+def get(pg):
+    url = f"{API}/content/api/v4/quran/verses/uthmani_tajweed?page_number={pg}"
     for i in range(4):
         try:
             req = urllib.request.Request(url, headers={**UA, "x-auth-token": TOK, "x-client-id": ID})
@@ -33,7 +33,7 @@ def get(ch):
     sys.exit(f"failed surah {ch}")
 TOKRE = re.compile(r'<tajweed class=["\']?([a-z_]+)["\']?>(.*?)</tajweed>|<span[^>]*>.*?</span>|([^<]+)', re.S)
 out, seen = {}, set()
-for ch in range(1, 115):
+for ch in range(1, 605):   # one mushaf page per call (a surah call returns only part)
     for v in get(ch):
         words, cur, rules = [], "", []   # rules: [class, word index]
         for m in TOKRE.finditer(v["text_uthmani_tajweed"]):
@@ -54,6 +54,7 @@ for ch in range(1, 115):
             if k in done or wi >= len(words): continue
             done.add(k); r.append([cls, words[wi]])
         out[v["verse_key"]] = r
-    print("surah", ch, "ok")
+    if ch % 100 == 0: print("page", ch, "ok")
+if len(out) != 6236: sys.exit(f"only {len(out)} ayahs")
 json.dump(out, open("site/quran/tajweed.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("ayahs", len(out), "classes", sorted(seen))
