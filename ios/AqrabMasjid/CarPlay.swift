@@ -18,6 +18,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private var foundAt = Date.distantPast
     private let net = NWPathMonitor()
     private var online = true
+    private weak var bar: CPTabBarTemplate?
+    private var foundHere: CLLocation?            // where the last list was made
+    private var watch: Timer?                     // looks again when the car has moved
+    private var retried = false
 
     private struct Station { let ar: String; let en: String; let urls: [String]; var recording = false
         /// Picture on the tile: an SF Symbol name, or short letters
@@ -59,13 +63,29 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         setupNowPlaying()
         let bar = CPTabBarTemplate(templates: [radio, adhkar, mosque])
         bar.delegate = self
+        self.bar = bar
         controller.setRootTemplate(bar, animated: false, completion: nil)
         findMosques()
+        // The list updates by itself: every 45 s, if the car moved 700 m or more, look again
+        watch = Timer.scheduledTimer(withTimeInterval: 45, repeats: true) { [weak self] _ in self?.checkMoved() }
+    }
+
+    private func checkMoved() {
+        guard let bar, bar.selectedTemplate === mosqueTab, finding == nil else { return }
+        Task { @MainActor [weak self] in
+            let here: (lat: Double, lng: Double)?
+            if let quick = OneShotLocation.fresh(CLLocationManager().location, maxAge: 40) { here = quick }
+            else { here = await OneShotLocation().get(timeout: 6) }
+            guard let self, let here else { return }
+            let now = CLLocation(latitude: here.lat, longitude: here.lng)
+            if let old = self.foundHere, now.distance(from: old) < 700 { return }
+            self.findMosques()
+        }
     }
 
     /// Open the mosque tab: look again if the list is older than 1 minute (the car moves).
     func tabBarTemplate(_ tabBarTemplate: CPTabBarTemplate, didSelect selectedTemplate: CPTemplate) {
-        if selectedTemplate === mosqueTab, Date().timeIntervalSince(foundAt) > 60 { findMosques() }
+        if selectedTemplate === mosqueTab, Date().timeIntervalSince(foundAt) > 45 { findMosques() }
     }
 
     private func listen() {
@@ -131,6 +151,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         RadioBridge.shared.onState = nil
         finding?.cancel(); finding = nil
         net.cancel()
+        watch?.invalidate(); watch = nil
         ui = nil; radioTab = nil; adhkarTab = nil; mosqueTab = nil
     }
 
@@ -155,7 +176,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             item.handler = { _, done in RadioBridge.shared.stopCar(); done() }
         case .failed(let code):
             // NSURLError -1009 / -1020: no internet or no mobile data
-            let cut = !online || code.contains("-1009") || code.contains("-1020")
+            let cut = code.contains("-1009") || code.contains("-1020")
             item = CPListItem(text: cut ? (arabic ? "لا يوجد إنترنت" : "No internet") : (arabic ? "لم يعمل الصوت" : "No sound"),
                               detailText: (arabic ? "اضغط للمحاولة مرة أخرى" : "Tap to try again") + (cut ? "" : " (\(code))"),
                               image: CarTile.image(symbol: cut ? "wifi.slash" : "exclamationmark.triangle.fill", gold: true))
@@ -190,11 +211,6 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let s = stations[i]
         playing = i
         state = .connecting
-        guard online else {       // say it at once, not after a long wait
-            RadioBridge.shared.stopCar()
-            DispatchQueue.main.async { self.playing = i; self.state = .failed("-1009"); self.refresh() }
-            return
-        }
         RadioBridge.shared.playCar(urls: s.urls.compactMap { URL(string: $0) },
                                    title: arabic ? s.ar : s.en,
                                    artist: arabic ? "أقرب مسجد" : "Aqrab Masjid",
@@ -223,6 +239,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             guard let self, !Task.isCancelled else { return }
             let again: () -> Void = { [weak self] in self?.findMosques() }
             guard let here else {
+                self.finding = nil
                 self.mosqueTab?.updateSections([self.note(self.arabic ? "لم نعرف موقعك – اضغط للمحاولة" : "Your place is not known – tap to try again",
                     self.arabic ? "اسمح للتطبيق بالموقع من إعدادات الجوال" : "Allow location for the app in the phone settings", tap: again)])
                 return
@@ -230,10 +247,22 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             let list = await CarMosques.near(lat: here.lat, lng: here.lng, arabic: self.arabic)
             guard !Task.isCancelled else { return }
             if list.isEmpty {
-                self.mosqueTab?.updateSections([self.note(self.arabic ? "لم نجد مساجد – اضغط للمحاولة" : "No mosques found – tap to try again",
-                    self.arabic ? "تأكد من الإنترنت" : "Check the internet", tap: again)])
+                // Weak signal for a moment: try once more by itself before asking the driver
+                if !self.retried {
+                    self.retried = true
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                    self.finding = nil
+                    if !Task.isCancelled { self.findMosques() }
+                    return
+                }
+                self.finding = nil
+                self.mosqueTab?.updateSections([self.note(self.arabic ? "لم نجد مساجد الآن – اضغط للمحاولة" : "No mosques found now – tap to try again",
+                    self.arabic ? "قد تكون الشبكة ضعيفة في هذا المكان" : "The signal may be weak here", tap: again)])
                 return
             }
+            self.retried = false
+            self.finding = nil
+            self.foundHere = CLLocation(latitude: here.lat, longitude: here.lng)
             let items = list.enumerated().map { n, m -> CPListItem in
                 let far = self.arabic ? MosqueRepo.fmtDistance(m.distKm) : (m.distKm < 1 ? "\(Int(m.distKm * 1000)) m" : String(format: "%.1f km", m.distKm))
                 let item = CPListItem(text: m.name, detailText: m.near ? (self.arabic ? "أنت قريب من المسجد" : "You are near the mosque") : far,
@@ -241,11 +270,15 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 item.handler = { [weak self] _, done in self?.drive(to: m); done() }
                 return item
             }
-            let refresh = CPListItem(text: self.arabic ? "تحديث القائمة" : "Refresh the list", detailText: nil, image: CarTile.image(symbol: "arrow.clockwise"))
+            let time = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .short)
+            let refresh = CPListItem(text: self.arabic ? "تحديث القائمة" : "Refresh the list",
+                                     detailText: (self.arabic ? "تتحدث تلقائيًا عند التحرك – آخر تحديث " : "Updates by itself as you move – last ") + time,
+                                     image: CarTile.image(symbol: "arrow.clockwise", gold: true))
             refresh.handler = { _, done in again(); done() }
             self.mosqueTab?.updateSections([
+                CPListSection(items: [refresh]),
                 CPListSection(items: [items[0]], header: self.arabic ? "الأقرب إليك" : "Nearest to you", sectionIndexTitle: nil),
-                CPListSection(items: Array(items.dropFirst()) + [refresh], header: self.arabic ? "مساجد أخرى" : "More mosques", sectionIndexTitle: nil)])
+                CPListSection(items: Array(items.dropFirst()), header: self.arabic ? "مساجد أخرى" : "More mosques", sectionIndexTitle: nil)])
         }
     }
 
