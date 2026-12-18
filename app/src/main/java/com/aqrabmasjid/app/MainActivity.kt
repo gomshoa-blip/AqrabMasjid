@@ -687,8 +687,8 @@ class MainActivity : Activity() {
         // Method, temperature, iqama and alerts are now inside «إعدادات الصلاة والتنبيهات» (10 Dec 2026)
         methodNameNow = day.methodName; methodTv?.text = methodNameNow
         // Everything about prayer and alerts, on its own page
-        layoutTimes.addView(iconPill(R.drawable.ic_sliders, L.t("تنبيهات الصلاة", "Prayer alerts")) { openSettingsCard() },
-            LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        prayerPill = iconPill(R.drawable.ic_sliders, L.t("تنبيهات الصلاة", "Prayer alerts")) { openSettingsCard() }
+        layoutTimes.addView(prayerPill, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
     }
 
     /** Row above the prayer table: previous day, the day shown (tap = back to today), next day. */
@@ -750,6 +750,10 @@ class MainActivity : Activity() {
         calBox.addView(iconPill(R.drawable.ic_sliders, L.t("أدوات التقويم", "Calendar tools")) {
             startActivity(Intent(this@MainActivity, CalendarActivity::class.java))
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        // «إعدادات وتنبيهات التقويم» is inside the calendar card: tap to show or hide it
+        calBox.addView(iconPill(R.drawable.ic_sliders, L.t("إعدادات وتنبيهات التقويم", "Calendar settings and alerts")) {
+            togglePage(calSetPage)
+        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
     }
 
     /** Prayer settings and alerts page (made in [orderHome], shown full screen). */
@@ -762,11 +766,17 @@ class MainActivity : Activity() {
     /** «إعدادات وتنبيهات التقويم» and «الإعدادات» (look, temperature, screen, car): their own cards. */
     private val calSetPage: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(8)) } }
     private val lookPage: LinearLayout by lazy { LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(8)) } }
-    /** «تنبيهات الصلاة» card on the main screen: open it and scroll to it. */
-    private var settingsCard: AccCard? = null
+    /** «تنبيهات الصلاة» is inside the prayer times card (18 Dec 2026): the button shows or hides it. */
+    private var prayerPill: View? = null
+    private var timesCard: AccCard? = null
     private fun openSettingsCard() {
         methodTv?.text = methodNameNow
-        settingsCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, true) }
+        togglePage(prayerPage)
+    }
+    private fun togglePage(page: View) {
+        val show = page.visibility != View.VISIBLE
+        page.visibility = if (show) View.VISIBLE else View.GONE
+        if (show) page.post { (page.parent?.parent as? android.widget.ScrollView)?.smoothScrollTo(0, page.top) }
     }
 
     /** Change the city by hand: search by name, then pick from the list. */
@@ -2801,7 +2811,8 @@ class MainActivity : Activity() {
         foldSection(home, L.t("القرآن الكريم", "Holy Quran"), R.drawable.mi_quran, emptyList()).head.setOnClickListener {
             Ga.ev(this@MainActivity, "main", "quran", "tap"); startActivity(Intent(this@MainActivity, QuranActivity::class.java)) }
         // 4. Prayer times
-        foldSection(home, L.t("أوقات الصلاة", "Prayer times"), R.drawable.mi_times, listOf(layoutTimes))
+        prayerPage.visibility = View.GONE; calSetPage.visibility = View.GONE
+        timesCard = foldSection(home, L.t("أوقات الصلاة", "Prayer times"), R.drawable.mi_times, listOf(layoutTimes, prayerPage))
         val sq = dp(140)
         fun dkRow(a: View, b: View) = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
             addView(a, LinearLayout.LayoutParams(0, sq, 1f).also { it.marginEnd = dp(5) })
@@ -2812,7 +2823,7 @@ class MainActivity : Activity() {
             dk(L.t("دعاء الركوب", "Riding dua"), 3).also { it.minHeight = dp(96); it.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) } }))
         dkSec.box.post { forClear(dkSec.box) }
         // 4. Calendar
-        foldSection(home, L.t("التقويم", "Calendar"), R.drawable.mi_calendar, listOf(calBox))
+        foldSection(home, L.t("التقويم", "Calendar"), R.drawable.mi_calendar, listOf(calBox, calSetPage))
         // 6. Recommended apps and sites (water for mosques first, then 2 in a row)
         holder.addView(recTitle)
         // Water for mosques: text in the center, no arrow
@@ -2826,11 +2837,9 @@ class MainActivity : Activity() {
             recViews += row
         }
         foldSection(home, L.t("تطبيقات ومواقع ننصح بها", "Recommended apps and sites"), R.drawable.mi_apps, recViews)
-        // 7. Prayer alerts, then calendar settings and alerts, then settings (look, temperature, screen, car)
-        settingsCard = foldSection(home, L.t("تنبيهات الصلاة", "Prayer alerts"), R.drawable.mi_alerts, listOf(prayerPage))
-        val calSetCard = foldSection(home, L.t("إعدادات وتنبيهات التقويم", "Calendar settings and alerts"), R.drawable.mi_calset, listOf(calSetPage))
+        // 7. Settings (look, temperature, screen, car). Prayer alerts are in the prayer times card, calendar settings in the calendar card.
         val lookCard = foldSection(home, L.t("الإعدادات", "Settings"), R.drawable.mi_settings, listOf(lookPage))
-        for (c in listOf(settingsCard, calSetCard, lookCard)) (c?.box?.background as? android.graphics.drawable.GradientDrawable)?.setColor(getColor(R.color.bg))
+        for (c in listOf(lookCard)) (c?.box?.background as? android.graphics.drawable.GradientDrawable)?.setColor(getColor(R.color.bg))
         // 8. Contact us: WhatsApp, Telegram, email, then share and QR code, about, privacy
         detach(contactTitle); holder.addView(contactTitle)
         // Every row: same width, same height, same text size, words in the center
@@ -2980,7 +2989,7 @@ class MainActivity : Activity() {
             Tour.Step({ head("الباقيات الصالحات", "Al-Baqiyat As-Salihat") }, true),
             Tour.Step({ head("القرآن الكريم", "Holy Quran") }, true),
             Tour.Step({ head("أوقات الصلاة", "Prayer times") }, true),
-            Tour.Step({ head("تنبيهات الصلاة", "Prayer alerts") }, true),
+            Tour.Step({ timesCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, false) }; prayerPill }, true),
             Tour.Step({ head("تواصل معنا", "Contact us") }, true),
             Tour.Step({ null }, false))
         Ga.ev(this, "main", "tour", "start")

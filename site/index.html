@@ -835,6 +835,8 @@
   /* ===== Settings and alerts page (Dec 2026): one icon family, sky path of the 5 prayers, one day line per prayer ===== */
   #acc>.s7sec.fold:not(#_a):not(#_b){--s7t:#12261D;--s7m:#54635B;--s7b:#fff;--s7l:#EAE2CC;--s7k:#0F6B4F;--s7f:#F3EFE2;padding:22px 10px 18px}
   @media (prefers-color-scheme: dark){#acc>.s7sec.fold:not(#_a):not(#_b){--s7t:#F1F5F2;--s7m:#A9B7AF;--s7b:#18211D;--s7l:#2A3730;--s7k:#2E9C76;--s7f:#222E28;background:#0E1512}}
+  /* 18 Dec: prayer alerts inside prayer times, calendar settings inside the calendar (cream panels, day and night) */
+  #acc .s7sec.sub:not(#_a):not(#_b){--s7t:#12261D;--s7m:#54635B;--s7b:#fff;--s7l:#EAE2CC;--s7k:#0F6B4F;--s7f:#F3EFE2;padding:12px 0 6px;margin-top:8px;border-top:2px solid #C9A227}
   .s7{color:var(--s7t);font-weight:500}
   .s7 b{font-weight:800}.s7 small{display:block;font-size:.84rem;font-weight:500;color:var(--s7m);line-height:1.5}
   .s7 [hidden]{display:none!important}
@@ -978,34 +980,8 @@
     <div class="times2" id="times"></div>
     <div class="meta" id="ptMeta"></div>
     <button class="iqpill" id="psetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span id="psetBtnT"></span></button>
-  </div></div>
-  <button type="button" class="rTog tab c2" data-fold="dkSec" aria-expanded="false" aria-controls="dkSec"><span id="dkSecT"></span><svg class="mi" data-mi="adhkar" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" stroke-width="2.7" d="M 10.60,27 L 12.40,15.5"/><path class="ln" stroke-width="2.7" d="M 13.90,25 L 16.00,9.5"/><path class="ln" stroke-width="2.7" d="M 17.40,25 L 19.50,6.8"/><path class="ln" stroke-width="2.7" d="M 20.90,25 L 22.20,9.5"/><path d="M 9.20,25.5 C 6.50,30 8.00,34 12.50,37.5 L 18.80,39 C 22.00,36.5 23.30,33 23.30,29 L 22.20,24 L 15.00,23.5 z"/><path d="M 6.20,33.6 C 8.50,37.6 13.00,40.4 18.60,40.9 L 17.00,45 C 10.50,44.600 5.50,41.500 2.80,36.800 z"/><path class="ln" stroke-width="2.7" d="M 37.40,27 L 35.60,15.5"/><path class="ln" stroke-width="2.7" d="M 34.10,25 L 32.00,9.5"/><path class="ln" stroke-width="2.7" d="M 30.60,25 L 28.50,6.8"/><path class="ln" stroke-width="2.7" d="M 27.10,25 L 25.80,9.5"/><path d="M 38.80,25.5 C 41.50,30 40.00,34 35.50,37.5 L 29.20,39 C 26.00,36.5 24.70,33 24.70,29 L 25.80,24 L 33.00,23.5 z"/><path d="M 41.80,33.6 C 39.50,37.6 35.00,40.4 29.40,40.9 L 31.00,45 C 37.50,44.600 42.50,41.500 45.20,36.800 z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold" id="dkSec" hidden><div class="tiles2">
-    <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
-  </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="النوم"><span id="dkSlpT"></span></button><button class="dkSq" type="button" data-dk="الركوب" style="grid-column:1/-1;aspect-ratio:auto;min-height:96px"><span id="dkRideT"></span></button></div></div>
-  <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="mi" data-mi="calendar" viewBox="0 0 48 48" aria-hidden="true"><path d="M10,7.500H11.300V11a3.200,3.200 0 0 0 6.400,0V7.500H30.300V11a3.200,3.200 0 0 0 6.400,0V7.500H38a5,5 0 0 1 5,5V18H5V12.500a5,5 0 0 1 5,-5z"/><path d="M5,19.800H43V38.500a5,5 0 0 1 -5,5H10a5,5 0 0 1 -5,-5zM8.500,19.800V38a2,2 0 0 0 2,2H37.500a2,2 0 0 0 2,-2V19.800z"/><path d="M14.5,4h0.0a1.6,1.6 0 0 1 1.6,1.6v5.3a1.6,1.6 0 0 1 -1.6,1.6h-0.0a1.6,1.6 0 0 1 -1.6,-1.6v-5.3a1.6,1.6 0 0 1 1.6,-1.6z"/><path d="M33.5,4h0.0a1.6,1.6 0 0 1 1.6,1.6v5.3a1.6,1.6 0 0 1 -1.6,1.6h-0.0a1.6,1.6 0 0 1 -1.6,-1.6v-5.3a1.6,1.6 0 0 1 1.6,-1.6z"/><path d="M21.1,23.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM29.6,23.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM12.6,29.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM21.1,29.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM29.6,29.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM12.6,35.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM21.1,35.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold" id="calSec" hidden>
-  <div class="calTile" id="calBox">
-    <div class="cNav"><button type="button" class="cNb" id="cPrev">‹</button><div><b id="cGT"></b><br><span id="cHT"></span></div><button type="button" class="cNb" id="cNext">›</button></div>
-    <div class="cGrid" id="cGrid"></div>
-    <div class="cLeg" id="cLeg"></div>
-    <div class="cKeys" id="cKeys"></div>
-    <div class="cInfo" id="cInfo"></div>
-    <button type="button" class="cSw" id="cSw"></button>
   </div>
-  <button class="iqpill" id="calTools" type="button" data-ga="hijri_tools" onclick="location.href='/hijri/#tools'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span id="calToolsT"></span></button>
-  </div>
-  <button type="button" class="rTog tab c5" data-fold="recSec" aria-expanded="false" aria-controls="recSec"><span data-t="recT"></span><svg class="mi" data-mi="apps" viewBox="0 0 48 48" aria-hidden="true"><path d="M13.5,5.5h21a8,8 0 0 1 8,8v21a8,8 0 0 1 -8,8h-21a8,8 0 0 1 -8,-8v-21a8,8 0 0 1 8,-8zM24.00,12.30L26.94,20.75L35.89,20.94L28.76,26.35L31.35,34.91L24.00,29.80L16.65,34.91L19.24,26.35L12.11,20.94L21.06,20.75z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold" id="recSec" hidden><div class="tiles2">
-    <a class="tile tl" style="grid-column:1/-1" id="suqyaBtn" data-ga="suqya_open" href="/suqya/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg></span><span data-t="sqT"></span></a>
-    <a class="tile tl" id="tarteel" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="tarteel2"></span></a>
-    <a class="tile tl" id="wahy" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="wahy2"></span></a>
-    <a class="tile tl" id="hisnBtn" href="https://www.hisnmuslim.com/" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span><span id="hisnT"></span></a>
-    <button class="tile tl" id="islamBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span data-t="islamT"></span></button>
-    <a class="tile tl" id="goQirat" href="https://qirat.gomshoa.com" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-6l-3-4 2-2 4 4v8"/><path d="M17 21v-6l3-4-2-2-4 4v8"/></svg></span><span data-t="qiratT"></span></a>
-  </div></div>
-  <button type="button" class="rTog tab c6" data-fold="alSec" aria-expanded="false" aria-controls="alSec"><span id="alSecT"></span><svg class="mi" data-mi="alerts" viewBox="0 0 48 48" aria-hidden="true"><path d="M24,4a3.600,3.600 0 0 1 3.400,4.800C33.500,10.300 37,15 37,21.500C37,30 38.500,33 42,36.200V38H6V36.200C9.500,33 11,30 11,21.500C11,15 14.500,10.300 20.600,8.800A3.600,3.600 0 0 1 24,4z"/><path d="M18.200,40H29.800a5.800,5.500 0 0 1 -11.600,0z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold s7sec" id="alSec" hidden>
+  <div class="s7sec sub" id="alSec" hidden>
 <div class="s7" id="psetBox">
     <div class="s7hero" id="s7Hero">
       <div class="s7top"><span class="s7i" data-i="bell"></span><div class="s7tx"><b id="psAlT"></b><small id="s7Next" aria-live="polite"></small></div>
@@ -1036,9 +1012,24 @@
     <p class="s7n" id="psetWarn"></p>
     <button class="wideBtn" id="fastBtn" type="button" hidden></button>
   </div>
+  </div></div>
+  <button type="button" class="rTog tab c2" data-fold="dkSec" aria-expanded="false" aria-controls="dkSec"><span id="dkSecT"></span><svg class="mi" data-mi="adhkar" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" stroke-width="2.7" d="M 10.60,27 L 12.40,15.5"/><path class="ln" stroke-width="2.7" d="M 13.90,25 L 16.00,9.5"/><path class="ln" stroke-width="2.7" d="M 17.40,25 L 19.50,6.8"/><path class="ln" stroke-width="2.7" d="M 20.90,25 L 22.20,9.5"/><path d="M 9.20,25.5 C 6.50,30 8.00,34 12.50,37.5 L 18.80,39 C 22.00,36.5 23.30,33 23.30,29 L 22.20,24 L 15.00,23.5 z"/><path d="M 6.20,33.6 C 8.50,37.6 13.00,40.4 18.60,40.9 L 17.00,45 C 10.50,44.600 5.50,41.500 2.80,36.800 z"/><path class="ln" stroke-width="2.7" d="M 37.40,27 L 35.60,15.5"/><path class="ln" stroke-width="2.7" d="M 34.10,25 L 32.00,9.5"/><path class="ln" stroke-width="2.7" d="M 30.60,25 L 28.50,6.8"/><path class="ln" stroke-width="2.7" d="M 27.10,25 L 25.80,9.5"/><path d="M 38.80,25.5 C 41.50,30 40.00,34 35.50,37.5 L 29.20,39 C 26.00,36.5 24.70,33 24.70,29 L 25.80,24 L 33.00,23.5 z"/><path d="M 41.80,33.6 C 39.50,37.6 35.00,40.4 29.40,40.9 L 31.00,45 C 37.50,44.600 42.50,41.500 45.20,36.800 z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="fold" id="dkSec" hidden><div class="tiles2">
+    <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
+  </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="النوم"><span id="dkSlpT"></span></button><button class="dkSq" type="button" data-dk="الركوب" style="grid-column:1/-1;aspect-ratio:auto;min-height:96px"><span id="dkRideT"></span></button></div></div>
+  <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="mi" data-mi="calendar" viewBox="0 0 48 48" aria-hidden="true"><path d="M10,7.500H11.300V11a3.200,3.200 0 0 0 6.400,0V7.500H30.300V11a3.200,3.200 0 0 0 6.400,0V7.500H38a5,5 0 0 1 5,5V18H5V12.500a5,5 0 0 1 5,-5z"/><path d="M5,19.800H43V38.500a5,5 0 0 1 -5,5H10a5,5 0 0 1 -5,-5zM8.500,19.800V38a2,2 0 0 0 2,2H37.500a2,2 0 0 0 2,-2V19.800z"/><path d="M14.5,4h0.0a1.6,1.6 0 0 1 1.6,1.6v5.3a1.6,1.6 0 0 1 -1.6,1.6h-0.0a1.6,1.6 0 0 1 -1.6,-1.6v-5.3a1.6,1.6 0 0 1 1.6,-1.6z"/><path d="M33.5,4h0.0a1.6,1.6 0 0 1 1.6,1.6v5.3a1.6,1.6 0 0 1 -1.6,1.6h-0.0a1.6,1.6 0 0 1 -1.6,-1.6v-5.3a1.6,1.6 0 0 1 1.6,-1.6z"/><path d="M21.1,23.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM29.6,23.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM12.6,29.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM21.1,29.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM29.6,29.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM12.6,35.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM21.1,35.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="fold" id="calSec" hidden>
+  <div class="calTile" id="calBox">
+    <div class="cNav"><button type="button" class="cNb" id="cPrev">‹</button><div><b id="cGT"></b><br><span id="cHT"></span></div><button type="button" class="cNb" id="cNext">›</button></div>
+    <div class="cGrid" id="cGrid"></div>
+    <div class="cLeg" id="cLeg"></div>
+    <div class="cKeys" id="cKeys"></div>
+    <div class="cInfo" id="cInfo"></div>
+    <button type="button" class="cSw" id="cSw"></button>
   </div>
-  <button type="button" class="rTog tab c6" data-fold="calSetSec" aria-expanded="false" aria-controls="calSetSec"><span id="calSetT"></span><svg class="mi" data-mi="calset" viewBox="0 0 48 48" aria-hidden="true"><path d="M10,7.500H11.300V11a3.200,3.200 0 0 0 6.400,0V7.500H30.300V11a3.200,3.200 0 0 0 6.400,0V7.500H38a5,5 0 0 1 5,5V18H5V12.500a5,5 0 0 1 5,-5z"/><path d="M5,19.800H43V38.500a5,5 0 0 1 -5,5H10a5,5 0 0 1 -5,-5zM8.500,19.800V38a2,2 0 0 0 2,2H37.500a2,2 0 0 0 2,-2V19.800z"/><path d="M14.5,4h0.0a1.6,1.6 0 0 1 1.6,1.6v5.3a1.6,1.6 0 0 1 -1.6,1.6h-0.0a1.6,1.6 0 0 1 -1.6,-1.6v-5.3a1.6,1.6 0 0 1 1.6,-1.6z"/><path d="M33.5,4h0.0a1.6,1.6 0 0 1 1.6,1.6v5.3a1.6,1.6 0 0 1 -1.6,1.6h-0.0a1.6,1.6 0 0 1 -1.6,-1.6v-5.3a1.6,1.6 0 0 1 1.6,-1.6z"/><path d="M24,22.300a1.500,1.500 0 0 1 1.450,1.950C28,25 29.300,27 29.300,29.600C29.300,32.800 29.900,33.900 31.300,35.200V36H16.700V35.200C18.100,33.900 18.700,32.800 18.700,29.600C18.700,27 20,25 22.550,24.250A1.500,1.500 0 0 1 24,22.300z"/><path d="M21.900,36.900H26.100a2.100,2 0 0 1 -4.200,0z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold s7sec" id="calSetSec" hidden>
+  <button class="iqpill" id="calTools" type="button" data-ga="hijri_tools" onclick="location.href='/hijri/#tools'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span id="calToolsT"></span></button>
+  <button class="iqpill" id="calSetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span id="calSetT"></span></button>
+  <div class="s7sec sub" id="calSetSec" hidden>
 <div class="s7">
     <div class="s7g">
       <a class="s7r" id="psCalAl" href="/cal/"><span class="s7i" data-i="calendar"></span><span class="s7tx"><b id="psCalAlT"></b><small id="psCalAlBT"></small></span><span class="s7c" aria-hidden="true"></span></a>
@@ -1046,6 +1037,16 @@
     </div>
   </div>
   </div>
+  </div>
+  <button type="button" class="rTog tab c5" data-fold="recSec" aria-expanded="false" aria-controls="recSec"><span data-t="recT"></span><svg class="mi" data-mi="apps" viewBox="0 0 48 48" aria-hidden="true"><path d="M13.5,5.5h21a8,8 0 0 1 8,8v21a8,8 0 0 1 -8,8h-21a8,8 0 0 1 -8,-8v-21a8,8 0 0 1 8,-8zM24.00,12.30L26.94,20.75L35.89,20.94L28.76,26.35L31.35,34.91L24.00,29.80L16.65,34.91L19.24,26.35L12.11,20.94L21.06,20.75z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="fold" id="recSec" hidden><div class="tiles2">
+    <a class="tile tl" style="grid-column:1/-1" id="suqyaBtn" data-ga="suqya_open" href="/suqya/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg></span><span data-t="sqT"></span></a>
+    <a class="tile tl" id="tarteel" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="tarteel2"></span></a>
+    <a class="tile tl" id="wahy" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="wahy2"></span></a>
+    <a class="tile tl" id="hisnBtn" href="https://www.hisnmuslim.com/" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span><span id="hisnT"></span></a>
+    <button class="tile tl" id="islamBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span data-t="islamT"></span></button>
+    <a class="tile tl" id="goQirat" href="https://qirat.gomshoa.com" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-6l-3-4 2-2 4 4v8"/><path d="M17 21v-6l3-4-2-2-4 4v8"/></svg></span><span data-t="qiratT"></span></a>
+  </div></div>
   <button type="button" class="rTog tab c6" data-fold="setSec" aria-expanded="false" aria-controls="setSec"><span id="setT"></span><svg class="mi" data-mi="settings" viewBox="0 0 48 48" aria-hidden="true"><path d="M20.49,9.93L20.87,4.25L27.13,4.25L27.51,9.93L31.47,11.57L35.76,7.82L40.18,12.24L36.43,16.53L38.07,20.49L43.75,20.87L43.75,27.13L38.07,27.51L36.43,31.47L40.18,35.76L35.76,40.18L31.47,36.43L27.51,38.07L27.13,43.75L20.87,43.75L20.49,38.07L16.53,36.43L12.24,40.18L7.82,35.76L11.57,31.47L9.93,27.51L4.25,27.13L4.25,20.87L9.93,20.49L11.57,16.53L7.82,12.24L12.24,7.82L16.53,11.57zM17.50,24.00a6.5,6.5 0 1 0 13.00,0a6.5,6.5 0 1 0 -13.00,0z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold s7sec" id="setSec" hidden>
 <div class="s7">
@@ -2131,7 +2132,7 @@ $("psTemp").addEventListener("click", e => { const b = e.target.closest("[data-w
   try { localStorage.setItem("wMode", b.dataset.w); } catch(_){} tempMark(); if (ptArgs) prayerTimes(...ptArgs); });
 function psetTexts(){
   const a = lang === "ar", r = (L().trRule || T.en.trRule);
-  $("psetBtnT").textContent = $("alSecT").textContent = X("تنبيهات الصلاة", "Prayer alerts");
+  $("psetBtnT").textContent = X("تنبيهات الصلاة", "Prayer alerts");
   $("psAlT").textContent = X("تنبيهات الصلاة", "Prayer alerts");
   $("psCdT").textContent = X("العد التنازلي", "Countdown");
   $("psGenT").textContent = X("التنبيهات", "Alerts");
@@ -2171,8 +2172,10 @@ function psetTexts(){
   $("psetWarn").textContent = a ? "تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
 }
 // «تنبيهات الصلاة» button in the prayer times: open that section
-$("psetBtn").addEventListener("click", () => { const t = document.querySelector('[data-fold="alSec"]'); if (!t) return;
-  if (t.getAttribute("aria-expanded") !== "true") t.click(); else t.scrollIntoView({behavior:"smooth", block:"start"}); });
+function subTog(id){ const o = $(id); o.hidden = !o.hidden; const p = o.closest(".fold"); if (p) accFit();
+  if (!o.hidden) setTimeout(() => o.scrollIntoView({behavior:"smooth", block:"start"}), 60); }
+$("psetBtn").addEventListener("click", () => subTog("alSec"));
+$("calSetBtn").addEventListener("click", () => subTog("calSetSec"));
 // Link with #qr opens the QR code to print (used by the app)
 if (location.hash === "#qr") setTimeout(() => { const q = $("qrModal"); if (q) q.hidden = false; }, 300);
 function calcTexts(){
@@ -3761,7 +3764,7 @@ const TT = {"ar": {"s": [["اللغة", "غيّر لغة التطبيق من ه�
 const tt = () => TT[lang] || TT.en;
 // Steps: [element id, needs «كل الخدمات» open]
 const STEPS = [["langBtn",0],["qiblaBtn",0],["hero",0],["goNearest",0],["radioBar",0],["modeBtn",0],
-  ["baqiyatBtn",1],["quranBtn",1],[()=>document.querySelector('[data-fold="timesSec"]'),1],[()=>document.querySelector('[data-fold="alSec"]'),1],[()=>document.querySelector('[data-fold="conSec"]'),1],[null,0]];
+  ["baqiyatBtn",1],["quranBtn",1],[()=>document.querySelector('[data-fold="timesSec"]'),1],[()=>{ const t = document.querySelector('[data-fold="timesSec"]'); if ($("timesSec").hidden) t.click(); return $("psetBtn"); },1],[()=>document.querySelector('[data-fold="conSec"]'),1],[null,0]];
 const css = document.createElement("style");
 css.textContent = `#tourOv{position:fixed;inset:0;z-index:9999;touch-action:none}
 #tourHole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);border:3px solid #E5B321;transition:all .3s ease;pointer-events:none}
