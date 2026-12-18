@@ -898,6 +898,8 @@
   .s7seg svg{width:18px;height:18px}
   .s7seg button.on{background:var(--s7k);color:#fff;box-shadow:0 2px 6px rgba(10,60,45,.22)}
 .psBox{background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.35);border-radius:16px;padding:12px 14px;margin:10px 0;font-weight:700;line-height:1.7}
+  /* Clear font for weak eyes: no Kufi on section titles, prayer times and radio (18 Dec) */
+  html:not([lang=ur]):not([lang=bn]) body :is(h2,h3,.secT,.alH,.rTog.tab,.rTog.tab>span,#carSection .pn,.prow3 .pn,#radioBar .rName,#acc #radSec .rGrp,#acc #radSec .rRow .nm,#acc #radSec .rMore){font-family:"Tajawal",system-ui,sans-serif!important;font-weight:800!important}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
