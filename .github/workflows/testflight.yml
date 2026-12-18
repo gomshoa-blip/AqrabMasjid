@@ -79,11 +79,11 @@ jobs:
           APP=build/AqrabMasjid.xcarchive/Products/Applications/AqrabMasjid.app
           for f in "$APP"/Frameworks/*; do [ -e "$f" ] && codesign -f -s - "$f"; done
           for x in "$APP"/PlugIns/*.appex; do [ -e "$x" ] && codesign -f -s - "$x"; done
-          # Only CarPlay for now: App Groups and Time Sensitive are not enabled on the App IDs (17 Dec),
-          # and Xcode cannot sign with them until they are.
+          # App Groups is not enabled on the App ID yet (17 Dec), so Xcode can not sign with it.
+          # Time Sensitive (banner that breaks through Focus) is tried first; if the App ID does not
+          # have it yet, the next step signs again without it, so the build never fails because of it.
           cp AqrabMasjid/AqrabMasjid.entitlements /tmp/app.entitlements
           /usr/libexec/PlistBuddy -c "Delete :com.apple.security.application-groups" /tmp/app.entitlements
-          /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.usernotifications.time-sensitive" /tmp/app.entitlements
           plutil -p /tmp/app.entitlements
           codesign -f -s - --entitlements /tmp/app.entitlements "$APP"
 
@@ -100,11 +100,23 @@ jobs:
             <key>destination</key><string>export</string>
           </dict></plist>
           PL
-          xcodebuild -exportArchive -archivePath build/AqrabMasjid.xcarchive -exportPath build/ipa \
-            -exportOptionsPlist export.plist -allowProvisioningUpdates \
-            -authenticationKeyPath ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
-            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
-            -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+          export_ipa() {
+            rm -rf build/ipa
+            xcodebuild -exportArchive -archivePath build/AqrabMasjid.xcarchive -exportPath build/ipa \
+              -exportOptionsPlist export.plist -allowProvisioningUpdates \
+              -authenticationKeyPath ~/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+              -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
+              -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+          }
+          if export_ipa; then
+            echo "Signed WITH Time Sensitive alerts"
+          else
+            echo "::warning::Time Sensitive is not on for the App ID yet. Turn it on at developer.apple.com (Identifiers > com.aqrabmasjid.app > Time Sensitive Notifications). Building without it."
+            APP=build/AqrabMasjid.xcarchive/Products/Applications/AqrabMasjid.app
+            /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.usernotifications.time-sensitive" /tmp/app.entitlements
+            codesign -f -s - --entitlements /tmp/app.entitlements "$APP"
+            export_ipa
+          fi
 
       # Stop here if the signed app has no CarPlay permission (the car would not show the app)
       - name: Check the CarPlay permission is inside the app
