@@ -354,6 +354,11 @@
   :is(#opts,#list) .mt i{position:relative;width:14px;height:14px;flex:none}
   :is(#opts,#list) .mt i::before,:is(#opts,#list) .mt i::after{content:"";position:absolute;inset:1px;background:var(--gold);border-radius:2px}
   :is(#opts,#list) .mt i::after{transform:rotate(45deg)}
+  #thRow{display:flex;gap:6px;justify-content:space-between}
+  #thRow button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:var(--ink);font:700 13px system-ui,sans-serif;padding:4px 0}
+  #thRow i{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
+  #thRow button.on i{border:3px solid var(--gold);box-shadow:0 0 0 2px var(--green)}
+  #thRow button.on{color:var(--green)}
   #opts .khinfo{text-align:right;font-size:15px}
   #opts .r2{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
   #opts .r2 .wide{min-height:48px;font-size:15px;margin-top:6px}
@@ -495,23 +500,28 @@
 <div id="opts" hidden><div class="card">
   <div class="mhd"><b>المزيد</b><button id="optsX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
   <section class="mc">
-    <div class="mt"><i></i>وردي وإنجازي</div>
-    <button id="bWird" class="tg">📊 الورد اليومي والإحصائيات والتنبيه</button>
-    <button id="bNotes" class="tg">📝 ملاحظاتي على الآيات</button>
-    <button id="bMemo" class="tg"></button>
+    <div class="mt"><i></i>المظهر</div>
+    <div id="thRow" role="radiogroup" aria-label="لون المصحف">
+      <button data-th="auto"><i style="background:linear-gradient(90deg,#FBF7EC 50%,#111613 50%)"></i>تلقائي</button>
+      <button data-th="light"><i style="background:#FBF7EC"></i>نهاري</button>
+      <button data-th="dark"><i style="background:#111613"></i>ليلي</button>
+      <button data-th="green"><i style="background:#CFE6D6"></i>أخضر</button>
+      <button data-th="blue"><i style="background:#CFDFF0"></i>أزرق</button>
+    </div>
   </section>
   <section class="mc">
-    <div class="mt"><i></i>الإعدادات</div>
+    <div class="mt"><i></i>القراءة</div>
     <button id="bFlip" class="tg"></button>
     <button id="bAwake" class="tg"></button>
     <button id="bWord" class="tg"></button>
+    <button id="bNotes" class="tg">📝 ملاحظاتي على الآيات</button>
   </section>
   <section class="mc">
     <div class="mt"><i></i>التحميلات</div>
-    <button id="bDl" class="tg">⬇️ التحميلات: القراءة والاستماع بدون إنترنت</button>
+    <button id="bDl" class="tg">⬇️ القراءة والاستماع بدون إنترنت</button>
   </section>
 
-  <div hidden><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button></div>
+  <div hidden><button id="bWird"></button><button id="bMemo"></button><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button></div>
 </div></div>
 <div id="aspill" hidden><button id="asSlow" aria-label="أبطأ">−</button><span id="asLbl"></span><button id="asFast" aria-label="أسرع">+</button><button id="asGo" aria-label="إيقاف"></button></div>
 <div id="micpill" hidden>
@@ -807,9 +817,11 @@ function applyTheme(){
   document.documentElement.dataset.theme = theme;
   $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : ({dark:"🌙 الوضع: ليلي",green:"🟢 الوضع: أخضر",blue:"🔵 الوضع: أزرق"})[theme] || "☀️ الوضع: نهاري";
   $("bDay").textContent = theme === "dark" ? "☀️" : "🌙";
+  document.querySelectorAll("#thRow button").forEach(b => { const on = b.dataset.th === themeMode; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
   document.querySelector('meta[name=theme-color]').content = ({dark:"#111613",green:"#EAF4EC",blue:"#EAF1F8"})[theme] || "#FBF7EC";
 }
 $("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "green", green: "blue", blue: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
+$("thRow").onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; themeMode = b.dataset.th; store.set("qthemeMode", themeMode); applyTheme(); };
 // The moon/sun button switches night/day directly
 $("bDay").onclick = () => { themeMode = theme === "dark" ? "light" : "dark"; store.set("qthemeMode", themeMode); applyTheme(); };
 try { darkQ.addEventListener("change", () => { if (themeMode === "auto") applyTheme(); }); } catch(_) {}
