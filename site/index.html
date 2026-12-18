@@ -899,7 +899,7 @@
   .s7seg button.on{background:var(--s7k);color:#fff;box-shadow:0 2px 6px rgba(10,60,45,.22)}
 .psBox{background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.35);border-radius:16px;padding:12px 14px;margin:10px 0;font-weight:700;line-height:1.7}
   /* Clear font for weak eyes: no Kufi on section titles, prayer times and radio (18 Dec) */
-  html:not([lang=ur]):not([lang=bn]) body :is(h2,h3,.secT,.alH,.rTog.tab,.rTog.tab>span,#carSection .pn,.prow3 .pn,#radioBar .rName,#acc #radSec .rGrp,#acc #radSec .rRow .nm,#acc #radSec .rMore){font-family:"Tajawal",system-ui,sans-serif!important;font-weight:800!important}
+  html:not(.kufi):not([lang=ur]):not([lang=bn]) body :is(h2,h3,.secT,.alH,.rTog.tab,.rTog.tab>span,#carSection .pn,.prow3 .pn,#radioBar .rName,#acc #radSec .rGrp,#acc #radSec .rRow .nm,#acc #radSec .rMore){font-family:"Tajawal",system-ui,sans-serif!important;font-weight:800!important}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"أقرب مسجد","alternateName":["Aqrab Masjid","أقرب مسجد ومواقيت الصلاة"],"url":"https://masjid.gomshoa.com/","description":"أقرب مسجد لك الآن، وطريق الوصول بضغطة زر، مع مواقيت الصلاة حسب موقعك، والقبلة، والمصحف، والأذكار، وإذاعة القرآن","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Web","inLanguage":["ar","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"SAR"}}</script>
 <script defer src="/ga.js"></script>
@@ -1038,6 +1038,7 @@
 <div class="s7">
     <div class="s7g">
       <div class="s7r s7w"><span class="s7i" data-i="look"></span><span class="s7tx"><b id="lookT"></b></span><div class="s7seg" id="lookSeg" role="radiogroup"><button type="button" role="radio" data-look="auto"></button><button type="button" role="radio" data-look="day"></button><button type="button" role="radio" data-look="night"></button></div></div>
+      <div class="s7r s7w"><span class="s7i" data-i="look"></span><span class="s7tx"><b id="fontT"></b></span><div class="s7seg" id="fontSeg" role="radiogroup"><button type="button" role="radio" data-font="clear"></button><button type="button" role="radio" data-font="kufi"></button></div></div>
       <div class="s7r s7w"><span class="s7i" data-i="temp"></span><span class="s7tx"><b id="tempT"></b></span><div class="s7seg" id="psTemp" role="radiogroup"><button type="button" role="radio" data-w="c" dir="ltr">°C</button><button type="button" role="radio" data-w="f" dir="ltr">°F</button><button type="button" role="radio" data-w="off"></button></div></div>
       <button class="s7r" id="carIosBtn" type="button" hidden><span class="s7i" data-i="car"></span><span class="s7tx"><b id="carIosT"></b><small id="carIosS"></small></span><span class="s7c" aria-hidden="true"></span></button>
       <button class="s7r" id="instBtn" type="button"><span class="s7i" data-i="install"></span><span class="s7tx"><b data-t="instT"></b></span><span class="s7c" aria-hidden="true"></span></button>
@@ -2116,6 +2117,9 @@ function psetTexts(){
   $("lookT").textContent = noEmo(L().lookL || T.en.lookL);
   for (const [k, n, i] of [["auto", "lookAuto", "phone"], ["day", "lookDay", "sun"], ["night", "lookNight", "moon"]])
     $("lookSeg").querySelector(`[data-look=${k}]`).innerHTML = S7I(i) + "<span>" + esc(noEmo(L()[n] || T.en[n])) + "</span>";
+  $("fontT").textContent = a ? "الخط" : "Font";
+  $("fontSeg").querySelector("[data-font=clear]").innerHTML = "<span>" + (a ? "واضح" : "Clear") + "</span>";
+  $("fontSeg").querySelector("[data-font=kufi]").innerHTML = "<span>" + (a ? "كوفي" : "Kufi") + "</span>";
   $("psTemp").querySelector("[data-w=off]").textContent = X("مخفية", "hidden"); tempMark();
   $("psXT").textContent = a ? "تنبيهات أخرى" : "Other alerts";
   $("psCalcT").textContent = a ? "طريقة الحساب" : "Calculation method";
@@ -2670,6 +2674,13 @@ const lookMark = () => $("lookSeg").querySelectorAll("[data-look]").forEach(b =>
 lookMark();
 $("lookSeg").addEventListener("click", e => { const b = e.target.closest("[data-look]"); if (!b) return;
   look = b.dataset.look; try { localStorage.setItem("look", look); } catch(_){} applyLook(look); lookMark(); });
+// Font: clear (default, easy for weak eyes) or Kufi
+let fontK = "clear"; try { fontK = localStorage.getItem("font") || "clear"; } catch(_){}
+const fontMark = () => { document.documentElement.classList.toggle("kufi", fontK === "kufi");
+  $("fontSeg").querySelectorAll("[data-font]").forEach(b => { const on = b.dataset.font === fontK; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); }); };
+fontMark();
+$("fontSeg").addEventListener("click", e => { const b = e.target.closest("[data-font]"); if (!b) return;
+  fontK = b.dataset.font; try { localStorage.setItem("font", fontK); } catch(_){} fontMark(); });
 // Alerts per prayer. The sky path picks the prayer; its day line shows the countdown and the 4 alerts in time order.
 const S7K = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
 let s7P = null, s7Und = null;
