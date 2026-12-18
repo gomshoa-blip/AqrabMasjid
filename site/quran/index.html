@@ -471,7 +471,7 @@
   <div class="ttl"><b><span id="sura"></span> <span id="pno2"></span></b><span id="juz"></span></div>
   <span class="sp"></span>
   <button id="bAuto" aria-label="التمرير التلقائي">⏬</button>
-  <button id="bDay" aria-label="ليل أو نهار">🌙</button>
+  <button id="bDay" aria-label="لون الصفحة">🌙</button>
   <a href="/" aria-label="رجوع"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></a>
 </div>
 <div id="ghost" hidden><svg viewBox="0 0 30 80" aria-hidden="true"><path d="M0 0h30v80l-15-14L0 80z"/></svg></div>
@@ -849,12 +849,12 @@ function applyTheme(){
   theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMode;
   document.documentElement.dataset.theme = theme;
   $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : ({dark:"🌙 الوضع: ليلي",green:"🟢 الوضع: أخضر",blue:"🔵 الوضع: أزرق"})[theme] || "☀️ الوضع: نهاري";
-  $("bDay").textContent = theme === "dark" ? "☀️" : "🌙";
+  $("bDay").textContent = ({light:"🟢", green:"🔵", blue:"🌙", dark:"☀️"})[theme] || "🌙";
   document.querySelector('meta[name=theme-color]').content = ({dark:"#111613",green:"#EAF4EC",blue:"#EAF1F8"})[theme] || "#FBF7EC";
 }
 $("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "green", green: "blue", blue: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
-// The moon/sun button switches night/day directly
-$("bDay").onclick = () => { themeMode = theme === "dark" ? "light" : "dark"; store.set("qthemeMode", themeMode); applyTheme(); };
+// 18 Dec 2026: the top button goes day → green → blue → night → day (the icon shows the next color)
+$("bDay").onclick = () => { themeMode = ({light: "green", green: "blue", blue: "dark", dark: "light"})[theme] || "light"; store.set("qthemeMode", themeMode); applyTheme(); };
 try { darkQ.addEventListener("change", () => { if (themeMode === "auto") applyTheme(); }); } catch(_) {}
 applyTheme();
 
