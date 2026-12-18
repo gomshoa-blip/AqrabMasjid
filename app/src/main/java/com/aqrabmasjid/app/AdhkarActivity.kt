@@ -34,6 +34,13 @@ class AdhkarActivity : Activity() {
     private lateinit var list: LinearLayout
     private lateinit var playBtn: TextView
     private var player: android.media.MediaPlayer? = null
+    private var ready = false
+    private lateinit var bar: LinearLayout
+    private lateinit var ppBtn: TextView
+    private lateinit var seek: android.widget.SeekBar
+    private lateinit var tm: TextView
+    private val ui = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tick = object : Runnable { override fun run() { showTime(); if (player != null) ui.postDelayed(this, 500) } }
 
     companion object {
         /** Recordings: morning / evening (IslamHouse, full recordings that start from the first dhikr; second link = backup), the rest Hisn Al-Muslim. */
@@ -49,19 +56,40 @@ class AdhkarActivity : Activity() {
         androidx.core.content.res.ResourcesCompat.getFont(this, if (bold) R.font.tajawal_bold else R.font.tajawal_medium)
     } catch (_: Exception) { null }
 
+    private fun fmt(ms: Int) = if (ms <= 0) "--:--" else "%d:%02d".format(ms / 60000, ms / 1000 % 60)
+
+    /** Start button when idle; player bar (play/pause, seek, time, stop) while a recording is loaded. */
     private fun showPlay(on: Boolean) {
-        playBtn.text = if (on) L.t("إيقاف الاستماع", "Stop listening") else L.t("استمع للأذكار", "Listen")
-        playBtn.setBackgroundResource(if (on) R.drawable.bg_btn_green else R.drawable.bg_circle_gold_rect)
-        playBtn.setTextColor(if (on) 0xFFFFF6D2.toInt() else 0xFF0B3D2E.toInt())
+        playBtn.visibility = if (on) View.GONE else View.VISIBLE
+        bar.visibility = if (on) View.VISIBLE else View.GONE
+        val playing = try { player?.isPlaying == true } catch (_: Exception) { false }
+        ppBtn.text = if (on && !ready) "…" else if (playing) "❚❚" else "▶\uFE0E"
+        ppBtn.contentDescription = if (playing) L.t("إيقاف مؤقت", "Pause") else L.t("تشغيل", "Play")
+        ui.removeCallbacks(tick); if (on) ui.post(tick)
+    }
+
+    private fun showTime() {
+        val mp = player ?: return
+        if (!ready) { tm.text = "0:00  /  --:--"; return }
+        val d = try { mp.duration } catch (_: Exception) { 0 }; val c = try { mp.currentPosition } catch (_: Exception) { 0 }
+        if (!seek.isPressed) seek.progress = if (d > 0) (c.toLong() * 1000 / d).toInt() else 0
+        tm.text = fmt(c).replace("--:--", "0:00") + "  /  " + fmt(d)
+    }
+
+    private fun pauseResume() {
+        val mp = player ?: return
+        if (!ready) return
+        try { if (mp.isPlaying) mp.pause() else mp.start() } catch (_: Exception) {}
+        showPlay(true)
     }
 
     private fun stopPlay() {
         try { player?.release() } catch (_: Exception) {}
-        player = null; showPlay(false)
+        player = null; ready = false; showPlay(false)
     }
 
     private fun togglePlay(urls: List<String>) {
-        if (player != null) { stopPlay(); return }
+        if (player != null) { pauseResume(); return }
         startPlay(urls, 0)
     }
 
@@ -76,7 +104,7 @@ class AdhkarActivity : Activity() {
                 .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
             mp.setDataSource(urls[i])
             var started = false
-            mp.setOnPreparedListener { started = true; it.start() }
+            mp.setOnPreparedListener { started = true; ready = true; it.start(); showPlay(true) }
             mp.setOnCompletionListener { stopPlay() }
             mp.setOnErrorListener { _, _, _ ->
                 if (!started && i + 1 < urls.size) { stopPlay(); startPlay(urls, i + 1); return@setOnErrorListener true }
@@ -86,7 +114,7 @@ class AdhkarActivity : Activity() {
         } catch (_: Exception) { stopPlay() }
     }
 
-    override fun onDestroy() { stopPlay(); super.onDestroy() }
+    override fun onDestroy() { ui.removeCallbacks(tick); stopPlay(); super.onDestroy() }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
@@ -133,8 +161,47 @@ class AdhkarActivity : Activity() {
             textSize = 18f; typeface = tajawal(true); gravity = Gravity.CENTER
             setPadding(dp(12), dp(14), dp(12), dp(14))
             setOnClickListener { togglePlay(AUDIO[tab]) }
+            text = "▶\uFE0E  " + L.t("استمع للأذكار", "Listen")
+            setBackgroundResource(R.drawable.bg_circle_gold_rect); setTextColor(0xFF0B3D2E.toInt())
         }
         root.addView(playBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = dp(12) })
+        // Player bar: play/pause, seek with time, stop
+        val cream = 0xFFFFF6D2.toInt()
+        fun circle(t: String, size: Int, gold: Boolean) = TextView(this).apply {
+            text = t; gravity = Gravity.CENTER; textSize = if (gold) 22f else 18f
+            setTextColor(if (gold) 0xFF0B3D2E.toInt() else cream)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                if (gold) colors = intArrayOf(0xFFFFF6D2.toInt(), 0xFFF4D77E.toInt(), 0xFFE2B54A.toInt())
+                else { setColor(0x26FFF6D2); setStroke(dp(1), 0x66FFF6D2) } }
+            layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
+        }
+        ppBtn = circle("▶\uFE0E", 52, true).apply { setOnClickListener { pauseResume() } }
+        val stopBtn = circle("■", 44, false).apply { contentDescription = L.t("إيقاف", "Stop"); setOnClickListener { stopPlay() } }
+        seek = android.widget.SeekBar(this).apply {
+            max = 1000
+            progressTintList = android.content.res.ColorStateList.valueOf(0xFFE2B54A.toInt())
+            thumbTintList = progressTintList
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(b: android.widget.SeekBar, p: Int, user: Boolean) {
+                    if (user && ready) player?.let { tm.text = fmt((p.toLong() * it.duration / 1000).toInt()) + "  /  " + fmt(it.duration) } }
+                override fun onStartTrackingTouch(b: android.widget.SeekBar) {}
+                override fun onStopTrackingTouch(b: android.widget.SeekBar) {
+                    val mp = player ?: return
+                    if (ready) try { mp.seekTo((b.progress.toLong() * mp.duration / 1000).toInt()) } catch (_: Exception) {} }
+            })
+        }
+        tm = TextView(this).apply { textSize = 14f; typeface = tajawal(true); setTextColor(cream); gravity = Gravity.CENTER }
+        val mid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(seek); addView(tm) }
+        bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_btn_green); setPadding(dp(10), dp(10), dp(10), dp(10))
+            addView(ppBtn)
+            addView(mid, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6); marginEnd = dp(6) })
+            addView(stopBtn)
+        }
+        root.addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = dp(12) })
         showPlay(false)
 

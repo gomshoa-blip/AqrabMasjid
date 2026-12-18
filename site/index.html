@@ -666,7 +666,16 @@
   .dkSq.qSq{aspect-ratio:auto;min-height:96px;text-decoration:none;font-size:1.5rem}
   #dkModal h2{text-align:center;font:800 1.5rem "Tajawal",sans-serif;color:var(--ink2);margin:4px 0 10px}
   .dkPlay{display:block;width:100%;margin:0 0 12px;padding:14px;border-radius:14px;border:1.5px solid #B58A1E;background:linear-gradient(180deg,#FFF6D2,#F4D77E 45%,#E2B54A);color:var(--ink2);font:800 1.2rem "Tajawal",sans-serif;cursor:pointer}
-  .dkPlay.on{background:var(--ink2);color:#FFF6D2}
+  .dkPlay[hidden]{display:none}
+  .dkPlay svg{width:22px;height:22px;vertical-align:-4px;margin-inline-end:8px}
+  .dkBar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;border:1.5px solid #B58A1E;background:var(--ink2);color:#FFF6D2}
+  .dkBar[hidden]{display:none}
+  .dkB{flex:none;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:linear-gradient(180deg,#FFF6D2,#F4D77E 45%,#E2B54A);color:var(--ink2)}
+  .dkB.st{width:44px;height:44px;background:rgba(255,246,210,.15);color:#FFF6D2;border:1px solid rgba(255,246,210,.4)}
+  .dkB svg{width:26px;height:26px}.dkB.st svg{width:20px;height:20px}
+  .dkMid{flex:1;min-width:0}
+  .dkMid input{width:100%;accent-color:#E2B54A;margin:4px 0}
+  .dkTm{display:flex;justify-content:space-between;font:700 .9rem "Tajawal",sans-serif;opacity:.9}
   .dk p{font-family:"Tajawal",sans-serif;font-weight:500;font-size:1.15rem;line-height:2}
 
   /* Top row + prayer card (Dec 2026 redesign) */
@@ -1207,6 +1216,11 @@
   <div class="sheet">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 id="dkTitle" style="margin:0;flex:1"></h2><button class="big alt" id="dkX" type="button" style="width:auto;margin:0;padding:8px 14px" aria-label="إغلاق"><svg class="xc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
     <button type="button" class="dkPlay" id="dkPlay"></button>
+    <div class="dkBar" id="dkBar" hidden>
+      <button type="button" class="dkB" id="dkPP"></button>
+      <div class="dkMid"><input type="range" id="dkSeek" min="0" max="1000" value="0" aria-label="موضع التشغيل"><div class="dkTm"><span id="dkT1">0:00</span><span id="dkT2">--:--</span></div></div>
+      <button type="button" class="dkB st" id="dkSt"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 6h12v12H6z"/></svg></button>
+    </div>
     <audio id="dkAudio" preload="none"></audio>
     <div id="dkList"></div>
     <div class="dkSrc">المصدر: حصن المسلم</div>
@@ -3163,7 +3177,18 @@ const DK_T = {"الصباح":["أذكار الصباح","Morning adhkar"],"ال�
 const DK_A = {"الصباح":["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlSba7.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlSba7.mp3"],"المساء":["https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1432_Azkar_AlMsa.mp3", "https://d1.islamhouse.com/data/ar/ih_sounds/chain_01/Mishari_Raashid/Azkar_AlSba7_w_AlMsa/ar_1419_Azkar_AlMsa.mp3"],
   "بعد الصلاة":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3","الركوب":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_096.mp3","النوم":"https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3"};
 let dkCur = "الصباح";
-function dkPlayTxt(){ const on = !$("dkAudio").paused; $("dkPlay").textContent = (on ? X("إيقاف الاستماع", "Stop listening") : X("استمع للأذكار", "Listen")); $("dkPlay").classList.toggle("on", on); }
+const DK_IP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>', DK_IU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+let dkDrag = false;
+const dkFmt = t => isFinite(t) && t >= 0 ? Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") : "--:--";
+function dkPlayTxt(){ const au = $("dkAudio"), has = !!au.getAttribute("src");
+  $("dkPlay").hidden = has; $("dkBar").hidden = !has;
+  $("dkPlay").innerHTML = DK_IP + X("استمع للأذكار", "Listen");
+  $("dkPP").innerHTML = au.paused ? DK_IP : DK_IU;
+  $("dkPP").setAttribute("aria-label", au.paused ? X("تشغيل", "Play") : X("إيقاف مؤقت", "Pause"));
+  $("dkSt").setAttribute("aria-label", X("إيقاف", "Stop")); dkTime(); }
+function dkTime(){ const au = $("dkAudio"), d = au.duration;
+  $("dkT1").textContent = dkFmt(au.currentTime || 0); $("dkT2").textContent = dkFmt(d);
+  if (!dkDrag) $("dkSeek").value = d > 0 ? Math.round(au.currentTime / d * 1000) : 0; }
 function dkStop(){ const au = $("dkAudio"); try { au.pause(); au.removeAttribute("src"); au.load(); } catch(_){} dkPlayTxt(); }
 function dkShow(name){
   if (dkCur !== name) dkStop();
@@ -3184,7 +3209,7 @@ document.querySelectorAll("[data-dk]").forEach(b => b.addEventListener("click", 
 $("dkPlay").addEventListener("click", dkListen);
 function dkListen(){
   const au = $("dkAudio");
-  if (!au.paused) { dkStop(); return; }
+  if (au.getAttribute("src")) { if (au.paused) au.play().then(dkPlayTxt).catch(() => {}); else au.pause(); return; }
   try { if (radioOn !== null) radioClose(); } catch(_){}
   const name = dkCur, links = [].concat(DK_A[name]);
   const go = i => { au.src = links[i]; au.play().then(dkPlayTxt).catch(e => {
@@ -3194,7 +3219,11 @@ function dkListen(){
   go(0);
   track("adhkar_listen");
 }
-$("dkAudio").addEventListener("ended", dkPlayTxt); $("dkAudio").addEventListener("pause", dkPlayTxt);
+$("dkPP").addEventListener("click", dkListen); $("dkSt").addEventListener("click", dkStop);
+$("dkSeek").addEventListener("input", () => { dkDrag = true; const d = $("dkAudio").duration; if (d > 0) $("dkT1").textContent = dkFmt($("dkSeek").value / 1000 * d); });
+$("dkSeek").addEventListener("change", () => { dkDrag = false; const au = $("dkAudio"); if (au.duration > 0) au.currentTime = $("dkSeek").value / 1000 * au.duration; });
+["play", "pause", "loadedmetadata"].forEach(e => $("dkAudio").addEventListener(e, dkPlayTxt));
+$("dkAudio").addEventListener("timeupdate", dkTime); $("dkAudio").addEventListener("ended", dkStop);
 $("adhkarBtn").addEventListener("click", () => {
   const h = new Date().getHours();
   dkShow(h >= 3 && h < 12 ? "الصباح" : "المساء");
