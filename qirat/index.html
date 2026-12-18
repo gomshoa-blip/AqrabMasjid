@@ -35,10 +35,12 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:"Tajawal",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
   header{background:var(--green);color:#fff;padding:44px 14px 22px;text-align:center;position:relative}
+  .hx{position:absolute;top:8px;right:10px;background:none;border:0;color:#fff;padding:2px;cursor:pointer;line-height:0}
+  .hx svg{width:34px;height:34px}
   header h1{margin:0;font-size:clamp(1.15rem,5.2vw,1.55rem);font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
   header h1 svg{width:1.15em;height:1.15em;flex:none}
   header p{margin:6px 0 0;opacity:.9;font-size:1rem}
-  .lang{position:absolute;top:10px;inset-inline-start:12px;background:rgba(255,255,255,.15);color:#fff;
+  .lang{position:absolute;top:10px;left:12px;background:rgba(255,255,255,.15);color:#fff;
     border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:4px 14px;font:inherit;font-size:.95rem;
     font-weight:700;cursor:pointer}
   .wrap{max-width:720px;margin:0 auto;padding:16px}
@@ -84,6 +86,7 @@
 </head>
 <body>
 <header>
+<button class="hx" id="hxBtn" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>
   <button class="lang" id="langBtn">English</button>
   <h1><span data-t="title"></span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2"/><path d="M7 11a5 5 0 0 1 10 0"/><path d="M5 11h14v10H5z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M2.5 21V9.5M2.5 9.5l1-2 1 2M2.5 13h2v8M21.5 21V9.5M21.5 9.5l-1-2-1 2M21.5 13h-2v8"/><path d="M2 21h20"/></svg></h1>
   <p data-t="sub"></p>
@@ -333,6 +336,11 @@ instBtn.addEventListener("click", async ()=>{
   if (isIOS) return showSteps("iosSteps");
   if (isAndroid) return showSteps("andSteps");
   showSteps("pcSteps");
+});
+document.getElementById("hxBtn").addEventListener("click",()=>{
+  if(history.length>1){history.back();return;}
+  window.close();
+  setTimeout(()=>{location.href="https://masjid.gomshoa.com/";},300);
 });
 document.getElementById("closeM").addEventListener("click", ()=> modal.hidden = true);
 modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
