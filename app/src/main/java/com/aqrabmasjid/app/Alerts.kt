@@ -28,7 +28,9 @@ object Alerts {
     /** App name first, so a smart watch (e.g. Huawei) shows which app sent the alert. */
     fun brand(s: String): String = L.t("أقرب مسجد | ", "Aqrab Masjid | ") + s.removePrefix("🕌 ")
     // New channel id: Android does not allow changing the sound of an existing channel
-    const val CHANNEL = "prayer_soft_v4"
+    const val CHANNEL = "prayer_soft_v5"
+    /** Adhan / iqama alert (own id, so it pops up as new; 300 is the quiet countdown) */
+    const val ALERT_ID = 301
     const val PRE_CHANNEL = "prayer_count_v2"   // 16 Dec 2026: high importance (v1 was LOW and hidden on some phones)
     const val VOICE_IQAMA = "prayer_voice_iqama_v1"
     /** Smart watch: vibration only, no sound. Long buzz at adhan, short buzz near iqama. */
@@ -44,21 +46,21 @@ object Alerts {
     enum class Tone(val channel: String, val ar: String, val en: String, val raw: Int?) {
         // Short takbeer from Masjid Al-Haram (Wikimedia Commons, CC)
         TAKBEER("prayer_takbeer_v1", "🕋 تكبير الحرم (الله أكبر)", "🕋 Haram takbeer (Allahu Akbar)", R.raw.takbeer_makkah),
-        SOFT("prayer_soft_v4", "نغمة هادئة", "Soft chime", R.raw.prayer_chime),
-        BELL("prayer_bell_v4", "جرس (نغمتين)", "Bell (two notes)", R.raw.prayer_bell),
-        BELL1("prayer_bell1_v4", "جرس واحد", "Single bell", R.raw.tone_bell1),
-        CHIME3("prayer_chime3_v4", "ثلاث نغمات صاعدة", "Three rising chimes", R.raw.tone_chime3),
-        WOOD("prayer_wood_v4", "نغمة خشبية", "Wooden tones", R.raw.tone_wood),
-        DIGITAL("prayer_digital_v4", "تنبيه رقمي", "Digital beep", R.raw.tone_digital),
+        SOFT("prayer_soft_v5", "نغمة هادئة", "Soft chime", R.raw.prayer_chime),
+        BELL("prayer_bell_v5", "جرس (نغمتين)", "Bell (two notes)", R.raw.prayer_bell),
+        BELL1("prayer_bell1_v5", "جرس واحد", "Single bell", R.raw.tone_bell1),
+        CHIME3("prayer_chime3_v5", "ثلاث نغمات صاعدة", "Three rising chimes", R.raw.tone_chime3),
+        WOOD("prayer_wood_v5", "نغمة خشبية", "Wooden tones", R.raw.tone_wood),
+        DIGITAL("prayer_digital_v5", "تنبيه رقمي", "Digital beep", R.raw.tone_digital),
         // DEFAULT everywhere. Plain beeps, no music (old-phone style): 1 beep before adhan, 2 at adhan, 3 after adhan, 4 at iqama
-        BEEPS("prayer_beep1_v1", "صفارة تصاعدية (1-2-3-4)", "Plain beeps (1-2-3-4)", R.raw.tone_beep1),
+        BEEPS("prayer_beep1_v2", "صفارة تصاعدية (1-2-3-4)", "Plain beeps (1-2-3-4)", R.raw.tone_beep1),
         // Recorded voice: «إقتربت الصلاة» before adhan, «قوموا إلى صلاتكم» at iqama (each is one fixed sound)
         VOICE("prayer_voice_pre_v1", "🎙 تسجيل: إقتربت الصلاة", "🎙 Recording: prayer is near", R.raw.voice_near),
         VOICE2("prayer_voice_iqama_v1", "🎙 تسجيل: قوموا إلى صلاتكم", "🎙 Recording: rise for your prayer", R.raw.voice_iqama),
         // Full adhan in a muezzin's voice (played by AdhanService; the alert itself only vibrates)
-        ADHAN("prayer_adhan_v4", "🕌 الأذان بصوت المؤذن", "🕌 Full adhan (muezzin)", null),
-        VIBRATE("prayer_vibrate_v4", "اهتزاز فقط", "Vibrate only", null),
-        SILENT("prayer_silent_v4", "صامت (بدون صوت واهتزاز)", "Silent", null),
+        ADHAN("prayer_adhan_v5", "🕌 الأذان بصوت المؤذن", "🕌 Full adhan (muezzin)", null),
+        VIBRATE("prayer_vibrate_v5", "اهتزاز فقط", "Vibrate only", null),
+        SILENT("prayer_silent_v5", "صامت (بدون صوت واهتزاز)", "Silent", null),
         // A sound the user picked from the phone. Its channel id changes with each new sound.
         CUSTOM("", "نغمة من جهازي", "From my phone", null);
         val label: String get() = L.t(ar, en)
@@ -71,7 +73,12 @@ object Alerts {
         for (old in listOf("prayer_gong_v1", "prayer_alerts_v2", "prayer_bell_v1", "prayer_bell1_v1", "prayer_chime3_v1",
                 "prayer_wood_v1", "prayer_digital_v1", "prayer_vibrate_v1", "prayer_silent_v1",
                 "prayer_soft_v3", "prayer_bell_v3", "prayer_bell1_v3", "prayer_chime3_v3", "prayer_wood_v3",
-                "prayer_digital_v3", "prayer_vibrate_v3", "prayer_silent_v3", "prayer_pre_v1"))
+                "prayer_digital_v3", "prayer_vibrate_v3", "prayer_silent_v3", "prayer_pre_v1",
+                // 18 Dec: v4 / beep v1 replaced by new channels made at HIGH importance, so the alert
+                // pops up on top of the screen (Android can not raise an old channel that was lowered)
+                "prayer_soft_v4", "prayer_bell_v4", "prayer_bell1_v4", "prayer_chime3_v4", "prayer_wood_v4",
+                "prayer_digital_v4", "prayer_adhan_v4", "prayer_vibrate_v4", "prayer_silent_v4",
+                "prayer_beep1_v1", "prayer_beep2_v1", "prayer_beep3_v1", "prayer_beep4_v1"))
             nm.deleteNotificationChannel(old)
         // Countdown to adhan: HIGH importance (always shown in the bar and lock screen), but no sound or vibration
         nm.createNotificationChannel(NotificationChannel(PRE_CHANNEL, L.t("العد التنازلي للأذان", "Countdown to adhan"),
@@ -109,7 +116,7 @@ object Alerts {
         }
         // Plain beeps: one channel per count (Android fixes the sound per channel)
         for ((n, raw) in listOf(2 to R.raw.tone_beep2, 3 to R.raw.tone_beep3, 4 to R.raw.tone_beep4)) {
-            val ch = NotificationChannel("prayer_beep${n}_v1", L.t("تنبيه الصلاة - $n صفارات", "Prayer alerts - $n beeps"), NotificationManager.IMPORTANCE_HIGH)
+            val ch = NotificationChannel("prayer_beep${n}_v2", L.t("تنبيه الصلاة - $n صفارات", "Prayer alerts - $n beeps"), NotificationManager.IMPORTANCE_HIGH)
             ch.setShowBadge(false)
             ch.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             ch.setSound(soundUri(c, raw), attrs)
@@ -153,7 +160,7 @@ object Alerts {
 
     /** Channel to post the alert on, for the sound the user picked. */
     fun channelFor(c: Context, atAdhan: Boolean = false, t: Tone = tone(c), beeps: Int = 1): String {
-        val beepCh = if (beeps in 2..4) "prayer_beep${beeps}_v1" else Tone.BEEPS.channel
+        val beepCh = if (beeps in 2..4) "prayer_beep${beeps}_v2" else Tone.BEEPS.channel
         if (t == Tone.BEEPS) return beepCh
         // Full adhan: only the adhan alert uses it; the other alerts ring the default beeps
         if (t == Tone.ADHAN) return if (atAdhan) Tone.ADHAN.channel else beepCh
@@ -577,9 +584,11 @@ object Alerts {
         val n = nb.build()
 
         try {
-            // Post as a NEW alert (not an update of the quiet countdown), so it pops up on top of the screen
+            // Post as a NEW alert with its own id (not an update of the quiet countdown 300),
+            // so Android shows it as a pop-up on top of the screen
             NotificationManagerCompat.from(c).cancel(300)
-            NotificationManagerCompat.from(c).notify(300, n)
+            NotificationManagerCompat.from(c).cancel(ALERT_ID)
+            NotificationManagerCompat.from(c).notify(ALERT_ID, n)
         } catch (_: SecurityException) {
         }
     }
@@ -593,7 +602,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         // «إغلاق» on the prayer alert: remove it and stop the adhan voice
         if (i.action == ACTION_CLOSE) {
-            try { NotificationManagerCompat.from(c).cancel(300) } catch (_: Exception) {}
+            try { NotificationManagerCompat.from(c).cancel(300); NotificationManagerCompat.from(c).cancel(Alerts.ALERT_ID) } catch (_: Exception) {}
             Adhan.stop(c); return
         }
         if (i.action == ACTION_REPOST) {

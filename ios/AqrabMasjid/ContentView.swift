@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import CoreLocation
+import UserNotifications
 
 extension Color {
     static let brandGreen = Color(red: 15 / 255, green: 107 / 255, blue: 79 / 255)
@@ -15,6 +16,8 @@ struct ContentView: View {
     @Environment(\.openURL) private var openURL
 
     @State private var now = Date()
+    /// 18 Dec: true when iPhone settings hide the banner (Banners off, or Time Sensitive off)
+    @State private var bannerOff = false
     @State private var mosques: [Mosque]?
     @State private var searching = false
     @State private var searchStart = Date()
@@ -465,11 +468,25 @@ struct ContentView: View {
         }
         .tint(.brandGold)
         .padding(.top, 8)
+        .task(id: alertsOn) {
+            let st = await UNUserNotificationCenter.current().notificationSettings()
+            var off = st.authorizationStatus == .authorized && st.alertSetting != .enabled
+            if #available(iOS 15.0, *), st.authorizationStatus == .authorized, st.timeSensitiveSetting == .disabled { off = true }
+            bannerOff = off
+        }
         .onChange(of: alertsOn) { on in
             Prefs.alertsOn = on
             Task {
                 if on { _ = await Alerts.requestPermission() }
                 await Alerts.reschedule(nearest: mosques?.first)
+            }
+        }
+        if alertsOn && bannerOff {
+            // The alert can only pop up on top of the screen if the user allows it in iPhone settings
+            Text("حتى يظهر التنبيه أعلى الشاشة: افتح الإعدادات ← الإشعارات، وفعّل «الشعارات» (Banners) و«الإشعارات الحساسة للوقت».")
+                .font(.footnote).foregroundColor(.red).multilineTextAlignment(.center)
+            BigButton(title: "فتح الإعدادات", style: .outline) {
+                if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) }
             }
         }
         if alertsOn {
