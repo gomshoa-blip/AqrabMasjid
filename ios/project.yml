@@ -60,6 +60,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [ReemKufi-Bold.ttf, Tajawal-Bold.ttf]
         UIBackgroundModes: [audio, fetch]
+        NSSupportsLiveActivities: true   # lock screen card while the adhkar mic counts
         # CarPlay: the car shows the radio list (CarPlay.swift)
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true   # as in Apple's CarPlay example; phone + car are two scenes

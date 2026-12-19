@@ -647,6 +647,7 @@ struct AqrabWidgets: WidgetBundle {
         PrayerLockWidget()
         PrayerDayLockWidget()
         RadioLockWidget()
+        if #available(iOS 16.1, *) { BaqiyatLiveWidget() }
         QiblaLockWidget()
     }
 }
