@@ -354,7 +354,7 @@ class MosquesActivity : Activity() {
         // Directions with no travel mode: the user picks car or walk in Google Maps
         try {
             startActivity(Intent(Intent.ACTION_VIEW,
-                Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}")))
+                Trip.mosqueUri(this, m.lat, m.lng)))
         } catch (_: Exception) {
         }
     }

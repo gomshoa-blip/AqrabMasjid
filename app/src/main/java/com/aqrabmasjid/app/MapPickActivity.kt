@@ -28,6 +28,8 @@ class MapPickActivity : Activity() {
     companion object {
         const val EXTRA_LAT = "lat"
         const val EXTRA_LNG = "lng"
+        /** Trip place (home, work…): return it only, do not change the user's own location. */
+        const val EXTRA_TRIP = "trip"
 
         fun intent(c: Context): Intent = Intent(c, MapPickActivity::class.java)
     }
@@ -72,7 +74,7 @@ class MapPickActivity : Activity() {
         fun pick(lat: Double, lng: Double) {
             if (lat !in -90.0..90.0 || lng !in -180.0..180.0) return
             runOnUiThread {
-                LocationHelper.saveManual(this@MapPickActivity, lat, lng)
+                if (!intent.getBooleanExtra(EXTRA_TRIP, false)) LocationHelper.saveManual(this@MapPickActivity, lat, lng)
                 setResult(RESULT_OK, Intent().putExtra(EXTRA_LAT, lat).putExtra(EXTRA_LNG, lng))
                 finish()
             }

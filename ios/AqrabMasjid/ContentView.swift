@@ -27,6 +27,7 @@ struct ContentView: View {
     @AppStorage("voice") private var voice = false
     @State private var showIqama = false
     @State private var showNear = false
+    @State private var showTrip = false
     @State private var nearMsg = false
     @State private var lastSearch: CLLocation?
 
@@ -50,6 +51,7 @@ struct ContentView: View {
             VStack(spacing: 12) {
                 topCard
                 BigButton(title: "أقرب مسجد / جامع", style: .gold) { goNearest() }
+                BigButton(title: "🧭 رحلتي: البيت، العمل، أي مكان", style: .outline) { showTrip = true }
                 Button {
                     withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) { showAll.toggle() }
                     if showAll { DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { withAnimation { proxy.scrollTo("cards", anchor: .top) } } }
@@ -119,6 +121,7 @@ struct ContentView: View {
         .fullScreenCover(item: $web) { p in SafariView(url: p.url).ignoresSafeArea() }
         .sheet(item: Binding(get: { adhkarTab.map { AdhkarSheetID(tab: $0) } }, set: { adhkarTab = $0?.tab })) { a in AdhkarView(tab: a.tab) }
         .alert("أنت قريب من المسجد", isPresented: $nearMsg) { Button("حسناً", role: .cancel) {} }
+        .sheet(isPresented: $showTrip) { TripSheet(here: lm.location) }
         .sheet(isPresented: $showNear) {
             if let l = loc {
                 NearSheet(mosques: mosques ?? [], here: lm.location, lat: l.lat, lng: l.lng,
@@ -537,7 +540,8 @@ struct ContentView: View {
         // Already at the mosque: maps would send you around it to a far road
         if m.near { nearMsg = true; return }
         let walk = m.distKm <= 0.5   // close: walking directions
-        if let g = URL(string: "comgooglemaps://?daddr=\(m.lat),\(m.lng)"),
+        // With a trip on: mosque first, then the trip's place
+        if let g = Trip.googleURL(mosqueLat: m.lat, lng: m.lng, here: lm.location),
            UIApplication.shared.canOpenURL(g) {
             openURL(g)
         } else if let a = URL(string: "http://maps.apple.com/?daddr=\(m.lat),\(m.lng)") {

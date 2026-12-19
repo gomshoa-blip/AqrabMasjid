@@ -41,7 +41,7 @@ enum NearestGo {
 
     /// Google Maps if it is on the phone, else Apple Maps.
     static func open(lat: Double, lng: Double, walk: Bool) {
-        let g = URL(string: "comgooglemaps://?daddr=\(lat),\(lng)")!
+        let g = Trip.googleURL(mosqueLat: lat, lng: lng) ?? URL(string: "comgooglemaps://?daddr=\(lat),\(lng)")!
         if UIApplication.shared.canOpenURL(g) { UIApplication.shared.open(g); return }
         UIApplication.shared.open(URL(string: "maps://?daddr=\(lat),\(lng)")!)
     }
