@@ -37,6 +37,49 @@ jobs:
       # Archive without signing (automatic signing needs a registered iPhone).
       # The export step signs it for the App Store with Apple's cloud signing.
       # Read only: which capabilities Apple has on our App IDs (no secrets printed)
+      # Xcode can not make a new widget profile with the API key ("Authentication failed"),
+      # so make it here with the App Store Connect API and install it (19 Dec).
+      - name: Make the widget App Store profile
+        continue-on-error: true
+        env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pyjwt cryptography
+          /tmp/v/bin/python - <<'PY'
+          import jwt, time, os, json, base64, urllib.request
+          kid = os.environ['KID']
+          key = open(os.path.expanduser(f'~/private_keys/AuthKey_{kid}.p8')).read()
+          t = jwt.encode({'iss': os.environ['ISS'], 'iat': int(time.time()), 'exp': int(time.time()) + 900, 'aud': 'appstoreconnect-v1'}, key, algorithm='ES256', headers={'kid': kid})
+          def call(m, u, body=None):
+              q = urllib.request.Request('https://api.appstoreconnect.apple.com' + u, method=m,
+                  data=json.dumps(body).encode() if body else None,
+                  headers={'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json'})
+              try:
+                  r = urllib.request.urlopen(q).read()
+                  return json.loads(r) if r else {}
+              except urllib.error.HTTPError as e:
+                  print(m, u, e.code, e.read().decode()[:600]); raise
+          b = [x for x in call('GET', '/v1/bundleIds?filter[identifier]=com.aqrabmasjid.app.widget&limit=20')['data'] if x['attributes']['identifier'] == 'com.aqrabmasjid.app.widget'][0]
+          caps = [c['attributes'].get('capabilityType') for c in call('GET', f"/v1/bundleIds/{b['id']}/bundleIdCapabilities")['data']]
+          print('widget capabilities:', caps)
+          certs = [c for c in call('GET', '/v1/certificates?limit=200')['data'] if c['attributes']['certificateType'] in ('DISTRIBUTION', 'IOS_DISTRIBUTION')]
+          print('distribution certificates:', [(c['attributes'].get('displayName'), c['attributes'].get('expirationDate')) for c in certs])
+          if not certs: raise SystemExit('no distribution certificate visible to the API')
+          for p in call('GET', f"/v1/bundleIds/{b['id']}/profiles?limit=50")['data']:
+              if p['attributes']['profileType'] == 'IOS_APP_STORE':
+                  print('delete old profile', p['attributes']['name']); call('DELETE', f"/v1/profiles/{p['id']}")
+          body = {'data': {'type': 'profiles', 'attributes': {'name': 'Aqrab Widget Store ' + str(int(time.time())), 'profileType': 'IOS_APP_STORE'},
+                  'relationships': {'bundleId': {'data': {'type': 'bundleIds', 'id': b['id']}},
+                                    'certificates': {'data': [{'type': 'certificates', 'id': c['id']} for c in certs]}}}}
+          p = call('POST', '/v1/profiles', body)['data']
+          data = base64.b64decode(p['attributes']['profileContent'])
+          for d in ['~/Library/MobileDevice/Provisioning Profiles', '~/Library/Developer/Xcode/UserData/Provisioning Profiles']:
+              d = os.path.expanduser(d); os.makedirs(d, exist_ok=True)
+              open(os.path.join(d, p['attributes']['uuid'] + '.mobileprovision'), 'wb').write(data)
+          print('installed widget profile', p['attributes']['name'], p['attributes']['uuid'])
+          PY
+
       - name: Show App ID capabilities
         continue-on-error: true
         env:
