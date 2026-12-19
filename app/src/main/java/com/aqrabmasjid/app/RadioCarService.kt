@@ -74,6 +74,8 @@ class RadioCarService : MediaLibraryService() {
         player = p
         session = MediaLibrarySession.Builder(this, p, Callback()).build()
         instance = this
+        // Ready with the last station, so the car's play button works without the phone
+        lastStation()?.let { p.setMediaItem(item(it)) }
     }
 
     /** All addresses failed (tunnel, no internet): wait and try again, up to 8 times. */
@@ -124,6 +126,10 @@ class RadioCarService : MediaLibraryService() {
             )
             .build()
 
+    /** Last station the user played (else the first station). */
+    private fun lastStation(): RadioService.Station? =
+        RadioService.station(RadioService.last(this)) ?: RadioService.STATIONS.firstOrNull()
+
     private val root: MediaItem
         get() = MediaItem.Builder()
             .setMediaId(ROOT)
@@ -159,6 +165,15 @@ class RadioCarService : MediaLibraryService() {
                 if (st != null) LibraryResult.ofItem(item(st), null)
                 else LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
             )
+        }
+
+        // Play pressed in the car with nothing loaded: play the last station
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession, controller: MediaSession.ControllerInfo
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            urlIndex = 0; rounds = 0
+            val list = lastStation()?.let { listOf(item(it)) } ?: emptyList()
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(list, 0, C.TIME_UNSET))
         }
 
         // The car sends only the station id: add the stream address before playing
