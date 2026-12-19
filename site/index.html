@@ -833,7 +833,7 @@
   @media (max-width:360px){body{font-size:14px}.wrap{padding:8px}}
   @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
   /* ===== Settings and alerts page (Dec 2026): one icon family, sky path of the 5 prayers, one day line per prayer ===== */
-  #acc>.s7sec.fold:not(#_a):not(#_b){--s7t:#12261D;--s7m:#54635B;--s7b:#fff;--s7l:#EAE2CC;--s7k:#0F6B4F;--s7f:#F3EFE2;padding:22px 10px 18px}
+  #acc>.s7sec.fold:not(#_a):not(#_b){--s7t:#12261D;--s7m:#54635B;--s7b:#fff;--s7l:#EAE2CC;--s7k:#0F6B4F;--s7f:#F3EFE2;padding:10px 10px 18px}
   @media (prefers-color-scheme: dark){#acc>.s7sec.fold:not(#_a):not(#_b){--s7t:#F1F5F2;--s7m:#A9B7AF;--s7b:#18211D;--s7l:#2A3730;--s7k:#2E9C76;--s7f:#222E28;background:#0E1512}}
   /* 18 Dec: prayer alerts inside prayer times, calendar settings inside the calendar (cream panels, day and night) */
   #acc .s7sec.sub:not(#_a):not(#_b){--s7t:#12261D;--s7m:#54635B;--s7b:#fff;--s7l:#EAE2CC;--s7k:#0F6B4F;--s7f:#F3EFE2;padding:12px 0 6px;margin-top:8px;border-top:2px solid #C9A227}
@@ -903,7 +903,7 @@
   .s7d .alP{width:38px;height:38px;background:var(--s7f);color:var(--s7k)}.s7d .alP.on{background:#E5B94A;color:#0A3B2D}
   .s7all{display:block;width:100%;min-height:46px;margin-top:10px;border:0;border-radius:14px;background:var(--s7f);color:var(--s7t);font-weight:800;font-size:.95rem;cursor:pointer}
   .s7in{animation:s7in .28s ease}@keyframes s7in{from{opacity:0;transform:translateY(8px)}}
-  .s7w{cursor:default;flex-wrap:wrap}.s7w .s7tx{flex:1 1 80px}
+  .s7w{cursor:default;flex-wrap:wrap;row-gap:10px;padding-block:12px}.s7w .s7tx{flex:1 1 80px}.s7w .s7seg{flex:1 1 100%}
   .s7seg{flex:1 1 190px;display:flex;padding:3px;border-radius:14px;background:var(--s7f)}
   .s7seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 6px;border:0;border-radius:11px;background:none;color:var(--s7m);font-size:.9rem;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
   .s7seg svg{width:18px;height:18px}
@@ -1052,7 +1052,7 @@
 <div class="s7">
     <div class="s7g">
       <div class="s7r s7w"><span class="s7i" data-i="look"></span><span class="s7tx"><b id="lookT"></b></span><div class="s7seg" id="lookSeg" role="radiogroup"><button type="button" role="radio" data-look="auto"></button><button type="button" role="radio" data-look="day"></button><button type="button" role="radio" data-look="night"></button></div></div>
-      <div class="s7r s7w"><span class="s7i" data-i="look"></span><span class="s7tx"><b id="fontT"></b></span><div class="s7seg" id="fontSeg" role="radiogroup"><button type="button" role="radio" data-font="clear"></button><button type="button" role="radio" data-font="kufi"></button></div></div>
+      <div class="s7r s7w"><span class="s7i" data-i="font"></span><span class="s7tx"><b id="fontT"></b></span><div class="s7seg" id="fontSeg" role="radiogroup"><button type="button" role="radio" data-font="clear"></button><button type="button" role="radio" data-font="kufi"></button></div></div>
       <div class="s7r s7w"><span class="s7i" data-i="temp"></span><span class="s7tx"><b id="tempT"></b></span><div class="s7seg" id="psTemp" role="radiogroup"><button type="button" role="radio" data-w="c" dir="ltr">°C</button><button type="button" role="radio" data-w="f" dir="ltr">°F</button><button type="button" role="radio" data-w="off"></button></div></div>
       <button class="s7r" id="carIosBtn" type="button" hidden><span class="s7i" data-i="car"></span><span class="s7tx"><b id="carIosT"></b><small id="carIosS"></small></span><span class="s7c" aria-hidden="true"></span></button>
       <button class="s7r" id="instBtn" type="button"><span class="s7i" data-i="install"></span><span class="s7tx"><b data-t="instT"></b></span><span class="s7c" aria-hidden="true"></span></button>
@@ -2129,6 +2129,7 @@ const S7P = {
   maghrib:["M7 16a5 5 0 0 1 10 0z","M3 16h18M7 16a5 5 0 0 1 10 0M12 4.500v3.500M9.8 6 12 8.2 14.2 6M6.5 19.500h11"],
   isha:["M19 14A7.5 7.5 0 0 1 10 5a7.5 7.5 0 1 0 9 9z","M19 14A7.5 7.5 0 0 1 10 5a7.5 7.5 0 1 0 9 9z"]};
 S7P.book = ["M4 5.5C6.5 4.5 9.5 4.5 12 6v13c-2.5-1.5-5.5-1.5-8-.5zM20 5.5c-2.5-1-5.5-1-8 .5v13c2.5-1.5 5.5-1.5 8-.5z", "M12 6v13M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"];
+S7P.font = ["M4 19 9 5h1l5 14z", "M4 19 9.5 5 15 19M6.2 14h6.6M15.5 19l2.75-7 2.75 7M16.4 16.7h3.7"];
 S7P.sun = S7P.dhuhr = S7P.duha; S7P.moon = S7P.isha;
 const S7I = n => S7P[n] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fl7" d="${S7P[n][0]}"/><path class="ln7" d="${S7P[n][1]}"/></svg>` : "";
 document.querySelectorAll(".s7i[data-i]").forEach(e => e.innerHTML = S7I(e.dataset.i));
@@ -2149,9 +2150,9 @@ function psetTexts(){
   $("psCalTlS").textContent = a ? "المناسبات وتحويل التاريخ وتصحيح الهجري" : "Occasions, convert a date, fix the Hijri date";
   $("psCalAlT").textContent = a ? "تنبيهات التقويم" : "Calendar alerts";
   $("psCalAlBT").textContent = a ? "أضف الأذان والإقامة إلى تقويمك مع تذكير" : "Add adhan and iqama to your calendar with a reminder";
-  $("tempT").textContent = a ? "درجة الحرارة بجانب كل صلاة" : X("درجة الحرارة بجانب كل صلاة: ", "Temperature next to each prayer: ").replace(/[:：\s]+$/, "");
+  $("tempT").textContent = X("درجة الحرارة", "Temperature");
   $("lookT").textContent = noEmo(L().lookL || T.en.lookL);
-  for (const [k, n, i] of [["auto", "lookAuto", "phone"], ["day", "lookDay", "sun"], ["night", "lookNight", "moon"]])
+  for (const [k, n, i] of [["auto", "lookAuto", "look"], ["day", "lookDay", "sun"], ["night", "lookNight", "moon"]])
     $("lookSeg").querySelector(`[data-look=${k}]`).innerHTML = S7I(i) + "<span>" + esc(noEmo(L()[n] || T.en[n])) + "</span>";
   $("fontT").textContent = a ? "الخط" : "Font";
   $("fontSeg").querySelector("[data-font=clear]").innerHTML = "<span>" + (a ? "واضح" : "Clear") + "</span>";
