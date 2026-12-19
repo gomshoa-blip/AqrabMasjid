@@ -85,6 +85,7 @@ enum Alerts {
             let beeps = beepsOn
             let snd = beeps ? beep(type == "adhan" ? 2 : 3) : soundName
             content.sound = type == "near" ? nil : UNNotificationSound(named: snd)
+            if type != "near" { content.userInfo["snd"] = snd.rawValue }   // app open: we play it, flip face down stops it
             content.threadIdentifier = "prayer"
             return content
     }
@@ -204,6 +205,7 @@ enum Alerts {
             // Beeps: the site sends how many (1-4)
             if let n = (i["beep"] as? NSNumber)?.intValue { snd = beep(n) }
             content.sound = (i["snd"] as? String) == "none" ? nil : UNNotificationSound(named: snd)
+            if (i["snd"] as? String) != "none" { content.userInfo["snd"] = snd.rawValue }
             content.threadIdentifier = "prayer"
             return content
     }
