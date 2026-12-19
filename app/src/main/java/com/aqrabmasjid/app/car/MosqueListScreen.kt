@@ -44,6 +44,7 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
     private var refreshesLeft = 2
     private var lastAt: Pair<Double, Double>? = null    // where the list was made
     private var retried = false
+    private var loadId = 0                              // only the newest search may change the screen
     private val handler = Handler(Looper.getMainLooper())
 
     /** The list updates by itself: every 45 s, if the car moved 700 m or more, look again (only in cars that allow it). */
@@ -83,7 +84,19 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
 
     private fun load() {
         loading = true
+        val id = ++loadId
+        // Never spin for ever: after 20 s show the old list (or the Google Maps row) with a note
+        handler.postDelayed({
+            if (id == loadId && loading) {
+                // The search goes on: if it answers late, the list still shows
+                loading = false
+                error = L.t("البحث أخذ وقتًا طويلًا، قد تكون الشبكة ضعيفة – اضغط تحديث أو اختر من خرائط Google",
+                            "Search took too long, the signal may be weak – tap refresh or choose in Google Maps")
+                invalidate()
+            }
+        }, 20_000)
         LocationHelper.get(carContext) { loc ->
+            if (id != loadId) return@get
             if (loc == null) {
                 loading = false
                 error = L.t("لا يوجد موقع. افتح التطبيق في الجوال واسمح بالموقع", "No location. Open the app on your phone and allow location")
@@ -91,15 +104,17 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
                 return@get
             }
             GooglePlaces.nearby(carContext, loc.first, loc.second) { list ->
+                if (id != loadId) return@nearby
                 // Mosques with no name on the map: show their street, so the rows are not all «مسجد»
                 // Weak signal for a moment, or the free map is slow: try once more by itself
                 if (list.isNullOrEmpty() && !retried) {
                     retried = true
-                    handler.postDelayed({ load() }, 3000)
+                    handler.postDelayed({ if (id == loadId) load() }, 3000)
                     return@nearby
                 }
                 retried = false
                 CarNames.addStreets(carContext, list.orEmpty()) { named ->
+                    if (id != loadId) return@addStreets
                     loading = false
                     if (named.isNotEmpty() || mosques == null) mosques = named   // keep the old list if this try found nothing
                     if (list != null) lastAt = loc
