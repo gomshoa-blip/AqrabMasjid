@@ -74,6 +74,12 @@
   #opts .orow button{width:64px;height:54px;border:2px solid var(--gold);border-radius:14px;background:var(--paper);color:var(--green);font:800 22px system-ui,sans-serif}
   /* Index: search and go to page */
   #find{display:flex;gap:8px;margin:6px 0 4px;flex-wrap:wrap}
+  /* 19 Dec 2026: other mushafs (Warsh, Qalun, Duri, IndoPak) */
+  #rws{display:flex;gap:6px;margin:4px 0 6px;flex-wrap:wrap;align-items:center}
+  #rws b{flex:none;font-size:14px;color:var(--soft);font-weight:800}
+  #rws a.on{background:var(--gold);color:#1b1b1b}
+  #rws a{flex:none;padding:7px 12px;border-radius:999px;border:2px solid var(--gold);background:var(--panel);color:var(--green);text-decoration:none;font:800 14px system-ui,sans-serif;white-space:nowrap}
+  #list.solo #rws{display:none}
   #find input{font:700 17px system-ui,sans-serif;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-width:0}
   #find #q{flex:1 1 180px}
   /* One row: السور، الأجزاء، الأحزاب، then page number + اذهب */
@@ -466,8 +472,8 @@
   .pw .empty{text-align:center;color:var(--soft);padding:16px 4px}
   :is(#sheet,.scopy) .ln span.mmo{color:transparent!important;-webkit-text-fill-color:transparent;border-bottom:2px dotted rgba(201,162,39,.55)}
   :is(#sheet,.scopy) .ln span.hasnote{text-shadow:0 0 8px rgba(47,111,214,.95)}
-  #tfK{display:flex;gap:6px;margin:8px 0}
-  #tfK button{flex:1;min-height:42px;border:2px solid var(--gold);border-radius:12px;background:var(--panel);color:var(--green);font:800 15px system-ui,sans-serif}
+  #tfK{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+  #tfK button{flex:1 1 30%;min-height:42px;border:2px solid var(--gold);border-radius:12px;background:var(--panel);color:var(--green);font:800 15px system-ui,sans-serif}
   #tfK button.on{background:var(--gold);color:#fff}
 </style>
 <script defer src="/ga.js"></script>
@@ -563,7 +569,7 @@
 <!-- Al-Mukhtasar in Tafsir -->
 <div id="tafs" hidden><div class="card">
   <div class="th"><b id="tfT">📖 المختصر في تفسير القرآن الكريم</b><button id="tfX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
-  <div id="tfK"><button data-k="arabic_mokhtasar">المختصر</button><button data-k="arabic_moyassar">الميسر</button></div>
+  <div id="tfK"><button data-k="arabic_mokhtasar">المختصر</button><button data-k="arabic_moyassar">الميسر</button><button data-k="english_saheeh">English</button><button data-k="french_hameedullah">Français</button><button data-k="urdu_junagarhi">اردو</button><button data-k="indonesian_affairs">Indonesia</button></div>
   <div id="tfName" class="tn"></div>
   <div id="tfAyah" class="ta"></div>
   <div id="tfText" class="tt"></div>
@@ -606,6 +612,7 @@
 <div id="lhead">
   <button id="close"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>
   <b id="mttl">علاماتي</b>
+  <div id="rws"><b>📚 المصاحف:</b><a href="#" data-mus="m">المدينة</a><a href="#" data-mus="i">إندوباك</a><a href="/quran/riwaya/?k=warsh">ورش</a><a href="/quran/riwaya/?k=qalun">قالون</a><a href="/quran/riwaya/?k=duri">الدوري</a></div>
   <div id="trow"><div id="tabs">
     <button data-t="s" class="on">السور</button>
     <button data-t="j">الأجزاء</button>
@@ -686,6 +693,8 @@ function pickMushaf(){
     [["مصحف المدينة" + (MUS === "m" ? " ✓" : ""), "", () => setMushaf("m")],
      ["مصحف إندوباك (١٥ سطرًا)" + (MUS === "i" ? " ✓" : ""), "", () => setMushaf("i")], ["إغلاق", "", null]]);
 }
+// Mushaf chips in the index: Madinah / IndoPak here, other riwayat on their own page
+document.querySelectorAll("#rws a[data-mus]").forEach(a => { a.classList.toggle("on", a.dataset.mus === MUS); a.onclick = e => { e.preventDefault(); setMushaf(a.dataset.mus); }; });
 function setMushaf(x){
   if (x === MUS) return;
   try { localStorage.setItem("qmus", x); } catch(_){}
@@ -2128,12 +2137,20 @@ function natJSON(url){
 }
 // 14 Dec 2026: two tafsirs — Al-Mukhtasar (default) and Al-Muyassar (King Fahd Complex)
 let tafK = store.get("qtafk", "arabic_mokhtasar");
-const TAFN = {arabic_mokhtasar: "المختصر في تفسير القرآن الكريم", arabic_moyassar: "التفسير الميسر"};
+// 19 Dec 2026: translations of the meanings, from the same QuranEnc source
+const TAFN = {arabic_mokhtasar: "المختصر في تفسير القرآن الكريم", arabic_moyassar: "التفسير الميسر",
+  english_saheeh: "ترجمة المعاني: الإنجليزية", french_hameedullah: "ترجمة المعاني: الفرنسية", urdu_junagarhi: "ترجمة المعاني: الأردية", indonesian_affairs: "ترجمة المعاني: الإندونيسية"};
+const TAFL = {english_saheeh: "ltr", french_hameedullah: "ltr", indonesian_affairs: "ltr"};
 const TAFS = {arabic_mokhtasar: "المصدر: المختصر في تفسير القرآن الكريم – مركز تفسير للدراسات القرآنية، عبر موسوعة القرآن الكريم (QuranEnc)",
-  arabic_moyassar: "المصدر: التفسير الميسر – مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (QuranEnc)"};
+  arabic_moyassar: "المصدر: التفسير الميسر – مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (QuranEnc)",
+  english_saheeh: "المصدر: الترجمة الإنجليزية – صحيح إنترناشيونال، عبر موسوعة القرآن الكريم (QuranEnc)",
+  french_hameedullah: "المصدر: الترجمة الفرنسية – محمد حميد الله، عبر موسوعة القرآن الكريم (QuranEnc)",
+  urdu_junagarhi: "المصدر: الترجمة الأردية – محمد جوناكري، عبر موسوعة القرآن الكريم (QuranEnc)",
+  indonesian_affairs: "المصدر: الترجمة الإندونيسية – وزارة الشؤون الدينية الإندونيسية، عبر موسوعة القرآن الكريم (QuranEnc)"};
 function tafUI(){
   if (!TAFN[tafK]) tafK = "arabic_mokhtasar";
   $("tfT").textContent = "📖 " + TAFN[tafK]; $("tfSrc").textContent = TAFS[tafK];
+  $("tfText").dir = TAFL[tafK] || "rtl"; $("tfText").style.textAlign = TAFL[tafK] ? "left" : "";
   $("tfK").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === tafK));
 }
 $("tfK").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; tafK = b.dataset.k; store.set("qtafk", tafK); if (tafV) openTafsir(tafV); else tafUI(); });
@@ -2145,7 +2162,7 @@ async function tafFetch(k, s){
   return m;
 }
 async function tafsirOf(v){
-  const [s, a] = v.split(":").map(Number), k = tafK, id = k + s, sk = "qtaf" + (k === "arabic_mokhtasar" ? "" : "m") + s;
+  const [s, a] = v.split(":").map(Number), k = tafK, id = k + s, sk = "qtaf" + (k === "arabic_mokhtasar" ? "" : k === "arabic_moyassar" ? "m" : "_" + k) + s;
   if (!TAF[id]) {
     try { const c = store.get(sk, ""); if (c) TAF[id] = JSON.parse(c); } catch(_){}
   }
@@ -2166,7 +2183,7 @@ async function openTafsir(v){
     if (tafV === v) $("tfText").textContent = t || "لا يوجد تفسير لهذه الآية.";
   } catch(_) {
     if (tafV === v) {
-      const [s, a] = v.split(":");
+      const [s, a] = v.split(":"); $("tfText").dir = "rtl"; $("tfText").style.textAlign = "";
       $("tfText").innerHTML = `تعذر تحميل التفسير. تأكد من الإنترنت.<br><a href="https://quranenc.com/ar/browse/${tafK}/${s}#${a}" target="_blank" rel="noopener" style="color:var(--green);font-weight:800">افتح التفسير في موقع موسوعة القرآن الكريم</a>`;
     }
   }
