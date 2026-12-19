@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FBF7EC">
+<title>المصاحف بالروايات – أقرب مسجد</title>
+<meta name="description" content="المصحف الشريف برواية ورش وقالون والدوري، من مجمع الملك فهد لطباعة المصحف الشريف.">
+<link rel="canonical" href="https://masjid.gomshoa.com/quran/riwaya/">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<style>
+  :root{--paper:#FBF7EC;--ink:#1b1b1b;--green:#0F6B4F;--gold:#C9A227;--line:#e4dcc5;--frame:#fff8e2;--soft:#7a6a3f;--panel:#fff}
+  html[data-theme=green]{--paper:#EAF4EC;--line:#C9DFCF;--frame:#F3FAF4;--soft:#4F6B57;--panel:#F7FCF8}
+  html[data-theme=blue]{--paper:#EAF1F8;--ink:#17202b;--green:#1D4E79;--line:#C8D8E8;--frame:#F3F8FD;--soft:#4E6480;--panel:#F7FAFE}
+  html[data-theme=dark]{--paper:#111613;--ink:#ECE7D8;--green:#8FD9B6;--line:#2A3730;--frame:#1B231E;--soft:#A99A6A;--panel:#18211D}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif;overflow:hidden}
+  .top{position:fixed;top:0;left:0;right:0;z-index:3;height:calc(env(safe-area-inset-top) + 56px);padding:env(safe-area-inset-top) 8px 0;display:flex;align-items:center;gap:6px;background:var(--paper);border-bottom:1px solid var(--line)}
+  .top .ttl{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25}
+  .top .ttl b{color:var(--green);font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .ttl span{color:var(--soft);font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top button,.top a{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--gold);background:var(--paper);color:var(--green);font:800 19px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0}
+  #view{position:fixed;top:calc(env(safe-area-inset-top) + 56px);bottom:calc(env(safe-area-inset-bottom) + 58px);left:0;right:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+  .bot{position:fixed;bottom:0;left:0;right:0;z-index:3;height:calc(env(safe-area-inset-bottom) + 58px);padding:0 10px env(safe-area-inset-bottom);display:flex;align-items:center;gap:8px;background:var(--paper);border-top:1px solid var(--line)}
+  .bot button{flex:1;height:44px;border-radius:12px;border:2px solid var(--gold);background:var(--panel);color:var(--green);font:800 16px system-ui,sans-serif}
+  .bot .pn{flex:1.3;text-align:center;font-weight:800;color:var(--soft);font-size:15px}
+  /* Page of a riwaya: lines like the printed mushaf */
+  .pg{margin:10px auto;padding:14px 12px 18px;background:var(--frame);border:2px solid var(--gold);border-radius:10px;box-shadow:0 0 0 5px var(--paper),0 0 0 7px var(--line);width:calc(100% - 22px);max-width:560px}
+  .ln{white-space:nowrap;text-align:center;line-height:1.95;direction:rtl}
+  .ln.full{text-align:justify;text-align-last:justify}
+  .hd{margin:6px 0 4px;padding:3px 8px;text-align:center;border:2px solid var(--gold);border-radius:8px;background:var(--paper);color:var(--green);font:800 17px system-ui,sans-serif}
+  .bs{text-align:center;line-height:1.9}
+  .am{color:var(--green)}
+  #msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-weight:800;color:var(--soft);line-height:1.8}
+  /* Index */
+  #idx{position:fixed;inset:0;z-index:5;background:var(--paper);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+  #idx[hidden]{display:none}
+  #idx .h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  #idx .h b{flex:1;color:var(--green);font-size:19px}
+  #idx .h button{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:var(--paper);color:var(--green);font:800 20px system-ui,sans-serif}
+  #mus{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+  #mus a{flex:1 1 30%;min-width:96px;padding:10px 6px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;text-align:center;font-weight:800;font-size:15px;line-height:1.35}
+  #mus a small{display:block;color:var(--soft);font-size:12px;font-weight:700}
+  #mus a.on{border-color:var(--gold);background:var(--gold);color:#1b1b1b}
+  #mus a.on small{color:#3b3216}
+  #tabs{display:flex;gap:6px;padding:0 10px 8px}
+  #tabs button{flex:1;height:42px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 16px system-ui,sans-serif}
+  #tabs button.on{border-color:var(--green);color:var(--green)}
+  #go{display:flex;gap:6px;padding:0 10px 8px}
+  #go input{flex:1;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:700 17px system-ui,sans-serif;padding:0 10px}
+  #go button{width:90px;border-radius:10px;border:2px solid var(--gold);background:var(--gold);color:#1b1b1b;font:800 16px system-ui,sans-serif}
+  #list{flex:1;overflow:auto;padding:0 10px calc(env(safe-area-inset-bottom) + 14px)}
+  #list button{display:flex;width:100%;align-items:center;gap:10px;padding:12px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:700 17px system-ui,sans-serif;text-align:right}
+  #list button i{font-style:normal;width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--green)}
+  #list button span{flex:1}
+  #list button small{color:var(--soft);font-size:14px}
+  .src{padding:10px 12px;color:var(--soft);font-size:13px;line-height:1.7;text-align:center}
+</style>
+<script>
+  (function(){ try {
+    var m = localStorage.getItem("qthemeMode") || localStorage.getItem("qtheme") || "auto";
+    if (m === "auto") m = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = m;
+  } catch(_){} })();
+</script>
+</head>
+<body>
+<div class="top">
+  <a id="back" href="/quran/" aria-label="رجوع إلى المصحف">→</a>
+  <div class="ttl"><b id="t1">المصحف</b><span id="t2"></span></div>
+  <button id="bMinus" aria-label="تصغير الخط">أ-</button>
+  <button id="bPlus" aria-label="تكبير الخط">أ+</button>
+  <button id="bIdx" aria-label="الفهرس">☰</button>
+</div>
+<div id="view"></div>
+<div id="msg"></div>
+<div class="bot">
+  <button id="bPrev">→ السابقة</button>
+  <div class="pn" id="pn"></div>
+  <button id="bNext">التالية ←</button>
+</div>
+
+<div id="idx" hidden>
+  <div class="h"><b>الفهرس</b><button id="idxX" aria-label="إغلاق">✕</button></div>
+  <div id="mus"></div>
+  <div id="tabs"><button data-t="s" class="on">السور</button><button data-t="j">الأجزاء</button></div>
+  <div id="go"><input id="goN" type="number" inputmode="numeric" min="1"><button id="goB">اذهب</button></div>
+  <div id="list"></div>
+  <div class="src" id="src"></div>
+</div>
+
+<script>
+"use strict";
+// 19 Dec 2026: other mushafs, from the King Fahd Glorious Quran Printing Complex (KFGQPC).
+// Warsh, Qalun, Duri: text and fonts of the Complex, with pages and lines (data from quran-ws/quran-text).
+// (The IndoPak 15-line mushaf is inside the main mushaf page: المزيد › الإعدادات.)
+const M = {
+  warsh:     {t: "مصحف ورش عن نافع", s: "ورش", sub: "المغرب والجزائر وغرب أفريقيا", font: "warsh.ttf"},
+  qalun:     {t: "مصحف قالون عن نافع", s: "قالون", sub: "ليبيا وتونس", font: "qalun.ttf"},
+  duri:      {t: "مصحف الدوري عن أبي عمرو", s: "الدوري", sub: "السودان", font: "duri.ttf"}
+};
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(_) { return d; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(_){} }
+};
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const q = new URLSearchParams(location.search);
+let K = q.get("k"); if (!M[K]) K = store.get("qrk", "warsh"); if (!M[K]) K = "warsh";
+store.set("qrk", K);
+const LAST = 604;
+let D = null, cur = Math.min(LAST, Math.max(1, +(q.get("p") || store.get("qr_" + K, 1)) || 1));
+let size = +store.get("qr_size_" + K, 0) || 0;     // 0 = page fits the screen
+
+function loadFont(){
+  const f = new FontFace("R_" + K, `url(${M[K].font})`);
+  return f.load().then(x => document.fonts.add(x));
+}
+function msg(t){ $("msg").style.display = t ? "flex" : "none"; $("msg").innerHTML = t || ""; }
+
+// ---- Pages (Warsh, Qalun, Duri) ----
+function surahOfPage(p){ let s = 0; for (let i = 0; i < D.s.length; i++) if (D.s[i][1] <= p) s = i; return s; }
+function juzOfPage(p){ let j = 0; D.j.forEach((x, i) => { if (x <= p) j = i; }); return j + 1; }
+function renderPage(){
+  const lines = D.p[cur-1], fam = `"R_${K}"`;
+  const pg = document.createElement("div"); pg.className = "pg";
+  const full = lines.filter(l => typeof l === "string").length >= 13;    // a full page: lines stretch to the edges
+  lines.forEach((l, i) => {
+    let e = document.createElement("div");
+    if (Array.isArray(l) && l[0] === "h") { e.className = "hd"; e.textContent = "سورة " + D.s[l[1]-1][0]; }
+    else if (Array.isArray(l)) { e.className = "bs"; e.style.fontFamily = fam; e.textContent = D.bs; }
+    else {
+      e.className = "ln"; e.style.fontFamily = fam;
+      e.innerHTML = l.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]).replace(/۝([٠-٩]+)/g, (m, n) => `<span class="am">${K === "duri" ? "" : "۝"}${n}</span>`);   // the Duri font draws the circle around the number by itself
+      // The last line of a surah (or the page) stays centered, like the printed mushaf
+      const nx = lines[i+1];
+      if (full && !(nx === undefined && cur < LAST && Array.isArray(D.p[cur][0])) && !(Array.isArray(nx))) e.classList.add("full");
+    }
+    pg.appendChild(e);
+  });
+  $("view").innerHTML = ""; $("view").appendChild(pg);
+  fit(pg);
+  const s = surahOfPage(cur);
+  $("t2").textContent = "سورة " + D.s[s][0] + " · الجزء " + AR(juzOfPage(cur));
+  $("pn").textContent = "صفحة " + AR(cur);
+}
+// Font size: by default the longest line fills the page width
+function fit(pg){
+  const w = pg.clientWidth - 24;
+  let base = 20;
+  pg.style.fontSize = base + "px";
+  let max = 1; pg.querySelectorAll(".ln").forEach(l => { l.classList.remove("fitx"); const s = l.style.textAlignLast; l.style.display = "inline-block"; max = Math.max(max, l.scrollWidth); l.style.display = ""; });
+  let fs = Math.max(12, Math.min(40, base * w / max * 0.98));
+  if (size) fs = fs * (1 + size * 0.15);
+  pg.style.fontSize = fs.toFixed(2) + "px";
+  pg.style.width = size > 0 ? "max-content" : "";
+  pg.style.minWidth = size > 0 ? "calc(100% - 22px)" : "";
+  if (size > 0) pg.querySelectorAll(".ln").forEach(l => l.style.minWidth = (w * (1 + size * 0.15)) + "px");
+}
+
+function show(n, keepScroll){
+  cur = Math.min(LAST, Math.max(1, n)); store.set("qr_" + K, cur);
+  history.replaceState(null, "", "?k=" + K + "&p=" + cur);
+  renderPage();
+}
+$("bNext").onclick = () => show(cur + 1);
+$("bPrev").onclick = () => show(cur - 1);
+$("bPlus").onclick = () => { size = Math.min(6, size + 1); store.set("qr_size_" + K, size); show(cur); };
+$("bMinus").onclick = () => { size = Math.max(0, size - 1); store.set("qr_size_" + K, size); show(cur); };
+addEventListener("resize", () => { if (D) show(cur); });
+// Swipe like a book (Arabic): finger to the right = next page
+let sx = 0, sy = 0, st = 0;
+$("view").addEventListener("touchstart", e => { if (e.touches.length !== 1) { st = 0; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, {passive: true});
+$("view").addEventListener("touchend", e => {
+  if (!st) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; st = 0;
+  const v = $("view"); if (size > 0 && v.scrollWidth > v.clientWidth + 4) return;    // zoomed: the finger moves the page
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) show(cur + (dx > 0 ? 1 : -1));
+}, {passive: true});
+addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(cur + 1); if (e.key === "ArrowRight") show(cur - 1); });
+
+// ---- Index ----
+let tab = "s";
+function plain(s){ return s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, ""); }
+function idxList(){
+  const L = $("list"); L.innerHTML = "";
+  const add = (i, t, sm, go) => { const b = document.createElement("button"); b.innerHTML = `<i>${AR(i)}</i><span>${t}</span><small>${sm}</small>`; b.onclick = () => { $("idx").hidden = true; go(); }; L.appendChild(b); };
+  if (tab === "s") D.s.forEach((s, i) => add(i + 1, "سورة " + plain(s[0]), "ص " + AR(s[1]), () => show(s[1])));
+  else D.j.forEach((x, i) => add(i + 1, "الجزء " + AR(i + 1), "ص " + AR(x), () => show(x)));
+}
+function openIdx(){
+  $("mus").innerHTML = `<a href="/quran/" data-mus="m">مصحف المدينة<small>حفص عن عاصم</small></a><a href="/quran/" data-mus="i">إندوباك<small>حفص · ١٥ سطرًا</small></a>` +
+    Object.entries(M).map(([k, m]) => `<a href="?k=${k}" class="${k === K ? "on" : ""}">${m.s}<small>${m.sub}</small></a>`).join("");
+  $("goN").placeholder = "رقم الصفحة (١–٦٠٤)"; $("goN").max = LAST; $("goN").value = "";
+  idxList(); $("idx").hidden = false;
+}
+$("mus").addEventListener("click", e => { const a = e.target.closest("a[data-mus]"); if (a) store.set("qmus", a.dataset.mus); });   // the main mushaf page reads it
+$("bIdx").onclick = openIdx; $("idxX").onclick = () => $("idx").hidden = true;
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; $("tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); idxList(); };
+$("goB").onclick = () => { const n = +String($("goN").value).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)); if (n >= 1 && n <= LAST) { $("idx").hidden = true; show(n); } };
+$("src").textContent = "المصدر: نصوص وخطوط مجمع الملك فهد لطباعة المصحف الشريف، وتقسيم الصفحات والأسطر من بيانات quran-text (Quran.ws).";
+
+// ---- Start ----
+$("t1").textContent = M[K].t; document.title = M[K].t + " – أقرب مسجد";
+msg("⏳ جاري تحميل المصحف…");
+Promise.all([fetch(K + ".json").then(r => { if (!r.ok) throw 0; return r.json(); }), loadFont()])
+  .then(([j]) => { D = j; msg(""); show(cur); })
+  .catch(() => msg("تعذر تحميل المصحف.<br>تأكد من الإنترنت ثم حاول مرة ثانية."));
+</script>
+</body>
+</html>
