@@ -155,6 +155,12 @@ jobs:
             echo "Signed WITH App Groups and Time Sensitive alerts"
           else
             for f in /var/folders/*/*/T/*.xcdistributionlogs/IDEDistribution*.log; do echo "== $f"; grep -iE "error|fail|profile|entitle|status|401|403" "$f" | tail -n 60 || true; done
+            echo "::warning::Widget App Group signing failed. Trying with the widget without App Groups (app keeps App Groups and Time Sensitive)."
+            /usr/libexec/PlistBuddy -c "Delete :com.apple.security.application-groups" /tmp/widget.entitlements
+            for x in "$APP"/PlugIns/*.appex; do [ -e "$x" ] && codesign -f -s - --entitlements /tmp/widget.entitlements "$x"; done
+            codesign -f -s - --entitlements /tmp/app.entitlements "$APP"
+            if export_ipa; then echo "Signed WITH app App Groups + Time Sensitive, widget without App Groups"; else
+            cp AqrabWidget/AqrabWidget.entitlements /tmp/widget.entitlements
             echo "::warning::Signing with Time Sensitive failed. Check developer.apple.com (Identifiers > com.aqrabmasjid.app > Time Sensitive Notifications). Trying without it."
             /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.usernotifications.time-sensitive" /tmp/app.entitlements
             codesign -f -s - --entitlements /tmp/app.entitlements "$APP"
@@ -167,6 +173,7 @@ jobs:
               for x in "$APP"/PlugIns/*.appex; do [ -e "$x" ] && codesign -f -s - --entitlements /tmp/widget.entitlements "$x"; done
               codesign -f -s - --entitlements /tmp/app.entitlements "$APP"
               export_ipa
+            fi
             fi
           fi
 
