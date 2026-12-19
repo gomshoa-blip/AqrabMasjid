@@ -441,6 +441,7 @@ private struct GoCell: View {
 /// countdown with a gold bar that fills up, then «بعدها» with the prayer after it.
 private struct NearBlock: View {
     let s: WidgetState
+    var showAfter = true
 
     private var hijri: String {
         let f = DateFormatter()
@@ -486,15 +487,16 @@ private struct NearBlock: View {
                     Text(hijri)
                 }
                 .font(W.font(h * 0.075)).foregroundColor(W.gold).lineLimit(1).minimumScaleFactor(0.6)
-                Text(s.name).font(W.font(h * 0.2)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.5)
+                Text(s.name).font(W.font(h * (showAfter ? 0.2 : 0.17))).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.5)
                 HStack(spacing: 6) {
                     cell("الأذان", PrayerCalc.fmtTime(s.adhan), h)
                     cell(s.jumuah ? "الخطبة" : "الإقامة", PrayerCalc.fmtTime(s.iqama), h)
                 }
                 VStack(spacing: 1) {
-                    Text(W.label(s)).font(W.font(h * 0.075)).foregroundColor(W.color(s).opacity(0.9))
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Counter(s: s, size: h * 0.13, framed: false)
+                    // 19 Dec 2026: bigger «متبقي على الأذان» and countdown (were too small on medium)
+                    Text(W.label(s)).font(W.font(h * (showAfter ? 0.075 : 0.1))).foregroundColor(W.color(s).opacity(0.9))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    Counter(s: s, size: h * (showAfter ? 0.13 : 0.19), framed: false)
                     ProgressView(timerInterval: min(start, to)...max(Date(), to), countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
                         .progressViewStyle(.linear)
                         .tint(W.gold)
@@ -503,7 +505,7 @@ private struct NearBlock: View {
                 .padding(.horizontal, 8).padding(.vertical, 3)
                 .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.18)))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(W.gold, lineWidth: 1.5))
-                if let a = after {
+                if showAfter, let a = after {
                     Text(a).font(W.font(h * 0.075)).foregroundColor(W.cream.opacity(0.75))
                         .lineLimit(1).minimumScaleFactor(0.6)
                 }
@@ -553,7 +555,7 @@ struct NearView: View {
         HStack(spacing: 8) {
             // Prayer half: name, adhan, «متبقي على الأذان», countdown (then to the iqama)
             Group {
-                if let s = entry.state { NearBlock(s: s) } else { NoPlace() }
+                if let s = entry.state { NearBlock(s: s, showAfter: false) } else { NoPlace() }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Yellow-orange half (11 Dec 2026, like Android): «أقرب مسجد» on top, the app icon under it — opens the map
