@@ -1691,7 +1691,14 @@ const goTxt = () => GO_TXT[lang] || GO_TXT.en;
 function iosPlan(make, plus){
   if (!IOS_APP) return;
   const items = [], now = Date.now(), pm = preMin();
-  const add = (at, title, kind, sk, p, go) => { if (at > now + 5000) { const it = {t: at, title: title, body: go ? goTxt() : "", kind: kind}; if (go) it.go = "mosque";
+  // Modern alert (19 Dec): no emoji, short title, details in the second line
+  const clean = x => String(x).replace(/^[^\p{L}\p{N}]+/u, "").trim();
+  const add = (at, title, kind, sk, p, go, nm) => { if (at > now + 5000) { let ti = clean(title), bo = go ? goTxt() : "";
+    if (nm && lang === "ar" && kind === "adhan") { ti = "أذان " + nm; bo = "حان الآن وقت الصلاة" + (go ? " · " + bo : ""); }
+    if (nm && lang === "ar" && kind === "iqnow") { ti = "إقامة " + nm; bo = "حان الآن · " + bo; }
+    if (nm && lang === "en" && kind === "adhan") { ti = nm + " adhan"; bo = "It is prayer time now" + (go ? " · " + bo : ""); }
+    if (nm && lang === "en" && kind === "iqnow") { ti = nm + " iqama"; bo = "Now · " + bo; }
+    const it = {t: at, title: ti, body: bo, kind: kind}; if (go) it.go = "mosque";
     const sv = sk ? alSnd(sk, sk.startsWith("x_") ? "x" : p) : "none";
     // «beep» = how many beeps; «snd» is for older iPhone builds, which only have the 2 and 3 beep files
     if (sv === "beep") { it.beep = beepN(sk); it.snd = it.beep < 3 ? "tone_beep2.wav" : "tone_beep3.wav"; } else it.snd = SND_FILE[sv] || "none";
@@ -1704,11 +1711,11 @@ function iosPlan(make, plus){
       const jum = fri && k === "dhuhr", nm = jum ? L().jumua : L().names[k];
       if (cdOn(k)) add(t.getTime() - cdMin(k)*60000, (lang === "ar" ? "⏱ بقي " + cdMin(k) + " دقيقة على أذان " + nm : "⏱ " + cdMin(k) + " min to " + nm + " adhan"), "count");
       if (alOn("pre", k)) add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre", "pre", k);
-      if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan", "adhan", k, jum);
+      if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan", "adhan", k, jum, nm);
       if (!jum) {
         const iqm = iqDelay(k), am = afterMin();
         if (iqm > am + 1 && alOn("after", k)) add(t.getTime() + am*60000, L().nIq(nm, iqm - am), "iqama", "after", k);
-        if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqnow", "iq", k, true);
+        if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqnow", "iq", k, true, nm);
       }
     }
     // Duha (sunrise + the user's minutes) and night prayer (last third, or minutes before Fajr)

@@ -26,7 +26,8 @@ import com.aqrabmasjid.app.car.MasjidCarAppService
  */
 object Alerts {
     /** App name first, so a smart watch (e.g. Huawei) shows which app sent the alert. */
-    fun brand(s: String): String = L.t("أقرب مسجد | ", "Aqrab Masjid | ") + s.removePrefix("🕌 ")
+    /** Modern look (19 Dec): no app name and no emoji at the start of the title. */
+    fun brand(s: String): String = s.dropWhile { !it.isLetterOrDigit() }.trim()
     // New channel id: Android does not allow changing the sound of an existing channel
     const val CHANNEL = "prayer_soft_v5"
     /** Adhan / iqama alert (own id, so it pops up as new; 300 is the quiet countdown) */
@@ -246,7 +247,7 @@ object Alerts {
         )
         // At the chosen time it rings once with the user's tone; opened later (app start) it stays quiet
         val n = NotificationCompat.Builder(c, if (sound) channelFor(c, false, t) else PRE_CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(if (sound) NotifLogo.get(c) else null)   // quiet countdown: one logo is enough, more room for the clock
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(null as android.graphics.Bitmap?)   // quiet countdown: one logo is enough, more room for the clock
             .setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(Alerts.brand(L.t("${pn(prayer, adhan)} · الأذان ${PrayerCalc.fmtTime(adhan)}", "${pn(prayer, adhan)} · Adhan ${PrayerCalc.fmtTime(adhan)}")))
@@ -390,7 +391,7 @@ object Alerts {
         val pending = PendingIntent.getActivity(c, if (kahf) 203 else 204, open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(c, channelFor(c))
-            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(null as android.graphics.Bitmap?).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(Alerts.brand(title))
             .setContentText(text)
@@ -420,7 +421,7 @@ object Alerts {
         val open = PendingIntent.getActivity(c, 206, Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(c, if (near) WATCH_NEAR_CH else WATCH_ADHAN_CH)
-            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(null as android.graphics.Bitmap?).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(Alerts.brand(title))
             .setContentText(text)
@@ -444,7 +445,7 @@ object Alerts {
         val open = PendingIntent.getActivity(c, 205, Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(c, channelFor(c))
-            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(null as android.graphics.Bitmap?).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(Alerts.brand(title))
             .setContentText(text)
@@ -533,7 +534,7 @@ object Alerts {
         val beeps = when (type0) { "adhan" -> 2; "after" -> 3; "iqama" -> 4; else -> 1 }
         val ch = channelFor(c, adhanVoice, t, beeps)
         val nb = NotificationCompat.Builder(c, ch)
-            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(NotifLogo.get(c)).setColor(0xFF0B3D2E.toInt())
+            .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(null as android.graphics.Bitmap?).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(Alerts.brand(title))
             .setContentText(phoneText ?: text)
