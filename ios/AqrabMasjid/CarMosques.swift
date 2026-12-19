@@ -3,20 +3,42 @@ import MapKit
 
 /// Mosques for the car list: Apple's own map search (free, no key) + our list and the free map (MosqueRepo), nearest first.
 enum CarMosques {
+    /// Short reason code of the last empty search, shown to the driver to help us fix it (e.g. "A4 O0").
+    static var lastReason = ""
+
     static func near(lat: Double, lng: Double, arabic _: Bool) async -> [Mosque] {
         async let repo = repoList(lat: lat, lng: lng)
-        // Apple gives about 25 places per search, the famous ones first: ask a few ways, near and far, to get the small mosques too
-        async let a1 = appleList(lat: lat, lng: lng, query: "مسجد", meters: 1500)
-        async let a2 = appleList(lat: lat, lng: lng, query: "جامع", meters: 1500)
-        async let a3 = appleList(lat: lat, lng: lng, query: "مسجد", meters: 5000)
-        async let a4 = appleList(lat: lat, lng: lng, query: "mosque", meters: 3000)
+        // Apple gives about 25 places per search, the famous ones first: ask a few ways, near and far, to get the small mosques too.
+        // One after another: many searches at the same time can be refused by Apple (too many requests).
+        var apple: [Mosque] = []
+        var appleFails = 0
+        for (q, m) in [("مسجد", 1500.0), ("جامع", 1500.0), ("مسجد", 5000.0), ("mosque", 3000.0)] {
+            if let l = await appleList(lat: lat, lng: lng, query: q, meters: m) { apple += l } else { appleFails += 1 }
+        }
+        let fromRepo = await repo
         var out: [Mosque] = []
         // The same mosque from two maps can be ~80 m apart: keep the first one that has a real name
-        let all = (await a1) + (await a2) + (await a3) + (await a4) + (await repo)
-        for m in all.sorted(by: { named($0) && !named($1) }) where !out.contains(where: {
+        for m in (apple + fromRepo).sorted(by: { named($0) && !named($1) }) where !out.contains(where: {
             MosqueRepo.distanceKm($0.lat, $0.lng, m.lat, m.lng) < 0.08
         }) { out.append(m) }
-        return Array(out.sorted { $0.distKm < $1.distKm }.prefix(8))
+        let list = Array(out.sorted { $0.distKm < $1.distKm }.prefix(8))
+        if !list.isEmpty { save(list); return list }
+        lastReason = "A\(appleFails) O\(fromRepo.isEmpty ? 0 : 1)"
+        return saved(lat: lat, lng: lng)
+    }
+
+    // Last good list on the phone: used when the network fails (only if you are still within 5 km of it)
+    private static let key = "carMosquesLast"
+    private static func save(_ l: [Mosque]) {
+        UserDefaults.standard.set(l.map { ["n": $0.name, "a": $0.lat, "o": $0.lng] as [String: Any] }, forKey: key)
+    }
+    private static func saved(lat: Double, lng: Double) -> [Mosque] {
+        let raw = UserDefaults.standard.array(forKey: key) as? [[String: Any]] ?? []
+        let l = raw.compactMap { d -> Mosque? in
+            guard let n = d["n"] as? String, let a = d["a"] as? Double, let o = d["o"] as? Double else { return nil }
+            return Mosque(name: n, lat: a, lng: o, distKm: MosqueRepo.distanceKm(lat, lng, a, o))
+        }.sorted { $0.distKm < $1.distKm }
+        return (l.first?.distKm ?? 99) <= 5 ? l : []
     }
 
     private static func named(_ m: Mosque) -> Bool { m.name != "مسجد" }
@@ -33,12 +55,15 @@ enum CarMosques {
     }
 
     @MainActor
-    private static func appleList(lat: Double, lng: Double, query: String, meters: Double) async -> [Mosque] {
+    /// nil = Apple's search failed (no network, too many requests); [] = it worked but found nothing.
+    private static func appleList(lat: Double, lng: Double, query: String, meters: Double) async -> [Mosque]? {
         let r = MKLocalSearch.Request()
         r.naturalLanguageQuery = query
         r.resultTypes = .pointOfInterest
         r.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: lat, longitude: lng), latitudinalMeters: meters, longitudinalMeters: meters)
-        guard let res = try? await MKLocalSearch(request: r).start() else { return [] }
+        let res: MKLocalSearch.Response
+        do { res = try await MKLocalSearch(request: r).start() }
+        catch { return (error as? MKError)?.code == .placemarkNotFound ? [] : nil }
         let words = ["مسجد", "جامع", "مصلى", "mosque", "masjid", "jami", "jame", "islamic", "cami"]
         return res.mapItems.compactMap { i in
             // Only real mosques, not a shop on «شارع المسجد» far away
