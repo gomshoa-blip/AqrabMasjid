@@ -1931,7 +1931,7 @@ $("view").addEventListener("click", e => {
   if (marking || active) { showChrome(); return; }   // reciting: the tap plays from the ayah (above)
   if (Date.now() - tapAt > 550 && tapAt) return;       // long press (bookmark) is not a tap
   const w = e.target.closest("span[data-v]");
-  if (memoOn && w) { memoReveal(w.dataset.v); return; }
+  if (memoOn && w) { memoReveal(w.dataset.v); showChrome(); return; }   // bars come back too (19 Dec)
   // the ayah panel opens only with a long press
   if (document.body.classList.contains("calm")) showChrome(); else { clearTimeout(calmT); hideChrome(); }
 });
