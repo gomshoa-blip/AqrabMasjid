@@ -30,6 +30,8 @@ import android.widget.Toast
 private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
 
 class MainActivity : Activity() {
+    /** Main page scroll — kept once so a later lookup can never return null (crash 1.2 build 1785). */
+    private lateinit var rootSv: android.widget.ScrollView
 
     companion object {
         private const val REQ_RINGTONE = 51
@@ -130,6 +132,7 @@ class MainActivity : Activity() {
         // Urdu and Bengali letters are not in the Arabic font: use the phone's font
         if (L.systemFont) setTheme(R.style.AppTheme_SystemFont)
         setContentView(R.layout.activity_main)
+        rootSv = findViewById(R.id.rootScroll)
         // Royal top half: same formal font as the bottom tabs (not for Urdu / Bengali)
         if (!L.systemFont) royalAll(findViewById(R.id.carSection))
         for (id in listOf(R.id.btnTone, R.id.btnPreMin, R.id.btnTheme, R.id.btnWaHelp, R.id.btnTelegram, R.id.btnEmail))
@@ -184,11 +187,11 @@ class MainActivity : Activity() {
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#F4D77E")); setStroke(dp(2), Color.parseColor("#0B3D2E")) }
             elevation = dp(6).toFloat(); visibility = View.GONE
-            setOnClickListener { findViewById<android.widget.ScrollView>(R.id.rootScroll).smoothScrollTo(0, 0) }
+            setOnClickListener { rootSv.smoothScrollTo(0, 0) }
         }
         findViewById<android.widget.FrameLayout>(android.R.id.content).addView(topBtn,
             android.widget.FrameLayout.LayoutParams(dp(52), dp(52), android.view.Gravity.BOTTOM or android.view.Gravity.END).also { it.setMargins(dp(18), dp(18), dp(18), dp(28)) })
-        findViewById<android.widget.ScrollView>(R.id.rootScroll).setOnScrollChangeListener { v, _, y, _, oldY ->
+        rootSv.setOnScrollChangeListener { v, _, y, _, oldY ->
             topBtn.visibility = if (y > v.height) View.VISIBLE else View.GONE
             val home = findViewById<View>(R.id.homeSection)
             if (y < oldY && home.visibility == View.VISIBLE && y + v.height < home.top + dp(40) && accCards.any { it.box.visibility == View.VISIBLE })
@@ -197,7 +200,7 @@ class MainActivity : Activity() {
         // Mode: driving shows only the car part; home shows the full app
         findViewById<View>(R.id.btnMode).setOnClickListener {
             val open = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)
-            val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
+            val sv = rootSv
             setMode(!open)
             if (open) {
                 accFit()
@@ -2047,7 +2050,7 @@ class MainActivity : Activity() {
 
     /** Open «كل الخدمات» if closed, then glide down to the radio stations. */
     private fun goToStations() {
-        val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
+        val sv = rootSv
         if (getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) setMode(false)
         radioCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, false) else accFit() }
         sv.post { sv.smoothScrollTo(0, findViewById<View>(R.id.homeSection).top) }
@@ -2299,7 +2302,7 @@ class MainActivity : Activity() {
     private var floatKey = ""
 
     private fun buildFloat() {
-        val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
+        val sv = rootSv
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
@@ -2663,7 +2666,7 @@ class MainActivity : Activity() {
         }
         accFit()
         if (scroll && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) {
-            val sv = findViewById<android.widget.ScrollView>(R.id.rootScroll)
+            val sv = rootSv
             if (c != null && c.box.visibility == View.VISIBLE) sv.postDelayed({
                 val r = android.graphics.Rect(); c.head.getDrawingRect(r); sv.offsetDescendantRectToMyCoords(c.head, r)
                 sv.smoothScrollTo(0, (r.top - dp(34)).coerceAtLeast(0)) }, 60)
