@@ -365,8 +365,8 @@ function draw() {
     b.querySelector(".bar u").style.width = Math.min(100, c / GOAL * 100) + "%";
   });
   roll1(daySum(counts));
-  // Android app: show the count in the notification (mic keeps counting when the screen is off)
-  try { if (window.AndroidSpeech && AndroidSpeech.count) AndroidSpeech.count(daySum(counts), P.list.filter(p => P.n === 1 || counts[p.k]).map(p => T(p.ar, p.en) + " " + (counts[p.k] || 0)).join(" · ")); } catch(_) {}
+  // Android app: show the count in the notification; iPhone app: on the lock screen card (mic keeps counting when the screen is off)
+  try { const NC = window.AndroidSpeech || window.IOSSpeech; if (NC && NC.count) NC.count(daySum(counts), P.list.filter(p => P.n === 1 || counts[p.k]).map(p => T(p.ar, p.en) + " " + (counts[p.k] || 0)).join(" · ")); } catch(_) {}
   document.querySelectorAll("#goal button").forEach(b => b.classList.toggle("on", b.id === "gOwn" ? !GOALS.includes(GOAL) : +b.dataset.g === GOAL));
   $("gOwn").textContent = GOALS.includes(GOAL) ? T("عدد آخر", "Other") : T("عدد آخر: ", "Other: ") + GOAL;
   $("vib").textContent = T("الاهتزاز: ", "Vibration: ") + (P.vib ? T("يعمل", "on") : T("متوقف", "off")); $("vib").classList.toggle("on", P.vib);

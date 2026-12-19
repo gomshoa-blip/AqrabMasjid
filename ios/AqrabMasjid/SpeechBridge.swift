@@ -2,6 +2,10 @@ import Foundation
 import Speech
 import AVFoundation
 import WebKit
+import UIKit
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
 
 /// «الباقيات الصالحات» voice counting with the iPhone's own speech recognizer.
 /// Uses on-device recognition when the iPhone supports it (works without internet).
@@ -14,15 +18,28 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
     private var rec: SFSpeechRecognizer?
     private var on = false
     private var restart: Timer?
+    // Screen off: the page cannot run, so heard text waits here and is counted when the app opens again
+    private var away = false
+    private var held: [String] = []
+    private var total = 0
+    private var live: Any?
+    private var watching = false
 
-    static let js = "window.IOSSpeech={start:function(){webkit.messageHandlers.speech.postMessage('start')},stop:function(){webkit.messageHandlers.speech.postMessage('stop')}};"
+    static let js = "window.IOSSpeech={start:function(){webkit.messageHandlers.speech.postMessage('start')},stop:function(){webkit.messageHandlers.speech.postMessage('stop')},count:function(t,l){webkit.messageHandlers.speech.postMessage({count:t})}};"
 
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        if let d = m.body as? [String: Any], let t = (d["count"] as? NSNumber)?.intValue {
+            total = t; if !away { liveUpdate() }; return
+        }
         let cmd = m.body as? String ?? ""
         if cmd == "start" { ask() } else { stop(); send("spState", "stopped") }
     }
 
     private func send(_ fn: String, _ arg: String) {
+        if away {
+            if fn == "spFinal", !arg.isEmpty { held.append(arg); liveUpdate() }
+            return          // partial text is not needed: the final text of each piece is kept
+        }
         let a = (try? String(data: JSONSerialization.data(withJSONObject: [arg]), encoding: .utf8)) ?? "[\"\"]"
         DispatchQueue.main.async { self.webView?.evaluateJavaScript("window.\(fn)&&window.\(fn).apply(null,\(a))") }
     }
@@ -53,6 +70,8 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
             try engine.start()
         } catch { return send("spState", "none") }
         on = true
+        watchApp()
+        liveStart()
         listen()
     }
 
@@ -68,9 +87,10 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
             guard let self = self else { return }
             if let res = res {
                 let t = res.bestTranscription.formattedString
-                if res.isFinal { self.send("spFinal", t); self.next() } else { self.send("spPartial", t) }
+                if res.isFinal { self.partial = ""; self.send("spFinal", t); self.next() } else { self.partial = t; self.send("spPartial", t) }
             } else if err != nil {
-                self.send("spFinal", ""); self.next(delay: 0.4)
+                // No final text: in the background keep the last partial (the page does the same)
+                self.send("spFinal", self.away ? self.partial : ""); self.partial = ""; self.next(delay: 0.4)
             }
         }
         restart?.invalidate()
@@ -81,8 +101,55 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.listen() }
     }
 
+    private var partial = ""
+
+    private func watchApp() {
+        guard !watching else { return }
+        watching = true
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self, self.on else { return }
+            self.away = true
+        }
+        nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            self.away = false
+            let list = self.held; self.held = []
+            // Count what was heard with the screen off, one piece at a time, as if it came now
+            for t in list { self.send("spFinal", t) }
+            self.liveUpdate()
+        }
+    }
+
+    private func liveStart() {
+        #if canImport(ActivityKit)
+        guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        liveEnd()
+        live = try? Activity.request(attributes: BaqiyatAttributes(start: Date()),
+                                     content: .init(state: .init(total: total, heard: 0), staleDate: nil))
+        #endif
+    }
+
+    private func liveUpdate() {
+        #if canImport(ActivityKit)
+        guard #available(iOS 16.2, *), let a = live as? Activity<BaqiyatAttributes> else { return }
+        let st = BaqiyatAttributes.ContentState(total: total, heard: held.count)
+        Task { await a.update(.init(state: st, staleDate: nil)) }
+        #endif
+    }
+
+    private func liveEnd() {
+        #if canImport(ActivityKit)
+        guard #available(iOS 16.2, *) else { return }
+        for a in Activity<BaqiyatAttributes>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+        live = nil
+        #endif
+    }
+
     func stop() {
         on = false
+        liveEnd()
+        if !held.isEmpty && !away { let l = held; held = []; for t in l { send("spFinal", t) } }
         restart?.invalidate()
         task?.cancel(); task = nil
         req?.endAudio(); req = nil
