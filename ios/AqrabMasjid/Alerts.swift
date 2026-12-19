@@ -68,7 +68,7 @@ enum Alerts {
             let content = UNMutableNotificationContent()
             if type == "near" {
                 let left = Int((t.iqama.timeIntervalSince(at) / 60).rounded())
-                content.title = "⌚ إقامة \(t.prayer.ar) بعد \(left) د"
+                content.title = "إقامة \(t.prayer.ar) بعد \(left) د"
             } else if type == "iqama" {
                 let left = Int((t.iqama.timeIntervalSince(at) / 60).rounded())
                 content.title = left > 0 ? "تبقى على إقامة صلاة \(t.prayer.ar) \(left) دقيقة" : "حان وقت إقامة \(t.prayer.ar)"
@@ -122,8 +122,9 @@ enum Alerts {
         for (n, p) in final.enumerated() {
             // Prayer alerts break through Focus and show as a banner on top (Time Sensitive)
             // App name first, so a smart watch shows which app sent the alert
-            let brand = lang == "en" ? "Aqrab Masjid | " : "أقرب مسجد | "
-            if !p.content.title.hasPrefix(brand) { p.content.title = brand + p.content.title }
+            // Modern look (19 Dec): no app name and no emoji in the title (iPhone already shows the app icon)
+            for brand in ["Aqrab Masjid | ", "أقرب مسجد | "] where p.content.title.hasPrefix(brand) { p.content.title.removeFirst(brand.count) }
+            p.content.title = String(p.content.title.drop { !$0.isLetter && !$0.isNumber })
             if #available(iOS 15.0, *) { p.content.interruptionLevel = .timeSensitive; p.content.relevanceScore = 1 }
             let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: p.at)
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
