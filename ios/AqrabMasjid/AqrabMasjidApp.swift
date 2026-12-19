@@ -77,6 +77,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// Show the alert (with sound) even when the app is open.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        // Prayer alert with the app open: we play the sound ourselves, so turning the phone face down can stop it
+        if let snd = notification.request.content.userInfo["snd"] as? String, FlipStop.shared.play(snd) {
+            completionHandler([.banner, .list]); return
+        }
         completionHandler([.banner, .sound, .list])
     }
 
