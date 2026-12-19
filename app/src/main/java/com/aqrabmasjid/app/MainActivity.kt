@@ -239,23 +239,6 @@ class MainActivity : Activity() {
         goPulse()
         // One button for mosques and Jami: the Jami button is hidden
         findViewById<View>(R.id.btnJami).visibility = View.GONE
-        // «رحلتي»: start the drive here (home, work, any place); a mosque tap then keeps it as the end
-        runCatching {
-            val row = findViewById<View>(R.id.ctaRow)
-            val parent = row.parent as android.view.ViewGroup
-            val trip = android.widget.Button(this)
-            trip.text = L.t("🧭  رحلتي: البيت، العمل، أي مكان", "🧭  My trip: home, work, any place")
-            trip.isAllCaps = false
-            trip.textSize = 17f
-            trip.setTypeface(null, android.graphics.Typeface.BOLD)
-            trip.setBackgroundResource(R.drawable.bg_btn_outline)
-            trip.stateListAnimator = null
-            trip.setOnClickListener { startActivity(Intent(this, TripActivity::class.java)) }
-            val lp = android.view.ViewGroup.MarginLayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                (56 * resources.displayMetrics.density).toInt())
-            lp.topMargin = (10 * resources.displayMetrics.density).toInt()
-            parent.addView(trip, parent.indexOfChild(row) + 1, lp)
-        }
         // Services
         findViewById<View>(R.id.tileQuran).setOnClickListener { startActivity(Intent(this, QuranActivity::class.java)) }
         findViewById<View>(R.id.tileAdhkar).setOnClickListener { startActivity(Intent(this, AdhkarActivity::class.java)) }

@@ -57,10 +57,6 @@ class MosquesMapActivity : Activity() {
                 val dest = u.getQueryParameter("destination")
                 if (u.host?.contains("google.") == true && dest != null) {
                     val ll = dest.split(",").mapNotNull { it.trim().toDoubleOrNull() }
-                    if (ll.size == 2 && Trip.current(this@MosquesMapActivity) != null) {
-                        // A trip is on: mosque is a stop, then on to the trip's place
-                        try { startActivity(Intent(Intent.ACTION_VIEW, Trip.mosqueUri(this@MosquesMapActivity, ll[0], ll[1]))); return true } catch (_: Exception) {}
-                    }
                     try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$dest"))); return true } catch (_: Exception) {}
                 }
                 // Calls, add-a-mosque form, other links: outside the app
