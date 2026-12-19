@@ -257,7 +257,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 }
                 self.finding = nil
                 self.mosqueTab?.updateSections([self.note(self.arabic ? "لم نجد مساجد الآن – اضغط للمحاولة" : "No mosques found now – tap to try again",
-                    self.arabic ? "قد تكون الشبكة ضعيفة في هذا المكان" : "The signal may be weak here", tap: again)])
+                    (self.arabic ? "قد تكون الشبكة ضعيفة في هذا المكان" : "The signal may be weak here") + " · " + CarMosques.lastReason, tap: again)])
                 return
             }
             self.retried = false
