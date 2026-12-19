@@ -106,6 +106,40 @@ object MosqueRepo {
 
     @Volatile private var cache: Triple<Double, Double, List<Mosque>>? = null
 
+    // Mosques found before, kept on the phone (up to 400), for when the free servers do not answer
+    private const val SAVED_FILE = "mosques_seen.json"
+    private val savedLock = Any()
+
+    private fun saved(c: Context, add: List<Mosque>) = synchronized(savedLock) {
+        try {
+            val f = java.io.File(c.filesDir, SAVED_FILE)
+            val all = LinkedHashMap<String, JSONObject>()
+            if (f.exists()) JSONArray(f.readText()).let { a ->
+                for (i in 0 until a.length()) a.getJSONObject(i).let { all["%.4f,%.4f".format(java.util.Locale.US, it.getDouble("lat"), it.getDouble("lng"))] = it }
+            }
+            add.forEach { m ->
+                val k = "%.4f,%.4f".format(java.util.Locale.US, m.lat, m.lng)
+                all.remove(k)
+                all[k] = JSONObject().put("name", m.name).put("lat", m.lat).put("lng", m.lng).put("kind", m.kind ?: JSONObject.NULL)
+            }
+            val out = JSONArray()
+            all.values.toList().takeLast(400).forEach { out.put(it) }
+            f.writeText(out.toString())
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun savedNear(c: Context, lat: Double, lng: Double): List<Mosque> = synchronized(savedLock) {
+        val f = java.io.File(c.filesDir, SAVED_FILE)
+        if (!f.exists()) return emptyList()
+        val a = JSONArray(f.readText())
+        (0 until a.length()).map { a.getJSONObject(it) }.map { o ->
+            val la = o.getDouble("lat"); val lo = o.getDouble("lng")
+            Mosque(o.optString("name", "مسجد"), la, lo, distanceKm(lat, lng, la, lo),
+                kind = if (o.isNull("kind")) null else o.optString("kind"))
+        }.filter { it.distKm <= 5 }.sortedBy { it.distKm }.take(10)
+    }
+
     /** Callback runs on the main thread. Null list = network error. */
     fun nearby(c: Context, lat: Double, lng: Double, cb: (List<Mosque>?) -> Unit) {
         val cached = cache
@@ -135,13 +169,18 @@ object MosqueRepo {
             }
             val custom = try { queryCustom(lat, lng) } catch (_: Exception) { emptyList() }
 
-            val result: List<Mosque>? =
+            var result: List<Mosque>? =
                 if (osm == null && custom.isEmpty()) null
                 else dedupe((osm ?: emptyList()) + custom).sortedBy { it.distKm }.take(10)
 
             if (!result.isNullOrEmpty()) {
                 cache = Triple(lat, lng, result)
                 Prefs.saveNearest(app, result[0])
+                saved(app, result)
+            } else {
+                // Free map servers down or slow: show mosques found here before (mosques do not move)
+                val old = try { savedNear(app, lat, lng) } catch (_: Exception) { emptyList() }
+                if (old.isNotEmpty()) result = old
             }
             main.post { cb(result) }
         }
