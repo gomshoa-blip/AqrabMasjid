@@ -131,6 +131,9 @@ object Prefs {
     /** Look: "auto" (follow the phone), "day" or "night". */
     fun theme(c: Context): String = p(c).getString("theme", "auto") ?: "auto"
     fun setTheme(c: Context, t: String) = p(c).edit().putString("theme", t).apply()
+    /** Font of card titles: "clear" (default, easy to read, like the site) or "kufi". */
+    fun font(c: Context): String = p(c).getString("font", "clear") ?: "clear"
+    fun setFont(c: Context, f: String) = p(c).edit().putString("font", f).apply()
 
     /** Favorite radio stations (at most 3) shown in the quick player. */
     const val MAX_FAV = 2

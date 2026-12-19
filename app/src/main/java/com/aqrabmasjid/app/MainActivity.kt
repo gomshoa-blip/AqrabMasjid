@@ -2608,6 +2608,8 @@ class MainActivity : Activity() {
     private val royalFont: Typeface by lazy { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.reem_kufi_bold) ?: Typeface.DEFAULT_BOLD }
     /** Clear, sharp font for all normal texts and numbers (Reem Kufi only for big titles). */
     private val clearFont: Typeface by lazy { androidx.core.content.res.ResourcesCompat.getFont(this, R.font.tajawal_bold) ?: Typeface.DEFAULT_BOLD }
+    /** Card titles: clear font by default, Kufi when chosen in settings «الخط» (same as the site). */
+    private val titleFont: Typeface by lazy { if (Prefs.font(this) == "kufi") royalFont else clearFont }
     private fun royalAll(v: View) {
         if (v is TextView) v.typeface = if (v.id == R.id.tvHeroName) royalFont else clearFont
         if (v is ViewGroup) for (i in 0 until v.childCount) royalAll(v.getChildAt(i))
@@ -2682,7 +2684,7 @@ class MainActivity : Activity() {
             setPadding(dp(10), 0, dp(10), dp(4)) }
         val head = TextView(this).apply {
             // Royal tab: deep green with a gold line and gold words (gold when open), formal font
-            textSize = 20f; typeface = royalFont
+            textSize = 20f; typeface = titleFont
             gravity = android.view.Gravity.CENTER
             minHeight = dp(64); maxLines = 2; elevation = dp(4).toFloat()
             setPadding(dp(16), dp(10), dp(16), dp(10)); isClickable = true; isFocusable = true
@@ -2940,13 +2942,17 @@ class MainActivity : Activity() {
             addView(ui.seg(listOf(Triple("auto", L.t("تلقائي", "📱 Auto"), R.drawable.s7_phone), Triple("day", L.t("نهاري", "☀️ Light"), R.drawable.s7_duha),
                 Triple("night", L.t("ليلي", "Dark"), R.drawable.s7_isha)), Prefs.theme(this@MainActivity)) { id ->
                 Prefs.setTheme(this@MainActivity, id); Look.apply(this@MainActivity); recreate() }) }
+        val font = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
+            addView(ui.row(R.drawable.s7_font, L.t("الخط", "Font")).apply { setPadding(dp(14), dp(12), dp(14), 0) })
+            addView(ui.seg(listOf(Triple("clear", L.t("واضح", "Clear"), 0), Triple("kufi", L.t("كوفي", "Kufi"), 0)), Prefs.font(this@MainActivity)) { id ->
+                Prefs.setFont(this@MainActivity, id); recreate() }) }
         val temp = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fun drawTemp() { temp.removeAllViews()
             temp.addView(ui.row(R.drawable.s7_temp, L.t("درجة الحرارة بجانب كل صلاة", "Temperature next to each prayer")).apply { setPadding(dp(14), dp(12), dp(14), 0) })
             temp.addView(ui.seg(listOf(Triple("c", "\u200E°C", 0), Triple("f", "\u200E°F", 0), Triple("off", L.t("إخفاء", "Hide"), 0)), Weather.mode(this)) { id ->
                 Weather.setMode(this, id); lastTableKey = ""; renderTimes(); drawTemp() }) }
         drawTemp()
-        add(ui.group(look, temp,
+        add(ui.group(look, font, temp,
             ui.row(R.drawable.s7_phone, L.t("إعدادات الشاشة والعناصر المصغّرة", "Screen and widgets settings")) { startActivity(WidgetLookActivity.intent(this)) }), 14, lookPage)
         add(ui.group(carBoxV), 12, lookPage)
         themeV?.let { detach(it); holder.addView(it) }
