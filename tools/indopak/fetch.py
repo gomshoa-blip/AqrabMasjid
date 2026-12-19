@@ -7,8 +7,9 @@ import base64, urllib.parse
 ID, SEC = os.environ["QF_CLIENT_ID"].strip(), os.environ["QF_CLIENT_SECRET"].strip()
 def token():
     for auth_url, api in (("https://oauth2.quran.foundation", "https://apis.quran.foundation"),):
+      for scope in ("content.quran.read", "content"):
         for basic in (True, False):
-            body = {"grant_type": "client_credentials", "scope": "content"}
+            body = {"grant_type": "client_credentials", "scope": scope}
             h = {"User-Agent": "AqrabMasjid/1.0", "Content-Type": "application/x-www-form-urlencoded"}
             if basic: h["Authorization"] = "Basic " + base64.b64encode(f"{ID}:{SEC}".encode()).decode()
             else: body.update(client_id=ID, client_secret=SEC)
