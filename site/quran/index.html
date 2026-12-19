@@ -632,7 +632,7 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem(mk(k)); return v === null ? d : v; } catch(_) { return d; } },
   set(k, v){ try { localStorage.setItem(mk(k), v); } catch(_){} }
 };
-let NP = MUS === "i" ? 610 : NP;   // pages; set from the data when it is loaded
+let NP = MUS === "i" ? 610 : 604;   // pages; set from the data when it is loaded
 const MNAME = {m: "مصحف المدينة", i: "مصحف إندوباك (١٥ سطرًا)"};
 let D = null, page = Math.min(NP, Math.max(1, +store.get("qpage", 1) || 1));
 const h = location.hash.match(/p(\d+)/); if (h) page = Math.min(NP, Math.max(1, +h[1]));
@@ -657,7 +657,9 @@ function loadFont(name){
 }
 
 // ---- IndoPak font (one file for all pages). Not packed in the app: the phone downloads it once, then keeps it. ----
-const IPK = "IPK_Nastaleeq", IPKU = ["https://quran.com/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2"];
+const IPK = "IPK_Nastaleeq", IPKU = ["https://quran.com/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2",
+  "https://verses.quran.foundation/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2",
+  "https://cdn.jsdelivr.net/gh/quran/quran.com-frontend-next@production/public/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2"];
 let ipkP = null;
 function loadIpk(){
   if (ipkP) return ipkP;
