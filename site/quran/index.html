@@ -490,6 +490,7 @@
     <button id="bFlip" class="tg"></button>
     <button id="bAwake" class="tg"></button>
     <button id="bWord" class="tg"></button>
+    <button id="bTjO" class="tg"></button>
     <button id="bTjL" class="tg">🎨 معاني ألوان التجويد</button>
   </section>
   <section class="mc">
@@ -497,7 +498,7 @@
     <button id="bDl" class="tg">⬇️ التحميلات: القراءة والاستماع بدون إنترنت</button>
   </section>
 
-  <div hidden><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button><button id="bWird"></button><button id="bNotes"></button><button id="bMemo"></button><button id="bTjO"></button></div>
+  <div hidden><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button><button id="bWird"></button><button id="bNotes"></button><button id="bMemo"></button></div>
 </div></div>
 <div id="aspill" hidden><button id="asSlow" aria-label="أبطأ">−</button><span id="asLbl"></span><button id="asFast" aria-label="أسرع">+</button><button id="asGo" aria-label="إيقاف"></button></div>
 <div id="micpill" hidden>
@@ -516,7 +517,6 @@
   <button id="bMicN" hidden style="display:none"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><small>صحّح تلاوتي</small></button>
   <button id="bMarks"><span class="ni"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/><path d="M12 7.2l1 1.8 2-.3-1.2 1.6 1.2 1.6-2-.3-1 1.8-1-1.8-2 .3 1.2-1.6L9 8.7l2 .3z"/></svg></span><small>علاماتي</small></button>
   <button id="bHide" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="sl" d="M4.5 4.5l15 15"/></svg></span><small id="bHideT">إخفاء الآيات</small></button>
-  <button id="bTj" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.7-.8 1.4-1.8-.4-1.2.4-2.3 1.7-2.3h2a3.4 3.4 0 0 0 3.4-3.4C20.5 7.2 16.7 3.5 12 3.5z"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16" cy="10" r="1.3"/></svg></span><small>التجويد</small></button>
   <button id="bOpts"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><small>المزيد</small></button>
 </div>
 <div id="bind"><div class="spine"></div><div class="lines"></div><div class="edges"></div></div>
@@ -695,7 +695,7 @@ const TJL = [["#b50000", "مد لازم: ٦ حركات"], ["#f40000", "مد وا
   ["#ce9e00", "مد طبيعي: حركتان"], ["#09b000", "غنة وإخفاء"], ["#3f48e6", "تفخيم"], ["#2fadff", "قلقلة"], ["#a5a5a5", "حروف لا تُنطق"]];
 function tjLegend(){ $("tjL").innerHTML = TJL.map(([c, t]) => `<div class="lg"><i style="background:${c}"></i>${t}</div>`).join(""); $("opts").hidden = true; $("tjw").hidden = false; }
 function tjBtn(){
-  $("bTj").classList.toggle("on", tjOn); $("bTj").setAttribute("aria-pressed", tjOn);
+  
   $("bTjO").textContent = tjOn ? "🎨 ألوان التجويد: نعم" : "🎨 ألوان التجويد: لا";
 }
 function tjToggle(){
@@ -2394,7 +2394,7 @@ $("bMemo").onclick = () => {
   $("opts").hidden = true; toast(memoOn ? "🙈 الآيات مخفية: اضغط على الآية لإظهارها" : "👁 ظهرت الآيات");
 };
 $("bHide").onclick = () => $("bMemo").onclick();   // same switch, on the main bar
-$("bTj").onclick = tjToggle; $("bTjO").onclick = tjToggle; $("bTjL").onclick = tjLegend; tjBtn();
+$("bTjO").onclick = tjToggle; $("bTjL").onclick = tjLegend; tjBtn();
 $("bFlip").onclick = () => { flipMode = {slide: "vert", vert: "flip", flip: "slide"}[flipMode] || "slide"; store.set("qflip", flipMode); flipBtn(); };
 
 // My notes on ayahs (saved on this phone only)
