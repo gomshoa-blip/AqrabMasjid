@@ -85,16 +85,16 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
     private fun load() {
         loading = true
         val id = ++loadId
-        // Never spin for ever: after 15 s show the old list (or the Google Maps row) with a note
+        // Never spin for ever: after 20 s show the old list (or the Google Maps row) with a note
         handler.postDelayed({
             if (id == loadId && loading) {
-                loadId++
-                loading = false; retried = false
+                // The search goes on: if it answers late, the list still shows
+                loading = false
                 error = L.t("البحث أخذ وقتًا طويلًا، قد تكون الشبكة ضعيفة – اضغط تحديث أو اختر من خرائط Google",
                             "Search took too long, the signal may be weak – tap refresh or choose in Google Maps")
                 invalidate()
             }
-        }, 15_000)
+        }, 20_000)
         LocationHelper.get(carContext) { loc ->
             if (id != loadId) return@get
             if (loc == null) {
