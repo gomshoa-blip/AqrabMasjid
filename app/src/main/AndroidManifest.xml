@@ -79,11 +79,6 @@
             android:exported="false"
             android:label="حدد موقعك" />
 
-        <!-- My trip: home, work or any place; mosque becomes a stop on the way -->
-        <activity
-            android:name=".TripActivity"
-            android:exported="false"
-            android:label="رحلتي" />
 
         <!-- Qibla with the camera (augmented reality) -->
         <activity
