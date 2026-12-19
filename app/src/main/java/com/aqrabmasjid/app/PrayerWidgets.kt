@@ -94,9 +94,9 @@ object PrayerWidgets {
         val st = RadioService.station(RadioService.current) ?: RadioService.station(RadioService.last(c)) ?: RadioService.STATIONS[0]
         val title = L.t("أقرب مسجد", "Aqrab Masjid")
         v.setTextViewText(R.id.rTitle, title)
-        // Room beside the logo: logo + gap = 46dp (wide) / 35dp (small), see the two layouts
+        // Small app name at the top: logo + gap = 28dp (wide) / 23dp (small), see the two layouts
         val w = if (widthDp > 0) widthDp.toFloat() else if (wide) 250f else 110f
-        val size = if (wide) titleSize(title, (w - 20f) * 1.7f / 2.7f - 46f, 26f) else titleSize(title, w - 16f - 35f, 20f)
+        val size = if (wide) titleSize(title, (w - 38f) * 1.6f / 2.6f - 28f, 16f) else titleSize(title, w - 20f - 23f, 13f)
         v.setTextViewTextSize(R.id.rTitle, TypedValue.COMPLEX_UNIT_DIP, size)
         v.setTextViewText(R.id.rName, radioName(st))
         // Radio off: no status line, so the station name and the button get its place
