@@ -51,7 +51,7 @@ tap "الوضع الصامت التلقائي: العصر"; adb shell input swip
 for i in 4 5 6 7 8 9; do adb shell input swipe 540 1500 540 800 700; sleep 2; shot 0${i}_down; done
 find_card() { for i in 1 2 3 4 5 6 7 8; do dump; grep -q "content-desc=\"$1 — " w.xml && return; adb shell input swipe 540 1500 540 900 600; sleep 2; done; }
 adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12; tap "كل الخدمات"; sleep 2
-C="إعدادات وتنبيهات التقويم"; find_card "$C"; tap "$C — مغلق"; shot 094_calendar; tap "$C — مفتوح"
+# 19 Dec 2026: «إعدادات وتنبيهات التقويم» moved inside «أدوات التقويم» (CalendarActivity)
 C="تواصل معنا"; find_card "$C"; tap "$C — مغلق"; shot 095_contact; tap "$C — مفتوح"
 C="الإعدادات"; find_card "$C"; tap "$C — مغلق"; shot 096_look
 for i in 1 2 3 4; do dump; grep -q 'text="ليلي"' w.xml && break; adb shell input swipe 540 1000 540 1300 600; sleep 2; done

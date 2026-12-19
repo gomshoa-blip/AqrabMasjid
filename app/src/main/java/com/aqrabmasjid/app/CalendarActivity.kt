@@ -56,9 +56,7 @@ class CalendarActivity : Activity() {
         // Calendar tools page (the month table is on the main screen)
         root.addView(text(L.t("🧰 أدوات التقويم", "🧰 Calendar tools"), 24f, R.color.title_text, true).apply { setPadding(0, dp(12), 0, dp(8)); gravity = Gravity.CENTER })
         occasions()
-        root.addView(chip(L.t("📤 أضف الأذان والإقامة إلى التقويم", "📤 Add adhan and iqama to the calendar")) {
-            startActivity(android.content.Intent(this, CalExportActivity::class.java))
-        })
+        calSettings()
         converter()
         fixRow()
     }
@@ -79,6 +77,29 @@ class CalendarActivity : Activity() {
             })
         }
         // The occasions reminder is now in «إعدادات وتنبيهات التقويم» on the main screen
+        root.addView(c, lp())
+    }
+
+    /** «إعدادات وتنبيهات التقويم» (moved here from the main screen, 19 Dec 2026). */
+    private fun calSettings() {
+        val c = card()
+        c.addView(text(L.t("⚙️ إعدادات وتنبيهات التقويم", "⚙️ Calendar settings and alerts"), 18f, R.color.title_text, true))
+        c.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(4))
+            addView(LinearLayout(this@CalendarActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(text(L.t("🔔 تنبيهات التقويم", "🔔 Calendar alerts"), 16f, R.color.text_primary, true))
+                addView(text(L.t("تذكير بالمناسبات مساء اليوم الذي قبلها (8 م)", "Occasions reminder the evening before (8 PM)"), 14f, R.color.text_secondary, false))
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(android.widget.Switch(this@CalendarActivity).apply {
+                isChecked = Occasions.remindOn(this@CalendarActivity)
+                contentDescription = L.t("تنبيهات التقويم", "Calendar alerts")
+                setOnCheckedChangeListener { _, v -> Occasions.setRemind(this@CalendarActivity, v); Occasions.schedule(this@CalendarActivity) }
+            })
+        })
+        c.addView(chip(L.t("📤 أضف الأذان والإقامة إلى التقويم", "📤 Add adhan and iqama to the calendar")) {
+            startActivity(android.content.Intent(this, CalExportActivity::class.java))
+        })
         root.addView(c, lp())
     }
 

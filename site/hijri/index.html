@@ -148,7 +148,7 @@ function drawMonth(){
 $("prev").onclick = () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1, 12); drawMonth(); };
 $("next").onclick = () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1, 12); drawMonth(); };
 $("toolsH").textContent = T("🧰 أدوات التقويم", "🧰 Calendar tools");
-$("calExp").textContent = T("📤 أضف الأذان والإقامة إلى التقويم", "📤 Add adhan and iqama to the calendar");
+$("calExp").textContent = T("🔔 تنبيهات التقويم: أضف الأذان والإقامة إلى التقويم", "🔔 Calendar alerts: add adhan and iqama to the calendar");
 $("legend").textContent = T("الرقم الكبير ميلادي، والصغير هجري", "Big number: Gregorian · small: Hijri");
 
 // ---- Coming occasions (no weekly Monday/Thursday fast: it has its own reminder) ----

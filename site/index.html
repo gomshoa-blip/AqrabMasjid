@@ -1028,15 +1028,6 @@
     <button type="button" class="cSw" id="cSw"></button>
   </div>
   <button class="iqpill" id="calTools" type="button" data-ga="hijri_tools" onclick="location.href='/hijri/#tools'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span id="calToolsT"></span></button>
-  <button class="iqpill" id="calSetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span id="calSetT"></span></button>
-  <div class="s7sec sub" id="calSetSec" hidden>
-<div class="s7">
-    <div class="s7g">
-      <a class="s7r" id="psCalAl" href="/cal/"><span class="s7i" data-i="calendar"></span><span class="s7tx"><b id="psCalAlT"></b><small id="psCalAlBT"></small></span><span class="s7c" aria-hidden="true"></span></a>
-      <a class="s7r" href="/hijri/#tools"><span class="s7i" data-i="method"></span><span class="s7tx"><b id="psCalTlT"></b><small id="psCalTlS"></small></span><span class="s7c" aria-hidden="true"></span></a>
-    </div>
-  </div>
-  </div>
   </div>
   <button type="button" class="rTog tab c5" data-fold="recSec" aria-expanded="false" aria-controls="recSec"><span data-t="recT"></span><svg class="mi" data-mi="apps" viewBox="0 0 48 48" aria-hidden="true"><path d="M13.5,5.5h21a8,8 0 0 1 8,8v21a8,8 0 0 1 -8,8h-21a8,8 0 0 1 -8,-8v-21a8,8 0 0 1 8,-8zM24.00,12.30L26.94,20.75L35.89,20.94L28.76,26.35L31.35,34.91L24.00,29.80L16.65,34.91L19.24,26.35L12.11,20.94L21.06,20.75z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="recSec" hidden><div class="tiles2">
@@ -2145,11 +2136,6 @@ function psetTexts(){
   $("psCdT").textContent = X("العد التنازلي", "Countdown");
   $("psGenT").textContent = X("التنبيهات", "Alerts");
   $("psEachT").textContent = X("تنبيهات كل صلاة", "For each prayer");
-  $("calSetT").textContent = X("إعدادات وتنبيهات التقويم", "Calendar settings and alerts");
-  $("psCalTlT").textContent = a ? "أدوات التقويم" : "Calendar tools";
-  $("psCalTlS").textContent = a ? "المناسبات وتحويل التاريخ وتصحيح الهجري" : "Occasions, convert a date, fix the Hijri date";
-  $("psCalAlT").textContent = a ? "تنبيهات التقويم" : "Calendar alerts";
-  $("psCalAlBT").textContent = a ? "أضف الأذان والإقامة إلى تقويمك مع تذكير" : "Add adhan and iqama to your calendar with a reminder";
   $("tempT").textContent = X("درجة الحرارة", "Temperature");
   $("lookT").textContent = noEmo(L().lookL || T.en.lookL);
   for (const [k, n, i] of [["auto", "lookAuto", "look"], ["day", "lookDay", "sun"], ["night", "lookNight", "moon"]])
@@ -2183,7 +2169,6 @@ function psetTexts(){
 function subTog(id){ const o = $(id); o.hidden = !o.hidden; const p = o.closest(".fold"); if (p) accFit();
   if (!o.hidden) setTimeout(() => o.scrollIntoView({behavior:"smooth", block:"start"}), 60); }
 $("psetBtn").addEventListener("click", () => subTog("alSec"));
-$("calSetBtn").addEventListener("click", () => subTog("calSetSec"));
 // Link with #qr opens the QR code to print (used by the app)
 if (location.hash === "#qr") setTimeout(() => { const q = $("qrModal"); if (q) q.hidden = false; }, 300);
 function calcTexts(){

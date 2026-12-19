@@ -750,10 +750,7 @@ class MainActivity : Activity() {
         calBox.addView(iconPill(R.drawable.ic_sliders, L.t("أدوات التقويم", "Calendar tools")) {
             startActivity(Intent(this@MainActivity, CalendarActivity::class.java))
         }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
-        // «إعدادات وتنبيهات التقويم» is inside the calendar card: tap to show or hide it
-        calBox.addView(iconPill(R.drawable.ic_sliders, L.t("إعدادات وتنبيهات التقويم", "Calendar settings and alerts")) {
-            togglePage(calSetPage)
-        }, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) })
+        // «إعدادات وتنبيهات التقويم» is now inside «أدوات التقويم» (19 Dec 2026)
     }
 
     /** Prayer settings and alerts page (made in [orderHome], shown full screen). */
@@ -2937,14 +2934,6 @@ class MainActivity : Activity() {
             ui.row(R.drawable.s7_iqama, L.t("تعديل وقت الإقامة", "Change iqama time")) { iqamaDialog() }), 0)
         add(ui.sub(L.t("تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية.",
             "⚠️ Note: default times follow the calculation method of your country and location. The app takes no responsibility.")).apply { setPadding(dp(10), 0, dp(10), 0) }, 8)
-        // Card: calendar settings and alerts
-        add(ui.group(
-            ui.row(R.drawable.s7_calendar, L.t("تنبيهات التقويم", "Calendar alerts"),
-                ui.sub(L.t("تذكير بالمناسبات مساء اليوم الذي قبلها (8 م)", "Occasions reminder the evening before (8 PM)")),
-                ui.switch(Occasions.remindOn(this), L.t("تنبيهات التقويم", "Calendar alerts")) { v -> Occasions.setRemind(this, v); Occasions.schedule(this) }),
-            ui.row(R.drawable.s7_adhan, L.t("أضف الأذان والإقامة إلى التقويم", "📤 Add adhan and iqama to the calendar")) { startActivity(Intent(this, CalExportActivity::class.java)) },
-            ui.row(R.drawable.s7_method, L.t("أدوات التقويم", "Calendar tools"),
-                ui.sub(L.t("المناسبات وتحويل التاريخ وتصحيح الهجري", "Occasions, convert a date, fix the Hijri date"))) { startActivity(Intent(this, CalendarActivity::class.java)) }), 14, calSetPage)
         // Card: settings (look, temperature, screen and widgets, car)
         val look = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
             addView(ui.row(R.drawable.s7_look, L.t("المظهر", "Look")).apply { setPadding(dp(14), dp(12), dp(14), 0) })
