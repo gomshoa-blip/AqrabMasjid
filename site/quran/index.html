@@ -134,6 +134,7 @@
   #sheet,.scopy{margin:0 auto;direction:rtl;color:var(--ink);position:relative}
   :is(#sheet,.scopy) .ln{display:flex;flex-direction:row;justify-content:center;align-items:center;white-space:nowrap;line-height:1;direction:rtl}
   :is(#sheet,.scopy) .ln.j{justify-content:space-between}
+  :is(#sheet,.scopy) .ln.ip:not(.j){gap:.12em} :is(#sheet,.scopy) .ln.ip{line-height:1.6}
   :is(#sheet,.scopy) .ln{position:relative;z-index:1}
   :is(#sheet,.scopy) .qm{position:absolute;z-index:3;transform:translateY(-50%);writing-mode:vertical-rl;font:bold 11px/1 system-ui,sans-serif;white-space:nowrap;padding:6px 2px;border-radius:9px;background:rgba(15,107,79,.88);color:#fff;border:1px solid var(--gold);pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
   :is(#sheet,.scopy) .qm.big{background:var(--gold);color:#3a2a00;font-size:12px}
@@ -490,6 +491,7 @@
     <button id="bFlip" class="tg"></button>
     <button id="bAwake" class="tg"></button>
     <button id="bWord" class="tg"></button>
+    <button id="bMus" class="tg"></button>
     <button id="bTjO" class="tg"></button>
     <button id="bTjL" class="tg">🎨 معاني ألوان التجويد</button>
   </section>
@@ -621,12 +623,19 @@
 const $ = id => document.getElementById(id);
 const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const CDN = ["https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/", "https://unpkg.com/quran-qcf4@1.1.0/fonts-woff2/"];
+// 19 Dec 2026: two mushafs. "m" = Madinah (604 pages), "i" = IndoPak 15 lines (نسخ). Each mushaf keeps its own
+// last page, bookmarks, last places read, stop place, wird and khatma (saved with "ip_" in front). Ayah notes are shared.
+let MUS = "m"; try { MUS = localStorage.getItem("qmus") === "i" ? "i" : "m"; } catch(_){}
+const PERM = new Set(["qpage", "qmarks", "qmarks3", "qhist5", "qstop", "qkh", "qkhd", "qkhn", "qtodp", "qwg"]);
+const mk = k => MUS === "i" && PERM.has(k) ? "ip_" + k : k;
 const store = {
-  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(_) { return d; } },
-  set(k, v){ try { localStorage.setItem(k, v); } catch(_){} }
+  get(k, d){ try { const v = localStorage.getItem(mk(k)); return v === null ? d : v; } catch(_) { return d; } },
+  set(k, v){ try { localStorage.setItem(mk(k), v); } catch(_){} }
 };
-let D = null, page = Math.min(604, Math.max(1, +store.get("qpage", 1) || 1));
-const h = location.hash.match(/p(\d+)/); if (h) page = Math.min(604, Math.max(1, +h[1]));
+let NP = MUS === "i" ? 610 : NP;   // pages; set from the data when it is loaded
+const MNAME = {m: "مصحف المدينة", i: "مصحف إندوباك (١٥ سطرًا)"};
+let D = null, page = Math.min(NP, Math.max(1, +store.get("qpage", 1) || 1));
+const h = location.hash.match(/p(\d+)/); if (h) page = Math.min(NP, Math.max(1, +h[1]));
 
 // ---- Fonts: one font for a group of pages, loaded when needed ----
 const fonts = {}, HDR = "QCF4_QBSML";
@@ -647,6 +656,40 @@ function loadFont(name){
   return fonts[name];
 }
 
+// ---- IndoPak font (one file for all pages). Not packed in the app: the phone downloads it once, then keeps it. ----
+const IPK = "IPK_Nastaleeq", IPKU = ["https://quran.com/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2"];
+let ipkP = null;
+function loadIpk(){
+  if (ipkP) return ipkP;
+  ipkP = (async () => {
+    let buf = null;
+    try { const c = await caches.open("quran-offline"); for (const u of IPKU) { const r = await c.match(u); if (r) { buf = await r.arrayBuffer(); break; } } } catch(_){}
+    if (!buf) for (const u of IPKU) {
+      try { const r = await fetch(u, {mode: "cors"}); if (!r.ok) continue; const r2 = r.clone(); buf = await r.arrayBuffer();
+        try { (await caches.open("quran-offline")).put(u, r2); } catch(_){}
+        break; } catch(_){}
+    }
+    if (!buf) throw new Error("ipk");
+    const f = new FontFace(IPK, buf); await f.load(); document.fonts.add(f);
+  })();
+  ipkP.catch(() => ipkP = null);
+  return ipkP;
+}
+const IPB = () => (D && D.b) || "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ";
+const hz = p => MUS === "i" ? (D.p[p-1][5] || 1) : HIZB[p-1];   // hizb quarter of a page (1-240)
+const famOf = f => MUS === "i" ? IPK : fontName(f);
+function pickMushaf(){
+  $("opts").hidden = true;
+  ask("📖 اختر المصحف\n\nلكل مصحف علاماته ووِرده وختمته وآخر صفحة قرأتها. ملاحظات الآيات مشتركة بينهما.",
+    [["مصحف المدينة" + (MUS === "m" ? " ✓" : ""), "", () => setMushaf("m")],
+     ["مصحف إندوباك (١٥ سطرًا)" + (MUS === "i" ? " ✓" : ""), "", () => setMushaf("i")], ["إغلاق", "", null]]);
+}
+function setMushaf(x){
+  if (x === MUS) return;
+  try { localStorage.setItem("qmus", x); } catch(_){}
+  location.replace(location.pathname + location.search);
+}
+
 // ---- Tajweed colors (18 Dec 2026) ----
 // Color page fonts of the same Madinah mushaf (KFGQPC V4, from QUL). Not packed in the app (font licence):
 // the phone downloads each page font the first time, then keeps it. Each word of our page = the same
@@ -655,7 +698,7 @@ const TJM = [[],[6,8,39],[18,22,56,96],[41,50,60,67,104,144],[12,25,29,34,51,60,
 const TJV = "1.20260912.0", TJC = "quran-tajweed";
 const tjUrls = p => [`https://cdn.jsdelivr.net/npm/@tlawat/mushaf-fonts-qpc-v4-tajweed@${TJV}/fonts/p${p}.${p === 328 ? "woff" : "woff2"}`,
   `https://static-cdn.tarteel.ai/qul/fonts/quran_fonts/v4-tajweed/woff2/p${p}.woff2`];
-let tjOn = store.get("qtj", "0") === "1";
+let tjOn = MUS === "m" && store.get("qtj", "0") === "1";   // colors: Madinah mushaf only
 const tjFonts = {}, tjReady = {}, tjSeqs = {};
 function tjSeq(p){
   if (tjSeqs[p]) return tjSeqs[p];
@@ -699,6 +742,7 @@ function tjBtn(){
   $("bTjO").textContent = tjOn ? "🎨 ألوان التجويد: نعم" : "🎨 ألوان التجويد: لا";
 }
 function tjToggle(){
+  if (MUS === "i") { $("opts").hidden = true; toast("ألوان التجويد في مصحف المدينة فقط"); return; }
   tjOn = !tjOn; store.set("qtj", tjOn ? "1" : "0"); tjBtn(); $("opts").hidden = true;
   if (tjOn && store.get("qtjSeen", "0") !== "1") { store.set("qtjSeen", "1"); tjLegend(); }
   else toast(tjOn ? "🎨 ظهرت ألوان التجويد" : "ألوان التجويد مخفية");
@@ -718,13 +762,14 @@ function measure(p){
   if (measured[p]) return measured[p];
   const [f, , , lines] = D.p[p-1];
   const s = document.createElement("span");
-  s.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:100px ${fontName(f)}`;
+  s.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:100px ${famOf(f)};word-spacing:.12em`;
   document.body.appendChild(s);
-  const w = lines.map(l => { if (typeof l !== "string") return 0; s.textContent = l; return s.getBoundingClientRect().width; });
+  const w = lines.map(l => { const t = typeof l === "string" ? l : MUS === "i" && Array.isArray(l) && typeof l[0] === "string" && l[0] !== "h" && l[0] !== "b" ? l.join(" ") : null;
+    if (t === null) return 0; s.textContent = t; return s.getBoundingClientRect().width; });
   s.remove();
   const res = {w, max: Math.max(1, ...w)};
   // Keep the size only when the page font is really loaded (else the text would come out too big)
-  let ok = true; try { ok = document.fonts.check(`100px ${fontName(f)}`); } catch(_){}
+  let ok = true; try { ok = document.fonts.check(`100px ${famOf(f)}`); } catch(_){}
   if (ok) measured[p] = res;
   return res;
 }
@@ -740,7 +785,7 @@ async function render(keep){
   const id = ++renderId;
   const [f, juz, sura, lines] = D.p[page-1];
   $("pno").textContent = "صفحة " + AR(page) + (page % 2 ? " · اليمنى" : " · اليسرى");
-  { const r = HIZB[page-1], h = Math.ceil(r / 4), q = ["الحزب", "ربع الحزب", "نصف الحزب", "ثلاثة أرباع الحزب"][(r - 1) % 4];
+  { const r = hz(page), h = Math.ceil(r / 4), q = ["الحزب", "ربع الحزب", "نصف الحزب", "ثلاثة أرباع الحزب"][(r - 1) % 4];
     $("sura").textContent = "سورة " + D.s[sura-1][0] + " · " + (MAKKI[sura-1] ? "مكية" : "مدنية");
     $("juz").textContent = "الجزء " + AR(juz) + " · " + q + " " + AR(h);
     $("pno2").innerHTML = '<span class="pg">ص ' + AR(page) + "</span>"; }
@@ -748,8 +793,8 @@ async function render(keep){
   store.set("qpage", page); nativeSync();
   history.replaceState(null, "", "#p" + page);
   // Every page is sized like page 3 (a full page), so its font is needed too
-  const need = [loadFont(fontName(f)), loadFont(HDR), loadFont(fontName(D.p[2][0]))];
-  if (lines.some(l => l[0] === "b")) need.push(loadFont(fontName(1)));
+  const need = MUS === "i" ? [loadIpk(), loadFont(HDR)] : [loadFont(fontName(f)), loadFont(HDR), loadFont(fontName(D.p[2][0]))];
+  if (MUS === "m" && lines.some(l => l[0] === "b")) need.push(loadFont(fontName(1)));
   if (tjOn) need.push(loadTj(page).catch(() => tjFailMsg()));
   try { await Promise.all(need); }
   catch(_) { if (id === renderId) { $("sheet").innerHTML = ""; $("msg").style.display = "flex"; $("msg").innerHTML = "تعذر تحميل الصفحة.<br>هذه الصفحة غير محفوظة في الجوال. شغّل الإنترنت، أو حمّل المصحف كاملًا من «التحميلات» ليعمل بدون إنترنت."; } return; }
@@ -758,7 +803,7 @@ async function render(keep){
   layout(keep);
   try { pageShown(); } catch(_){}
   // Get the next pages ready
-  [page + 1, page - 1, page + 2].forEach(p => { if (p >= 1 && p <= 604) { loadFont(fontName(D.p[p-1][0])).catch(() => {}); if (tjOn) loadTj(p).catch(() => {}); } });
+  [page + 1, page - 1, page + 2].forEach(p => { if (MUS === "m" && p >= 1 && p <= NP) { loadFont(fontName(D.p[p-1][0])).catch(() => {}); if (tjOn) loadTj(p).catch(() => {}); } });
 }
 
 // keep = {fx, fy}: keep this point of the page (0..1) under the same place on the screen
@@ -786,10 +831,18 @@ function layout(keep){
   // Wider than the screen: leave a little room on both sides
   if (W + pad * 2 > vw) { sheet.style.marginLeft = pad + "px"; sheet.style.marginRight = pad + "px"; }
   const tj = tjOn && tjReady[page] ? tjSeq(page) : null;
-  const fam = tj ? "QPC4T_" + page : fontName(f);
+  const fam = tj ? "QPC4T_" + page : famOf(f);
   let html = "", off = 0;
   lines.forEach((l, i) => {
-    if (typeof l === "string") {
+    if (MUS === "i" && Array.isArray(l) && l[0] !== "h" && l[0] !== "b") {
+      // IndoPak: one span = one word (the ayah number is a word too)
+      const full = page > 2 && m.w[i] > nat * 0.85, ws = []; let k = 0;
+      for (const [n, v] of vk[i]) for (let j = 0; j < n; j++) ws.push(`<span data-v="${v}">${l[k++] || ""}</span>`);
+      while (k < l.length) ws.push(`<span>${l[k++]}</span>`);
+      html += `<div class="ln ip${full ? " j" : ""}" style="height:${lh}px;font:${page <= 2 ? fs * 0.9 : fs}px ${IPK}">${ws.join("")}</div>`;
+    } else if (MUS === "i" && l[0] === "b") {
+      html += `<div class="ln ip" style="height:${lh}px;font:${fs * 0.9}px ${IPK}">${IPB()}</div>`;
+    } else if (typeof l === "string") {
       const n = [...l].length, ch = tj ? tj.slice(off, off + n) : [...l]; off += n;
       // Full lines are spread to the edges; short lines stay in the middle, as printed
       const full = page > 2 && m.w[i] > nat * 0.85;
@@ -814,7 +867,7 @@ function layout(keep){
     view.scrollTop = 0;
     view.scrollLeft = view.scrollWidth;
   }
-  $("nextp").style.visibility = page < 604 ? "visible" : "hidden";
+  $("nextp").style.visibility = page < NP ? "visible" : "hidden";
   try { memoDraw(); noteDraw(); } catch(_){}
 }
 
@@ -846,7 +899,7 @@ $("nextp").onclick = e => { e.stopPropagation(); turn(1); };
 // While the recitation plays, the page being read stays on screen: no turning by hand
 function locked(){ return active && cur && !surahMode() && (!player.paused || player.ended); }
 function lockMsg(){ toast("🔒 الصفحة تتبع التلاوة. أوقف التلاوة لتقليب الصفحات"); }
-function go(p, force){ p = Math.min(604, Math.max(1, p)); if (p === page) return true; if (!force && locked()) { lockMsg(); return false; } page = p; render(); return true; }
+function go(p, force){ p = Math.min(NP, Math.max(1, p)); if (p === page) return true; if (!force && locked()) { lockMsg(); return false; } page = p; render(); return true; }
 
 // ---- Night mode ----
 // 14 Dec 2026: automatic by default (follows the phone's dark mode); the button goes auto → night → day
@@ -928,7 +981,7 @@ function asTick(){
   clearTimeout(AS.t); if (!AS.on) return;
   AS.t = setTimeout(() => {
     AS.i++;
-    if (AS.i >= rows($("sheet")).length) { if (page >= 604) { asStop(); return; } turn(1); }
+    if (AS.i >= rows($("sheet")).length) { if (page >= NP) { asStop(); return; } turn(1); }
     else asDraw();
     asTick();
   }, AS_SEC[AS.lv - 1] * 1000);
@@ -1171,8 +1224,8 @@ function fillList(){
     html = Object.keys(first).map(j => `<div class="s" data-p="${first[j]}"><span>الجزء ${AR(j)}</span><span>صفحة ${AR(first[j])}</span></div>`).join("");
   } else if (tab === "h") {
     // 60 hizb: first page of each, with its juz and surah
-    const first = {}; HIZB.forEach((r, i) => { const h = Math.ceil(r / 4); if (!first[h]) first[h] = i + 1; });
-    const cur = Math.ceil(HIZB[page-1] / 4);
+    const first = {}; D.p.forEach((_, i) => { const r = hz(i + 1); const h = Math.ceil(r / 4); if (!first[h]) first[h] = i + 1; });
+    const cur = Math.ceil(hz(page) / 4);
     html = Object.keys(first).map(h => { const pg = first[h], x = D.p[pg-1];
       return `<div class="s${+h === cur ? " cur" : ""}" data-p="${pg}"><span class="no"><i>${AR(h)}</i></span><span class="nm2">الحزب ${AR(h)}<small>الجزء ${AR(x[1])} · سورة ${D.s[x[2]-1][0]}</small></span><span>صفحة ${AR(pg)}</span></div>`; }).join("");
   } else if (tab === "r") {
@@ -1286,7 +1339,7 @@ function endTurn(t, done){
 
 function startTurn(dir){
   const to = page + dir;
-  if (to < 1 || to > 604) return null;
+  if (to < 1 || to > NP) return null;
   const el = makeLeaf(dir);
   const t = {dir, from: page, el, p: 0};
   lastTurn = t;
@@ -1384,7 +1437,7 @@ $("qh").addEventListener("click", e => {
   if (b.dataset.x) { qHist = []; store.set("qhist", JSON.stringify(qHist)); drawQh(); return; }
   $("q").value = qHist[+b.dataset.i]; fillList(); drawQh();
 });
-const goPage = () => { const n = +$("qp").value; if (n >= 1 && n <= 604) { go(n); $("list").hidden = true; $("qp").value = ""; } else toast("اكتب رقم صفحة من ١ إلى ٦٠٤"); };
+const goPage = () => { const n = +$("qp").value; if (n >= 1 && n <= NP) { go(n); $("list").hidden = true; $("qp").value = ""; } else toast("اكتب رقم صفحة من ١ إلى " + AR(NP)); };
 $("qgo").onclick = goPage;
 $("qp").addEventListener("keydown", e => { if (e.key === "Enter") goPage(); });
 // Reading options: text size, night mode, keep the screen on
@@ -1724,7 +1777,7 @@ function playAyah(v){
 function nextAyah(v){
   const p0 = pageOfV(v), list = ayahsOn(p0), i = list.indexOf(v);
   if (i >= 0 && i < list.length - 1) return {v: list[i + 1], p: p0};
-  if (p0 < 604) { const n = ayahsOn(p0 + 1).find(x => x !== v); if (n) return {v: n, p: p0 + 1}; }
+  if (p0 < NP) { const n = ayahsOn(p0 + 1).find(x => x !== v); if (n) return {v: n, p: p0 + 1}; }
   return null;
 }
 // "تلاوة هذه الآية": read this ayah once, then stop
@@ -2350,7 +2403,7 @@ function nativeSync(){
   nsT = setTimeout(() => { try {
     const r = khRead();
     AqrabWidget.sync(JSON.stringify({ n: 0, t: dayLog()[today()] || 0, day: today(), behind: 0,
-      page, kh: Math.floor(r.size * 100 / 604), done: +store.get("qkhn", "0") }));
+      page, kh: Math.floor(r.size * 100 / NP), done: +store.get("qkhn", "0") }));
   } catch(_){} }, 400);
 }
 let khT = null;
@@ -2362,14 +2415,14 @@ function pageShown(){
     const r = khRead();
     if (r.has(p)) return;
     r.add(p); khSave(r); logPage(); try { todAdd(p); progDraw(); wirdCheck(); } catch(_){}
-    if (r.size >= 604) {
+    if (r.size >= NP) {
       const n = +store.get("qkhn", "0") + 1;
       store.set("qkhn", String(n)); khSave(new Set());
       ask("🎉 مبارك! أتممت ختمة القرآن الكريم\nعدد ختماتك: " + AR(n) + "\n\nاللهم ارحمني بالقرآن واجعله لي إمامًا ونورًا وهدى ورحمة", [["آمين", "gold", null]]);
     }
   }, 20000);
 }
-function khFirst(){ const r = khRead(); for (let p = 1; p <= 604; p++) if (!r.has(p)) return p; return 1; }
+function khFirst(){ const r = khRead(); for (let p = 1; p <= NP; p++) if (!r.has(p)) return p; return 1; }
 
 // ================= 14 Dec 2026: memorize mode, notes, wird, stats =================
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -2394,6 +2447,8 @@ $("bMemo").onclick = () => {
   $("opts").hidden = true; toast(memoOn ? "🙈 الآيات مخفية: اضغط على الآية لإظهارها" : "👁 ظهرت الآيات");
 };
 $("bHide").onclick = () => $("bMemo").onclick();   // same switch, on the main bar
+$("bMus").textContent = "📖 المصحف: " + MNAME[MUS]; $("bMus").onclick = pickMushaf;
+if (MUS === "i") { $("bTjO").hidden = true; }
 $("bTjO").onclick = tjToggle; $("bTjL").onclick = tjLegend; tjBtn();
 $("bFlip").onclick = () => { flipMode = {slide: "vert", vert: "flip", flip: "slide"}[flipMode] || "slide"; store.set("qflip", flipMode); flipBtn(); };
 
@@ -2485,7 +2540,7 @@ function pstat(p){
 function sumPages(ps){ let a = 0, l = 0; ps.forEach(p => { const x = pstat(p); a += x.a; l += x.l; }); return {n: ps.length, a, l}; }
 function streak(){ const L = dayLog(), d = new Date(); let n = 0; if (!L[dkey(d)]) d.setDate(d.getDate() - 1); while (L[dkey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
 // Khatma progress line under the top bar
-function progDraw(){ const i = $("kprog").firstChild; if (i) i.style.width = (khRead().size * 100 / 604).toFixed(1) + "%"; }
+function progDraw(){ const i = $("kprog").firstChild; if (i) i.style.width = (khRead().size * 100 / NP).toFixed(1) + "%"; }
 // Daily wird: pages per day + reminder (the phone app sends the notification)
 let wirdGoal = +store.get("qwg", "0") || 0;
 function wirdCheck(){ if (wirdGoal && (dayLog()[today()] || 0) === wirdGoal) toast("✅ أتممت وردك اليوم – تقبّل الله منك"); }
@@ -2498,7 +2553,7 @@ const N3 = (x, lbl) => `<div><b>${AR(x)}</b><small>${lbl}</small></div>`;
 async function wirdDraw(){
   try { await loadText(); } catch(_){}
   const r = [...khRead()], all = sumPages(r), td = sumPages(todayPages()), L = dayLog(), tp = L[today()] || 0;
-  const pct = Math.round(r.length * 1000 / 604) / 10, nk = +store.get("qkhn", "0");
+  const pct = Math.round(r.length * 1000 / NP) / 10, nk = +store.get("qkhn", "0");
   const on = store.get("qwr", "0") === "1", tm = store.get("qwrt", "20:00");
   const days = ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"], wk = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); wk.push([days[d.getDay()], L[dkey(d)] || 0]); }
@@ -2513,8 +2568,8 @@ async function wirdDraw(){
     (hasNatWird() ? "" : `<div class="note">التنبيه يعمل في تطبيق «أقرب مسجد» على الجوال.</div>`) + `</div>`;
   h += `<div class="bx"><h3>📅 اليوم</h3><div class="nums">${N3(tp, "صفحة")}${N3(td.a, "آية")}${N3(td.l, "حرف")}</div></div>`;
   h += `<div class="bx"><h3>🏁 الختمة الحالية: ${AR(pct)}٪</h3><div class="bar"><i style="width:${pct}%"></i></div>` +
-    `<div class="nums">${N3(all.n, "صفحة من " + AR(604))}${N3(all.a, "آية")}${N3(all.l, "حرف")}</div>` +
-    `<div class="nums" style="margin-top:6px">${N3(nk, "ختمة كاملة")}${N3(streak(), "يوم متتالي")}${N3(604 - all.n, "صفحة باقية")}</div></div>`;
+    `<div class="nums">${N3(all.n, "صفحة من " + AR(NP))}${N3(all.a, "آية")}${N3(all.l, "حرف")}</div>` +
+    `<div class="nums" style="margin-top:6px">${N3(nk, "ختمة كاملة")}${N3(streak(), "يوم متتالي")}${N3(NP - all.n, "صفحة باقية")}</div></div>`;
   h += `<div class="bx"><h3>📈 آخر ${AR(7)} أيام (صفحات)</h3><div class="wk">` +
     wk.map(([n, c]) => `<div>${c ? AR(c) : ""}<i style="height:${Math.round(c * 52 / mx)}px"></i>${n}</div>`).join("") + `</div>` +
     `<div class="note">تُحسب الصفحة مقروءة بعد ${AR(20)} ثانية عليها. «حرف» = حروف الآيات بدون التشكيل.</div></div>`;
@@ -2558,6 +2613,7 @@ async function pgCount(){
 }
 function pgBox(){
   let h = `<div class="dlb"><h2>📖 صفحات المصحف</h2>`;
+  if (MUS === "i") return h + `<div class="dlt">✅ مصحف إندوباك يُحفظ في الجوال بعد أول فتح (خط واحد لكل الصفحات)، فيعمل بدون إنترنت بعدها.</div></div>`;
   if (!window.OFFP || !OFFP.can) return h + `<div class="empty">هذا المتصفح لا يدعم حفظ الصفحات.</div></div>`;
   if (pg.have === null) { pgCount(); return h + `<div class="dlt">…</div></div>`; }
   const total = pg.total;
@@ -2802,7 +2858,9 @@ const micAsk = v => ask("🎤 صحّح تلاوتي\n\n⚠️ تنبيه: هذه
 $("micX").onclick = () => { micStop(); toast("⏹ توقف التصحيح"); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && MIC) micStop(); });
 
-fileJSON("mushaf.json").then(j => { D = j; render(); setTimeout(offerMark, 800); if (RN) RN({c: "hello", gen: natGen = Date.now()}); })
+fileJSON(MUS === "i" ? "indopak.json" : "mushaf.json").then(j => { D = j; NP = D.p.length; page = Math.min(NP, page); $("qp").max = NP;
+  if (MUS === "i") { try { caches.open("quran-offline").then(c => c.add(location.origin + "/quran/indopak.json")).catch(() => {}); } catch(_){} }
+  render(); setTimeout(offerMark, 800); if (RN) RN({c: "hello", gen: natGen = Date.now()}); })
   .then(() => setTimeout(() => {
     // Installed site or iPhone app: offer to save the mushaf (the Android app asks on its main screen)
     const app = /AqrabMasjidiOS/.test(navigator.userAgent) || matchMedia("(display-mode: standalone)").matches;

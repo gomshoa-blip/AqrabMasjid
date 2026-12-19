@@ -34,7 +34,9 @@ def get(pg):
                 req = urllib.request.Request(url + f"&page={k}", headers={**UA, "x-auth-token": TOK, "x-client-id": ID})
                 vs += json.load(urllib.request.urlopen(req, timeout=60))["verses"]
             return vs
-        except Exception as e: print("retry", pg, e); time.sleep(3 + i * 3)
+        except Exception as e:
+            if getattr(e, "code", 0) == 404: return []   # after the last page
+            print("retry", pg, e); time.sleep(3 + i * 3)
     sys.exit(f"failed page {pg}")
 first = get(1)
 w0 = first[0]["words"][0]; print("sample word", {k: w0.get(k) for k in ("text_indopak", "text_indopak_nastaleeq", "line_number", "page_number", "char_type_name")})
@@ -81,7 +83,8 @@ print("pages", len(pages), "ayahs", len(seen))
 if len(seen) != 6236: sys.exit(f"only {len(seen)} ayahs")
 M = json.load(open("site/quran/mushaf.json", encoding="utf-8"))
 S = [[M["s"][i][0], names[i + 1]] for i in range(114)]
-json.dump({"s": S, "p": pages}, open("site/quran/indopak.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+B = " ".join(w.get("text_indopak_nastaleeq") or w["text_indopak"] for w in first[0]["words"] if w.get("char_type_name") == "word")
+json.dump({"s": S, "b": B, "p": pages}, open("site/quran/indopak.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 # Font check (not saved: the phone downloads it). Prints which address allows the web page (CORS).
 for u in ["https://quran.com/fonts/quran/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2",
           "https://static-cdn.tarteel.ai/qul/fonts/nastaleeq/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2",
