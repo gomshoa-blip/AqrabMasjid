@@ -68,7 +68,7 @@ jobs:
             -authenticationKeyID ${{ secrets.ASC_KEY_ID }} \
             -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} \
             DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGNING_ALLOWED=NO \
-            CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER archive > archive.log 2>&1 || { tail -n 60 archive.log; exit 1; }
+            CURRENT_PROJECT_VERSION=$(date -u +%Y%m%d%H%M) archive > archive.log 2>&1 || { tail -n 60 archive.log; exit 1; }
           tail -n 5 archive.log
 
       # The archive is not signed, so it carries no entitlements (CarPlay, app group, time-sensitive).
@@ -251,7 +251,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           xcrun altool --upload-app -f ios/build/ipa/*.ipa -t ios \
-            --apiKey ${{ secrets.ASC_KEY_ID }} --apiIssuer ${{ secrets.ASC_ISSUER_ID }}
+            --apiKey ${{ secrets.ASC_KEY_ID }} --apiIssuer ${{ secrets.ASC_ISSUER_ID }} 2>&1 | tee /tmp/upload.log
+          grep -q "UPLOAD SUCCEEDED" /tmp/upload.log
 
       - name: Revoke our own certificate
         if: always()
