@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#FBF7EC">
+<meta name="color-scheme" content="only light">
 <title>المصاحف بالروايات – أقرب مسجد</title>
 <meta name="description" content="المصحف الشريف برواية ورش وقالون والدوري، من مجمع الملك فهد لطباعة المصحف الشريف.">
 <link rel="canonical" href="https://masjid.gomshoa.com/quran/riwaya/">
@@ -11,7 +12,6 @@
 <style>
   :root{--paper:#FBF7EC;--ink:#1b1b1b;--green:#0F6B4F;--gold:#C9A227;--line:#e4dcc5;--frame:#fff8e2;--soft:#7a6a3f;--panel:#fff}
   html[data-theme=green]{--paper:#EAF4EC;--line:#C9DFCF;--frame:#F3FAF4;--soft:#4F6B57;--panel:#F7FCF8}
-  html[data-theme=blue]{--paper:#EAF1F8;--ink:#17202b;--green:#1D4E79;--line:#C8D8E8;--frame:#F3F8FD;--soft:#4E6480;--panel:#F7FAFE}
   html[data-theme=dark]{--paper:#111613;--ink:#ECE7D8;--green:#8FD9B6;--line:#2A3730;--frame:#1B231E;--soft:#A99A6A;--panel:#18211D}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif;overflow:hidden}
@@ -60,7 +60,11 @@
   (function(){ try {
     var m = localStorage.getItem("qthemeMode") || localStorage.getItem("qtheme") || "auto";
     if (m === "auto") m = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    if (m !== "dark" && m !== "light" && m !== "green") m = "green";   // blue removed 20 Dec 2026
     document.documentElement.dataset.theme = m;
+    var cs = m === "dark" ? "only dark" : "only light";
+    document.documentElement.style.colorScheme = cs;
+    document.querySelector('meta[name=color-scheme]').content = cs;
   } catch(_){} })();
 </script>
 </head>
