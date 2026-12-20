@@ -81,6 +81,10 @@
   #rws a{flex:none;padding:7px 12px;border-radius:999px;border:2px solid var(--gold);background:var(--panel);color:var(--green);text-decoration:none;font:800 14px system-ui,sans-serif;white-space:nowrap}
   #find input{font:700 17px system-ui,sans-serif;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-width:0}
   #find #q{flex:1 1 180px}
+  /* 21 Dec 2026: voice search button */
+  #find #qmic{flex:none;min-width:54px;padding:0 12px;font-size:22px}
+  #find #qmic.on{background:#c0392b;animation:qmp 1s ease-in-out infinite}
+  @keyframes qmp{50%{box-shadow:0 0 0 6px rgba(192,57,43,.25)}}
   /* One row: السور، الأجزاء، الأحزاب، then page number + اذهب */
   #trow{clear:both;display:flex;gap:5px;align-items:stretch;padding-top:8px;margin:4px 0 6px}
   #trow #tabs{flex:1;min-width:0;gap:5px;margin:0}
@@ -622,7 +626,7 @@
     <button data-t="j">الأجزاء</button>
     <button data-t="h">الأحزاب</button>
   </div><span class="pg"><input id="qp" type="number" inputmode="numeric" min="1" max="604" placeholder="صفحة"><button id="qgo">اذهب</button></span></div>
-  <div id="find"><input id="q" type="search" placeholder="🔍 سورة، أو كلمة، أو آية مثل ٢:٢٥٥" autocomplete="off"></div>
+  <div id="find"><input id="q" type="search" placeholder="🔍 سورة، أو كلمة، أو آية مثل ٢:٢٥٥" autocomplete="off"><button type="button" id="qmic" aria-label="البحث بالصوت" title="البحث بالصوت">🎤</button></div>
   <div id="qh"></div>
 </div>
   <div id="slist"></div>
@@ -2896,6 +2900,48 @@ fileJSON(MUS === "i" ? "indopak.json" : "mushaf.json").then(j => { D = j; NP = D
     if (app && window.OFFP && $("ask").hidden && $("list").hidden) OFFP.ask("ar");
   }, 4000))
   .catch(() => { $("msg").innerHTML = "تعذر تحميل المصحف.<br>تأكد من الإنترنت."; });
+
+// ================= 21 Dec 2026: voice search =================
+// Tap 🎤 by the search box, say a surah name or words of an ayah; the words go into the search box.
+// Web: SpeechRecognition. Android app: AqrabMic (micText/micPart/micState). iPhone app: IOSSpeech (spPartial/spFinal/spState).
+const QPH = $("q").placeholder;
+let VS = null;
+function vsUI(on){ $("qmic").classList.toggle("on", on); $("qmic").setAttribute("aria-label", on ? "إيقاف البحث بالصوت" : "البحث بالصوت"); $("q").placeholder = on ? "🎤 تكلّم الآن… اسم السورة أو كلمات من الآية" : QPH; }
+function vsPut(t, done){
+  t = (t || "").replace(/^\s*(سور[ةه]|سوره)\s+/, "").replace(/[.,،؟?!]/g, " ").replace(/\s+/g, " ").trim();
+  if (t) { $("q").value = t; fillList(); drawQh(); }
+  if (done) { if (t) $("q").dispatchEvent(new Event("change")); vsEnd(); if (!t) toast("لم أسمع شيئًا. حاول مرة أخرى"); }
+}
+function vsEnd(){
+  if (!VS) return; const r = VS.rec; clearTimeout(VS.tm); VS = null;
+  try { r && r.abort(); } catch(_) {}
+  try { if (MIC_NAT) MIC_NAT.stop(); else if (window.IOSSpeech) IOSSpeech.stop(); } catch(_) {}
+  vsUI(false);
+}
+function vsStart(){
+  if (!MIC_NAT && !window.IOSSpeech && !MIC_WEB) { toast("البحث بالصوت غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari"); return; }
+  if (MIC) micStop(); if (active) stopAudio();
+  VS = {}; vsUI(true); $("q").value = ""; fillList(); drawQh();
+  VS.tm = setTimeout(() => vsPut($("q").value, true), 12000);   // stop by itself after 12 s
+  if (typeof ev === "function") try { ev("quran_voice_search"); } catch(_) {}
+  if (MIC_NAT) { MIC_NAT.start("ar-SA"); return; }
+  if (window.IOSSpeech) { (IOSSpeech.search || IOSSpeech.start)(); return; }
+  const r = new MIC_WEB(); VS.rec = r; r.lang = "ar-SA"; r.interimResults = true; r.continuous = false;
+  r.onresult = e => { let t = "", fin = false; for (let k = 0; k < e.results.length; k++) { t += e.results[k][0].transcript; if (e.results[k].isFinal) fin = true; } vsPut(t, fin); };
+  r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("🎤 اسمح باستخدام المايك من إعدادات المتصفح"); else if (e.error === "network") toast("البحث بالصوت يحتاج إنترنت"); vsEnd(); };
+  r.onend = () => { if (VS && VS.rec === r) vsPut($("q").value, true); };
+  try { r.start(); } catch(_) { vsEnd(); }
+}
+$("qmic").onclick = () => VS ? vsPut($("q").value, true) : vsStart();
+{ const t0 = window.micText, p0 = window.micPart, s0 = window.micState;
+  const st = s => { if (s === "denied") { toast("🎤 اسمح للتطبيق باستخدام المايك"); vsEnd(); } else if (s === "none") { toast("التعرف على الكلام غير متاح في هذا الجوال"); vsEnd(); } else if (s === "stopped") vsEnd(); };
+  window.micText = t => VS ? vsPut(t, true) : t0 && t0(t);
+  window.micPart = t => VS ? vsPut(t, false) : p0 && p0(t);
+  window.micState = s => VS ? st(s) : s0 && s0(s);
+  window.spPartial = t => VS && vsPut(t, false);
+  window.spFinal = t => { if (VS && t) vsPut(t, true); };
+  window.spState = s => VS && st(s);
+}
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "64638759a27a4c02b5d728643dfec736"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
