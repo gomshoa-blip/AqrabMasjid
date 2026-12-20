@@ -34,6 +34,7 @@ enum QuickActions {
     @discardableResult
     static func handle(_ item: UIApplicationShortcutItem) -> Bool {
         guard ids.contains(item.type) else { return false }
+        Ga.ev("icon_menu", item.type.components(separatedBy: ".").last ?? item.type, "tap")
         pending = item.type
         NotificationCenter.default.post(name: didRequest, object: nil)
         return true

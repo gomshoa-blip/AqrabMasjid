@@ -9,6 +9,28 @@ let siteURL = URL(string: "https://masjid.gomshoa.com/")!
 private let ownHosts = ["masjid.gomshoa.com", "qirat.gomshoa.com", "gomshoa.com"]
 private let siteBg = Color(red: 10 / 255, green: 74 / 255, blue: 55 / 255)
 
+/// Google Analytics for the iPhone's own (not web) parts: CarPlay, app-icon menu, notifications.
+/// Events wait on the phone and are sent through the site's GA.ev (ga.js) when a page opens.
+/// Same naming as the site and Android: section_button_action. Nothing personal.
+enum Ga {
+    private static let key = "ga_wait"
+    static func ev(_ section: String, _ button: String, _ action: String) {
+        let d = UserDefaults.standard
+        var a = d.stringArray(forKey: key) ?? []
+        if a.count < 200 { a.append([section, button, action].joined(separator: "|")); d.set(a, forKey: key) }
+    }
+    static func flush(_ w: WKWebView) {
+        let d = UserDefaults.standard
+        let a = d.stringArray(forKey: key) ?? []
+        if a.isEmpty { return }
+        d.removeObject(forKey: key)
+        let list = a.map { $0.split(separator: "|", omittingEmptySubsequences: false).map { String($0).replacingOccurrences(of: "\"", with: "") } }
+        let js = "(function(){if(!window.GA)return;" + list.map { p in
+            "GA.ev(\"\(p.first ?? "")\",\"\(p.count > 1 ? p[1] : "")\",\"\(p.last ?? "")\");" }.joined() + "})()"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { w.evaluateJavaScript(js) }
+    }
+}
+
 struct SiteShell: View {
     @StateObject private var lm = LocationManager()
     @StateObject private var model = WebModel()
@@ -267,6 +289,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         if webView.url?.host == siteURL.host && (webView.url?.path ?? "/") == "/" { OfflineCopy.refresh() }
         syncMenuLang()
         runQuickAction()
+        Ga.flush(webView)
         #if DEBUG
         // Tests turn the phone sideways: -sideways YES
         if UserDefaults.standard.bool(forKey: "sideways") {
