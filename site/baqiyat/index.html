@@ -573,6 +573,8 @@ keepOn();
 window.addEventListener("pagehide", () => { if (listening) $("mic").click(); });
 
 setMic(); showPage(!!(history.state && history.state.more));
+// Opened from the main-screen mic button: start the mic at once
+if (q.get("mic") === "1" && !listening) setTimeout(() => { if (!listening) $("mic").click(); }, 400);
 if (!SR && !NATIVE) { $("micDock").hidden = true; document.body.classList.add("novoice"); $("tTap").textContent = T("اضغط على البطاقة للعد. العد بالصوت غير متاح في هذا المتصفح.", "Tap a card to count. Voice counting is not available in this browser."); }
 </script>
 </body>

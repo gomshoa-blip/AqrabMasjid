@@ -948,7 +948,18 @@ class MainActivity : Activity() {
             typeface = tvHeroLabel.typeface; setTypeface(typeface, Typeface.BOLD)
             setPadding(dp(10), dp(8), dp(10), dp(8))
         }
-        info.addView(tvCountdown, 2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap).also { it.topMargin = dp(14) })
+        // Countdown box with a gold mic button beside it: one tap opens الباقيات الصالحات with the mic on
+        val cdRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        cdRow.addView(tvCountdown, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        cdRow.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ic_mic_gold); scaleType = android.widget.ImageView.ScaleType.CENTER
+            contentDescription = L.t("الباقيات الصالحات بالمايك", "Al-Baqiyat with mic")
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFFF6D46B.toInt(), 0xFFD4A537.toInt())).apply { cornerRadius = dp(12).toFloat(); setStroke(dp(2), 0xFFF6D46B.toInt()) }
+            setOnClickListener { Ga.ev(this@MainActivity, "main", "mic_baqiyat", "tap")
+                startActivity(Intent(this@MainActivity, BaqiyatActivity::class.java).putExtra("mic", true)) }
+        }, LinearLayout.LayoutParams(dp(54), ViewGroup.LayoutParams.MATCH_PARENT).also { it.marginStart = dp(8) })
+        info.addView(cdRow, 2, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap).also { it.topMargin = dp(14) })
         tvHeroLabel.background = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = dp(12).toFloat(); setColor(0x33000000); setStroke(dp(2), 0xB3F6D46B.toInt()) }
         tvHeroLabel.setPadding(dp(14), dp(4), dp(14), dp(4))
