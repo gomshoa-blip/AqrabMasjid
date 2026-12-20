@@ -705,6 +705,9 @@
   .cd3.red span{font-size:1rem!important}.cd3.red b{font-size:1.55rem!important}
   .cd3.red{background:rgba(170,20,30,.18);border-color:#FF5A5F}.cd3.red span,.cd3.red b{color:#FF4D4F}
   .cd3:empty,.cd3.off{display:none}
+  .cdRow3{align-self:stretch;display:flex;align-items:stretch;gap:8px}.cdRow3 .cd3{flex:1;min-width:0}
+  .cdMic3{flex:0 0 auto;width:52px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(#F6D46B,#D4A537);border:1.5px solid #F6D46B;box-shadow:0 3px 8px rgba(0,0,0,.3)}.cdMic3 svg{width:28px;height:28px;fill:#0F3D2E}.cdMic3:active{transform:scale(.94)}
+  #hero.need .cdMic3,.cd3.off+.cdMic3{display:none}
   #hero.need .prow3,#hero.need .cd3,#hero.need .tag3{display:none}
   /* 16 Dec 2026: the prayer card takes the free space (same as Android), so no empty area stays under the services button */
   body .carPanel .pcard3{flex:1 0 auto;justify-content:space-evenly}
@@ -940,7 +943,7 @@
     <div class="tag3" id="heroLbl"></div>
     <div class="prow3" id="heroInfo"><div class="pn" id="pName">—</div><i class="psep3"></i><div class="ptm3" id="pTime"></div></div>
     <div id="heroNeed" class="heroNeed"></div>
-    <div class="cd3" id="cdBox"><span id="cdT"></span><b id="cdV"></b></div>
+    <div class="cdRow3"><div class="cd3" id="cdBox"><span id="cdT"></span><b id="cdV"></b></div><a class="cdMic3" id="cdMic" data-ga="main_mic_baqiyat" href="/baqiyat/?mic=1" aria-label="الباقيات الصالحات بالمايك"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></a></div>
     <div hidden><div class="ln" id="pAdhan"></div><div class="ln" id="iq"></div>
       <div class="ring2" id="ringWrap" hidden>
         <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="54"/><circle class="arc" id="arc" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg>

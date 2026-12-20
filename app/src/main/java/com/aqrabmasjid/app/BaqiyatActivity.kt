@@ -48,7 +48,7 @@ class BaqiyatActivity : Activity() {
         web.addJavascriptInterface(Bridge(), "AndroidSpeech")
         setContentView(web)
         Edge.fit(this)
-        web.openSite(Config.SITE_URL + "/baqiyat/?app=1&lang=" + (if (L.en) "en" else "ar"))
+        web.openSite(Config.SITE_URL + "/baqiyat/?app=1&lang=" + (if (L.en) "en" else "ar") + (if (intent.getBooleanExtra("mic", false)) "&mic=1" else ""))
     }
 
     inner class Bridge {
