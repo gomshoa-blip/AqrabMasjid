@@ -66,9 +66,9 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         orientation = VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
         addView(hero, LP(-1, -2)); addView(body, LP(-1, -2))
         path.addView(skyBox, LP(-1, -2))
-        body.addView(ui.head(L.t("العد التنازلي", "Countdown"))); body.addView(cdBox, LP(-1, -2))
-        body.addView(ui.head(L.t("التنبيهات", "Alerts"))); body.addView(gen, LP(-1, -2))
+        body.addView(ui.head(L.t("تنبيهات عامة", "General alerts"))); body.addView(gen, LP(-1, -2))
         body.addView(each, LP(-1, -2))
+        body.addView(ui.head(L.t("العد التنازلي", "Countdown"))); body.addView(cdBox, LP(-1, -2))
         each.addView(ui.head(L.t("تنبيهات كل صلاة", "For each prayer"))); each.addView(path, LP(-1, -2))
         each.addView(day, LP(-1, -2).also { it.topMargin = dp(12) })
         build()
@@ -125,9 +125,9 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
 
     /** General alerts: one switch, minutes and sound for the 5 prayers together. */
     /** «Same for all prayers?» Yes / No. Yes copies prayer p to the other 4. */
-    private fun yesNo(key: String, p: Prayer, copy: (Prayer) -> Unit) = LinearLayout(a).apply {
+    private fun yesNo(key: String, p: Prayer, label: String = L.t("طبّقه على كل الصلوات", "Same for all prayers"), copy: (Prayer) -> Unit) = LinearLayout(a).apply {
         orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(56)
-        addView(ui.title(L.t("طبّقه على كل الصلوات", "Same for all prayers")), LP(0, -2, 1f))
+        addView(ui.title(label), LP(0, -2, 1f))
         val cur = if (allSame(key)) "1" else "0"
         addView(ui.seg(listOf(Triple("1", L.t("نعم", "Yes"), 0), Triple("0", L.t("لا", "No"), 0)), cur) { v ->
             sp().edit().putBoolean(key, v == "1").apply()
@@ -180,7 +180,8 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 LP(-2, -2).also { it.marginStart = dp(6) })
             gen.addView(row, LP(-1, -2))
         }
-        gen.addView(yesNo("alAll", p) { q -> for (s in Sec.values()) { Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p))
+        if (allSame("alAll")) silentRow(all.toList())?.let { gen.addView(it, LP(-1, -2)) }
+        gen.addView(yesNo("alAll", p, L.t("طبّقها على الجميع", "Apply to all prayers")) { q -> Silent.setOn(a, q, Silent.on(a, p)); Silent.setBackMin(a, q, Silent.backMin(a, p)); for (s in Sec.values()) { Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p))
             if (s == Sec.PRE || (s == Sec.AFTER && Prefs.alMin(a, s, p) < minutes(Sec.IQAMA, q))) Prefs.setAlMin(a, s, q, Prefs.alMin(a, s, p)) } }, LP(-1, -2))
     }
 
@@ -248,6 +249,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         day.addView(ui.text(L.t("تنبيهات $name", "$name alerts"), 18f, a.getColor(R.color.text_primary), true).apply { setPadding(dp(2), 0, dp(2), dp(6)) })
         val ks = kinds.filter { it.first != null }
         ks.forEachIndexed { i, (s, label, ic) -> day.addView(line(s, label, ic, p, i == 0, i == ks.size - 1), LP(-1, -2)) }
+        silentRow(listOf(p))?.let { day.addView(it, LP(-1, -2)) }
     }
 
     private fun line(s: Sec?, label: String, ic: Int, p: Prayer, first: Boolean, last: Boolean): View {
@@ -279,7 +281,35 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         return row
     }
 
-    private fun changed() { Alerts.scheduleNext(a); Alerts.refreshCountdown(a); post { build() } }
+    /** 5th alert: phone goes silent at iqama, sound back after the chosen minutes. For all prayers, or one. */
+    private fun silentRow(qs: List<Prayer>): View? {
+        val label = L.t("التحويل إلى صامت وقت الإقامة", "Silent at iqama")
+        val n = qs.count { Silent.on(a, it) }; val on = n > 0; val m = qs.map { Silent.backMin(a, it) }.distinct()
+        val box = LinearLayout(a).apply { orientation = VERTICAL }
+        val r = LinearLayout(a).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(64) }
+        r.addView(dot(R.drawable.s7_phone, on, false), LP(dp(34), dp(34)).also { it.marginEnd = dp(8) })
+        r.addView(LinearLayout(a).apply { orientation = VERTICAL
+            addView(LinearLayout(a).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                addView(ui.title(label).apply { maxLines = 1 })
+                if (qs.size > 1 && n in 1 until qs.size) addView(ui.text(L.t("$n من ${qs.size}", "$n of ${qs.size}"), 13f, a.getColor(R.color.set_muted), false), LP(-2, -2).also { it.marginStart = dp(7) }) })
+            addView(ui.link(if (m.size == 1) L.t("يرجع الصوت بعد ${m[0]} د", "Sound back after ${m[0]} min") else L.t("مختلف", "Mixed"), on, label) { silentDialog(qs) }, LP(-2, -2))
+        }, LP(0, -2, 1f))
+        r.addView(ui.switch(n == qs.size, label) { v -> qs.forEach { Silent.setOn(a, it, v) }; Silent.schedule(a); post { build() } }, LP(-2, -2).also { it.marginStart = dp(6) })
+        box.addView(r, LP(-1, -2))
+        if (on && !Silent.hasDnd(a)) box.addView(ui.link(L.t("للصامت الكامل: اسمح بـ«عدم الإزعاج» (الآن: اهتزاز فقط)", "For full silent: allow \"Do not disturb\" (now: vibrate only)"), true, label) {
+            try { a.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Exception) {} }, LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) })
+        return box
+    }
+
+    private fun silentDialog(qs: List<Prayer>) {
+        val cur = Silent.backMin(a, qs[0]); val vals = (listOf(5, 10, 15, 20, 25, 30, 45, 60) + cur).distinct().sorted(); var sel = vals.indexOf(cur)
+        AlertDialog.Builder(a).setTitle(L.t("رجوع الصوت بعد الإقامة", "Sound back after iqama"))
+            .setSingleChoiceItems(vals.map { L.t("$it دقيقة", "$it min") }.toTypedArray(), sel) { _, i -> sel = i }
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> qs.forEach { Silent.setBackMin(a, it, vals[sel]) }; Silent.schedule(a); build() }
+            .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+    }
+
+    private fun changed() { Alerts.scheduleNext(a); Alerts.refreshCountdown(a); Silent.schedule(a); post { build() } }
 
     /** Live part: clock times, how far the day has gone, and the next alert. */
     private fun live() {

@@ -2884,9 +2884,7 @@ class MainActivity : Activity() {
         // 1) Prayer alerts: main switch, general alerts, then the 5 prayers with their own alerts
         alertsPanel = AlertsPanel(this) { on -> (alertViews[0] as Switch).let { if (it.isChecked != on) it.isChecked = on else Prefs.setAlerts(this, on) } }
         add(alertsPanel!!, 14)
-        // 2) Auto silent: each prayer with its own minutes
-        add(ui.head(L.t("التحويل إلى صامت وقت الصلاة", "🔕 Auto silent mode")), 0)
-        silentPanel = SilentPanel(this); add(silentPanel!!, 0)
+        // Auto silent is now the 5th alert inside AlertsPanel
         // 3) Other alerts: Duha, night prayer, suhoor, smart watch
         add(ui.head(L.t("تنبيهات أخرى", "Other alerts")), 0)
         /** One simple alert: name, time to change, on/off. */
