@@ -890,9 +890,9 @@ function showLabel(t){
   const l = $("zlbl"); l.textContent = t; l.style.display = "block";
   clearTimeout(showLabel.t); showLabel.t = setTimeout(() => l.style.display = "none", 900);
 }
-function toast(t){
+function toast(t, ms){
   const l = $("toast"); l.textContent = t; l.style.display = "block";
-  clearTimeout(toast.t); toast.t = setTimeout(() => l.style.display = "none", 1600);
+  clearTimeout(toast.t); toast.t = setTimeout(() => l.style.display = "none", ms || 1600);
 }
 // Where the middle of the screen is on the page (0..1), to keep it there after a size change
 function focusPoint(cx, cy){
@@ -1809,7 +1809,16 @@ function playOne(v){
   goAyah(v);
 }
 const onceOff = () => { if (sleep && sleep.once) { sleep = null; sleepUI(); } };
+// Before each repeat: tell the listener, wait 3 s, then start again
+let repT = null;
+function repNotice(go){
+  const left = rep.n ? " من " + AR(rep.n) : "";
+  toast("🔁 يبدأ التكرار " + AR(rep.k + 1) + left + " بعد ٣ ثوانٍ", 3000);
+  try { navigator.vibrate && navigator.vibrate(200); } catch (e) {}
+  clearTimeout(repT); repT = setTimeout(() => { repT = null; if (active && player.paused) go(); }, 3000);
+}
 function stopAudio(){
+  clearTimeout(repT); repT = null;
   onceOff();
   player.pause(); player.removeAttribute("src"); active = false; cur = null;
   $("abar").hidden = true; showPlaying(); barInfo(); keepAwake(false);
@@ -1848,7 +1857,7 @@ player.addEventListener("ended", () => {
   if (sleepEnd()) return;
   if (surahMode()) {   // whole surah finished: the next surah
     const s = cur ? +cur.split(":")[0] : 1;
-    if (rep.m !== "off") { rep.k++; if (!rep.n || rep.k < rep.n) { player.currentTime = 0; player.play().catch(() => {}); return; } rep.k = 0; }
+    if (rep.m !== "off") { rep.k++; if (!rep.n || rep.k < rep.n) { repNotice(() => { player.currentTime = 0; player.play().catch(() => {}); }); return; } rep.k = 0; }
     if (s >= 114) { stopAudio(); toast("صدق الله العظيم"); return; }
     goAyah((s + 1) + ":1"); return;
   }
@@ -1856,7 +1865,7 @@ player.addEventListener("ended", () => {
   if (rep.m === "a") {
     if (rep.v !== cur) { rep.v = cur; rep.k = 0; }
     rep.k++;
-    if (!rep.n || rep.k < rep.n) { player.currentTime = 0; player.play().catch(() => {}); barInfo(); return; }
+    if (!rep.n || rep.k < rep.n) { barInfo(); repNotice(() => { player.currentTime = 0; player.play().catch(() => {}); }); return; }
     rep.k = 0; rep.v = "";
   }
   const n = nextAyah(cur);
@@ -1868,7 +1877,7 @@ player.addEventListener("ended", () => {
   if (rep.m === "r" && cur === rep.to) back = rep.from;
   if (back) {
     rep.k++;
-    if (!rep.n || rep.k < rep.n) { toast("🔁 المرة " + AR(rep.k + 1) + (rep.n ? " من " + AR(rep.n) : "")); goAyah(back); return; }
+    if (!rep.n || rep.k < rep.n) { repNotice(() => goAyah(back)); return; }
     rep.k = 0; stopAudio(); toast("✅ انتهى التكرار"); return;
   }
   if (!n) { stopAudio(); toast("صدق الله العظيم"); return; }
