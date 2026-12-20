@@ -1750,7 +1750,7 @@ window.rcNative = o => {
     player._src = ""; stopAudio(); sleepUI();
     if (timed) { if (!once) toast("⏱ توقفت التلاوة"); }
     else if (o.why === "list") toast(reps ? "✅ انتهى التكرار" : "صدق الله العظيم");
-    else if (o.why === "error") toast("تعذر تشغيل التلاوة. تأكد من الإنترنت");
+    else if (o.why === "error") toast(navigator.onLine ? "لا يوجد تسجيل لهذا القارئ هنا. اختر قارئًا آخر" : "تعذر تشغيل التلاوة. تأكد من الإنترنت"); if (navigator.onLine && cur) recOK[reciter + "|" + cur.split(":")[0]] = false;
     return;
   }
   const s = +o.key.slice(0, 3), a = +o.key.slice(3, 6), v = s + ":" + a, bas = o.key.endsWith("b"), was = player.paused, moved = v !== cur || bas !== basmala;
@@ -1768,7 +1768,7 @@ window.rcNative = o => {
     showPlaying();
   }
   if (moved || again) player.fire("loadstart");
-  if (o.err && o.paused) toast("تعذر تشغيل التلاوة. تأكد من الإنترنت");
+  if (o.err && o.paused) toast(navigator.onLine ? "لا يوجد تسجيل لهذا القارئ هنا. اختر قارئًا آخر" : "تعذر تشغيل التلاوة. تأكد من الإنترنت"); if (navigator.onLine && cur) recOK[reciter + "|" + cur.split(":")[0]] = false;
   if (o.run) player.fire("playing");
   if (was !== o.paused && !o.paused) player.fire("play");
   player.fire("timeupdate"); barInfo();
@@ -1881,7 +1881,7 @@ player.addEventListener("ended", () => {
 });
 player.addEventListener("play", () => { barInfo(); if (cur && !surahMode()) { const p = pageOfV(cur); if (p !== page) go(p, true); } });
 player.addEventListener("pause", barInfo);
-player.addEventListener("error", () => { if (active && player.getAttribute("src")) { toast("تعذر تشغيل التلاوة. تأكد من الإنترنت"); player.pause(); barInfo(); } });
+player.addEventListener("error", () => { if (active && player.getAttribute("src")) { toast(navigator.onLine ? "لا يوجد تسجيل لهذا القارئ هنا. اختر قارئًا آخر" : "تعذر تشغيل التلاوة. تأكد من الإنترنت"); if (navigator.onLine && cur) recOK[reciter + "|" + cur.split(":")[0]] = false; player.pause(); barInfo(); } });
 function setReciter(id){
   reciter = id; store.set("qreciter", id);
   toast("" + recName());
@@ -1901,11 +1901,35 @@ function rcInit(){
   rc = {s, f: a, t: AYAS[s-1], n: rep.m === "r" ? rep.n : -1};
 }
 const RCN = [[-1, "بدون تكرار"], [2, "مرتان"], [3, "٣ مرات"], [5, "٥ مرات"], [10, "١٠ مرات"], [0, "دائمًا"]];
+// ---- Is there a recording? Ask for the first ayah of the surah for each reciter (small part only) ----
+const recOK = {};   // "id|s" -> true / false
+const recUrl = (id, s, a) => id.startsWith("SURAH:") ? id.slice(6) + p3(s) + ".mp3" : `https://everyayah.com/data/${id}/${p3(s)}${p3(a)}.mp3`;
+function recHas(id, s){ const k = recOK[id + "|" + s]; return k === undefined ? null : k; }
+let recBusy = "";
+function recCheck(s){
+  if (!navigator.onLine || recBusy === "" + s) return;
+  const todo = RECITERS.map(r => r[0]).filter(id => recHas(id, s) === null);
+  if (!todo.length) return;
+  recBusy = "" + s;
+  let left = todo.length, i = 0;
+  const done = () => { if (--left === 0) { recBusy = ""; if (tab === "r" && rc && rc.s === s) fillList(); } };
+  const one = () => {
+    const id = todo[i++]; if (!id) return;
+    const a = new Audio(); a.preload = "metadata"; a.muted = true;
+    let end = false;
+    const fin = ok => { if (end) return; end = true; clearTimeout(t); a.removeAttribute("src"); a.load(); recOK[id + "|" + s] = ok; done(); one(); };
+    const t = setTimeout(() => { end = true; a.removeAttribute("src"); done(); one(); }, 9000);   // slow net: no mark
+    a.onloadedmetadata = () => fin(true); a.onerror = () => fin(false);
+    a.src = recUrl(id, s, 1);
+  };
+  for (let k = 0; k < 6; k++) one();
+}
 function rcOpts(n, sel, from){ let o = ""; for (let i = from || 1; i <= n; i++) o += `<option value="${i}"${i === sel ? " selected" : ""}>${AR(i)}</option>`; return o; }
 function rcBox(){
   if (!rc) rcInit();
+  recCheck(rc.s);
   const sOpt = D.s.map((x, i) => `<option value="${i + 1}"${i + 1 === rc.s ? " selected" : ""}>${AR(i + 1)}. ${x[0]}</option>`).join("");
-  const rOpt = [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => `<option value="${id}"${id === reciter ? " selected" : ""}>${n}</option>`).join("");
+  const rOpt = [...RECITERS].sort((a, b) => a[1].localeCompare(b[1], "ar")).map(([id, n]) => { const k = recHas(id, rc.s, rc.f); return `<option value="${id}"${id === reciter ? " selected" : ""}${k === false ? " disabled" : ""}>${k === true ? "✅ " : k === false ? "⛔ " : ""}${n}${k === false ? " – لا يوجد تسجيل" : ""}</option>`; }).join("");
   const nOpt = RCN.map(([k, n]) => `<option value="${k}"${k === rc.n ? " selected" : ""}>${n}</option>`).join("");
   return `<div class="rh">حدد التلاوة</div><div class="rcb">
     <div class="rr2"><b>القارئ</b><select id="rcR">${rOpt}</select></div>
@@ -1914,6 +1938,7 @@ function rcBox(){
     <div class="rr2"><b>إلى الآية</b><select id="rcT">${rcOpts(AYAS[rc.s-1], rc.t, rc.f)}</select></div>
     <div class="rr2"><b>التكرار</b><select id="rcN">${nOpt}</select></div>
     <button class="rgo" data-start="1">▶ ابدأ التلاوة</button>
+    <div class="hint">✅ يوجد تسجيل لهذه السورة · ⛔ لا يوجد تسجيل (اختر قارئًا آخر)</div>
     <div class="hint">تتوقف التلاوة عند آخر آية، أو بعد آخر مرة تكرار.</div></div>`;
 }
 $("slist").addEventListener("change", e => {
