@@ -189,11 +189,12 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
     }
 
     private fun navigate(m: Mosque) {
+        com.aqrabmasjid.app.Ga.ev(carContext, "car", "mosque", "go")
         startMaps(Uri.parse("geo:${m.lat},${m.lng}?q=${m.lat},${m.lng}(${Uri.encode(m.name)})"))
     }
 
     /** Google Maps on the car screen, searching «مسجد» around the car (always in Arabic, like the phone). */
-    private fun searchMaps() = startMaps(Uri.parse("geo:0,0?q=" + Uri.encode("مسجد")))
+    private fun searchMaps() = com.aqrabmasjid.app.Ga.ev(carContext, "car", "maps", "search").let { startMaps(Uri.parse("geo:0,0?q=" + Uri.encode("مسجد"))) }
 
     private fun startMaps(uri: Uri) {
         try {

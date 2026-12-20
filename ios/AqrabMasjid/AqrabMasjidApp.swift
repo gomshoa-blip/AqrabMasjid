@@ -89,6 +89,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let toMaps = response.actionIdentifier == UNNotificationDefaultActionIdentifier
             && response.notification.request.content.userInfo["go"] as? String == "mosque"
+        Ga.ev("alert", toMaps ? "mosque" : "notification", "tap")
         completionHandler()
         guard toMaps else { return }
         Task { @MainActor in

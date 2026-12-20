@@ -206,5 +206,6 @@ Promise.all([fetch(K + ".json").then(r => { if (!r.ok) throw 0; return r.json();
   .then(([j]) => { D = j; msg(""); show(cur); })
   .catch(() => msg("تعذر تحميل المصحف.<br>تأكد من الإنترنت ثم حاول مرة ثانية."));
 </script>
+<script defer src="/ga.js"></script>
 </body>
 </html>

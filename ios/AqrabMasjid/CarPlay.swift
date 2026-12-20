@@ -50,6 +50,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect controller: CPInterfaceController) {
         ui = controller
         carScene = scene
+        Ga.ev("car", "", "open")
         listen()
         net.pathUpdateHandler = { [weak self] p in
             let on = p.status == .satisfied
@@ -209,6 +210,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     private func play(_ i: Int) {
         let s = stations[i]
+        Ga.ev("car_radio", "\(i)", "play")
         playing = i
         state = .connecting
         RadioBridge.shared.playCar(urls: s.urls.compactMap { URL(string: $0) },
@@ -230,6 +232,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     private func findMosques() {
         finding?.cancel()
+        Ga.ev("car", "mosques", "find")
         foundAt = Date()
         mosqueTab?.updateSections([note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")])
         finding = Task { [weak self] in
@@ -284,6 +287,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     /// Google Maps on the car screen (Apple Maps if it is not on the phone) with the way to this mosque.
     private func drive(to m: Mosque) {
+        Ga.ev("car", "mosque", "go")
         // With a trip on: mosque first, then the trip's place (one trip, no new start after the prayer)
         guard let scene = carScene, let google = Trip.googleURL(mosqueLat: m.lat, lng: m.lng, here: foundHere),
               let apple = URL(string: "maps://?daddr=\(m.lat),\(m.lng)&dirflg=d") else { return }

@@ -603,6 +603,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         // «إغلاق» on the prayer alert: remove it and stop the adhan voice
         if (i.action == ACTION_CLOSE) {
+            Ga.ev(c, "alert", "close", "tap")
             try { NotificationManagerCompat.from(c).cancel(300); NotificationManagerCompat.from(c).cancel(Alerts.ALERT_ID) } catch (_: Exception) {}
             Adhan.stop(c); return
         }
@@ -615,6 +616,7 @@ class AlarmReceiver : BroadcastReceiver() {
             val p = e.split("|")
             val prayer = runCatching { Prayer.valueOf(p[1]) }.getOrNull() ?: continue
             Alerts.show(c, p[0], prayer, p[2].toLongOrNull() ?: continue, p[3].toLongOrNull() ?: continue)
+            Ga.ev(c, "alert", p[0], "shown")
             if (p[0] == "adhan") runCatching { RateAsk.onAdhan(c) }
         }
         Alerts.scheduleNext(c)

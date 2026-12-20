@@ -198,9 +198,10 @@ class RadioService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         L.init(this)
         when (intent?.action) {
-            ACTION_STOP -> { stopAll(); return START_NOT_STICKY }
+            ACTION_STOP -> { Ga.ev(this, "radio", current ?: "", "stop"); stopAll(); return START_NOT_STICKY }
             ACTION_PLAY -> {
                 val st = station(intent.getStringExtra("id")) ?: STATIONS[0]
+                Ga.ev(this, "radio", st.id, "play")
                 current = st.id
                 status = Status.LOADING
                 begin(st, isRecording(st.id) && intent.getBooleanExtra("resume", false))
@@ -208,6 +209,7 @@ class RadioService : Service() {
             ACTION_WIDGET -> {
                 val on = current != null && !paused
                 val st = station(current) ?: station(last(this)) ?: STATIONS[0]
+                Ga.ev(this, "widget", "radio", if (on) "stop" else "play")
                 if (on) {
                     startForegroundNow(st)   // Android asks for this after every widget tap, even to stop
                     stopAll()
@@ -222,6 +224,7 @@ class RadioService : Service() {
             }
             ACTION_TOGGLE -> {
                 val st = station(current) ?: run { stopAll(); return START_NOT_STICKY }
+                Ga.ev(this, "radio", st.id, if (paused) "play" else "pause")
                 if (paused) {
                     status = Status.LOADING
                     startForegroundNow(st)

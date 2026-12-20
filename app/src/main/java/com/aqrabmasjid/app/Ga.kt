@@ -19,12 +19,13 @@ import android.view.Window
  */
 object Ga {
     private const val SP = "aqrab_ga"
-    private const val MAX = 300
+    private const val MAX = 500
     private var installed = false
 
     /** Count one event. Example: Ga.ev(this, "radio", "fav", "set") */
-    fun ev(c: Context, section: String, button: String, action: String) {
-        val n = name(section, button, action)
+    fun ev(c: Context, section: String, button: String, action: String, label: String? = null) {
+        val lb = label?.replace(Regex("[,:|\\s]+"), " ")?.trim()?.take(40).orEmpty()
+        val n = name(section, button, action) + if (lb.isNotEmpty()) "|$lb" else ""
         val sp = c.getSharedPreferences(SP, Context.MODE_PRIVATE)
         val all = sp.all
         if (all.size >= MAX && !all.containsKey(n)) return
@@ -83,6 +84,11 @@ object Ga {
             if (old is TapWatcher) return
             w.callback = TapWatcher(a, old)
             ev(a, section(a), "", "open")
+            // Where the screen was opened from: widget, notification, app-icon menu, alert…
+            val i = a.intent
+            val from = i?.getStringExtra("src") ?: i?.getStringExtra("f")
+                ?: i?.action?.takeIf { it != android.content.Intent.ACTION_MAIN }?.substringAfterLast('.')
+            if (!from.isNullOrEmpty()) ev(a, section(a), "from", from)
         } catch (_: Exception) {
         }
     }
@@ -91,15 +97,19 @@ object Ga {
     private class TapWatcher(val a: Activity, val base: Window.Callback) : Window.Callback by base {
         private var downX = 0f
         private var downY = 0f
+        private var downT = 0L
         override fun dispatchTouchEvent(e: MotionEvent): Boolean {
             try {
-                if (e.actionMasked == MotionEvent.ACTION_DOWN) { downX = e.rawX; downY = e.rawY }
+                if (e.actionMasked == MotionEvent.ACTION_DOWN) { downX = e.rawX; downY = e.rawY; downT = e.eventTime }
                 if (e.actionMasked == MotionEvent.ACTION_UP &&
                     Math.abs(e.rawX - downX) < 30 && Math.abs(e.rawY - downY) < 30) {
                     val v = find(a.window.decorView, e.rawX.toInt(), e.rawY.toInt())
                     if (v != null) {
-                        val id = try { a.resources.getResourceEntryName(v.id) } catch (_: Exception) { null }
-                        if (id != null) ev(a, section(a), id, "tap")
+                        val act = if (e.eventTime - downT >= 500) "long" else if (v is android.widget.CompoundButton) (if (v.isChecked) "off" else "on") else "tap"
+                        val id = if (v.id != View.NO_ID) try { a.resources.getResourceEntryName(v.id) } catch (_: Exception) { null } else null
+                        // Buttons made in code have no id: count them by their words instead
+                        if (id != null) ev(a, section(a), id, act, label(v))
+                        else ev(a, section(a), "btn", act, label(v))
                     }
                 }
             } catch (_: Exception) {
@@ -119,7 +129,16 @@ object Ga {
                     if (hit != null) return hit
                 }
             }
-            return if ((v.isClickable || v.isLongClickable) && v.id != View.NO_ID) v else null
+            return if (v.isClickable || v.isLongClickable) v else null
+        }
+
+        /** The words on the button (its description, or the first text inside it). */
+        private fun label(v: View): String? {
+            if (v is android.widget.EditText) return v.hint?.toString()   // never the typed words
+            v.contentDescription?.toString()?.takeIf { it.isNotBlank() }?.let { return it }
+            if (v is android.widget.TextView && !v.text.isNullOrBlank()) return v.text.toString()
+            if (v is ViewGroup) for (i in 0 until v.childCount) { label(v.getChildAt(i))?.let { return it } }
+            return null
         }
     }
 }
