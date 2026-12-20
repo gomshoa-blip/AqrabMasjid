@@ -33,6 +33,8 @@ class QuranActivity : Activity() {
         web.setBackgroundColor(Color.parseColor(if (night) "#111613" else "#FBF7EC"))
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true   // remembers the last page
+        // 20 Dec 2026: the mushaf page picks its own colors (night, day, green); the phone must not darken it
+        if (Build.VERSION.SDK_INT >= 33) web.settings.setAlgorithmicDarkeningAllowed(false)
         // Recitation goes from ayah to ayah by itself
         web.settings.mediaPlaybackRequiresUserGesture = false
         // Reading or listening: the screen stays on

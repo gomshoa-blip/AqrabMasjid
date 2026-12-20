@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#FBF7EC">
+<meta name="color-scheme" content="only light">
 <title>المصحف – أقرب مسجد</title>
 <meta name="description" content="المصحف الشريف بخط مصحف المدينة: تلاوة بأصوات ٢٩ قارئًا، والمختصر في التفسير، والبحث في الآيات، ومتابعة الختمة">
 <link rel="canonical" href="https://masjid.gomshoa.com/quran/">
@@ -13,7 +14,6 @@
 <style>
   :root{--paper:#FBF7EC;--ink:#1b1b1b;--green:#0F6B4F;--gold:#C9A227;--line:#e4dcc5;--frame:#fff8e2;--soft:#7a6a3f;--btn:#DCEEE5;--btnt:#0A4A37;--panel:#fff}
   html[data-theme=green]{--paper:#EAF4EC;--line:#C9DFCF;--frame:#F3FAF4;--soft:#4F6B57;--btn:#D2E9DB;--panel:#F7FCF8}
-  html[data-theme=blue]{--paper:#EAF1F8;--ink:#17202b;--green:#1D4E79;--line:#C8D8E8;--frame:#F3F8FD;--soft:#4E6480;--btn:#D6E5F3;--btnt:#123A5E;--panel:#F7FAFE}
   html[data-theme=dark]{--paper:#111613;--ink:#ECE7D8;--green:#8FD9B6;--line:#2A3730;--frame:#1B231E;--soft:#A99A6A;--btn:#1C3A2E;--btnt:#A6E8C8;--panel:#18211D}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;font-family:system-ui,sans-serif}
@@ -920,17 +920,23 @@ function go(p, force){ p = Math.min(NP, Math.max(1, p)); if (p === page) return 
 // 14 Dec 2026: automatic by default (follows the phone's dark mode); the button goes auto → night → day
 const darkQ = matchMedia("(prefers-color-scheme: dark)");
 let themeMode = store.get("qthemeMode", store.get("qtheme", null) ? store.get("qtheme") : "auto");
+// 20 Dec 2026: blue removed (night, day, green only). A saved blue becomes green.
+if (!["auto", "dark", "light", "green"].includes(themeMode)) { themeMode = "green"; store.set("qthemeMode", themeMode); }
 let theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMode;
 function applyTheme(){
   theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMode;
   document.documentElement.dataset.theme = theme;
-  $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : ({dark:"🌙 الوضع: ليلي",green:"🟢 الوضع: أخضر",blue:"🔵 الوضع: أزرق"})[theme] || "☀️ الوضع: نهاري";
-  $("bDay").textContent = ({light:"🟢", green:"🔵", blue:"🌙", dark:"☀️"})[theme] || "🌙";
-  document.querySelector('meta[name=theme-color]').content = ({dark:"#111613",green:"#EAF4EC",blue:"#EAF1F8"})[theme] || "#FBF7EC";
+  // 20 Dec 2026: stop the browser's own night mode (Brave, Chrome, Android WebView) from painting the page dark
+  // over our colors: with "only light" the browser leaves the day and green colors as they are.
+  document.documentElement.style.colorScheme = theme === "dark" ? "only dark" : "only light";
+  document.querySelector('meta[name=color-scheme]').content = theme === "dark" ? "only dark" : "only light";
+  $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : ({dark:"🌙 الوضع: ليلي",green:"🟢 الوضع: أخضر"})[theme] || "☀️ الوضع: نهاري";
+  $("bDay").textContent = ({light:"🟢", green:"🌙", dark:"☀️"})[theme] || "🌙";
+  document.querySelector('meta[name=theme-color]').content = ({dark:"#111613",green:"#EAF4EC"})[theme] || "#FBF7EC";
 }
-$("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "green", green: "blue", blue: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
-// 18 Dec 2026: the top button goes day → green → blue → night → day (the icon shows the next color)
-$("bDay").onclick = () => { themeMode = ({light: "green", green: "blue", blue: "dark", dark: "light"})[theme] || "light"; store.set("qthemeMode", themeMode); applyTheme(); };
+$("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "green", green: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
+// 20 Dec 2026: the top button goes day → green → night → day (the icon shows the next color)
+$("bDay").onclick = () => { themeMode = ({light: "green", green: "dark", dark: "light"})[theme] || "light"; store.set("qthemeMode", themeMode); applyTheme(); };
 try { darkQ.addEventListener("change", () => { if (themeMode === "auto") applyTheme(); }); } catch(_) {}
 applyTheme();
 
