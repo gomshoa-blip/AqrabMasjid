@@ -11,6 +11,9 @@ struct WidgetState {
     let phase: Phase
     let today: [PrayerTime]   // today's 5 prayers, for the bigger widget
     let nextIndex: Int?       // which of today's prayers is shown
+    // Whole-day table (20 Dec 2026): after Isha, keep today's list with Isha marked until midnight
+    var dayList: [PrayerTime] = []
+    var dayIndex: Int? = nil
 }
 
 enum WidgetData {
@@ -65,8 +68,13 @@ enum WidgetData {
         let cal = Calendar.current
         let today = all.filter { cal.isDate($0.adhan, inSameDayAs: shown.adhan) }
         let idx = today.firstIndex { $0.adhan == shown.adhan }
+        var dayList = today, dayIdx = idx
+        if !cal.isDate(shown.adhan, inSameDayAs: now) {
+            let own = all.filter { cal.isDate($0.adhan, inSameDayAs: now) }
+            if !own.isEmpty { dayList = own; dayIdx = own.count - 1 }
+        }
         return WidgetState(name: name(shown), adhan: shown.adhan, iqama: shown.iqama, jumuah: isJumuah(shown),
-                           phase: phase, today: today, nextIndex: idx)
+                           phase: phase, today: today, nextIndex: idx, dayList: dayList, dayIndex: dayIdx)
     }
 
     /// Moments when the widget must change (start/end of red and green parts).

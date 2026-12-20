@@ -227,11 +227,11 @@ struct DayView: View {
         Group {
             if let s = entry.state {
                 GeometryReader { g in
-                    let rows = CGFloat(max(1, s.today.count)) + 2
+                    let rows = CGFloat(max(1, s.dayList.count)) + 2
                     let f = min(22, g.size.height / rows * 0.62)
-                    let hasTemp = s.today.contains { Shared.temp(at: $0.adhan) != nil }
+                    let hasTemp = s.dayList.contains { Shared.temp(at: $0.adhan) != nil }
                     VStack(spacing: f * 0.25) {
-                        Text(W.dates(s.adhan)).font(W.font(f * 0.8)).foregroundColor(W.gold)
+                        Text(W.dates(s.dayList.first?.adhan ?? s.adhan)).font(W.font(f * 0.8)).foregroundColor(W.gold)
                             .lineLimit(1).minimumScaleFactor(0.6)
                         HStack {
                             Text("الصلاة").frame(maxWidth: .infinity, alignment: .leading)
@@ -240,8 +240,8 @@ struct DayView: View {
                             if hasTemp { Text("الحرارة").frame(maxWidth: .infinity) }
                         }
                         .font(W.font(f * 0.75)).foregroundColor(W.cream.opacity(0.8)).padding(.horizontal, 8)
-                        ForEach(Array(s.today.enumerated()), id: \.offset) { i, t in
-                            let on = i == s.nextIndex
+                        ForEach(Array(s.dayList.enumerated()), id: \.offset) { i, t in
+                            let on = i == s.dayIndex
                             HStack {
                                 Text(WidgetData.name(t)).frame(maxWidth: .infinity, alignment: .leading)
                                 Text(PrayerCalc.fmtTime(t.adhan)).monospacedDigit().frame(maxWidth: .infinity)
@@ -322,7 +322,7 @@ struct LockDayView: View {
     var body: some View {
         Group {
             if let s = entry.state {
-                LockDay(items: s.today.map { .init(name: WidgetData.name($0), time: $0.adhan) }, next: s.nextIndex)
+                LockDay(items: s.dayList.map { .init(name: WidgetData.name($0), time: $0.adhan) }, next: s.dayIndex)
             } else {
                 Text("افتح أقرب مسجد").font(W.font(13))
             }
