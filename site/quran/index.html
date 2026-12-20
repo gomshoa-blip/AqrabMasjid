@@ -131,6 +131,9 @@
   /* Bookmark ribbon hanging on a marked page */
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
+  #tpc{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:4;border:1.5px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:7px 14px;font:800 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
+  #tpc.out{opacity:0;pointer-events:none}
+  #slist .tps{font-weight:800;color:var(--gold);padding:10px 12px 4px}
   #gomark{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);z-index:5;border:2px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:11px 18px;font:800 16px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   #gomark[hidden]{display:none}
   /* The page area */
@@ -501,6 +504,7 @@
   <section class="mc">
     <div class="mt"><i></i>الإعدادات</div>
     <button id="bFlip" class="tg"></button>
+    <button id="bTopic" class="tg"></button>
     <button id="bAwake" class="tg"></button>
     <button id="bWord" class="tg"></button>
     <button id="bTjO" class="tg"></button>
@@ -535,6 +539,7 @@
 <div id="bind"><div class="spine"></div><div class="lines"></div><div class="edges"></div></div>
 <div id="zlbl"></div>
 <button id="gomark" hidden></button>
+<button id="tpc" class="out" hidden></button>
 <div id="toast"></div>
 <!-- Wird, stats and reminder -->
 <div id="wird" class="pw" hidden><div class="card"><div class="ph"><b>📊 وردي وإنجازي</b><button data-x aria-label="إغلاق">✕</button></div><div id="wdBody"></div></div></div>
@@ -621,12 +626,13 @@
     <button data-t="s" class="on">السور</button>
     <button data-t="j">الأجزاء</button>
     <button data-t="h">الأحزاب</button>
+    <button data-t="t">المواضيع</button>
   </div><span class="pg"><input id="qp" type="number" inputmode="numeric" min="1" max="604" placeholder="صفحة"><button id="qgo">اذهب</button></span></div>
   <div id="find"><input id="q" type="search" placeholder="🔍 سورة، أو كلمة، أو آية مثل ٢:٢٥٥" autocomplete="off"></div>
   <div id="qh"></div>
 </div>
   <div id="slist"></div>
-  <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)</div>
+  <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)<br>التقسيم الموضوعي: حدود المقاطع من بيانات Tanzil (الركوعات)، والعناوين مختصرة للتيسير وليست تفسيرًا</div>
 </div>
 
 <script src="/offline.js"></script>
@@ -643,6 +649,7 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem(mk(k)); return v === null ? d : v; } catch(_) { return d; } },
   set(k, v){ try { localStorage.setItem(mk(k), v); } catch(_){} }
 };
+var TPC = null, tpcOn = store.get("qtopic", "1") === "1";   // thematic division (see loadTopics)
 let NP = MUS === "i" ? 610 : 604;   // pages; set from the data when it is loaded
 const MNAME = {m: "مصحف المدينة", i: "مصحف إندوباك (١٥ سطرًا)"};
 let D = null, page = Math.min(NP, Math.max(1, +store.get("qpage", 1) || 1));
@@ -805,7 +812,7 @@ async function render(keep){
     $("juz").textContent = "الجزء " + AR(juz) + " · " + q + " " + AR(h);
     $("pno2").innerHTML = '<span class="pg">ص ' + AR(page) + "</span>"; }
   $("bind").className = page % 2 ? "r" : "l";
-  store.set("qpage", page); nativeSync();
+  store.set("qpage", page); nativeSync(); showTopic();
   history.replaceState(null, "", "#p" + page);
   // Every page is sized like page 3 (a full page), so its font is needed too
   const need = MUS === "i" ? [loadIpk(), loadFont(HDR)] : [loadFont(fontName(f)), loadFont(HDR), loadFont(fontName(D.p[2][0]))];
@@ -1232,7 +1239,7 @@ function fillList(){
   let html = "";
   const q = ($("q").value || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
   const norm = t => t.replace(/[\u064B-\u0652\u0670]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه");
-  $("find").style.display = tab === "s" ? "" : "none";
+  $("find").style.display = tab === "s" || tab === "t" ? "" : "none";
   if (tab === "s") {
     const ref = ayahRef($("q").value || "");
     const names = D.s.map(([n, p], i) => [n, p, i]).filter(([n, p, i]) => !q || norm(n).includes(q) || (!ref && String(i + 1) === q))
@@ -1249,6 +1256,13 @@ function fillList(){
     const cur = Math.ceil(hz(page) / 4);
     html = Object.keys(first).map(h => { const pg = first[h], x = D.p[pg-1];
       return `<div class="s${+h === cur ? " cur" : ""}" data-p="${pg}"><span class="no"><i>${AR(h)}</i></span><span class="nm2">الحزب ${AR(h)}<small>الجزء ${AR(x[1])} · سورة ${D.s[x[2]-1][0]}</small></span><span>صفحة ${AR(pg)}</span></div>`; }).join("");
+  } else if (tab === "t") {
+    // Thematic division: topics grouped by surah, search by word
+    if (!TPC) { html = `<div class="empty">جاري التحميل…</div>`; loadTopics().then(() => tab === "t" && fillList()); }
+    else { let last = 0; const now = curTopic();
+      html = TPC.map((x, i) => { if (q && !norm(x[2]).includes(q) && !norm(D.s[x[0]-1][0]).includes(q)) return "";
+        const hd = x[0] !== last ? `<div class="tps">سورة ${D.s[x[0]-1][0]}</div>` : ""; last = x[0];
+        return hd + `<div class="s${i === now ? " cur" : ""}" data-p="${pageOfV(x[0] + ":" + x[1])}"><span class="no"><i>${AR(i + 1)}</i></span><span class="nm2">${x[2]}<small>من الآية ${AR(x[1])}</small></span><span>صفحة ${AR(pageOfV(x[0] + ":" + x[1]))}</span></div>`; }).join("") || `<div class="empty">لا توجد نتائج</div>`; }
   } else if (tab === "r") {
     html = rcBox() + `<div class="dlb"><button class="dlbtn" data-dl="open">⬇️ التحميلات: الاستماع والقراءة بدون إنترنت</button></div>`;
   } else if (tab === "d") {
@@ -1438,7 +1452,7 @@ addEventListener("touchend", e => {
 });
 addEventListener("touchcancel", () => { if (T && T.mode === "turn") endTurn(T.t, T.t.p > 0.5); if (T && T.mode === "pinch") { $("sheet").style.transform = ""; } T = null; });
 addEventListener("keydown", e => { if (locked()) return; if (e.key === "ArrowLeft") turn(1); if (e.key === "ArrowRight") turn(-1); if (flipMode === "vert" && e.key === "ArrowDown") turn(1); if (flipMode === "vert" && e.key === "ArrowUp") turn(-1); });
-$("bList").onclick = () => { if (!["s", "j", "h"].includes(tab)) tab = "s"; fillList(); drawQh(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
+$("bList").onclick = () => { if (!["s", "j", "h", "t"].includes(tab)) tab = "s"; fillList(); drawQh(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
 $("bMarks").onclick = () => { tab = "m"; fillList(); $("list").hidden = false; };
 $("q").addEventListener("input", () => { fillList(); drawQh(); });
 // 14 Dec 2026: search history (last 8), shown under the search box when it is empty
@@ -2479,6 +2493,9 @@ $("bHide").onclick = () => $("bMemo").onclick();   // same switch, on the main b
 
 if (MUS === "i") { $("bTjO").hidden = true; }
 $("bTjO").onclick = tjToggle; $("bTjL").onclick = tjLegend; tjBtn();
+$("bTopic").onclick = () => { tpcOn = !tpcOn; store.set("qtopic", tpcOn ? "1" : "0"); topicBtn(); showTopic(true); };
+$("tpc").onclick = () => { tab = "t"; fillList(); drawQh(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
+topicBtn();
 $("bFlip").onclick = () => { flipMode = {slide: "vert", vert: "flip", flip: "slide"}[flipMode] || "slide"; store.set("qflip", flipMode); flipBtn(); };
 
 // My notes on ayahs (saved on this phone only)
@@ -2621,6 +2638,27 @@ if (store.get("qwr", "0") === "1") wirdNative();   // keep the phone's reminder 
 
 // ================= Downloads: read and listen without internet =================
 // Mushaf data files: internet first (8 seconds), then the copy on the phone
+// ---- Thematic division (التقسيم الموضوعي), 21 Dec 2026 ----
+// topics.json = [surah, first ayah, title]: the 556 natural sections (Tanzil ruku list), short titles to help the reader.
+async function loadTopics(){ if (!TPC) { try { TPC = await fileJSON("topics.json"); } catch(_){} } return TPC; }
+// Index of the topic the reader is in: the last one that starts on this page or before it
+function curTopic(){
+  if (!TPC || !D) return -1;
+  let n = -1; for (let i = 0; i < TPC.length; i++) { if (pageOfV(TPC[i][0] + ":" + TPC[i][1]) <= page) n = i; else break; }
+  return n;
+}
+function topicBtn(){ $("bTopic").textContent = "📑 التقسيم الموضوعي: " + (tpcOn ? "يظهر عند تغيير الصفحة" : "مخفي"); }
+async function showTopic(force){
+  const b = $("tpc");
+  if (!tpcOn) { b.hidden = true; return; }
+  if (!await loadTopics()) return;
+  if (showTopic.p === page && !force) return; showTopic.p = page;
+  const n = curTopic(); if (n < 0) return;
+  const starts = TPC.filter(x => pageOfV(x[0] + ":" + x[1]) === page);
+  b.textContent = "📑 " + (starts.length ? starts.map(x => x[2]).join(" · ") : TPC[n][2]);
+  b.hidden = false; requestAnimationFrame(() => b.classList.remove("out"));
+  clearTimeout(showTopic.t); showTopic.t = setTimeout(() => b.classList.add("out"), 5000);
+}
 async function fileJSON(f){
   const u = new URL(f, location.origin + "/quran/").href;
   if (navigator.onLine !== false) {

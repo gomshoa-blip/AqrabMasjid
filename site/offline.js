@@ -9,7 +9,7 @@
   const tell = m => I.postMessage(m);   // iPhone: gives a Promise
   const files = () => {
     const f = []; for (let n = 1; n <= NF; n++) f.push(CDN + "QCF4_Hafs_" + String(n).padStart(2, "0") + "_W.woff2");
-    return f.concat([CDN + "QCF4_QBSML.woff2"], ["/quran/mushaf.json", "/quran/text.json", "/quran/"].map(p => location.origin + p));
+    return f.concat([CDN + "QCF4_QBSML.woff2"], ["/quran/mushaf.json", "/quran/text.json", "/quran/topics.json", "/quran/"].map(p => location.origin + p));
   };
   const web = {busy: false, stop: false, done: 0, failed: 0};
   const P = window.OFFP = {
