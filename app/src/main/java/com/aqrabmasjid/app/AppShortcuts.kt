@@ -6,7 +6,7 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 
-/** App-icon long-press menu, in the app language (not the phone language): 3 items only. */
+/** App-icon long-press menu, in the app language (not the phone language): 4 items only. */
 object AppShortcuts {
     fun update(c: Context) {
         try {
@@ -14,7 +14,8 @@ object AppShortcuts {
             val items = listOf(
                 "next" to L.t("الصلاة القادمة", "Next prayer"),
                 "mosque" to L.t("أقرب مسجد", "Nearest mosque"),
-                "radio" to L.t("تشغيل الإذاعة", "Play radio")
+                "radio" to L.t("تشغيل الإذاعة", "Play radio"),
+                "baqiyat" to L.t("الباقيات الصالحات", "Al-Baqiyat As-Salihat")
             )
             val list = items.mapIndexed { i, (id, label) ->
                 ShortcutInfo.Builder(c, id)
