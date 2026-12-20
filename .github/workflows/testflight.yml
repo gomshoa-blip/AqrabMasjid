@@ -77,6 +77,11 @@ jobs:
         working-directory: ios
         run: |
           APP=build/AqrabMasjid.xcarchive/Products/Applications/AqrabMasjid.app
+          # Build number: manual signing does not bump it, so set it here (higher than Apple's 74)
+          BN=$((1000 + GITHUB_RUN_NUMBER))
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BN" "$APP/Info.plist"
+          for x in "$APP"/PlugIns/*.appex; do [ -e "$x" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BN" "$x/Info.plist"; done
+          echo "Build number $BN"
           for f in "$APP"/Frameworks/*; do [ -e "$f" ] && codesign -f -s - "$f"; done
           # App Groups (app + widget share data) and Time Sensitive turned on for the App IDs 19 Dec.
           # If signing fails, the next step tries again without them, so the build never fails because of them.
