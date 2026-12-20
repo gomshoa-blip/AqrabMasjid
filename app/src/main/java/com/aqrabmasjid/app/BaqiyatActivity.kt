@@ -78,6 +78,7 @@ class BaqiyatActivity : Activity() {
         try { sr?.destroy() } catch (_: Exception) {}
         BeepMute.mute(this)
         ReciteService.pause()      // the microphone must not hear the recitation
+        stopFeed()
         val r = SpeechRecognizer.createSpeechRecognizer(this)
         sr = r
         r.setRecognitionListener(object : RecognitionListener {
@@ -97,7 +98,9 @@ class BaqiyatActivity : Activity() {
             override fun onError(e: Int) {
                 js("spFinal", "")
                 when (e) {
-                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> { end(); js("spState", "denied") }
+                    // In the background the recognizer may not reach the mic: keep the mic on and use our own feed
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, SpeechRecognizer.ERROR_AUDIO ->
+                        if (visible || !canFeed()) { end(); js("spState", "denied") } else { feedFail = false; h.postDelayed({ listen() }, 500) }
                     12, 13 -> { end(); js("spState", "offline") }   // language not supported / pack not downloaded
                     SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> if (on) h.postDelayed({ listen() }, 400)
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> if (on) h.postDelayed({ listen() }, 1500)
@@ -113,8 +116,50 @@ class BaqiyatActivity : Activity() {
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online())   // no internet: use the phone's Arabic pack if downloaded
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+        // Screen off / app in background (Android 13+): the app records the mic itself (its foreground
+        // service may use the mic) and gives the sound to the recognizer, so counting goes on
+        if (!visible && canFeed()) startFeed(i)
         try { r.startListening(i) } catch (_: Exception) { if (on) h.postDelayed({ listen() }, 500) }
+        // Our own feed never goes silent, so close each listening part after 8 s to get its result
+        if (feed != null) h.postDelayed({ if (sr === r) try { r.stopListening() } catch (_: Exception) {} }, 8000)
     }
+
+    private var visible = true
+    private var feed: Thread? = null
+    @Volatile private var feedOn = false
+    private var feedFail = false
+    private fun canFeed() = Build.VERSION.SDK_INT >= 33 && !feedFail
+
+    private fun startFeed(i: Intent) {
+        if (Build.VERSION.SDK_INT < 33) return
+        try {
+            val rate = 16000
+            val min = android.media.AudioRecord.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT)
+            @Suppress("MissingPermission")
+            val rec = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION, rate,
+                android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, maxOf(min, rate))
+            if (rec.state != android.media.AudioRecord.STATE_INITIALIZED) { rec.release(); feedFail = true; return }
+            val pipe = android.os.ParcelFileDescriptor.createPipe()
+            i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pipe[0])
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, android.media.AudioFormat.ENCODING_PCM_16BIT)
+                .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, rate)
+            feedOn = true
+            feed = Thread {
+                val out = android.os.ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
+                val buf = ByteArray(3200)
+                try {
+                    rec.startRecording()
+                    while (feedOn) { val n = rec.read(buf, 0, buf.size); if (n > 0) out.write(buf, 0, n) else if (n < 0) break }
+                } catch (_: Exception) {} finally {
+                    try { rec.stop() } catch (_: Exception) {}
+                    rec.release(); try { out.close() } catch (_: Exception) {}; try { pipe[0].close() } catch (_: Exception) {}
+                }
+            }.also { it.start() }
+        } catch (_: Exception) { feedFail = true; feedOn = false; feed = null }
+    }
+
+    private fun stopFeed() { feedOn = false; feed = null }
 
     private fun online(): Boolean = try {
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
@@ -126,6 +171,7 @@ class BaqiyatActivity : Activity() {
         h.removeCallbacksAndMessages(null)
         try { sr?.cancel(); sr?.destroy() } catch (_: Exception) {}
         sr = null
+        stopFeed()
         BeepMute.restore(this)
         BaqiyatService.stop(this)
     }
@@ -137,7 +183,8 @@ class BaqiyatActivity : Activity() {
     }
 
     // Screen off / app in background: the mic keeps counting (foreground service + notification with the count)
-    override fun onPause() { super.onPause() }
+    override fun onPause() { super.onPause(); visible = false; if (on && canFeed()) h.postDelayed({ if (on && !visible && feed == null) listen() }, 300) }
+    override fun onResume() { super.onResume(); val was = visible; visible = true; if (!was && on && feed != null) h.post { listen() } }
     override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
     override fun onDestroy() { BaqiyatService.onStop = null; end(); web.destroy(); super.onDestroy() }
 }
