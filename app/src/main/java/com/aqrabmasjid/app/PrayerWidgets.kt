@@ -283,14 +283,18 @@ object PrayerWidgets {
         }
         v.setTextViewText(R.id.dDate, dates())
         // The day of the shown prayer (after Isha it is tomorrow's Fajr, so tomorrow's times)
-        val list = PrayerCalc.day(c, loc.first, loc.second, n.adhan).list
+        // 20 Dec 2026: after Isha keep today's times with Isha marked until midnight, then tomorrow's Fajr
+        val nowMs = System.currentTimeMillis()
+        val afterIsha = !sameDay(n.adhan, nowMs)
+        val list = PrayerCalc.day(c, loc.first, loc.second, if (afterIsha) nowMs else n.adhan).list
+        val mark = if (afterIsha) list.getOrNull(4)?.prayer else n.prayer
         for ((i, p) in list.withIndex()) {
             if (i > 4) break
             v.setTextViewText(nameIds[i], p.pname)
             v.setTextViewText(adhanIds[i], PrayerCalc.fmtTime(p.adhan))
             v.setTextViewText(iqamaIds[i], PrayerCalc.fmtTime(p.iqama))
             v.setInt(rowIds[i], "setBackgroundResource",
-                if (p.prayer == n.prayer) WidgetLook.rowOn(c) else R.drawable.widget_row_off)
+                if (p.prayer == mark) WidgetLook.rowOn(c) else R.drawable.widget_row_off)
         }
         return v
     }
@@ -381,7 +385,11 @@ object PrayerWidgets {
             v.setTextViewText(R.id.sDate, L.t("افتح التطبيق لتحديد موقعك", "Open the app to set your location"))
             return v
         }
-        val list = PrayerCalc.day(c, loc.first, loc.second, n.adhan).list
+        // 20 Dec 2026: after Isha keep today's times with Isha marked until midnight, then tomorrow's Fajr
+        val nowMs = System.currentTimeMillis()
+        val afterIsha = !sameDay(n.adhan, nowMs)
+        val list = PrayerCalc.day(c, loc.first, loc.second, if (afterIsha) nowMs else n.adhan).list
+        val mark = if (afterIsha) list.getOrNull(4)?.prayer else n.prayer
         for ((i, p) in list.withIndex()) {
             if (i > 4) break
             val on = p.prayer == n.prayer
@@ -402,11 +410,22 @@ object PrayerWidgets {
      * 15 Dec 2026: the counter went below zero (-02:32) after the iqama, because the refresh came late:
      * the alarm did not wake the phone, and it was pushed 60 s ahead when the widget had just been updated.
      */
+    private fun sameDay(a: Long, b: Long): Boolean {
+        val x = java.util.Calendar.getInstance().apply { timeInMillis = a }
+        val y = java.util.Calendar.getInstance().apply { timeInMillis = b }
+        return x.get(java.util.Calendar.YEAR) == y.get(java.util.Calendar.YEAR) && x.get(java.util.Calendar.DAY_OF_YEAR) == y.get(java.util.Calendar.DAY_OF_YEAR)
+    }
+
+    private fun nextMidnight(): Long = java.util.Calendar.getInstance().apply {
+        add(java.util.Calendar.DAY_OF_YEAR, 1); set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
     private fun scheduleTick(c: Context) {
         val n = now(c) ?: return
         val am = c.getSystemService(AlarmManager::class.java)
         val nowMs = System.currentTimeMillis()
-        val changes = longArrayOf(n.adhan - 60L * MIN, n.adhan, n.iqama, maxOf(n.adhan, n.iqama) + 10 * MIN)
+        val changes = longArrayOf(n.adhan - 60L * MIN, n.adhan, n.iqama, maxOf(n.adhan, n.iqama) + 10 * MIN, nextMidnight())
         for ((i, change) in changes.withIndex()) {
             val pi = PendingIntent.getBroadcast(
                 c, 410 + i,
