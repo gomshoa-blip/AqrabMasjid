@@ -283,7 +283,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
 
     /** 5th alert: phone goes silent at iqama, sound back after the chosen minutes. For all prayers, or one. */
     private fun silentRow(qs: List<Prayer>): View? {
-        val label = L.t("التحويل إلى صامت وقت الإقامة", "Silent at iqama")
+        val label = L.t("صامت عند الإقامة", "Silent at iqama")
         val n = qs.count { Silent.on(a, it) }; val on = n > 0; val m = qs.map { Silent.backMin(a, it) }.distinct()
         val box = LinearLayout(a).apply { orientation = VERTICAL }
         val r = LinearLayout(a).apply { orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(64) }
