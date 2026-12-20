@@ -988,8 +988,6 @@
         <button class="s7sw" id="notifBtn" type="button" role="switch" aria-checked="false"></button></div>
     </div>
     <div id="alSub">
-      <h3 class="s7h" id="psCdT"></h3>
-      <div class="s7g s7day" id="alCd"></div>
       <h3 class="s7h" id="psGenT"></h3>
       <div class="s7g s7day" id="alGen"></div>
       <div id="alEach" hidden>
@@ -999,6 +997,8 @@
       </div>
       <div class="s7g s7day" id="alRows" role="tabpanel"></div>
       </div>
+      <h3 class="s7h" id="psCdT"></h3>
+      <div class="s7g s7day" id="alCd"></div>
     </div>
     <h3 class="s7h" id="psXT"></h3>
     <div class="s7g">
@@ -2134,7 +2134,7 @@ function psetTexts(){
   $("psetBtnT").textContent = X("تنبيهات الصلاة", "Prayer alerts");
   $("psAlT").textContent = X("تنبيهات الصلاة", "Prayer alerts");
   $("psCdT").textContent = X("العد التنازلي", "Countdown");
-  $("psGenT").textContent = X("التنبيهات", "Alerts");
+  $("psGenT").textContent = X("تنبيهات عامة", "General alerts");
   $("psEachT").textContent = X("تنبيهات كل صلاة", "For each prayer");
   $("tempT").textContent = X("درجة الحرارة", "Temperature");
   $("lookT").textContent = noEmo(L().lookL || T.en.lookL);
@@ -2790,8 +2790,8 @@ function alRows(anim){
       r.append(dot, tx, pl, sw(nOn === 5, label + (ar ? "، كل الصلوات" : ", all prayers"), v => { for (const q of S7K) s7Set("al_" + q + "_" + k, v ? "1" : "0"); done(); }));
       g.append(r); } };
   // «Same for all prayers?» Yes / No. Yes copies the chosen prayer's settings to the other 4.
-  const yn = (key, copy) => { const r = el("div", "s7r s7w"), tx = el("span", "s7tx"), sg = el("div", "s7seg"), cur = s7Get(key) || "1"; r.style.cursor = "default";
-    tx.append(el("b", "", ar ? "طبّقه على كل الصلوات" : "Same for all prayers")); sg.setAttribute("role", "radiogroup");
+  const yn = (key, copy, lbl) => { const r = el("div", "s7r s7w"), tx = el("span", "s7tx"), sg = el("div", "s7seg"), cur = s7Get(key) || "1"; r.style.cursor = "default";
+    tx.append(el("b", "", lbl || (ar ? "طبّقه على كل الصلوات" : "Same for all prayers"))); sg.setAttribute("role", "radiogroup");
     for (const [v, n] of [["1", ar ? "نعم" : "Yes"], ["0", ar ? "لا" : "No"]]) { const b = el("button", v === cur ? "on" : "", n); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", v === cur ? "true" : "false");
       b.onclick = () => { if (v === cur) return; s7Set(key, v); if (v === "1") for (const q of S7K) if (q !== p) copy(q); iosReplan(); alRows(); }; sg.append(b); }
     sg.style.flex = "0 0 150px"; r.append(tx, sg); return r; };
@@ -2807,7 +2807,7 @@ function alRows(anim){
   if (!cdAll) for (const q of S7K) cdRow([q], q, s7Name(q, now));
   // 2) Alerts: same for all prayers, or open the 5 prayers one by one
   if (alAll) gen(); else $("alGen").innerHTML = "";
-  $("alGen").append(yn("alAll", q => { for (const k of ["pre", "adhan", "after", "iq"]) { s7Set("al_" + q + "_" + k, alOn(k, p) ? "1" : "0"); s7Set("snd_" + q + "_" + k, alSnd(k, p)); } }));
+  $("alGen").append(yn("alAll", q => { for (const k of ["pre", "adhan", "after", "iq"]) { s7Set("al_" + q + "_" + k, alOn(k, p) ? "1" : "0"); s7Set("snd_" + q + "_" + k, alSnd(k, p)); } }, ar ? "طبّقها على الجميع" : "Apply to all prayers"));
   $("alEach").hidden = alAll;
   box.innerHTML = "";
   const hd = el("div", "s7dh"); hd.append(el("b", "", (ar ? "تنبيهات " : "") + s7Name(p, now) + (ar ? "" : " alerts"))); box.append(hd);
