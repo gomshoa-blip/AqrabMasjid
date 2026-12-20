@@ -79,7 +79,6 @@
   #rws b{flex:none;font-size:14px;color:var(--soft);font-weight:800}
   #rws a.on{background:var(--gold);color:#1b1b1b}
   #rws a{flex:none;padding:7px 12px;border-radius:999px;border:2px solid var(--gold);background:var(--panel);color:var(--green);text-decoration:none;font:800 14px system-ui,sans-serif;white-space:nowrap}
-  #list.solo #rws{display:none}
   #find input{font:700 17px system-ui,sans-serif;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-width:0}
   #find #q{flex:1 1 180px}
   /* One row: السور، الأجزاء، الأحزاب، then page number + اذهب */
@@ -493,11 +492,14 @@
 <div id="opts" hidden><div class="card">
   <div class="mhd"><b>المزيد</b><button id="optsX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
   <section class="mc">
+    <div class="mt"><i></i>📚 المصاحف</div>
+    <div id="rws"><a href="#" data-mus="m">المدينة</a><a href="#" data-mus="i">إندوباك</a><a href="/quran/riwaya/?k=warsh">ورش</a><a href="/quran/riwaya/?k=qalun">قالون</a><a href="/quran/riwaya/?k=duri">الدوري</a></div>
+  </section>
+  <section class="mc">
     <div class="mt"><i></i>الإعدادات</div>
     <button id="bFlip" class="tg"></button>
     <button id="bAwake" class="tg"></button>
     <button id="bWord" class="tg"></button>
-    <button id="bMus" class="tg"></button>
     <button id="bTjO" class="tg"></button>
     <button id="bTjL" class="tg">🎨 معاني ألوان التجويد</button>
   </section>
@@ -612,7 +614,6 @@
 <div id="lhead">
   <button id="close"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>
   <b id="mttl">علاماتي</b>
-  <div id="rws"><b>📚 المصاحف:</b><a href="#" data-mus="m">المدينة</a><a href="#" data-mus="i">إندوباك</a><a href="/quran/riwaya/?k=warsh">ورش</a><a href="/quran/riwaya/?k=qalun">قالون</a><a href="/quran/riwaya/?k=duri">الدوري</a></div>
   <div id="trow"><div id="tabs">
     <button data-t="s" class="on">السور</button>
     <button data-t="j">الأجزاء</button>
@@ -2466,7 +2467,7 @@ $("bMemo").onclick = () => {
   $("opts").hidden = true; toast(memoOn ? "🙈 الآيات مخفية: اضغط على الآية لإظهارها" : "👁 ظهرت الآيات");
 };
 $("bHide").onclick = () => $("bMemo").onclick();   // same switch, on the main bar
-$("bMus").textContent = "📖 المصحف: " + MNAME[MUS]; $("bMus").onclick = pickMushaf;
+
 if (MUS === "i") { $("bTjO").hidden = true; }
 $("bTjO").onclick = tjToggle; $("bTjL").onclick = tjLegend; tjBtn();
 $("bFlip").onclick = () => { flipMode = {slide: "vert", vert: "flip", flip: "slide"}[flipMode] || "slide"; store.set("qflip", flipMode); flipBtn(); };
