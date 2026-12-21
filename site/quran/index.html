@@ -160,6 +160,13 @@
   #sheet .rtas{position:absolute;z-index:5;width:48px;height:56px;margin:-10px 0 0 -24px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
   #sheet .rope.idle,#sheet .rtas.idle{transition:opacity .25s}
   .scopy .rope,.scopy .rtas{display:none!important}
+  #sheet .rope .tas{animation:rtsw 3.6s ease-in-out infinite}
+  #sheet .rope.snap:not(.idle) .tas{animation:rtdrop .5s cubic-bezier(.3,1.6,.5,1),rtsw 3.6s ease-in-out .5s infinite}
+  #sheet .rope .rtag{animation:rtin .35s ease-out}
+  @keyframes rtsw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  @keyframes rtdrop{0%{transform:translateY(-10px) rotate(12deg)}100%{transform:none}}
+  @keyframes rtin{0%{opacity:0}100%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){#sheet .rope .tas,#sheet .rope .rtag{animation:none!important}}
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
   #tpc{position:fixed;left:50%;top:calc(var(--tsat) + 70px);transform:translateX(-50%);z-index:4;border:1.5px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:7px 14px;font:800 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
@@ -1126,7 +1133,7 @@ function ropeEnd(v){   // bottom middle of the ayah number on this page (sheet c
   const b = ws[ws.length - 1].getBoundingClientRect(), base = sheet.getBoundingClientRect();
   return {x: b.left - base.left + b.width / 2, y: b.top - base.top + b.height * 0.82};
 }
-function drawRope(free){
+function drawRope(free, fv){
   const sheet = $("sheet"); if (!sheet || !sheet.querySelector(".ln")) return;
   sheet.querySelectorAll(free ? ".rope" : ".rope,.rtas").forEach(e => e.remove());   // while dragging keep the tassel (it holds the finger)
   const W = sheet.offsetWidth, ax = 22, ay = -8;   // hangs from the top, at the page side (no text there)
@@ -1137,14 +1144,34 @@ function drawRope(free){
   // a soft curve, like a real cord lying on the paper
   const cx = ax + dx / 2 + (dx >= 0 ? -1 : 1) * Math.min(26, len * 0.08), cy = ay + dy / 2 + Math.min(18, len * 0.05);
   const d = `M${ax} ${ay} Q${cx} ${cy} ${e.x} ${e.y}`;
-  const tag = (here && !free) ? AR(x.v.split(":")[1]) : "";
-  const svg = `<svg class="rope${idle ? " idle" : ""}" width="${W}" height="10" aria-hidden="true">
-    <rect x="${ax - 9}" y="${ay - 4}" width="18" height="7" rx="2" fill="#C9A227"/>
-    <path d="${d}" fill="none" stroke="#0B5A42" stroke-width="4.2" stroke-linecap="round" opacity=".92"/>
-    <path d="${d}" fill="none" stroke="#3CC596" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round" opacity=".9"/>
-    <circle cx="${e.x}" cy="${e.y + 2}" r="4.6" fill="#C9A227" stroke="#8A6B12" stroke-width="1"/>
-    <g stroke="#0F6B4F" stroke-width="1.6" stroke-linecap="round"><path d="M${e.x - 3} ${e.y + 6}l-2 13M${e.x} ${e.y + 6}v14M${e.x + 3} ${e.y + 6}l2 13"/></g>
-    ${tag ? `<g transform="translate(${e.x + 10} ${e.y + 4}) rotate(-6)"><rect x="0" y="-9" width="${14 + tag.length * 8}" height="18" rx="2" fill="#FFF8E2" stroke="#C9A227" stroke-width="1"/><text x="${7 + tag.length * 4}" y="5" text-anchor="middle" font-size="12" font-weight="800" fill="#0F6B4F" font-family="system-ui,sans-serif">${tag}</text></g>` : ""}
+  const tv = free ? fv : (here ? x.v : ""), tag = tv ? "آية " + AR(tv.split(":")[1]) : "";   // while dragging, the tag shows the ayah under the tassel
+  // Fancy cord: dark green silk with a gold twist, gold cap at the top, gold tassel at the end,
+  // and a small paper tag (with a gold edge) that shows the ayah number.
+  const tx = e.x, ty = e.y, tw = 14 + tag.length * 6.5;
+  const svg = `<svg class="rope${idle ? " idle" : ""}${free ? "" : " snap"}" width="${W}" height="10" aria-hidden="true">
+    <defs>
+      <linearGradient id="rgGold" x1="0" x2="1"><stop offset="0" stop-color="#8A6B12"/><stop offset=".45" stop-color="#F6DD7A"/><stop offset="1" stop-color="#A9861C"/></linearGradient>
+      <linearGradient id="rgTas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C658"/><stop offset="1" stop-color="#9C7A14"/></linearGradient>
+    </defs>
+    <path d="${d}" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="6" stroke-linecap="round" transform="translate(1.5 2.5)"/>
+    <path d="${d}" fill="none" stroke="#08402F" stroke-width="5.4" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="#1A8A64" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="#E2C25A" stroke-width="1.6" stroke-dasharray="2.5 4.5" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-dasharray="1.5 5.5" stroke-dashoffset="3.5" stroke-linecap="round"/>
+    <rect x="${ax - 11}" y="${ay - 6}" width="22" height="10" rx="3" fill="url(#rgGold)" stroke="#7A5C0E" stroke-width=".8"/>
+    <rect x="${ax - 7}" y="${ay - 3}" width="14" height="1.6" rx=".8" fill="rgba(255,255,255,.55)"/>
+    <g class="tas" style="transform-origin:${tx}px ${ty}px">
+      <circle cx="${tx}" cy="${ty + 1}" r="5.4" fill="url(#rgGold)" stroke="#7A5C0E" stroke-width=".9"/>
+      <circle cx="${tx - 1.6}" cy="${ty - .6}" r="1.6" fill="rgba(255,255,255,.7)"/>
+      <path d="M${tx - 4} ${ty + 6}h8l-1 3h-6z" fill="#8A6B12"/>
+      <path d="M${tx - 5} ${ty + 9}q5 -1.5 10 0l1.8 17q-6.8 2.5 -13.6 0z" fill="url(#rgTas)"/>
+      <g stroke="#7A5C0E" stroke-width=".7" opacity=".7"><path d="M${tx - 3} ${ty + 10}l-1 15M${tx - 1} ${ty + 10}l-.3 16M${tx + 1} ${ty + 10}l.3 16M${tx + 3} ${ty + 10}l1 15"/></g>
+      <path d="M${tx - 5.4} ${ty + 12}h10.8" stroke="#0B5A42" stroke-width="1.6"/>
+    </g>
+    ${tag ? `<g class="rtag" transform="translate(${tx + 12} ${ty + 2}) rotate(-7)">
+      <path d="M0 -10h${tw}v20h-${tw}l-5 -10z" fill="#FFF8E2" stroke="#C9A227" stroke-width="1.2" filter="drop-shadow(0 1px 1.5px rgba(0,0,0,.3))"/>
+      <circle cx="0" cy="0" r="1.6" fill="#C9A227"/>
+      <text x="${4 + tw / 2}" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F6B4F" font-family="system-ui,sans-serif">${tag}</text></g>` : ""}
   </svg>`;
   sheet.insertAdjacentHTML("beforeend", svg);
   if (free) return;
@@ -1160,8 +1187,16 @@ function drawRope(free){
     if (!ropeDrag.moved) return;
     const pt = {x: z.clientX, y: z.clientY - 40}, base = sheet.getBoundingClientRect();   // the tassel is just above the finger
     drag = {c: "g"}; ropeDrag.hit = hoverAt(pt); drag = null;
+    if (!ropeDrag.hit.w) {   // not exactly on a word: take the nearest ayah number (within 60px)
+      let best = null, bd = 60;
+      const seen = new Set();
+      sheet.querySelectorAll("span[data-v]").forEach(sp => seen.add(sp.dataset.v));
+      seen.forEach(v => { const q = ropeEnd(v); if (!q) return; const dd = Math.hypot(q.x - (pt.x - base.left), q.y - (pt.y - base.top)); if (dd < bd) { bd = dd; best = v; } });
+      if (best) { ropeDrag.hit = {w: [...sheet.querySelectorAll(`span[data-v="${best}"]`)].pop(), inPage: true}; sheet.querySelectorAll(".ring.tmp").forEach(q => q.remove()); ringAyah(sheet, best, MC.g[0]); const rr = sheet.querySelectorAll(".ring"); rr[rr.length - 1].classList.add("tmp"); }
+    }
     const w = ropeDrag.hit.w, en = w ? ropeEnd(w.dataset.v) : null;
-    drawRope(en || {x: pt.x - base.left, y: pt.y - base.top});
+    if (w && w.dataset.v !== ropeDrag.lastV) { ropeDrag.lastV = w.dataset.v; buzz(8); }   // small tick on each new ayah
+    drawRope(en || {x: pt.x - base.left, y: pt.y - base.top}, w ? w.dataset.v : "");
   });
   const end = z => {
     if (!ropeDrag) return;
