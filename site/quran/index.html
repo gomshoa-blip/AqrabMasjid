@@ -1028,6 +1028,7 @@ function markBtn(){
   document.querySelectorAll("#tray .rb").forEach(el => el.classList.toggle("used", !!m[el.dataset.c]));
 }
 // ---- Auto scroll: a gold line goes down the page line by line, then the next page ----
+// 22 Dec 2026: not together with the recitation (it already follows the ayahs): playing stops the auto scroll
 const AS_SEC = [14, 12, 10, 8.5, 7, 6, 5, 4, 3.2, 2.5];
 let AS = {on: false, lv: +store.get("qaslv", "5") || 5, i: 0, p: 0, t: null};
 function asUI(){
@@ -1066,7 +1067,7 @@ function asTick(){
 function asStart(){ AS.on = true; AS.p = page; AS.i = 0; $("aspill").classList.remove("up"); asUI(); asDraw(); asTick(); keepAwake(true); hideChrome(); }
 function asStop(){ AS.on = false; clearTimeout(AS.t); asDraw(); asUI(); if (!active) keepAwake(false); }
 $("asGo").onclick = () => { asStop(); toast("⏸ توقف التمرير"); };
-$("bAuto").onclick = e => { e.stopPropagation(); if (AS.on) { asStop(); return; } asStart(); toast("⏬ بدأ التمرير التلقائي"); };
+$("bAuto").onclick = e => { e.stopPropagation(); if (AS.on) { asStop(); return; } if (active) { toast("التلاوة تعمل وتتبع الآيات. أوقفها أولًا لبدء التمرير"); return; } asStart(); toast("⏬ بدأ التمرير التلقائي"); };
 $("asSlow").onclick = () => { AS.lv = Math.max(1, AS.lv - 1); store.set("qaslv", AS.lv); asUI(); if (AS.on) asTick(); };
 $("asFast").onclick = () => { AS.lv = Math.min(10, AS.lv + 1); store.set("qaslv", AS.lv); asUI(); if (AS.on) asTick(); };
 asUI();
@@ -1840,7 +1841,7 @@ function natPlan(v, bas){
 let natGen = 0, natI = -1, natK = 0;
 function natPlay(v){
   const sur = surahMode(), s = +v.split(":")[0], src = sur ? reciter.slice(6) + p3(s) + ".mp3" : urlV(v);
-  active = true; $("abar").hidden = false;
+  active = true; if (AS.on) asStop(); $("abar").hidden = false;
   if (sur && player.getAttribute("src") === src) player.play();   // the same surah: go on
   else {
     cur = sur ? s + ":1" : v; basmala = !sur && v.endsWith(":1") && s !== 1 && s !== 9;
@@ -1861,7 +1862,7 @@ window.rcNative = o => {
     if (active || !RECITERS.some(r => r[0] === o.rid)) return;
     reciter = o.rid; natGen = o.gen; natI = -1;
     try { const u = JSON.parse(o.ui); if (u.rep) rep = u.rep; sleep = u.sleep || null; } catch(_){}
-    active = true; $("abar").hidden = false; keepAwake(true);
+    active = true; if (AS.on) asStop(); $("abar").hidden = false; keepAwake(true);
   }
   if (o.gen !== natGen || !active) return;
   if (o.st === "end") {
@@ -1899,13 +1900,13 @@ function playAyah(v){
   if (surahMode()) {
     // One file per surah: play the surah of this ayah (keep playing if it is the same surah)
     const s = +v.split(":")[0], url = reciter.slice(6) + p3(s) + ".mp3";
-    active = true; $("abar").hidden = false; basmala = false;
+    active = true; if (AS.on) asStop(); $("abar").hidden = false; basmala = false;
     if (player.getAttribute("src") !== url) { cur = s + ":1"; player.src = url; }
     player.play().catch(() => { toast("اضغط ▶ للتشغيل"); barInfo(); });
     showPlaying(); barInfo(); keepAwake(true); media();
     return;
   }
-  cur = v; active = true; $("abar").hidden = false;
+  cur = v; active = true; if (AS.on) asStop(); $("abar").hidden = false;
   const [s, a] = v.split(":").map(Number);
   // Basmala before the first ayah of each surah (not Al-Fatiha, it is ayah 1; not At-Tawbah)
   basmala = a === 1 && s !== 1 && s !== 9;
