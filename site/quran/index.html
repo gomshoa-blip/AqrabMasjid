@@ -2905,7 +2905,8 @@ function topicShade(){
 function topicBtn(){ $("bTopic").textContent = "📑 التقسيم الموضوعي: " + (tpcOn ? "تظليل المواضيع وعناوينها" : "مخفي"); }
 async function showTopic(force){
   const b = $("tpc");
-  if (!tpcOn) { b.hidden = true; return; }
+  // 21 Dec 2026: no topic titles over the page (they covered the ayahs). Shading stays; titles are in the topics list.
+  b.hidden = true; return;
   if (!await loadTopics()) return;
   if (showTopic.p === page && !force) return; showTopic.p = page;
   const n = curTopic(); if (n < 0) return;
