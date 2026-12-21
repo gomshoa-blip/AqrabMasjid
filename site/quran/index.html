@@ -1287,7 +1287,7 @@ function fillMarks(el){
                : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط مطولًا على الآية</small></span>`) + `</div>`;
   }).join("") + (hist().length ? `<div class="hh">🕘 آخر 5 مواضع قراءة</div>` + hist().map((x, i) =>
       `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
-    `<div class="empty">اضغط مطولًا على أي آية فتُحفظ فورًا كآخر موضع قراءة (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة من نفس النافذة.</div>` +
+    `<div class="empty">اضغط مطولًا على أي آية فتُحفظ فورًا كآخر موضع قراءة (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط مرتين على الآية.</div>` +
     `<section class="mc"><div class="mt"><i></i>وردي وإنجازي</div>` +
     `<button class="tg" data-mx="wird">📊 الورد اليومي والإحصائيات</button>` +
     `<button class="tg" data-mx="bell">⏰ تنبيه الورد اليومي ${store.get("qwr", "0") === "1" ? "(مفعّل " + store.get("qwrt", "20:00") + ")" : "(متوقف)"}</button>` +
@@ -2111,14 +2111,16 @@ function hideChrome(){
   if (!$("list").hidden || !$("opts").hidden || !$("ask").hidden || !$("amenu").hidden || !$("tafs").hidden || !$("repd").hidden || !$("wird").hidden || !$("notew").hidden || !$("notes").hidden || !$("tjw").hidden || !$("tjh").hidden) { calmT = setTimeout(hideChrome, 3000); return; }
   document.body.classList.add("calm");
 }
-let tapX = 0, tapY = 0, tapAt = 0;
+let tapX = 0, tapY = 0, tapAt = 0; let lastTapV = "", lastTapT = 0;
 $("view").addEventListener("touchstart", e => { if (e.touches.length === 1) { tapX = e.touches[0].clientX; tapY = e.touches[0].clientY; tapAt = Date.now(); } }, {passive:true});
 $("view").addEventListener("click", e => {
   if (marking || active) { showChrome(); return; }   // reciting: the tap plays from the ayah (above)
   if (Date.now() - tapAt > 550 && tapAt) return;       // long press (bookmark) is not a tap
   const w = e.target.closest("span[data-v]");
   if (memoOn && w) { memoReveal(w.dataset.v); showChrome(); return; }   // bars come back too (19 Dec)
-  // the ayah panel opens only with a long press
+  // the ayah panel opens with a double tap on the ayah (21 Dec 2026: long press only puts the reading mark)
+  if (w && w.dataset.v === lastTapV && Date.now() - lastTapT < 350) { lastTapV = ""; ayahMenu(w.dataset.v); return; }
+  lastTapV = w ? w.dataset.v : ""; lastTapT = Date.now();
   if (document.body.classList.contains("calm")) showChrome(); else { clearTimeout(calmT); hideChrome(); }
 });
 $("nav").addEventListener("click", showChrome);
@@ -2172,7 +2174,7 @@ function quickMark(v){
   const p = page, old = allMarks().g;
   if (!(old && old.p === p && (old.v || "") === v)) { stampNew = true; setMark("g", {p, v, t: Date.now()}); buzz(40); $("gomark").hidden = true; showMarks(); }
   toast("🟢 ثُبّت آخر موضع قراءة: " + ayaName(v));
-  ayahMenu(v);
+  // 21 Dec 2026: long press only puts the mark; the ayah panel opens with a double tap on the ayah
 }
 function amClose(){ $("amenu").hidden = true; clearSel(); }
 $("amX").onclick = () => { amClose(); showChrome(); };
@@ -2738,7 +2740,7 @@ $("thOn").onclick = () => { $("tjh").hidden = true; if (!tjOn) tjToggle(); };
 function notesList(){
   const n = notesAll(), ks = Object.keys(n).sort((a, b) => vNum(a) - vNum(b));
   $("nlBody").innerHTML = ks.length ? ks.map(v => `<button class="nl" data-v="${v}"><b>${esc(ayaName(v))}</b><br>${esc(n[v].t.slice(0, 160))}</button>`).join("")
-    : '<div class="empty">لا توجد ملاحظات بعد.<br>اضغط مطولًا على أي آية ثم اختر «📝 ملاحظتي».</div>';
+    : '<div class="empty">لا توجد ملاحظات بعد.<br>اضغط مرتين على أي آية ثم اختر «📝 ملاحظتي».</div>';
   $("notes").hidden = false;
 }
 $("bNotes").onclick = () => { $("opts").hidden = true; notesList(); };
