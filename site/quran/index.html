@@ -26,7 +26,8 @@
   .top b{font-weight:800;color:var(--green);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .top .ttl{display:flex;flex-direction:column;gap:4px;min-width:0;line-height:1.35;padding-inline-start:6px}
   .top .ttl>span{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .top #juz{white-space:nowrap}
+  .top #juz{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top #pno2{flex:none}
   .top .sp{flex:1;min-width:4px}
   .top button{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid var(--line);background:var(--btn);color:var(--btnt);padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
   .top button svg{width:24px;height:24px}
@@ -1136,14 +1137,16 @@ function ropeEnd(v){   // bottom middle of the ayah number on this page (sheet c
 function drawRope(free, fv){
   const sheet = $("sheet"); if (!sheet || !sheet.querySelector(".ln")) return;
   sheet.querySelectorAll(free ? ".rope" : ".rope,.rtas").forEach(e => e.remove());   // while dragging keep the tassel (it holds the finger)
-  const W = sheet.offsetWidth, ax = 22, ay = -8;   // hangs from the top, at the page side (no text there)
+  const W = sheet.offsetWidth, ax = 11, ay = -8;   // hangs from the top, at the page side (no text there)
   const x = allMarks().g, here = !!(x && x.p === page && x.v);
   let e = free || (here ? ropeEnd(x.v) : null), idle = !free && !e;
   if (!e) e = {x: ax, y: 128};
   const dx = e.x - ax, dy = e.y - ay, len = Math.hypot(dx, dy);
   // a soft curve, like a real cord lying on the paper
-  const cx = ax + dx / 2 + (dx >= 0 ? -1 : 1) * Math.min(26, len * 0.08), cy = ay + dy / 2 + Math.min(18, len * 0.05);
-  const d = `M${ax} ${ay} Q${cx} ${cy} ${e.x} ${e.y}`;
+  // 21 Dec 2026: down the side margin, then along the gap under the line to the ayah number, so no words are covered
+  const gy = e.y + 4, r = Math.min(10, Math.abs(e.x - ax) / 2, Math.max(0, gy - ay) / 2);
+  const d = Math.abs(e.x - ax) < 4 ? `M${ax} ${ay} L${e.x} ${e.y}`
+    : `M${ax} ${ay} V${gy - r} Q${ax} ${gy} ${ax + r} ${gy} H${e.x - r} Q${e.x} ${gy} ${e.x} ${e.y}`;
   const tv = free ? fv : (here ? x.v : ""), tag = tv ? "آية " + AR(tv.split(":")[1]) : "";   // while dragging, the tag shows the ayah under the tassel
   // Fancy cord: dark green silk with a gold twist, gold cap at the top, gold tassel at the end,
   // and a small paper tag (with a gold edge) that shows the ayah number.
@@ -1168,10 +1171,15 @@ function drawRope(free, fv){
       <g stroke="#7A5C0E" stroke-width=".7" opacity=".7"><path d="M${tx - 3} ${ty + 10}l-1 15M${tx - 1} ${ty + 10}l-.3 16M${tx + 1} ${ty + 10}l.3 16M${tx + 3} ${ty + 10}l1 15"/></g>
       <path d="M${tx - 5.4} ${ty + 12}h10.8" stroke="#0B5A42" stroke-width="1.6"/>
     </g>
-    ${tag ? `<g class="rtag" transform="translate(${tx + 12} ${ty + 2}) rotate(-7)">
+    ${tag ? (tx - tw - 16 > ax + 6
+      // the tag lies on the rope, in the gap under the line, left of the tassel (pointing to it)
+      ? `<g class="rtag" transform="translate(${tx - 9} ${e.y + 4})">
+      <path d="M0 0l-5 -9h-${tw}v18h${tw}z" fill="#FFF8E2" stroke="#C9A227" stroke-width="1.2" filter="drop-shadow(0 1px 1.5px rgba(0,0,0,.3))"/>
+      <text x="${-5 - tw / 2}" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F6B4F" font-family="system-ui,sans-serif">${tag}</text></g>`
+      : `<g class="rtag" transform="translate(${tx + 12} ${ty + 2}) rotate(-7)">
       <path d="M0 -10h${tw}v20h-${tw}l-5 -10z" fill="#FFF8E2" stroke="#C9A227" stroke-width="1.2" filter="drop-shadow(0 1px 1.5px rgba(0,0,0,.3))"/>
       <circle cx="0" cy="0" r="1.6" fill="#C9A227"/>
-      <text x="${4 + tw / 2}" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F6B4F" font-family="system-ui,sans-serif">${tag}</text></g>` : ""}
+      <text x="${4 + tw / 2}" y="4.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F6B4F" font-family="system-ui,sans-serif">${tag}</text></g>`) : ""}
   </svg>`;
   sheet.insertAdjacentHTML("beforeend", svg);
   if (free) return;
