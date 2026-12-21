@@ -27,7 +27,16 @@ class BaqiyatActivity : Activity() {
     private var sr: SpeechRecognizer? = null
     private var on = false
         set(v) { field = v; micOn = v }
-    companion object { @Volatile var micOn = false; private set }
+    companion object {
+        @Volatile var micOn = false; private set
+        /** 22 Dec 2026: the floating mic on the main screen stops the counting and closes this page. */
+        var closer: (() -> Unit)? = null
+    }
+    /** Mic on: leave the page open behind the main screen, so it keeps counting (floating mic there brings it back). */
+    private fun leave() {
+        if (on) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        else finish()
+    }
     private var lang = "ar-SA"
     // Mic restarts after each silence and the phone plays a "beep" each time — mute it while the mic is on
     private val h = Handler(Looper.getMainLooper())
@@ -40,6 +49,7 @@ class BaqiyatActivity : Activity() {
         // Keep the screen on while the counter is open
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         BaqiyatService.onStop = { runOnUiThread { if (on) { end(); js("spState", "stopped") } } }
+        closer = { if (on) { end(); js("spState", "stopped") }; finish() }
         web = WebView(this)
         web.setBackgroundColor(Color.parseColor("#F7F1E3"))
         web.settings.javaScriptEnabled = true
@@ -54,7 +64,7 @@ class BaqiyatActivity : Activity() {
     inner class Bridge {
         @JavascriptInterface fun start(l: String?) { runOnUiThread { lang = l ?: "ar-SA"; begin() } }
         @JavascriptInterface fun stop() { runOnUiThread { end() } }
-        @JavascriptInterface fun close() { runOnUiThread { finish() } }
+        @JavascriptInterface fun close() { runOnUiThread { leave() } }
         /** Page tells the count; shown in the notification while the mic is on. */
         @JavascriptInterface fun count(total: Int, line: String?) { runOnUiThread { if (on) BaqiyatService.update(this@BaqiyatActivity, total, line ?: "") } }
     }
@@ -185,8 +195,8 @@ class BaqiyatActivity : Activity() {
     // Screen off / app in background: the mic keeps counting (foreground service + notification with the count)
     override fun onPause() { super.onPause(); visible = false; if (on && canFeed()) h.postDelayed({ if (on && !visible && feed == null) listen() }, 300) }
     override fun onResume() { super.onResume(); val was = visible; visible = true; if (!was && on && feed != null) h.post { listen() } }
-    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
-    override fun onDestroy() { BaqiyatService.onStop = null; end(); web.destroy(); super.onDestroy() }
+    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else if (on) leave() else super.onBackPressed() }
+    override fun onDestroy() { BaqiyatService.onStop = null; if (closer != null) closer = null; end(); web.destroy(); super.onDestroy() }
 }
 
 /** Turns the mic "beep" off while the dhikr mic is on. The muted sounds are saved on the phone, so they always

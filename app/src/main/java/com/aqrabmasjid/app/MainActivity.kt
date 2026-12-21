@@ -417,7 +417,55 @@ class MainActivity : Activity() {
         override fun run() { try { qMiniShow() } catch (_: Exception) {}; handler.postDelayed(this, 1000) }
     }
 
+    // ===== 22 Dec 2026: الباقيات mic still counting: a floating mic (tap = back to it, ✕ = stop) =====
+    private var bqMic: LinearLayout? = null
+    private fun bqMicShow() {
+        if (!BaqiyatActivity.micOn) { bqMic?.visibility = View.GONE; return }
+        val v = bqMic ?: bqMicBuild()
+        v.visibility = View.VISIBLE
+        val nav = androidx.core.view.ViewCompat.getRootWindowInsets(v)
+            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
+        val above = if (qMini?.visibility == View.VISIBLE) (qMini?.height ?: 0) + dp(12) else 0
+        (v.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let {
+            val want = nav + dp(16) + above
+            if (it.bottomMargin != want) { it.bottomMargin = want; v.layoutParams = it }
+        }
+    }
+    private fun bqMicBuild(): LinearLayout {
+        val gold = Color.parseColor("#C9A227")
+        val open = View.OnClickListener {
+            startActivity(Intent(this, BaqiyatActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; elevation = dp(12).toFloat() }
+        val frame = android.widget.FrameLayout(this)
+        val mic = TextView(this).apply {
+            text = "🎤"; textSize = 30f; gravity = Gravity.CENTER
+            background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#0F4A35")); setStroke(dp(3), gold) }
+            contentDescription = L.t("فتح الباقيات الصالحات", "Open Al-Baqiyat"); setOnClickListener(open)
+        }
+        val x = TextView(this).apply {
+            text = "✕"; textSize = 15f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
+            background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#B3261E")); setStroke(dp(2), Color.WHITE) }
+            contentDescription = L.t("إيقاف المايك", "Stop the mic")
+            setOnClickListener { BaqiyatActivity.closer?.invoke(); bqMic?.visibility = View.GONE }
+        }
+        frame.addView(mic, android.widget.FrameLayout.LayoutParams(dp(72), dp(72)).apply { setMargins(dp(6), dp(6), dp(6), 0) })
+        frame.addView(x, android.widget.FrameLayout.LayoutParams(dp(30), dp(30), Gravity.TOP or Gravity.END))
+        val lbl = TextView(this).apply {
+            text = L.t("الباقيات · يعدّ الآن", "Dhikr · counting"); textSize = 12f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.parseColor("#0B3D2E")); cornerRadius = dp(999).toFloat(); setStroke(dp(1), gold) }
+            setPadding(dp(10), dp(3), dp(10), dp(3)); setOnClickListener(open)
+        }
+        col.addView(frame); col.addView(lbl)
+        val lp = android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START)
+        lp.setMargins(dp(16), 0, dp(16), dp(16))
+        findViewById<ViewGroup>(android.R.id.content).addView(col, lp)
+        bqMic = col
+        return col
+    }
+
     private fun qMiniShow() {
+        try { bqMicShow() } catch (_: Exception) {}
         val n = ReciteService.now()
         if (n == null) { qMini?.visibility = View.GONE; return }
         val bar = qMini ?: qMiniBuild()
