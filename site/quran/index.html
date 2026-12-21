@@ -147,8 +147,12 @@
   /* Bookmark ribbon hanging on a marked page */
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
-  #tpc{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:4;border:1.5px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:7px 14px;font:800 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
+  #tpc{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:4;border:1.5px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:7px 14px;font:800 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92vw;width:max-content;box-sizing:border-box;line-height:1.55;text-align:center;transition:opacity .4s}
+  #tpc.many{border-radius:16px}
   #tpc.out{opacity:0;pointer-events:none}
+  /* Topic shading: every second topic has a soft color behind its ayahs, edge to edge */
+  :root{--tps:#EFE3CF} html[data-theme=green]{--tps:#D3E8DA} html[data-theme=dark]{--tps:#25302A}
+  :is(#sheet,.scopy) .tsh{position:absolute;z-index:0;background:var(--tps);pointer-events:none}
   #slist .tps{font-weight:800;color:var(--gold);padding:10px 12px 4px}
   #gomark{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);z-index:5;border:2px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:11px 18px;font:800 16px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   #gomark[hidden]{display:none}
@@ -648,7 +652,7 @@
   <div id="qh"></div>
 </div>
   <div id="slist"></div>
-  <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)<br>التقسيم الموضوعي: حدود المقاطع من بيانات Tanzil (الركوعات)، والعناوين مختصرة للتيسير وليست تفسيرًا</div>
+  <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)<br>التقسيم الموضوعي: حدود المقاطع من بيانات QUL (Tarteel) وTanzil، والعناوين مختصرة للتيسير وليست تفسيرًا</div>
 </div>
 
 <script src="/offline.js"></script>
@@ -892,6 +896,7 @@ function layout(keep){
     }
   });
   sheet.innerHTML = html;
+  topicShade();
   showMarks();
   try { sideMarks(); } catch(_){}
   if (keep) {
@@ -2079,7 +2084,7 @@ let menuV = null;
 function ayahMenu(v){
   menuV = v; clearTimeout(calmT);
   const [s, a] = v.split(":");
-  $("amT").textContent = D.s[s-1][0] + ": " + AR(a);
+  $("amT").textContent = D.s[s-1][0] + ": " + AR(a) + (tpcOn && topicOf(v) >= 0 ? " · " + TPC[topicOf(v)][2] : "");
   const m = allMarks();
   ["g", "b"].forEach(c => { const x = m[c]; $("amS" + c).textContent = x && x.p ? (x.v === v ? "✓ هنا الآن" : "الآن في: " + markName(x) + " – اضغط لنقله هنا") : "اضغط لوضعه هنا"; });
   clearSel(); colorAyah($("sheet"), v, "sel");
@@ -2618,7 +2623,7 @@ $("bHide").onclick = () => $("bMemo").onclick();   // same switch, on the main b
 
 if (MUS === "i") { $("bTjO").hidden = true; }
 $("bTjO").onclick = tjToggle; $("bTjL").onclick = tjLegend; tjBtn();
-$("bTopic").onclick = () => { tpcOn = !tpcOn; store.set("qtopic", tpcOn ? "1" : "0"); topicBtn(); showTopic(true); };
+$("bTopic").onclick = () => { tpcOn = !tpcOn; store.set("qtopic", tpcOn ? "1" : "0"); topicBtn(); topicShade(); showTopic(true); };
 $("tpc").onclick = () => { tab = "t"; fillList(); drawQh(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
 topicBtn();
 $("bFlip").onclick = () => { flipMode = {slide: "vert", vert: "flip", flip: "slide"}[flipMode] || "slide"; store.set("qflip", flipMode); flipBtn(); };
@@ -2768,7 +2773,7 @@ if (store.get("qwr", "0") === "1") wirdNative();   // keep the phone's reminder 
 // ================= Downloads: read and listen without internet =================
 // Mushaf data files: internet first (8 seconds), then the copy on the phone
 // ---- Thematic division (التقسيم الموضوعي), 21 Dec 2026 ----
-// topics.json = [surah, first ayah, title]: the 556 natural sections (Tanzil ruku list), short titles to help the reader.
+// topics.json = [surah, first ayah, title]: 1050 short passages (limits: Tarteel QUL ayah themes + Tanzil rukus), short titles to help the reader.
 async function loadTopics(){ if (!TPC) { try { TPC = await fileJSON("topics.json"); } catch(_){} } return TPC; }
 // Index of the topic the reader is in: the last one that starts on this page or before it
 function curTopic(){
@@ -2776,15 +2781,48 @@ function curTopic(){
   let n = -1; for (let i = 0; i < TPC.length; i++) { if (pageOfV(TPC[i][0] + ":" + TPC[i][1]) <= page) n = i; else break; }
   return n;
 }
-function topicBtn(){ $("bTopic").textContent = "📑 التقسيم الموضوعي: " + (tpcOn ? "يظهر عند تغيير الصفحة" : "مخفي"); }
+// Topic of ayah "s:a" (index in TPC): the last topic that starts at this ayah or before it
+function topicOf(v){
+  if (!TPC) return -1;
+  const [s, a] = v.split(":").map(Number); let lo = 0, hi = TPC.length - 1, n = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (TPC[m][0] < s || (TPC[m][0] === s && TPC[m][1] <= a)) { n = m; lo = m + 1; } else hi = m - 1; }
+  return n;
+}
+// Shade every second topic on the page, so the reader sees where each topic starts and ends
+function topicShade(){
+  const sheet = $("sheet"); if (!sheet) return;
+  sheet.querySelectorAll(".tsh").forEach(e => e.remove());
+  if (!tpcOn || !D) return;
+  if (!TPC) { loadTopics().then(() => TPC && topicShade()); return; }
+  const base = sheet.getBoundingClientRect(), E = 20, L = -E, R = base.width + E, out = [];   // E = the room beside the page
+  sheet.querySelectorAll(".ln").forEach(ln => {
+    const ws = [...ln.querySelectorAll("span[data-v]")]; if (!ws.length) return;
+    const b0 = ln.getBoundingClientRect(), top = b0.top - base.top, h = b0.height;
+    // Right to left: a new part starts where the topic changes, in the middle of the space between the two words
+    let on = topicOf(ws[0].dataset.v) % 2 === 0, right = R;
+    const add = (l, r) => out.push(`<div class="tsh" style="left:${l}px;width:${r - l}px;top:${top}px;height:${h + .6}px"></div>`);
+    for (let i = 1; i < ws.length; i++) {
+      if (ws[i].dataset.v === ws[i-1].dataset.v) continue;
+      const o = topicOf(ws[i].dataset.v) % 2 === 0; if (o === on) continue;
+      const x = (ws[i-1].getBoundingClientRect().left + ws[i].getBoundingClientRect().right) / 2 - base.left;
+      if (on) add(x, right);
+      right = x; on = o;
+    }
+    if (on) add(L, right);
+  });
+  sheet.insertAdjacentHTML("afterbegin", out.join(""));
+}
+function topicBtn(){ $("bTopic").textContent = "📑 التقسيم الموضوعي: " + (tpcOn ? "تظليل المواضيع وعناوينها" : "مخفي"); }
 async function showTopic(force){
   const b = $("tpc");
   if (!tpcOn) { b.hidden = true; return; }
   if (!await loadTopics()) return;
   if (showTopic.p === page && !force) return; showTopic.p = page;
   const n = curTopic(); if (n < 0) return;
-  const starts = TPC.filter(x => pageOfV(x[0] + ":" + x[1]) === page);
-  b.textContent = "📑 " + (starts.length ? starts.map(x => x[2]).join(" · ") : TPC[n][2]);
+  // All the topics on this page, one per line (long lists: the first 4)
+  const vs = [...new Set(D.p[page-1][4].flatMap(l => (l || []).map(x => topicOf(x[1]))))].filter(i => i >= 0), t = (vs.length ? vs : [n]).map(i => TPC[i][2]);
+  b.innerHTML = "📑 " + t.slice(0, 4).map(esc).join("<br>") + (t.length > 4 ? "<br>…" : "");
+  b.classList.toggle("many", t.length > 1);
   b.hidden = false; requestAnimationFrame(() => b.classList.remove("out"));
   clearTimeout(showTopic.t); showTopic.t = setTimeout(() => b.classList.add("out"), 5000);
 }
