@@ -1,0 +1,12 @@
+name: Shots
+options: {bundleIdPrefix: com.shots, deploymentTarget: {iOS: "17.0"}}
+packages:
+  Adhan: {url: "https://github.com/batoulapps/adhan-swift", from: "1.0.0"}
+targets:
+  Shots:
+    type: application
+    platform: iOS
+    sources: [main.swift, W, ../Shared, ../AqrabMasjid/PrayerCalc.swift, ../AqrabMasjid/Prefs.swift, ../AqrabMasjid/MosqueRepo.swift, ../AqrabMasjid/Config.swift, ../AqrabMasjid/Tajawal-Bold.ttf]
+    dependencies: [{package: Adhan}]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: com.shots.app, SWIFT_VERSION: "5.0", TARGETED_DEVICE_FAMILY: "1"}}
+    info: {path: Info.plist, properties: {UIAppFonts: [Tajawal-Bold.ttf], UILaunchScreen: {}}}
