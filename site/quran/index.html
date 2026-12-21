@@ -38,7 +38,7 @@
   @media (max-width:360px){.top button,.top a{width:38px;height:38px}}
   /* Phone turned sideways: thinner bars, more room for the text */
   @media (max-height:500px){
-    .top{height:calc(var(--tsat) + 48px)}.top .ttl{gap:1px}.top button,.top a{width:38px;height:38px;font-size:18px}
+    .top{height:calc(var(--tsat) + 48px)}.top .ttl{gap:1px}#tray{top:calc(var(--tsat) + 46px)}#tray .rb{height:54px}.top button,.top a{width:38px;height:38px;font-size:18px}
     html #nav{height:calc(env(safe-area-inset-bottom) + 52px);padding-top:5px;padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
     html #nav button{font-size:18px}
   }
@@ -50,16 +50,19 @@
   #nav button small{font-size:13px;font-weight:800;white-space:nowrap;color:var(--green)}
   #nav #bPrev,#nav #bNext{background:var(--btn)}
   #nav button.on{background:var(--gold)}#nav button.on small{color:#fff}
-  /* Bookmark tray: three ribbons in the top corner, ready to be dragged */
-  #tray{position:fixed;top:calc(var(--tsat) + 58px);left:calc(env(safe-area-inset-left) + 8px);z-index:4;display:flex;gap:4px;touch-action:none}
-  /* Each ribbon is thin and short (like the silk ribbon of a paper mushaf); the touch area is wider than what you see */
-  #tray .rb{width:24px;height:34px;position:relative;cursor:grab;touch-action:none}
-  #tray div.rb i{left:7px;right:7px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
-  #tray .rb i{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
-  #tray .rb[data-c=r] i{background:#C0392B}#tray .rb[data-c=g] i{background:#1E9A72}#tray .rb[data-c=b] i{background:#2F6FD6}
-  #tray .rb.used{opacity:.35;height:20px}
-  #tray .rb.drag{opacity:.15}
-  #ghost{position:fixed;left:0;top:0;width:16px;height:44px;z-index:20;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+  /* 21 Dec 2026: hanging bookmark ribbons, like the silk ribbon of a paper mushaf.
+     They hang from the top bar; drag one onto the end of an ayah and it stays there. */
+  #tray{position:fixed;top:calc(var(--tsat) + 64px);left:calc(env(safe-area-inset-left) + 14px);z-index:4;display:flex;gap:8px;touch-action:none}
+  #tray .rb{width:30px;height:70px;position:relative;cursor:grab;touch-action:none;transform-origin:50% 0;animation:rbsw 3.2s ease-in-out infinite}
+  #tray .rb+.rb{animation-delay:-1.6s}
+  @keyframes rbsw{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  #tray .rb i{position:absolute;top:0;bottom:0;left:8px;right:8px;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+  #tray .rb i::after{content:"";position:absolute;top:0;bottom:8px;left:3px;right:3px;border-left:1px dashed rgba(255,255,255,.55);border-right:1px dashed rgba(255,255,255,.55)}
+  #tray .rb[data-c=g] i{background:linear-gradient(90deg,#14805F,#27B386 50%,#14805F)}
+  #tray .rb[data-c=b] i{background:linear-gradient(90deg,#2558B0,#4A86E8 50%,#2558B0)}
+  #tray .rb.used{height:40px;opacity:.6}
+  #tray .rb.drag{opacity:.15;animation:none}
+  #ghost{position:fixed;left:0;top:0;width:16px;height:52px;z-index:20;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
   #ghost[hidden]{display:none}
   #ghost svg{width:100%;height:100%}
   :is(#sheet,.scopy) .ring{position:absolute;z-index:2;border:3px solid;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
@@ -513,6 +516,7 @@
   <button id="bDay" aria-label="لون الصفحة"></button>
   <a href="/" aria-label="رجوع"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></a>
 </div>
+<div id="tray" aria-label="الفواصل"><div class="rb" data-c="g" role="button" aria-label="فاصل التلاوة: اسحبه إلى آخر الآية"><i></i></div><div class="rb" data-c="b" role="button" aria-label="فاصل الختمة: اسحبه إلى آخر الآية"><i></i></div></div>
 <div id="ghost" hidden><svg viewBox="0 0 30 80" aria-hidden="true"><path d="M0 0h30v80l-15-14L0 80z"/></svg></div>
 <!-- Small window for questions (move bookmark? / which bookmark?) -->
 <div id="ask" hidden><div class="card"><div id="askT"></div><div id="askB"></div></div></div>
