@@ -157,14 +157,15 @@
   html[data-theme=dark] #bind .spine{filter:brightness(0) opacity(.9)}
   
   /* Bookmark ribbon hanging on a marked page */
-  /* 21 Dec 2026: reading mark (long press on an ayah) — golden Islamic star turning around the ayah number */
-  #sheet .stamp{position:absolute;z-index:0;pointer-events:none;filter:drop-shadow(0 0 3px rgba(226,182,52,.6))}
-  #sheet .stamp svg{width:100%;height:100%;display:block;overflow:visible}
-  #sheet .stamp .spin{transform-origin:50px 50px;animation:stspin 14s linear infinite}
-  @keyframes stspin{to{transform:rotate(360deg)}}
-  #sheet .stamp.new{animation:stmp .5s cubic-bezier(.3,1.5,.5,1)}
-  @keyframes stmp{0%{transform:scale(2.2) rotate(-60deg);opacity:0}100%{transform:none;opacity:1}}
-  @media (prefers-reduced-motion:reduce){#sheet .stamp .spin{animation:none}}
+  /* 21 Dec 2026: reading mark (long press on an ayah) — the app icon pops up on the ayah number, then flips to show the number */
+  #sheet .stamp{position:absolute;z-index:3;pointer-events:none;perspective:300px}
+  #sheet .stamp .flip{width:100%;height:100%;animation:stflip 6s ease-in-out infinite;backface-visibility:hidden;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+  #sheet .stamp svg{width:100%;height:100%;display:block}
+  /* icon 1 s → flips away (the ayah number shows) → pops up again */
+  @keyframes stflip{0%{transform:rotateY(0) scale(1);opacity:1}17%{transform:rotateY(0) scale(1);opacity:1}25%{transform:rotateY(90deg) scale(.9);opacity:0}90%{transform:scale(.3);opacity:0}96%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+  #sheet .stamp.new .flip{animation:stpop .35s cubic-bezier(.3,1.6,.5,1),stflip 6s ease-in-out .35s infinite}
+  @keyframes stpop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion:reduce){#sheet .stamp .flip{animation:stflip 6s steps(1) infinite}}
   .scopy .stamp{display:none!important}
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
@@ -1130,19 +1131,17 @@ function drawRope(){   // (name kept) draws the reading stamp of this page
   const x = allMarks().g; if (!x || x.p !== page || !x.v) return;
   const ws = sheet.querySelectorAll(`span[data-v="${x.v}"]`); if (!ws.length) return;
   const b = ws[ws.length - 1].getBoundingClientRect(), base = sheet.getBoundingClientRect();
-  // 21 Dec 2026: a golden Islamic star (two crossed squares, like ۞) turning slowly around the ayah number;
-  // its middle is open, so the ayah number of the mushaf stays as it is
-  const S = Math.round(Math.max(b.width, Math.min(b.height, b.width * 1.3)) * 1.75);
+  // 21 Dec 2026: the app icon pops up on the ayah number for 1 second, then flips away to show the number,
+  // and comes back every few seconds — so the reader finds the place, and the number stays readable
+  const S = Math.round(Math.max(b.width, Math.min(b.height, b.width * 1.2)) * 1.25);
   const cx = b.left - base.left + b.width / 2, cy = b.top - base.top + b.height / 2;
   const d = document.createElement("div");
   d.className = "stamp" + (stampNew ? " new" : ""); stampNew = false;
   d.style.cssText = `left:${cx - S / 2}px;top:${cy - S / 2}px;width:${S}px;height:${S}px`;
-  const sq = (r, w, op) => `<g fill="none" stroke="url(#stG)" stroke-width="${w}" stroke-linejoin="round" opacity="${op}"><rect x="${50 - r}" y="${50 - r}" width="${2 * r}" height="${2 * r}" rx="2"/><rect x="${50 - r}" y="${50 - r}" width="${2 * r}" height="${2 * r}" rx="2" transform="rotate(45 50 50)"/></g>`;
-  d.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <defs><linearGradient id="stG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D36B"/><stop offset=".3" stop-color="#B8860B"/><stop offset=".55" stop-color="#F0CB55"/><stop offset=".8" stop-color="#8F6A10"/><stop offset="1" stop-color="#E9C24A"/></linearGradient></defs>
-    <g class="spin">${sq(34, 5, 1)}${sq(28.5, 1.6, .85)}
-      <g fill="url(#stG)">${[0,45,90,135,180,225,270,315].map(a => `<circle cx="50" cy="${50 - 46}" r="2.6" transform="rotate(${a + 22.5} 50 50)"/>`).join("")}</g></g>
-  </svg>`;
+  d.innerHTML = `<div class="flip"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#0F6B4F"/>
+    <path fill="#fff" stroke="#C9A227" stroke-width="3.5" stroke-linejoin="round" d="M54 9c-18 0-32 14-32 32 0 23 32 58 32 58s32-35 32-58c0-18-14-32-32-32z"/>
+    <g fill="#0F6B4F"><path d="M33 63h42v-5.5H33z"/><path d="M38 58h32V44.5H38z"/><path d="M38 45c0-9 8-14 16-18 8 4 16 9 16 18z"/><path d="M53 27h2v-8h-2z"/></g>
+    <path fill="#fff" d="M50 58v-6a4 4 0 0 1 8 0v6z"/></svg></div>`;
   d.title = "فاصل التلاوة: " + ayaName(x.v);
   sheet.appendChild(d);
 }
