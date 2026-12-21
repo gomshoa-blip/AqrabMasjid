@@ -1227,7 +1227,8 @@ function fillMarks(el){
       `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
     `<div class="empty">اضغط مطولًا على أي آية فتُحفظ فورًا كآخر موضع قراءة (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة من نفس النافذة.</div>` +
     `<section class="mc"><div class="mt"><i></i>وردي وإنجازي</div>` +
-    `<button class="tg" data-mx="wird">📊 الورد اليومي والإحصائيات والتنبيه</button>` +
+    `<button class="tg" data-mx="wird">📊 الورد اليومي والإحصائيات</button>` +
+    `<button class="tg" data-mx="bell">⏰ تنبيه الورد اليومي ${store.get("qwr", "0") === "1" ? "(مفعّل " + store.get("qwrt", "20:00") + ")" : "(متوقف)"}</button>` +
     `<button class="tg" data-mx="notes">📝 ملاحظاتي على الآيات</button>` +
     `<button class="tg" data-mx="memo">${memoTxt()}</button></section>`;
 }
@@ -1271,7 +1272,7 @@ function fillList(){
 $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; fillList(); drawQh(); } };
 $("slist").addEventListener("click", e => {
   const mx = e.target.closest("[data-mx]");   // wird, notes, memorize (same as in «المزيد»)
-  if (mx) { const k = mx.dataset.mx; if (k === "memo") $("list").hidden = true; $({wird: "bWird", notes: "bNotes", memo: "bMemo"}[k]).onclick(); return; }
+  if (mx) { const k = mx.dataset.mx; if (k === "bell") { wirdBell = true; $("bWird").onclick(); return; } if (k === "memo") $("list").hidden = true; $({wird: "bWird", notes: "bNotes", memo: "bMemo"}[k]).onclick(); return; }
   const d = e.target.closest("[data-del]");
   if (d) { e.stopPropagation(); removeMark(d.dataset.del); return; }
   const g = e.target.closest("[data-go]");
@@ -2620,6 +2621,7 @@ function wirdNative(){
   try { if (window.AqrabWird) AqrabWird.set(on, t); else if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.wird) webkit.messageHandlers.wird.postMessage({on, t}); } catch(_){}
 }
 const N3 = (x, lbl) => `<div><b>${AR(x)}</b><small>${lbl}</small></div>`;
+let wirdBell = false;   // 21 Dec 2026: «⏰ تنبيه الورد اليومي» button opens the panel at the reminder
 async function wirdDraw(){
   try { await loadText(); } catch(_){}
   const r = [...khRead()], all = sumPages(r), td = sumPages(todayPages()), L = dayLog(), tp = L[today()] || 0;
@@ -2628,14 +2630,16 @@ async function wirdDraw(){
   const days = ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"], wk = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); wk.push([days[d.getDay()], L[dkey(d)] || 0]); }
   const mx = Math.max(1, wirdGoal, ...wk.map(x => x[1]));
-  let h = `<div class="bx"><h3>📖 الورد اليومي</h3><div class="chips">` +
+  let h = `<div class="bx" id="wrBox" style="border:2px solid var(--gold)"><h3>⏰ تنبيه الورد اليومي</h3>` +
+    `<div class="rowx"><span>الوقت</span><input type="time" id="wrT" value="${tm}"><button class="sw ${on ? "on" : ""}" data-wr>${on ? "مفعّل" : "متوقف"}</button></div>` +
+    (hasNatWird() ? `<div class="note">يصلك تنبيه كل يوم في هذا الوقت لقراءة وردك.</div>` : `<div class="note">التنبيه يعمل في تطبيق «أقرب مسجد» على الجوال.</div>`) + `</div>`;
+  h += `<div class="bx"><h3>📖 الورد اليومي</h3><div class="chips">` +
     [[0, "بدون"], [1, "1"], [2, "2"], [4, "4"], [5, "5"], [10, "10"], [20, "20"]].map(([g, t]) => `<button data-g="${g}" class="${g === wirdGoal ? "on" : ""}">${t}</button>`).join("") +
     `</div><div class="note">عدد الصفحات كل يوم · ${AR(20)} صفحة يوميًا = ختمة في شهر</div>`;
   if (wirdGoal) h += `<div class="bar"><i style="width:${Math.min(100, tp * 100 / wirdGoal)}%"></i></div>` +
     `<div>${tp >= wirdGoal ? "✅ أتممت وردك اليوم: " + AR(tp) + " صفحة" : "قرأت اليوم " + AR(tp) + " من " + AR(wirdGoal) + " صفحة · باقي " + AR(wirdGoal - tp)}</div>`;
   h += `<button class="go" data-go>ابدأ من أول صفحة لم تقرأها (ص ${AR(khFirst())})</button>` +
-    `<div class="rowx"><span>⏰ تنبيه الورد كل يوم</span><input type="time" id="wrT" value="${tm}"><button class="sw ${on ? "on" : ""}" data-wr>${on ? "مفعّل" : "متوقف"}</button></div>` +
-    (hasNatWird() ? "" : `<div class="note">التنبيه يعمل في تطبيق «أقرب مسجد» على الجوال.</div>`) + `</div>`;
+    `</div>`;
   h += `<div class="bx"><h3>📅 اليوم</h3><div class="nums">${N3(tp, "صفحة")}${N3(td.a, "آية")}${N3(td.l, "حرف")}</div></div>`;
   h += `<div class="bx"><h3>🏁 الختمة الحالية: ${AR(pct)}٪</h3><div class="bar"><i style="width:${pct}%"></i></div>` +
     `<div class="nums">${N3(all.n, "صفحة من " + AR(NP))}${N3(all.a, "آية")}${N3(all.l, "حرف")}</div>` +
@@ -2644,6 +2648,7 @@ async function wirdDraw(){
     wk.map(([n, c]) => `<div>${c ? AR(c) : ""}<i style="height:${Math.round(c * 52 / mx)}px"></i>${n}</div>`).join("") + `</div>` +
     `<div class="note">تُحسب الصفحة مقروءة بعد ${AR(20)} ثانية عليها. «حرف» = حروف الآيات بدون التشكيل.</div></div>`;
   $("wdBody").innerHTML = h;
+  if (wirdBell) { wirdBell = false; const b = $("wrBox"); if (b) b.scrollIntoView({block: "start"}); }
 }
 $("bWird").onclick = () => { $("opts").hidden = true; $("wird").hidden = false; $("wdBody").innerHTML = '<div class="empty">⏳</div>'; wirdDraw(); };
 $("wdBody").addEventListener("click", e => {
