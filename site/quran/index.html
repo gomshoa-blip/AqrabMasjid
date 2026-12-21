@@ -157,12 +157,15 @@
   html[data-theme=dark] #bind .spine{filter:brightness(0) opacity(.9)}
   
   /* Bookmark ribbon hanging on a marked page */
-  /* 21 Dec 2026: reading stamp (long press on an ayah) — ink seal, see-through so the words stay readable */
-  #sheet .stamp{position:absolute;z-index:3;pointer-events:none;color:#0F6B4F;opacity:.78;transform:rotate(-14deg);mix-blend-mode:multiply}
-  html[data-theme=dark] #sheet .stamp{color:#8FD9B6;mix-blend-mode:screen}
+  /* 21 Dec 2026: reading stamp (long press on an ayah) — the app pin standing on the ayah number */
+  #sheet .stamp{position:absolute;z-index:3;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
   #sheet .stamp svg{width:100%;height:100%;display:block}
-  #sheet .stamp.new{animation:stmp .45s cubic-bezier(.2,1.4,.4,1)}
-  @keyframes stmp{0%{transform:rotate(-14deg) scale(1.9);opacity:0}60%{opacity:.9}100%{transform:rotate(-14deg) scale(1);opacity:.78}}
+  #sheet .stamp .shine{animation:spsh 3.5s ease-in-out infinite}
+  @keyframes spsh{0%,55%{transform:skewX(-18deg) translateX(0)}85%,100%{transform:skewX(-18deg) translateX(150px)}}
+  #sheet .stamp{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 6px rgba(226,182,52,.55))}
+  @media (prefers-reduced-motion:reduce){#sheet .stamp .shine{animation:none;opacity:0}}
+  #sheet .stamp.new{animation:stmp .55s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes stmp{0%{transform:translateY(-36px) scale(.8);opacity:0}100%{transform:none;opacity:1}}
   .scopy .stamp{display:none!important}
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
@@ -1128,18 +1131,25 @@ function drawRope(){   // (name kept) draws the reading stamp of this page
   const x = allMarks().g; if (!x || x.p !== page || !x.v) return;
   const ws = sheet.querySelectorAll(`span[data-v="${x.v}"]`); if (!ws.length) return;
   const b = ws[ws.length - 1].getBoundingClientRect(), base = sheet.getBoundingClientRect();
-  // a seal stamped around the ayah number (the number stays readable in the middle)
-  const S = Math.max(40, Math.round(b.height * 1.25));
-  const cx = b.left - base.left + b.width / 2, cy = b.top - base.top + b.height / 2;
+  // the app pin (location pin with the ayah number inside) stands on the ayah number, its tip pointing at it
+  const n = AR(x.v.split(":")[1]);
+  const H = Math.max(34, Math.round(b.height * 1.15)), Wd = Math.round(H * 0.72);
+  const cx = b.left - base.left + b.width / 2, ty = b.top - base.top + b.height * 0.3;
   const d = document.createElement("div");
   d.className = "stamp" + (stampNew ? " new" : ""); stampNew = false;
-  d.style.cssText = `left:${cx - S / 2}px;top:${cy - S / 2}px;width:${S}px;height:${S}px`;
-  let teeth = ""; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; teeth += `<circle cx="${(23 + 21.2 * Math.cos(a)).toFixed(2)}" cy="${(23 + 21.2 * Math.sin(a)).toFixed(2)}" r="1.3"/>`; }
-  d.innerHTML = `<svg viewBox="0 0 46 46" aria-hidden="true">
-    <g fill="currentColor">${teeth}</g>
-    <circle cx="23" cy="23" r="19.4" fill="none" stroke="currentColor" stroke-width="2.2"/>
-    <circle cx="23" cy="23" r="16" fill="none" stroke="currentColor" stroke-width=".9" stroke-dasharray="1.6 1.8"/>
-    <path d="M23 1.5l1.6 3.4h-3.2z M23 44.5l1.6 -3.4h-3.2z" fill="currentColor"/>
+  d.style.cssText = `left:${cx - Wd / 2}px;top:${ty - H}px;width:${Wd}px;height:${H}px`;
+  d.innerHTML = `<svg viewBox="20 6 68 96" aria-hidden="true">
+    <defs>
+      <linearGradient id="spGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".35" stop-color="#E2B634"/><stop offset=".6" stop-color="#FFE48A"/><stop offset="1" stop-color="#9C7414"/></linearGradient>
+      <radialGradient id="spFill" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#FFF9E6"/><stop offset="1" stop-color="#F3E3B0"/></radialGradient>
+      <linearGradient id="spShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="spClip"><path d="M54 9c-18 0-32 14-32 32 0 23 32 58 32 58s32-35 32-58c0-18-14-32-32-32z"/></clipPath>
+    </defs>
+    <path fill="url(#spFill)" stroke="url(#spGold)" stroke-width="5" stroke-linejoin="round" d="M54 9c-18 0-32 14-32 32 0 23 32 58 32 58s32-35 32-58c0-18-14-32-32-32z"/>
+    <path d="M34 30c4-10 13-15 22-15" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>
+    <g clip-path="url(#spClip)"><rect class="shine" x="-30" y="0" width="26" height="110" fill="url(#spShine)" transform="skewX(-18)"/></g>
+    <text x="54" y="${n.length > 2 ? 52 : 55}" text-anchor="middle" font-size="${n.length > 2 ? 24 : 30}" font-weight="900" fill="#0F6B4F" font-family="system-ui,sans-serif">${n}</text>
+    <path fill="none" stroke="#FFF6C8" stroke-width="1.2" stroke-linejoin="round" opacity=".8" d="M54 12.5c-16 0-28.5 12.5-28.5 28.5 0 19 28.5 52 28.5 52"/>
   </svg>`;
   d.title = "فاصل التلاوة: " + ayaName(x.v);
   sheet.appendChild(d);
