@@ -24,15 +24,16 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
     private var total = 0
     private var live: Any?
     private var watching = false
+    private var quiet = false   // Quran voice search: no Baqiyat lock-screen card
 
-    static let js = "window.IOSSpeech={start:function(){webkit.messageHandlers.speech.postMessage('start')},stop:function(){webkit.messageHandlers.speech.postMessage('stop')},count:function(t,l){webkit.messageHandlers.speech.postMessage({count:t})}};"
+    static let js = "window.IOSSpeech={start:function(){webkit.messageHandlers.speech.postMessage('start')},search:function(){webkit.messageHandlers.speech.postMessage('search')},stop:function(){webkit.messageHandlers.speech.postMessage('stop')},count:function(t,l){webkit.messageHandlers.speech.postMessage({count:t})}};"
 
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
         if let d = m.body as? [String: Any], let t = (d["count"] as? NSNumber)?.intValue {
             total = t; if !away { liveUpdate() }; return
         }
         let cmd = m.body as? String ?? ""
-        if cmd == "start" { ask() } else { stop(); send("spState", "stopped") }
+        if cmd == "start" || cmd == "search" { quiet = cmd == "search"; ask() } else { stop(); send("spState", "stopped") }
     }
 
     private func send(_ fn: String, _ arg: String) {
@@ -71,7 +72,7 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
         } catch { return send("spState", "none") }
         on = true
         watchApp()
-        liveStart()
+        if !quiet { liveStart() }
         listen()
     }
 

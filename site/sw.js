@@ -1,13 +1,13 @@
-const C = "masjid-v127";
+const C = "masjid-v130";
 // Inside the iPhone/Android app: always take the newest page from the internet (saved copy only with no internet)
 const APP = /AqrabMasjid|; wv\)/.test(self.navigator.userAgent);
 const KEEP = ["quran-offline", "quran-tajweed"];   // the mushaf saved from «التحميلات»: never deleted on update
 // Saved by itself on the first visit, so these pages open with no internet
 const FILES = ["/", "/quran/", "/qibla/", "/baqiyat/", "/rewards/", "/cal/", "/hijri/", "/suqya/", "/about/", "/privacy/", "/offline/",
-  "/adhan.js", "/methods.js", "/offline.js", "/ga.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/qr.png", "/qr-islam.png"];
+  "/adhan.js", "/methods.js", "/offline.js", "/ga.js", "/quran/topics.json", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/qr.png", "/qr-islam.png"];
 // Big or fixed files: copied from the last version when already on the phone
 const FIXED = ["/quran/mushaf.json", "/quran/text.json", "/fonts/reem-kufi-400.woff2", "/fonts/reem-kufi-700.woff2",
-  "/fonts/tajawal-ar-500.woff2", "/fonts/tajawal-ar-800.woff2", "/fonts/tajawal-la-500.woff2", "/fonts/tajawal-la-800.woff2"];
+  "/fonts/tajawal-ar-500.woff2", "/fonts/tajawal-ar-800.woff2", "/fonts/tajawal-la-500.woff2", "/fonts/tajawal-la-800.woff2", "/fonts/amiri-quran-400.woff2"];
 // Maps need the internet: without it show the «needs internet» page
 const ONLINE_ONLY = /^\/(map|pick|qibla\/map)(\/|$)/;
 

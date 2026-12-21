@@ -138,6 +138,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         cfg.userContentController.add(AlertsBridge(), name: "alerts")
         // Daily Quran wird reminder (set from the mushaf page)
         cfg.userContentController.add(WirdBridge(), name: "wird")
+        // Share an ayah as a picture card (iPhone share sheet)
+        cfg.userContentController.add(ShareImgBridge(), name: "shareimg")
         // Radio with Apple's own player (the web player can not play some stations on iPhone)
         cfg.userContentController.add(radio, name: "radio")
         radio.webView = webView
@@ -547,5 +549,24 @@ final class AlertsBridge: NSObject, WKScriptMessageHandler {
             if on { _ = await Alerts.requestPermission() }
             await Alerts.reschedule(nearest: nil)
         }
+    }
+}
+
+/// 21 Dec 2026: the mushaf page sends an ayah card (PNG, base64) to share with the iPhone share sheet.
+final class ShareImgBridge: NSObject, WKScriptMessageHandler {
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let b = message.body as? [String: Any], let s = b["img"] as? String,
+              let d = Data(base64Encoded: s), let img = UIImage(data: d) else { return }
+        let text = b["text"] as? String ?? ""
+        var top = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.rootViewController
+        while let p = top?.presentedViewController { top = p }
+        guard let top else { return }
+        let vc = UIActivityViewController(activityItems: text.isEmpty ? [img] : [img, text], applicationActivities: nil)
+        if let pop = vc.popoverPresentationController {     // iPad needs an anchor
+            pop.sourceView = top.view
+            pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1)
+            pop.permittedArrowDirections = []
+        }
+        top.present(vc, animated: true)
     }
 }

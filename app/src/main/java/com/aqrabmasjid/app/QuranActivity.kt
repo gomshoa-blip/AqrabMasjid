@@ -168,6 +168,23 @@ class QuranNet(private val a: Activity, private val web: WebView) {
             } catch (_: Exception) {}
         }
     }
+    /** 21 Dec 2026: share an ayah card (PNG in base64) with a short text. */
+    @android.webkit.JavascriptInterface
+    fun shareImage(b64: String, text: String) {
+        a.runOnUiThread {
+            try {
+                val dir = java.io.File(a.cacheDir, "share").apply { mkdirs() }
+                val f = java.io.File(dir, "ayah.png")
+                f.writeBytes(android.util.Base64.decode(b64, android.util.Base64.DEFAULT))
+                val uri = androidx.core.content.FileProvider.getUriForFile(a, a.packageName + ".files", f)
+                val i = android.content.Intent(android.content.Intent.ACTION_SEND).setType("image/png")
+                    .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                    .putExtra(android.content.Intent.EXTRA_TEXT, text)
+                    .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                a.startActivity(android.content.Intent.createChooser(i, L.t("مشاركة", "Share")))
+            } catch (_: Exception) { share(text) }
+        }
+    }
 }
 
 /** Daily Quran wird reminder: the mushaf page turns it on/off and picks the time ("HH:MM"). */

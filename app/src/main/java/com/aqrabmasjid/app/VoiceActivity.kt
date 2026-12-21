@@ -68,6 +68,7 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
             x == "map" || x.contains("map") || s.contains("خريطة") -> "map"
             x.contains("mosque") || s.contains("مسجد") || s.contains("جامع") -> "mosque"
             x.contains("qibla") || s.contains("قبلة") || s.contains("القبلة") -> "qibla"
+            x.contains("baqiyat") || s.contains("الباقيات") || s.contains("تسبيح") -> "baqiyat"
             x.contains("radio") || s.contains("إذاعة") || s.contains("اذاعة") -> "radio"
             x.contains("wird") || x.contains("quran") || s.contains("ورد") || s.contains("قرآن") || s.contains("صفحات") -> "wird"
             x.contains("dua") || s.contains("دعاء") || s.contains("الركوب") -> "dua"
@@ -85,6 +86,7 @@ class VoiceActivity : Activity(), TextToSpeech.OnInitListener {
             "map" -> { startActivity(MosquesMapActivity.intent(this)); return null }
             "qibla" -> { startActivity(Intent(this, QiblaActivity::class.java)); return null }
             "adhkar" -> { startActivity(Intent(this, AdhkarActivity::class.java)); return null }
+            "baqiyat" -> { startActivity(Intent(this, BaqiyatActivity::class.java)); return null }
             "radio" -> {
                 val id = Prefs.favRadio(this, 0)
                 RadioService.play(this, id)
