@@ -162,10 +162,10 @@
   #sheet .stamp svg{width:100%;height:100%;display:block}
   #sheet .stamp .shine{animation:spsh 3.5s ease-in-out infinite}
   @keyframes spsh{0%,55%{transform:skewX(-18deg) translateX(0)}85%,100%{transform:skewX(-18deg) translateX(150px)}}
-  #sheet .stamp{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 6px rgba(226,182,52,.55))}
+  #sheet .stamp{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 4px rgba(226,182,52,.5))}
   @media (prefers-reduced-motion:reduce){#sheet .stamp .shine{animation:none;opacity:0}}
   #sheet .stamp.new{animation:stmp .55s cubic-bezier(.3,1.5,.5,1)}
-  @keyframes stmp{0%{transform:translateY(-36px) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+  @keyframes stmp{0%{transform:scale(1.8);opacity:0}100%{transform:none;opacity:1}}
   .scopy .stamp{display:none!important}
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
@@ -1131,13 +1131,14 @@ function drawRope(){   // (name kept) draws the reading stamp of this page
   const x = allMarks().g; if (!x || x.p !== page || !x.v) return;
   const ws = sheet.querySelectorAll(`span[data-v="${x.v}"]`); if (!ws.length) return;
   const b = ws[ws.length - 1].getBoundingClientRect(), base = sheet.getBoundingClientRect();
-  // the app pin (location pin with the ayah number inside) stands on the ayah number, its tip pointing at it
+  // the app pin (location pin with the ayah number inside) replaces the ayah number sign
   const n = AR(x.v.split(":")[1]);
-  const H = Math.max(34, Math.round(b.height * 1.15)), Wd = Math.round(H * 0.72);
-  const cx = b.left - base.left + b.width / 2, ty = b.top - base.top + b.height * 0.3;
+  // 21 Dec 2026: the pin takes the place of the ayah number sign itself (same size), so no Quran line is covered
+  const H = Math.max(22, Math.round(Math.min(b.height, b.width * 1.6))), Wd = Math.round(H * 0.71);
+  const cx = b.left - base.left + b.width / 2, cy = b.top - base.top + b.height / 2;
   const d = document.createElement("div");
   d.className = "stamp" + (stampNew ? " new" : ""); stampNew = false;
-  d.style.cssText = `left:${cx - Wd / 2}px;top:${ty - H}px;width:${Wd}px;height:${H}px`;
+  d.style.cssText = `left:${cx - Wd / 2}px;top:${cy - H * 0.4}px;width:${Wd}px;height:${H}px`;   // round head centered on the number
   d.innerHTML = `<svg viewBox="20 6 68 96" aria-hidden="true">
     <defs>
       <linearGradient id="spGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".35" stop-color="#E2B634"/><stop offset=".6" stop-color="#FFE48A"/><stop offset="1" stop-color="#9C7414"/></linearGradient>
