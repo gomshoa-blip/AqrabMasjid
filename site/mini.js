@@ -67,7 +67,9 @@
     if (!web) return;
     try { localStorage.setItem("qnow", JSON.stringify({rid: web.rid, v: web.s + ":" + web.v, bas: web.bas, t: web.a.currentTime, at: Date.now(), play: !web.a.paused})); } catch(_){}
   }
-  if (!RN) {
+  // Also when the page comes back with the browser's «back» (it was kept in memory, so the script does not run again)
+  if (!RN) { webStart(); addEventListener("pageshow", e => { if (e.persisted && !web) webStart(); }); addEventListener("pagehide", save); }
+  function webStart(){
     let q = null; try { q = JSON.parse(localStorage.getItem("qnow") || "null"); } catch(_){}
     if (q && q.play && Date.now() - q.at < 60000 && q.rid) {
       const [s, v] = q.v.split(":").map(Number), whole = q.rid.startsWith("SURAH:");
@@ -90,7 +92,6 @@
       a.addEventListener("loadedmetadata", () => { if (q.t) try { a.currentTime = q.t; } catch(_){} }, {once: true});
       a.play().catch(() => {});   // the browser may ask for a tap first: the bar shows ▶
       show();
-      addEventListener("pagehide", save);
     }
     try { localStorage.removeItem("qnow"); } catch(_){}
   }
