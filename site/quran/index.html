@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>/* Android app: less empty space at the top */if(window.AqrabAudio)document.documentElement.classList.add("andapp");</script>
 <script>/* Old link (pages.dev): go to the new link */(function(){if(/\.pages\.dev$/.test(location.hostname)){var q=location.search;location.replace("https://masjid.gomshoa.com"+location.pathname+(q?q+"&":"?")+"moved=1"+location.hash);}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -18,21 +19,26 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden;font-family:system-ui,sans-serif}
   /* Top and bottom info */
-  .top{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 54px);padding:env(safe-area-inset-top) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);display:flex;align-items:center;gap:6px;font-size:15px;color:var(--soft);z-index:3;background:var(--paper)}
+  :root{--tsat:env(safe-area-inset-top)}
+  /* 21 Dec 2026: in the Android app the status bar is hidden, so most of the top gap was empty */
+  html.andapp{--tsat:max(8px,calc(env(safe-area-inset-top) - 22px))}
+  .top{position:fixed;top:0;left:0;right:0;height:calc(var(--tsat) + 66px);padding:var(--tsat) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);display:flex;align-items:center;gap:6px;font-size:15px;color:var(--soft);z-index:3;background:var(--paper)}
   .top b{font-weight:800;color:var(--green);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .top .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.25;padding-inline-start:4px}
-  .top .ttl>span{font-size:14px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .ttl{display:flex;flex-direction:column;gap:4px;min-width:0;line-height:1.35;padding-inline-start:6px}
+  .top .ttl>span{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top #juz{white-space:nowrap}
   .top .sp{flex:1;min-width:4px}
-  .top button{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--gold);background:var(--paper);color:var(--green);font-size:21px;padding:0;line-height:1}
-  .top button.on{background:var(--gold)}
+  .top button{width:44px;height:44px;flex:none;border-radius:14px;border:1px solid var(--line);background:var(--btn);color:var(--btnt);padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .top button svg{width:24px;height:24px}
+  .top button:active{transform:scale(.92)}
+  .top button.on{background:var(--green);color:#fff;border-color:var(--green)}
   .top a{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--gold);color:var(--green);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:21px;font-weight:800}
   .top .z{font:800 20px system-ui,sans-serif}
-  @media (max-width:440px){.top{gap:5px}.top button,.top a{width:42px;height:42px}.top b{font-size:16px}}
+  @media (max-width:440px){.top{gap:6px}.top button,.top a{width:42px;height:42px}.top b{font-size:17px}}
   @media (max-width:360px){.top button,.top a{width:38px;height:38px}}
   /* Phone turned sideways: thinner bars, more room for the text */
   @media (max-height:500px){
-    .top{height:calc(env(safe-area-inset-top) + 44px)}.top button,.top a{width:38px;height:38px;font-size:18px}
+    .top{height:calc(var(--tsat) + 48px)}.top .ttl{gap:1px}.top button,.top a{width:38px;height:38px;font-size:18px}
     html #nav{height:calc(env(safe-area-inset-bottom) + 52px);padding-top:5px;padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
     html #nav button{font-size:18px}
   }
@@ -45,7 +51,7 @@
   #nav #bPrev,#nav #bNext{background:var(--btn)}
   #nav button.on{background:var(--gold)}#nav button.on small{color:#fff}
   /* Bookmark tray: three ribbons in the top corner, ready to be dragged */
-  #tray{position:fixed;top:calc(env(safe-area-inset-top) + 50px);left:calc(env(safe-area-inset-left) + 8px);z-index:4;display:flex;gap:4px;touch-action:none}
+  #tray{position:fixed;top:calc(var(--tsat) + 58px);left:calc(env(safe-area-inset-left) + 8px);z-index:4;display:flex;gap:4px;touch-action:none}
   /* Each ribbon is thin and short (like the silk ribbon of a paper mushaf); the touch area is wider than what you see */
   #tray .rb{width:24px;height:34px;position:relative;cursor:grab;touch-action:none}
   #tray div.rb i{left:7px;right:7px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
@@ -147,7 +153,7 @@
   /* Bookmark ribbon hanging on a marked page */
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
-  #tpc{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);z-index:4;border:1.5px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:7px 14px;font:800 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
+  #tpc{position:fixed;left:50%;top:calc(var(--tsat) + 70px);transform:translateX(-50%);z-index:4;border:1.5px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:7px 14px;font:800 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
   #tpc.out{opacity:0;pointer-events:none}
   #slist .tps{font-weight:800;color:var(--gold);padding:10px 12px 4px}
   #gomark{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);z-index:5;border:2px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:11px 18px;font:800 16px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
@@ -316,7 +322,7 @@
   /* Info line at the top of the page (always shown): surah, juz, hizb, page */
   #pinfo{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 30px);padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--paper);color:var(--soft);font:700 14px system-ui,sans-serif;z-index:2;white-space:nowrap;border-bottom:1px solid var(--line)}
   #pinfo b{color:var(--green);font-weight:800}
-  .top .pg{display:inline-block;margin-inline-start:4px;padding:0 8px;font-size:14px;border:1.5px solid var(--gold);border-radius:999px;background:var(--btn);color:var(--green);font-weight:800}
+  .top .pg{display:inline-block;padding:1px 9px;line-height:1.3;font-size:14px;border:1.5px solid var(--gold);border-radius:999px;background:var(--btn);color:var(--green);font-weight:800}
   #pinfo span{overflow:hidden;text-overflow:ellipsis}
   /* Surah list: number in a star, verses count, Makki / Madani */
   #list .s .no{position:relative;width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font:800 14px system-ui,sans-serif}
@@ -412,7 +418,7 @@
   #list .rh{font:800 20px system-ui,sans-serif;color:var(--green);padding:14px 6px 8px;clear:both}
   #list .rgo{display:block;width:100%;min-height:56px;margin:4px 0 10px;border:0;border-radius:14px;background:var(--gold);color:#fff;font:800 18px system-ui,sans-serif}
   /* Floating player at the top when the ayah is low on the page */
-  #abar.up{bottom:auto;top:calc(env(safe-area-inset-top) + 62px)}
+  #abar.up{bottom:auto;top:calc(var(--tsat) + 70px)}
   /* Auto scroll bar */
   #aspill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:6px;border:2px solid var(--gold);border-radius:999px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
   #aspill[hidden]{display:none}
@@ -501,10 +507,10 @@
 </head>
 <body>
 <div class="top"><div id="kprog" aria-hidden="true"><i></i></div>
-  <div class="ttl"><b><span id="sura"></span> <span id="pno2"></span></b><span id="juz"></span></div>
+  <div class="ttl"><b><span id="sura"></span></b><span><span id="juz"></span><span id="pno2"></span></span></div>
   <span class="sp"></span>
-  <button id="bAuto" aria-label="التمرير التلقائي">⏬</button>
-  <button id="bDay" aria-label="لون الصفحة">🌙</button>
+  <button id="bAuto" aria-label="التمرير التلقائي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5l6 6 6-6"/><path d="M6 12l6 6 6-6" opacity=".55"/></svg></button>
+  <button id="bDay" aria-label="لون الصفحة"></button>
   <a href="/" aria-label="رجوع"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></a>
 </div>
 <div id="ghost" hidden><svg viewBox="0 0 30 80" aria-hidden="true"><path d="M0 0h30v80l-15-14L0 80z"/></svg></div>
@@ -954,7 +960,8 @@ function applyTheme(){
   document.documentElement.style.colorScheme = theme === "dark" ? "only dark" : "only light";
   document.querySelector('meta[name=color-scheme]').content = theme === "dark" ? "only dark" : "only light";
   $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : ({dark:"🌙 الوضع: ليلي",green:"🟢 الوضع: أخضر"})[theme] || "☀️ الوضع: نهاري";
-  $("bDay").textContent = ({light:"🟢", green:"🌙", dark:"☀️"})[theme] || "🌙";
+  const IC = {leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>', moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
+  $("bDay").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[({light:"leaf", green:"moon", dark:"sun"})[theme] || "moon"] + "</svg>";
   document.querySelector('meta[name=theme-color]').content = ({dark:"#111613",green:"#EAF4EC"})[theme] || "#FBF7EC";
 }
 $("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "green", green: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
