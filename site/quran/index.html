@@ -2111,7 +2111,86 @@ $("amTaf").onclick = () => { amClose(); openTafsir(menuV); };
 $("amPlay").onclick = () => { amClose(); playOne(menuV); };
 $("amMic").onclick = () => { const v = menuV; amClose(); micBegin(v); };
 document.querySelectorAll("#amenu [data-mk]").forEach(b => b.onclick = () => { const v = menuV; amClose(); place(b.dataset.mk, page, v); });
-$("amShare").onclick = async () => { amClose(); const t = await ayahText(menuV); share("﴿" + t + "﴾\n" + ayaName(menuV)); };
+$("amShare").onclick = async () => {
+  const v = menuV; amClose(); const t = await ayahText(v), txt = "﴿" + t + "﴾\n" + ayaName(v);
+  if (!t) { share(txt); return; }
+  ask("📤 كيف تريد مشاركة الآية؟", [["🖼️ بطاقة إسلامية مع شعار التطبيق", "gold", () => shareCard(t, v, txt)],
+    ["📝 نص عادي", "", () => share(txt)], ["إلغاء", "", null]]);
+};
+// 21 Dec 2026: share an ayah as a nice Islamic card (picture) with the app logo
+function cardImg(src){ return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
+async function cardFonts(){
+  const add = async (n, u) => { try { if ([...document.fonts].some(f => f.family === n)) return; const f = new FontFace(n, `url(${u})`); await Promise.race([f.load(), new Promise((_, j) => setTimeout(j, 4000))]); document.fonts.add(f); } catch(_){} };
+  await Promise.all([add("CardKufi", "/fonts/reem-kufi-700.woff2"), add("CardTaj", "/fonts/tajawal-ar-800.woff2"),
+    add("CardAmiri", "/fonts/amiri-quran-400.woff2")]);
+}
+function star8(c, x, y, r, fill){
+  c.beginPath();
+  for (let i = 0; i < 16; i++) { const a = Math.PI / 8 * i - Math.PI / 2, q = i % 2 ? r * .72 : r; c.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); }
+  c.closePath(); if (fill) c.fill(); else c.stroke();
+}
+async function makeCard(t, v){
+  await cardFonts();
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), G = "#D4AF37", G2 = "#F3DE8A";
+  const bg = x.createRadialGradient(W / 2, H * .45, 100, W / 2, H / 2, H * .8);
+  bg.addColorStop(0, "#17694E"); bg.addColorStop(1, "#062B20"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  // Light star pattern
+  x.strokeStyle = "rgba(212,175,55,.09)"; x.lineWidth = 2;
+  for (let yy = 0; yy < H + 90; yy += 90) for (let xx = (yy / 90 % 2) * 45; xx < W + 90; xx += 90) star8(x, xx, yy, 30, false);
+  // Frames
+  const gold = x.createLinearGradient(0, 0, W, H); gold.addColorStop(0, G2); gold.addColorStop(.5, G); gold.addColorStop(1, "#A8862A");
+  x.strokeStyle = gold; x.lineWidth = 10; x.strokeRect(36, 36, W - 72, H - 72);
+  x.lineWidth = 3; x.strokeRect(58, 58, W - 116, H - 116);
+  x.fillStyle = gold; [[58, 58], [W - 58, 58], [58, H - 58], [W - 58, H - 58]].forEach(([a, b]) => { star8(x, a, b, 30, true); x.fillStyle = "#0B3D2E"; star8(x, a, b, 14, true); x.fillStyle = gold; });
+  // Surah plaque
+  const name = ayaName(v), pw = 640, ph = 92, px = (W - pw) / 2, py = 110;
+  x.beginPath(); x.moveTo(px + 46, py); x.lineTo(px + pw - 46, py); x.lineTo(px + pw, py + ph / 2); x.lineTo(px + pw - 46, py + ph); x.lineTo(px + 46, py + ph); x.lineTo(px, py + ph / 2); x.closePath();
+  x.fillStyle = "rgba(6,43,32,.85)"; x.fill(); x.lineWidth = 4; x.strokeStyle = gold; x.stroke();
+  x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillStyle = G2; x.font = "700 40px CardKufi, CardTaj, system-ui, sans-serif"; x.fillText(name, W / 2, py + ph / 2 + 2);
+  x.fillStyle = G; x.font = "700 38px CardKufi, CardTaj, system-ui, sans-serif"; x.fillText("قال الله تعالى", W / 2, 268);
+  // Ayah text: biggest size that fits the box
+  // Open tanween of the King Fahd text -> the signs Amiri Quran draws
+  t = t.replace(/\u0657/g, "\u08F0").replace(/\u065E/g, "\u08F1").replace(/\u0656/g, "\u08F2");
+  const top = 330, bot = 1060, maxW = W - 220, words = ("﴿ " + t + " ﴾").split(/\s+/);
+  let fs = 74, lines, lh;
+  for (; fs >= 28; fs -= 2) {
+    x.font = `400 ${fs}px CardAmiri, 'Amiri Quran', 'KFGQPC Uthmanic Script HAFS', 'Traditional Arabic', serif`;
+    lines = []; let ln = "";
+    for (const w of words) { const tr = ln ? ln + " " + w : w; if (x.measureText(tr).width > maxW && ln) { lines.push(ln); ln = w; } else ln = tr; }
+    if (ln) lines.push(ln); lh = fs * 1.85; if (lines.length * lh <= bot - top) break;
+  }
+  x.fillStyle = "#FFF8E6"; x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 8;
+  const y0 = top + (bot - top - lines.length * lh) / 2 + lh / 2;
+  lines.forEach((l, i) => x.fillText(l, W / 2, y0 + i * lh)); x.shadowBlur = 0;
+  // Line with a star
+  x.strokeStyle = gold; x.lineWidth = 3; x.beginPath(); x.moveTo(180, 1100); x.lineTo(W / 2 - 34, 1100); x.moveTo(W / 2 + 34, 1100); x.lineTo(W - 180, 1100); x.stroke();
+  x.fillStyle = gold; star8(x, W / 2, 1100, 20, true);
+  // App logo and name
+  const logo = await cardImg("/icon-192.png");
+  x.textAlign = "right"; x.fillStyle = G2; x.font = "700 46px CardKufi, CardTaj, system-ui, sans-serif";
+  const nm = "أقرب مسجد", nw = x.measureText(nm).width, lw = logo ? 104 : 0, gap = logo ? 24 : 0, sx = (W - (nw + gap + lw)) / 2;
+  if (logo) { x.save(); x.beginPath(); x.arc(sx + lw / 2, 1200, lw / 2, 0, Math.PI * 2); x.clip(); x.drawImage(logo, sx, 1200 - lw / 2, lw, lw); x.restore();
+    x.beginPath(); x.arc(sx + lw / 2, 1200, lw / 2 + 2, 0, Math.PI * 2); x.lineWidth = 4; x.strokeStyle = gold; x.stroke(); }
+  x.fillText(nm, sx + lw + gap + nw, 1186);
+  x.font = "500 26px CardTaj, system-ui, sans-serif"; x.fillStyle = "rgba(255,248,230,.85)"; x.direction = "ltr"; x.textAlign = "left";
+  x.fillText("masjid.gomshoa.com", sx + lw + gap, 1236);
+  return c;
+}
+async function shareCard(t, v, txt){
+  toast("⏳ جاري تجهيز البطاقة...");
+  let c; try { c = await makeCard(t, v); } catch(_) { share(txt); return; }
+  const url = c.toDataURL("image/png"), cap = ayaName(v) + "\n📖 من مصحف «أقرب مسجد»\nhttps://masjid.gomshoa.com/quran/";
+  try { if (window.AqrabNet && AqrabNet.shareImage) { AqrabNet.shareImage(url.split(",")[1], cap); return; } } catch(_){}
+  try { if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.shareimg) { webkit.messageHandlers.shareimg.postMessage({img: url.split(",")[1], text: cap}); return; } } catch(_){}
+  try {
+    const b = await (await fetch(url)).blob(), f = new File([b], "ayah.png", {type: "image/png"});
+    if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], text: cap}); return; }
+  } catch(e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = url; a.download = "ayah.png"; document.body.appendChild(a); a.click(); a.remove();
+  toast("✅ حُفظت البطاقة كصورة");
+}
 function share(text){
   const full = text + "\n\n📖 من مصحف «أقرب مسجد»\nhttps://masjid.gomshoa.com/quran/";
   try { if (window.AqrabNet && AqrabNet.share) { AqrabNet.share(full); return; } } catch(_){}
