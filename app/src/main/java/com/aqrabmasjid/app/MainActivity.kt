@@ -382,6 +382,7 @@ class MainActivity : Activity() {
         if (resumedOnce) checkAlerts()
         handler.post(tick)
         handler.post(ringTick)
+        handler.post(qTick)
         // Fill the radio stations list (it was only filled after a tap, so the card looked empty)
         radioLastShown = ""
         try { showRadioBar() } catch (_: Exception) {}
@@ -404,6 +405,74 @@ class MainActivity : Activity() {
         super.onPause()
         handler.removeCallbacks(tick)
         handler.removeCallbacks(ringTick)
+        handler.removeCallbacks(qTick)
+    }
+
+    // ===== 22 Dec 2026: Quran mini player — the recitation keeps going after leaving the mushaf =====
+    // A bar at the bottom: play / pause, the surah and ayah (tap = back to the mushaf), close.
+    private var qMini: LinearLayout? = null
+    private var qPP: TextView? = null
+    private var qTitle: TextView? = null
+    private val qTick = object : Runnable {
+        override fun run() { try { qMiniShow() } catch (_: Exception) {}; handler.postDelayed(this, 1000) }
+    }
+
+    private fun qMiniShow() {
+        val n = ReciteService.now()
+        if (n == null) { qMini?.visibility = View.GONE; return }
+        val bar = qMini ?: qMiniBuild()
+        bar.visibility = View.VISIBLE
+        qTitle?.text = "📖 " + n.first
+        qPP?.text = if (n.second) "⏸" else "▶"
+        val nav = androidx.core.view.ViewCompat.getRootWindowInsets(bar)
+            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
+        (bar.layoutParams as? android.widget.FrameLayout.LayoutParams)?.let {
+            if (it.bottomMargin != nav + dp(12)) { it.bottomMargin = nav + dp(12); bar.layoutParams = it }
+        }
+    }
+
+    private fun qMiniBuild(): LinearLayout {
+        val gold = Color.parseColor("#C9A227")
+        fun round(c: Int, stroke: Boolean) = android.graphics.drawable.GradientDrawable().apply {
+            setColor(c); cornerRadius = dp(999).toFloat(); if (stroke) setStroke(dp(2), gold)
+        }
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = round(Color.parseColor("#0F3B2C"), true)
+            setPadding(dp(8), dp(6), dp(8), dp(6)); elevation = dp(8).toFloat()
+            isClickable = true
+        }
+        val pp = TextView(this).apply {
+            textSize = 18f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); background = round(gold, false)
+            contentDescription = L.t("تشغيل أو إيقاف مؤقت", "Play or pause")
+            setOnClickListener { ReciteService.toggleNow(); handler.postDelayed({ qMiniShow() }, 300) }
+        }
+        val title = TextView(this).apply {
+            textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(Color.WHITE); maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(10), 0, dp(10), 0)
+            textDirection = View.TEXT_DIRECTION_RTL
+            setOnClickListener { startActivity(Intent(this@MainActivity, QuranActivity::class.java)) }
+        }
+        val sub = TextView(this).apply {
+            textSize = 12f; setTextColor(Color.parseColor("#F3D77A")); setPadding(dp(10), 0, dp(10), 0)
+            text = L.t("اضغط للعودة إلى المصحف", "Tap to go back to the mushaf"); textDirection = View.TEXT_DIRECTION_RTL
+            setOnClickListener { startActivity(Intent(this@MainActivity, QuranActivity::class.java)) }
+        }
+        val mid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(title); addView(sub) }
+        val x = TextView(this).apply {
+            text = "✕"; textSize = 20f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#F3D77A"))
+            contentDescription = L.t("إغلاق التلاوة", "Close the recitation")
+            setOnClickListener { ReciteService.stop(); qMini?.visibility = View.GONE }
+        }
+        bar.addView(pp, LinearLayout.LayoutParams(dp(42), dp(42)))
+        bar.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        bar.addView(x, LinearLayout.LayoutParams(dp(42), dp(42)))
+        val lp = android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
+        lp.setMargins(dp(12), 0, dp(12), dp(12))
+        findViewById<ViewGroup>(android.R.id.content).addView(bar, lp)
+        qMini = bar; qPP = pp; qTitle = title
+        return bar
     }
 
     private fun askPermissions() {

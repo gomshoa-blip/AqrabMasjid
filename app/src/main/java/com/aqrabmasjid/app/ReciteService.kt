@@ -81,6 +81,12 @@ class ReciteService : Service() {
             }
         }
 
+        /** 22 Dec 2026: mini player on the main screen. Title and playing?, or null when no recitation. */
+        fun now(): Pair<String, Boolean>? = instance?.let { s ->
+            if (s.items.isEmpty() || s.player == null) null else s.title() to (s.player?.playWhenReady == true || s.held)
+        }
+        fun toggleNow() { instance?.toggle() }
+
         /** Another sound of ours starts (radio): close the recitation. */
         fun stop() { pending = null; instance?.stopAll("stop") }
         /** The microphone starts (counting dhikr): pause, the user plays again when he wants. */
