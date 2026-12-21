@@ -599,7 +599,7 @@
   <div class="acts"><button class="gold" id="nwSave">حفظ</button><button class="red" id="nwDel">حذف</button></div></div></div>
 <!-- All my notes -->
 <div id="notes" class="pw" hidden><div class="card"><div class="ph"><b>📝 ملاحظاتي</b><button data-x aria-label="إغلاق">✕</button></div><div id="nlBody"></div></div></div>
-<!-- Tap on an ayah: what to do with it -->
+<!-- Press on an ayah: what to do with it -->
 <div id="amenu" hidden><div class="card">
   <div class="grab" aria-hidden="true"><i></i></div>
   <div class="amh"><button id="amX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
@@ -608,6 +608,7 @@
     <button class="amr" data-mk="b"><span class="dot b"></span><span class="tx">أضف فاصل ختمة<small id="amSb"></small></span></button>
   </div>
   <div class="amg">
+    <button class="amr" id="amFrom"><span class="ic">⏩</span><span class="tx">تلاوة من هذه الآية</span></button>
     <button class="amr" id="amPlay"><span class="ic">▶</span><span class="tx">تلاوة هذه الآية</span></button>
     <button class="amr" id="amMic" hidden style="display:none"><span class="ic">🎤</span><span class="tx">سمّع من هذه الآية</span></button>
     <button class="amr" id="amTaf"><span class="ic">📖</span><span class="tx">التفسير</span></button>
@@ -1254,17 +1255,38 @@ function putMark(v){   // press and hold on an ayah: color it, then ask which bo
   const btn = c => [MC[c][2] + " " + (m[c] && m[c].p ? "انقل " : "ضع ") + MC[c][1] + " هنا", "", () => place(c, page, v)];
   ask("الفاصل على:\n" + ayaName(v), [btn("g"), btn("b"), ["إلغاء", "", null]]);
 }
-// Press and hold on an ayah
-let holdT = null, hx = 0, hy = 0;
-$("view").addEventListener("touchstart", e => {
-  const w = e.target.closest("span[data-v]");
-  clearTimeout(holdT);
-  if (!w || e.touches.length > 1) return;
-  hx = e.touches[0].clientX; hy = e.touches[0].clientY;
-  holdT = setTimeout(() => { holdT = null; buzz(30); if (!T || (T.mode !== "turn" && T.mode !== "pinch")) quickMark(w.dataset.v); }, 600);
-}, {passive:true});
-$("view").addEventListener("touchmove", e => { if (holdT && Math.hypot(e.touches[0].clientX - hx, e.touches[0].clientY - hy) > 10) { clearTimeout(holdT); holdT = null; } }, {passive:true});
-$("view").addEventListener("touchend", () => { clearTimeout(holdT); holdT = null; }, {passive:true});
+// Press and hold on an ayah (21 Dec 2026):
+//   0.5 s: the ayah is colored; lift the finger -> its window opens
+//   2 s: the reading bookmark is put on it (no window)
+const HOLD_MENU = 500, HOLD_MARK = 2000;
+let holdT = null, holdV = null, heldAt = 0, hx = 0, hy = 0;
+function holdStop(){ clearTimeout(holdT); holdT = null; if (holdV) { holdV = null; clearSel(); } }
+function holdStart(w, x, y){
+  holdStop(); if (!w) return;
+  hx = x; hy = y; const v = w.dataset.v;
+  holdT = setTimeout(() => {
+    holdT = null;
+    if (T && (T.mode === "turn" || T.mode === "pinch")) return;
+    holdV = v; buzz(20); clearSel(); colorAyah($("sheet"), v, "sel");
+    holdT = setTimeout(() => { holdStop(); heldAt = Date.now(); buzz(40); quickMark(v); }, HOLD_MARK - HOLD_MENU);
+  }, HOLD_MENU);
+}
+function holdMove(x, y){ if ((holdT || holdV) && Math.hypot(x - hx, y - hy) > 10) holdStop(); }
+function holdEnd(e){
+  const v = holdV, marked = heldAt > tapAt;   // the 2 s bookmark was just put
+  holdStop();
+  if (v) { heldAt = Date.now(); ayahMenu(v); }
+  if ((v || marked) && e && e.cancelable) e.preventDefault();   // no click after a hold
+}
+$("view").addEventListener("touchstart", e => { if (e.touches.length > 1) { holdStop(); return; } holdStart(e.target.closest("span[data-v]"), e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+$("view").addEventListener("touchmove", e => holdMove(e.touches[0].clientX, e.touches[0].clientY), {passive:true});
+$("view").addEventListener("touchend", holdEnd, {passive:false});
+$("view").addEventListener("touchcancel", () => holdEnd());
+// Computer: the same with the mouse button
+$("view").addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) { tapAt = Date.now(); holdStart(e.target.closest("span[data-v]"), e.clientX, e.clientY); } });
+$("view").addEventListener("pointermove", e => { if (e.pointerType === "mouse") holdMove(e.clientX, e.clientY); });
+$("view").addEventListener("pointerup", e => { if (e.pointerType === "mouse") holdEnd(); });
+$("view").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") holdStop(); });
 $("view").addEventListener("contextmenu", e => e.preventDefault());
 // "Go to bookmark" when the mushaf opens on another page
 function offerMark(){ return;   // the chip is not wanted any more
@@ -1284,10 +1306,10 @@ function fillMarks(el){
     const x = m[c];
     return `<div class="bm3"><span class="dot" style="background:${MC[c][0]}"></span>` +
       (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button><button data-del="${c}"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>`
-               : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط مطولًا على الآية</small></span>`) + `</div>`;
+               : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط على الآية نصف ثانية</small></span>`) + `</div>`;
   }).join("") + (hist().length ? `<div class="hh">🕘 آخر 5 مواضع قراءة</div>` + hist().map((x, i) =>
       `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
-    `<div class="empty">اضغط مطولًا على أي آية فتُحفظ فورًا كآخر موضع قراءة (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط على الآية.</div>` +
+    `<div class="empty">اضغط على الآية ثانيتين فتُحفظ فورًا كآخر موضع قراءة (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط على الآية نصف ثانية ثم ارفع إصبعك واختره.</div>` +
     `<section class="mc"><div class="mt"><i></i>وردي وإنجازي</div>` +
     `<button class="tg" data-mx="wird">📊 الورد اليومي والإحصائيات</button>` +
     `<button class="tg" data-mx="bell">⏰ تنبيه الورد اليومي ${store.get("qwr", "0") === "1" ? "(مفعّل " + store.get("qwrt", "20:00") + ")" : "(متوقف)"}</button>` +
@@ -1895,6 +1917,12 @@ function playOne(v){
   clearTimeout(sleepT); sleep = {m: "v", v, once: true}; sleepUI();
   goAyah(v);
 }
+// "تلاوة من هذه الآية": read from this ayah and go on
+function playFrom(v){
+  if (!v) return;
+  if (surahMode()) { toast("هذا القارئ يقرأ السورة كاملة. اختر قارئًا آخر للتلاوة من آية محددة"); openRecite(); return; }
+  onceOff(); goAyah(v);
+}
 const onceOff = () => { if (sleep && sleep.once) { sleep = null; sleepUI(); } };
 function stopAudio(){
   onceOff();
@@ -2114,21 +2142,19 @@ function hideChrome(){
 let tapX = 0, tapY = 0, tapAt = 0;
 $("view").addEventListener("touchstart", e => { if (e.touches.length === 1) { tapX = e.touches[0].clientX; tapY = e.touches[0].clientY; tapAt = Date.now(); } }, {passive:true});
 $("view").addEventListener("click", e => {
+  if (heldAt > tapAt || (tapAt && Date.now() - tapAt > 550)) return;   // a hold on an ayah is not a tap
   if (marking || active) { showChrome(); return; }   // reciting: the tap plays from the ayah (above)
-  if (Date.now() - tapAt > 550 && tapAt) return;       // long press (bookmark) is not a tap
   const w = e.target.closest("span[data-v]");
   if (memoOn && w) { memoReveal(w.dataset.v); showChrome(); return; }   // bars come back too (19 Dec)
-  // 21 Dec 2026: a tap on an ayah opens its panel (bookmarks, recite from here, tafsir, tajweed, my note);
-  // a long press only puts the reading mark; a tap on an empty place shows/hides the bars
-  if (w) { ayahMenu(w.dataset.v); return; }
+  // 21 Dec 2026: one tap anywhere shows / hides the bars; the ayah window opens with a press (see holdStart)
   if (document.body.classList.contains("calm")) showChrome(); else { clearTimeout(calmT); hideChrome(); }
 });
 $("nav").addEventListener("click", showChrome);
 document.querySelector(".top").addEventListener("click", showChrome);
-showChrome();
+document.body.classList.add("calm");   // 21 Dec 2026: the mushaf opens as a full page, bars hidden
 // Store buttons: stay 10 seconds on opening, so people have time to see them
 
-// ================= Tap on an ayah =================
+// ================= Ayah window (press on an ayah) =================
 let menuV = null;
 function ayahMenu(v){
   menuV = v; clearTimeout(calmT);
@@ -2168,18 +2194,17 @@ function amY(y){
     h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
   });
 })();
-// Long press: open the panel (add recitation bookmark / khatma bookmark)
-// Long press = save this ayah right away as the last place read (no questions), then open the panel
+// Hold 2 seconds = save this ayah right away as the last place read (no questions)
 function quickMark(v){
   const p = page, old = allMarks().g;
   if (!(old && old.p === p && (old.v || "") === v)) { stampNew = true; setMark("g", {p, v, t: Date.now()}); buzz(40); $("gomark").hidden = true; showMarks(); }
   // 21 Dec 2026: no message strip — the app icon on the ayah number is enough
-  // 21 Dec 2026: long press only puts the mark; the ayah panel opens with a tap on the ayah
 }
 function amClose(){ $("amenu").hidden = true; clearSel(); }
-$("amX").onclick = () => { amClose(); showChrome(); };
+$("amX").onclick = amClose;   // back to the full page
 $("amenu").addEventListener("click", e => { if (e.target === $("amenu")) amClose(); });
 $("amTaf").onclick = () => { amClose(); openTafsir(menuV); };
+$("amFrom").onclick = () => { amClose(); playFrom(menuV); };
 $("amPlay").onclick = () => { amClose(); playOne(menuV); };
 $("amMic").onclick = () => { const v = menuV; amClose(); micBegin(v); };
 document.querySelectorAll("#amenu [data-mk]").forEach(b => b.onclick = () => { const v = menuV; amClose(); place(b.dataset.mk, page, v); });
