@@ -247,7 +247,11 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                     self.arabic ? "اسمح للتطبيق بالموقع من إعدادات الجوال" : "Allow location for the app in the phone settings", tap: again)])
                 return
             }
-            let list = await CarMosques.near(lat: here.lat, lng: here.lng, arabic: self.arabic)
+            // Driving: look around a point ahead on the road, and keep only the mosques ahead (not behind or to the sides)
+            let head = CarAhead.heading()
+            let at = head.map { CarAhead.point(lat: here.lat, lng: here.lng, bearing: $0, km: CarAhead.lookKm) } ?? here
+            let found = await CarMosques.near(lat: at.lat, lng: at.lng, arabic: self.arabic)
+            let (list, ahead) = CarAhead.filter(found, lat: here.lat, lng: here.lng, heading: head)
             guard !Task.isCancelled else { return }
             if list.isEmpty {
                 // Weak signal for a moment: try once more by itself before asking the driver
@@ -280,8 +284,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             refresh.handler = { _, done in again(); done() }
             self.mosqueTab?.updateSections([
                 CPListSection(items: [refresh]),
-                CPListSection(items: [items[0]], header: self.arabic ? "الأقرب إليك" : "Nearest to you", sectionIndexTitle: nil),
-                CPListSection(items: Array(items.dropFirst()), header: self.arabic ? "مساجد أخرى" : "More mosques", sectionIndexTitle: nil)])
+                CPListSection(items: [items[0]], header: ahead ? (self.arabic ? "الأقرب أمامك" : "Nearest ahead") : (self.arabic ? "الأقرب إليك" : "Nearest to you"), sectionIndexTitle: nil),
+                CPListSection(items: Array(items.dropFirst()), header: ahead ? (self.arabic ? "مساجد أخرى أمامك" : "More mosques ahead") : (self.arabic ? "مساجد أخرى" : "More mosques"), sectionIndexTitle: nil)])
         }
     }
 

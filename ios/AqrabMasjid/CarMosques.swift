@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import MapKit
 
@@ -72,5 +73,48 @@ enum CarMosques {
             let d = MosqueRepo.distanceKm(lat, lng, c.latitude, c.longitude)
             return d <= 10 ? Mosque(name: n, lat: c.latitude, lng: c.longitude, distKm: d) : nil
         }
+    }
+}
+
+/// Mosques ahead on the road, for a driver at prayer time (same rule as Android Auto).
+/// The phone does not know the route, so «ahead» = in the driving direction (±60°).
+/// A mosque very close (200 m) stays, even a little to the side.
+enum CarAhead {
+    static let lookKm = 2.5
+    private static let cone = 60.0
+    private static let closeKm = 0.2
+
+    /// Driving direction in degrees, or nil when not moving (under ~10 km/h) or the fix is old.
+    static func heading() -> Double? {
+        guard let l = CLLocationManager().location, -l.timestamp.timeIntervalSinceNow < 120,
+              l.speed >= 3, l.course >= 0 else { return nil }
+        return l.course
+    }
+
+    static func point(lat: Double, lng: Double, bearing: Double, km: Double) -> (lat: Double, lng: Double) {
+        let r = km / 6371.0, b = bearing * .pi / 180, la = lat * .pi / 180, lo = lng * .pi / 180
+        let la2 = asin(sin(la) * cos(r) + cos(la) * sin(r) * cos(b))
+        let lo2 = lo + atan2(sin(b) * sin(r) * cos(la), cos(r) - sin(la) * sin(la2))
+        return (lat: la2 * 180 / .pi, lng: lo2 * 180 / .pi)
+    }
+
+    private static func bearing(_ lat1: Double, _ lng1: Double, _ lat2: Double, _ lng2: Double) -> Double {
+        let p1 = lat1 * .pi / 180, p2 = lat2 * .pi / 180, dl = (lng2 - lng1) * .pi / 180
+        let y = sin(dl) * cos(p2), x = cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(dl)
+        return (atan2(y, x) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
+    }
+
+    /// Distance again from the car, nearest first. Driving: only the ones ahead (true);
+    /// if none is ahead, the nearest ones (false), better than an empty list.
+    static func filter(_ list: [Mosque], lat: Double, lng: Double, heading: Double?) -> ([Mosque], Bool) {
+        let all = list.map { m -> Mosque in var c = m; c.distKm = MosqueRepo.distanceKm(lat, lng, m.lat, m.lng); return c }
+            .sorted { $0.distKm < $1.distKm }
+        guard let heading else { return (all, false) }
+        let front = all.filter { m in
+            if m.distKm <= closeKm { return true }
+            let d = abs((bearing(lat, lng, m.lat, m.lng) - heading + 540).truncatingRemainder(dividingBy: 360) - 180)
+            return d <= cone
+        }
+        return front.isEmpty ? (all, false) : (front, true)
     }
 }

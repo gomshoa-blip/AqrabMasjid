@@ -45,6 +45,7 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
     private var lastAt: Pair<Double, Double>? = null    // where the list was made
     private var retried = false
     private var loadId = 0                              // only the newest search may change the screen
+    private var ahead = false                           // driving: the list shows only mosques ahead on the road
     private val handler = Handler(Looper.getMainLooper())
 
     /** The list updates by itself: every 45 s, if the car moved 700 m or more, look again (only in cars that allow it). */
@@ -103,8 +104,13 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
                 invalidate()
                 return@get
             }
-            GooglePlaces.nearby(carContext, loc.first, loc.second) { list ->
+            // Driving: look around a point ahead on the road, not around the car (the car has passed the ones behind)
+            val head = LocationHelper.heading()?.toDouble()
+            val at = if (head != null) Ahead.point(loc.first, loc.second, head, Ahead.LOOK_KM) else loc
+            GooglePlaces.nearby(carContext, at.first, at.second) { found ->
                 if (id != loadId) return@nearby
+                val picked = found?.let { Ahead.filter(it, loc.first, loc.second, head) }
+                val list = picked?.first
                 // Mosques with no name on the map: show their street, so the rows are not all «مسجد»
                 // Weak signal for a moment, or the free map is slow: try once more by itself
                 if (list.isNullOrEmpty() && !retried) {
@@ -116,7 +122,7 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
                 CarNames.addStreets(carContext, list.orEmpty()) { named ->
                     if (id != loadId) return@addStreets
                     loading = false
-                    if (named.isNotEmpty() || mosques == null) mosques = named   // keep the old list if this try found nothing
+                    if (named.isNotEmpty() || mosques == null) { mosques = named; ahead = picked?.second == true }   // keep the old list if this try found nothing
                     if (list != null) lastAt = loc
                     error = if (list == null) L.t("لم نجد المساجد الآن، قد تكون الشبكة ضعيفة – اضغط تحديث", "Could not get mosques now, the signal may be weak – tap refresh") else null
                     invalidate()
@@ -128,7 +134,7 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
     override fun onGetTemplate(): Template {
         val canRefresh = !loading && (refreshesLeft > 0 || freeRefresh())
         val b = ListTemplate.Builder()
-            .setTitle(L.t("أقرب المساجد", "Nearest mosques"))
+            .setTitle(if (ahead) L.t("مساجد أمامك", "Mosques ahead") else L.t("أقرب المساجد", "Nearest mosques"))
             .setHeaderAction(if (isRoot) Action.APP_ICON else Action.BACK)
         // An empty action strip crashes, so it is added only with the refresh button
         if (canRefresh) b.setActionStrip(
@@ -202,5 +208,50 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
         } catch (e: Exception) {
             CarToast.makeText(carContext, L.t("لا يوجد تطبيق ملاحة", "No navigation app"), CarToast.LENGTH_LONG).show()
         }
+    }
+}
+
+/**
+ * Mosques ahead on the road, for a driver at prayer time.
+ * The phone does not know the route, so «ahead» = in the driving direction (±60°).
+ * A mosque very close (200 m) stays, even a little to the side.
+ */
+object Ahead {
+    /** How far ahead the search looks (km). */
+    const val LOOK_KM = 2.5
+    private const val CONE = 60.0
+    private const val CLOSE_KM = 0.2
+
+    /** The point [km] ahead of (lat, lng) in direction [bearing] (degrees). */
+    fun point(lat: Double, lng: Double, bearing: Double, km: Double): Pair<Double, Double> {
+        val r = km / 6371.0
+        val b = Math.toRadians(bearing)
+        val la = Math.toRadians(lat); val lo = Math.toRadians(lng)
+        val la2 = Math.asin(Math.sin(la) * Math.cos(r) + Math.cos(la) * Math.sin(r) * Math.cos(b))
+        val lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(r) * Math.cos(la), Math.cos(r) - Math.sin(la) * Math.sin(la2))
+        return Math.toDegrees(la2) to Math.toDegrees(lo2)
+    }
+
+    /** Direction from the car to the mosque (degrees, 0 = north). */
+    private fun bearing(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
+        val p1 = Math.toRadians(lat1); val p2 = Math.toRadians(lat2); val dl = Math.toRadians(lng2 - lng1)
+        val y = Math.sin(dl) * Math.cos(p2)
+        val x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)
+        return (Math.toDegrees(Math.atan2(y, x)) + 360) % 360
+    }
+
+    /**
+     * Distance again from the car (the search was around the point ahead), nearest first.
+     * Driving: only the ones ahead (true). If none is ahead, the nearest ones (false), better than an empty list.
+     */
+    fun filter(list: List<Mosque>, lat: Double, lng: Double, heading: Double?): Pair<List<Mosque>, Boolean> {
+        val all = list.map { it.copy(distKm = MosqueRepo.distanceKm(lat, lng, it.lat, it.lng)) }.sortedBy { it.distKm }
+        if (heading == null) return all to false
+        val front = all.filter { m ->
+            if (m.distKm <= CLOSE_KM) return@filter true
+            val d = Math.abs(((bearing(lat, lng, m.lat, m.lng) - heading + 540) % 360) - 180)
+            d <= CONE
+        }
+        return if (front.isEmpty()) all to false else front to true
     }
 }
