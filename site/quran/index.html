@@ -1338,7 +1338,9 @@ function fillList(){
   $("find").style.display = tab === "s" || tab === "t" ? "" : "none";
   if (tab === "s") {
     const ref = ayahRef($("q").value || "");
-    const names = D.s.map(([n, p], i) => [n, p, i]).filter(([n, p, i]) => !q || norm(n).includes(q) || (!ref && String(i + 1) === q))
+    // Other names people use for a surah (تبارك = الملك …)
+    const ALT = {67:"تبارك",78:"عم",58:"قد سمع",76:"الدهر هل اتي",17:"بني اسرائيل",96:"اقرا",94:"الم نشرح",9:"براءه",40:"المؤمن",41:"حم السجده",47:"القتال",112:"الصمد",113:"قل اعوذ برب الفلق",114:"قل اعوذ برب الناس",109:"قل يا ايها الكافرون"};
+    const names = D.s.map(([n, p], i) => [n, p, i]).filter(([n, p, i]) => !q || norm(n).includes(q) || (q.length > 1 && ALT[i + 1] && ALT[i + 1].includes(q)) || (!ref && String(i + 1) === q))
       .map(([n, p, i]) => `<div class="s${i + 1 === D.p[page-1][2] ? " cur" : ""}" data-p="${p}"><span class="no"><i>${AR(i+1)}</i></span><span class="nm2">سورة ${n}<small class="plc">${PLACE[MAKKI[i] ? 0 : 1]}<span>آياتها ${AR(AYAS[i])} · صفحاتها ${AR(pagesOf(i + 1))}</span></small></span><span>صفحة ${AR(p)}</span></div>`).join("");
     const tot = q || ref ? "" : `<div class="stot">سور القرآن ${AR(114)} · آياته ${AR(AYAS.reduce((a, b) => a + b, 0))} · صفحاته ${AR(D.p.length)}</div>`;
     html = tot + (ref ? `<div class="av" data-av="${ref}"><b>اذهب إلى: ${ayaName(ref)}</b></div>` : "") + names + wordResults(q);
