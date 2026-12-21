@@ -949,24 +949,26 @@ function go(p, force){ p = Math.min(NP, Math.max(1, p)); if (p === page) return 
 // 14 Dec 2026: automatic by default (follows the phone's dark mode); the button goes auto → night → day
 const darkQ = matchMedia("(prefers-color-scheme: dark)");
 let themeMode = store.get("qthemeMode", store.get("qtheme", null) ? store.get("qtheme") : "auto");
-// 20 Dec 2026: blue removed (night, day, green only). A saved blue becomes green.
-if (!["auto", "dark", "light", "green"].includes(themeMode)) { themeMode = "green"; store.set("qthemeMode", themeMode); }
-let theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMode;
+// 21 Dec 2026: only two colors now — green and night. A saved day (white) or blue becomes green.
+if (!["auto", "dark", "green"].includes(themeMode)) { themeMode = "green"; store.set("qthemeMode", themeMode); }
+let theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "green") : themeMode;
 function applyTheme(){
-  theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "light") : themeMode;
+  theme = themeMode === "auto" ? (darkQ.matches ? "dark" : "green") : themeMode;
   document.documentElement.dataset.theme = theme;
   // 20 Dec 2026: stop the browser's own night mode (Brave, Chrome, Android WebView) from painting the page dark
   // over our colors: with "only light" the browser leaves the day and green colors as they are.
   document.documentElement.style.colorScheme = theme === "dark" ? "only dark" : "only light";
   document.querySelector('meta[name=color-scheme]').content = theme === "dark" ? "only dark" : "only light";
-  $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : ({dark:"🌙 الوضع: ليلي",green:"🟢 الوضع: أخضر"})[theme] || "☀️ الوضع: نهاري";
-  const IC = {leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>', moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
-  $("bDay").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[({light:"leaf", green:"moon", dark:"sun"})[theme] || "moon"] + "</svg>";
+  $("bTheme").textContent = themeMode === "auto" ? "📱 الوضع: تلقائي (حسب الجوال)" : (theme === "dark" ? "🌙 الوضع: ليلي" : "🟢 الوضع: أخضر");
+  $("bDay").innerHTML = theme === "dark"
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F2D675" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1E9A72" d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M6 18l7-7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  $("bDay").setAttribute("aria-label", theme === "dark" ? "الوضع الليلي — اضغط للأخضر" : "الوضع الأخضر — اضغط لليلي");
   document.querySelector('meta[name=theme-color]').content = ({dark:"#111613",green:"#EAF4EC"})[theme] || "#FBF7EC";
 }
-$("bTheme").onclick = () => { themeMode = {auto: "dark", dark: "light", light: "green", green: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
-// 20 Dec 2026: the top button goes day → green → night → day (the icon shows the next color)
-$("bDay").onclick = () => { themeMode = ({light: "green", green: "dark", dark: "light"})[theme] || "light"; store.set("qthemeMode", themeMode); applyTheme(); };
+$("bTheme").onclick = () => { themeMode = {auto: "green", green: "dark", dark: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
+// 21 Dec 2026: the top button switches green ⇄ night; its icon shows the color now on the page
+$("bDay").onclick = () => { themeMode = theme === "dark" ? "green" : "dark"; store.set("qthemeMode", themeMode); applyTheme(); toast(theme === "dark" ? "🌙 الوضع الليلي" : "🟢 الوضع الأخضر"); };
 try { darkQ.addEventListener("change", () => { if (themeMode === "auto") applyTheme(); }); } catch(_) {}
 applyTheme();
 

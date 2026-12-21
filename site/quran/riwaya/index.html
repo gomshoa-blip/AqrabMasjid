@@ -59,8 +59,8 @@
 <script>
   (function(){ try {
     var m = localStorage.getItem("qthemeMode") || localStorage.getItem("qtheme") || "auto";
-    if (m === "auto") m = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    if (m !== "dark" && m !== "light" && m !== "green") m = "green";   // blue removed 20 Dec 2026
+    if (m === "auto") m = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "green";
+    if (m !== "dark" && m !== "green") m = "green";   // 21 Dec 2026: green and night only
     document.documentElement.dataset.theme = m;
     var cs = m === "dark" ? "only dark" : "only light";
     document.documentElement.style.colorScheme = cs;
