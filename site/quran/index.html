@@ -154,6 +154,12 @@
   html[data-theme=dark] #bind .spine{filter:brightness(0) opacity(.9)}
   
   /* Bookmark ribbon hanging on a marked page */
+  /* 21 Dec 2026: the reading rope — like the cotton cord of a paper mushaf.
+     It hangs from the top of the page; drag its tassel down to the end of an ayah and it stays there. */
+  #sheet .rope{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:3}
+  #sheet .rtas{position:absolute;z-index:5;width:48px;height:56px;margin:-10px 0 0 -24px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+  #sheet .rope.idle,#sheet .rtas.idle{transition:opacity .25s}
+  .scopy .rope,.scopy .rtas{display:none!important}
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
   #tpc{position:fixed;left:50%;top:calc(var(--tsat) + 70px);transform:translateX(-50%);z-index:4;border:1.5px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:7px 14px;font:800 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
@@ -516,7 +522,6 @@
   <button id="bDay" aria-label="لون الصفحة"></button>
   <a href="/" aria-label="رجوع"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></a>
 </div>
-<div id="tray" aria-label="الفواصل"><div class="rb" data-c="g" role="button" aria-label="فاصل التلاوة: اسحبه إلى آخر الآية"><i></i></div><div class="rb" data-c="b" role="button" aria-label="فاصل الختمة: اسحبه إلى آخر الآية"><i></i></div></div>
 <div id="ghost" hidden><svg viewBox="0 0 30 80" aria-hidden="true"><path d="M0 0h30v80l-15-14L0 80z"/></svg></div>
 <!-- Small window for questions (move bookmark? / which bookmark?) -->
 <div id="ask" hidden><div class="card"><div id="askT"></div><div id="askB"></div></div></div>
@@ -1083,6 +1088,7 @@ function showMarks(){
   Object.keys(MC).forEach(c => {
     const x = m[c];
     if (!x || x.p !== page) return;
+    if (c === "g") return;   // 21 Dec 2026: the reading bookmark is shown as the rope (drawRope)
     // Ribbon hanging over the outer edge of the page (away from the spine)
     const off = -3 + k * 13; k++;
     const side = page % 2 ? `right:${off}px` : `left:${off}px`;
@@ -1090,6 +1096,7 @@ function showMarks(){
     if (x.v) colorAyah(sheet, x.v, "bmk c-" + c);
   });
   markBtn();
+  try { drawRope(); } catch(_){}
   showPlaying();
   drawStop();
   try { asDraw(); } catch(_){}
@@ -1108,6 +1115,74 @@ function colorAyah(sheet, v, cls){
     d.style.cssText = full ? `left:${l - base.left - 3}px;width:${r - l + 6}px;top:${ln.offsetTop}px;height:${h}px;border-radius:0` : `left:${l - base.left - 3}px;width:${r - l + 6}px;top:${ln.offsetTop + h * 0.08}px;height:${h * 0.84}px`;
     sheet.appendChild(d);
   });
+}
+// ---- 21 Dec 2026: the reading rope (cord bookmark) ----
+// It hangs from the top of the page, on its side. Drag the tassel to the end of an ayah: the rope stretches
+// to the ayah number and stays there, with a small paper tag showing the ayah number.
+let ropeDrag = null;
+function ropeEnd(v){   // bottom middle of the ayah number on this page (sheet coordinates)
+  const sheet = $("sheet"), ws = sheet.querySelectorAll(`span[data-v="${v}"]`);
+  if (!ws.length) return null;
+  const b = ws[ws.length - 1].getBoundingClientRect(), base = sheet.getBoundingClientRect();
+  return {x: b.left - base.left + b.width / 2, y: b.top - base.top + b.height * 0.82};
+}
+function drawRope(free){
+  const sheet = $("sheet"); if (!sheet || !sheet.querySelector(".ln")) return;
+  sheet.querySelectorAll(free ? ".rope" : ".rope,.rtas").forEach(e => e.remove());   // while dragging keep the tassel (it holds the finger)
+  const W = sheet.offsetWidth, ax = 22, ay = -8;   // hangs from the top, at the page side (no text there)
+  const x = allMarks().g, here = !!(x && x.p === page && x.v);
+  let e = free || (here ? ropeEnd(x.v) : null), idle = !free && !e;
+  if (!e) e = {x: ax, y: 128};
+  const dx = e.x - ax, dy = e.y - ay, len = Math.hypot(dx, dy);
+  // a soft curve, like a real cord lying on the paper
+  const cx = ax + dx / 2 + (dx >= 0 ? -1 : 1) * Math.min(26, len * 0.08), cy = ay + dy / 2 + Math.min(18, len * 0.05);
+  const d = `M${ax} ${ay} Q${cx} ${cy} ${e.x} ${e.y}`;
+  const tag = (here && !free) ? AR(x.v.split(":")[1]) : "";
+  const svg = `<svg class="rope${idle ? " idle" : ""}" width="${W}" height="10" aria-hidden="true">
+    <rect x="${ax - 9}" y="${ay - 4}" width="18" height="7" rx="2" fill="#C9A227"/>
+    <path d="${d}" fill="none" stroke="#0B5A42" stroke-width="4.2" stroke-linecap="round" opacity=".92"/>
+    <path d="${d}" fill="none" stroke="#3CC596" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round" opacity=".9"/>
+    <circle cx="${e.x}" cy="${e.y + 2}" r="4.6" fill="#C9A227" stroke="#8A6B12" stroke-width="1"/>
+    <g stroke="#0F6B4F" stroke-width="1.6" stroke-linecap="round"><path d="M${e.x - 3} ${e.y + 6}l-2 13M${e.x} ${e.y + 6}v14M${e.x + 3} ${e.y + 6}l2 13"/></g>
+    ${tag ? `<g transform="translate(${e.x + 10} ${e.y + 4}) rotate(-6)"><rect x="0" y="-9" width="${14 + tag.length * 8}" height="18" rx="2" fill="#FFF8E2" stroke="#C9A227" stroke-width="1"/><text x="${7 + tag.length * 4}" y="5" text-anchor="middle" font-size="12" font-weight="800" fill="#0F6B4F" font-family="system-ui,sans-serif">${tag}</text></g>` : ""}
+  </svg>`;
+  sheet.insertAdjacentHTML("beforeend", svg);
+  if (free) return;
+  const t = document.createElement("div");
+  t.className = "rtas" + (idle ? " idle" : ""); t.style.left = e.x + "px"; t.style.top = e.y + "px";
+  t.setAttribute("role", "button"); t.setAttribute("aria-label", "فاصل التلاوة: اسحب الحبل إلى آخر الآية");
+  sheet.appendChild(t);
+  ["touchstart", "touchmove", "click", "contextmenu"].forEach(ev => t.addEventListener(ev, z => { z.stopPropagation(); if (ev === "contextmenu") z.preventDefault(); }, {passive: ev !== "contextmenu"}));
+  t.addEventListener("pointerdown", z => { z.preventDefault(); z.stopPropagation(); ropeDrag = {x0: z.clientX, y0: z.clientY, moved: false}; try { t.setPointerCapture(z.pointerId); } catch(_){} });
+  t.addEventListener("pointermove", z => {
+    if (!ropeDrag) return;
+    if (!ropeDrag.moved && Math.hypot(z.clientX - ropeDrag.x0, z.clientY - ropeDrag.y0) > 8) { ropeDrag.moved = true; buzz(20); clearTimeout(calmT); t.style.opacity = 0; }
+    if (!ropeDrag.moved) return;
+    const pt = {x: z.clientX, y: z.clientY - 40}, base = sheet.getBoundingClientRect();   // the tassel is just above the finger
+    drag = {c: "g"}; ropeDrag.hit = hoverAt(pt); drag = null;
+    const w = ropeDrag.hit.w, en = w ? ropeEnd(w.dataset.v) : null;
+    drawRope(en || {x: pt.x - base.left, y: pt.y - base.top});
+  });
+  const end = z => {
+    if (!ropeDrag) return;
+    const r = ropeDrag; ropeDrag = null;
+    sheet.querySelectorAll(".hov,.ring.tmp").forEach(q => q.remove());
+    if (!r.moved) {   // just a tap
+      if (here) ask("فاصل التلاوة:\n" + markName(x), [["أزل الحبل", "red", () => removeMark("g")], ["إغلاق", "", null]]);
+      else if (x && x.p) ask("فاصل التلاوة في:\n" + markName(x), [["اذهب إليه", "gold", () => go(x.p)], ["إغلاق", "", null]]);
+      else toast("اسحب الحبل وضعه عند آخر الآية التي وقفت عندها");
+      drawRope(); return;
+    }
+    if (z.type !== "pointercancel" && r.hit && r.hit.w) {
+      const v = r.hit.w.dataset.v;
+      if (x && x.p === page) { setMark("g", {p: page, v, t: Date.now()}); buzz(40); toast("🟢 " + ayaName(v)); showMarks(); }   // same page: just move it
+      else place("g", page, v);
+    }
+    else if (z.type !== "pointercancel") toast("ضع الحبل على آية في الصفحة");
+    drawRope(); showChrome();
+  };
+  t.addEventListener("pointerup", end);
+  t.addEventListener("pointercancel", end);
 }
 // Small colored ring around the ayah number (the last sign of the ayah on the page)
 function ringAyah(sheet, v, color){
