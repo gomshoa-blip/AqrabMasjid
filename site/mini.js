@@ -13,26 +13,34 @@
     : window.AqrabRecite ? o => AqrabRecite.cmd(JSON.stringify(o)) : null;
   let bar = null, st = {key: "", paused: true}, web = null;
 
+  const PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg>';
+  const STOP = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg>';
   function ui(){
     if (!bar) {
       const css = document.createElement("style");
-      css.textContent = "#qmini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:9999;display:flex;align-items:center;gap:8px;direction:rtl;width:min(440px,calc(100% - 24px));box-sizing:border-box;padding:7px 8px;border:1.5px solid #C9A227;border-radius:999px;background:#0F3B2C;color:#fff;font:800 15px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35)}"
-        + "#qmini button{flex:none;width:42px;height:42px;border-radius:50%;border:0;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}"
-        + "#qmini .pp{background:#C9A227;color:#fff}#qmini .x{background:transparent;color:#F3D77A;font-size:20px}"
-        + "#qmini .t{flex:1;min-width:0;text-align:right;cursor:pointer;color:#fff;padding:0 4px;line-height:1.35}#qmini .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-        + "body.qmini #toTop{bottom:100px}#qmini .t small{display:block;font:700 12px system-ui,sans-serif;color:#F3D77A}";
+      // Big floating card in the middle of the bottom: easy to find and to stop, also while driving
+      css.textContent = "#qmini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:9999;direction:rtl;width:min(460px,calc(100% - 24px));box-sizing:border-box;padding:12px 14px 14px;border:2px solid #C9A227;border-radius:26px;background:linear-gradient(180deg,#145A41,#0B3D2E);color:#fff;font-family:system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:center}"
+        + "#qmini .t{display:block;cursor:pointer;padding:2px 6px 10px}#qmini .t b{display:block;font:800 19px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+        + "#qmini .t small{display:block;margin-top:3px;font:700 13px system-ui,sans-serif;color:#F3D77A}"
+        + "#qmini .row{display:flex;align-items:center;justify-content:center;gap:18px}"
+        + "#qmini button{border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}"
+        + "#qmini .pp{width:72px;height:72px;border-radius:50%;background:linear-gradient(180deg,#E2C25A,#B8901E);color:#0B3D2E;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.35)}"
+        + "#qmini .x{gap:8px;height:56px;padding:0 22px;border-radius:999px;background:#B3261E;color:#fff;font:800 18px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.3)}"
+        + "#qmini button:active{transform:scale(.94)}"
+        + "body.qmini #toTop{bottom:200px}";
       document.head.appendChild(css);
       bar = document.createElement("div"); bar.id = "qmini";
-      bar.innerHTML = '<button type="button" class="pp" aria-label="تشغيل أو إيقاف مؤقت"></button><div class="t" role="button" tabindex="0"></div><button type="button" class="x" aria-label="إغلاق التلاوة">✕</button>';
+      bar.innerHTML = '<div class="t" role="button" tabindex="0"></div><div class="row"><button type="button" class="x" aria-label="إيقاف التلاوة">' + STOP + 'إيقاف</button><button type="button" class="pp" aria-label="تشغيل أو إيقاف مؤقت"></button></div>';
       document.body.appendChild(bar);
-      document.body.style.paddingBottom = "76px"; document.body.classList.add("qmini");
+      document.body.style.paddingBottom = "190px"; document.body.classList.add("qmini");
       bar.querySelector(".pp").onclick = () => toggle();
       bar.querySelector(".t").onclick = () => { save(); location.href = "/quran/"; };
       bar.querySelector(".x").onclick = () => close();
     }
     const s = +st.key.slice(0, 3), a = +st.key.slice(3, 6), whole = st.whole;
-    bar.querySelector(".pp").textContent = st.paused ? "▶" : "⏸";
-    bar.querySelector(".t").innerHTML = "<b>📖 سورة " + (NAMES[s - 1] || "") + (whole || st.key.endsWith("b") ? "" : " – الآية " + AR(a)) + "</b><small>اضغط للعودة إلى المصحف</small>";
+    bar.querySelector(".pp").innerHTML = st.paused ? PLAY : PAUSE;
+    bar.querySelector(".t").innerHTML = "<b>📖 سورة " + (NAMES[s - 1] || "") + (whole || st.key.endsWith("b") ? "" : " – الآية " + AR(a)) + "</b><small>اضغط هنا للعودة إلى المصحف</small>";
   }
   function hide(){ if (bar) { bar.remove(); bar = null; document.body.style.paddingBottom = ""; document.body.classList.remove("qmini"); } }
 

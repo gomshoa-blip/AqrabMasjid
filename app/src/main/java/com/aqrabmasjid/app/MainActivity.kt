@@ -432,43 +432,43 @@ class MainActivity : Activity() {
     }
 
     private fun qMiniBuild(): LinearLayout {
+        // Big floating card in the middle of the bottom: easy to find and to stop, also while driving
         val gold = Color.parseColor("#C9A227")
-        fun round(c: Int, stroke: Boolean) = android.graphics.drawable.GradientDrawable().apply {
-            setColor(c); cornerRadius = dp(999).toFloat(); if (stroke) setStroke(dp(2), gold)
+        fun shape(c: Int, r: Int, stroke: Boolean) = android.graphics.drawable.GradientDrawable().apply {
+            setColor(c); cornerRadius = dp(r).toFloat(); if (stroke) setStroke(dp(2), gold)
         }
+        val open = View.OnClickListener { startActivity(Intent(this@MainActivity, QuranActivity::class.java)) }
         val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = round(Color.parseColor("#0F3B2C"), true)
-            setPadding(dp(8), dp(6), dp(8), dp(6)); elevation = dp(8).toFloat()
-            isClickable = true
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            background = shape(Color.parseColor("#0F4A35"), 26, true)
+            setPadding(dp(14), dp(12), dp(14), dp(14)); elevation = dp(12).toFloat(); isClickable = true
+        }
+        val title = TextView(this).apply {
+            textSize = 19f; setTypeface(null, Typeface.BOLD); setTextColor(Color.WHITE); maxLines = 1; gravity = Gravity.CENTER
+            ellipsize = android.text.TextUtils.TruncateAt.END; setOnClickListener(open)
+        }
+        val sub = TextView(this).apply {
+            textSize = 13f; setTextColor(Color.parseColor("#F3D77A")); gravity = Gravity.CENTER; setPadding(0, dp(2), 0, dp(10))
+            text = L.t("اضغط هنا للعودة إلى المصحف", "Tap here to go back to the mushaf"); setOnClickListener(open)
+        }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val x = TextView(this).apply {
+            text = L.t("⏹  إيقاف", "⏹  Stop"); textSize = 18f; setTypeface(null, Typeface.BOLD); gravity = Gravity.CENTER
+            setTextColor(Color.WHITE); background = shape(Color.parseColor("#B3261E"), 999, false); setPadding(dp(22), 0, dp(22), 0)
+            contentDescription = L.t("إيقاف التلاوة", "Stop the recitation")
+            setOnClickListener { ReciteService.stop(); qMini?.visibility = View.GONE }
         }
         val pp = TextView(this).apply {
-            textSize = 18f; gravity = Gravity.CENTER; setTextColor(Color.WHITE); background = round(gold, false)
+            textSize = 28f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#0B3D2E")); background = shape(gold, 999, false)
             contentDescription = L.t("تشغيل أو إيقاف مؤقت", "Play or pause")
             setOnClickListener { ReciteService.toggleNow(); handler.postDelayed({ qMiniShow() }, 300) }
         }
-        val title = TextView(this).apply {
-            textSize = 15f; setTypeface(null, Typeface.BOLD); setTextColor(Color.WHITE); maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(dp(10), 0, dp(10), 0)
-            textDirection = View.TEXT_DIRECTION_RTL
-            setOnClickListener { startActivity(Intent(this@MainActivity, QuranActivity::class.java)) }
-        }
-        val sub = TextView(this).apply {
-            textSize = 12f; setTextColor(Color.parseColor("#F3D77A")); setPadding(dp(10), 0, dp(10), 0)
-            text = L.t("اضغط للعودة إلى المصحف", "Tap to go back to the mushaf"); textDirection = View.TEXT_DIRECTION_RTL
-            setOnClickListener { startActivity(Intent(this@MainActivity, QuranActivity::class.java)) }
-        }
-        val mid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(title); addView(sub) }
-        val x = TextView(this).apply {
-            text = "✕"; textSize = 20f; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#F3D77A"))
-            contentDescription = L.t("إغلاق التلاوة", "Close the recitation")
-            setOnClickListener { ReciteService.stop(); qMini?.visibility = View.GONE }
-        }
-        bar.addView(pp, LinearLayout.LayoutParams(dp(42), dp(42)))
-        bar.addView(mid, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        bar.addView(x, LinearLayout.LayoutParams(dp(42), dp(42)))
-        val lp = android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
+        row.addView(x, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(56)).apply { marginEnd = dp(18) })
+        row.addView(pp, LinearLayout.LayoutParams(dp(72), dp(72)))
+        bar.addView(title, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        bar.addView(sub, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        bar.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val lp = android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
         lp.setMargins(dp(12), 0, dp(12), dp(12))
         findViewById<ViewGroup>(android.R.id.content).addView(bar, lp)
         qMini = bar; qPP = pp; qTitle = title
