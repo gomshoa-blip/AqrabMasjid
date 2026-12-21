@@ -34,7 +34,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app
         PRODUCT_NAME: AqrabMasjid
-        MARKETING_VERSION: "1.2"
+        MARKETING_VERSION: "1.1"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
@@ -43,6 +43,8 @@ targets:
     info:
       path: AqrabMasjid/Info.plist
       properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDisplayName: "أقرب مسجد"
         CFBundleDevelopmentRegion: ar
         CFBundleLocalizations: [ar, en]
@@ -110,7 +112,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app.widget
         PRODUCT_NAME: AqrabWidget
-        MARKETING_VERSION: "1.2"
+        MARKETING_VERSION: "1.1"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
@@ -118,6 +120,8 @@ targets:
     info:
       path: AqrabWidget/Info.plist
       properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDisplayName: "أقرب مسجد"
         CFBundleDevelopmentRegion: ar
         NSExtension:
