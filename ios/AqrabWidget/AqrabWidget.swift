@@ -207,7 +207,7 @@ private struct NextBlock: View {
                 }
                 .foregroundColor(W.cream.opacity(0.85))
                 Text(s.name).taj(h * 0.23).foregroundColor(W.gold)
-                Text(s.phase == .after ? "\(s.jumuah ? "الخطبة" : "الإقامة") \(PrayerCalc.fmtTime(s.iqama))" : "الأذان \(PrayerCalc.fmtTime(s.adhan))")
+                Text(verbatim: "\u{200F}" + (s.phase == .after ? "\(s.jumuah ? "الخطبة" : "الإقامة") \(PrayerCalc.fmtTime(s.iqama))" : "الأذان \(PrayerCalc.fmtTime(s.adhan))"))
                     .taj(h * 0.12).foregroundColor(.white)
                 CountBox(s: s, size: h * 0.17, bar: false)
             }
@@ -246,7 +246,7 @@ private struct DayStrip: View {
     let s: WidgetState
     var body: some View {
         GeometryReader { g in
-            let f = min(g.size.height * 0.23, g.size.width * 0.046)
+            let f = min(g.size.height * 0.23, g.size.width * 0.042)
             HStack(spacing: 5) {
                 ForEach(Array(s.today.enumerated()), id: \.offset) { i, t in
                     let on = i == s.nextIndex
@@ -272,7 +272,7 @@ private struct DayTable: View {
     var body: some View {
         GeometryReader { g in
             let row = g.size.height / (CGFloat(max(1, list.count)) + 0.8)
-            let f = min(row * 0.6, g.size.width * 0.056)
+            let f = min(row * 0.6, g.size.width * 0.062)
             let hasTemp = list.contains { Shared.temp(at: $0.adhan) != nil }
             VStack(spacing: 0) {
                 HStack(spacing: 4) {
@@ -630,7 +630,7 @@ struct NearBody: View {
             VStack(spacing: h * 0.035) {
                 if let s = entry.state {
                     BigTop(s: s, h: h)
-                    CountBox(s: s, size: h * 0.095)
+                    CountBox(s: s, size: h * 0.11)
                     DayStrip(s: s).frame(height: h * 0.205)
                 } else {
                     NoPlace().frame(maxWidth: .infinity, maxHeight: .infinity)
