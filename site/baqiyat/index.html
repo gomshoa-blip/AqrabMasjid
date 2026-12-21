@@ -520,7 +520,7 @@ window.spFinal = t => { countNew(t || lastP, segSeen); segSeen = {}; lastP = "";
 window.spState = s => {
   if (s === "denied") { listening = false; setMic(); err(T("اسمح للتطبيق باستخدام المايك من الإعدادات.", "Allow the microphone in Settings.")); }
   else if (s === "none") { listening = false; setMic(); err(T("خدمة التعرف على الصوت غير موجودة في جوالك. استخدم اللمس.", "Speech recognition is not available on this phone. Use touch.")); }
-  else if (s === "stopped") { listening = false; setMic(); }
+  else if (s === "stopped") { listening = false; setMic(); store.set("live", false); }
   else if (s === "offline") { listening = false; setMic(); err(T("بدون إنترنت يحتاج جوالك حزمة اللغة العربية للتعرف على الصوت (من إعدادات Google). استخدم اللمس الآن.", "Offline voice needs the Arabic speech pack (Google settings). Use touch for now.")); }
 };
 function startWeb() {
@@ -555,6 +555,7 @@ function startWeb() {
   addEventListener("resize", () => { if (dock.style.left && P.n === 1) { const r = dock.getBoundingClientRect(); place(r.left, r.top); } });
 }
 $("mic").addEventListener("click", () => {
+  store.set("live", false);
   if (listening) {
     listening = false;
     if (NATIVE) NAT.stop(); else if (rec) { try { rec.stop(); } catch(_) {} }
@@ -564,15 +565,23 @@ $("mic").addEventListener("click", () => {
   if (NATIVE) NAT.start("ar-SA"); else startWeb();
 });
 // Android app counts on in the background (notification shows the count); elsewhere the mic stops when the page is hidden
-const BG = !!(window.AndroidSpeech && AndroidSpeech.count);
+// 22 Dec 2026 iPhone app: the mic also goes on when you leave this page or the app; the other pages show a floating mic (/mini.js)
+// and keep what it heard (bq_q); it is counted here when you come back.
+const IOSBG = !!(window.IOSSpeech && !window.AndroidSpeech);
+const BG = !!(window.AndroidSpeech && AndroidSpeech.count) || IOSBG;
 document.addEventListener("visibilitychange", () => { if (document.hidden && listening && !BG) $("mic").click(); if (!document.hidden) keepOn(); });
 // Keep the screen on while the counter is open
 let wl = null;
 async function keepOn() { try { if (navigator.wakeLock && !wl) { wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => { wl = null; }); } } catch(_) {} }
 keepOn();
-window.addEventListener("pagehide", () => { if (listening) $("mic").click(); });
+window.addEventListener("pagehide", () => { if (listening && IOSBG) { store.set("live", true); return; } if (listening) $("mic").click(); });
 
 setMic(); showPage(!!(history.state && history.state.more));
+// Back from another page: count what the mic heard there, and keep listening if it is still on
+{ const qd = store.get("q", []); if (qd.length) { store.set("q", []); qd.forEach(t => countNew(t, {})); }
+  if (IOSBG && store.get("live", false)) { store.set("live", false); listening = true; segSeen = {}; setMic(); NAT.start("ar-SA"); } }
+addEventListener("pageshow", e => { if (!e.persisted) return; const qd = store.get("q", []); if (qd.length) { store.set("q", []); qd.forEach(t => countNew(t, {})); }
+  if (IOSBG && store.get("live", false)) { store.set("live", false); if (!listening) { listening = true; segSeen = {}; setMic(); NAT.start("ar-SA"); } } });
 // Opened from the main-screen mic button: start the mic at once
 if (q.get("mic") === "1" && !listening) setTimeout(() => { if (!listening) $("mic").click(); }, 400);
 if (!SR && !NATIVE) { $("micDock").hidden = true; document.body.classList.add("novoice"); $("tTap").textContent = T("اضغط على البطاقة للعد. العد بالصوت غير متاح في هذا المتصفح.", "Tap a card to count. Voice counting is not available in this browser."); }
