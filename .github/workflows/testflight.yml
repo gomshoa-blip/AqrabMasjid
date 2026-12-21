@@ -93,7 +93,11 @@ jobs:
 
       # Own signing (19 Dec): Xcode cloud signing can not make a widget profile with App Groups
       # ("Authentication failed"). So make our own Apple Distribution certificate and the two
-      # App Store profiles with the API key, sign by hand, and revoke the certificate at the end.
+      # App Store profiles with the API key and sign by hand.
+      # Since 21 Dec the certificate is KEPT and used again by every build (no more "revoked" emails).
+      # Its private key is never stored: each run works it out again from the secret ASC_KEY_P8,
+      # so no new secret is needed. New API key, or less than 30 days left = a new certificate is made.
+      # Keep the pycryptodome version pinned: another version could give another key.
       # If anything here fails, the next step uses the old automatic signing.
       - name: Make own certificate and profiles
         id: own
@@ -102,13 +106,14 @@ jobs:
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pyjwt cryptography
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pyjwt cryptography pycryptodome==3.23.0
           /tmp/v/bin/python - <<'PY'
-          import jwt, time, os, json, base64, urllib.request
+          import jwt, time, os, json, base64, urllib.request, datetime
           from cryptography import x509
           from cryptography.x509.oid import NameOID
           from cryptography.hazmat.primitives import hashes, serialization
-          from cryptography.hazmat.primitives.asymmetric import rsa
+          from Crypto.Hash import SHAKE256
+          from Crypto.PublicKey import RSA
           kid = os.environ['KID']
           key = open(os.path.expanduser(f'~/private_keys/AuthKey_{kid}.p8')).read()
           t = jwt.encode({'iss': os.environ['ISS'], 'iat': int(time.time()), 'exp': int(time.time()) + 1200, 'aud': 'appstoreconnect-v1'}, key, algorithm='ES256', headers={'kid': kid})
@@ -121,18 +126,30 @@ jobs:
                   return json.loads(r) if r else {}
               except urllib.error.HTTPError as e:
                   print(m, u.split('?')[0], e.code, e.read().decode()[:600]); raise
-          # remove our own leftovers from older runs (never Apple's cloud certificate)
-          for c in call('GET', '/v1/certificates?limit=200')['data']:
-              if (c['attributes'].get('name') or '').startswith('AqrabCI') or 'AqrabCI' in (c['attributes'].get('displayName') or ''):
-                  print('revoke old CI certificate'); call('DELETE', f"/v1/certificates/{c['id']}")
-          pk = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+          def ci_key(n):   # same API key + same number = same private key, on every run
+              d = serialization.load_pem_private_key(key.encode(), None).private_numbers().private_value
+              x = SHAKE256.new(b'AqrabCI signing key %d ' % n + d.to_bytes(32, 'big'))
+              return serialization.load_pem_private_key(RSA.generate(2048, randfunc=x.read).export_key(), None)
+          def spki(k): return k.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+          have = []
+          for x in call('GET', '/v1/certificates?limit=200')['data']:
+              try: have.append((x, x509.load_der_x509_certificate(base64.b64decode(x['attributes']['certificateContent']))))
+              except Exception: pass   # not readable = not ours
+          soon = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=30)
+          c = None
+          for n in range(1, 6):
+              pk = ci_key(n)
+              mine = [(x, z) for x, z in have if spki(z.public_key()) == spki(pk.public_key())]
+              good = [x for x, z in mine if z.not_valid_after_utc > soon]
+              if good: c = good[0]; print('use the certificate we already have'); break
+              if not mine: break   # free number: make a new certificate with this key
           open('/tmp/ci_key.pem', 'wb').write(pk.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL, serialization.NoEncryption()))
           csr = x509.CertificateSigningRequestBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'AqrabCI'), x509.NameAttribute(NameOID.EMAIL_ADDRESS, 'aqrabmasjid.app@gmail.com')])).sign(pk, hashes.SHA256())
           csr_pem = csr.public_bytes(serialization.Encoding.PEM).decode()
-          c = call('POST', '/v1/certificates', {'data': {'type': 'certificates', 'attributes': {'certificateType': 'DISTRIBUTION', 'csrContent': csr_pem}}})['data']
-          open('/tmp/ci_cert_id', 'w').write(c['id'])
+          if c is None:
+            c = call('POST', '/v1/certificates', {'data': {'type': 'certificates', 'attributes': {'certificateType': 'DISTRIBUTION', 'csrContent': csr_pem}}})['data']
+            print('made a new certificate')
           open('/tmp/ci_cert.der', 'wb').write(base64.b64decode(c['attributes']['certificateContent']))
-          print('made certificate', c['attributes'].get('displayName'))
           names = {}
           for bid in ['com.aqrabmasjid.app', 'com.aqrabmasjid.app.widget']:
               b = [x for x in call('GET', f'/v1/bundleIds?filter[identifier]={bid}&limit=20')['data'] if x['attributes']['identifier'] == bid][0]
@@ -260,19 +277,3 @@ jobs:
           xcrun altool --upload-app -f ios/build/ipa/*.ipa -t ios \
             --apiKey ${{ secrets.ASC_KEY_ID }} --apiIssuer ${{ secrets.ASC_ISSUER_ID }} 2>&1 | tee /tmp/upload.log
           grep -q "UPLOAD SUCCEEDED" /tmp/upload.log
-
-      - name: Revoke our own certificate
-        if: always()
-        continue-on-error: true
-        env:
-          KID: ${{ secrets.ASC_KEY_ID }}
-          ISS: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
-          [ -f /tmp/ci_cert_id ] || exit 0
-          /tmp/v/bin/python - <<'PY'
-          import jwt, time, os, urllib.request
-          kid = os.environ['KID']; key = open(os.path.expanduser(f'~/private_keys/AuthKey_{kid}.p8')).read()
-          t = jwt.encode({'iss': os.environ['ISS'], 'iat': int(time.time()), 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'}, key, algorithm='ES256', headers={'kid': kid})
-          q = urllib.request.Request('https://api.appstoreconnect.apple.com/v1/certificates/' + open('/tmp/ci_cert_id').read().strip(), method='DELETE', headers={'Authorization': 'Bearer ' + t})
-          urllib.request.urlopen(q); print('revoked CI certificate')
-          PY
