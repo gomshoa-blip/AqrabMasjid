@@ -3236,6 +3236,19 @@ $("qmic").onclick = () => VS ? vsPut($("q").value, true) : vsStart();
   window.spFinal = t => { if (VS && t) vsPut(t, true); };
   window.spState = s => VS && st(s);
 }
+// ===== 22 Dec 2026: the recitation goes on in the other pages (mini player, /mini.js) =====
+// In the app the phone's player keeps going by itself. On the website we save where we are when leaving,
+// the other page plays on from there, and coming back here we go on from where it was.
+if (!RN) {
+  addEventListener("pagehide", () => { try { if (active && cur && !player.paused && !surahMode()) localStorage.setItem("qnow", JSON.stringify({rid: reciter, v: cur, bas: basmala, t: player.currentTime, at: Date.now(), play: true})); } catch(_){} });
+  let q = null; try { q = JSON.parse(localStorage.getItem("qnow") || "null"); localStorage.removeItem("qnow"); } catch(_){}
+  if (q && q.play && Date.now() - q.at < 60000 && !String(q.rid).startsWith("SURAH:") && RECITERS.some(r => r[0] === q.rid)) {
+    const back = () => { if (!D) { setTimeout(back, 300); return; }
+      reciter = q.rid; if (!q.bas && q.t > 1) player.addEventListener("loadedmetadata", () => { try { player.currentTime = q.t; } catch(_){} }, {once: true});
+      playFrom(q.v); };
+    back();
+  }
+}
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "64638759a27a4c02b5d728643dfec736"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
