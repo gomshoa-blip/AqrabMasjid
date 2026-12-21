@@ -48,7 +48,7 @@
   #nav{gap:5px;padding-left:calc(env(safe-area-inset-left) + 6px);padding-right:calc(env(safe-area-inset-right) + 6px)}
   #nav button{flex:1;min-width:0;border:0;border-radius:14px;font:800 15px system-ui,sans-serif;background:transparent;color:var(--btnt);padding:2px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
   #nav button b{font-size:22px;line-height:1}
-  /* 21 Dec 2026: page number moved from the top bar to the bottom bar, next to «علاماتي» */
+  /* 21 Dec 2026: page number moved from the top bar to the bottom bar, next to «فواصل» */
   #nav #bPg .pgn{min-width:40px;height:28px;padding:0 7px;border:1.5px solid var(--gold);border-radius:9px;background:var(--btn);color:var(--green);font:900 17px system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
   #nav button small{font-size:13px;font-weight:800;white-space:nowrap;color:var(--green)}
   #nav #bPrev,#nav #bNext{background:var(--btn)}
@@ -418,7 +418,7 @@
   :is(#opts,#list) .tg:last-child{border-bottom:0}
   /* Reciter window (from "التلاوة") */
   #list.solo #trow,#list.solo #find{display:none}
-  /* علاماتي: its own page, without the index tabs */
+  /* فواصل: its own page, without the index tabs */
   #mttl{display:none;font:800 21px/42px system-ui,sans-serif;color:var(--green)}
   #list.marks #mttl{display:block}
   #list.marks :is(#trow,#find,#qh),#list.marks .credit{display:none!important}
@@ -570,7 +570,7 @@
   <button id="bList"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 7h9M8 12h9M8 17h9"/><circle cx="5" cy="7" r=".6"/><circle cx="5" cy="12" r=".6"/><circle cx="5" cy="17" r=".6"/></svg></span><small>الفهرس</small><small id="pno" hidden></small></button>
   <button id="bPlay"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><small>التلاوة</small></button>
   <button id="bMicN" hidden style="display:none"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><small>صحّح تلاوتي</small></button>
-  <button id="bMarks"><span class="ni"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/><path d="M12 7.2l1 1.8 2-.3-1.2 1.6 1.2 1.6-2-.3-1 1.8-1-1.8-2 .3 1.2-1.6L9 8.7l2 .3z"/></svg></span><small>علاماتي</small></button>
+  <button id="bMarks"><span class="ni"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/><path d="M12 7.2l1 1.8 2-.3-1.2 1.6 1.2 1.6-2-.3-1 1.8-1-1.8-2 .3 1.2-1.6L9 8.7l2 .3z"/></svg></span><small>فواصل</small></button>
   <button id="bPg" aria-label="رقم الصفحة"><span class="pgn" id="pno2"></span><small>صفحة</small></button>
   <button id="bHide" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="sl" d="M4.5 4.5l15 15"/></svg></span><small id="bHideT">إخفاء الآيات</small></button>
   <button id="bOpts"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><small>المزيد</small></button>
@@ -660,7 +660,7 @@
 <div id="list" hidden>
 <div id="lhead">
   <button id="close"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>
-  <b id="mttl">علاماتي</b>
+  <b id="mttl">فواصل</b>
   <div id="trow"><div id="tabs">
     <button data-t="s" class="on">السور</button>
     <button data-t="j">الأجزاء</button>
@@ -2173,7 +2173,7 @@ function amY(y){
 function quickMark(v){
   const p = page, old = allMarks().g;
   if (!(old && old.p === p && (old.v || "") === v)) { stampNew = true; setMark("g", {p, v, t: Date.now()}); buzz(40); $("gomark").hidden = true; showMarks(); }
-  toast("🟢 ثُبّت آخر موضع قراءة: " + ayaName(v));
+  // 21 Dec 2026: no message strip — the app icon on the ayah number is enough
   // 21 Dec 2026: long press only puts the mark; the ayah panel opens with a tap on the ayah
 }
 function amClose(){ $("amenu").hidden = true; clearSel(); }
