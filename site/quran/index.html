@@ -95,6 +95,18 @@
   .dlbtn.red{border-color:#C0392B;color:#C0392B}
   .dlp{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 4px}.dlp div{height:100%;background:var(--gold)}
   .dlt{color:var(--soft);font-size:14px;font-weight:700;text-align:center;margin:4px 0}
+  .dlc{border:2px solid var(--line);border-radius:16px;padding:12px;margin:12px 4px;background:var(--panel)}
+  .dlc.ok{border-color:#2E8B57}
+  .dlh{display:flex;align-items:center;gap:8px}
+  .dlh b{flex:1;color:var(--green);font:800 18px system-ui,sans-serif}
+  .dls{font:800 13px system-ui,sans-serif;padding:4px 10px;border-radius:999px;background:var(--line);color:var(--soft);white-space:nowrap}
+  .dls.ok{background:#2E8B57;color:#fff}.dls.part{background:var(--gold);color:#fff}
+  .dlc p{margin:6px 0 4px;color:var(--soft);font:600 14px/1.6 system-ui,sans-serif}
+  .dlbtn.main{background:var(--gold);color:#fff}
+  .dlrow{display:flex;gap:8px}.dlrow .dlbtn{flex:1;font-size:15px}
+  .dllink{display:block;margin:4px auto 0;border:0;background:none;color:#C0392B;font:700 14px system-ui,sans-serif;text-decoration:underline;padding:8px}
+  .dlc label{display:block;color:var(--green);font:800 14px system-ui,sans-serif;margin:8px 0 4px}
+  .dlc select{width:100%;min-height:46px;border:2px solid var(--gold);border-radius:12px;font:700 16px system-ui,sans-serif;background:var(--panel);color:var(--green)}
   #list .bm3{display:flex;align-items:center;gap:10px;padding:14px 10px;border-bottom:1px solid var(--line);font-size:18px}
   #list .bm3 .dot{width:16px;height:28px;flex:none;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
   #list .bm3 .nm{flex:1;min-width:0;cursor:pointer}
@@ -1252,7 +1264,7 @@ function fillList(){
   } else if (tab === "r") {
     html = rcBox() + `<div class="dlb"><button class="dlbtn" data-dl="open">⬇️ التحميلات: الاستماع والقراءة بدون إنترنت</button></div>`;
   } else if (tab === "d") {
-    html = `<div class="dlb"><h2 style="font-size:20px!important">⬇️ التحميلات</h2><div class="dlt">ما تحمّله هنا يعمل بدون إنترنت</div></div>` + pgBox() + tfBox() + dlBox() + savedBox();
+    html = `<div class="dlb"><h2 style="font-size:20px!important">⬇️ التحميلات</h2><div class="dlt">حمّل مرة واحدة، واستخدمه بدون إنترنت</div></div>` + pgBox() + tfBox() + dlBox() + savedBox();
   } else { fillMarks($("slist")); return; }
   $("slist").innerHTML = html;
 }
@@ -1555,20 +1567,23 @@ const NAT = window.AqrabAudio || null;
 let dlNow = null;   // {label, done, total}
 function kbps(){ const m = reciter.match(/(\d+)kbps/i); return m ? +m[1] : 128; }
 function fullMB(){ return Math.round(kbps() * 7.9); }   // about 18 hours of recitation
+// One card in «التحميلات»: title, status (ok = saved, part = some saved), short line, buttons
+function dlCard(t, st, stTxt, p, body){
+  return `<div class="dlc${st === "ok" ? " ok" : ""}"><div class="dlh"><b>${t}</b><span class="dls ${st}">${stTxt}</span></div>${p ? `<p>${p}</p>` : ""}${body || ""}</div>`;
+}
+const dlBar = (d, t, lbl, stop) => `<div class="dlp"><div style="width:${Math.round(d / Math.max(1, t) * 100)}%"></div></div><div class="dlt">${lbl}${AR(d)} من ${AR(t)}</div><button class="dlbtn" data-dl="${stop}">⏹ إيقاف التحميل</button>`;
 function dlBox(){
-  if (surahMode()) return `<div class="dlb"><h2>التلاوة الصوتية</h2><div class="empty">التحميل غير متاح لهذا القارئ حاليًا. اختر قارئًا آخر من «التلاوة».</div></div>`;
-  if (!NAT) return `<div class="dlb"><h2>التلاوة الصوتية</h2><div class="empty">تحميل التلاوة الصوتية متاح في تطبيق «أقرب مسجد» على الجوال.</div></div>`;
-  const mb = NAT.sizeMB(reciter), busy = NAT.busy();
-  let h = `<div class="dlb"><h2>التلاوة الصوتية – ${recName()}</h2>`;
-  if (busy && dlNow) h += `<div class="dlp"><div style="width:${Math.round(dlNow.done / Math.max(1, dlNow.total) * 100)}%"></div></div><div class="dlt">${dlNow.label}: ${AR(dlNow.done)} من ${AR(dlNow.total)}</div><button class="dlbtn" data-dl="stop">⏹ إيقاف التحميل</button>`;
-  else h += `<button class="dlbtn" data-dl="cur">⬇️ تحميل السورة الحالية (${"سورة " + D.s[(cur ? +cur.split(":")[0] : D.p[page-1][2]) - 1][0]})</button>` +
-    `<button class="dlbtn" data-dl="pick">⬇️ اختر سورة للتحميل</button>` +
-    `<button class="dlbtn" data-dl="all">⬇️ تحميل القارئ كاملًا (تقريبًا ${AR(fullMB())} ميجابايت)</button>`;
-  h += `<div class="dlt">المحفوظ في الجوال لهذا القارئ: ${AR(mb)} ميجابايت</div>`;
-  if (mb > 0 && !busy) h += `<button class="dlbtn red" data-dl="del">🗑 حذف تحميلات هذا القارئ</button>`;
-  if (!busy) h += `<div class="dlt">لتحميل قارئ آخر اختره هنا:</div><select id="dlRec" style="width:100%;min-height:46px;border:2px solid var(--gold);border-radius:12px;font:700 16px system-ui,sans-serif;background:var(--panel);color:var(--green)">` +
-    RECITERS.filter(r => !r[0].startsWith("SURAH:")).map(([id, n]) => `<option value="${id}"${id === reciter ? " selected" : ""}>${n}</option>`).join("") + `</select>`;
-  return h + `</div>`;
+  const T = "🎧 التلاوة الصوتية";
+  if (surahMode()) return dlCard(T, "", "غير متاح", "التحميل غير متاح لهذا القارئ. اختر قارئًا آخر من «التلاوة».");
+  if (!NAT) return dlCard(T, "", "في التطبيق", "تحميل التلاوة متاح في تطبيق «أقرب مسجد» على الجوال.");
+  const mb = NAT.sizeMB(reciter), busy = NAT.busy(), s0 = cur ? +cur.split(":")[0] : D.p[page-1][2];
+  let h = "";
+  if (busy && dlNow) h = dlBar(dlNow.done, dlNow.total, dlNow.label + ": ", "stop");
+  else h = `<label>القارئ</label><select id="dlRec">` + RECITERS.filter(r => !r[0].startsWith("SURAH:")).map(([id, n]) => `<option value="${id}"${id === reciter ? " selected" : ""}>${n}</option>`).join("") + `</select>` +
+    `<label>ماذا تحمّل؟</label><div class="dlrow"><button class="dlbtn main" data-dl="cur">سورة ${D.s[s0 - 1][0]}</button><button class="dlbtn main" data-dl="all">القرآن كاملًا</button></div>` +
+    `<button class="dlbtn" data-dl="pick">اختر سورة أخرى</button>` +
+    (mb > 0 ? `<button class="dllink" data-dl="del">حذف تحميلات هذا القارئ</button>` : "");
+  return dlCard(T, mb > 0 ? "part" : "", mb > 0 ? "محفوظ " + AR(mb) + " ميجابايت" : "غير محفوظ", "للاستماع بدون إنترنت. القرآن كاملًا تقريبًا " + AR(fullMB()) + " ميجابايت.", h);
 }
 function startDl(surahs, label){
   if (!NAT) return;
@@ -2642,15 +2657,15 @@ async function pgCount(){
   if (!$("list").hidden && tab === "d") fillList();
 }
 function pgBox(){
-  let h = `<div class="dlb"><h2>📖 صفحات المصحف</h2>`;
-  if (MUS === "i") return h + `<div class="dlt">✅ مصحف إندوباك يُحفظ في الجوال بعد أول فتح (خط واحد لكل الصفحات)، فيعمل بدون إنترنت بعدها.</div></div>`;
-  if (!window.OFFP || !OFFP.can) return h + `<div class="empty">هذا المتصفح لا يدعم حفظ الصفحات.</div></div>`;
-  if (pg.have === null) { pgCount(); return h + `<div class="dlt">…</div></div>`; }
+  const T = "📖 المصحف", P = "للقراءة بدون إنترنت. الحجم تقريبًا ٣٨ ميجابايت.";
+  if (MUS === "i") return dlCard(T, "ok", "تلقائي", "مصحف إندوباك يُحفظ في الجوال بعد أول فتح.");
+  if (!window.OFFP || !OFFP.can) return dlCard(T, "", "غير متاح", "هذا المتصفح لا يدعم حفظ الصفحات.");
+  if (pg.have === null) { pgCount(); return dlCard(T, "", "…", P); }
   const total = pg.total;
-  if (pg.busy) h += `<div class="dlp"><div style="width:${Math.round(pg.done / Math.max(1, total) * 100)}%"></div></div><div class="dlt">${AR(pg.done)} من ${AR(total)}</div><button class="dlbtn" data-dl="pgstop">⏹ إيقاف التحميل</button>`;
-  else if (pg.have >= total) h += `<div class="dlt">✅ المصحف كاملًا محفوظ – تقدر تقرأ بدون إنترنت</div><button class="dlbtn red" data-dl="pgdel">🗑 حذف صفحات المصحف</button>`;
-  else h += `<button class="dlbtn" data-dl="pgget">⬇️ تحميل المصحف كاملًا (تقريبًا ٣٨ ميجابايت)</button>` + (pg.have ? `<div class="dlt">المحفوظ: ${AR(pg.have)} من ${AR(total)} ملف</div><button class="dlbtn red" data-dl="pgdel">🗑 حذف المحفوظ</button>` : "");
-  return h + `</div>`;
+  if (pg.busy) return dlCard(T, "part", "جاري التحميل", P, dlBar(pg.done, total, "", "pgstop"));
+  if (pg.have >= total) return dlCard(T, "ok", "✓ محفوظ", "تقدر تقرأ المصحف كاملًا بدون إنترنت.", `<button class="dllink" data-dl="pgdel">حذف</button>`);
+  return dlCard(T, pg.have ? "part" : "", pg.have ? "محفوظ جزء" : "غير محفوظ", P,
+    `<button class="dlbtn main" data-dl="pgget">⬇️ تحميل المصحف</button>` + (pg.have ? `<button class="dllink" data-dl="pgdel">حذف المحفوظ</button>` : ""));
 }
 async function pgGet(){
   if (pg.busy) return;
@@ -2670,12 +2685,11 @@ let tf = {busy: false, stop: false, have: null};
 const TFN = 228;   // 2 books x 114 surahs
 async function tfCount(){ tf.have = (await tdb.keys()).length; if (!$("list").hidden && tab === "d") fillList(); }
 function tfBox(){
-  let h = `<div class="dlb"><h2>📖 التفسير (المختصر والميسر)</h2>`;
-  if (tf.have === null) { tfCount(); return h + `<div class="dlt">…</div></div>`; }
-  if (tf.busy) h += `<div class="dlp"><div style="width:${Math.round(tf.have / TFN * 100)}%"></div></div><div class="dlt">${AR(tf.have)} من ${AR(TFN)}</div><button class="dlbtn" data-dl="tfstop">⏹ إيقاف التحميل</button>`;
-  else if (tf.have >= TFN) h += `<div class="dlt">✅ التفسير محفوظ – يعمل بدون إنترنت</div><button class="dlbtn red" data-dl="tfdel">🗑 حذف التفسير</button>`;
-  else h += `<button class="dlbtn" data-dl="tfget">⬇️ تحميل التفسير</button>` + (tf.have ? `<div class="dlt">المحفوظ: ${AR(tf.have)} من ${AR(TFN)} سورة</div>` : "");
-  return h + `</div>`;
+  const T = "📚 التفسير", P = "تفسير المختصر والميسر لكل السور.";
+  if (tf.have === null) { tfCount(); return dlCard(T, "", "…", P); }
+  if (tf.busy) return dlCard(T, "part", "جاري التحميل", P, dlBar(tf.have, TFN, "", "tfstop"));
+  if (tf.have >= TFN) return dlCard(T, "ok", "✓ محفوظ", "التفسير يعمل بدون إنترنت.", `<button class="dllink" data-dl="tfdel">حذف</button>`);
+  return dlCard(T, tf.have ? "part" : "", tf.have ? "محفوظ جزء" : "غير محفوظ", P, `<button class="dlbtn main" data-dl="tfget">⬇️ تحميل التفسير</button>`);
 }
 async function tfGet(){
   if (tf.busy) return;
@@ -2692,10 +2706,10 @@ async function tfGet(){
 }
 function savedBox(){
   if (!NAT) return "";
-  const rows = RECITERS.filter(r => !r[0].startsWith("SURAH:")).map(([id, n]) => [id, n, NAT.sizeMB(id)]).filter(x => x[2] > 0);
+  const rows = RECITERS.filter(r => !r[0].startsWith("SURAH:") && r[0] !== reciter).map(([id, n]) => [id, n, NAT.sizeMB(id)]).filter(x => x[2] > 0);
   if (!rows.length) return "";
-  return `<div class="dlb"><h2>💾 المحفوظ في الجوال</h2>` + rows.map(([id, n, mb]) =>
-    `<div class="s"><span>${n}<small style="display:block;color:#888">${AR(mb)} ميجابايت</small></span><button class="dlbtn red" style="width:auto;min-height:40px;margin:0;padding:0 14px" data-dl="rm:${id}">🗑 حذف</button></div>`).join("") + `</div>`;
+  return dlCard("💾 قرّاء آخرون في جوالك", "", AR(rows.length), "", rows.map(([id, n, mb]) =>
+    `<div class="s"><span>${n}<small style="display:block;color:#888">${AR(mb)} ميجابايت</small></span><button class="dllink" style="margin:0" data-dl="rm:${id}">حذف</button></div>`).join(""));
 }
 function openDl(){ tab = "d"; if (!pg.busy) pg.have = null; $("opts").hidden = true; $("list").classList.add("solo"); fillList(); $("list").hidden = false; $("slist").scrollTop = 0; }
 $("bDl").onclick = openDl;
