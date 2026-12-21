@@ -86,24 +86,97 @@ private enum W {
     }
 }
 
-/// Countdown to the adhan, then to the iqama — inside a gold frame (all widgets).
-private struct Counter: View {
-    let s: WidgetState
+/// Tajawal text on one line. The font sits high in its line, so it is moved down a little to look centered.
+private struct Taj: ViewModifier {
     let size: CGFloat
-    var framed = true
+    func body(content: Content) -> some View {
+        content.font(W.font(size)).lineLimit(1).minimumScaleFactor(0.6).offset(y: size * 0.12)
+    }
+}
+
+private extension View {
+    func taj(_ size: CGFloat) -> some View { modifier(Taj(size: size)) }
+}
+
+/// Left-to-right piece inside Arabic text («5°C», not «C°5»).
+private func ltr(_ t: String) -> String { "\u{2066}\(t)\u{2069}" }
+
+/// Gold frame (all sizes): «متبقي على الأذان» / «تقام الصلاة بعد», the countdown under it, and a gold bar that fills up.
+private struct CountBox: View {
+    let s: WidgetState
+    let size: CGFloat          // countdown text size
+    var bar = true
+
+    /// Start of the bar: previous adhan (or the adhan, after it, to the iqama).
+    private var start: Date {
+        if s.phase == .after { return s.adhan }
+        if let i = s.nextIndex, i > 0 { return s.today[i - 1].adhan }
+        // Fajr: from about last night's Isha
+        if s.nextIndex == 0, s.today.count > 1, let last = s.today.last { return last.adhan.addingTimeInterval(-24 * 3600) }
+        return s.adhan.addingTimeInterval(-6 * 3600)
+    }
+
     var body: some View {
         let to = s.phase == .after ? s.iqama : s.adhan
-        Text(timerInterval: Date()...max(Date(), to), countsDown: true)
-            .font(W.font(size))
-            .monospacedDigit()
-            .lineLimit(1).minimumScaleFactor(0.5)
-            .foregroundColor(W.color(s))
-            .environment(\.locale, Locale(identifier: "en_US_POSIX"))
-            .environment(\.layoutDirection, .leftToRight)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, framed ? size * 0.45 : 0).padding(.vertical, framed ? size * 0.10 : 0)
-            .background(Group { if framed { Capsule().fill(Color.black.opacity(0.18)) } })
-            .overlay(Group { if framed { Capsule().stroke(W.gold, lineWidth: 2) } })
+        VStack(spacing: size * 0.08) {
+            Text(W.label(s)).taj(max(11, size * 0.46)).foregroundColor(W.color(s).opacity(0.9))
+            Text(timerInterval: Date()...max(Date(), to), countsDown: true)
+                .monospacedDigit()
+                .taj(size)
+                .foregroundColor(W.color(s))
+                .environment(\.locale, Locale(identifier: "en_US_POSIX"))
+                .environment(\.layoutDirection, .leftToRight)
+                .multilineTextAlignment(.center)
+            if bar {
+                ProgressView(timerInterval: min(start, to)...max(Date(), to), countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+                    .progressViewStyle(.linear)
+                    .tint(W.gold)
+                    .environment(\.layoutDirection, .rightToLeft)
+                    .padding(.top, size * 0.12)
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.18)))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(W.gold, lineWidth: 1.5))
+    }
+}
+
+/// Small dark box: title over the time.
+private struct TimeCell: View {
+    let title: String
+    let time: Date
+    let size: CGFloat
+    var body: some View {
+        VStack(spacing: size * 0.05) {
+            Text(title).taj(size * 0.7).foregroundColor(W.cream.opacity(0.8))
+            Text(PrayerCalc.fmtTime(time)).monospacedDigit().taj(size).foregroundColor(.white)
+        }
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.18)))
+    }
+}
+
+/// Top of the large sizes (21 Dec 2026): title and date, then the prayer name beside its adhan and iqama.
+private struct BigTop: View {
+    let s: WidgetState
+    let h: CGFloat             // height of the whole widget
+    var body: some View {
+        VStack(spacing: h * 0.025) {
+            HStack {
+                Text("الصلاة القادمة").taj(h * 0.04)
+                Spacer(minLength: 8)
+                Text(W.dates(s.adhan)).taj(h * 0.036)
+            }
+            .foregroundColor(W.gold)
+            HStack(spacing: 8) {
+                Text(s.name).taj(h * 0.125).foregroundColor(.white).frame(maxWidth: .infinity)
+                TimeCell(title: "الأذان", time: s.adhan, size: h * 0.052).frame(width: h * 0.27)
+                TimeCell(title: s.jumuah ? "الخطبة" : "الإقامة", time: s.iqama, size: h * 0.052).frame(width: h * 0.27)
+            }
+            .frame(height: h * 0.16)
+        }
     }
 }
 
@@ -117,51 +190,116 @@ private struct NoPlace: View {
     }
 }
 
-/// Order (11 Dec 2026): prayer name, adhan time, «متبقي على الأذان», countdown; after the adhan the countdown is to the iqama.
-/// Text size follows the widget size (bigger screens, bigger text).
+/// Order (11 Dec 2026): prayer name, adhan time, «متبقي على الأذان», countdown; after the adhan the iqama time and its countdown.
+/// Fills the whole height; text size follows the widget size.
 private struct NextBlock: View {
     let s: WidgetState
-    var nameColor: Color = W.gold
     var body: some View {
         GeometryReader { g in
             let h = g.size.height
-            VStack(spacing: h * 0.02) {
-                // 14 Dec 2026: small «الصلاة القادمة», prayer name, then adhan time — after the adhan, the iqama time
-                Text("الصلاة القادمة").font(W.font(h * 0.08)).foregroundColor(W.cream.opacity(0.85))
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                Text(s.name).font(W.font(h * 0.22)).foregroundColor(nameColor).lineLimit(1).minimumScaleFactor(0.5)
-                Text((s.phase == .after ? "الإقامة \(PrayerCalc.fmtTime(s.iqama))" : "الأذان \(PrayerCalc.fmtTime(s.adhan))")
-                     + (Shared.temp(at: s.adhan).map { "  ·  \($0)" } ?? ""))
-                    .font(W.font(h * 0.11)).foregroundColor(.white)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                Text(W.label(s)).font(W.font(h * 0.095)).foregroundColor(W.color(s).opacity(0.95))
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                Counter(s: s, size: h * 0.14)
+            VStack(spacing: h * 0.035) {
+                HStack {
+                    Text("الصلاة القادمة").taj(h * 0.095)
+                    if let t = Shared.temp(at: s.adhan) {
+                        Spacer(minLength: 4)
+                        Text(ltr(t)).taj(h * 0.095)
+                    }
+                }
+                .foregroundColor(W.cream.opacity(0.85))
+                Text(s.name).taj(h * 0.23).foregroundColor(W.gold)
+                Text(s.phase == .after ? "\(s.jumuah ? "الخطبة" : "الإقامة") \(PrayerCalc.fmtTime(s.iqama))" : "الأذان \(PrayerCalc.fmtTime(s.adhan))")
+                    .taj(h * 0.12).foregroundColor(.white)
+                CountBox(s: s, size: h * 0.17, bar: false)
             }
             .frame(width: g.size.width, height: h)
         }
     }
 }
 
+/// Today's five prayers; the rows share the whole height.
 private struct DayList: View {
     let s: WidgetState
     var body: some View {
-        VStack(spacing: 2) {
-            Text(W.dates(s.adhan)).font(W.font(11)).foregroundColor(W.gold).lineLimit(1).minimumScaleFactor(0.6)
-                .padding(.bottom, 2)
-            ForEach(Array(s.today.enumerated()), id: \.offset) { i, t in
-                let on = i == s.nextIndex
-                HStack {
-                    Text(WidgetData.name(t)).font(W.font(13))
-                    Spacer(minLength: 4)
-                    Text(PrayerCalc.fmtTime(t.adhan)).font(W.font(13)).monospacedDigit()
+        GeometryReader { g in
+            let row = g.size.height / CGFloat(max(1, s.today.count))
+            let f = min(20, row * 0.6)
+            VStack(spacing: 0) {
+                ForEach(Array(s.today.enumerated()), id: \.offset) { i, t in
+                    let on = i == s.nextIndex
+                    HStack(spacing: 6) {
+                        Text(WidgetData.name(t)).taj(f)
+                        Spacer(minLength: 4)
+                        Text(PrayerCalc.fmtTime(t.adhan)).monospacedDigit().taj(f)
+                    }
+                    .foregroundColor(on ? W.deep : W.cream)
+                    .padding(.horizontal, 10)
+                    .frame(height: row)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(on ? W.gold : Color.clear))
                 }
-                .foregroundColor(on ? W.deep : W.cream)
-                .padding(.horizontal, 8).padding(.vertical, 1)
-                .background(RoundedRectangle(cornerRadius: 7).fill(on ? W.gold : Color.clear))
             }
         }
-        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Today's prayers side by side: name, adhan, iqama — uses the width, so nothing is squeezed.
+private struct DayStrip: View {
+    let s: WidgetState
+    var body: some View {
+        GeometryReader { g in
+            let f = min(g.size.height * 0.23, g.size.width * 0.046)
+            HStack(spacing: 5) {
+                ForEach(Array(s.today.enumerated()), id: \.offset) { i, t in
+                    let on = i == s.nextIndex
+                    VStack(spacing: f * 0.12) {
+                        Text(WidgetData.name(t)).taj(f)
+                        Text(PrayerCalc.fmtTime(t.adhan)).monospacedDigit().taj(f)
+                        Text(PrayerCalc.fmtTime(t.iqama)).monospacedDigit().taj(f * 0.85).opacity(0.75)
+                    }
+                    .foregroundColor(on ? W.deep : W.cream)
+                    .padding(.horizontal, 3)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(on ? W.gold : Color.black.opacity(0.18)))
+                }
+            }
+        }
+    }
+}
+
+/// Table: prayer, adhan, iqama, temperature. Fills the whole space.
+private struct DayTable: View {
+    let list: [PrayerTime]
+    let index: Int?
+    var body: some View {
+        GeometryReader { g in
+            let row = g.size.height / (CGFloat(max(1, list.count)) + 0.8)
+            let f = min(row * 0.6, g.size.width * 0.056)
+            let hasTemp = list.contains { Shared.temp(at: $0.adhan) != nil }
+            VStack(spacing: 0) {
+                HStack(spacing: 4) {
+                    Text("الصلاة").taj(f * 0.78).frame(maxWidth: .infinity, alignment: .leading)
+                    Text("الأذان").taj(f * 0.78).frame(maxWidth: .infinity)
+                    Text("الإقامة").taj(f * 0.78).frame(maxWidth: .infinity)
+                    if hasTemp { Text("الحرارة").taj(f * 0.78).frame(width: g.size.width * 0.17) }
+                }
+                .foregroundColor(W.cream.opacity(0.8)).padding(.horizontal, 10).frame(height: row * 0.8)
+                ForEach(Array(list.enumerated()), id: \.offset) { i, t in
+                    let on = i == index
+                    HStack(spacing: 4) {
+                        Text(WidgetData.name(t)).taj(f).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(PrayerCalc.fmtTime(t.adhan)).monospacedDigit().taj(f).frame(maxWidth: .infinity)
+                        Text(PrayerCalc.fmtTime(t.iqama)).monospacedDigit().taj(f).frame(maxWidth: .infinity)
+                        if hasTemp { Text(ltr(Shared.temp(at: t.adhan) ?? "")).monospacedDigit().taj(f).frame(width: g.size.width * 0.17) }
+                    }
+                    .foregroundColor(on ? W.deep : W.cream)
+                    .padding(.horizontal, 10)
+                    .frame(height: row)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(on ? W.gold : Color.clear))
+                    .overlay(alignment: .top) {
+                        if i > 0, !on, i - 1 != index { Rectangle().fill(W.cream.opacity(0.12)).frame(height: 1).padding(.horizontal, 10) }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -180,32 +318,43 @@ extension View {
 struct HomeView: View {
     @Environment(\.widgetFamily) var family
     let entry: PrayerEntry
+    var body: some View { HomeBody(family: family, entry: entry).widgetBackground(W.bg) }
+}
+
+/// 21 Dec 2026: Apple's wide empty margin is off (contentMarginsDisabled); our own 14-point margin instead.
+struct HomeBody: View {
+    let family: WidgetFamily
+    let entry: PrayerEntry
     var body: some View {
         Group {
             if let s = entry.state {
                 if family == .systemMedium {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 12) {
                         NextBlock(s: s)
-                        Rectangle().fill(W.gold.opacity(0.5)).frame(width: 1).padding(.vertical, 6)
-                        DayList(s: s)
+                        VStack(spacing: 5) {
+                            Text(W.dates(s.adhan)).taj(11).foregroundColor(W.gold)
+                            DayList(s: s)
+                        }
+                        .frame(maxWidth: .infinity)
                     }
                 } else if family == .systemLarge {
-                    // 18 Dec 2026: large size — next prayer on top, today's times under it
-                    VStack(spacing: 8) {
-                        NextBlock(s: s).frame(maxHeight: .infinity)
-                        Rectangle().fill(W.gold.opacity(0.5)).frame(height: 1).padding(.horizontal, 10)
-                        DayList(s: s).scaleEffect(1.15).padding(.vertical, 12)
+                    GeometryReader { g in
+                        let h = g.size.height
+                        VStack(spacing: h * 0.035) {
+                            BigTop(s: s, h: h)
+                            CountBox(s: s, size: h * 0.09).frame(height: h * 0.24)
+                            DayTable(list: s.today, index: s.nextIndex)
+                        }
                     }
                 } else {
                     NextBlock(s: s)
                 }
             } else {
-                NoPlace()
+                NoPlace().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .padding(family == .systemSmall ? 0 : 4)
+        .padding(14)
         .environment(\.layoutDirection, .rightToLeft)
-        .widgetBackground(W.bg)
     }
 }
 
@@ -215,6 +364,7 @@ struct PrayerHomeWidget: Widget {
             .configurationDisplayName("الصلاة القادمة")
             .description("اسم الصلاة القادمة، والعداد، ووقت الأذان والإقامة.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+            .contentMarginsDisabled()
     }
 }
 
@@ -223,46 +373,27 @@ struct PrayerHomeWidget: Widget {
 struct DayView: View {
     @Environment(\.widgetFamily) var family
     let entry: PrayerEntry
+    var body: some View { DayBody(family: family, entry: entry).widgetBackground(W.bg) }
+}
+
+struct DayBody: View {
+    let family: WidgetFamily
+    let entry: PrayerEntry
     var body: some View {
         Group {
             if let s = entry.state {
-                GeometryReader { g in
-                    let rows = CGFloat(max(1, s.dayList.count)) + 2
-                    let f = min(22, g.size.height / rows * 0.62)
-                    let hasTemp = s.dayList.contains { Shared.temp(at: $0.adhan) != nil }
-                    VStack(spacing: f * 0.25) {
-                        Text(W.dates(s.dayList.first?.adhan ?? s.adhan)).font(W.font(f * 0.8)).foregroundColor(W.gold)
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                        HStack {
-                            Text("الصلاة").frame(maxWidth: .infinity, alignment: .leading)
-                            Text("الأذان").frame(maxWidth: .infinity)
-                            Text("الإقامة").frame(maxWidth: .infinity)
-                            if hasTemp { Text("الحرارة").frame(maxWidth: .infinity) }
-                        }
-                        .font(W.font(f * 0.75)).foregroundColor(W.cream.opacity(0.8)).padding(.horizontal, 8)
-                        ForEach(Array(s.dayList.enumerated()), id: \.offset) { i, t in
-                            let on = i == s.dayIndex
-                            HStack {
-                                Text(WidgetData.name(t)).frame(maxWidth: .infinity, alignment: .leading)
-                                Text(PrayerCalc.fmtTime(t.adhan)).monospacedDigit().frame(maxWidth: .infinity)
-                                Text(PrayerCalc.fmtTime(t.iqama)).monospacedDigit().frame(maxWidth: .infinity)
-                                if hasTemp { Text(Shared.temp(at: t.adhan) ?? "").monospacedDigit().frame(maxWidth: .infinity) }
-                            }
-                            .font(W.font(f)).lineLimit(1).minimumScaleFactor(0.6)
-                            .foregroundColor(on ? W.deep : W.cream)
-                            .padding(.horizontal, 8).padding(.vertical, f * 0.08)
-                            .background(RoundedRectangle(cornerRadius: 8).fill(on ? W.gold : Color.clear))
-                        }
-                    }
-                    .frame(width: g.size.width, height: g.size.height)
+                // The gallery example has no day list: show its five prayers
+                let list = s.dayList.isEmpty ? s.today : s.dayList
+                VStack(spacing: family == .systemLarge ? 8 : 2) {
+                    Text(W.dates(list.first?.adhan ?? s.adhan)).taj(family == .systemLarge ? 17 : 12).foregroundColor(W.gold)
+                    DayTable(list: list, index: s.dayList.isEmpty ? s.nextIndex : s.dayIndex)
                 }
             } else {
-                NoPlace()
+                NoPlace().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .padding(4)
+        .padding(.horizontal, 14).padding(.vertical, family == .systemLarge ? 16 : 11)
         .environment(\.layoutDirection, .rightToLeft)
-        .widgetBackground(W.bg)
     }
 }
 
@@ -272,6 +403,7 @@ struct PrayerDayWidget: Widget {
             .configurationDisplayName("صلوات اليوم")
             .description("أوقات الأذان والإقامة لكل صلوات اليوم.")
             .supportedFamilies([.systemMedium, .systemLarge])
+            .contentMarginsDisabled()
     }
 }
 
@@ -421,27 +553,9 @@ private enum Go {
     static let yellow = Color(red: 0.97, green: 0.84, blue: 0.38)
 }
 
-private struct GoCell: View {
-    let icon: String
-    let top: String
-    let bottom: String
-    var body: some View {
-        VStack(spacing: 1) {
-            Image(systemName: icon).font(.system(size: 17, weight: .bold))
-            Text(top).font(W.font(14)).lineLimit(1).minimumScaleFactor(0.6)
-            Text(bottom).font(W.font(11)).lineLimit(1).minimumScaleFactor(0.6).opacity(0.8)
-        }
-        .foregroundColor(W.deep)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.35)))
-    }
-}
-
-/// Green half of the «أقرب مسجد» widget (18 Dec 2026): Hijri date, prayer name, adhan + iqama boxes,
-/// countdown with a gold bar that fills up, then «بعدها» with the prayer after it.
+/// Green half of the medium «أقرب مسجد» widget: name beside its adhan and iqama, the countdown, then the date.
 private struct NearBlock: View {
     let s: WidgetState
-    var showAfter = true
 
     private var hijri: String {
         let f = DateFormatter()
@@ -451,64 +565,34 @@ private struct NearBlock: View {
         return f.string(from: s.adhan)
     }
 
-    /// Start of the bar: previous adhan (or the adhan, after it, to the iqama).
-    private var start: Date {
-        if s.phase == .after { return s.adhan }
-        if let i = s.nextIndex {
-            return i > 0 ? s.today[i - 1].adhan : s.adhan.addingTimeInterval(-6 * 3600)
+    private func line(_ title: String, _ time: Date, _ size: CGFloat) -> some View {
+        HStack(spacing: 4) {
+            Text(title).taj(size * 0.9).foregroundColor(W.cream.opacity(0.8))
+            Spacer(minLength: 2)
+            Text(PrayerCalc.fmtTime(time)).monospacedDigit().taj(size).foregroundColor(.white)
         }
-        return s.today.last?.adhan ?? s.adhan.addingTimeInterval(-6 * 3600)
-    }
-
-    private var after: String? {
-        guard let i = s.nextIndex, i + 1 < s.today.count else { return nil }
-        let t = s.today[i + 1]
-        return "بعدها: \(WidgetData.name(t)) \(PrayerCalc.fmtTime(t.adhan))"
-    }
-
-    private func cell(_ title: String, _ value: String, _ h: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            Text(title).font(W.font(h * 0.075)).foregroundColor(W.cream.opacity(0.75))
-            Text(value).font(W.font(h * 0.105)).foregroundColor(.white).monospacedDigit()
-        }
-        .lineLimit(1).minimumScaleFactor(0.6)
-        .frame(maxWidth: .infinity).padding(.vertical, 2)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.2)))
     }
 
     var body: some View {
         GeometryReader { g in
             let h = g.size.height
-            let to = s.phase == .after ? s.iqama : s.adhan
-            VStack(spacing: h * 0.03) {
+            VStack(spacing: h * 0.05) {
                 HStack {
                     Text("الصلاة القادمة")
+                        .taj(h * 0.09)
                     Spacer(minLength: 4)
-                    Text(hijri)
+                    Text(hijri).taj(h * 0.09)
                 }
-                .font(W.font(h * 0.075)).foregroundColor(W.gold).lineLimit(1).minimumScaleFactor(0.6)
-                Text(s.name).font(W.font(h * (showAfter ? 0.2 : 0.17))).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.5)
-                HStack(spacing: 6) {
-                    cell("الأذان", PrayerCalc.fmtTime(s.adhan), h)
-                    cell(s.jumuah ? "الخطبة" : "الإقامة", PrayerCalc.fmtTime(s.iqama), h)
+                .foregroundColor(W.gold)
+                HStack(spacing: 10) {
+                    Text(s.name).taj(h * 0.22).foregroundColor(.white).frame(maxWidth: .infinity)
+                    VStack(spacing: h * 0.03) {
+                        line("الأذان", s.adhan, h * 0.105)
+                        line(s.jumuah ? "الخطبة" : "الإقامة", s.iqama, h * 0.105)
+                    }
+                    .frame(width: g.size.width * 0.53)
                 }
-                VStack(spacing: 1) {
-                    // 19 Dec 2026: bigger «متبقي على الأذان» and countdown (were too small on medium)
-                    Text(W.label(s)).font(W.font(h * (showAfter ? 0.075 : 0.1))).foregroundColor(W.color(s).opacity(0.9))
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    Counter(s: s, size: h * (showAfter ? 0.13 : 0.19), framed: false)
-                    ProgressView(timerInterval: min(start, to)...max(Date(), to), countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-                        .progressViewStyle(.linear)
-                        .tint(W.gold)
-                        .environment(\.layoutDirection, .rightToLeft)
-                }
-                .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.18)))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(W.gold, lineWidth: 1.5))
-                if showAfter, let a = after {
-                    Text(a).font(W.font(h * 0.075)).foregroundColor(W.cream.opacity(0.75))
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                }
+                CountBox(s: s, size: h * 0.19)
             }
             .frame(width: g.size.width, height: h)
         }
@@ -518,67 +602,70 @@ private struct NearBlock: View {
 struct NearView: View {
     @Environment(\.widgetFamily) var family
     let entry: NearEntry
+    var body: some View { NearBody(family: family, entry: entry).widgetBackground(W.bg) }
+}
+
+struct NearBody: View {
+    let family: WidgetFamily
+    let entry: NearEntry
     var body: some View {
-        if family == .systemLarge { large } else { medium }
+        Group {
+            if family == .systemLarge { large } else { medium }
+        }
+        .padding(family == .systemLarge ? 14 : 12)
+        .environment(\.layoutDirection, .rightToLeft)
     }
 
-    /// 18 Dec 2026: large size — prayer card on top, today's times, yellow «أقرب مسجد» bar at the bottom.
+    private func gold<V: View>(_ v: V) -> some View {
+        v.frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 14).fill(
+                LinearGradient(colors: [W.yellow, W.orange], startPoint: .top, endPoint: .bottom)))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(W.gold, lineWidth: 1.5))
+    }
+
+    /// 21 Dec 2026: prayer and countdown on top, today's prayers side by side, yellow «أقرب مسجد» bar at the bottom.
     private var large: some View {
-        VStack(spacing: 8) {
-            Group {
-                if let s = entry.state { NearBlock(s: s) } else { NoPlace() }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .layoutPriority(1)
-            if let s = entry.state {
-                DayList(s: s)
-            }
-            Link(destination: Go.list) {
-                HStack(spacing: 10) {
-                    Text("أقرب مسجد").font(W.font(24)).foregroundColor(W.deep)
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                    Image("LogoPin").resizable().scaledToFit().frame(height: 44)
-                        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+        GeometryReader { g in
+            let h = g.size.height
+            VStack(spacing: h * 0.035) {
+                if let s = entry.state {
+                    BigTop(s: s, h: h)
+                    CountBox(s: s, size: h * 0.095)
+                    DayStrip(s: s).frame(height: h * 0.205)
+                } else {
+                    NoPlace().frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(maxWidth: .infinity).frame(height: 58)
-                .background(RoundedRectangle(cornerRadius: 16).fill(
-                    LinearGradient(colors: [W.yellow, W.orange], startPoint: .top, endPoint: .bottom)))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(W.gold, lineWidth: 1.5))
+                Link(destination: Go.list) {
+                    gold(HStack(spacing: 12) {
+                        Text("أقرب مسجد").taj(h * 0.08).foregroundColor(W.deep)
+                        Image("LogoPin").resizable().scaledToFit().frame(height: h * 0.14)
+                            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                    })
+                }
+                .frame(height: h * 0.18)
             }
         }
-        .padding(4)
-        .environment(\.layoutDirection, .rightToLeft)
-        .widgetBackground(W.bg)
     }
 
     private var medium: some View {
-        HStack(spacing: 8) {
-            // Prayer half: name, adhan, «متبقي على الأذان», countdown (then to the iqama)
-            Group {
-                if let s = entry.state { NearBlock(s: s, showAfter: false) } else { NoPlace() }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // Yellow-orange half (11 Dec 2026, like Android): «أقرب مسجد» on top, the app icon under it — opens the map
-            Link(destination: Go.list) {
-                GeometryReader { g in
-                    VStack(spacing: g.size.height * 0.06) {
-                        Text("أقرب مسجد").font(W.font(g.size.height * 0.2)).foregroundColor(W.deep)
-                            .lineLimit(1).minimumScaleFactor(0.5)
-                        Image("LogoPin").resizable().scaledToFit().frame(maxHeight: g.size.height * 0.55)
+        GeometryReader { g in
+            HStack(spacing: 10) {
+                Group {
+                    if let s = entry.state { NearBlock(s: s) } else { NoPlace() }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Yellow-orange part (11 Dec 2026, like Android): «أقرب مسجد» on top, the app icon under it — opens the map
+                Link(destination: Go.list) {
+                    gold(VStack(spacing: g.size.height * 0.06) {
+                        Text("أقرب مسجد").taj(g.size.height * 0.155).foregroundColor(W.deep)
+                        Image("LogoPin").resizable().scaledToFit().frame(height: g.size.height * 0.52)
                             .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
                     }
-                    .frame(width: g.size.width, height: g.size.height)
+                    .padding(.horizontal, 8))
                 }
+                .frame(width: g.size.width * 0.35)
             }
-            .padding(8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 16).fill(
-                LinearGradient(colors: [W.yellow, W.orange], startPoint: .top, endPoint: .bottom)))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(W.gold, lineWidth: 1.5))
         }
-        .padding(2)
-        .environment(\.layoutDirection, .rightToLeft)
-        .widgetBackground(W.bg)
     }
 }
 
@@ -588,6 +675,7 @@ struct NearestMosqueWidget: Widget {
             .configurationDisplayName("أقرب مسجد")
             .description("الصلاة القادمة، وزر أقرب مسجد يفتح الخريطة.")
             .supportedFamilies([.systemMedium, .systemLarge])
+            .contentMarginsDisabled()
     }
 }
 
