@@ -72,6 +72,12 @@ class BaqiyatActivity : Activity() {
         @JavascriptInterface fun start(l: String?) { runOnUiThread { lang = l ?: "ar-SA"; begin() } }
         @JavascriptInterface fun stop() { runOnUiThread { end() } }
         @JavascriptInterface fun close() { runOnUiThread { leave() } }
+        /** 22 Dec 2026: the cards above and below on the page: "radio" (opens that card), "quran" (the mushaf), "close". */
+        @JavascriptInterface fun go(card: String?) { runOnUiThread {
+            if (card == "radio") MainActivity.openCard = "radio"
+            leave()
+            if (card == "quran") startActivity(Intent(this@BaqiyatActivity, QuranActivity::class.java))
+        } }
         /** Page tells the count; shown in the notification while the mic is on. */
         @JavascriptInterface fun count(total: Int, line: String?) { runOnUiThread { if (on) BaqiyatService.update(this@BaqiyatActivity, total, line ?: "") } }
     }

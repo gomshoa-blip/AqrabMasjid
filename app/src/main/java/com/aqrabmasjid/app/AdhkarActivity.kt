@@ -81,7 +81,7 @@ class AdhkarActivity : Activity() {
     private fun pauseResume() {
         val mp = player ?: return
         if (!ready) return
-        try { if (mp.isPlaying) { mp.pause(); SoundNow.off(this) } else { mp.start(); tellCar() } } catch (_: Exception) {}
+        try { if (mp.isPlaying) { mp.pause(); SoundNow.off(this) } else { oneSound(this); mp.start(); tellCar() } } catch (_: Exception) {}
         showPlay(true)
     }
 

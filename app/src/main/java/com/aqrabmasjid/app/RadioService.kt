@@ -152,6 +152,7 @@ class RadioService : Service() {
             // Phone radio starts: stop the car-screen radio so both don't play
             runCatching { RadioCarService.pauseCar() }
             ReciteService.stop()   // and the Quran recitation
+            SoundNow.stop()        // and a radio clip or the adhkar
             current = id
             status = Status.LOADING
             val i = Intent(c, RadioService::class.java).setAction(ACTION_PLAY).putExtra("id", id).putExtra("resume", resume)
