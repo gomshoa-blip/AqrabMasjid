@@ -99,7 +99,24 @@ class RadioService : Service() {
             Station("sabah", "أذكار الصباح", "Morning adhkar", SABAH_URLS),
             Station("masa", "أذكار المساء", "Evening adhkar", MASA_URLS),
             Station("dua", "دعاء الركوب", "Riding dua", listOf(CarVoice.DUA_URL)))
-        fun isRecording(id: String?): Boolean = ADHKAR.any { it.id == id }
+        /** Same, only from the adhkar page (not in the car's list). */
+        private val PAGE_ONLY = listOf(
+            Station("afterprayer", "أذكار بعد الصلاة", "Adhkar after prayer", listOf("https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3")),
+            Station("sleep", "أذكار النوم", "Sleep adhkar", listOf("https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3")))
+        fun isRecording(id: String?): Boolean = (ADHKAR + PAGE_ONLY).any { it.id == id }
+        /** Tabs of the adhkar page, in its order. */
+        private val TABS = listOf("sabah", "masa", "afterprayer", "dua", "sleep")
+        fun adhkarTab(id: String?): Int = TABS.indexOf(id)
+
+        /** The adhkar page closes while it plays: the recording goes on from the same place. */
+        fun carryOn(c: Context, tab: Int, link: Int, at: Long) {
+            val id = TABS.getOrNull(tab) ?: return
+            current = id
+            status = Status.LOADING
+            val i = Intent(c, RadioService::class.java).setAction(ACTION_PLAY).putExtra("id", id)
+                .putExtra("resume", true).putExtra("at", at).putExtra("link", link)
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i)
+        }
 
         /** Radio page groups (Arabic title, English title, station ids). */
         val GROUPS = listOf(
@@ -120,7 +137,7 @@ class RadioService : Service() {
 
         val paused: Boolean get() = status == Status.PAUSED || status == Status.ERROR
 
-        fun station(id: String?): Station? = (STATIONS + ADHKAR).firstOrNull { it.id == id }
+        fun station(id: String?): Station? = (STATIONS + ADHKAR + PAGE_ONLY).firstOrNull { it.id == id }
 
         /** Last station the user chose (adhkar recordings are not stations, so they are not kept). */
         fun last(c: Context): String = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("radio_sel", null)
@@ -204,6 +221,8 @@ class RadioService : Service() {
                 Ga.ev(this, "radio", st.id, "play")
                 current = st.id
                 status = Status.LOADING
+                val at = intent.getLongExtra("at", -1L)
+                if (at >= 0) { releasePlayer(); resumeAt = at; urlIndex = intent.getIntExtra("link", 0).coerceIn(0, st.urls.size - 1) }
                 begin(st, isRecording(st.id) && intent.getBooleanExtra("resume", false))
             }
             ACTION_WIDGET -> {

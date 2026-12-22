@@ -19,6 +19,7 @@ object CrashLog {
 
     fun install(c: Context) {
         val app = c.applicationContext
+        (app as? android.app.Application)?.let { MiniBar.install(it) }
         val old = Thread.getDefaultUncaughtExceptionHandler()
         if (old is Handler) return
         Thread.setDefaultUncaughtExceptionHandler(Handler(app, old))

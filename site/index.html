@@ -421,11 +421,6 @@
   .cityEd{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#C9A227;color:#1B1606}
   .cityEd svg{width:18px;height:18px}
   /* Radio: bar pinned to the bottom edge, only while a station plays and the radio card is off screen */
-  #rMini{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#0A4A37;color:#fff;border-top:2px solid #F6D46B;border-radius:20px 20px 0 0;font-weight:800;cursor:pointer;box-shadow:0 -4px 14px rgba(0,0,0,.25)}
-  #rMini[hidden]{display:none}
-  #rMiniN{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #rMiniStop{width:46px;height:46px;border-radius:50%;border:0;background:#F6D46B;color:#1B1606;font-size:20px;cursor:pointer}
-  body.rMiniOn{padding-bottom:84px}
   /* Radio card, 3 rows: play/stop + name, the 3 favorites, recordings */
   .rPlay{border-radius:18px !important}
   /* Big screens (tablet, car): wide rectangle play/stop button */
@@ -1242,7 +1237,6 @@
       <label class="optRow"><span>1️⃣</span><select id="fav0"></select></label>
       <label class="optRow"><span>2️⃣</span><select id="fav1"></select></label></div>
     <audio id="radioAudio" preload="none"></audio>
-    <div id="rMini" hidden><span id="rMiniN"></span><button type="button" id="rMiniStop" aria-label="Stop">⏹</button></div>
     <div class="msg" id="radioMsg"></div>
     <div class="two"><button type="button" class="big alt" id="radioStop" data-t="radioStop"></button><button type="button" class="big alt" id="radioClose" data-t="close"></button></div>
   </div>
@@ -3210,10 +3204,10 @@ $("dkPlay").addEventListener("click", dkListen);
 function dkListen(){
   const au = $("dkAudio");
   if (au.getAttribute("src")) { if (au.paused) au.play().then(dkPlayTxt).catch(() => {}); else au.pause(); return; }
-  try { if (radioOn !== null) radioClose(); } catch(_){}
+  try { if (radioOn !== null || radioHold !== null) radioClose(); if (window.miniQuiet) miniQuiet(); } catch(_){}
   const name = dkCur, links = [].concat(DK_A[name]);
   const go = i => { au.src = links[i]; au.play().then(dkPlayTxt).catch(e => {
-    if ((e && e.name === "AbortError") || dkCur !== name || $("dkModal").hidden) return;   // closed or changed by the user
+    if ((e && e.name === "AbortError") || dkCur !== name || !au.getAttribute("src")) return;   // closed or changed by the user
     if (i + 1 < links.length) return go(i + 1);
     toast(X("تعذر التشغيل. تأكد من الإنترنت", "Could not play. Check the internet")); dkPlayTxt(); }); };
   go(0);
@@ -3229,8 +3223,9 @@ $("adhkarBtn").addEventListener("click", () => {
   dkShow(h >= 3 && h < 12 ? "الصباح" : "المساء");
   $("dkModal").hidden = false; track("adhkar_open");
 });
-$("dkClose").addEventListener("click", () => { dkStop(); $("dkModal").hidden = true; });
-$("dkX").addEventListener("click", () => { dkStop(); $("dkModal").hidden = true; });
+// Closing the window: a playing recording goes on, the bottom bar shows it
+const dkHide = () => { if ($("dkAudio").paused) dkStop(); $("dkModal").hidden = true; if (window.miniDraw) miniDraw(); };
+$("dkClose").addEventListener("click", dkHide); $("dkX").addEventListener("click", dkHide);
 closeOnBackdrop("dkModal");
 
 // ---------- Recommended Quran apps: App Store on iPhone, Google Play elsewhere ----------
@@ -3341,17 +3336,62 @@ function drawRadio(){
   else if (rState === "idle") { m.textContent = ""; m.className = "msg"; }
   else { m.textContent = $("rStTxt").textContent; m.className = "msg" + (rState === "lost" ? " err" : ""); }
 }
-function rSet(st){ rState = st; drawRadioBar(); drawRadio(); rMiniDraw(); }
-let rCardSeen = true;
-function rMiniDraw(){
-  const m = $("rMini"); if (!m) return;
-  const show = radioOn !== null && !rCardSeen;
-  m.hidden = !show; document.body.classList.toggle("rMiniOn", show);
-  if (show) $("rMiniN").textContent = rLabel(L(), RADIOS[radioOn].k);
+function rSet(st){ rState = st; drawRadioBar(); drawRadio(); rKeep(); if (window.miniDraw) miniDraw(); }
+// ---- Bottom bar (/mini.js): what plays on this page, and how to stop it ----
+let rCardSeen = true, radioHold = null;    // radioHold: station paused from the bottom bar
+try { new IntersectionObserver(es => { rCardSeen = es[es.length - 1].isIntersecting; if (window.miniDraw) miniDraw(); }, {threshold: 0.3}).observe($("radioBar")); } catch(_){}
+const snPut = o => { try { o ? sessionStorage.setItem("snow", JSON.stringify(o)) : sessionStorage.removeItem("snow"); } catch(_){} };
+const snGet = () => { try { return JSON.parse(sessionStorage.getItem("snow") || "null"); } catch(_) { return null; } };
+// Kept for the other pages: they show the same sound and go on with it
+function rKeep(){
+  const i = radioOn !== null ? radioOn : radioHold;
+  if (i === null) { const o = snGet(); if (o && o.k === "radio") snPut(null); return; }
+  const r = RADIOS[i];
+  snPut({k: "radio", i, gen: rGen, title: rLabel(L(), r.k), artist: L().title, urls: [r.url].concat(r.alt || []), paused: radioOn === null, wait: radioOn !== null && rState !== "live", at: Date.now()});
 }
-try { new IntersectionObserver(es => { rCardSeen = es[0].isIntersecting; rMiniDraw(); }, {threshold: 0.3}).observe($("radioBar")); } catch(_){}
-$("rMini").addEventListener("click", e => { if (e.target.id === "rMiniStop") { radioClose(); rMiniDraw(); return; }
-  $("radioBar").scrollIntoView({behavior: "smooth", block: "center"}); });
+window.pageSound = () => {
+  const au = $("dkAudio"), open = [...document.querySelectorAll(".modal")].some(m => !m.hidden);
+  if (au.getAttribute("src")) {
+    if (!$("dkModal").hidden) return null;          // its own player is on the screen
+    return {title: DK_T[dkCur][lang === "ar" ? 0 : 1], sub: au.paused ? X("متوقف مؤقتًا", "Paused") : X("الأذكار · يعمل الآن", "Adhkar · playing"), paused: au.paused,
+      toggle: dkListen, stop: dkStop, open: () => { document.querySelectorAll(".modal").forEach(m => m.hidden = true); $("dkModal").hidden = false; }};
+  }
+  const i = radioOn !== null ? radioOn : radioHold;
+  if (i === null || (rCardSeen && !open)) return null;   // the big radio player is on the screen
+  return {title: rLabel(L(), RADIOS[i].k), sub: radioOn === null ? X("متوقف مؤقتًا", "Paused") : rState === "live" ? X("الإذاعة · يعمل الآن", "Radio · playing") : X("جاري الاتصال…", "Connecting…"), paused: radioOn === null,
+    toggle: () => { if (radioOn === null) radioPlay(i); else { radioClose(); radioHold = i; rKeep(); } },
+    stop: () => { radioClose(); }, open: () => { document.querySelectorAll(".modal").forEach(m => m.hidden = true); $("radioBar").scrollIntoView({behavior: "smooth", block: "center"}); }};
+};
+// Leaving this page: the next page goes on (the iPhone radio never stops, so nothing to do for it)
+addEventListener("pagehide", () => {
+  const au = $("dkAudio"), src = au.getAttribute("src");
+  if (src) { snPut({k: "dk", name: dkCur, title: DK_T[dkCur][lang === "ar" ? 0 : 1], urls: [src].concat([].concat(DK_A[dkCur]).filter(u => u !== src)), t: au.currentTime || 0, paused: au.paused, at: Date.now()}); dkStop(); return; }
+  if (radioOn === null || IOS_RADIO) return;
+  rKeep(); radioOn = null; rHalt(); clearInterval(rTimer); rTimer = null; rState = "idle";
+});
+// Coming back: take the sound over from the other page
+function snTake(){
+  const o = snGet();
+  if (!o || o.k !== "radio") { if (IOS_RADIO && radioOn !== null) { radioOn = null; rSet("idle"); } }
+  if (!o) return;
+  const fresh = Date.now() - (o.at || 0) < 60000;
+  if (o.k === "radio" && RADIOS[o.i]) {
+    radioSel = o.i; rGen = Math.max(rGen, o.gen || 0);
+    if (o.paused) { radioOn = null; radioHold = o.i; rSet("idle"); }
+    else if (IOS_RADIO) { radioOn = o.i; radioHold = null; rGen = o.gen || rGen; rLiveOnce = true; rBusy = true; rSet(o.wait ? "connecting" : "live"); }
+    else if (fresh) radioPlay(o.i); else snPut(null);
+    if (o.open) $("radioBar").scrollIntoView({block: "center"});
+  } else if (o.k === "dk" && DK[o.name]) {
+    snPut(null);
+    if (!o.paused && !fresh) return;
+    dkShow(o.name); const au = $("dkAudio");
+    au.src = o.urls[(o.u || 0) % o.urls.length];
+    if (o.t > 1) au.addEventListener("loadedmetadata", () => { try { au.currentTime = o.t; } catch(_){} }, {once: true});
+    if (o.paused) { au.preload = "metadata"; au.load(); } else au.play().catch(() => dkPlayTxt());
+    dkPlayTxt(); if (o.open) $("dkModal").hidden = false;
+  } else snPut(null);
+}
+addEventListener("pageshow", e => { if (e.persisted) snTake(); });
 // Lock screen / car / headphone controls (Android and iPhone)
 function rMedia(){
   if (!("mediaSession" in navigator) || IOS_RADIO) return;   // the iPhone app shows the lock screen itself
@@ -3445,7 +3485,7 @@ function rLost(){
   rRetry = setTimeout(() => { if (radioOn !== null && rState === "lost") rConnect("lost"); }, wait);
 }
 function rError(){
-  radioOn = null; rHalt(); clearInterval(rTimer); rTimer = null;
+  radioHold = radioOn; radioOn = null; rHalt(); clearInterval(rTimer); rTimer = null;
   rSet("error"); track("radio_error", {station: RADIOS[radioSel].k});
 }
 // Runs every second and on every audio time update
@@ -3484,17 +3524,20 @@ window.rNative = (ev, gen) => {
   else if (ev === "error") rError();
 };
 function radioPlay(i){
+  radioHold = null; if ($("dkAudio").getAttribute("src")) dkStop(); if (window.miniQuiet) miniQuiet();   // only one sound
   radioSel = i; try { localStorage.setItem("radioSel", i); } catch(_){}
   radioOn = i; rTry = 0; rUrlI = 0; rLiveOnce = false; rOffline = false;
   if (navigator.onLine === false) { rOffline = true; return rError(); }
   rConnect("connecting");
 }
 function radioClose(){
+  radioHold = null;
   radioOn = null; rHalt(); clearInterval(rTimer); rTimer = null; rSet("idle");
 }
 function radioSelect(i){
   radioSel = i; try { localStorage.setItem("radioSel", i); } catch(_){}
   if (radioOn !== null) { if (radioOn !== i) radioPlay(i); return; }
+  if (radioHold !== null) { radioHold = null; rKeep(); }
   if (rState === "error") rState = "idle";
   drawRadioBar(); drawRadio();
 }
@@ -3510,6 +3553,7 @@ function radioSelect(i){
   addEventListener("online", () => { if (radioOn !== null && rState === "lost") { rOffline = false; rTry = 0; rConnect("lost"); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && rState === "live") rLastProg = Date.now(); });
 })();
+addEventListener("DOMContentLoaded", () => { try { snTake(); } catch(_){} });
 $("rSt0").addEventListener("click", () => radioSelect(radioFav[0]));
 $("rSt1").addEventListener("click", () => radioSelect(radioFav[1]));
 function drawFav(){
