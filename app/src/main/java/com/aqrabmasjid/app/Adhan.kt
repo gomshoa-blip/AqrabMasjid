@@ -108,6 +108,7 @@ object Adhan {
         try { preview?.release() } catch (_: Exception) {}
         preview = null
         if (f == null || !f.exists()) return
+        oneSound(c)
         try {
             preview = MediaPlayer().apply { setDataSource(f.absolutePath); prepare(); start() }
         } catch (_: Exception) {}

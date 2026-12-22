@@ -165,7 +165,8 @@ class ReciteService : Service() {
         val ok = b.startsWith("https://") && listOf("everyayah.com", "mp3quran.net").any { host == it || host.endsWith(".$it") }
         load(o)
         if (!ok || items.isEmpty()) { stopAll("error"); return }
-        // Only one sound: close the radio (phone and car)
+        // Only one sound: close the radio (phone and car), a radio clip and the adhkar
+        SoundNow.stop()
         if (RadioService.current != null) RadioService.stop(this)
         runCatching { RadioCarService.pauseCar() }
         base = b

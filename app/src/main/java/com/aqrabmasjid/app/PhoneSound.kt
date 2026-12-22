@@ -23,6 +23,13 @@ object SoundNow {
     fun stop() { val f = stopIt; f?.invoke() }
 }
 
+/** One sound at a time: before a new sound starts, stop the radio, the recitation, a radio clip and the adhkar. */
+fun oneSound(c: Context) {
+    SoundNow.stop()
+    runCatching { if (RadioService.current != null) RadioService.stop(c) }
+    ReciteService.stop()
+}
+
 /**
  * Car screen (Android Auto): a sound started by the phone, not by the car's own radio.
  * The car's play / stop bar shows its name and stops it, so the driver does not look for it.

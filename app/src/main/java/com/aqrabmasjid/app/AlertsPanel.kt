@@ -450,6 +450,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
 
     private fun play(uri: android.net.Uri?) {
         if (uri == null) return
+        oneSound(a)
         try { playing = android.media.RingtoneManager.getRingtone(a, uri); playing?.play() } catch (_: Exception) {}
     }
 
