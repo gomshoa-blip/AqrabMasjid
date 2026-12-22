@@ -1,4 +1,9 @@
-/* 22 Dec 2026: Quran mini player on the other pages (not on «الباقيات»: its mic pauses the recitation).
+/* 22 Dec 2026: ONE bar at the bottom of every page for any sound of ours: radio, adhkar, Quran.
+   Radio / adhkar: the main page keeps what plays in sessionStorage "snow"; the other pages show it and go on from there.
+     iPhone app: the radio is Apple's player and never stops between pages (we only show and command it).
+     Website, and adhkar everywhere: this page plays on from the same place.
+   Main page: its own players do the work, window.pageSound() tells us what to show.
+   Quran mini player on the other pages (not on «الباقيات»: its mic pauses the recitation).
    The recitation keeps going when you leave the mushaf; this bar shows it at the bottom of the page:
    pause / play, close, and tap to go back to the mushaf.
    iPhone app: Apple's player keeps playing (ReciteBridge); we only show it and send pause/resume/stop.
@@ -18,7 +23,7 @@
       window.spState = s => { if (s === "stopped" || s === "denied" || s === "none") { set("live", false); if (dock) dock.remove(); } if (s0) try { s0(s); } catch(_){} };
       const css = document.createElement("style");
       css.textContent = "#bqmic{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:10000;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 13px system-ui,sans-serif;color:#fff}"
-        + "body.qmini #bqmic{bottom:calc(env(safe-area-inset-bottom) + 200px)}"
+        + "body.qmini #bqmic{bottom:calc(env(safe-area-inset-bottom) + 108px)}"
         + "#bqmic .m{width:72px;height:72px;border-radius:50%;border:3px solid #C9A227;background:linear-gradient(160deg,#13704F,#0B3D2E);color:#F8E7B0;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:bqp 1.6s ease-in-out infinite;cursor:pointer}"
         + "#bqmic .m svg{width:34px;height:34px;fill:currentColor}"
         + "#bqmic .l{background:#0B3D2E;border:1.5px solid #C9A227;border-radius:999px;padding:3px 10px;white-space:nowrap}"
@@ -36,45 +41,161 @@
       draw();
     }
   }
-  if (/^\/quran\//.test(location.pathname)) return;
+  const QPAGE = /^\/quran\//.test(location.pathname), MAIN = /^\/(index\.html)?$/.test(location.pathname);
+  const T2 = (a, e) => (document.documentElement.lang || "ar").startsWith("ar") ? a : e;
   const NAMES = "الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبإ|فاطر|يسٓ|الصافات|صٓ|الزمر|غافر|فصلت|الشوري|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|قٓ|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبإ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس".split("|");
   const AYAS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
   const p3 = n => String(n).padStart(3, "0");
   const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
   const RN = (window.webkit && webkit.messageHandlers && webkit.messageHandlers.recite) ? o => webkit.messageHandlers.recite.postMessage(JSON.stringify(o))
     : window.AqrabRecite ? o => AqrabRecite.cmd(JSON.stringify(o)) : null;
-  let bar = null, st = {key: "", paused: true}, web = null;
+  let bar = null, st = {key: "", paused: true}, web = null, qOn = false, shown = "";
 
   const PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
   const PAUSE = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg>';
-  const STOP = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></svg>';
-  function ui(){
-    if (!bar) {
-      const css = document.createElement("style");
-      // Big floating card in the middle of the bottom: easy to find and to stop, also while driving
-      css.textContent = "#qmini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:9999;direction:rtl;width:min(460px,calc(100% - 24px));box-sizing:border-box;padding:12px 14px 14px;border:2px solid #C9A227;border-radius:26px;background:linear-gradient(180deg,#145A41,#0B3D2E);color:#fff;font-family:system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:center}"
-        + "#qmini .t{display:block;cursor:pointer;padding:2px 6px 10px}#qmini .t b{display:block;font:800 19px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-        + "#qmini .t small{display:block;margin-top:3px;font:700 13px system-ui,sans-serif;color:#F3D77A}"
-        + "#qmini .row{display:flex;align-items:center;justify-content:center;gap:18px}"
-        + "#qmini button{border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}"
-        + "#qmini .pp{width:72px;height:72px;border-radius:50%;background:linear-gradient(180deg,#E2C25A,#B8901E);color:#0B3D2E;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.35)}"
-        + "#qmini .x{gap:8px;height:56px;padding:0 22px;border-radius:999px;background:#B3261E;color:#fff;font:800 18px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.3)}"
+  const STOP = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>';
+  function build(){
+    if (!document.getElementById("qminiCss")) {
+      const css = document.createElement("style"); css.id = "qminiCss";
+      // Thin bar with big buttons: easy to find and to stop, also while driving
+      css.textContent = "#qmini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9999;direction:rtl;width:min(520px,calc(100% - 20px));box-sizing:border-box;padding:8px 10px;border:2px solid #C9A227;border-radius:999px;background:linear-gradient(180deg,#145A41,#0B3D2E);color:#fff;font-family:system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px}"
+        + "#qmini .t{flex:1;min-width:0;cursor:pointer;text-align:center;padding:4px 0}#qmini .t b{display:block;font:800 17px/1.35 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+        + "#qmini .t small{display:block;margin-top:1px;font:700 13px/1.35 system-ui,sans-serif;color:#F3D77A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+        + "#qmini button{flex:none;width:56px;height:56px;padding:0;margin:0;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}"
+        + "#qmini .pp{background:linear-gradient(180deg,#E2C25A,#B8901E);color:#0B3D2E}"
+        + "#qmini .x{background:#B3261E;color:#fff}"
         + "#qmini button:active{transform:scale(.94)}"
-        + "body.qmini #toTop{bottom:200px}";
+        + "body.qmini #toTop{bottom:100px}body.qmini .toast,body.qmini #toast{bottom:calc(env(safe-area-inset-bottom) + 100px)}"
+        + "body.qmini .modal>.sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 100px)}"
+        // Pages with their own buttons at the bottom (maps, dhikr counter, riwaya): keep those above the bar
+        + "body.qmini>.bottom,body.qmini #sumBar{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}"
+        + "body.qmini:not(.p2) #micDock{margin-bottom:88px}body.qmini.p2 #micDock{bottom:calc(env(safe-area-inset-bottom) + 108px)!important}"
+        + "body.qmini #micCap{bottom:calc(env(safe-area-inset-bottom) + 184px)}body.qmini #st{bottom:calc(env(safe-area-inset-bottom) + 238px)}"
+        + "body.qmini:has(>.bot) #qmini{bottom:calc(env(safe-area-inset-bottom) + 64px)}body.qmini>.bot~#view,body.qmini:has(>.bot) #view{bottom:calc(env(safe-area-inset-bottom) + 144px)}"
+        // Mushaf: above its bottom buttons, and it hides with them
+        + "body.qminiQ #qmini{z-index:4;bottom:calc(env(safe-area-inset-bottom) + 82px)}body.qminiQ.calm #qmini{display:none}";
       document.head.appendChild(css);
-      bar = document.createElement("div"); bar.id = "qmini";
-      bar.innerHTML = '<div class="t" role="button" tabindex="0"></div><div class="row"><button type="button" class="x" aria-label="إيقاف التلاوة">' + STOP + 'إيقاف</button><button type="button" class="pp" aria-label="تشغيل أو إيقاف مؤقت"></button></div>';
-      document.body.appendChild(bar);
-      document.body.style.paddingBottom = "190px"; document.body.classList.add("qmini");
-      bar.querySelector(".pp").onclick = () => toggle();
-      bar.querySelector(".t").onclick = () => { save(); location.href = "/quran/"; };
-      bar.querySelector(".x").onclick = () => close();
     }
-    const s = +st.key.slice(0, 3), a = +st.key.slice(3, 6), whole = st.whole;
-    bar.querySelector(".pp").innerHTML = st.paused ? PLAY : PAUSE;
-    bar.querySelector(".t").innerHTML = "<b>📖 سورة " + (NAMES[s - 1] || "") + (whole || st.key.endsWith("b") ? "" : " – الآية " + AR(a)) + "</b><small>اضغط هنا للعودة إلى المصحف</small>";
+    bar = document.createElement("div"); bar.id = "qmini"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", T2("المشغّل", "Player"));
+    bar.innerHTML = '<button type="button" class="pp"></button><div class="t" role="button" tabindex="0"><b></b><small></small></div><button type="button" class="x">' + STOP + '</button>';
+    document.body.appendChild(bar);
+    if (QPAGE) document.body.classList.add("qminiQ"); else { if (document.documentElement.scrollHeight > innerHeight + 4) document.body.style.paddingBottom = "100px"; document.body.classList.add("qmini"); }
+    bar.querySelector(".x").setAttribute("aria-label", T2("إيقاف", "Stop"));
   }
-  function hide(){ if (bar) { bar.remove(); bar = null; document.body.style.paddingBottom = ""; document.body.classList.remove("qmini"); } }
+  function unbuild(){ if (bar) { bar.remove(); bar = null; shown = ""; document.body.classList.remove("qmini", "qminiQ"); if (!QPAGE) document.body.style.paddingBottom = ""; } }
+  // What to show: the radio / adhkar first, then the recitation
+  function draw(){
+    let v = null;
+    try { v = MAIN && window.pageSound ? window.pageSound() : S ? sView() : null; } catch(_){}
+    if (!v && qOn && !QPAGE) v = qView();
+    if (!v) { unbuild(); return; }
+    if (!bar) build();
+    bar.querySelector(".pp").onclick = () => { v.toggle(); draw(); };
+    bar.querySelector(".x").onclick = () => { v.stop(); draw(); };
+    bar.querySelector(".t").onclick = () => v.open();
+    const k = v.title + "|" + v.sub + "|" + v.paused;
+    if (k === shown) return;
+    shown = k;
+    bar.querySelector(".pp").innerHTML = v.paused ? PLAY : PAUSE;
+    bar.querySelector(".pp").setAttribute("aria-label", v.paused ? T2("تشغيل", "Play") : T2("إيقاف مؤقت", "Pause"));
+    bar.querySelector(".t b").textContent = v.title;
+    bar.querySelector(".t small").textContent = v.sub;
+  }
+  window.miniDraw = draw;
+  function qView(){
+    const s = +st.key.slice(0, 3), a = +st.key.slice(3, 6);
+    return {title: "سورة " + (NAMES[s - 1] || "") + (st.whole || st.key.endsWith("b") ? "" : " – الآية " + a), sub: T2("القرآن الكريم · افتح المصحف", "Holy Quran · open the mushaf"),
+      paused: st.paused, toggle, stop: close, open: () => { save(); location.href = "/quran/"; }};
+  }
+  function ui(){ qOn = true; if (S && !S.paused && !st.paused) sEnd(false); draw(); }
+  function hide(){ qOn = false; draw(); }
+
+  // ---- Radio and adhkar on the pages other than the main one ----
+  const RAD = window.webkit && webkit.messageHandlers && webkit.messageHandlers.radio;
+  const sGet = () => { try { return JSON.parse(sessionStorage.getItem("snow") || "null"); } catch(_) { return null; } };
+  const sPut = o => { try { o ? sessionStorage.setItem("snow", JSON.stringify(o)) : sessionStorage.removeItem("snow"); } catch(_){} };
+  let S = null, au = null, sBad = 0, sWait = null;
+  const sNat = () => !!(S && S.k === "radio" && RAD);
+  function sView(){
+    return {title: S.title, sub: S.paused ? T2("متوقف مؤقتًا", "Paused") : S.wait ? T2("جاري الاتصال…", "Connecting…") : S.k === "radio" ? T2("الإذاعة · يعمل الآن", "Radio · playing") : T2("الأذكار · يعمل الآن", "Adhkar · playing"),
+      paused: !!S.paused, toggle: () => S.paused ? sPlay() : sPause(), stop: () => sEnd(true),
+      open: () => { S.open = true; sSave(); location.href = "/"; }};
+  }
+  function sSave(){ if (!S) return; if (au && S.k === "dk" && au.getAttribute("src")) S.t = au.currentTime || S.t || 0; S.at = Date.now(); sPut(S); }
+  function sPlay(){
+    S.paused = false; clearTimeout(sWait);
+    qQuiet();
+    if (sNat()) { S.gen = (S.gen || 0) + 1; S.wait = true; try { RAD.postMessage({cmd: "play", gen: S.gen, urls: S.urls, title: S.title, artist: S.artist || ""}); } catch(_){} sSave(); return; }
+    if (!au) {
+      au = new Audio();
+      au.addEventListener("playing", () => { sBad = 0; if (S) { S.wait = false; draw(); } });
+      au.addEventListener("pause", () => { if (S && !S.paused && !au.ended && !sWait) { S.paused = true; sSave(); draw(); } });
+      au.addEventListener("ended", () => { if (S && S.k === "dk") sEnd(false); else sRetry(); });
+      au.addEventListener("error", () => { if (S && !S.paused && au.getAttribute("src")) sRetry(); });
+    }
+    if (S.k === "radio" || !au.getAttribute("src")) {
+      S.wait = true;
+      au.src = S.urls[(S.u || 0) % S.urls.length];
+      if (S.k === "dk" && S.t > 1) au.addEventListener("loadedmetadata", () => { try { au.currentTime = S.t; } catch(_){} }, {once: true});
+    }
+    au.play().catch(e => { if (S && e && e.name === "NotAllowedError") { S.paused = true; S.wait = false; draw(); } });   // the browser wants a tap first: ▶
+    sSave();
+  }
+  // The link broke: next link, then again (6 times)
+  function sRetry(){
+    if (!S || sWait) return;
+    if (++sBad > 6) { sBad = 0; S.paused = true; S.wait = false; sSave(); draw(); return; }
+    if (S.k === "dk") S.t = au.currentTime || S.t || 0;
+    S.u = (S.u || 0) + 1; S.wait = true; draw();
+    au.removeAttribute("src");
+    sWait = setTimeout(() => { sWait = null; if (S && !S.paused) sPlay(); }, Math.min(1000 * sBad, 5000));
+  }
+  function sPause(){
+    S.paused = true; S.wait = false; clearTimeout(sWait); sWait = null;
+    if (sNat()) { try { RAD.postMessage({cmd: "stop"}); } catch(_){} }
+    else if (au) { au.pause(); if (S.k === "radio") au.removeAttribute("src"); }
+    sSave();
+  }
+  function sEnd(tell){
+    if (tell && sNat() && !S.paused) try { RAD.postMessage({cmd: "stop"}); } catch(_){}
+    S = null; clearTimeout(sWait); sWait = null; sPut(null);
+    if (au) { au.pause(); au.removeAttribute("src"); }
+    draw();
+  }
+  function sStart(){
+    const o = sGet(); if (!o || !Array.isArray(o.urls) || !o.urls.length) return;
+    S = o; S.open = false;
+    if (sNat() || S.paused) { draw(); return; }
+    if (Date.now() - (o.at || 0) > 60000) { S = null; sPut(null); return; }
+    sPlay(); draw();
+  }
+  function qQuiet(){ if (RN && !QPAGE) RN({c: "stop"}); if (web) close(); qOn = false; }
+  window.miniQuiet = () => { qQuiet(); draw(); };       // the main page starts its radio / adhkar
+  if (!MAIN) {
+    // Answers of the iPhone radio
+    if (RAD && !window.rNative) window.rNative = (ev, gen) => {
+      if (!S || S.k !== "radio") return;
+      if (ev === "stopped") { S.paused = true; S.wait = false; sSave(); draw(); return; }
+      if (gen !== S.gen) return;
+      if (ev === "live") S.wait = false; else if (ev === "lost" || ev === "call") S.wait = true; else if (ev === "error") { S.paused = true; S.wait = false; }
+      sSave(); draw();
+    };
+    sStart();
+    addEventListener("pagehide", () => { if (!S) return; sSave(); if (au) { const k = S; S = null; clearTimeout(sWait); sWait = null; au.pause(); au.removeAttribute("src"); S = null; void k; } });
+    addEventListener("pageshow", e => { if (!e.persisted) return; S = null; sStart(); draw(); });
+    // Only one sound: the mushaf recites, or the dhikr microphone listens
+    setInterval(() => {
+      if (!S) return;
+      try { if (QPAGE && typeof player !== "undefined" && active && !player.paused) { sEnd(true); return; } } catch(_){}
+      try { if (/^\/baqiyat\//.test(location.pathname) && typeof listening !== "undefined" && listening === true && !S.paused) { sPause(); draw(); } } catch(_){}
+    }, 400);
+    if (QPAGE && S) setTimeout(() => { try { showChrome(); } catch(_){} }, 600);   // show once what is playing
+  } else {
+    // Cards scroll and windows open: keep the bar right
+    setInterval(() => { if (!document.hidden) draw(); }, 400);
+    draw();
+  }
+  if (QPAGE || /^\/baqiyat\//.test(location.pathname)) return;   // الباقيات: its mic pauses the recitation
 
   // ---- In the app: the phone's own player ----
   if (RN) {

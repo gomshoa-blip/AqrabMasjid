@@ -12,7 +12,8 @@ import com.google.common.util.concurrent.ListenableFuture
 
 /** Short sounds of the phone (riding dua, adhkar page, adhan, saved clip): what plays now and how to stop it. */
 object SoundNow {
-    private var owner: Any? = null
+    var owner: Any? = null
+        private set
     var title: String? = null
         private set
     private var stopIt: (() -> Unit)? = null
@@ -34,14 +35,7 @@ class PhoneSound(private val c: Context) : SimpleBasePlayer(Looper.getMainLooper
     private var now: Now? = null
 
     /** What the phone plays (or has paused); null = nothing. */
-    fun find(): Now? {
-        SoundNow.title?.let { return Now(it, L.t("من الجوال", "From the phone"), true) }
-        val radio = RadioService.station(RadioService.current)?.let {
-            Now(it.label, if (RadioService.isRecording(it.id)) L.t("الأذكار", "Adhkar") else L.t("الإذاعات", "Radio"), !RadioService.paused)
-        }
-        val quran = ReciteService.now()?.let { Now(it.first, L.t("القرآن الكريم", "Holy Quran"), it.second) }
-        return listOfNotNull(radio, quran).let { l -> l.firstOrNull { it.on } ?: l.firstOrNull() }
-    }
+    fun find(): Now? = current()
 
     fun show(n: Now) { if (n != now) { now = n; invalidateState() } }
 
@@ -82,8 +76,18 @@ class PhoneSound(private val c: Context) : SimpleBasePlayer(Looper.getMainLooper
     override fun handleSetMediaItems(mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long): ListenableFuture<*> =
         Futures.immediateVoidFuture()
 
-    private companion object {
-        val COMMANDS: Player.Commands = Player.Commands.Builder().addAll(
+    companion object {
+        /** What the phone plays (or has paused), for the car screen and the bottom bar; null = nothing. */
+        fun current(): Now? {
+            SoundNow.title?.let { return Now(it, L.t("من الجوال", "From the phone"), true) }
+            val radio = RadioService.station(RadioService.current)?.let {
+                Now(it.label, if (RadioService.isRecording(it.id)) L.t("الأذكار", "Adhkar") else L.t("الإذاعات", "Radio"), !RadioService.paused)
+            }
+            val quran = ReciteService.now()?.let { Now(it.first, L.t("القرآن الكريم", "Holy Quran"), it.second) }
+            return listOfNotNull(radio, quran).let { l -> l.firstOrNull { it.on } ?: l.firstOrNull() }
+        }
+
+        private val COMMANDS: Player.Commands = Player.Commands.Builder().addAll(
             Player.COMMAND_PLAY_PAUSE, Player.COMMAND_STOP, Player.COMMAND_PREPARE, Player.COMMAND_RELEASE,
             Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS,
             Player.COMMAND_GET_CURRENT_MEDIA_ITEM, Player.COMMAND_GET_TIMELINE, Player.COMMAND_GET_METADATA).build()

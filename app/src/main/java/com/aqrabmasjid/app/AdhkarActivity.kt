@@ -35,6 +35,8 @@ class AdhkarActivity : Activity() {
     private lateinit var playBtn: TextView
     private var player: android.media.MediaPlayer? = null
     private var ready = false
+    private var link = 0
+    private var tabNow = 0
     private lateinit var bar: LinearLayout
     private lateinit var ppBtn: TextView
     private lateinit var seek: android.widget.SeekBar
@@ -100,9 +102,10 @@ class AdhkarActivity : Activity() {
 
     /** Plays link number [i]; if it does not open, tries the next one. */
     private fun startPlay(urls: List<String>, i: Int) {
+        ReciteService.stop()   // only one sound
         try { startService(android.content.Intent(this, RadioService::class.java).setAction(RadioService.ACTION_STOP)) } catch (_: Exception) {}
         val mp = android.media.MediaPlayer()
-        player = mp; showPlay(true)
+        player = mp; link = i; showPlay(true)
         try {
             mp.setAudioAttributes(android.media.AudioAttributes.Builder()
                 .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
@@ -117,6 +120,19 @@ class AdhkarActivity : Activity() {
                 stopPlay(); true }
             mp.prepareAsync()
         } catch (_: Exception) { stopPlay() }
+    }
+
+    /** The page closes: a playing recording goes on, with the bar at the bottom of the other screens. */
+    override fun finish() {
+        try {
+            val mp = player
+            if (mp != null && ready && mp.isPlaying) {
+                val at = mp.currentPosition.toLong()
+                stopPlay()
+                RadioService.carryOn(this, tabNow, link, at)
+            }
+        } catch (_: Exception) {}
+        super.finish()
     }
 
     override fun onDestroy() { ui.removeCallbacks(tick); stopPlay(); super.onDestroy() }
@@ -144,7 +160,7 @@ class AdhkarActivity : Activity() {
         // Header: only this group's name (no tabs, no other groups)
         val head = TextView(this)
         head.text = titles[tab]
-        soundTitle = titles[tab]
+        soundTitle = titles[tab]; tabNow = tab
         head.textSize = 26f
         head.typeface = tajawal(true)
         head.setTextColor(getColor(R.color.title_text))
@@ -247,7 +263,7 @@ class AdhkarActivity : Activity() {
 
         select(listOf(morning, evening, afterPrayer, riding, sleep)[tab])
         // Riding dua: plays at once when its page opens (not again when the screen turns)
-        if (tab == 3 && savedInstanceState == null) togglePlay(AUDIO[tab])
+        if (tab == 3 && savedInstanceState == null && !intent.getBooleanExtra("quiet", false)) togglePlay(AUDIO[tab])
     }
 
     private fun select(items: List<Dhikr>) {
