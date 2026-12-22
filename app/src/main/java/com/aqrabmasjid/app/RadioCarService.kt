@@ -41,6 +41,40 @@ class RadioCarService : MediaLibraryService() {
 
     private var player: ExoPlayer? = null
     private var session: MediaLibrarySession? = null
+
+    /** Sounds of the phone (radio, Quran, riding dua, adhkar, adhan) in the car's play / stop bar. */
+    private var phone: PhoneSound? = null
+    private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() { follow(); ticker.postDelayed(this, 1_000) }
+    }
+
+    /** The bar shows what really plays: the car's own radio, or the phone's sound. */
+    private fun follow() {
+        val s = session ?: return
+        val car = player ?: return
+        val ph = phone ?: return
+        val carOn = car.playWhenReady && car.playbackState != Player.STATE_ENDED
+        val short = SoundNow.title != null && !car.isPlaying && car.playbackState != Player.STATE_BUFFERING
+        val n = if (carOn && !short) null else ph.find()
+        if (n != null) ph.show(n)
+        val want: Player = if (n != null) ph else car
+        if (s.player !== want) s.player = want
+    }
+
+    /** The driver chose a station: close the phone's sound, the car's own player takes over. */
+    private fun toCar() {
+        val s = session ?: return
+        val car = player ?: return
+        phone?.stopAll()
+        if (s.player !== car) s.player = car
+    }
+
+    // The phone's sound already has its own notification: no second one
+    override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+        if (session.player === phone) return
+        super.onUpdateNotification(session, startInForegroundRequired)
+    }
     private var urlIndex = 0
 
     override fun onCreate() {
@@ -76,6 +110,8 @@ class RadioCarService : MediaLibraryService() {
         instance = this
         // Ready with the last station, so the car's play button works without the phone
         lastStation()?.let { p.setMediaItem(item(it)) }
+        phone = PhoneSound(this)
+        ticker.post(tick)
     }
 
     /** All addresses failed (tunnel, no internet): wait and try again, up to 8 times. */
@@ -181,6 +217,7 @@ class RadioCarService : MediaLibraryService() {
             mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>
         ): ListenableFuture<MutableList<MediaItem>> {
             urlIndex = 0; rounds = 0
+            toCar()
             val out = mediaItems.mapNotNull { m -> RadioService.station(m.mediaId)?.let { item(it) } }.toMutableList()
             return Futures.immediateFuture(out)
         }
@@ -196,8 +233,11 @@ class RadioCarService : MediaLibraryService() {
     override fun onDestroy() {
         instance = null
         handler.removeCallbacksAndMessages(null)
+        ticker.removeCallbacksAndMessages(null)
         session?.release()
         session = null
+        phone?.release()
+        phone = null
         player?.release()
         player = null
         super.onDestroy()

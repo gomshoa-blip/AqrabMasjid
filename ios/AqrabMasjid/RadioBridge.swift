@@ -15,6 +15,15 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     /// CarPlay listens here, so the car screen always says what happens (also when there is no sound).
     enum CarState: Equatable { case connecting, live, stopped, failed(String) }
     var onState: ((CarState) -> Void)?
+    /// Kept here too: a car that joins late still knows what plays (also when the phone started it).
+    private(set) var carState: CarState = .stopped
+    private func setState(_ s: CarState) { carState = s; onState?(s) }
+    var nowTitle: String { title }
+    var nowURLs: [URL] { urls }
+    /// Riding dua, then the adhkar: what starts when this recording ends
+    private var nextUp: (() -> Void)?
+    private var duck = false             // short dua: other apps get quieter, not stopped
+    private var giveBack = false         // give the sound back to the other apps at the end
     /// The last station started from the car: the car's own «play» button starts it again.
     private var carAgain: (() -> Void)?
     private var fromCar: Bool { gen == -1 }
@@ -45,7 +54,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             title = body["title"] as? String ?? ""
             artist = body["artist"] as? String ?? ""
             urls = list; idx = 0; recording = false
-            carAgain = nil
+            carAgain = nil; nextUp = nil; duck = false; giveBack = false
             if rec.on { rec.finish(); }
             clipStop()
             start()
@@ -140,8 +149,12 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     }
 
     /// Play from CarPlay (no web page needed).
-    func playCar(urls list: [URL], title t: String, artist a: String, recording r: Bool = false) {
+    func playCar(urls list: [URL], title t: String, artist a: String, recording r: Bool = false,
+                 duck d: Bool = false, giveBack g: Bool = false, then: (() -> Void)? = nil) {
         guard !list.isEmpty else { return }
+        nextUp = then; duck = d; giveBack = g
+        // A sound from the phone page (adhkar) would play under this one
+        DispatchQueue.main.async { self.webView?.pauseAllMediaPlayback(completionHandler: nil) }
         if rec.on { rec.finish() }
         clipStop()
         let pageWasOn = player != nil && !fromCar
@@ -156,7 +169,14 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
 
     func stopCar() { stop(tell: true) }
 
+    /// Same station or recording again, from the car («تشغيل» in the first row).
+    var canPlayAgain: Bool { !urls.isEmpty }
+    func again() {
+        if let carAgain { carAgain() } else { playCar(urls: urls, title: title, artist: artist, recording: recording) }
+    }
+
     var isPlaying: Bool { player != nil }
+    var clipOn: Bool { clip != nil }
 
     /// The Quran recitation starts: close the radio and any recording that plays.
     func quiet() {
@@ -191,7 +211,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         }
         p.play()
         nowPlaying()
-        onState?(.connecting)
+        setState(.connecting)
     }
 
     /// Take the sound. From the car, with the app not open on the phone, iOS can refuse to stop the sound of
@@ -199,7 +219,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     private func openSession() {
         let s = AVAudioSession.sharedInstance()
         do {
-            try s.setCategory(.playback, mode: .default)
+            try s.setCategory(.playback, mode: .default, options: duck ? [.duckOthers] : [])
             try s.setActive(true)
         } catch {
             why = "S\((error as NSError).code)"
@@ -231,7 +251,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             onCall = true
             waitTimer?.invalidate()
             send("call")
-            onState?(.connecting)
+            setState(.connecting)
         } else if onCall {
             onCall = false
             let opt = AVAudioSession.InterruptionOptions(rawValue: n.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
@@ -251,7 +271,7 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
             waitTimer?.invalidate()
             live = true
             send("live")
-            onState?(.live)
+            setState(.live)
         case .waitingToPlayAtSpecifiedRate:
             if live { send("lost") }
         default: break
@@ -263,7 +283,10 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
         DispatchQueue.main.async {
             if self.onCall { return }        // started again after the call
             if self.recording, self.live {
-                if finished { self.stop(tell: true); return }
+                if finished {
+                    if let go = self.nextUp { self.nextUp = nil; go() } else { self.stop(tell: true) }
+                    return
+                }
                 // The internet dropped: go on from the same place
                 let at = self.player?.currentTime() ?? .zero
                 self.live = false; self.start()
@@ -278,18 +301,27 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
     private func next() {
         guard player != nil, !onCall else { return }
         if idx + 1 < urls.count { idx += 1; start(); return }
+        if let go = nextUp { nextUp = nil; go(); return }
         let e = player?.currentItem?.error as NSError?
         let code = [why, e.map { "P\($0.code)" } ?? "T"].filter { !$0.isEmpty }.joined(separator: " ")
         stop(tell: false); send("error")
-        onState?(.failed(code))
+        setState(.failed(code))
     }
 
     private func stop(tell: Bool) {
         if rec.on { rec.finish() }
+        nextUp = nil
         clear()
+        if giveBack {
+            giveBack = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                guard self.player == nil, self.clip == nil, !ReciteBridge.shared.isOn else { return }
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            }
+        }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         if tell { send("stopped") }
-        onState?(.stopped)
+        setState(.stopped)
     }
 
     private func clear() {

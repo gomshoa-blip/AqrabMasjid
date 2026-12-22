@@ -36,6 +36,17 @@ final class ReciteBridge: NSObject, WKScriptMessageHandler {
     private var task: UIBackgroundTaskIdentifier = .invalid
 
     var isOn: Bool { !items.isEmpty }
+    /// The car's first row: what is read, and play / pause from there.
+    var onChange: (() -> Void)?
+    var isRunning: Bool { isOn && want }
+    func toggle() { if want { pause() } else { resume() } }
+    var nowTitle: String {
+        guard items.indices.contains(idx) else { return "" }
+        let k = items[idx]
+        let s = Int(k.prefix(3)) ?? 1, a = Int(k.dropFirst(3).prefix(3)) ?? 1
+        let t = "سورة " + (names.indices.contains(s - 1) ? names[s - 1] : "")
+        return surahFiles ? t : t + " – الآية \(a)"
+    }
 
     private override init() {
         super.init()
@@ -279,6 +290,7 @@ final class ReciteBridge: NSObject, WKScriptMessageHandler {
         commands(false)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         if let why { tell(["st": "end", "gen": gen, "why": why]) }
+        onChange?()
     }
 
     // MARK: Phone calls, headphones
@@ -307,6 +319,7 @@ final class ReciteBridge: NSObject, WKScriptMessageHandler {
     private func changed() {
         if q?.timeControlStatus == .playing { tries = 0; failed = false; endTask() }
         report(); nowPlaying()
+        onChange?()
     }
 
     private func report(_ st: String = "now") {
@@ -322,11 +335,7 @@ final class ReciteBridge: NSObject, WKScriptMessageHandler {
 
     private func nowPlaying() {
         guard items.indices.contains(idx) else { return }
-        let k = items[idx]
-        let s = Int(k.prefix(3)) ?? 1, a = Int(k.dropFirst(3).prefix(3)) ?? 1
-        var title = "سورة " + (names.indices.contains(s - 1) ? names[s - 1] : "")
-        if !surahFiles { title += " – الآية \(a)" }
-        var info: [String: Any] = [MPMediaItemPropertyTitle: title, MPMediaItemPropertyArtist: reciter,
+        var info: [String: Any] = [MPMediaItemPropertyTitle: nowTitle, MPMediaItemPropertyArtist: reciter,
                                    MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
                                    MPNowPlayingInfoPropertyPlaybackRate: q?.timeControlStatus == .playing ? 1.0 : 0.0]
         if duration > 0 { info[MPMediaItemPropertyPlaybackDuration] = duration }

@@ -233,6 +233,7 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
         } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
 
         if (!dua && adhkarKind == null) { finish(); return START_NOT_STICKY }
+        SoundNow.on(this, if (dua) L.t("دعاء الركوب", "Riding dua") else adhkarTitle()) { finish() }
         // Recorded voice kept inside the app (works without internet): dua first, then the adhkar of this time
         val files = buildList {
             if (dua) raw("dua_rukub")?.let { add(it) }
@@ -333,6 +334,8 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
     /** A sound file kept inside the app (res/raw), or null if it is not there. */
     private fun raw(name: String): Int? = resources.getIdentifier(name, "raw", packageName).takeIf { it != 0 }
 
+    private fun adhkarTitle() = if (adhkarKind == "morning") L.t("أذكار الصباح", "Morning adhkar") else L.t("أذكار المساء", "Evening adhkar")
+
     private var mp: android.media.MediaPlayer? = null
     /** Plays the files one after the other, then stops. */
     private fun playFiles(ids: List<Int>) {
@@ -342,6 +345,7 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
         am.requestAudioFocus(focus!!)
         fun next(i: Int) {
             if (i >= ids.size) { adhkarKind?.let { CarVoice.markDone(this, it) }; mp?.release(); mp = null; finish(); return }
+            if (ids[i] != raw("dua_rukub")) SoundNow.on(this, adhkarTitle()) { finish() }
             try {
                 mp?.release()
                 mp = android.media.MediaPlayer.create(this, ids[i])?.apply {
@@ -361,6 +365,7 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun finish() {
+        SoundNow.off(this)
         try { mp?.release() } catch (_: Exception) {}
         mp = null
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) {}
@@ -372,6 +377,7 @@ class CarVoiceService : Service(), TextToSpeech.OnInitListener {
     }
 
     override fun onDestroy() {
+        SoundNow.off(this)
         try { tts?.shutdown() } catch (_: Exception) {}
         super.onDestroy()
     }
