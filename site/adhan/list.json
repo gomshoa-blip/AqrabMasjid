@@ -1,8 +1,14 @@
 [
  {
-  "id": "haramain",
-  "ar": "أذان الحرمين",
-  "en": "Haramain adhan",
-  "url": "haramain.mp3"
+  "id": "haram1",
+  "ar": "أذان الحرم 1",
+  "en": "Haram adhan 1",
+  "url": "haram1.mp3"
+ },
+ {
+  "id": "haram2",
+  "ar": "أذان الحرم 2",
+  "en": "Haram adhan 2",
+  "url": "haram2.mp3"
  }
 ]
