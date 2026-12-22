@@ -373,6 +373,10 @@
   .amr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;border:0;background:none;color:var(--ink);font:800 17px system-ui,sans-serif;text-align:right}
   .amr+.amr{border-top:1px solid var(--line)}
   .amr:active{background:var(--btn)}
+  /* 22 Dec 2026: the reading bookmark is the first, big button (people stop at the menu and never find the 2 s hold) */
+  .amk{background:#0F6B4F;color:#fff;border:2px solid var(--gold);border-radius:16px;min-height:64px;font-size:19px}
+  .amk:active{background:#0B523C} .amr.amk .tx small{color:#E6F3EC} .amr.amk .dot{background:#F2D37A}
+  .amtip{font:700 13px/1.5 system-ui,sans-serif;color:var(--soft);text-align:center;margin:6px 4px 10px}
   .amr .tx{flex:1;display:flex;flex-direction:column;gap:2px}
   .amr .tx small{font:700 13px system-ui,sans-serif;color:var(--soft)}
   .amr .ic{width:26px;text-align:center;color:var(--green);font-size:18px}
@@ -608,8 +612,9 @@
 <div id="amenu" hidden><div class="card">
   <div class="grab" aria-hidden="true"><i></i></div>
   <div class="amh"><button id="amX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
+  <button class="amr amk" data-mk="g"><span class="dot"></span><span class="tx">أضف فاصل تلاوة<small id="amSg"></small></span></button>
+  <div class="amtip">💡 أسرع: اضغط على الآية ثانيتين، فيوضع الفاصل بدون قائمة</div>
   <div class="amg">
-    <button class="amr" data-mk="g"><span class="dot g"></span><span class="tx">أضف فاصل تلاوة<small id="amSg"></small></span></button>
     <button class="amr" data-mk="b"><span class="dot b"></span><span class="tx">أضف فاصل ختمة<small id="amSb"></small></span></button>
   </div>
   <div class="amg">
@@ -1316,7 +1321,7 @@ function fillMarks(el){
                : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط على الآية نصف ثانية</small></span>`) + `</div>`;
   }).join("") + (hist().length ? `<div class="hh">🕘 آخر 5 مواضع قراءة</div>` + hist().map((x, i) =>
       `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
-    `<div class="empty">اضغط على الآية ثانيتين فتُحفظ فورًا كآخر موضع قراءة (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط على الآية نصف ثانية ثم ارفع إصبعك واختره.</div>` +
+    `<div class="empty">🟢 فاصل التلاوة: اضغط على الآية نصف ثانية واختر «أضف فاصل تلاوة»، أو اضغط ثانيتين فيوضع فورًا (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط على الآية نصف ثانية ثم ارفع إصبعك واختره.</div>` +
     `<section class="mc"><div class="mt"><i></i>وردي وإنجازي</div>` +
     `<button class="tg" data-mx="wird">📊 الورد اليومي والإحصائيات</button>` +
     `<button class="tg" data-mx="bell">⏰ تنبيه الورد اليومي ${store.get("qwr", "0") === "1" ? "(مفعّل " + store.get("qwrt", "20:00") + ")" : "(متوقف)"}</button>` +
