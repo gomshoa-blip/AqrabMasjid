@@ -22,6 +22,12 @@
   :root{--tsat:env(safe-area-inset-top)}
   /* 21 Dec 2026: in the Android app the status bar is hidden, so most of the top gap was empty */
   html.andapp{--tsat:max(8px,calc(env(safe-area-inset-top) - 22px))}
+  /* 22 Dec 2026: gold tab «القرآن الكريم ⌃» on top of the bar (like the open cards of the main screen): a tap closes the mushaf.
+     Everything under the bar is placed from --tsat, so the tab only adds its height to it */
+  body{--qt:54px;--tsat:calc(env(safe-area-inset-top) + var(--qt))} html.andapp body{--tsat:calc(max(8px,env(safe-area-inset-top) - 22px) + var(--qt))}
+  @media (max-height:500px){body{--qt:42px}}
+  .top a.qtab{position:absolute;left:8px;right:8px;top:calc(var(--tsat) - var(--qt) + 4px);width:auto;height:calc(var(--qt) - 6px);border:1.5px solid #B58A1E;border-radius:14px;background:linear-gradient(180deg,#FFF6D2,#F4D77E 45%,#E2B54A);color:#0B3D2E;font:800 20px "Tajawal",system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .qtab svg{position:absolute;top:50%;transform:translateY(-50%)}.qtab .mi{right:14px;width:32px;height:32px;fill:#0B3D2E;fill-rule:evenodd}.qtab .chv{left:12px;width:28px;height:28px;fill:none;stroke:#2A1E00;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
   .top{position:fixed;top:0;left:0;right:0;height:calc(var(--tsat) + 66px);padding:var(--tsat) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);display:flex;align-items:center;gap:6px;font-size:15px;color:var(--soft);z-index:3;background:var(--paper)}
   .top b{font-weight:800;color:var(--green);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .top .ttl{display:flex;flex-direction:column;gap:4px;min-width:0;line-height:1.35;padding-inline-start:6px}
@@ -128,6 +134,7 @@
   #list .bm3 .nm{flex:1;min-width:0;cursor:pointer}
   #list .bm3 .nm small{display:block;color:#888;font-size:14px}
   #list .hh{padding:14px 10px 6px;font:800 16px system-ui,sans-serif;color:#C9A227}
+  #list .bm3 .nm .whn{color:var(--green);font-weight:700}
   #list .bm3 .hn{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:#1E9A72;color:#fff;font:800 14px system-ui,sans-serif}
   #list .bm3 button{border:0;border-radius:10px;background:var(--btn);color:var(--btnt);font:800 15px system-ui,sans-serif;padding:9px 12px}
   /* Page turn: the old page is a "leaf" that turns over the new page, like a paper book */
@@ -184,7 +191,7 @@
   #tpc{position:fixed;left:50%;top:calc(var(--tsat) + 70px);transform:translateX(-50%);z-index:4;border:1.5px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:7px 14px;font:800 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92vw;width:max-content;box-sizing:border-box;line-height:1.55;text-align:center;transition:opacity .4s}
   #tpc.many{border-radius:16px}
   #tpc.out{opacity:0;pointer-events:none}
-  /* Topic shading: every second topic has a soft color behind its ayahs, edge to edge */
+  /* Topic shading: every second topic has a soft color behind its ayahs only, never over the page frame */
   :root{--tps:#EFE3CF} html[data-theme=green]{--tps:#D3E8DA} html[data-theme=dark]{--tps:#25302A}
   :is(#sheet,.scopy) .tsh{position:absolute;z-index:0;background:var(--tps);pointer-events:none}
   #slist .tps{font-weight:800;color:var(--gold);padding:10px 12px 4px}
@@ -385,6 +392,10 @@
   .amr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;border:0;background:none;color:var(--ink);font:800 17px system-ui,sans-serif;text-align:right}
   .amr+.amr{border-top:1px solid var(--line)}
   .amr:active{background:var(--btn)}
+  /* 22 Dec 2026: the reading bookmark is the first, big button (people stop at the menu and never find the 2 s hold) */
+  .amk{background:#0F6B4F;color:#fff;border:2px solid var(--gold);border-radius:16px;min-height:64px;font-size:19px}
+  .amk:active{background:#0B523C} .amr.amk .tx small{color:#E6F3EC} .amr.amk .dot{background:#F2D37A}
+  .amtip{font:700 13px/1.5 system-ui,sans-serif;color:var(--soft);text-align:center;margin:6px 4px 10px}
   .amr .tx{flex:1;display:flex;flex-direction:column;gap:2px}
   .amr .tx small{font:700 13px system-ui,sans-serif;color:var(--soft)}
   .amr .ic{width:26px;text-align:center;color:var(--green);font-size:18px}
@@ -540,11 +551,11 @@
 </head>
 <body>
 <div class="top"><div id="kprog" aria-hidden="true"><i></i></div>
+  <a class="qtab" id="qtab" href="/" aria-label="إغلاق المصحف">القرآن الكريم<svg class="mi" data-mi="quran" viewBox="0 0 48 48" aria-hidden="true"><path d="M23,13C18.500,8.500 13,7.500 8.500,7.500V31.500C14,31.500 19,33 23,36.800z"/><path d="M25,13C29.500,8.500 35,7.500 39.500,7.500V31.500C34,31.500 29,33 25,36.800z"/><path d="M6.500,11.500H4L1.500,36.500C9,35.500 16,36.500 20.500,39.500C21.500,42 26.500,42 27.500,39.500C32,36.500 39,35.500 46.500,36.500L44,11.500H41.500V33.500C35,33.500 29,35.500 24,40C19,35.500 13,33.500 6.500,33.500z"/></svg><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></a>
   <div class="ttl"><b><span id="sura"></span></b><span id="juz"></span></div>
   <span class="sp"></span>
   <button id="bAuto" aria-label="التمرير التلقائي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5l6 6 6-6"/><path d="M6 12l6 6 6-6" opacity=".55"/></svg></button>
   <button id="bDay" aria-label="لون الصفحة"></button>
-  <a href="/" aria-label="رجوع"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></a>
 </div>
 <div id="ghost" hidden><svg viewBox="0 0 30 80" aria-hidden="true"><path d="M0 0h30v80l-15-14L0 80z"/></svg></div>
 <!-- Small window for questions (move bookmark? / which bookmark?) -->
@@ -564,6 +575,10 @@
     <button id="bWord" class="tg"></button>
     <button id="bTjO" class="tg"></button>
     <button id="bTjL" class="tg">🎨 معاني ألوان التجويد</button>
+  </section>
+  <section class="mc">
+    <div class="mt"><i></i>تذكير بالورد</div>
+    <button id="bWrd" class="tg"></button>
   </section>
   <section class="mc">
     <div class="mt"><i></i>التحميلات</div>
@@ -620,8 +635,9 @@
 <div id="amenu" hidden><div class="card">
   <div class="grab" aria-hidden="true"><i></i></div>
   <div class="amh"><button id="amX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
+  <button class="amr amk" data-mk="g"><span class="dot"></span><span class="tx">أضف فاصل تلاوة<small id="amSg"></small></span></button>
+  <div class="amtip">💡 أسرع: اضغط على الآية ثانيتين، فيوضع الفاصل بدون قائمة</div>
   <div class="amg">
-    <button class="amr" data-mk="g"><span class="dot g"></span><span class="tx">أضف فاصل تلاوة<small id="amSg"></small></span></button>
     <button class="amr" data-mk="b"><span class="dot b"></span><span class="tx">أضف فاصل ختمة<small id="amSb"></small></span></button>
   </div>
   <div class="amg">
@@ -1319,19 +1335,28 @@ function offerMark(){ return;   // the chip is not wanted any more
   b.onclick = () => { b.hidden = true; go(m.p); };
   clearTimeout(offerMark.t); offerMark.t = setTimeout(() => b.hidden = true, 9000);
 }
+// Date and time a bookmark was put (22 Dec 2026): «وُضع اليوم الساعة 8:00 م»
+function whenTxt(t){
+  if (!t) return "";
+  const d = new Date(t), h = d.getHours(), tm = (h % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0") + (h < 12 ? "\u00a0ص" : "\u00a0م");
+  const d0 = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), n = Math.round((d0(new Date()) - d0(d)) / 864e5);
+  const day = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][d.getDay()];
+  const mon = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"][d.getMonth()];
+  return `<small class="whn">🕘 ${n === 0 ? "اليوم" : n === 1 ? "أمس" : day} ${d.getDate()} ${mon} ${d.getFullYear()} · ${tm}</small>`;
+}
 function fillMarks(el){
   const m = allMarks();
   el.innerHTML = Object.keys(MC).map(c => {
     const x = m[c];
     return `<div class="bm3"><span class="dot" style="background:${MC[c][0]}"></span>` +
-      (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button><button data-del="${c}"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>`
+      (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><button data-go="${x.p}">اذهب</button><button data-del="${c}"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>`
                : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط على الآية نصف ثانية</small></span>`) + `</div>`;
   }).join("") + (hist().length ? `<div class="hh">🕘 آخر 5 مواضع قراءة</div>` + hist().map((x, i) =>
-      `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
-    `<div class="empty">اضغط على الآية ثانيتين فتُحفظ فورًا كآخر موضع قراءة (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط على الآية نصف ثانية ثم ارفع إصبعك واختره.</div>` +
+      `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
+    `<div class="empty">🟢 فاصل التلاوة: اضغط على الآية نصف ثانية واختر «أضف فاصل تلاوة»، أو اضغط ثانيتين فيوضع فورًا (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط على الآية نصف ثانية ثم ارفع إصبعك واختره.</div>` +
     `<section class="mc"><div class="mt"><i></i>وردي وإنجازي</div>` +
     `<button class="tg" data-mx="wird">📊 الورد اليومي والإحصائيات</button>` +
-    `<button class="tg" data-mx="bell">⏰ تنبيه الورد اليومي ${store.get("qwr", "0") === "1" ? "(مفعّل " + store.get("qwrt", "20:00") + ")" : "(متوقف)"}</button>` +
+    `<button class="tg" data-mx="bell">${wrdTxt()}</button>` +
     `<button class="tg" data-mx="notes">📝 ملاحظاتي على الآيات</button>` +
     `<button class="tg" data-mx="memo">${memoTxt()}</button></section>`;
 }
@@ -2180,6 +2205,7 @@ $("view").addEventListener("click", e => {
   // 21 Dec 2026: one tap anywhere shows / hides the bars; the ayah window opens with a press (see holdStart)
   if (document.body.classList.contains("calm")) showChrome(); else { clearTimeout(calmT); hideChrome(); }
 });
+$("qtab").addEventListener("click", () => { try { sessionStorage.setItem("openCard", "quran"); } catch(_){} });
 $("nav").addEventListener("click", showChrome);
 document.querySelector(".top").addEventListener("click", showChrome);
 document.body.classList.add("calm");   // 21 Dec 2026: the mushaf opens as a full page, bars hidden
@@ -2831,8 +2857,13 @@ function wirdNative(){
   try { if (window.AqrabWird) AqrabWird.set(on, t); else if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.wird) webkit.messageHandlers.wird.postMessage({on, t}); } catch(_){}
 }
 const N3 = (x, lbl) => `<div><b>${AR(x)}</b><small>${lbl}</small></div>`;
+const wrdTxt = () => `⏰ تنبيه الورد اليومي ${store.get("qwr", "0") === "1" ? "(مفعّل " + store.get("qwrt", "20:00") + ")" : "(متوقف)"}`;
+// «المزيد» → «تذكير بالورد»: shows on/off and the time; a tap opens the reminder
+const wrdBtn = () => $("bWrd").textContent = wrdTxt();
+$("bWrd").onclick = () => { wirdBell = true; $("bWird").onclick(); };
 let wirdBell = false;   // 21 Dec 2026: «⏰ تنبيه الورد اليومي» button opens the panel at the reminder
 async function wirdDraw(){
+  wrdBtn();
   try { await loadText(); } catch(_){}
   const r = [...khRead()], all = sumPages(r), td = sumPages(todayPages()), L = dayLog(), tp = L[today()] || 0;
   const pct = Math.round(r.length * 1000 / NP) / 10, nk = +store.get("qkhn", "0");
@@ -2870,9 +2901,9 @@ $("wdBody").addEventListener("click", e => {
   }
   if (e.target.closest("[data-go]")) { $("wird").hidden = true; $("list").hidden = true; go(khFirst(), true); }
 });
-$("wdBody").addEventListener("change", e => { if (e.target.id === "wrT") { store.set("qwrt", e.target.value || "20:00"); if (store.get("qwr", "0") === "1") { wirdNative(); toast("⏰ وقت التنبيه: " + e.target.value); } } });
+$("wdBody").addEventListener("change", e => { if (e.target.id === "wrT") { store.set("qwrt", e.target.value || "20:00"); wrdBtn(); if (store.get("qwr", "0") === "1") { wirdNative(); toast("⏰ وقت التنبيه: " + e.target.value); } } });
 document.querySelectorAll(".pw").forEach(w => w.addEventListener("click", e => { if (e.target === w || e.target.closest("[data-x]")) { w.hidden = true; showChrome(); } }));
-memoBtn(); flipBtn(); progDraw();
+memoBtn(); flipBtn(); progDraw(); wrdBtn();
 if (store.get("qwr", "0") === "1") wirdNative();   // keep the phone's reminder in step
 
 // ================= Downloads: read and listen without internet =================
@@ -2899,13 +2930,18 @@ function topicShade(){
   sheet.querySelectorAll(".tsh").forEach(e => e.remove());
   if (!tpcOn || !D) return;
   if (!TPC) { loadTopics().then(() => TPC && topicShade()); return; }
-  const base = sheet.getBoundingClientRect(), E = 20, L = -E, R = base.width + E, out = [];   // E = the room beside the page
+  const base = sheet.getBoundingClientRect(), fr = $("bind").getBoundingClientRect(), out = [];
+  // Whole page on the screen: stay inside the frame lines at the top and the bottom too
+  const fit = !$("view").classList.contains("scroll"), T0 = fit ? fr.top + 7 - base.top : -1e9, B0 = fit ? fr.bottom - 7 - base.top : 1e9;
   sheet.querySelectorAll(".ln").forEach(ln => {
     const ws = [...ln.querySelectorAll("span[data-v]")]; if (!ws.length) return;
-    const b0 = ln.getBoundingClientRect(), top = b0.top - base.top, h = b0.height;
+    const b0 = ln.getBoundingClientRect(), top = Math.max(T0, b0.top - base.top), h = Math.min(B0, b0.bottom - base.top + .6) - top;
+    // Only as wide as the ayahs: a full line = the text width, a short line = its own words
+    const full = ln.classList.contains("j"), R = full ? base.width : ws[0].getBoundingClientRect().right - base.left + 4,
+      L = full ? 0 : ws[ws.length-1].getBoundingClientRect().left - base.left - 4;
     // Right to left: a new part starts where the topic changes, in the middle of the space between the two words
     let on = topicOf(ws[0].dataset.v) % 2 === 0, right = R;
-    const add = (l, r) => out.push(`<div class="tsh" style="left:${l}px;width:${r - l}px;top:${top}px;height:${h + .6}px"></div>`);
+    const add = (l, r) => out.push(`<div class="tsh" style="left:${l}px;width:${r - l}px;top:${top}px;height:${h}px"></div>`);
     for (let i = 1; i < ws.length; i++) {
       if (ws[i].dataset.v === ws[i-1].dataset.v) continue;
       const o = topicOf(ws[i].dataset.v) % 2 === 0; if (o === on) continue;

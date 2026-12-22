@@ -33,7 +33,6 @@ object Alerts {
     /** Adhan / iqama alert (own id, so it pops up as new; 300 is the quiet countdown) */
     const val ALERT_ID = 301
     const val PRE_CHANNEL = "prayer_count_v2"   // 16 Dec 2026: high importance (v1 was LOW and hidden on some phones)
-    const val VOICE_IQAMA = "prayer_voice_iqama_v1"
     /** Smart watch: vibration only, no sound. Long buzz at adhan, short buzz near iqama. */
     const val WATCH_ADHAN_CH = "prayer_watch_adhan_v1"
     const val WATCH_NEAR_CH = "prayer_watch_near_v1"
@@ -55,9 +54,7 @@ object Alerts {
         DIGITAL("prayer_digital_v5", "تنبيه رقمي", "Digital beep", R.raw.tone_digital),
         // DEFAULT everywhere. Plain beeps, no music (old-phone style): 1 beep before adhan, 2 at adhan, 3 after adhan, 4 at iqama
         BEEPS("prayer_beep1_v2", "صفارة تصاعدية (1-2-3-4)", "Plain beeps (1-2-3-4)", R.raw.tone_beep1),
-        // Recorded voice: «إقتربت الصلاة» before adhan, «قوموا إلى صلاتكم» at iqama (each is one fixed sound)
-        VOICE("prayer_voice_pre_v1", "🎙 تسجيل: إقتربت الصلاة", "🎙 Recording: prayer is near", R.raw.voice_near),
-        VOICE2("prayer_voice_iqama_v1", "🎙 تسجيل: قوموا إلى صلاتكم", "🎙 Recording: rise for your prayer", R.raw.voice_iqama),
+        // 22 Dec 2026: the two voice recordings were removed; who had chosen them gets the main sound
         // Full adhan in a muezzin's voice (played by AdhanService; the alert itself only vibrates)
         ADHAN("prayer_adhan_v5", "🕌 الأذان بصوت المؤذن", "🕌 Full adhan (muezzin)", null),
         VIBRATE("prayer_vibrate_v5", "اهتزاز فقط", "Vibrate only", null),
@@ -79,7 +76,7 @@ object Alerts {
                 // pops up on top of the screen (Android can not raise an old channel that was lowered)
                 "prayer_soft_v4", "prayer_bell_v4", "prayer_bell1_v4", "prayer_chime3_v4", "prayer_wood_v4",
                 "prayer_digital_v4", "prayer_adhan_v4", "prayer_vibrate_v4", "prayer_silent_v4",
-                "prayer_beep1_v1", "prayer_beep2_v1", "prayer_beep3_v1", "prayer_beep4_v1"))
+                "prayer_voice_pre_v1", "prayer_voice_iqama_v1", "prayer_beep1_v1", "prayer_beep2_v1", "prayer_beep3_v1", "prayer_beep4_v1"))
             nm.deleteNotificationChannel(old)
         // Countdown to adhan: HIGH importance (always shown in the bar and lock screen), but no sound or vibration
         nm.createNotificationChannel(NotificationChannel(PRE_CHANNEL, L.t("العد التنازلي للأذان", "Countdown to adhan"),

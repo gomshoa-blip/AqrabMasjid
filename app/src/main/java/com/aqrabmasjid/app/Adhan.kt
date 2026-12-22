@@ -40,7 +40,8 @@ object Adhan {
     /** Saved sound for this prayer (Fajr has its own when there is one). */
     fun soundFor(c: Context, prayer: Prayer): File? {
         val id = voiceId(c) ?: return null
-        if (prayer == Prayer.FAJR) file(c, id, true).takeIf { it.length() > 10_000 }?.let { return it }
+        // Fajr has «الصلاة خير من النوم»: without its own recording, Fajr rings the normal alert (22 Dec 2026)
+        if (prayer == Prayer.FAJR) return file(c, id, true).takeIf { it.length() > 10_000 }
         return file(c, id).takeIf { it.length() > 10_000 }
     }
 
@@ -107,6 +108,7 @@ object Adhan {
         try { preview?.release() } catch (_: Exception) {}
         preview = null
         if (f == null || !f.exists()) return
+        oneSound(c)
         try {
             preview = MediaPlayer().apply { setDataSource(f.absolutePath); prepare(); start() }
         } catch (_: Exception) {}

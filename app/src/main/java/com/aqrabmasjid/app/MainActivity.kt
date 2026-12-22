@@ -34,6 +34,8 @@ class MainActivity : Activity() {
     private lateinit var rootSv: android.widget.ScrollView
 
     companion object {
+        /** A card to open when this screen comes back ("radio"), asked by another page. */
+        @Volatile var openCard: String? = null
         private const val REQ_RINGTONE = 51
         private const val REQ_AUDIO = 52
         private const val REQ_ADD_PHOTO = 53
@@ -392,6 +394,9 @@ class MainActivity : Activity() {
         if (resumedOnce && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) refresh()
         if (resumedOnce) { alertsPanel?.build(); silentPanel?.build() }
         resumedOnce = true
+        if (openCard == "radio") { openCard = null
+            radioCard?.let { c -> if (getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) setMode(false)
+                if (c.box.visibility != View.VISIBLE) c.head.post { accOpen(c, true) } } }
     }
 
     private var resumedOnce = false
@@ -1506,6 +1511,7 @@ class MainActivity : Activity() {
         try { playing?.stop() } catch (_: Exception) {}
         playing = null
         if (uri == null) return
+        oneSound(this)
         try {
             playing = android.media.RingtoneManager.getRingtone(this, uri)
             playing?.play()
@@ -1953,6 +1959,7 @@ class MainActivity : Activity() {
 
     private fun playClip(f: java.io.File, onEnd: () -> Unit) {
         stopClip()
+        SoundNow.stop(); ReciteService.stop()   // one sound at a time: the recitation and the adhkar stop
         // The live radio stops while the clip plays
         if (RadioService.current != null && !RadioService.paused) RadioService.toggle(this)
         val mp = android.media.MediaPlayer()

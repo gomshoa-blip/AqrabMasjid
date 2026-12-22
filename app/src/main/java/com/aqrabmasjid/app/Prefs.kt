@@ -107,8 +107,7 @@ object Prefs {
         val n = p(c).getString("alt_${s}_${pr}", null)
         // Nothing chosen: the main sound (beeps 1-2-3-4 by default)
         if (n == null || n == "MAIN") return null
-        // Old single voice choice at iqama meant «قوموا إلى صلاتكم»
-        return runCatching { Alerts.Tone.valueOf(n) }.getOrNull()?.let { if (it == Alerts.Tone.VOICE && s == Sec.IQAMA) Alerts.Tone.VOICE2 else it }
+        return runCatching { Alerts.Tone.valueOf(n) }.getOrNull()
     }
     /** null = the main sound (saved as "MAIN"). */
     fun setAlTone(c: Context, s: Sec, pr: Prayer, t: Alerts.Tone?) =

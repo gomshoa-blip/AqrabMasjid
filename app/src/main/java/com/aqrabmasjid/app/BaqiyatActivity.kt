@@ -37,6 +37,13 @@ class BaqiyatActivity : Activity() {
         if (on) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
         else finish()
     }
+    /** 22 Dec 2026: opened from a notification or the icon menu, there is no screen behind this one,
+     *  so ✕ used to leave the app. Now it goes to the main screen. */
+    override fun finish() {
+        if (isTaskRoot) startActivity(android.content.Intent(this, MainActivity::class.java))
+        super.finish()
+    }
+
     private var lang = "ar-SA"
     // Mic restarts after each silence and the phone plays a "beep" each time — mute it while the mic is on
     private val h = Handler(Looper.getMainLooper())
@@ -65,6 +72,12 @@ class BaqiyatActivity : Activity() {
         @JavascriptInterface fun start(l: String?) { runOnUiThread { lang = l ?: "ar-SA"; begin() } }
         @JavascriptInterface fun stop() { runOnUiThread { end() } }
         @JavascriptInterface fun close() { runOnUiThread { leave() } }
+        /** 22 Dec 2026: the cards above and below on the page: "radio" (opens that card), "quran" (the mushaf), "close". */
+        @JavascriptInterface fun go(card: String?) { runOnUiThread {
+            if (card == "radio") MainActivity.openCard = "radio"
+            leave()
+            if (card == "quran") startActivity(Intent(this@BaqiyatActivity, QuranActivity::class.java))
+        } }
         /** Page tells the count; shown in the notification while the mic is on. */
         @JavascriptInterface fun count(total: Int, line: String?) { runOnUiThread { if (on) BaqiyatService.update(this@BaqiyatActivity, total, line ?: "") } }
     }
