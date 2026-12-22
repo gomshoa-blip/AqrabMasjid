@@ -18,16 +18,17 @@ var ver = (q.get("v") || "").replace(/[^0-9.]/g, "").slice(0, 10);
 var ev = q.get("ev") || "";
 var daily = q.get("d") === "1" || !ev;   // old app versions send no "d" and no "ev": that is the daily ping
 gtag("js", new Date());
+gtag("set", { platform: "android" });   // only the Android app opens this page
 gtag("config", "G-5LHD95P9HE", { page_title: "android_app", page_path: "/app/ping", send_page_view: daily });
 if (daily) {
-  gtag("event", "app_open", { app_lang: lang, app_version: ver, platform: "app" });
+  gtag("event", "app_open", { app_lang: lang, app_version: ver, platform: "android" });
   gtag("event", "app_lang_" + lang);
 }
 ev.split(",").slice(0, 120).forEach(function (part) {
   var m = /^([a-z][a-z0-9_]{0,39})(?:\|([^:]{0,60}))?:(\d{1,2})$/.exec(part);
   if (!m) return;
   var p = m[1].split("_");
-  var params = { section: p[0], button: p.slice(1, -1).join("_"), action: p[p.length - 1], platform: "app", os: "android", app_lang: lang, app_version: ver };
+  var params = { section: p[0], button: p.slice(1, -1).join("_"), action: p[p.length - 1], platform: "android", os: "android", app_lang: lang, app_version: ver };
   if (m[2]) params.label = m[2];
   m[2] = m[3];
   for (var i = 0; i < Math.min(+m[2], 50); i++) gtag("event", m[1], params);

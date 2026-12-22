@@ -4,7 +4,7 @@
 <script>/* Old link (pages.dev): go to the new link */(function(){if(/\.pages\.dev$/.test(location.hostname)){var q=location.search;location.replace("https://masjid.gomshoa.com"+location.pathname+(q?q+"&":"?")+"moved=1"+location.hash);}})();</script>
 <meta charset="utf-8">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5LHD95P9HE"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-5LHD95P9HE");</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());/* web | android | iphone: same rule as ga.js */(function(u){gtag("set",{platform:/AqrabMasjidiOS/.test(u)?"iphone":/; wv\)/.test(u)&&!/FBAN|FBAV|FB_IAB|Instagram|Snapchat|TikTok|musical_ly|Bytedance|Line\/|Twitter|WhatsApp/i.test(u)?"android":"web"});})(navigator.userAgent);gtag("config","G-5LHD95P9HE");</script>
 <meta name="apple-itunes-app" content="app-id=6844255373">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أقرب مسجد – ومواقيت الصلاة</title>
@@ -2539,7 +2539,7 @@ async function install(){
   if (deferred) { deferred.prompt(); try{ const ch = await deferred.userChoice; track("install_prompt", {outcome: (ch && ch.outcome) || "unknown"}); }catch(_){} deferred = null; return; }
   const k = inApp ? "app" : isIOS ? "ios" : /Android/i.test(ua) ? "and" : "pc";
   $("steps").innerHTML = L().steps[k].map(x=>`<li>${x}</li>`).join(""); $("modal").hidden = false;
-  track("install_help", {platform: k});
+  track("install_help", {device: k});
 }
 $("instBtn").addEventListener("click", install);
 $("instTop").addEventListener("click", install);
@@ -2550,9 +2550,9 @@ $("instTop").addEventListener("click", install);
   const bar = document.createElement("div"); bar.className = "iostip";
   const t = document.createElement("span"); t.textContent = inApp ? L().appTip : L().iosTip;
   const ok = document.createElement("button"); ok.type = "button"; ok.textContent = L().tipOk;
-  ok.addEventListener("click", () => { bar.remove(); try { localStorage.setItem("iosTip", "1"); } catch(_){} track("install_tip_close", {platform: inApp ? "app" : "ios"}); });
+  ok.addEventListener("click", () => { bar.remove(); try { localStorage.setItem("iosTip", "1"); } catch(_){} track("install_tip_close", {device: inApp ? "app" : "ios"}); });
   bar.appendChild(t); bar.appendChild(ok);
-  setTimeout(() => { document.body.appendChild(bar); track("install_tip_shown", {platform: inApp ? "app" : "ios"}); }, 4000);
+  setTimeout(() => { document.body.appendChild(bar); track("install_tip_shown", {device: inApp ? "app" : "ios"}); }, 4000);
 })();
 $("closeM").addEventListener("click", ()=> $("modal").hidden = true);
 // Every window gets the same close button at the top right (it presses the window's own close / cancel)

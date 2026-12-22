@@ -1,20 +1,24 @@
 /* Google Analytics (GA4) for every page of the site, and for pages opened inside the app.
    One naming rule for all events:  <section>_<button>_<action>   e.g. quran_play_tap, map_search_tap
-   Params: section, button, action, platform (site | app). Nothing personal is sent. */
+   Params: section, button, action, platform (web | android | iphone). Nothing personal is sent. */
 (function () {
   var ID = "G-5LHD95P9HE";
   window.dataLayer = window.dataLayer || [];
+  /* Where the visit comes from. Sent with every event, page views too.
+     The same rule is in the head of /, /map/ and qirat (they start Google Analytics before this file). */
+  var platform = (function (u) {
+    return /AqrabMasjidiOS/.test(u) ? "iphone" : /; wv\)/.test(u) && !/FBAN|FBAV|FB_IAB|Instagram|Snapchat|TikTok|musical_ly|Bytedance|Line\/|Twitter|WhatsApp/i.test(u) ? "android" : "web";
+  })(navigator.userAgent);
   if (!window.gtag) {
     window.gtag = function () { dataLayer.push(arguments); };
     var s = document.createElement("script");
     s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
     document.head.appendChild(s);
     gtag("js", new Date());
+    gtag("set", { platform: platform });
     gtag("config", ID);
   }
-  var platform = /; wv\)|AqrabMasjid/.test(navigator.userAgent) || /[?&]app=1/.test(location.search) ? "app" : "site";
-  var ua = navigator.userAgent;
-  var os = /AqrabMasjidiOS/.test(ua) ? "ios" : /; wv\)|AqrabMasjid/.test(ua) ? "android" : "web";
+  var os = platform === "iphone" ? "ios" : platform;
   var path = location.pathname.replace(/index\.html$/, "").replace(/^\/|\/$/g, "");
   var page = (document.documentElement.getAttribute("data-ga") || path.replace(/\//g, "_") || "home");
 
