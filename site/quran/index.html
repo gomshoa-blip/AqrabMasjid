@@ -173,6 +173,18 @@
   #sheet .stamp.new .flip{animation:stpop .35s cubic-bezier(.3,1.6,.5,1),stflip 6s ease-in-out .35s infinite}
   @keyframes stpop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
   @media (prefers-reduced-motion:reduce){#sheet .stamp .flip{animation:stflip 6s steps(1) infinite}}
+  /* 22 Dec 2026: a gold ring stays around the ayah number while the icon is away (so the place is never lost).
+     It empties like a counter; when it is empty the icon comes back */
+  #sheet .stamp .cnt{position:absolute;left:11%;top:16%;width:86%;height:86%;transform:rotate(-90deg);overflow:visible}
+  #sheet .stamp .cnt circle{fill:none;stroke:#C9A227;stroke-width:5}
+  #sheet .stamp .cnt .tr{fill:rgba(201,162,39,.16);stroke-opacity:.4}
+  #sheet .stamp .cnt .go{stroke:#B8860B;stroke-width:7;stroke-linecap:round;stroke-dasharray:100;animation:stcnt 6s linear infinite}
+  html[data-theme=dark] #sheet .stamp .cnt .go{stroke:#F3D77A}
+  #sheet .stamp .cnt{animation:stcv 6s linear infinite}
+  #sheet .stamp.new .cnt,#sheet .stamp.new .cnt .go{animation-delay:.35s;animation-fill-mode:backwards}
+  @keyframes stcnt{0%,25%{stroke-dashoffset:0}90%,100%{stroke-dashoffset:100}}
+  @keyframes stcv{0%,17%{opacity:0}24%,91%{opacity:1}96%,100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){#sheet .stamp .cnt .go{animation:none}}
   .scopy .stamp{display:none!important}
   :is(#sheet,.scopy) .rib{position:absolute;top:-6px;width:10px;height:34px;opacity:.9;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
   /* "Go to bookmark" chip, shown when the mushaf opens on another page */
@@ -1162,7 +1174,7 @@ function drawRope(){   // (name kept) draws the reading stamp of this page
   const d = document.createElement("div");
   d.className = "stamp" + (stampNew ? " new" : ""); stampNew = false;
   d.style.cssText = `left:${cx - S / 2}px;top:${cy - S / 2}px;width:${S}px;height:${S}px`;
-  d.innerHTML = `<div class="flip"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#0F6B4F"/>
+  d.innerHTML = `<svg class="cnt" viewBox="0 0 108 108" aria-hidden="true"><circle class="tr" cx="54" cy="54" r="50"/><circle class="go" cx="54" cy="54" r="50" pathLength="100"/></svg><div class="flip"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#0F6B4F"/>
     <path fill="#fff" stroke="#C9A227" stroke-width="3.5" stroke-linejoin="round" d="M54 9c-18 0-32 14-32 32 0 23 32 58 32 58s32-35 32-58c0-18-14-32-32-32z"/>
     <g fill="#0F6B4F"><path d="M33 63h42v-5.5H33z"/><path d="M38 58h32V44.5H38z"/><path d="M38 45c0-9 8-14 16-18 8 4 16 9 16 18z"/><path d="M53 27h2v-8h-2z"/></g>
     <path fill="#fff" d="M50 58v-6a4 4 0 0 1 8 0v6z"/></svg></div>`;
