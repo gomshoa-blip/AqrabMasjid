@@ -22,6 +22,12 @@
   :root{--tsat:env(safe-area-inset-top)}
   /* 21 Dec 2026: in the Android app the status bar is hidden, so most of the top gap was empty */
   html.andapp{--tsat:max(8px,calc(env(safe-area-inset-top) - 22px))}
+  /* 22 Dec 2026: gold tab «القرآن الكريم ⌃» on top of the bar (like the open cards of the main screen): a tap closes the mushaf.
+     Everything under the bar is placed from --tsat, so the tab only adds its height to it */
+  body{--qt:54px;--tsat:calc(env(safe-area-inset-top) + var(--qt))} html.andapp body{--tsat:calc(max(8px,env(safe-area-inset-top) - 22px) + var(--qt))}
+  @media (max-height:500px){body{--qt:42px}}
+  .top a.qtab{position:absolute;left:8px;right:8px;top:calc(var(--tsat) - var(--qt) + 4px);width:auto;height:calc(var(--qt) - 6px);border:1.5px solid #B58A1E;border-radius:14px;background:linear-gradient(180deg,#FFF6D2,#F4D77E 45%,#E2B54A);color:#0B3D2E;font:800 20px "Tajawal",system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .qtab svg{position:absolute;top:50%;transform:translateY(-50%)}.qtab .mi{right:14px;width:32px;height:32px;fill:#0B3D2E;fill-rule:evenodd}.qtab .chv{left:12px;width:28px;height:28px;fill:none;stroke:#2A1E00;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
   .top{position:fixed;top:0;left:0;right:0;height:calc(var(--tsat) + 66px);padding:var(--tsat) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);display:flex;align-items:center;gap:6px;font-size:15px;color:var(--soft);z-index:3;background:var(--paper)}
   .top b{font-weight:800;color:var(--green);font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .top .ttl{display:flex;flex-direction:column;gap:4px;min-width:0;line-height:1.35;padding-inline-start:6px}
@@ -533,11 +539,11 @@
 </head>
 <body>
 <div class="top"><div id="kprog" aria-hidden="true"><i></i></div>
+  <a class="qtab" id="qtab" href="/" aria-label="إغلاق المصحف">القرآن الكريم<svg class="mi" data-mi="quran" viewBox="0 0 48 48" aria-hidden="true"><path d="M23,13C18.500,8.500 13,7.500 8.500,7.500V31.500C14,31.500 19,33 23,36.800z"/><path d="M25,13C29.500,8.500 35,7.500 39.500,7.500V31.500C34,31.500 29,33 25,36.800z"/><path d="M6.500,11.500H4L1.500,36.500C9,35.500 16,36.500 20.500,39.500C21.500,42 26.500,42 27.500,39.500C32,36.500 39,35.500 46.500,36.500L44,11.500H41.500V33.500C35,33.500 29,35.500 24,40C19,35.500 13,33.500 6.500,33.500z"/></svg><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></a>
   <div class="ttl"><b><span id="sura"></span></b><span id="juz"></span></div>
   <span class="sp"></span>
   <button id="bAuto" aria-label="التمرير التلقائي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5l6 6 6-6"/><path d="M6 12l6 6 6-6" opacity=".55"/></svg></button>
   <button id="bDay" aria-label="لون الصفحة"></button>
-  <a href="/" aria-label="رجوع"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></a>
 </div>
 <div id="ghost" hidden><svg viewBox="0 0 30 80" aria-hidden="true"><path d="M0 0h30v80l-15-14L0 80z"/></svg></div>
 <!-- Small window for questions (move bookmark? / which bookmark?) -->
@@ -2187,6 +2193,7 @@ $("view").addEventListener("click", e => {
   // 21 Dec 2026: one tap anywhere shows / hides the bars; the ayah window opens with a press (see holdStart)
   if (document.body.classList.contains("calm")) showChrome(); else { clearTimeout(calmT); hideChrome(); }
 });
+$("qtab").addEventListener("click", () => { try { sessionStorage.setItem("openCard", "quran"); } catch(_){} });
 $("nav").addEventListener("click", showChrome);
 document.querySelector(".top").addEventListener("click", showChrome);
 document.body.classList.add("calm");   // 21 Dec 2026: the mushaf opens as a full page, bars hidden
