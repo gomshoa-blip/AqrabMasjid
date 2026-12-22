@@ -1664,6 +1664,7 @@ function tonePlay(v, btn, k){
   if (toneAu) { try { toneAu.pause(); } catch(_){} } if (toneBtn) toneIcon(toneBtn, false);
   toneAu = null; toneBtn = null;
   if (was || !f) { if (!f) toast(lang === "ar" ? "صامت: بدون صوت" : "Silent: no sound"); return; }
+  try { if (radioOn !== null || radioHold !== null) radioClose(); if ($("dkAudio").getAttribute("src")) dkStop(); if (window.miniQuiet) miniQuiet(); } catch(_){}   // one sound at a time
   toneAu = new Audio("/sounds/" + f); toneBtn = btn; toneIcon(btn, true);
   toneAu.onended = () => { if (toneBtn === btn) toneIcon(btn, false); };
   toneAu.play().catch(() => { if (toneBtn === btn) toneIcon(btn, false); });

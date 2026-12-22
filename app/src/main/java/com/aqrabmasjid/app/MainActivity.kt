@@ -1511,6 +1511,7 @@ class MainActivity : Activity() {
         try { playing?.stop() } catch (_: Exception) {}
         playing = null
         if (uri == null) return
+        oneSound(this)
         try {
             playing = android.media.RingtoneManager.getRingtone(this, uri)
             playing?.play()
