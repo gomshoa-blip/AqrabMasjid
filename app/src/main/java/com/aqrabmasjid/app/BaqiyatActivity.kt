@@ -37,6 +37,13 @@ class BaqiyatActivity : Activity() {
         if (on) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
         else finish()
     }
+    /** 22 Dec 2026: opened from a notification or the icon menu, there is no screen behind this one,
+     *  so ✕ used to leave the app. Now it goes to the main screen. */
+    override fun finish() {
+        if (isTaskRoot) startActivity(android.content.Intent(this, MainActivity::class.java))
+        super.finish()
+    }
+
     private var lang = "ar-SA"
     // Mic restarts after each silence and the phone plays a "beep" each time — mute it while the mic is on
     private val h = Handler(Looper.getMainLooper())

@@ -128,6 +128,7 @@
   #list .bm3 .nm{flex:1;min-width:0;cursor:pointer}
   #list .bm3 .nm small{display:block;color:#888;font-size:14px}
   #list .hh{padding:14px 10px 6px;font:800 16px system-ui,sans-serif;color:#C9A227}
+  #list .bm3 .nm .whn{color:var(--green);font-weight:700}
   #list .bm3 .hn{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:#1E9A72;color:#fff;font:800 14px system-ui,sans-serif}
   #list .bm3 button{border:0;border-radius:10px;background:var(--btn);color:var(--btnt);font:800 15px system-ui,sans-serif;padding:9px 12px}
   /* Page turn: the old page is a "leaf" that turns over the new page, like a paper book */
@@ -373,6 +374,10 @@
   .amr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;border:0;background:none;color:var(--ink);font:800 17px system-ui,sans-serif;text-align:right}
   .amr+.amr{border-top:1px solid var(--line)}
   .amr:active{background:var(--btn)}
+  /* 22 Dec 2026: the reading bookmark is the first, big button (people stop at the menu and never find the 2 s hold) */
+  .amk{background:#0F6B4F;color:#fff;border:2px solid var(--gold);border-radius:16px;min-height:64px;font-size:19px}
+  .amk:active{background:#0B523C} .amr.amk .tx small{color:#E6F3EC} .amr.amk .dot{background:#F2D37A}
+  .amtip{font:700 13px/1.5 system-ui,sans-serif;color:var(--soft);text-align:center;margin:6px 4px 10px}
   .amr .tx{flex:1;display:flex;flex-direction:column;gap:2px}
   .amr .tx small{font:700 13px system-ui,sans-serif;color:var(--soft)}
   .amr .ic{width:26px;text-align:center;color:var(--green);font-size:18px}
@@ -554,6 +559,10 @@
     <button id="bTjL" class="tg">🎨 معاني ألوان التجويد</button>
   </section>
   <section class="mc">
+    <div class="mt"><i></i>تذكير بالورد</div>
+    <button id="bWrd" class="tg"></button>
+  </section>
+  <section class="mc">
     <div class="mt"><i></i>التحميلات</div>
     <button id="bDl" class="tg">⬇️ التحميلات: القراءة والاستماع بدون إنترنت</button>
   </section>
@@ -608,8 +617,9 @@
 <div id="amenu" hidden><div class="card">
   <div class="grab" aria-hidden="true"><i></i></div>
   <div class="amh"><button id="amX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
+  <button class="amr amk" data-mk="g"><span class="dot"></span><span class="tx">أضف فاصل تلاوة<small id="amSg"></small></span></button>
+  <div class="amtip">💡 أسرع: اضغط على الآية ثانيتين، فيوضع الفاصل بدون قائمة</div>
   <div class="amg">
-    <button class="amr" data-mk="g"><span class="dot g"></span><span class="tx">أضف فاصل تلاوة<small id="amSg"></small></span></button>
     <button class="amr" data-mk="b"><span class="dot b"></span><span class="tx">أضف فاصل ختمة<small id="amSb"></small></span></button>
   </div>
   <div class="amg">
@@ -1307,19 +1317,28 @@ function offerMark(){ return;   // the chip is not wanted any more
   b.onclick = () => { b.hidden = true; go(m.p); };
   clearTimeout(offerMark.t); offerMark.t = setTimeout(() => b.hidden = true, 9000);
 }
+// Date and time a bookmark was put (22 Dec 2026): «وُضع اليوم الساعة 8:00 م»
+function whenTxt(t){
+  if (!t) return "";
+  const d = new Date(t), h = d.getHours(), tm = (h % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0") + (h < 12 ? "\u00a0ص" : "\u00a0م");
+  const d0 = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), n = Math.round((d0(new Date()) - d0(d)) / 864e5);
+  const day = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"][d.getDay()];
+  const mon = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"][d.getMonth()];
+  return `<small class="whn">🕘 ${n === 0 ? "اليوم" : n === 1 ? "أمس" : day} ${d.getDate()} ${mon} ${d.getFullYear()} · ${tm}</small>`;
+}
 function fillMarks(el){
   const m = allMarks();
   el.innerHTML = Object.keys(MC).map(c => {
     const x = m[c];
     return `<div class="bm3"><span class="dot" style="background:${MC[c][0]}"></span>` +
-      (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button><button data-del="${c}"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>`
+      (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><button data-go="${x.p}">اذهب</button><button data-del="${c}"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>`
                : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط على الآية نصف ثانية</small></span>`) + `</div>`;
   }).join("") + (hist().length ? `<div class="hh">🕘 آخر 5 مواضع قراءة</div>` + hist().map((x, i) =>
-      `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small></span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
-    `<div class="empty">اضغط على الآية ثانيتين فتُحفظ فورًا كآخر موضع قراءة (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط على الآية نصف ثانية ثم ارفع إصبعك واختره.</div>` +
+      `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
+    `<div class="empty">🟢 فاصل التلاوة: اضغط على الآية نصف ثانية واختر «أضف فاصل تلاوة»، أو اضغط ثانيتين فيوضع فورًا (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط على الآية نصف ثانية ثم ارفع إصبعك واختره.</div>` +
     `<section class="mc"><div class="mt"><i></i>وردي وإنجازي</div>` +
     `<button class="tg" data-mx="wird">📊 الورد اليومي والإحصائيات</button>` +
-    `<button class="tg" data-mx="bell">⏰ تنبيه الورد اليومي ${store.get("qwr", "0") === "1" ? "(مفعّل " + store.get("qwrt", "20:00") + ")" : "(متوقف)"}</button>` +
+    `<button class="tg" data-mx="bell">${wrdTxt()}</button>` +
     `<button class="tg" data-mx="notes">📝 ملاحظاتي على الآيات</button>` +
     `<button class="tg" data-mx="memo">${memoTxt()}</button></section>`;
 }
@@ -2819,8 +2838,13 @@ function wirdNative(){
   try { if (window.AqrabWird) AqrabWird.set(on, t); else if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.wird) webkit.messageHandlers.wird.postMessage({on, t}); } catch(_){}
 }
 const N3 = (x, lbl) => `<div><b>${AR(x)}</b><small>${lbl}</small></div>`;
+const wrdTxt = () => `⏰ تنبيه الورد اليومي ${store.get("qwr", "0") === "1" ? "(مفعّل " + store.get("qwrt", "20:00") + ")" : "(متوقف)"}`;
+// «المزيد» → «تذكير بالورد»: shows on/off and the time; a tap opens the reminder
+const wrdBtn = () => $("bWrd").textContent = wrdTxt();
+$("bWrd").onclick = () => { wirdBell = true; $("bWird").onclick(); };
 let wirdBell = false;   // 21 Dec 2026: «⏰ تنبيه الورد اليومي» button opens the panel at the reminder
 async function wirdDraw(){
+  wrdBtn();
   try { await loadText(); } catch(_){}
   const r = [...khRead()], all = sumPages(r), td = sumPages(todayPages()), L = dayLog(), tp = L[today()] || 0;
   const pct = Math.round(r.length * 1000 / NP) / 10, nk = +store.get("qkhn", "0");
@@ -2858,9 +2882,9 @@ $("wdBody").addEventListener("click", e => {
   }
   if (e.target.closest("[data-go]")) { $("wird").hidden = true; $("list").hidden = true; go(khFirst(), true); }
 });
-$("wdBody").addEventListener("change", e => { if (e.target.id === "wrT") { store.set("qwrt", e.target.value || "20:00"); if (store.get("qwr", "0") === "1") { wirdNative(); toast("⏰ وقت التنبيه: " + e.target.value); } } });
+$("wdBody").addEventListener("change", e => { if (e.target.id === "wrT") { store.set("qwrt", e.target.value || "20:00"); wrdBtn(); if (store.get("qwr", "0") === "1") { wirdNative(); toast("⏰ وقت التنبيه: " + e.target.value); } } });
 document.querySelectorAll(".pw").forEach(w => w.addEventListener("click", e => { if (e.target === w || e.target.closest("[data-x]")) { w.hidden = true; showChrome(); } }));
-memoBtn(); flipBtn(); progDraw();
+memoBtn(); flipBtn(); progDraw(); wrdBtn();
 if (store.get("qwr", "0") === "1") wirdNative();   // keep the phone's reminder in step
 
 // ================= Downloads: read and listen without internet =================

@@ -1642,9 +1642,9 @@ function alOn(k, p){ try { if (p) { const v = localStorage.getItem("al_" + p + "
 function afterMin(){ let m = 7; try { m = parseInt(localStorage.getItem("afterMin") || "7", 10); } catch(_){} return m > 0 && m < 60 ? m : 7; }
 // Sound per alert. Files are in the iPhone app.
 // Nothing chosen = beeps that go up: 1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama (Duha and night prayer: 1)
-function alSnd(k, p){ try { return localStorage.getItem("snd_" + p + "_" + k) || "beep"; } catch(_){ return "beep"; } }
+function alSnd(k, p){ try { const v = localStorage.getItem("snd_" + p + "_" + k); return v && v !== "near" && v !== "iqama" ? v : "beep"; } catch(_){ return "beep"; } }   // near / iqama: old voice recordings, removed 22 Dec 2026
 const beepN = k => ({pre:1, adhan:2, after:3, iq:4})[k] || 1;
-const SND_FILE = {takbeer:"takbeer_makkah.caf", chime:"prayer_chime.wav", near:"voice_near.wav", iqama:"voice_iqama.wav", none:"none"};
+const SND_FILE = {takbeer:"takbeer_makkah.caf", chime:"prayer_chime.wav", none:"none"};
 // Countdown before adhan: per prayer on/off and minutes (60 by default)
 function cdOn(p){ try { return localStorage.getItem("cd_" + p) !== "0"; } catch(_){ return true; } }
 function cdMin(p){ let m = 60; try { m = parseInt(localStorage.getItem("cdm_" + p) || "60", 10); } catch(_){} return m > 0 && m <= 180 ? m : 60; }
@@ -1660,7 +1660,7 @@ const TONE_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v1
 const TONE_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 function toneIcon(b, on){ b.innerHTML = on ? TONE_STOP : TONE_PLAY; b.classList.toggle("on", on); b.setAttribute("aria-label", on ? (lang === "ar" ? "إيقاف" : "Stop") : (lang === "ar" ? "استمع" : "Listen")); }
 function tonePlay(v, btn, k){
-  const f = {takbeer:"takbeer_makkah.mp3", chime:"prayer_chime.wav", beep:"tone_beep" + beepN(k) + ".wav", near:"voice_near.wav", iqama:"voice_iqama.wav"}[v];
+  const f = {takbeer:"takbeer_makkah.mp3", chime:"prayer_chime.wav", beep:"tone_beep" + beepN(k) + ".wav"}[v];
   const was = toneBtn === btn && toneAu && !toneAu.paused;
   if (toneAu) { try { toneAu.pause(); } catch(_){} } if (toneBtn) toneIcon(toneBtn, false);
   toneAu = null; toneBtn = null;
@@ -2768,7 +2768,7 @@ function alRows(anim){
   for (const b of tabs.children) { b.setAttribute("aria-selected", b.dataset.p === p ? "true" : "false"); b.querySelector("b").textContent = s7Name(b.dataset.p, now); }
   // Day line of the chosen prayer
   const SN = [["beep", ar ? "صفارة تصاعدية" : "Rising beeps"], ["takbeer", ar ? "تكبير الحرم" : "Haram takbeer"], ["chime", ar ? "نغمة هادئة" : "Soft chime"],
-    ["near", ar ? "إقتربت الصلاة" : "Prayer is near"], ["iqama", ar ? "قوموا إلى صلاتكم" : "Rise for prayer"], ["none", ar ? "صامت" : "Silent"]];
+    ["none", ar ? "صامت" : "Silent"]];
   if (toneAu) { try { toneAu.pause(); } catch(_){} toneAu = toneBtn = null; }
   // General alerts: one switch, time and sound for the 5 prayers together
   const DOT = {count:"count", pre:"before", adhan:"adhan", after:"after", iq:"iqama"};
