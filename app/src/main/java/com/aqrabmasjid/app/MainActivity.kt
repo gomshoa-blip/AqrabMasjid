@@ -2004,6 +2004,7 @@ class MainActivity : Activity() {
         try { clipPlayer?.release() } catch (_: Exception) {}
         clipPlayer = null
         clipPlaying = null
+        SoundNow.off(this)
     }
 
     private fun playClip(f: java.io.File, onEnd: () -> Unit) {
@@ -2020,6 +2021,7 @@ class MainActivity : Activity() {
         }
         clipPlayer = mp
         clipPlaying = f
+        SoundNow.on(this, L.t("تسجيل من الإذاعة", "Radio clip")) { stopClip(); onEnd() }
         mp.setOnCompletionListener { stopClip(); onEnd() }
     }
 

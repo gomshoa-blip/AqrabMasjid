@@ -149,6 +149,7 @@ class AdhanService : Service() {
                 takeFocus()            // the radio (phone or car) and other apps pause, then go on after the adhan
                 start()
             }
+            SoundNow.on(this, title) { end() }   // the car's stop button too
             watchFlip()
         } catch (_: Exception) { end() }
         return START_NOT_STICKY
@@ -225,6 +226,7 @@ class AdhanService : Service() {
     }
 
     private fun end() {
+        SoundNow.off(this)
         dropFocus()
         try { flipSm?.unregisterListener(flipL) } catch (_: Exception) {}
         flipSm = null
@@ -236,6 +238,7 @@ class AdhanService : Service() {
     }
 
     override fun onDestroy() {
+        SoundNow.off(this)
         dropFocus()
         try { flipSm?.unregisterListener(flipL) } catch (_: Exception) {}
         try { mp?.release() } catch (_: Exception) {}

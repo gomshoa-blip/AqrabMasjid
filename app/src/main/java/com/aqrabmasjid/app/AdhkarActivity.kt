@@ -79,14 +79,19 @@ class AdhkarActivity : Activity() {
     private fun pauseResume() {
         val mp = player ?: return
         if (!ready) return
-        try { if (mp.isPlaying) mp.pause() else mp.start() } catch (_: Exception) {}
+        try { if (mp.isPlaying) { mp.pause(); SoundNow.off(this) } else { mp.start(); tellCar() } } catch (_: Exception) {}
         showPlay(true)
     }
 
     private fun stopPlay() {
         try { player?.release() } catch (_: Exception) {}
         player = null; ready = false; showPlay(false)
+        SoundNow.off(this)
     }
+
+    /** The car screen shows this sound with a stop button. */
+    private fun tellCar() = SoundNow.on(this, soundTitle) { stopPlay() }
+    private var soundTitle = ""
 
     private fun togglePlay(urls: List<String>) {
         if (player != null) { pauseResume(); return }
@@ -104,7 +109,7 @@ class AdhkarActivity : Activity() {
                 .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
             mp.setDataSource(urls[i])
             var started = false
-            mp.setOnPreparedListener { started = true; ready = true; it.start(); showPlay(true) }
+            mp.setOnPreparedListener { started = true; ready = true; it.start(); showPlay(true); tellCar() }
             mp.setOnCompletionListener { stopPlay() }
             mp.setOnErrorListener { _, _, _ ->
                 if (!started && i + 1 < urls.size) { stopPlay(); startPlay(urls, i + 1); return@setOnErrorListener true }
@@ -139,6 +144,7 @@ class AdhkarActivity : Activity() {
         // Header: only this group's name (no tabs, no other groups)
         val head = TextView(this)
         head.text = titles[tab]
+        soundTitle = titles[tab]
         head.textSize = 26f
         head.typeface = tajawal(true)
         head.setTextColor(getColor(R.color.title_text))
