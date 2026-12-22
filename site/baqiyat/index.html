@@ -461,7 +461,9 @@ $("hBtn").addEventListener("click", () => { $("hist").hidden = !$("hist").hidden
 // ---- voice: the page's adhkar only, any order, any repeats ----
 function norm(s) {
   return (s || "").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-    .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
+    .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim()
+    // Fast speech: the phone writes one «الله» for two («لا إله إلا الله أكبر»): give «الله أكبر» its own word back
+    .replace(/(الا الله|سبحان الله|الحمد لله) اكبر/g, "$1 الله اكبر");
 }
 function hitsAll(text) {
   let t = norm(text); const o = {};
@@ -550,9 +552,40 @@ let stTm = 0;
 function err(msg) { $("st").textContent = msg; $("st").classList.add("show"); clearTimeout(stTm); stTm = setTimeout(() => $("st").classList.remove("show"), 5000); }
 
 // If speech ends with no final text, the last partial counts in full (so held words are not lost)
-let lastP = "";
-window.spPartial = t => { lastP = t; countNew(t, segSeen, true); };
-window.spFinal = t => { countNew(t || lastP, segSeen); segSeen = {}; lastP = ""; };
+// 22 Dec 2026: after a pause some phones start the partial text again from zero inside the same speech. The old text
+// is then counted in full and the new text counts from zero. base = what was counted before the last restart.
+let lastP = "", cur = "", curAt = 0, holdTm = 0, base = {w: 0, h: {}, head: ""};
+const wc = s => s ? s.split(" ").length : 0;
+function restarted(now, old, quiet) {
+  const a = wc(old), b = wc(now);
+  if (a < 2 || b >= a || quiet < 700) return false;   // a quick change is only a correction by the phone
+  return b * 2 <= a;
+}
+window.spPartial = t => {
+  const n = norm(t);
+  if (!n) return;
+  if (n !== cur) {
+    if (restarted(n, cur, Date.now() - curAt)) {
+      countNew(lastP, segSeen);
+      base.head = base.head || cur.split(" ").slice(0, 2).join(" "); base.w += wc(cur);
+      for (const k in segSeen) base.h[k] = (base.h[k] || 0) + segSeen[k];
+      segSeen = {};
+    }
+    cur = n; curAt = Date.now();
+    // Last words wait for more speech, but not for long
+    clearTimeout(holdTm); holdTm = setTimeout(() => { if (lastP) countNew(lastP, segSeen); }, 2000);
+  }
+  lastP = t; countNew(t, segSeen, true);
+};
+window.spFinal = t => {
+  clearTimeout(holdTm);
+  const n = norm(t);
+  if (n && base.w && wc(n) - wc(cur) >= Math.max(2, base.w * .8) && n.startsWith(base.head))
+    for (const k in base.h) segSeen[k] = (segSeen[k] || 0) + base.h[k];   // final text has the parts before the restart too
+  else if (n && wc(n) < wc(cur)) countNew(lastP, segSeen);                // final text lost some words we heard
+  countNew(t || lastP, segSeen);
+  segSeen = {}; lastP = cur = ""; base = {w: 0, h: {}, head: ""};
+};
 window.spState = s => {
   if (s === "denied") { listening = false; setMic(); err(T("اسمح للتطبيق باستخدام المايك من الإعدادات.", "Allow the microphone in Settings.")); }
   else if (s === "none") { listening = false; setMic(); err(T("خدمة التعرف على الصوت غير موجودة في جوالك. استخدم اللمس.", "Speech recognition is not available on this phone. Use touch.")); }

@@ -18,6 +18,10 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
     private var rec: SFSpeechRecognizer?
     private var on = false
     private var restart: Timer?
+    // 22 Dec 2026: sound heard between two sessions waits here and goes to the next one, so no word is lost
+    private let lock = NSLock()
+    private var gap: [AVAudioPCMBuffer] = []
+    private var closing = false
     // Screen off: the page cannot run, so heard text waits here and is counted when the app opens again
     private var away = false
     private var held: [String] = []
@@ -65,7 +69,7 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
             let input = engine.inputNode
             input.removeTap(onBus: 0)
             input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { [weak self] b, _ in
-                self?.req?.append(b)
+                self?.hear(b)
             }
             engine.prepare()
             try engine.start()
@@ -76,6 +80,15 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
         listen()
     }
 
+    private func hear(_ b: AVAudioPCMBuffer) {
+        lock.lock(); defer { lock.unlock() }
+        if !closing, let q = req { q.append(b); return }
+        gap.append(b)
+        if gap.count > 250 { gap.removeFirst(gap.count - 250) }   // a few seconds at most
+    }
+
+    private func close() { lock.lock(); closing = true; lock.unlock() }
+
     /// One recognition session; restarted after each result and every 50 s (Apple's limit is about 1 min).
     private func listen() {
         guard on, let r = rec else { return }
@@ -83,19 +96,29 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
         let q = SFSpeechAudioBufferRecognitionRequest()
         q.shouldReportPartialResults = true
         if r.supportsOnDeviceRecognition { q.requiresOnDeviceRecognition = true }
-        req = q
+        lock.lock()
+        gap.forEach { q.append($0) }
+        gap = []; closing = false; req = q
+        lock.unlock()
+        var done = false
         task = r.recognitionTask(with: q) { [weak self] res, err in
-            guard let self = self else { return }
+            guard let self = self, self.req === q, !done else { return }   // an older or finished session: ignore
+            if res?.isFinal == true || err != nil { done = true; self.close() }
             if let res = res {
                 let t = res.bestTranscription.formattedString
-                if res.isFinal { self.partial = ""; self.send("spFinal", t); self.next() } else { self.partial = t; self.send("spPartial", t) }
+                if res.isFinal { self.partial = ""; self.send("spFinal", t); self.next() } else {
+                    // Screen off: after a pause iPhone may start the text again from zero; keep the old text (the page does the same when open)
+                    if self.away, !t.isEmpty, t.count * 2 <= self.partial.count, Date().timeIntervalSince(self.partialAt) >= 0.7 { self.send("spFinal", self.partial) }
+                    if t != self.partial { self.partialAt = Date() }
+                    self.partial = t; self.send("spPartial", t)
+                }
             } else if err != nil {
                 // No final text: in the background keep the last partial (the page does the same)
                 self.send("spFinal", self.away ? self.partial : ""); self.partial = ""; self.next(delay: 0.4)
             }
         }
         restart?.invalidate()
-        restart = Timer.scheduledTimer(withTimeInterval: 50, repeats: false) { [weak self] _ in self?.req?.endAudio() }
+        restart = Timer.scheduledTimer(withTimeInterval: 50, repeats: false) { [weak self] _ in self?.close(); self?.req?.endAudio() }
     }
 
     private func next(delay: Double = 0.05) {
@@ -103,6 +126,7 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
     }
 
     private var partial = ""
+    private var partialAt = Date()
 
     private func watchApp() {
         guard !watching else { return }
@@ -153,7 +177,8 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
         if !held.isEmpty && !away { let l = held; held = []; for t in l { send("spFinal", t) } }
         restart?.invalidate()
         task?.cancel(); task = nil
-        req?.endAudio(); req = nil
+        lock.lock(); let q = req; req = nil; gap = []; closing = false; lock.unlock()
+        q?.endAudio()
         if engine.isRunning { engine.stop(); engine.inputNode.removeTap(onBus: 0) }
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
     }

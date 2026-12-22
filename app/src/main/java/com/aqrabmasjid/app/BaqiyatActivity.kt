@@ -98,12 +98,13 @@ class BaqiyatActivity : Activity() {
 
     private fun listen() {
         if (!on) return
-        try { sr?.destroy() } catch (_: Exception) {}
+        val my = ++session         // answers of an older session are ignored
         BeepMute.mute(this)
         ReciteService.pause()      // the microphone must not hear the recitation
         stopFeed()
-        val r = SpeechRecognizer.createSpeechRecognizer(this)
-        sr = r
+        // 22 Dec 2026: keep the same recognizer between sessions (a new one takes longer to open, and words are lost)
+        if (fresh) { try { sr?.destroy() } catch (_: Exception) {}; sr = null; fresh = false }
+        val r = sr ?: SpeechRecognizer.createSpeechRecognizer(this).also { sr = it }
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(p: Bundle?) {}
             override fun onBeginningOfSpeech() {}
@@ -112,14 +113,26 @@ class BaqiyatActivity : Activity() {
             override fun onEndOfSpeech() {}
             override fun onEvent(t: Int, p: Bundle?) {}
             override fun onPartialResults(b: Bundle?) {
-                b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { js("spPartial", it) }
+                if (my == session) b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { js("spPartial", it) }
+            }
+            // Android 13+: one long session gives its results part by part, and the mic stays open between them
+            override fun onSegmentResults(b: Bundle) {
+                if (my == session) js("spFinal", b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: "")
+            }
+            override fun onEndOfSegmentedSession() {
+                if (my != session) return
+                js("spFinal", "")
+                if (on) h.post { listen() }
             }
             override fun onResults(b: Bundle?) {
+                if (my != session) return
                 js("spFinal", b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: "")
-                if (on) h.postDelayed({ listen() }, 50)
+                if (on) h.post { listen() }
             }
             override fun onError(e: Int) {
+                if (my != session) return
                 js("spFinal", "")
+                if (e != SpeechRecognizer.ERROR_NO_MATCH && e != SpeechRecognizer.ERROR_SPEECH_TIMEOUT) fresh = true
                 when (e) {
                     // In the background the recognizer may not reach the mic: keep the mic on and use our own feed
                     SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, SpeechRecognizer.ERROR_AUDIO ->
@@ -127,7 +140,7 @@ class BaqiyatActivity : Activity() {
                     12, 13 -> { end(); js("spState", "offline") }   // language not supported / pack not downloaded
                     SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> if (on) h.postDelayed({ listen() }, 400)
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> if (on) h.postDelayed({ listen() }, 1500)
-                    else -> if (on) h.postDelayed({ listen() }, 100)   // no match / silence: keep listening
+                    else -> if (on) h.postDelayed({ listen() }, if (fresh) 100 else 20)   // no match / silence: keep listening
                 }
             }
         })
@@ -137,16 +150,22 @@ class BaqiyatActivity : Activity() {
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online())   // no internet: use the phone's Arabic pack if downloaded
-            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
-            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
+        // Phone in hand, Android 13+: do not close the mic at each short silence (phones without this just ignore it)
+        val long = Build.VERSION.SDK_INT >= 33 && visible
+        val quiet = if (long) 10000L else 2500L
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, quiet)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, quiet)
+        if (long) i.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS)
         // Screen off / app in background (Android 13+): the app records the mic itself (its foreground
         // service may use the mic) and gives the sound to the recognizer, so counting goes on
         if (!visible && canFeed()) startFeed(i)
-        try { r.startListening(i) } catch (_: Exception) { if (on) h.postDelayed({ listen() }, 500) }
+        try { r.startListening(i) } catch (_: Exception) { fresh = true; if (on) h.postDelayed({ listen() }, 500) }
         // Our own feed never goes silent, so close each listening part after 8 s to get its result
-        if (feed != null) h.postDelayed({ if (sr === r) try { r.stopListening() } catch (_: Exception) {} }, 8000)
+        if (feed != null) h.postDelayed({ if (my == session) try { r.stopListening() } catch (_: Exception) {} }, 8000)
     }
 
+    private var session = 0
+    private var fresh = false      // true: the recognizer had a problem or its sound source changes, make a new one
     private var visible = true
     private var feed: Thread? = null
     @Volatile private var feedOn = false
@@ -191,6 +210,7 @@ class BaqiyatActivity : Activity() {
 
     private fun end() {
         on = false
+        session++
         h.removeCallbacksAndMessages(null)
         try { sr?.cancel(); sr?.destroy() } catch (_: Exception) {}
         sr = null
@@ -206,8 +226,8 @@ class BaqiyatActivity : Activity() {
     }
 
     // Screen off / app in background: the mic keeps counting (foreground service + notification with the count)
-    override fun onPause() { super.onPause(); visible = false; if (on && canFeed()) h.postDelayed({ if (on && !visible && feed == null) listen() }, 300) }
-    override fun onResume() { super.onResume(); val was = visible; visible = true; if (!was && on && feed != null) h.post { listen() } }
+    override fun onPause() { super.onPause(); visible = false; if (on && canFeed()) h.postDelayed({ if (on && !visible && feed == null) { fresh = true; listen() } }, 300) }
+    override fun onResume() { super.onResume(); val was = visible; visible = true; if (!was && on && feed != null) h.post { fresh = true; listen() } }
     override fun onBackPressed() { if (web.canGoBack()) web.goBack() else if (on) leave() else super.onBackPressed() }
     override fun onDestroy() { BaqiyatService.onStop = null; if (closer != null) closer = null; end(); web.destroy(); super.onDestroy() }
 }
