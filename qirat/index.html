@@ -37,7 +37,7 @@
   header{background:var(--green);color:#fff;padding:44px 14px 22px;text-align:center;position:relative}
   .hx{position:absolute;top:8px;right:10px;background:none;border:0;color:#fff;padding:2px;cursor:pointer;line-height:0}
   .hx svg{width:34px;height:34px}
-  header h1{margin:0;font-size:clamp(1.15rem,5.2vw,1.55rem);font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+  header h1{margin:0;font-size:clamp(1.15rem,5.2vw,1.55rem);font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;text-wrap:balance}
   header h1 svg{width:1.15em;height:1.15em;flex:none}
   header p{margin:6px 0 0;opacity:.9;font-size:1rem}
   .lang{position:absolute;top:10px;left:12px;background:rgba(255,255,255,.15);color:#fff;
@@ -75,11 +75,18 @@
   .ar-only{font-size:1.05rem}
   .wa{background:#25D366;margin-top:10px}
   .inst{background:var(--green);margin-top:12px}
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
-  .modal[hidden]{display:none}
-  .sheet{background:#fff;border-radius:18px 18px 0 0;padding:20px 18px 24px;width:100%;max-width:520px}
-  .sheet h2{margin:0 0 8px;color:var(--green);font-size:1.15rem}
-  .sheet ol{margin:0 0 16px;padding-inline-start:22px;font-size:1.05rem;line-height:1.9}
+  .cityBox{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-weight:700}
+  .cityBox select{font:inherit;font-size:1.05rem;font-weight:800;color:var(--green);background:#fff;border:2px solid var(--gold);
+    border-radius:12px;padding:9px 14px;min-width:170px;max-width:62vw}
+  .note{background:#fbf5e4;border:1px solid var(--gold);border-radius:14px;padding:12px 16px;margin:14px 0 0;font-weight:700}
+  .note[hidden]{display:none}
+  .box details summary{cursor:pointer;font-weight:800;color:var(--green);font-size:1.1rem}
+  fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 12px 14px;margin:12px 0;min-width:0}
+  legend{font-weight:800;color:var(--green);padding:0 6px}
+  #addF label{display:block;font-weight:700;margin-top:8px;font-size:.98rem}
+  #addF input{display:block;width:100%;font:inherit;font-size:1rem;border:1px solid #c9c5ba;border-radius:10px;padding:11px 12px;margin-top:3px;background:#fff;color:var(--ink)}
+  .loc{width:100%;margin-top:8px;font:inherit;font-weight:700;color:var(--green);background:var(--soft);border:0;border-radius:10px;padding:11px;cursor:pointer}
+  .fmsg{text-align:center;font-weight:700;margin-top:8px;min-height:1.4em}
   footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 16px 30px}
 </style>
 <script defer src="https://masjid.gomshoa.com/ga.js"></script>
@@ -88,28 +95,55 @@
 <header>
 <button class="hx" id="hxBtn" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>
   <button class="lang" id="langBtn">English</button>
-  <h1><span data-t="title"></span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2"/><path d="M7 11a5 5 0 0 1 10 0"/><path d="M5 11h14v10H5z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M2.5 21V9.5M2.5 9.5l1-2 1 2M2.5 13h2v8M21.5 21V9.5M21.5 9.5l-1-2-1 2M21.5 13h-2v8"/><path d="M2 21h20"/></svg></h1>
-  <p data-t="sub"></p>
+  <h1><span id="h1T"></span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2"/><path d="M7 11a5 5 0 0 1 10 0"/><path d="M5 11h14v10H5z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/><path d="M2.5 21V9.5M2.5 9.5l1-2 1 2M2.5 13h2v8M21.5 21V9.5M21.5 9.5l-1-2-1 2M21.5 13h-2v8"/><path d="M2 21h20"/></svg></h1>
+  <p id="sub"></p>
+  <label class="cityBox"><span data-t="cityL"></span><select id="city"></select></label>
 </header>
 
 <div class="wrap">
   <div class="hadith"><span data-t="hadith"></span><small data-t="agreed"></small></div>
 
   <button class="big" id="near" data-t="near"></button>
-  <div class="two">
+  <div class="two" id="mapRow">
     <a class="big alt" id="mapAll" href="https://masjid.gomshoa.com/map/?layer=graves" target="_blank" rel="noopener" data-t="mapAll"></a>
   </div>
   <div class="status" id="status"></div>
 
+  <div class="note" id="note" hidden></div>
+
+  <div id="places">
   <h2 class="sec" data-t="mosques"></h2>
   <div id="list"></div>
-  <a class="big alt" target="_blank" rel="noopener" data-t="moreM"
-     href="https://www.google.com/maps/search/?api=1&query=%D9%85%D8%BA%D8%B3%D9%84%D8%A9+%D9%85%D9%88%D8%AA%D9%89+%D8%AC%D8%A7%D9%85%D8%B9+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6"></a>
+  <a class="big alt" id="moreM" target="_blank" rel="noopener" data-t="moreM" href="#"></a>
 
   <h2 class="sec" data-t="graves"></h2>
   <div id="graves"></div>
-  <a class="big alt" target="_blank" rel="noopener" data-t="moreG"
-     href="https://www.google.com/maps/search/?api=1&query=%D9%85%D9%82%D8%A8%D8%B1%D8%A9+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6"></a>
+  <a class="big alt" id="moreG" target="_blank" rel="noopener" data-t="moreG" href="#"></a>
+  </div>
+
+  <div class="box"><details id="addD">
+    <summary data-t="addH"></summary>
+    <p data-t="addP" style="margin:6px 0 0"></p>
+    <form id="addF" novalidate>
+      <label id="fCityL"><span data-t="fCity"></span><input name="city" maxlength="60"></label>
+      <fieldset><legend data-t="fM"></legend>
+        <label><span data-t="fName"></span><input name="mosque_name" maxlength="120"></label>
+        <label><span data-t="fDist"></span><input name="mosque_district" maxlength="120"></label>
+        <label><span data-t="fPhone"></span><input name="mosque_phone" type="tel" inputmode="tel" dir="ltr" maxlength="20"></label>
+        <label><span data-t="fLoc"></span><input name="mosque_location" dir="ltr" maxlength="400" placeholder="https://maps.app.goo.gl/..."></label>
+        <button type="button" class="loc" data-for="mosque_location" data-t="fHere"></button>
+      </fieldset>
+      <fieldset><legend data-t="fG"></legend>
+        <label><span data-t="fName"></span><input name="cemetery_name" maxlength="120"></label>
+        <label><span data-t="fDist"></span><input name="cemetery_district" maxlength="120"></label>
+        <label><span data-t="fPhone"></span><input name="cemetery_phone" type="tel" inputmode="tel" dir="ltr" maxlength="20"></label>
+        <label><span data-t="fLoc"></span><input name="cemetery_location" dir="ltr" maxlength="400" placeholder="https://maps.app.goo.gl/..."></label>
+        <button type="button" class="loc" data-for="cemetery_location" data-t="fHere"></button>
+      </fieldset>
+      <button class="big" id="fSend" data-t="fSend"></button>
+      <div class="fmsg" id="fMsg" role="status"></div>
+    </form>
+  </details></div>
 
   <div class="box">
     <h2 data-t="whenH"></h2>
@@ -133,27 +167,19 @@
   <div class="box">
     <h2 data-t="shareH"></h2>
     <span data-t="shareP"></span>
-    <button class="big inst" id="instBtn"><span style="margin-inline-end:6px">📲</span><span data-t="instBtn"></span></button>
+    <a class="big inst" id="instBtn" target="_blank" rel="noopener" href="https://masjid.gomshoa.com/"><span style="margin-inline-end:6px">📲</span><span data-t="instBtn"></span></a>
     <a class="big wa" id="waBtn" target="_blank" rel="noopener" href="#">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true" style="vertical-align:-5px;margin-inline-end:6px"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.5-.5-1-1.1-1.3-1.7-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.6.6-.9 1.4-.9 2.2.1 1 .5 1.9 1 2.7 1.1 1.6 2.4 2.9 4.1 3.7.5.2.9.4 1.4.5.5.1 1 .1 1.5 0 .6-.1 1.2-.5 1.5-1 .2-.4.2-.8.1-1.1l-.4-.2z"/></svg><span data-t="waBtn"></span>
     </a>
   </div>
 </div>
 
-<div class="modal" id="modal" hidden>
-  <div class="sheet">
-    <h2 data-t="instH"></h2>
-    <ol id="steps"></ol>
-    <button class="big" id="closeM" data-t="ok"></button>
-  </div>
-</div>
 
 <footer><span data-t="foot1"></span><br><span data-t="foot2"></span></footer>
 
 <script>
 const T = {
   ar:{
-    title:"قيراط – جنائز الرياض",
     sub:"أقرب جامع يُصلّى فيه على الجنائز، وأقرب مقبرة — بضغطة زر",
     hadith:"قال ﷺ: «من شهد الجنازة حتى يُصلّى عليها فله قيراط، ومن شهدها حتى تُدفن فله قيراطان». قيل: وما القيراطان؟ قال: «مثل الجبلين العظيمين».",
     agreed:"متفق عليه",
@@ -169,13 +195,9 @@ const T = {
     when3:"صلِّ مع الإمام، ولا تسبقه بالصلاة على الجنازة.",
     duaH:"دعاء للميت", duaEn:"", visitH:"دعاء زيارة القبور", visitEn:"", muslim:"رواه مسلم",
     waBtn:"أرسل في الواتساب",
-    instBtn:"أضف إلى شاشة الجوال", instH:"أضف «قيراط» إلى شاشة الجوال", ok:"تمام",
-    iosSteps:["اضغط زر المشاركة ⬆️ أسفل الشاشة في Safari.","اختر «إضافة إلى الشاشة الرئيسية» ➕.","اضغط «إضافة». بيطلع لك تطبيق «قيراط» في الشاشة."],
-    andSteps:["افتح الرابط في متصفح Chrome.","اضغط القائمة ⋮ أعلى الشاشة.","اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»."],
-    pcSteps:["في Chrome أو Edge: اضغط أيقونة التثبيت 🖥️ في شريط العنوان، أو من القائمة ⋮ اختر «تثبيت قيراط»."],
-    inAppSteps:["أنت فاتح الرابط داخل تطبيق (مثل الواتساب أو إنستقرام).","اضغط ⋮ أو ⋯ واختر «فتح في المتصفح».","بعدها اضغط زر «أضف إلى شاشة الجوال» مرة ثانية."],
-    waMsg:"🕌 قيراط – جنائز الرياض\n\nأقرب جامع يُصلّى فيه على الجنائز، وأقرب مقبرة في الرياض — بضغطة زر.\n\nقال ﷺ: «من شهد الجنازة حتى يُصلّى عليها فله قيراط، ومن شهدها حتى تُدفن فله قيراطان».\n\nالدال على الخير كفاعله 🤍\nhttps://qirat.gomshoa.com",
-    shareH:"شارك الأجر", shareP:"أرسل هذا الرابط لأهلك وأصحابك في الواتساب. الدال على الخير كفاعله.",
+    instBtn:"حمّل تطبيق أقرب مسجد",
+    waMsg:"🕌 *أقرب مسجد*\n\n✅ أقرب مسجد لك وطريق الوصول\n✅ مواقيت الصلاة والأذان والإقامة\n✅ القرآن الكريم والأذكار\n✅ قيراط: جوامع الجنائز والمقابر\n\nحمّل التطبيق وشارك الأجر، الدال على الخير كفاعله 🤍\nhttps://masjid.gomshoa.com",
+    shareH:"شارك الأجر", shareP:"أرسل تطبيق «أقرب مسجد» لأهلك وأصحابك في الواتساب. الدال على الخير كفاعله.",
     foot1:"صدقة جارية عن جميع موتى المسلمين — اللهم اغفر لهم وارحمهم.",
     foot2:"قد تتغير الجوامع أو الأوقات؛ تأكد من الجامع عند الحاجة.",
     go:"🧭 اذهب", nearest:"الأقرب لك", km:"كم",
@@ -183,10 +205,18 @@ const T = {
     noRating:"⭐ لا يوجد تقييم بعد",
     locating:"جاري تحديد موقعك…", sorted:"مرتبة من الأقرب إلى الأبعد:",
     fail:"ما قدرنا نحدد موقعك. اضغط «اذهب» على أي مكان، وخرائط Google تحسب الطريق من مكانك.",
+    title:c=>"قيراط – جنائز "+c, titleAll:"قيراط – الجنائز والمقابر", cityL:"المدينة:", otherCity:"مدينة أخرى",
+    subC:c=>`أقرب جامع يُصلّى فيه على الجنائز، وأقرب مقبرة في ${c} — بضغطة زر`, subAll:"ساعدنا نضيف جوامع الجنائز والمقابر في مدينتك",
+    note:c=>`قائمة ${c} جديدة وغير مكتملة. تأكد من الجامع قبل ذهابك، وإذا تعرف جامعًا أو مقبرة ناقصة أضفها من النموذج في الأسفل.`,
+    noteAll:"ما عندنا جوامع ومقابر لهذه المدينة حتى الآن. إذا تعرفها، عبّئ النموذج وشارك الأجر.",
+    addH:"➕ أضف جامعًا أو مقبرة", addP:"عبّئ الذي تعرفه فقط. نراجعه ثم نضيفه.",
+    fCity:"اسم المدينة", fM:"🕌 الجامع", fG:"🪦 المقبرة", fName:"الاسم", fDist:"الحي أو الشارع", fPhone:"رقم التواصل",
+    fLoc:"رابط الموقع في خرائط Google", fHere:"📍 أنا في الموقع الآن", fSend:"إرسال", fSending:"جاري الإرسال…",
+    fNeed:"اكتب اسم الجامع أو اسم المقبرة.", fNeedCity:"اكتب اسم المدينة.", fThanks:"وصلنا طلبك، جزاك الله خيرًا.",
+    fErr:"تعذّر الإرسال. تأكد من الإنترنت وحاول مرة ثانية.", fNoLoc:"ما قدرنا نحدد موقعك. الصق رابط الموقع.",
     other:"English"
   },
   en:{
-    title:"Qirat – Riyadh Funerals",
     sub:"Find the nearest mosque that holds funeral prayers, and the nearest cemetery — in one tap",
     hadith:"The Prophet ﷺ said: “Whoever attends the funeral until the prayer is offered gets one qirat, and whoever attends until the burial gets two qirats.” He was asked: “What are the two qirats?” He said: “Like two great mountains.”",
     agreed:"Bukhari & Muslim",
@@ -206,13 +236,9 @@ const T = {
     visitEn:"“Peace be upon you, O people of these dwellings, believers and Muslims. We will, Allah willing, join you. I ask Allah for well-being for us and for you.”",
     muslim:"Narrated by Muslim",
     waBtn:"Share on WhatsApp",
-    instBtn:"Add to Home Screen", instH:"Add “Qirat” to your home screen", ok:"OK",
-    iosSteps:["Tap the Share button ⬆️ at the bottom of Safari.","Choose “Add to Home Screen” ➕.","Tap “Add”. The “Qirat” app will appear on your screen."],
-    andSteps:["Open the link in Chrome.","Tap the ⋮ menu at the top.","Choose “Add to Home screen” or “Install app”."],
-    pcSteps:["In Chrome or Edge: click the install icon 🖥️ in the address bar, or open the ⋮ menu and choose “Install Qirat”."],
-    inAppSteps:["You opened this link inside an app (like WhatsApp or Instagram).","Tap ⋮ or ⋯ and choose “Open in browser”.","Then tap “Add to Home Screen” again."],
-    waMsg:"🕌 Qirat – Riyadh Funerals\n\nFind the nearest mosque that holds funeral prayers, and the nearest cemetery in Riyadh — in one tap.\n\nThe Prophet ﷺ said: “Whoever attends the funeral until the prayer is offered gets one qirat, and whoever attends until the burial gets two qirats.”\n\nWhoever guides to good gets the same reward 🤍\nhttps://qirat.gomshoa.com/#en",
-    shareH:"Share the reward", shareP:"Send this link to your family and friends on WhatsApp. Whoever guides to good gets the same reward.",
+    instBtn:"Get the Aqrab Masjid app",
+    waMsg:"🕌 *Aqrab Masjid*\n\n✅ The nearest mosque and the way to it\n✅ Prayer, adhan and iqama times\n✅ Holy Quran and adhkar\n✅ Qirat: funeral mosques and cemeteries\n\nGet the app and share the reward. Whoever guides to good gets the same reward 🤍\nhttps://masjid.gomshoa.com/#en",
+    shareH:"Share the reward", shareP:"Send the Aqrab Masjid app to your family and friends on WhatsApp. Whoever guides to good gets the same reward.",
     foot1:"Ongoing charity for all deceased Muslims — O Allah, forgive them and have mercy on them.",
     foot2:"Mosques and times may change; check with the mosque when needed.",
     go:"🧭 Go", nearest:"Nearest to you", km:"km",
@@ -220,6 +246,15 @@ const T = {
     noRating:"⭐ No rating yet",
     locating:"Finding your location…", sorted:"Sorted from nearest to farthest:",
     fail:"We could not get your location. Tap “Go” on any place and Google Maps will find the route from where you are.",
+    title:c=>"Qirat – "+c+" Funerals", titleAll:"Qirat – Funerals", cityL:"City:", otherCity:"Another city",
+    subC:c=>`Find the nearest mosque that holds funeral prayers, and the nearest cemetery in ${c} — in one tap`, subAll:"Help us add the funeral mosques and cemeteries in your city",
+    note:c=>`The ${c} list is new and not complete. Check with the mosque before you go. If you know a missing mosque or cemetery, add it with the form below.`,
+    noteAll:"We have no mosques or cemeteries for this city yet. If you know them, please fill in the form.",
+    addH:"➕ Add a mosque or cemetery", addP:"Fill in only what you know. We check it, then add it.",
+    fCity:"City name", fM:"🕌 Mosque", fG:"🪦 Cemetery", fName:"Name", fDist:"District or street", fPhone:"Contact number",
+    fLoc:"Google Maps link", fHere:"📍 I am at this place now", fSend:"Send", fSending:"Sending…",
+    fNeed:"Write the mosque name or the cemetery name.", fNeedCity:"Write the city name.", fThanks:"We got it. May Allah reward you.",
+    fErr:"Could not send. Check the internet and try again.", fNoLoc:"We could not get your location. Paste the map link.",
     other:"العربية"
   }
 };
@@ -256,6 +291,60 @@ const G = [
   {ar:"مقبرة لبن", en:"Laban Cemetery", har:"حي لبن – غرب الرياض", hen:"Laban – West Riyadh", rt:0, rc:0, lat:24.639551, lng:46.642501}
 ];
 
+// Cities. Riyadh = our checked lists above. Others (22 Dec 2026): places from Google Maps;
+// funeral prayer confirmed by sites.google.com/view/jed-qirat (Jeddah) and t.me/janazh (Eastern Province). Not complete yet.
+const CITIES = {
+  riyadh:{ar:"الرياض", en:"Riyadh", lat:24.7136, lng:46.6753, m:M, g:G, full:true},
+  jeddah:{ar:"جدة", en:"Jeddah", lat:21.5433, lng:39.1728, m:[
+    {ar:"جامع الثنيان", en:"Thunayan Mosque", har:"حي الصفا", hen:"As Safa", rt:4.8, rc:4964, lat:21.6009609, lng:39.2186329, id:"ChIJVdUFUkjRwxURVtljO-oHVW0", ph:"0555796663"},
+    {ar:"جامع القريقري", en:"Al Guraigri Grand Mosque", har:"حي الصالحية", hen:"As Salhiyah", rt:4.9, rc:5034, lat:21.7526375, lng:39.2120223, id:"ChIJGeix1mt8wRUR9a3TZLGk5iE", ph:"0558411177"},
+    {ar:"جامع فلسطين", en:"Palestine Mosque", har:"حي الرحاب", hen:"Ar Rehab", rt:4.8, rc:1882, lat:21.5445191, lng:39.2178172, id:"ChIJ-a8FGerRwxURD23iBzE_mz4", ph:"0550258621"},
+    {ar:"جامع ابن القيم", en:"Ibn Al-Qayyim Mosque", har:"حي الروابي", hen:"Ar Rawabi", rt:4.7, rc:1300, lat:21.4734894, lng:39.2642969, id:"ChIJUTKjb0zMwxURD2y39Liuc3k", ph:"0550258534"},
+    {ar:"مسجد أم عبدالرحمن", en:"Umm Abdulrahman Mosque", har:"حي الفيحاء – بجوار مقبرة الرحمة", hen:"Al Fayha – next to Al Rahma Cemetery", rt:4.7, rc:960, lat:21.489081, lng:39.2188834, id:"ChIJC3p1gorOwxURwYYkXP15WmY", ph:"0549374719"},
+    {ar:"جامع بن يماني", en:"Bin Yamani Mosque", har:"حي الورود", hen:"Al Wurud", rt:4.8, rc:3084, lat:21.5127929, lng:39.2053032, id:"ChIJ2TjNHUjOwxURNrHCtIZflDA"},
+    {ar:"جامع المرواني (مقبرة الفيصلية)", en:"Al Marwani Mosque (Al Faisaliyah Cemetery)", har:"حي العزيزية", hen:"Al Aziziyah", rt:4.7, rc:426, lat:21.5473699, lng:39.2000041, id:"ChIJL_wpOMzRwxUR7LeHwK2P9QU"},
+    {ar:"جامع الكوثر", en:"Al-Kawthar Mosque", har:"النزلة الشرقية", hen:"An Nazlah Ash Sharqiyah", rt:4.8, rc:1837, lat:21.4755449, lng:39.2221996, id:"ChIJG516fJHOwxURtF_1mGvIHHk", ph:"0126205566"},
+    {ar:"جامع الملك سعود", en:"King Saud Mosque", har:"النزلة اليمانية – طريق الملك خالد", hen:"An Nazlah Al Yamaniyah – King Khalid Rd", rt:4.4, rc:14, lat:21.4766158, lng:39.202697, id:"ChIJ6eanRQDPwxURvdTZbN4DkyQ"},
+    {ar:"جامع ابن محفوظ", en:"Bin Mahfouz Mosque", har:"كيلو 2 – حي السبيل", hen:"Kilo 2 – As Sabil", rt:4.6, rc:1109, lat:21.4846448, lng:39.2018248, id:"ChIJp22PWvvOwxUR3nXJZmwjMd0", ph:"0126311991"},
+    {ar:"مسجد الجفالي", en:"Jaffali Mosque", har:"البغدادية الغربية – طريق المدينة", hen:"Al Baghdadiyah Al Gharbiyah – Al Madinah Rd", rt:4.7, rc:7119, lat:21.4923931, lng:39.1856749, id:"ChIJQ5C1iwXPwxURLDFZFsWfTvY"},
+    {ar:"مسجد اللامي", en:"Al Lami Mosque", har:"حي الروضة", hen:"Ar Rawdah", rt:4.7, rc:1118, lat:21.553961, lng:39.1620895, id:"ChIJ5QWQnQXQwxURmNxHiaLqZMQ", ph:"0568318098"},
+    {ar:"مسجد العمودي", en:"Al Amoudi Mosque", har:"حي الخالدية", hen:"Al Khalidiyyah", rt:4.8, rc:161, lat:21.5662744, lng:39.1379503, id:"ChIJQaztePnbwxURsEjQzlrkMYU", ph:"0536030135"},
+    {ar:"جامع الشيخ خضر المالكي", en:"Sheikh Khidr Al Maliki Mosque", har:"حي الحرازات", hen:"Al Harazat", rt:4.6, rc:195, lat:21.4785794, lng:39.3695927, id:"ChIJvf-tHnsywhURj_FiiD69ytE"}
+  ], g:[
+    {ar:"مقبرة الفيصلية", en:"Al Faisaliyah Cemetery", har:"حي العزيزية", hen:"Al Aziziyah", rt:4.7, rc:260, lat:21.5477354, lng:39.2002353, id:"ChIJJzbZlc7RwxURDnvjCpWs2ns", ph:"0532527335"},
+    {ar:"مقبرة الصالحية", en:"As Salhiyah Cemetery", har:"حي الصالحية", hen:"As Salhiyah", rt:4.7, rc:295, lat:21.7527141, lng:39.2127232, id:"ChIJzfOrx2t8wRURzkBAvbHGEeU", ph:"0551174147"},
+    {ar:"مقبرة الرحمة", en:"Al Rahma Cemetery", har:"حي الفيحاء", hen:"Al Fayha", rt:4.7, rc:201, lat:21.4885184, lng:39.2192908, id:"ChIJnyNPhorOwxURqdSSj8FsAxA", ph:"0559661067"},
+    {ar:"مقبرة أمنا حواء", en:"Mother Eve Cemetery", har:"حي العمارية", hen:"Al Ammariyah", rt:4.6, rc:127, lat:21.4919475, lng:39.1903161, id:"ChIJtflad8vPwxURYsfdQdVoeto", ph:"0558228789"},
+    {ar:"مقبرة الأسد", en:"Al Asad Cemetery", har:"البلد", hen:"Al Balad", rt:4.6, rc:201, lat:21.484914, lng:39.1919372, id:"ChIJGT6AjRzPwxURQYCN0Xk6Hoo", ph:"0553841226"},
+    {ar:"مقبرة بني مالك", en:"Bani Malik Cemetery", har:"حي الورود", hen:"Al Wurud", rt:4.6, rc:54, lat:21.5201174, lng:39.1992868, id:"ChIJVROUjzPOwxUR3wdFl2uZi5k", ph:"0556960496"},
+    {ar:"مقبرة الرويس بحارة", en:"Ar Ruwais Baharah Cemetery", har:"حي الرويس", hen:"Ar Ruwais", rt:4.8, rc:67, lat:21.5149023, lng:39.170789, id:"ChIJ4WDJJpfPwxURbmzHc2R47Y4", ph:"0508315829"},
+    {ar:"مقبرة التوفيق", en:"Al Tawfiq Cemetery", har:"حي السامر", hen:"As Samer", rt:4.0, rc:162, lat:21.5733073, lng:39.2497146, id:"ChIJmd5JWMTTwxURv1Nfr1ERU7w"},
+    {ar:"مقبرة بريمان", en:"Briman Cemetery", har:"حي بريمان", hen:"Briman", rt:0, rc:0, lat:21.6572551, lng:39.265795, id:"ChIJK1JPV5bVwxURaHeOzyAmiF4"},
+    {ar:"مقبرة الحرازات 3", en:"Al Harazat Cemetery 3", har:"الحرازات", hen:"Al Harazat", rt:4.6, rc:106, lat:21.5068862, lng:39.3463647, id:"ChIJr99BJ4wtwhURVHh7iqnkhkA", ph:"0533230063"}
+  ]},
+  dammam:{ar:"الدمام والخبر", en:"Dammam & Khobar", lat:26.35, lng:50.1, m:[
+    {ar:"جامع الفرقان", en:"Al Furqan Grand Mosque", har:"الدمام – حي الفيصلية، طريق الملك فهد", hen:"Dammam – Al Faisaliyah, King Fahd Rd", rt:4.6, rc:4186, lat:26.3977551, lng:50.0459751, id:"ChIJkSxhWxb9ST4RHzhyTbMd4Yc", ph:"0564040189"},
+    {ar:"جامع الملك فهد (إسكان الخبر)", en:"King Fahd Mosque (Iskan)", har:"الخبر – حي الإسكان", hen:"Al Khobar – Iskan", rt:4.8, rc:2818, lat:26.2622627, lng:50.2108119, id:"ChIJl5_OkpDCST4RUNLXVLgnj14", ph:"0138448395"}
+  ], g:[
+    {ar:"مقبرة الدمام", en:"Dammam Cemetery", har:"الدمام – ضاحية الملك فهد", hen:"Dammam – King Fahd Suburb", rt:4.6, rc:243, lat:26.3895124, lng:50.0038604, id:"ChIJ6TVp9pECNj4RoeUYMpyc1_Q", ph:"0541925288"},
+    {ar:"مقبرة الثقبة", en:"Ath Thuqbah Cemetery", har:"الخبر – حي الثقبة", hen:"Al Khobar – Ath Thuqbah", rt:4.4, rc:241, lat:26.2622203, lng:50.1966127, id:"ChIJbWhlM6TCST4RtmihoF1xrsI"}
+  ]},
+  madinah:{ar:"المدينة المنورة", en:"Madinah", lat:24.4686, lng:39.6142, m:[
+    {ar:"المسجد النبوي", en:"The Prophet's Mosque", har:"المنطقة المركزية", hen:"Central area", rt:4.9, rc:410270, lat:24.4674061, lng:39.6110589, id:"ChIJFUyNcqq_vRURL4656KnMyTk"}
+  ], g:[
+    {ar:"بقيع الغرقد", en:"Al Baqi Cemetery", har:"بجوار المسجد النبوي", hen:"Next to the Prophet's Mosque", rt:4.8, rc:1941, lat:24.4671678, lng:39.6135148, id:"ChIJAUtLZ4K_vRURQtTcuxAVRCw"}
+  ]},
+  makkah:{ar:"مكة المكرمة", en:"Makkah", lat:21.4225, lng:39.8262, m:[
+    {ar:"المسجد الحرام", en:"Masjid al-Haram", har:"المنطقة المركزية", hen:"Central area", rt:4.9, rc:521374, lat:21.423658, lng:39.8253597, id:"ChIJk7Q_TbcEwhURhUcJjk_50VU"}
+  ], g:[
+    {ar:"مقبرة المعلاة", en:"Al Mualla Cemetery", har:"السليمانية – طريق المسجد الحرام", hen:"As Sulaymaniyyah – Al Masjid Al Haram Rd", rt:4.7, rc:1469, lat:21.4350212, lng:39.8279084, id:"ChIJyRQYOqYEwhURPpQQGb4bflw", ph:"0125739555"},
+    {ar:"مقبرة الشرائع", en:"Ash Sharai Cemetery", har:"حي الشرائع", hen:"Ash Sharai", rt:4.6, rc:278, lat:21.4746326, lng:39.9376795, id:"ChIJ_ag47M0BwhURYQccSEOq3Jg"}
+  ]}
+};
+let city = "riyadh";
+try { const c = new URLSearchParams(location.search).get("city") || localStorage.getItem("qCity"); if (CITIES[c] || c === "other") city = c; } catch(_){}
+function setCity(c){ city = c; try { localStorage.setItem("qCity", c); } catch(_){} document.getElementById("addD").open = !(CITIES[c] || {}).full; }
+
 let me = null, lang = "ar", statusKey = "";
 try { const s = localStorage.getItem("lang"); if (s === "en" || s === "ar") lang = s; } catch(_){}
 if (location.hash === "#en") lang = "en";
@@ -289,11 +378,21 @@ function apply(){
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = L[e.dataset.t] || ""; });
   document.querySelectorAll("[data-t=duaEn],[data-t=visitEn]").forEach(e => e.style.display = lang==="en" ? "block" : "none");
+  const C = CITIES[city], name = C ? C[lang] : "", $ = id => document.getElementById(id);
+  $("h1T").textContent = document.title = C ? L.title(name) : L.titleAll;
+  $("sub").textContent = C ? L.subC(name) : L.subAll;
+  $("city").innerHTML = Object.keys(CITIES).map(k => `<option value="${k}">${CITIES[k][lang]}</option>`).join("") + `<option value="other">${L.otherCity}</option>`;
+  $("city").value = city;
+  $("note").hidden = !!(C && C.full); $("note").textContent = C ? L.note(name) : L.noteAll;
+  $("places").hidden = $("near").hidden = !C; $("near").style.display = C ? "" : "none";
+  $("mapRow").style.display = C && C.full ? "" : "none"; // the big map has Riyadh only
+  $("fCityL").style.display = C ? "none" : "";
+  const q = t => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(t + " " + (C ? C.ar : ""));
+  $("moreM").href = q("مغسلة موتى جامع"); $("moreG").href = q("مقبرة");
   document.getElementById("langBtn").textContent = L.other;
   statusEl.textContent = statusKey ? L[statusKey] : "";
   document.getElementById("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(L.waMsg);
-  fill(document.getElementById("list"), M);
-  fill(document.getElementById("graves"), G);
+  if (C) { fill($("list"), C.m); fill($("graves"), C.g); }
 }
 
 document.getElementById("langBtn").addEventListener("click", ()=>{
@@ -309,45 +408,66 @@ document.getElementById("near").addEventListener("click", ()=>{
     if(!navigator.geolocation) throw 0;
     navigator.geolocation.getCurrentPosition(p=>{
       me=[p.coords.latitude,p.coords.longitude];
+      // Far from the chosen city but inside another one we have: open that one
+      const d = k => km(me[0], me[1], CITIES[k].lat, CITIES[k].lng);
+      const best = Object.keys(CITIES).sort((a,b) => d(a) - d(b))[0];
+      if (d(city) > 100 && d(best) < 100) setCity(best);
       statusKey = "sorted"; apply();
     }, fail, {enableHighAccuracy:true,timeout:8000});
   }catch(_){ fail(); }
 });
 
 
-// ===== Install as app =====
-let deferred = null;
-const instBtn = document.getElementById("instBtn"), modal = document.getElementById("modal");
-const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-if (standalone) instBtn.style.display = "none";
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
-addEventListener("appinstalled", () => { instBtn.style.display = "none"; deferred = null; });
+document.getElementById("city").addEventListener("change", e => {
+  setCity(e.target.value); statusKey = me ? "sorted" : ""; apply();
+  if (window.gtag) gtag("event", "qirat_city", {city});
+});
+
+// ===== Add a mosque or cemetery: arrives by email (FormSubmit), we review it =====
+const addF = document.getElementById("addF"), fMsg = t => document.getElementById("fMsg").textContent = t ? T[lang][t] : "";
+addF.querySelectorAll(".loc").forEach(b => b.addEventListener("click", () => {
+  fMsg("locating");
+  const no = () => fMsg("fNoLoc");
+  if (!navigator.geolocation) return no();
+  navigator.geolocation.getCurrentPosition(p => {
+    addF.elements[b.dataset.for].value = `https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; fMsg("");
+  }, no, {enableHighAccuracy:true, timeout:10000});
+}));
+addF.addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = n => addF.elements[n].value.trim(), C = CITIES[city], cityName = C ? C.ar : v("city");
+  if (!cityName) return fMsg("fNeedCity");
+  if (!v("mosque_name") && !v("cemetery_name")) return fMsg("fNeed");
+  const f = new FormData();
+  f.append("_subject", "قيراط – إضافة جامع أو مقبرة – " + cityName);
+  f.append("_template", "table"); f.append("_captcha", "false"); f.append("city", cityName);
+  ["mosque_name","mosque_district","mosque_phone","mosque_location","cemetery_name","cemetery_district","cemetery_phone","cemetery_location"]
+    .forEach(n => { if (v(n)) f.append(n, v(n)); });
+  f.append("source", "qirat");
+  const b = document.getElementById("fSend"); b.disabled = true; fMsg("fSending");
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+  try {
+    const x = await fetch("https://formsubmit.co/ajax/464125ee5a4034b0c2544da67eed0df3", {method:"POST", headers:{"Accept":"application/json"}, body:f, signal:ac.signal});
+    if (!x.ok) throw 0;
+    addF.reset(); fMsg("fThanks"); if (window.gtag) gtag("event", "qirat_add_submit", {city});
+  } catch(_) { fMsg("fErr"); }
+  clearTimeout(tm); b.disabled = false;
+});
+
+// ===== The app itself (Aqrab Masjid), not this site =====
 const ua = navigator.userAgent;
 const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const inApp = /FBAN|FBAV|Instagram|Line\/|Snapchat|TikTok|Twitter|WhatsApp/i.test(ua);
-const isAndroid = /Android/i.test(ua);
-function showSteps(key){
-  document.getElementById("steps").innerHTML = T[lang][key].map(x=>`<li>${x}</li>`).join("");
-  modal.hidden = false;
-}
-instBtn.addEventListener("click", async ()=>{
-  if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch(_){} deferred = null; return; }
-  if (inApp) return showSteps("inAppSteps");
-  if (isIOS) return showSteps("iosSteps");
-  if (isAndroid) return showSteps("andSteps");
-  showSteps("pcSteps");
-});
+const instBtn = document.getElementById("instBtn");
+if (isIOS) instBtn.href = "https://apps.apple.com/app/id6844255373";
+if (/AqrabMasjid|; wv\)/.test(ua)) instBtn.style.display = "none"; // already inside the app
 document.getElementById("hxBtn").addEventListener("click",()=>{
   if(history.length>1){history.back();return;}
   window.close();
   setTimeout(()=>{location.href="https://masjid.gomshoa.com/";},300);
 });
-document.getElementById("closeM").addEventListener("click", ()=> modal.hidden = true);
-modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.js").catch(()=>{}); } catch(_){} }
 
-apply();
-document.title = lang==="ar" ? "قيراط – جنائز الرياض" : "Qirat – Riyadh Funerals";
+setCity(city); apply();
 </script>
 <script>
 document.addEventListener("click", e => {
