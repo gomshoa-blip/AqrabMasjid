@@ -413,6 +413,9 @@ class MainActivity : Activity() {
         override fun run() { try { bqMicTick() } catch (_: Exception) {}; handler.postDelayed(this, 1000) }
     }
 
+    /** The player bar hides after a few seconds: any touch brings it back. */
+    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean { MiniBar.touched(e); return super.dispatchTouchEvent(e) }
+
     // ===== 22 Dec 2026: الباقيات mic still counting: a floating mic (tap = back to it, ✕ = stop) =====
     private var bqMic: LinearLayout? = null
     private fun bqMicShow() {
