@@ -172,7 +172,7 @@
   #tpc{position:fixed;left:50%;top:calc(var(--tsat) + 70px);transform:translateX(-50%);z-index:4;border:1.5px solid var(--gold);background:var(--panel);color:var(--green);border-radius:999px;padding:7px 14px;font:800 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.2);max-width:92vw;width:max-content;box-sizing:border-box;line-height:1.55;text-align:center;transition:opacity .4s}
   #tpc.many{border-radius:16px}
   #tpc.out{opacity:0;pointer-events:none}
-  /* Topic shading: every second topic has a soft color behind its ayahs, edge to edge */
+  /* Topic shading: every second topic has a soft color behind its ayahs only, never over the page frame */
   :root{--tps:#EFE3CF} html[data-theme=green]{--tps:#D3E8DA} html[data-theme=dark]{--tps:#25302A}
   :is(#sheet,.scopy) .tsh{position:absolute;z-index:0;background:var(--tps);pointer-events:none}
   #slist .tps{font-weight:800;color:var(--gold);padding:10px 12px 4px}
@@ -2887,13 +2887,18 @@ function topicShade(){
   sheet.querySelectorAll(".tsh").forEach(e => e.remove());
   if (!tpcOn || !D) return;
   if (!TPC) { loadTopics().then(() => TPC && topicShade()); return; }
-  const base = sheet.getBoundingClientRect(), E = 20, L = -E, R = base.width + E, out = [];   // E = the room beside the page
+  const base = sheet.getBoundingClientRect(), fr = $("bind").getBoundingClientRect(), out = [];
+  // Whole page on the screen: stay inside the frame lines at the top and the bottom too
+  const fit = !$("view").classList.contains("scroll"), T0 = fit ? fr.top + 7 - base.top : -1e9, B0 = fit ? fr.bottom - 7 - base.top : 1e9;
   sheet.querySelectorAll(".ln").forEach(ln => {
     const ws = [...ln.querySelectorAll("span[data-v]")]; if (!ws.length) return;
-    const b0 = ln.getBoundingClientRect(), top = b0.top - base.top, h = b0.height;
+    const b0 = ln.getBoundingClientRect(), top = Math.max(T0, b0.top - base.top), h = Math.min(B0, b0.bottom - base.top + .6) - top;
+    // Only as wide as the ayahs: a full line = the text width, a short line = its own words
+    const full = ln.classList.contains("j"), R = full ? base.width : ws[0].getBoundingClientRect().right - base.left + 4,
+      L = full ? 0 : ws[ws.length-1].getBoundingClientRect().left - base.left - 4;
     // Right to left: a new part starts where the topic changes, in the middle of the space between the two words
     let on = topicOf(ws[0].dataset.v) % 2 === 0, right = R;
-    const add = (l, r) => out.push(`<div class="tsh" style="left:${l}px;width:${r - l}px;top:${top}px;height:${h + .6}px"></div>`);
+    const add = (l, r) => out.push(`<div class="tsh" style="left:${l}px;width:${r - l}px;top:${top}px;height:${h}px"></div>`);
     for (let i = 1; i < ws.length; i++) {
       if (ws[i].dataset.v === ws[i-1].dataset.v) continue;
       const o = topicOf(ws[i].dataset.v) % 2 === 0; if (o === on) continue;
