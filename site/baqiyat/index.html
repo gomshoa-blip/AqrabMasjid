@@ -141,11 +141,31 @@
   body.p2 #mic:not(.on){background:#0F4D3A;color:#D8B24A;border-width:2px}
   @media (prefers-reduced-motion:reduce){.dk,.dk .bar u{animation:none!important;transition:none}}
   [hidden]{display:none!important}
+  /* 22 Dec 2026: the page looks like an open card of the main screen: one card above (radio), the gold title (tap = close),
+     the counters scroll between them, one card below (Quran). Only on the first page, not «أذكار أخرى» */
+  body:not(.p2){--ct:calc(env(safe-area-inset-top) + 132px);--cb:calc(env(safe-area-inset-bottom) + 74px)}
+  body:not(.p2) #close,body:not(.p2) h1{display:none}
+  body:not(.p2) main{padding:calc(var(--ct) + 12px) 24px calc(var(--cb) + 100px)}
+  body:not(.p2) #micDock{bottom:calc(var(--cb) + 14px)}body:not(.p2) #micCap{bottom:calc(var(--cb) + 92px)}body:not(.p2) #st{bottom:calc(var(--cb) + 140px)}body:not(.p2) #toast{top:calc(var(--ct) + 8px)}
+  #cTop,#cBot{position:fixed;left:0;right:0;z-index:5;background:#F7F1E3;padding:0 10px}
+  #cTop{top:0;height:var(--ct);padding-top:calc(env(safe-area-inset-top) + 8px)}#cBot{bottom:0;height:var(--cb);padding-top:8px}
+  .cd{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:56px;border-radius:16px;border:1.5px solid #C9A227;background:linear-gradient(115deg,#0B3D2E,#0F5A42 50%,#0B3D2E);color:#FBE9A8;font:800 1.3rem "Tajawal",system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 3px 8px rgba(6,40,30,.25)}
+  .cd.on{margin-top:8px;height:60px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#FFF6D2,#F4D77E 45%,#E2B54A);color:#0B3D2E;border-color:#B58A1E}
+  .cd .mi{position:absolute;inset-inline-start:14px;width:38px;height:38px;fill:url(#miG);fill-rule:evenodd}.cd .mi .ln{fill:none;stroke:url(#miG);stroke-linecap:round}
+  .cd.on .mi{fill:#0B3D2E}.cd.on .mi .ln{stroke:#0B3D2E}
+  .cd .chv{position:absolute;inset-inline-end:12px;width:28px;height:28px;fill:none;stroke:#E5B321;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.cd.on .chv{stroke:#2A1E00}
+  #cBox{position:fixed;z-index:4;left:10px;right:10px;top:var(--ct);bottom:var(--cb);border:3px solid #C9A227;border-top:0;border-radius:0 0 16px 16px;pointer-events:none;box-shadow:0 0 0 20px #F7F1E3;clip-path:inset(0 -10px)}
+  #cBar{position:absolute;right:2px;top:4px;width:9px;height:56px;border-radius:9px;background:linear-gradient(180deg,#F7D560,#C8920F);box-shadow:0 0 0 1.5px #8C6A0E}
 </style>
 <script defer src="/ga.js"></script>
 </head>
 <body>
 <a id="close" href="/" aria-label="إغلاق">✕</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="miG" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="45"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".5" stop-color="#F6D65E"/><stop offset="1" stop-color="#E5B321"/></linearGradient></defs></svg>
+<div id="cTop" class="v1"><button type="button" class="cd" data-go="radio"><span id="cRad"></span><svg class="mi" data-mi="radio" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" stroke-width="2.4" d="M12,15.500L35.500,5.500"/><path d="M33.90,5.10a2.6,2.6 0 1 0 5.20,0a2.6,2.6 0 1 0 -5.20,0z"/><path d="M9.0,15.5h30.0a5.5,5.5 0 0 1 5.5,5.5v16.5a5.5,5.5 0 0 1 -5.5,5.5h-30.0a5.5,5.5 0 0 1 -5.5,-5.5v-16.5a5.5,5.5 0 0 1 5.5,-5.5zM7.30,29.20a9.2,9.2 0 1 0 18.40,0a9.2,9.2 0 1 0 -18.40,0zM30.8,20.5h8.2a1.5,1.5 0 0 1 1.5,1.5v4.0a1.5,1.5 0 0 1 -1.5,1.5h-8.2a1.5,1.5 0 0 1 -1.5,-1.5v-4.0a1.5,1.5 0 0 1 1.5,-1.5zM28.90,35.00a2.9,2.9 0 1 0 5.80,0a2.9,2.9 0 1 0 -5.80,0zM36.10,35.00a2.9,2.9 0 1 0 5.80,0a2.9,2.9 0 1 0 -5.80,0z"/><path d="M9.90,29.20a6.6,6.6 0 1 0 13.20,0a6.6,6.6 0 1 0 -13.20,0zM13.80,29.20a2.7,2.7 0 1 0 5.40,0a2.7,2.7 0 1 0 -5.40,0z"/><path d="M36.1,21.6h0.0a0.9,0.9 0 0 1 0.9,0.9v3.0a0.9,0.9 0 0 1 -0.9,0.9h-0.0a0.9,0.9 0 0 1 -0.9,-0.9v-3.0a0.9,0.9 0 0 1 0.9,-0.9z"/></svg><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button type="button" class="cd on" data-go="close" aria-expanded="true"><span id="cBaq"></span><svg class="mi" data-mi="baqiyat" viewBox="0 0 48 48" aria-hidden="true"><path d="M4.99,25.51a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM2.05,21.68a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM1.05,16.77a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM2.23,11.92a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM5.32,8.23a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM9.61,6.55a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM14.11,7.26a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM17.79,10.21a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM19.82,14.71a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM19.72,19.73a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM17.52,24.13a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM13.73,26.90a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0zM9.20,27.39a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0z"/><path d="M6.49,28.64a1.95,1.95 0 1 0 3.90,0a1.95,1.95 0 1 0 -3.90,0z"/><path d="M7.24,31.14h2.4l1.9,6.2q-3.1,1.2 -6.2,0z"/><path d="M35,5h0a6,6 0 0 1 6,6v8a6,6 0 0 1 -6,6h0a6,6 0 0 1 -6,-6v-8a6,6 0 0 1 6,-6z"/><path class="ln" stroke-width="2.8" d="M25,21a10,10 0 0 0 20,0"/><path class="ln" stroke-width="2.8" d="M35,31V41.500"/><path class="ln" stroke-width="2.8" d="M29.500,42.500H40.500"/></svg><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>
+<div id="cBox" class="v1"><i id="cBar"></i></div>
+<div id="cBot" class="v1"><button type="button" class="cd" data-go="quran"><span id="cQur"></span><svg class="mi" data-mi="quran" viewBox="0 0 48 48" aria-hidden="true"><path d="M23,13C18.500,8.500 13,7.500 8.500,7.500V31.500C14,31.500 19,33 23,36.800z"/><path d="M25,13C29.500,8.500 35,7.500 39.500,7.500V31.500C34,31.500 29,33 25,36.800z"/><path d="M6.500,11.500H4L1.500,36.500C9,35.500 16,36.500 20.500,39.500C21.500,42 26.500,42 27.500,39.500C32,36.500 39,35.500 46.500,36.500L44,11.500H41.500V33.500C35,33.500 29,35.500 24,40C19,35.500 13,33.500 6.500,33.500z"/></svg><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 <main>
   <h1 id="tT">الباقيات الصالحات</h1>
   <p class="ayah v1" dir="rtl">﴿وَالْبَاقِيَاتُ الصَّالِحَاتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًا وَخَيْرٌ أَمَلًا﴾</p>
@@ -483,6 +503,22 @@ function showPage(m) {
   $("close").setAttribute("aria-label", m ? T("رجوع", "Back") : T("إغلاق", "Close"));
   scrollTo(0, m ? 0 : mainY);
 }
+// Cards above and below, and the title: close this page and go there
+$("cRad").textContent = T("الإذاعات", "Radio"); $("cBaq").textContent = T("الباقيات الصالحات", "Al-Baqiyat As-Salihat"); $("cQur").textContent = T("القرآن الكريم", "Holy Quran");
+document.querySelectorAll(".cd").forEach(b => b.addEventListener("click", () => { const g = b.dataset.go; ev("card_" + g);
+  if (window.AndroidSpeech && AndroidSpeech.go) { AndroidSpeech.go(g); return; }
+  if (inApp && window.AndroidSpeech && AndroidSpeech.close) { AndroidSpeech.close(); return; }
+  if (g === "quran") { location.href = "/quran/"; return; }
+  try { sessionStorage.setItem("openCard", g === "radio" ? "radio" : "baqiyat"); } catch(_) {}
+  location.href = "/"; }));
+// Gold scroll bar: shows there is more above or below; it can be dragged too
+{ const bar = $("cBar"), box = $("cBox"), max = () => document.documentElement.scrollHeight - innerHeight, room = () => box.clientHeight - 68;
+  const put = () => { const m = max(); bar.style.display = m > 24 ? "" : "none"; bar.style.top = 4 + (m > 0 ? Math.min(1, scrollY / m) * room() : 0) + "px"; };
+  addEventListener("scroll", put, {passive: true}); addEventListener("resize", put); setInterval(put, 700); put();
+  let y0 = null, s0 = 0; bar.style.pointerEvents = "auto"; bar.style.touchAction = "none";
+  bar.addEventListener("pointerdown", e => { y0 = e.clientY; s0 = scrollY; bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener("pointermove", e => { if (y0 !== null) scrollTo(0, s0 + (e.clientY - y0) * max() / Math.max(1, room())); });
+  ["pointerup", "pointercancel"].forEach(n => bar.addEventListener(n, () => { y0 = null; })); }
 function openMore() { if (more || leaving) return; history.pushState({more: 1}, ""); showPage(true); }
 function closeMore() { if (!more || leaving) return; leaving = true; history.back(); }
 try { history.scrollRestoration = "manual"; } catch(_) {}

@@ -92,6 +92,13 @@ class QuranActivity : Activity() {
         if (p in 1..604) try { web.evaluateJavascript("window.go && go($p)", null) } catch (_: Exception) {}
     }
 
+    /** 22 Dec 2026: opened from a notification or the icon menu, there is no screen behind this one,
+     *  so ✕ used to leave the app. Now it goes to the main screen. */
+    override fun finish() {
+        if (isTaskRoot) startActivity(android.content.Intent(this, MainActivity::class.java))
+        super.finish()
+    }
+
     // The bars come back after a window or another app: hide them again each time
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)

@@ -190,7 +190,6 @@ enum Alerts {
     /// Text and sound of one alert from the site.
     private static func content(site i: [String: Any]) -> UNMutableNotificationContent {
             let beeps = beepsOn
-            let voice = UserDefaults.standard.bool(forKey: "voice")
             let content = UNMutableNotificationContent()
             content.title = i["title"] as? String ?? ""
             content.body = i["body"] as? String ?? ""
@@ -198,9 +197,6 @@ enum Alerts {
             if i["go"] as? String == "mosque" { content.userInfo = ["go": "mosque"] }
             let kind = i["kind"] as? String ?? "adhan"
             var snd = beeps ? beep(["adhan": 2, "iqama": 3, "iqnow": 4][kind] ?? 1) : soundName
-            // Recorded voice: «إقتربت الصلاة» before adhan, «قوموا إلى صلاتكم» at iqama
-            if voice && kind == "pre" { snd = UNNotificationSoundName("voice_near.wav") }
-            if voice && kind == "iqnow" { snd = UNNotificationSoundName("voice_iqama.wav") }
             // Sound chosen for this alert on the alerts page ("none" = silent, e.g. the countdown)
             if let s = i["snd"] as? String, !s.isEmpty { snd = UNNotificationSoundName(s) }
             // Beeps: the site sends how many (1-4)
