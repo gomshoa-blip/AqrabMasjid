@@ -459,6 +459,38 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         Adhan.preview(a, null)
     }
 
+    /** Full adhan recordings from our site: tap one, it is saved on the phone and played; [use] sets it. */
+    private fun adhanDialog(use: () -> Unit) {
+        fun gone() = a.isFinishing || a.isDestroyed
+        fun say(ar: String, en: String) = Toast.makeText(a, L.t(ar, en), Toast.LENGTH_LONG).show()
+        say("جاري تحميل قائمة الأذان…", "Loading the adhan list…")
+        Thread {
+            val l = Adhan.loadVoices()
+            a.runOnUiThread {
+                if (gone()) return@runOnUiThread
+                if (l.isEmpty()) { say("تعذر تحميل القائمة. تأكد من الإنترنت", "Could not load the list. Check the internet"); return@runOnUiThread }
+                val cur = Adhan.voiceId(a)
+                AlertDialog.Builder(a).setTitle(L.t("🕌 الأذان كاملًا", "🕌 Full adhan"))
+                    .setItems(l.map { (if (it.id == cur) "✅ " else "") + it.label }.toTypedArray()) { _, i ->
+                        say("جاري حفظ الأذان في جوالك…", "Saving the adhan on your phone…")
+                        Thread {
+                            val ok = Adhan.download(a, l[i])
+                            a.runOnUiThread {
+                                if (gone()) return@runOnUiThread
+                                if (!ok) { say("تعذر حفظ الأذان. تأكد من الإنترنت", "Could not save the adhan. Check the internet"); return@runOnUiThread }
+                                use(); Adhan.preview(a, Adhan.file(a, l[i].id))
+                                AlertDialog.Builder(a).setTitle("✅ " + l[i].label)
+                                    .setMessage(L.t("يُرفع الأذان كاملًا عند دخول الوقت. لإيقافه اضغط «إيقاف الأذان».\nصلاة الفجر تبقى على التنبيه العادي.\nإذا كان الجوال صامتًا فلن يُسمع الأذان.",
+                                        "The full adhan plays at prayer time. Tap “Stop adhan” to stop it.\nFajr keeps the normal alert.\nIf the phone is on silent, the adhan will not play."))
+                                    .setPositiveButton(L.t("حسنًا", "OK"), null)
+                                    .setOnDismissListener { Adhan.preview(a, null) }.show()
+                            }
+                        }.start()
+                    }.setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
+            }
+        }.start()
+    }
+
     /** Tap a sound to hear it, then Save. */
     private fun toneDialog(s: Sec, p: Prayer?) {   // no prayer = the general one, for all
         val opts = mutableListOf<Alerts.Tone?>(null)
@@ -470,7 +502,11 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         var sel = opts.indexOf(Prefs.alTone(a, s, p ?: Prayer.FAJR)).coerceAtLeast(0)
         val who = p?.ar ?: L.t("لكل الصلوات", "All prayers")
         AlertDialog.Builder(a).setTitle(L.t("$who: اضغط للاستماع ثم حفظ", "$who: tap to listen, then Save"))
-            .setSingleChoiceItems(opts.map { toneName(it) }.toTypedArray(), sel) { _, i -> sel = i; preview(opts[i]) }
+            .setSingleChoiceItems(opts.map { toneName(it) }.toTypedArray(), sel) { d, i ->
+                sel = i; preview(opts[i])
+                // Full adhan: choose the recording first (saved on the phone, then it plays without internet)
+                if (opts[i] == Alerts.Tone.ADHAN) { d.dismiss(); adhanDialog { if (p == null) all(Alerts.Tone.ADHAN) else { Prefs.setAlTone(a, s, p, Alerts.Tone.ADHAN); changed() } } }
+            }
             .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> if (p == null) all(opts[sel]) else { Prefs.setAlTone(a, s, p, opts[sel]); changed() } }
             .apply { if (p != null) setNeutralButton(L.t("لكل الصلوات", "All prayers")) { _, _ -> all(opts[sel]) } }
             .setNegativeButton(L.t("إلغاء", "Cancel"), null)
