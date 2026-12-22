@@ -35,6 +35,48 @@ object MiniBar {
     /** The mushaf hides its own buttons while reading: the bar hides with them. */
     private var calm = false
 
+    // ---- Main screen only: the bar floats over the page, so it hides after a few seconds and a touch brings it back ----
+    // (the other screens get shorter for it, so there it covers nothing and stays)
+    private const val STAY = 4000L
+    private var away = false
+    private var shownAt = 0L
+    private var lastKey = ""
+    private val goAway = Runnable {
+        val b = bar ?: return@Runnable
+        if (top !is MainActivity || talkBack(b)) return@Runnable
+        away = true
+        b.animate().cancel()
+        b.animate().alpha(0f).translationY(b.height * 0.6f).setDuration(260).withEndAction { if (away) b.visibility = View.INVISIBLE }.start()
+    }
+    private val comeBack = Runnable { wake() }
+
+    /** Blind users find things by swiping, not by touching the page: the bar stays for them. */
+    private fun talkBack(v: View) = (v.context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE)
+        as? android.view.accessibility.AccessibilityManager)?.isTouchExplorationEnabled == true
+
+    private fun wake() {
+        handler.removeCallbacks(goAway)
+        val b = bar ?: return
+        if (away) {
+            away = false; shownAt = android.os.SystemClock.uptimeMillis()
+            b.animate().cancel()
+            b.visibility = View.VISIBLE
+            b.animate().alpha(1f).translationY(0f).setDuration(180).withEndAction(null).start()
+        }
+        if (top is MainActivity) handler.postDelayed(goAway, STAY)
+    }
+
+    /** The main screen was touched. The bar comes when the finger is lifted, so it never takes that touch. */
+    fun touched(e: android.view.MotionEvent) {
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> handler.removeCallbacks(goAway)
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> handler.postDelayed(comeBack, 80)
+        }
+    }
+
+    /** A quick second tap on the page must not press a bar that has just come up. */
+    private fun ready() = android.os.SystemClock.uptimeMillis() - shownAt > 400
+
     private val tick = object : Runnable {
         override fun run() {
             val a = top ?: return
@@ -84,9 +126,26 @@ object MiniBar {
             else -> n.from + " · " + L.t("يعمل الآن", "Playing now")
         }
         pp?.visibility = if (SoundNow.title != null) View.GONE else View.VISIBLE     // short sounds: stop only
-        pp?.text = if (n.on) "❚❚" else "▶\uFE0E"
+        pp?.text = if (n.on) "" else "▶\uFE0E"
+        pp?.foreground = if (n.on) PauseIcon(Color.parseColor("#0B3D2E")) else null
         pp?.contentDescription = if (n.on) L.t("إيقاف مؤقت", "Pause") else L.t("تشغيل", "Play")
         place(a, b)
+        val key = "${n.title.substringBefore(" – ")}|${n.on}"                       // another sound, or paused / playing: show it again
+        if (key != lastKey) { lastKey = key; wake() }
+    }
+
+    /** Two thin lines with a clear space (the letters ❚❚ look like a book on some phones). */
+    private class PauseIcon(color: Int) : android.graphics.drawable.Drawable() {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+        override fun draw(c: android.graphics.Canvas) {
+            val s = bounds.width().toFloat(); val x = bounds.exactCenterX(); val y = bounds.exactCenterY()
+            val w = s * 0.09f; val gap = s * 0.065f; val h = s * 0.17f; val r = s * 0.025f
+            c.drawRoundRect(x - gap - w, y - h, x - gap, y + h, r, r, p)
+            c.drawRoundRect(x + gap, y - h, x + gap + w, y + h, r, r, p)
+        }
+        override fun setAlpha(a: Int) { p.alpha = a }
+        override fun setColorFilter(f: android.graphics.ColorFilter?) { p.colorFilter = f }
+        @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
     }
 
     /** The big radio player of the main screen is in view. */
@@ -123,6 +182,8 @@ object MiniBar {
 
     private fun remove() {
         val b = bar ?: return
+        handler.removeCallbacks(goAway); handler.removeCallbacks(comeBack)
+        b.animate().cancel(); away = false; lastKey = ""
         val root = b.parent as? ViewGroup
         bar = null; title = null; sub = null; pp = null
         if (root != null) {
@@ -167,15 +228,15 @@ object MiniBar {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(bg) }
             isClickable = true
         }
-        val play = circle("▶\uFE0E", gold, Color.parseColor("#0B3D2E")).apply { setOnClickListener { toggle(a) } }
+        val play = circle("▶\uFE0E", gold, Color.parseColor("#0B3D2E")).apply { setOnClickListener { if (ready()) toggle(a) } }
         val x = circle("✕", Color.parseColor("#B3261E"), Color.WHITE).apply {
-            contentDescription = L.t("إيقاف", "Stop"); setOnClickListener { stopAll(a) } }
+            contentDescription = L.t("إيقاف", "Stop"); setOnClickListener { if (ready()) stopAll(a) } }
         fun line(size: Float, c: Int) = TextView(a).apply {
             textSize = size; setTextColor(c); setTypeface(null, Typeface.BOLD); maxLines = 1; gravity = Gravity.CENTER
             ellipsize = android.text.TextUtils.TruncateAt.END }
         val t1 = line(17f, Color.WHITE); val t2 = line(13f, Color.parseColor("#F3D77A"))
         val mid = LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; isClickable = true; setOnClickListener { open(a) }
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; isClickable = true; setOnClickListener { if (ready()) open(a) }
             addView(t1, LinearLayout.LayoutParams(-1, -2)); addView(t2, LinearLayout.LayoutParams(-1, -2)) }
         val b = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL

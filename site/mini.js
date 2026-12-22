@@ -49,7 +49,7 @@
   const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
   const RN = (window.webkit && webkit.messageHandlers && webkit.messageHandlers.recite) ? o => webkit.messageHandlers.recite.postMessage(JSON.stringify(o))
     : window.AqrabRecite ? o => AqrabRecite.cmd(JSON.stringify(o)) : null;
-  let bar = null, st = {key: "", paused: true}, web = null, qOn = false, shown = "";
+  let bar = null, st = {key: "", paused: true}, web = null, qOn = false, shown = "", shown2 = "";
 
   const PLAY = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
   const PAUSE = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg>';
@@ -59,6 +59,7 @@
       const css = document.createElement("style"); css.id = "qminiCss";
       // Thin bar with big buttons: easy to find and to stop, also while driving
       css.textContent = "#qmini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:9999;direction:rtl;width:min(520px,calc(100% - 20px));box-sizing:border-box;padding:8px 10px;border:2px solid #C9A227;border-radius:999px;background:linear-gradient(180deg,#145A41,#0B3D2E);color:#fff;font-family:system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px}"
+        + "#qmini{transition:opacity .22s,transform .22s,visibility 0s}#qmini.away{opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-50%) translateY(60%);transition:opacity .28s,transform .28s,visibility 0s .28s}"
         + "#qmini .t{flex:1;min-width:0;cursor:pointer;text-align:center;padding:4px 0}#qmini .t b{display:block;font:800 17px/1.35 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
         + "#qmini .t small{display:block;margin-top:1px;font:700 13px/1.35 system-ui,sans-serif;color:#F3D77A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
         + "#qmini button{flex:none;width:56px;height:56px;padding:0;margin:0;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}"
@@ -82,7 +83,22 @@
     if (QPAGE) document.body.classList.add("qminiQ"); else { if (document.documentElement.scrollHeight > innerHeight + 4) document.body.style.paddingBottom = "100px"; document.body.classList.add("qmini"); }
     bar.querySelector(".x").setAttribute("aria-label", T2("إيقاف", "Stop"));
   }
-  function unbuild(){ if (bar) { bar.remove(); bar = null; shown = ""; document.body.classList.remove("qmini", "qminiQ"); if (!QPAGE) document.body.style.paddingBottom = ""; } }
+  // ---- The bar floats over the page: it hides after a few seconds and a touch brings it back ----
+  // Not in the mushaf (it goes with its buttons) and not where the page's own bottom buttons sit above it (it covers nothing).
+  const STAY = 4000;
+  let awayT = null, backT = null, shownAt = 0;
+  const floats = () => !QPAGE && !document.querySelector("body>.bottom,body>.bot,#sumBar");
+  function wake(){
+    clearTimeout(awayT); if (!bar) return;
+    if (bar.classList.contains("away")) { bar.classList.remove("away"); shownAt = Date.now(); }
+    if (floats()) awayT = setTimeout(() => { if (bar && !bar.querySelector(":focus-visible")) bar.classList.add("away"); }, STAY);
+  }
+  const ready = () => Date.now() - shownAt > 400;          // a quick second tap on the page must not press it
+  addEventListener("pointerdown", () => clearTimeout(awayT), {capture: true, passive: true});
+  // It comes when the finger is lifted (or starts to scroll), so it never takes that touch
+  ["pointerup", "pointercancel"].forEach(n => addEventListener(n, () => { clearTimeout(backT); backT = setTimeout(wake, 80); }, {capture: true, passive: true}));
+  addEventListener("keydown", () => wake(), {capture: true, passive: true});
+  function unbuild(){ clearTimeout(awayT); if (bar) { bar.remove(); bar = null; shown = shown2 = ""; document.body.classList.remove("qmini", "qminiQ"); if (!QPAGE) document.body.style.paddingBottom = ""; } }
   // What to show: the radio / adhkar first, then the recitation
   function draw(){
     let v = null;
@@ -90,12 +106,14 @@
     if (!v && qOn && !QPAGE) v = qView();
     if (!v) { unbuild(); return; }
     if (!bar) build();
-    bar.querySelector(".pp").onclick = () => { v.toggle(); draw(); };
-    bar.querySelector(".x").onclick = () => { v.stop(); draw(); };
-    bar.querySelector(".t").onclick = () => v.open();
+    bar.querySelector(".pp").onclick = () => { if (!ready()) return; v.toggle(); draw(); };
+    bar.querySelector(".x").onclick = () => { if (!ready()) return; v.stop(); draw(); };
+    bar.querySelector(".t").onclick = () => { if (ready()) v.open(); };
     const k = v.title + "|" + v.sub + "|" + v.paused;
     if (k === shown) return;
     shown = k;
+    const k2 = v.title.replace(/ – .*/, "") + "|" + v.paused;       // another sound, or paused / playing: show it again (not at every ayah)
+    if (k2 !== shown2) { shown2 = k2; wake(); }
     bar.querySelector(".pp").innerHTML = v.paused ? PLAY : PAUSE;
     bar.querySelector(".pp").setAttribute("aria-label", v.paused ? T2("تشغيل", "Play") : T2("إيقاف مؤقت", "Pause"));
     bar.querySelector(".t b").textContent = v.title;
