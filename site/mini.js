@@ -18,8 +18,13 @@
       let lastP = "", dock = null;
       const keep = t => { t = (t || "").trim(); if (!t) return; const q = get("q", []); q.push(t); set("q", q.slice(-400)); };
       const p0 = window.spPartial, f0 = window.spFinal, s0 = window.spState;
-      window.spPartial = t => { lastP = t; if (p0) try { p0(t); } catch(_){} };
-      window.spFinal = t => { keep(t || lastP); lastP = ""; if (f0) try { f0(t); } catch(_){} };
+      // After a pause the iPhone may start the text again from zero: keep the old text first (same rule as /baqiyat/)
+      let lastAt = 0, parts = [];
+      const wn = s => (s || "").trim().split(/\s+/).filter(Boolean).length;
+      window.spPartial = t => { if (wn(t) && t !== lastP) { if (wn(lastP) > 1 && wn(t) * 2 <= wn(lastP) && Date.now() - lastAt >= 700) parts.push(lastP); lastAt = Date.now(); lastP = t; } if (p0) try { p0(t); } catch(_){} };
+      window.spFinal = t => { const pw = wn(parts.join(" "));
+        if (!(pw && t && wn(t) - wn(lastP) >= Math.max(2, pw * .8))) parts.forEach(keep);   // else the final text has them too
+        parts = []; keep(wn(t) < wn(lastP) ? lastP : t); lastP = ""; if (f0) try { f0(t); } catch(_){} };
       window.spState = s => { if (s === "stopped" || s === "denied" || s === "none") { set("live", false); if (dock) dock.remove(); } if (s0) try { s0(s); } catch(_){} };
       const css = document.createElement("style");
       css.textContent = "#bqmic{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:10000;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 13px system-ui,sans-serif;color:#fff}"
