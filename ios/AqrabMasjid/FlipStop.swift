@@ -8,6 +8,7 @@ final class FlipStop: NSObject, AVAudioPlayerDelegate {
     private let motion = CMMotionManager()
     private var player: AVAudioPlayer?
     private var wasUp = false
+    var isOn: Bool { player != nil }
 
     /// Plays the alert sound; false if the file is missing (then iOS plays it as usual).
     func play(_ name: String) -> Bool {

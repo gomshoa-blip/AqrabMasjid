@@ -4,15 +4,28 @@ import Network
 import UIKit
 
 /// CarPlay (Audio category): three tabs that always stay on the car screen — radio, adhkar, nearest mosque.
-/// A tap plays a station on the same screen; the first row says what happens (starting, playing = stop, failed + reason). Same stations and links as the site (RADIOS in site/index.html).
+/// A tap plays a station on the same screen; the first row of every tab names any sound of the app and plays / stops it. Same stations and links as the site (RADIOS in site/index.html).
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPTabBarTemplateDelegate {
     private var ui: CPInterfaceController?
     private weak var carScene: CPTemplateApplicationScene?
     private var radioTab: CPListTemplate?
     private var adhkarTab: CPListTemplate?
     private var mosqueTab: CPListTemplate?
-    private var playing: Int?
-    private var state: RadioBridge.CarState = .stopped
+    private var state: RadioBridge.CarState { RadioBridge.shared.carState }
+    /// The row of the station in the player now (also when the phone or the riding dua started it)
+    private var station: Int? {
+        let on = Set(RadioBridge.shared.nowURLs.map(\.absoluteString))
+        return stations.firstIndex { !on.isDisjoint(with: $0.urls) }
+    }
+    private var pageSound: String?                // a sound of the phone page plays (its name, may be empty)
+    private var shown: Now?                       // what the first row says now
+    private lazy var tops: [CPListItem] = (0..<3).map { _ in
+        let it = CPListItem(text: "", detailText: "")
+        it.handler = { [weak self] _, done in self?.tapTop(); done() }
+        return it
+    }
+    private var mosqueList: [CPListSection] = []
+    private var pulse: Timer?
     private var rows: [Int: CPListItem] = [:]       // one row per station, kept (not made again on every change)
     private var finding: Task<Void, Never>?
     private var foundAt = Date.distantPast
@@ -57,9 +70,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             DispatchQueue.main.async { self?.online = on }
         }
         net.start(queue: .global(qos: .utility))
+        setTop(now())
         let radio = tab(arabic ? "الإذاعات" : "Radio", "radio", sections(recordings: false))
         let adhkar = tab(arabic ? "الأذكار" : "Adhkar", "book", sections(recordings: true))
-        let mosque = tab(arabic ? "أقرب مسجد" : "Nearest mosque", "map", [note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")])
+        let mosque = tab(arabic ? "أقرب مسجد" : "Nearest mosque", "map", withTop(2, [note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")]))
         radioTab = radio; adhkarTab = adhkar; mosqueTab = mosque
         setupNowPlaying()
         let bar = CPTabBarTemplate(templates: [radio, adhkar, mosque])
@@ -67,6 +81,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         self.bar = bar
         controller.setRootTemplate(bar, animated: false, completion: nil)
         findMosques()
+        pulse = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.look() }
         // The list updates by itself: every 45 s, if the car moved 700 m or more, look again
         watch = Timer.scheduledTimer(withTimeInterval: 45, repeats: true) { [weak self] _ in self?.checkMoved() }
     }
@@ -93,13 +108,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         RadioBridge.shared.onState = { [weak self] st in
             DispatchQueue.main.async {
                 #if DEBUG
-                print("CAR \(self?.playing ?? -1) \(st)")
+                print("CAR \(self?.station ?? -1) \(st)")
                 #endif
-                self?.state = st
-                if st == .stopped { self?.playing = nil }
                 self?.refresh()
             }
         }
+        ReciteBridge.shared.onChange = { [weak self] in DispatchQueue.main.async { self?.refresh() } }
     }
 
     #if DEBUG
@@ -108,11 +122,21 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         listen()
         for i in stations.indices {
             play(i)
-            for _ in 0..<50 { try? await Task.sleep(nanoseconds: 500_000_000); if state == .live || playing == nil { break }; if case .failed = state { break } }
+            for _ in 0..<50 { try? await Task.sleep(nanoseconds: 500_000_000); if state == .live || state == .stopped { break }; if case .failed = state { break } }
             print("CARTEST \(i) \(stations[i].en): \(state)")
             RadioBridge.shared.stopCar()
             try? await Task.sleep(nanoseconds: 500_000_000)
         }
+        // Riding dua: the first row must name it, stop it, then offer play again
+        CarDua.shared.play(withAdhkar: false)
+        for _ in 0..<40 { try? await Task.sleep(nanoseconds: 250_000_000); if state != .connecting { break } }
+        print("CARTEST dua row: \(now()?.text ?? "-") | \(now()?.detail ?? "-")")
+        tapTop()
+        print("CARTEST dua after tap: \(state) | \(now()?.text ?? "-")")
+        tapTop()
+        for _ in 0..<40 { try? await Task.sleep(nanoseconds: 250_000_000); if state != .connecting { break } }
+        print("CARTEST dua again: \(state)")
+        stopAll()
         let list = await CarMosques.near(lat: 24.7136, lng: 46.6753, arabic: true)
         print("CARTEST mosques \(list.count): " + list.map { "\($0.name) \(String(format: "%.2f", $0.distKm))" }.joined(separator: " | "))
         print("CARTEST done")
@@ -139,7 +163,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func stopAndBack() {
-        RadioBridge.shared.stopCar()
+        stopAll()
+        refresh()
         backToLists()
     }
 
@@ -150,6 +175,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didDisconnectInterfaceController controller: CPInterfaceController) {
         RadioBridge.shared.onState = nil
+        ReciteBridge.shared.onChange = nil
+        pulse?.invalidate(); pulse = nil
         finding?.cancel(); finding = nil
         net.cancel()
         watch?.invalidate(); watch = nil
@@ -157,33 +184,84 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func sections(recordings: Bool) -> [CPListSection] {
-        let list = section(recordings: recordings)
-        guard let top = statusRow() else { return [list] }
-        return [CPListSection(items: [top]), list]
+        withTop(recordings ? 1 : 0, [section(recordings: recordings)])
     }
 
-    /// First row: starting / playing (one tap stops) / no sound (one tap tries again, with a short reason code).
-    private func statusRow() -> CPListItem? {
-        guard let i = playing else { return nil }
-        let name = arabic ? stations[i].ar : stations[i].en
-        let item: CPListItem
-        switch state {
-        case .stopped: return nil
-        case .connecting:
-            item = CPListItem(text: arabic ? "جارٍ التشغيل…" : "Starting…", detailText: name, image: CarTile.image(symbol: "hourglass", gold: true))
-            item.handler = { _, done in RadioBridge.shared.stopCar(); done() }
-        case .live:
-            item = CPListItem(text: arabic ? "إيقاف الصوت" : "Stop", detailText: name, image: CarTile.image(symbol: "stop.fill", gold: true))
-            item.handler = { _, done in RadioBridge.shared.stopCar(); done() }
-        case .failed(let code):
+    // MARK: First row on every tab: what plays, and play / stop
+
+    private struct Now: Equatable { let text: String; let detail: String; let symbol: String }
+
+    /// Any sound of the app: the car's or the phone's radio, adhkar, riding dua, the Quran, a saved recording, an alert, the phone page.
+    private func now() -> Now? {
+        let r = RadioBridge.shared, q = ReciteBridge.shared
+        let stop = arabic ? "إيقاف الصوت" : "Stop", go = arabic ? "تشغيل" : "Play"
+        func from(_ ar: String, _ en: String, _ name: String) -> String { (arabic ? ar : en) + (name.isEmpty ? "" : ": " + name) }
+        let i = station
+        let name = i.map { arabic ? stations[$0].ar : stations[$0].en } ?? r.nowTitle
+        let radio = i.map { stations[$0].recording } == true ? from("الأذكار", "Adhkar", name) : from("الإذاعات", "Radio", name)
+        let quran = from("القرآن", "Quran", q.nowTitle)
+        if state == .connecting { return Now(text: arabic ? "جارٍ التشغيل… اضغط للإيقاف" : "Starting… tap to stop", detail: radio, symbol: "hourglass") }
+        if state == .live { return Now(text: stop, detail: radio, symbol: "stop.fill") }
+        if q.isRunning { return Now(text: stop, detail: quran, symbol: "stop.fill") }
+        if r.clipOn { return Now(text: stop, detail: from("تسجيل محفوظ في الجوال", "Saved recording on the phone", ""), symbol: "stop.fill") }
+        if FlipStop.shared.isOn { return Now(text: stop, detail: from("صوت التنبيه", "Alert sound", ""), symbol: "stop.fill") }
+        if let pageSound { return Now(text: stop, detail: from("من شاشة الجوال", "From the phone screen", pageSound), symbol: "stop.fill") }
+        if case .failed(let code) = state {
             // NSURLError -1009 / -1020: no internet or no mobile data
             let cut = code.contains("-1009") || code.contains("-1020")
-            item = CPListItem(text: cut ? (arabic ? "لا يوجد إنترنت" : "No internet") : (arabic ? "لم يعمل الصوت" : "No sound"),
-                              detailText: (arabic ? "اضغط للمحاولة مرة أخرى" : "Tap to try again") + (cut ? "" : " (\(code))"),
-                              image: CarTile.image(symbol: cut ? "wifi.slash" : "exclamationmark.triangle.fill", gold: true))
-            item.handler = { [weak self] _, done in self?.play(i); done() }
+            return Now(text: cut ? (arabic ? "لا يوجد إنترنت" : "No internet") : (arabic ? "لم يعمل الصوت" : "No sound"),
+                       detail: (arabic ? "اضغط للمحاولة مرة أخرى" : "Tap to try again") + (cut ? "" : " (\(code))"),
+                       symbol: cut ? "wifi.slash" : "exclamationmark.triangle.fill")
         }
-        return item
+        if q.isOn { return Now(text: go, detail: quran, symbol: "play.fill") }
+        if r.canPlayAgain { return Now(text: go, detail: radio, symbol: "play.fill") }
+        return nil
+    }
+
+    /// Stop whatever plays. False = nothing was playing.
+    @discardableResult
+    private func stopAll() -> Bool {
+        let r = RadioBridge.shared, q = ReciteBridge.shared
+        var did = false
+        if r.isPlaying { r.stopCar(); did = true }
+        if q.isRunning { q.toggle(); did = true }          // the Quran keeps its place
+        if r.clipOn { r.quiet(); did = true }
+        if FlipStop.shared.isOn { FlipStop.shared.stop(); did = true }
+        if pageSound != nil { r.webView?.pauseAllMediaPlayback(completionHandler: nil); pageSound = nil; did = true }
+        return did
+    }
+
+    private func tapTop() {
+        if !stopAll() {
+            if case .failed = state { RadioBridge.shared.again() }
+            else if ReciteBridge.shared.isOn { ReciteBridge.shared.toggle() }
+            else if RadioBridge.shared.canPlayAgain { RadioBridge.shared.again() }
+        }
+        refresh()
+    }
+
+    /// The first row of tab n (each tab has its own), then the tab's rows.
+    private func withTop(_ n: Int, _ list: [CPListSection]) -> [CPListSection] {
+        guard shown != nil else { return list }
+        return [CPListSection(items: [tops[n]])] + list
+    }
+
+    private func setMosques(_ list: [CPListSection]) {
+        mosqueList = list
+        mosqueTab?.updateSections(withTop(2, list))
+    }
+
+    /// Sounds that do not tell us when they start or end (phone page, alert, saved recording): look every 2 s.
+    private func look() {
+        guard let web = RadioBridge.shared.webView else { pageSound = nil; refresh(); return }
+        web.requestMediaPlaybackState { [weak self] st in
+            guard st == .playing else { self?.pageSound = nil; self?.refresh(); return }
+            let js = "(function(){var a=document.getElementById('dkAudio'),t=document.getElementById('dkTitle');return a&&!a.paused&&t?t.textContent:''})()"
+            web.evaluateJavaScript(js) { v, _ in
+                self?.pageSound = v as? String ?? ""
+                self?.refresh()
+            }
+        }
     }
 
     private func section(recordings: Bool) -> CPListSection {
@@ -197,22 +275,34 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 rows[i] = it
                 return it
             }()
-            item.isPlaying = playing == i && state == .live
+            item.isPlaying = station == i && state == .live
             return item
         }
         return CPListSection(items: items)
     }
 
+    private func setTop(_ n: Now?) {
+        guard let n, n != shown else { shown = n; return }
+        if n.symbol != shown?.symbol { let img = CarTile.image(symbol: n.symbol, gold: true); tops.forEach { $0.setImage(img) } }
+        tops.forEach { $0.setText(n.text); $0.setDetailText(n.detail) }
+        shown = n
+    }
+
+    /// Change the words in place; make the lists again only when the first row comes or goes (the driver's place in the list stays).
     private func refresh() {
+        let had = shown != nil
+        setTop(now())
+        let i = station
+        for (n, it) in rows { let on = n == i && state == .live; if it.isPlaying != on { it.isPlaying = on } }
+        guard had != (shown != nil) else { return }
         radioTab?.updateSections(sections(recordings: false))
         adhkarTab?.updateSections(sections(recordings: true))
+        mosqueTab?.updateSections(withTop(2, mosqueList))
     }
 
     private func play(_ i: Int) {
         let s = stations[i]
         Ga.ev("car_radio", "\(i)", "play")
-        playing = i
-        state = .connecting
         RadioBridge.shared.playCar(urls: s.urls.compactMap { URL(string: $0) },
                                    title: arabic ? s.ar : s.en,
                                    artist: arabic ? "أقرب مسجد" : "Aqrab Masjid",
@@ -234,7 +324,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         finding?.cancel()
         Ga.ev("car", "mosques", "find")
         foundAt = Date()
-        mosqueTab?.updateSections([note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")])
+        setMosques([note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")])
         finding = Task { [weak self] in
             let here: (lat: Double, lng: Double)?
             if let quick = OneShotLocation.fresh(CLLocationManager().location, maxAge: 30) { here = quick }
@@ -243,7 +333,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             let again: () -> Void = { [weak self] in self?.findMosques() }
             guard let here else {
                 self.finding = nil
-                self.mosqueTab?.updateSections([self.note(self.arabic ? "لم نعرف موقعك – اضغط للمحاولة" : "Your place is not known – tap to try again",
+                self.setMosques([self.note(self.arabic ? "لم نعرف موقعك – اضغط للمحاولة" : "Your place is not known – tap to try again",
                     self.arabic ? "اسمح للتطبيق بالموقع من إعدادات الجوال" : "Allow location for the app in the phone settings", tap: again)])
                 return
             }
@@ -259,7 +349,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                     return
                 }
                 self.finding = nil
-                self.mosqueTab?.updateSections([self.note(self.arabic ? "لم نجد مساجد الآن – اضغط للمحاولة" : "No mosques found now – tap to try again",
+                self.setMosques([self.note(self.arabic ? "لم نجد مساجد الآن – اضغط للمحاولة" : "No mosques found now – tap to try again",
                     (self.arabic ? "قد تكون الشبكة ضعيفة في هذا المكان" : "The signal may be weak here") + " · " + CarMosques.lastReason, tap: again)])
                 return
             }
@@ -278,7 +368,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                                      detailText: (self.arabic ? "تتحدث تلقائيًا عند التحرك – آخر تحديث " : "Updates by itself as you move – last ") + time,
                                      image: CarTile.image(symbol: "arrow.clockwise", gold: true))
             refresh.handler = { _, done in again(); done() }
-            self.mosqueTab?.updateSections([
+            self.setMosques([
                 CPListSection(items: [refresh]),
                 CPListSection(items: [items[0]], header: self.arabic ? "الأقرب إليك" : "Nearest to you", sectionIndexTitle: nil),
                 CPListSection(items: Array(items.dropFirst()), header: self.arabic ? "مساجد أخرى" : "More mosques", sectionIndexTitle: nil)])
