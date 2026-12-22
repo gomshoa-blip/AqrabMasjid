@@ -1,14 +1,8 @@
 [
  {
-  "id": "haramain1",
-  "ar": "أذان الحرمين (تسجيل 1)",
-  "en": "Haramain adhan (recording 1)",
-  "url": "https://archive.org/download/LiveRecordingsFromMakkahAndMadinah/JumuahAthan.mp3"
- },
- {
-  "id": "haramain2",
-  "ar": "أذان الحرمين (تسجيل 2)",
-  "en": "Haramain adhan (recording 2)",
-  "url": "https://archive.org/download/LiveRecordingsFromMakkahAndMadinah/JumuahAthan1.mp3"
+  "id": "haramain",
+  "ar": "أذان الحرمين",
+  "en": "Haramain adhan",
+  "url": "haramain.mp3"
  }
 ]
