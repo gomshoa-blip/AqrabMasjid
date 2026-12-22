@@ -29,6 +29,8 @@ import com.aqrabmasjid.app.Mosque
 import com.aqrabmasjid.app.MosqueRepo
 import com.aqrabmasjid.app.GooglePlaces
 import com.aqrabmasjid.app.R
+import com.aqrabmasjid.app.RouteInfo
+import com.aqrabmasjid.app.RouteTimes
 
 /**
  * Main car screen (POI): nearest mosques as a list only. Tap one to open it in Google Maps.
@@ -39,6 +41,7 @@ import com.aqrabmasjid.app.R
 class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = false) : Screen(carContext) {
 
     private var mosques: List<Mosque>? = null
+    private var routes: Map<Pair<Double, Double>, RouteInfo> = emptyMap()   // driving time of each mosque in the list
     private var error: String? = null
     private var loading = true
     private var refreshesLeft = 2
@@ -113,13 +116,20 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
                     return@nearby
                 }
                 retried = false
-                CarNames.addStreets(carContext, list.orEmpty()) { named ->
+                // Fastest drive first, not the shortest straight line (a mosque across the highway can be 5 km away)
+                RouteTimes.sortForCar(loc.first, loc.second, LocationHelper.heading(), list.orEmpty()) { ranked ->
+                if (id != loadId) return@sortForCar
+                CarNames.addStreets(carContext, ranked.map { it.first }) { named ->
                     if (id != loadId) return@addStreets
                     loading = false
-                    if (named.isNotEmpty() || mosques == null) mosques = named   // keep the old list if this try found nothing
+                    if (named.isNotEmpty() || mosques == null) {   // keep the old list if this try found nothing
+                        mosques = named
+                        routes = ranked.mapNotNull { (m, r) -> r?.let { (m.lat to m.lng) to it } }.toMap()
+                    }
                     if (list != null) lastAt = loc
                     error = if (list == null) L.t("لم نجد المساجد الآن، قد تكون الشبكة ضعيفة – اضغط تحديث", "Could not get mosques now, the signal may be weak – tap refresh") else null
                     invalidate()
+                }
                 }
             }
         }
@@ -171,12 +181,19 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
 
     /** DistanceSpan: the car shows the distance in its own units. */
     private fun distanceText(mo: Mosque): CharSequence {
-        val extra = mo.extras().let { if (it.isEmpty()) "" else " · $it" }
-        val km = mo.distKm.takeIf { it.isFinite() && it >= 0 } ?: 0.0
+        val r = routes[mo.lat to mo.lng]
+        val time = r?.minutes?.let { L.t("$it ${if (it in 3..10) "دقائق" else "دقيقة"} · ", "$it min · ") } ?: ""
+        val side = when (r?.ahead) {
+            true -> " · " + L.t("أمامك", "Ahead")
+            false -> " · " + L.t("خلفك", "Behind")
+            null -> ""
+        }
+        val extra = side + mo.extras().let { if (it.isEmpty()) "" else " · $it" }
+        val km = (r?.roadKm ?: mo.distKm).takeIf { it.isFinite() && it >= 0 } ?: 0.0
         val dist = if (km < 0.995) Distance.create(Math.round(km * 100) * 10.0, Distance.UNIT_METERS)  // 600 m, not 599.5 m
                    else Distance.create(km, Distance.UNIT_KILOMETERS)
-        val text = SpannableString(" $extra")
-        text.setSpan(DistanceSpan.create(dist), 0, 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+        val text = SpannableString("$time $extra")
+        text.setSpan(DistanceSpan.create(dist), time.length, time.length + 1, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
         return text
     }
 

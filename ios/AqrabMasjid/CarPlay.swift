@@ -114,6 +114,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             try? await Task.sleep(nanoseconds: 500_000_000)
         }
         let list = await CarMosques.near(lat: 24.7136, lng: 46.6753, arabic: true)
+        for h in [nil, 0.0, 180.0] as [Double?] {
+            let s = await CarMosques.byDriving(lat: 24.7136, lng: 46.6753, heading: h, list)
+            print("CARTEST drive \(h.map { "\($0)" } ?? "-"): " + s.map { "\($0.m.name) \($0.min ?? -1)min \(String(format: "%.1f", $0.km ?? -1))km line \(String(format: "%.2f", $0.m.distKm)) \($0.ahead.map { $0 ? "A" : "B" } ?? "-")" }.joined(separator: " | "))
+        }
         print("CARTEST mosques \(list.count): " + list.map { "\($0.name) \(String(format: "%.2f", $0.distKm))" }.joined(separator: " | "))
         print("CARTEST done")
     }
@@ -263,11 +267,19 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                     (self.arabic ? "قد تكون الشبكة ضعيفة في هذا المكان" : "The signal may be weak here") + " · " + CarMosques.lastReason, tap: again)])
                 return
             }
+            let stops = await CarMosques.byDriving(lat: here.lat, lng: here.lng,
+                                                   heading: CarMosques.heading(CLLocationManager().location), list)
+            guard !Task.isCancelled else { return }
             self.retried = false
             self.finding = nil
             self.foundHere = CLLocation(latitude: here.lat, longitude: here.lng)
-            let items = list.enumerated().map { n, m -> CPListItem in
-                let far = self.arabic ? MosqueRepo.fmtDistance(m.distKm) : (m.distKm < 1 ? "\(Int(m.distKm * 1000)) m" : String(format: "%.1f km", m.distKm))
+            let items = stops.prefix(8).enumerated().map { n, s -> CPListItem in
+                let m = s.m, km = s.km ?? m.distKm
+                var parts: [String] = []
+                if let t = s.min { parts.append(self.arabic ? Nearest.mins(t) : "\(t) min") }
+                parts.append(self.arabic ? MosqueRepo.fmtDistance(km) : (km < 1 ? "\(Int(km * 1000)) m" : String(format: "%.1f km", km)))
+                if let a = s.ahead { parts.append(self.arabic ? (a ? "أمامك" : "خلفك") : (a ? "Ahead" : "Behind")) }
+                let far = parts.joined(separator: " · ")
                 let item = CPListItem(text: m.name, detailText: m.near ? (self.arabic ? "أنت قريب من المسجد" : "You are near the mosque") : far,
                                       image: n == 0 ? CarTile.image(symbol: "mappin.and.ellipse", gold: true) : CarTile.image(symbol: "", letters: "\(n + 1)"))
                 item.handler = { [weak self] _, done in self?.drive(to: m); done() }

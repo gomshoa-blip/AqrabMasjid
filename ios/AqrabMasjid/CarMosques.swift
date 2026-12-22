@@ -6,6 +6,46 @@ enum CarMosques {
     /// Short reason code of the last empty search, shown to the driver to help us fix it (e.g. "A4 O0").
     static var lastReason = ""
 
+    /// A mosque with its driving time. ahead: nil when the car is not moving or the direction is not known.
+    struct Stop { let m: Mosque; let min: Int?; let km: Double?; let ahead: Bool? }
+
+    // Last driving direction, kept 10 minutes so it still works at a red light
+    private static var lastHeading: (deg: Double, at: Date)?
+    static func heading(_ l: CLLocation?) -> Double? {
+        if let l, -l.timestamp.timeIntervalSinceNow < 120, l.speed >= 3, l.course >= 0 { lastHeading = (l.course, l.timestamp) }
+        guard let h = lastHeading, -h.at.timeIntervalSinceNow < 600 else { return nil }
+        return h.deg
+    }
+
+    /// Fastest drive first, not the shortest straight line (a mosque across the highway can be a 5 km drive).
+    /// While driving, mosques ahead come before mosques behind. No internet: straight distance, as before.
+    static func byDriving(lat: Double, lng: Double, heading: Double?, _ list: [Mosque]) async -> [Stop] {
+        let top = Array(list.prefix(10))
+        let r = await Nearest.drive(lat: lat, lng: lng, to: top, heading: heading, timeout: 5)
+        return rank(lat: lat, lng: lng, heading: heading, top, r)
+    }
+
+    static func rank(lat: Double, lng: Double, heading: Double?, _ top: [Mosque], _ r: [(min: Int, km: Double)?]) -> [Stop] {
+        guard r.contains(where: { $0 != nil }) else { return top.map { Stop(m: $0, min: nil, km: nil, ahead: nil) } }
+        let stops = top.indices.map { i in
+            Stop(m: top[i], min: r[i]?.min, km: r[i]?.km, ahead: heading.map { isAhead(lat, lng, top[i].lat, top[i].lng, $0) })
+        }
+        return stops.sorted { a, b in
+            if a.m.near != b.m.near { return a.m.near }          // you are at this mosque
+            let ba = a.ahead == false, bb = b.ahead == false
+            if ba != bb { return bb }
+            let ma = a.min ?? Int.max, mb = b.min ?? Int.max
+            return ma != mb ? ma < mb : (a.km ?? a.m.distKm) < (b.km ?? b.m.distKm)
+        }
+    }
+
+    private static func isAhead(_ lat: Double, _ lng: Double, _ lat2: Double, _ lng2: Double, _ heading: Double) -> Bool {
+        let p1 = lat * .pi / 180, p2 = lat2 * .pi / 180, dl = (lng2 - lng) * .pi / 180
+        let b = atan2(sin(dl) * cos(p2), cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(dl)) * 180 / .pi
+        let d = abs((b + 360).truncatingRemainder(dividingBy: 360) - heading)
+        return min(d, 360 - d) <= 90
+    }
+
     static func near(lat: Double, lng: Double, arabic _: Bool) async -> [Mosque] {
         async let repo = repoList(lat: lat, lng: lng)
         // Apple gives about 25 places per search, the famous ones first: ask a few ways, near and far, to get the small mosques too.
@@ -21,7 +61,7 @@ enum CarMosques {
         for m in (apple + fromRepo).sorted(by: { named($0) && !named($1) }) where !out.contains(where: {
             MosqueRepo.distanceKm($0.lat, $0.lng, m.lat, m.lng) < 0.08
         }) { out.append(m) }
-        let list = Array(out.sorted { $0.distKm < $1.distKm }.prefix(8))
+        let list = Array(out.sorted { $0.distKm < $1.distKm }.prefix(10))
         if !list.isEmpty { save(list); return list }
         lastReason = "A\(appleFails) O\(fromRepo.isEmpty ? 0 : 1)"
         return saved(lat: lat, lng: lng)
