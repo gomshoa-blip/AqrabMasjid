@@ -38,7 +38,7 @@ object RouteTimes {
     fun rank(top: List<Mosque>, info: List<RouteInfo>): List<Pair<Mosque, RouteInfo?>> {
         if (info.none { it.minutes != null }) return top.map { it to null }
         return top.zip(info).sortedWith(
-            compareBy<Pair<Mosque, RouteInfo>> { !it.first.near }          // you are at this mosque
+            compareBy<Pair<Mosque, RouteInfo>> { !(it.first.near && it.second.ahead != false) }   // you are at this mosque (not just passed it)
                 .thenBy { it.second.ahead == false }
                 .thenBy { it.second.minutes ?: Int.MAX_VALUE }
                 .thenBy { it.second.roadKm ?: it.first.distKm })

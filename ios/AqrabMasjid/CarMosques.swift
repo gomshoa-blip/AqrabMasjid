@@ -31,7 +31,8 @@ enum CarMosques {
             Stop(m: top[i], min: r[i]?.min, km: r[i]?.km, ahead: heading.map { isAhead(lat, lng, top[i].lat, top[i].lng, $0) })
         }
         return stops.sorted { a, b in
-            if a.m.near != b.m.near { return a.m.near }          // you are at this mosque
+            let na = a.m.near && a.ahead != false, nb = b.m.near && b.ahead != false
+            if na != nb { return na }          // you are at this mosque (not just passed it)
             let ba = a.ahead == false, bb = b.ahead == false
             if ba != bb { return bb }
             let ma = a.min ?? Int.max, mb = b.min ?? Int.max
