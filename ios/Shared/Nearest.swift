@@ -66,14 +66,19 @@ enum Nearest {
     }
 
     /// Driving minutes and road km to each mosque (free OSRM road map). Nil items when not known.
-    static func drive(lat: Double, lng: Double, to list: [Mosque]) async -> [(min: Int, km: Double)?] {
+    static func drive(lat: Double, lng: Double, to list: [Mosque], heading: Double? = nil, timeout: Double = 9) async -> [(min: Int, km: Double)?] {
         let none = [(min: Int, km: Double)?](repeating: nil, count: list.count)
         let pts = ([(lat, lng)] + list.map { ($0.lat, $0.lng) }).map { "\($0.1),\($0.0)" }.joined(separator: ";")
-        guard let url = URL(string: "https://router.project-osrm.org/table/v1/driving/\(pts)?sources=0&annotations=duration,distance") else { return none }
-        var req = URLRequest(url: url, timeoutInterval: 9)
+        // Start on the side of the road we are driving on, so the U-turn is counted
+        let side = heading.map { "&bearings=\(Int($0.rounded()) % 360),60" + String(repeating: ";", count: list.count) } ?? ""
+        guard let url = URL(string: "https://router.project-osrm.org/table/v1/driving/\(pts)?sources=0&annotations=duration,distance\(side)") else { return none }
+        var req = URLRequest(url: url, timeoutInterval: timeout)
         req.setValue("AqrabMasjid-iOS/1.1", forHTTPHeaderField: "User-Agent")
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
-              (resp as? HTTPURLResponse)?.statusCode == 200,
+        guard let (data, resp) = try? await URLSession.shared.data(for: req) else { return none }
+        let code = (resp as? HTTPURLResponse)?.statusCode
+        // No road in that direction here (parking, GPS error): ask again without the direction
+        if code == 400, heading != nil { return await drive(lat: lat, lng: lng, to: list, timeout: timeout) }
+        guard code == 200,
               let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               j["code"] as? String == "Ok",
               let du = (j["durations"] as? [[Any]])?.first,
