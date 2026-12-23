@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Emulator test only: lets the test read our web pages -->
+        <provider android:name=".TestWebDebug" android:authorities="${applicationId}.testwebdebug" android:exported="false" />
+    </application>
+</manifest>
