@@ -97,7 +97,7 @@ struct SiteShell: View {
         .onAppear { startNative() }
         .onChange(of: phase) { p in
             if p == .active { model.cameBack(); startNative(); model.runQuickAction() }
-            else { model.syncMenuLang(); if p == .background { model.wentAway() } }
+            else { RatePrompt.closed(); model.syncMenuLang(); if p == .background { model.wentAway() } }
         }
         .onChange(of: lm.location) { _ in Task { await Alerts.reschedule(nearest: nil) } }
     }
@@ -106,6 +106,8 @@ struct SiteShell: View {
     private func startNative() {
         lm.refresh()
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "lastOpen")   // for the day-5 "we miss you" reminder
+        // Apple's rating window: main screen only, and not while the phone is moving fast (driving)
+        RatePrompt.opened { model.onMainScreen && going == nil && goMsg == nil && (lm.location?.speed ?? 0) < 3 }
         Task {
             if Prefs.alertsOn { _ = await Alerts.requestPermission() }
             await Alerts.reschedule(nearest: nil)
@@ -225,6 +227,10 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         // Wait until the page is set up (up to 10 s), then go to the top and do the action.
         let js = "(function(){var n=0;(function go(){try{if(document.readyState==='complete'){window.scrollTo(0,0);if((function(){\(step)return true})()!==false)return}}catch(e){}if(++n<40)setTimeout(go,250)})()})()"
         webView.evaluateJavaScript(js)
+    }
+
+    var onMainScreen: Bool {
+        !failed && !webView.isLoading && webView.url?.host == siteURL.host && (webView.url?.path ?? "/").count <= 1
     }
 
     /// Back after a long time away: load the newest main screen (only on the main screen,
