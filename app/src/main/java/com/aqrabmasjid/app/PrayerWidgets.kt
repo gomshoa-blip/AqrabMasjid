@@ -194,7 +194,7 @@ object PrayerWidgets {
     fun nextViews(c: Context): RemoteViews {
         val v = RemoteViews(c.packageName, R.layout.widget_next)
         v.setInt(R.id.wRoot, "setBackgroundResource", WidgetLook.bg(c))
-        paint(v, c, main = intArrayOf(R.id.wName, R.id.wAdhan))
+        paint(v, c, main = intArrayOf(R.id.wTop, R.id.wName, R.id.wAdhan))
         size(v, c, R.id.wChrono, 26f)
         v.setOnClickPendingIntent(R.id.wPrayer, openApp(c))
         v.setOnClickPendingIntent(R.id.wGo, openMosques(c))
@@ -224,7 +224,8 @@ object PrayerWidgets {
         // After the iqama: «أقيمت الصلاة» for 10 minutes, then the next prayer.
         val pal = WidgetLook.pal(c)
         val toIqama = n.countTo != null && n.countTo == n.iqama && n.adhan <= System.currentTimeMillis()
-        val color = if (toIqama) 0xFFFF8A80.toInt() else 0xFFFFFFFF.toInt()   // white on green; light red for iqama
+        // Green look: white, light red for iqama. White look: dark text, dark red (white was not readable, 23 Dec 2026)
+        val color = if (!toIqama) pal.main else if (WidgetLook.dark(c)) 0xFFFF8A80.toInt() else 0xFFC62828.toInt()
         v.setTextColor(R.id.wLeftLabel, color)
         v.setTextColor(R.id.wChrono, color)
         v.setTextViewText(R.id.wLeftLabel, if (n.countTo != null) n.countLabel else n.label)
