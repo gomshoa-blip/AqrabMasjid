@@ -1,0 +1,42 @@
+name: Widget pictures (test)
+on: {push: {branches: [claude-widget-test]}}
+permissions: {contents: write}
+jobs:
+  shots:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - working-directory: ios/shots
+        run: |
+          cp -R ../AqrabWidget W; rm -f W/*.xcprivacy W/*.plist W/*.entitlements
+          sed -i '' -e 's/^@main$//' -e 's/iOSApplicationExtension/iOS/' W/*.swift
+          xcodegen generate
+          set +e
+          xcodebuild -project Shots.xcodeproj -scheme Shots -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath b CODE_SIGNING_ALLOWED=NO build > log 2>&1; c=$?
+          grep -E "error:|BUILD" log | sort -u | head -40; [ $c -eq 0 ] || exit 1
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-7] \(" | head -n1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b
+          xcrun simctl install $ID b/Build/Products/Debug-iphonesimulator/Shots.app
+          D=$(xcrun simctl get_app_container $ID com.shots.app data)/Documents
+          mkdir -p ../../shots
+          go() { rm -f "$D/done"; xcrun simctl terminate $ID com.shots.app 2>/dev/null
+            SIMCTL_CHILD_TZ=Asia/Riyadh SIMCTL_CHILD_SHOT=$1 SIMCTL_CHILD_AT="$2" xcrun simctl launch $ID com.shots.app
+            for i in $(seq 40); do sleep 1; [ -f "$D/done" ] && break; done; }
+          go logic ""
+          START=$(date +%s); SECONDS=0; sudo systemsetup -setusingnetworktime off
+          at() { sudo env TZ=Asia/Riyadh date $2; go $1 "$3"; }
+          at i0005 122300052026 "2026-12-23 00:05"
+          at i0613 122306132026 "2026-12-23 06:13"
+          at i1200 122312002026 "2026-12-23 12:00"
+          at i1255 122312552026 "2026-12-23 12:55"
+          at i1749 122317492026 "2026-12-23 17:49"
+          at i1753 122317532026 "2026-12-23 17:53"
+          at i1913 122319132026 "2026-12-23 19:13"
+          at ifri 122511552026 "2026-12-25 11:55"
+          sudo date -u $(date -u -r $((START+SECONDS)) +%m%d%H%M%Y.%S)
+          cp "$D"/*.png "$D"/*.txt ../../shots/; ls -la ../../shots; cat ../../shots/logic.txt
+      - run: |
+          cd shots && git init -q -b claude-shots-ios && git add -A && git -c user.name=x -c user.email=x@x commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude-shots-ios
