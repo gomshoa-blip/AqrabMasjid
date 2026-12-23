@@ -70,6 +70,9 @@ jobs:
           echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
           export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
           ./gradlew bundleRelease --stacktrace
+          # Google Play counts these numbers (each must be 25% or more)
+          unzip -p app/build/outputs/bundle/release/*.aab BUNDLE-METADATA/com.android.tools/r8.json | head -c 4000 || true
+          ls -l app/build/outputs/bundle/release/
 
       - name: Upload the Google Play file
         if: env.HAS_KEYSTORE == 'true'
