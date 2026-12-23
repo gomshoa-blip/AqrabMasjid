@@ -17,6 +17,7 @@ at() {  [ -n "$ONLY" ] && return; :; # name date expected
   adb shell date $2 >/dev/null; adb logcat -c; adb shell am start --activity-clear-task -n $P/.WidgetShot >/dev/null; sleep ${4:-7}
   adb exec-out screencap -p > shots/$1.png; L=$(last); N=$(echo "$L" | grep -o "strip=[^|]*|day=[^|]*"); [ "$N" = "strip=$3|day=$3" ] && K=OK || K=BAD; echo "$K $1 want=$3 $L" | tee -a $R; }
 auto() { # name date expected : the widget must move alone by its alarm
+  adb shell am force-stop $P; sleep 1
   adb shell date $2 >/dev/null; adb logcat -c; adb shell am start --activity-clear-task -n $P/.WidgetShot >/dev/null; sleep 6; B=$(last); adb shell dumpsys alarm | grep -A6 "WIDGET_TICK" | head -60 > shots/$1.alarm.txt; for k in 1 2 3 4 5 6 7 8; do sleep 20; L=$(last); echo "$L" | grep -q "strip=$3|day=$3" && break; done
   N=$(echo "$L" | grep -o "strip=[^|]*|day=[^|]*"); [ "$N" = "strip=$3|day=$3" ] && K=OK || K=BAD; adb exec-out screencap -p > shots/$1.png; echo "$K $1 want=$3 before[$B] after[$L]" | tee -a $R; }
 at a0005 122300052026.00 الفجر 15

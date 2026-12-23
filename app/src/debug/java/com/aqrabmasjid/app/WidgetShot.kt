@@ -43,7 +43,7 @@ class WidgetShot : Activity() {
         if (!intent.getBooleanExtra("quiet", false)) PrayerWidgets.updateAll(this)
         h.postDelayed(object : Runnable { override fun run() { dump(); h.postDelayed(this, 3000) } }, 2500)
     }
-    override fun onDestroy() { h.removeCallbacksAndMessages(null); host.stopListening(); super.onDestroy() }
+    override fun onDestroy() { h.removeCallbacksAndMessages(null); super.onDestroy() }
     private fun find(id: Int, v: View = root): View? { if (v.id == id) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) find(id, v.getChildAt(i))?.let { return it }
         return null }
