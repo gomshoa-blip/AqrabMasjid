@@ -47,9 +47,15 @@ object PrayerWidgets {
                 refreshNearest(app)
             }
             if (dayIds.isNotEmpty()) wm.updateAppWidget(dayIds, dayViews(app))
-            for (id in miniIds) wm.updateAppWidget(id, counterViews(app,
-                if (isWide(wm, id)) R.layout.widget_mini_wide else R.layout.widget_mini,
-                R.id.mRoot, R.id.mLabel, R.id.mName, R.id.mChrono, R.id.mTime))
+            for (id in miniIds) {
+                val wide = isWide(wm, id)
+                val v = counterViews(app, if (wide) R.layout.widget_mini_wide else R.layout.widget_mini,
+                    R.id.mRoot, R.id.mLabel, R.id.mName, R.id.mChrono, R.id.mTime)
+                // Title row = 1.35 of 5.95 parts of the height (widget_mini_wide): the letters must fit it, else their bottom is cut
+                if (wide) v.setTextViewTextSize(R.id.mTitle, TypedValue.COMPLEX_UNIT_DIP,
+                    ((wm.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) - 16) * 1.35f / 5.95f / 1.45f).coerceIn(9f, 17f))
+                wm.updateAppWidget(id, v)
+            }
             if (stripIds.isNotEmpty()) wm.updateAppWidget(stripIds, stripViews(app))
             scheduleTick(app)
         } catch (_: Exception) {

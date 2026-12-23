@@ -14,9 +14,10 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
 /**
- * Asks the user once to rate the app and send notes on WhatsApp.
+ * Asks the user once to send notes on WhatsApp. The stars are given in the store window only (StoreRate);
+ * 23 Dec 2026: the message no longer comes with 5 stars already written.
  * First ask: 45 minutes after a prayer, 3 days after first use.
- * "Later" (or no answer): ask again after 7 days. Rated or "No thanks": never ask again.
+ * "Later" (or no answer): ask again after 7 days. Sent or "No thanks": never ask again.
  */
 object RateAsk {
     private const val CHANNEL = "rate_v1"
@@ -57,15 +58,15 @@ object RateAsk {
         val rate = PendingIntent.getActivity(c, 402, Intent(c, RateActivity::class.java), flags)
         val later = PendingIntent.getBroadcast(c, 403, Intent(c, RateReceiver::class.java).setAction(ACTION_LATER), flags)
         val never = PendingIntent.getBroadcast(c, 404, Intent(c, RateReceiver::class.java).setAction(ACTION_NEVER), flags)
-        val text = L.t("هل أعجبك «أقرب مسجد»؟ قيّمنا وأرسل ملاحظاتك على واتساب.",
-            "Do you like Aqrab Masjid? Rate us and send your notes on WhatsApp.")
+        val text = L.t("هل أعجبك «أقرب مسجد»؟ أرسل لنا ملاحظاتك على واتساب.",
+            "Do you like Aqrab Masjid? Send us your notes on WhatsApp.")
         val n = NotificationCompat.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_mosque)
             .setContentTitle(L.t("رأيك يهمنا ⭐", "Your opinion matters ⭐"))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(rate)
-            .addAction(0, L.t("⭐ قيّمنا", "⭐ Rate us"), rate)
+            .addAction(0, L.t("أرسل لنا ملاحظاتك", "Send us your notes"), rate)
             .addAction(0, L.t("لاحقاً", "Later"), later)
             .addAction(0, L.t("لا، شكراً", "No, thanks"), never)
             .setAutoCancel(true)
@@ -87,8 +88,8 @@ object RateAsk {
     }
 
     fun whatsappUrl(): String {
-        val msg = L.t("السلام عليكم، تقييمي لتطبيق «أقرب مسجد»: ⭐⭐⭐⭐⭐\nملاحظاتي: ",
-            "Hello, my rating for Aqrab Masjid: ⭐⭐⭐⭐⭐\nMy notes: ")
+        val msg = L.t("السلام عليكم، ملاحظاتي على تطبيق «أقرب مسجد»: ",
+            "Hello, my notes on Aqrab Masjid: ")
         return Config.WHATSAPP_URL + "?text=" + Uri.encode(msg)
     }
 }
