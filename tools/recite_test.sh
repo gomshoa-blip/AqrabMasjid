@@ -9,11 +9,22 @@ adb root; sleep 5; adb wait-for-device
 adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; adb shell svc data disable; sleep 6
 adb shell am force-stop $P; adb shell am start -n $P/.QuranActivity >/dev/null; sleep 20
 adb shell cmd connectivity airplane-mode disable; adb shell svc wifi enable; adb shell svc data enable; sleep 25
-PID=$(adb shell pidof $P | tr -d '\r'); echo "pid $PID"
-adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
+adb shell am start -n $P/.QuranActivity >/dev/null; sleep 5
 python3 - <<'PY'
 import json, time, urllib.request, websocket
-t=[x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=20)) if x.get("type")=="page"]
+import subprocess
+def pages():
+    # the emulator is slow: the page can need a minute
+    pid=subprocess.run(["adb","shell","pidof","com.aqrabmasjid.app"],capture_output=True,text=True).stdout.split()
+    if not pid: return []
+    subprocess.run(["adb","forward","tcp:9222","localabstract:webview_devtools_remote_"+pid[0]],capture_output=True)
+    try: return [x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=20)) if x.get("type")=="page"]
+    except Exception as e: print("wait", e); return []
+t=[]
+for _ in range(15):
+    t=[x for x in pages() if "quran" in x["url"]]
+    if t: break
+    time.sleep(8)
 print([x["url"] for x in t])
 ws=websocket.create_connection(t[0]["webSocketDebuggerUrl"], timeout=60, suppress_origin=True)
 def ev(js):

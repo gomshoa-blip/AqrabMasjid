@@ -44,8 +44,16 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Google Play asks for smaller, optimised code (R8). Rules: proguard-rules.pro
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
+        // The same code as the Google Play build, with the test key: only for the emulator test
+        create("shrunk") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
         }
     }
     compileOptions {
@@ -73,6 +81,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     // In-app browser for recommended sites (back button returns to the app)
     implementation("androidx.browser:browser:1.8.0")
+    // Not used directly: Google Play services brings the old 1.1.0, Google Play warns about it
+    implementation("androidx.fragment:fragment:1.8.5")
     // Android Auto (Car App Library)
     implementation("androidx.car.app:app:1.4.0")
     // Location
