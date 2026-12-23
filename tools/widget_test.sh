@@ -1,6 +1,6 @@
 #!/bin/bash
 P=com.aqrabmasjid.app; mkdir -p shots; R=shots/result.txt; : > $R
-adb root; sleep 5; adb shell wm size 1080x2900; adb shell wm density 440
+adb root; sleep 5; adb shell wm size 1080x2900; adb shell wm density 300
 adb install -r -g app/build/outputs/apk/debug/*.apk; adb shell appwidget grantbind --package $P --user 0
 adb shell mkdir -p /data/data/$P/shared_prefs
 prefs() { # lang extra

@@ -43,14 +43,17 @@ class WidgetShot : Activity() {
         if (!intent.getBooleanExtra("quiet", false)) PrayerWidgets.updateAll(this)
         h.postDelayed(object : Runnable { override fun run() { dump(); h.postDelayed(this, 3000) } }, 2500)
     }
+    private fun find(id: Int, v: View = root): View? { if (v.id == id) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) find(id, v.getChildAt(i))?.let { return it }
+        return null }
     private fun alpha(v: View?): Int { val bg = v?.background ?: return 0; if (v.width == 0) return 0
         val m = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); bg.draw(Canvas(m)); return Color.alpha(m.getPixel(v.width / 2, v.height / 2)) }
-    private fun marks(cols: IntArray, names: IntArray) = cols.indices.filter { alpha(root.findViewById(cols[it])) > 0 }.joinToString(",") { root.findViewById<TextView>(names[it]).text.toString() }
+    private fun marks(cols: IntArray, names: IntArray) = cols.indices.filter { alpha(find(cols[it])) > 0 }.joinToString(",") { find(names[it])?.let { (it as TextView).text }.toString() }
     private fun dump() {
         val t = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())
         val s = marks(intArrayOf(R.id.sCol0, R.id.sCol1, R.id.sCol2, R.id.sCol3, R.id.sCol4), intArrayOf(R.id.sName0, R.id.sName1, R.id.sName2, R.id.sName3, R.id.sName4))
         val d = marks(intArrayOf(R.id.dRow0, R.id.dRow1, R.id.dRow2, R.id.dRow3, R.id.dRow4), intArrayOf(R.id.dName0, R.id.dName1, R.id.dName2, R.id.dName3, R.id.dName4))
-        fun tx(i: Int) = root.findViewById<TextView>(i)?.let { if (it.visibility == View.VISIBLE) it.text else "-" }
+        fun tx(i: Int) = (find(i) as? TextView)?.let { if (it.visibility == View.VISIBLE) it.text else "-" }
         val times = intArrayOf(R.id.sTime0, R.id.sTime1, R.id.sTime2, R.id.sTime3, R.id.sTime4).joinToString(" ") { "" + tx(it) }
         Log.i("WTEST", "$t|strip=$s|day=$d|next=${tx(R.id.wName)} ${tx(R.id.wLeftLabel)} ${tx(R.id.wChrono)}|mini=${tx(R.id.mName)} ${tx(R.id.mLabel)} ${tx(R.id.mChrono)}|$times")
     }
