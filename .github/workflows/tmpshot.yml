@@ -1,5 +1,5 @@
 name: tmp widget shots
-on: { push: { branches: [claude-widget-test] } }
+on: { push: { branches: [claude-widget-auto-test] } }
 permissions: { contents: write }
 jobs:
   t:
@@ -26,5 +26,5 @@ jobs:
           script: bash tools/widget_test.sh
       - if: always()
         run: |
-          cd shots && git init -q -b claude-shots-android && git add -A && git -c user.name=x -c user.email=x@x commit -qm shots
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude-shots-android
+          cd shots && git init -q -b claude-shots-auto && git add -A && git -c user.name=x -c user.email=x@x commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" claude-shots-auto
