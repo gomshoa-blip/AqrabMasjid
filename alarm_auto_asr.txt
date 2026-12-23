@@ -1,0 +1,39 @@
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 16:11:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+19m33s988ms app_standby=-25s949ms device_idle=-- battery_saver=-25s949ms tare=-25s949ms
+      whenElapsed=+19m33s988ms maxWhenElapsed=+19m33s988ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 17:11:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h19m33s988ms app_standby=-25s948ms device_idle=-- battery_saver=-25s948ms tare=-25s948ms
+      whenElapsed=+1h19m33s988ms maxWhenElapsed=+1h19m33s988ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 17:21:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h29m33s989ms app_standby=-25s947ms device_idle=-- battery_saver=-25s947ms tare=-25s947ms
+      whenElapsed=+1h29m33s989ms maxWhenElapsed=+1h29m33s989ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 17:31:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h39m33s988ms app_standby=-25s947ms device_idle=-- battery_saver=-25s947ms tare=-25s947ms
+      whenElapsed=+1h39m33s988ms maxWhenElapsed=+1h39m33s988ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 17:51:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h59m33s988ms app_standby=-25s946ms device_idle=-- battery_saver=-25s946ms tare=-25s946ms
+      whenElapsed=+1h59m33s988ms maxWhenElapsed=+1h59m33s988ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-24 00:00:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+8h8m33s989ms app_standby=-25s946ms device_idle=-- battery_saver=-25s946ms tare=-25s946ms
+      whenElapsed=+8h8m33s989ms maxWhenElapsed=+8h8m33s989ms
+--
+      *walarm*:com.aqrabmasjid.app.WIDGET_TICK
+    +224ms running, 10 wakeups, 10 alarms: 1000:android
+      *walarm*:*job.deadline*
+    +214ms running, 0 wakeups, 4 alarms: 1000:android
+--
+      *walarm*:com.aqrabmasjid.app.WIDGET_TICK
+  
+  Alarm manager stats:
+    REORDER_ALARMS_FOR_STANDBY: count=248, total=2.4ms, avg=0.010ms, max calls/s=181 max dur/s=0.5ms max time=0.4ms

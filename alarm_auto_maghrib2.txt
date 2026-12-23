@@ -1,0 +1,34 @@
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 18:41:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+49m33s928ms app_standby=-25s895ms device_idle=-- battery_saver=-25s895ms tare=-25s895ms
+      whenElapsed=+49m33s928ms maxWhenElapsed=+49m33s928ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 19:01:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h9m33s928ms app_standby=-25s894ms device_idle=-- battery_saver=-25s894ms tare=-25s894ms
+      whenElapsed=+1h9m33s928ms maxWhenElapsed=+1h9m33s928ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 19:11:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h19m33s928ms app_standby=-25s893ms device_idle=-- battery_saver=-25s893ms tare=-25s893ms
+      whenElapsed=+1h19m33s928ms maxWhenElapsed=+1h19m33s928ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 19:41:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h49m33s928ms app_standby=-25s891ms device_idle=-- battery_saver=-25s891ms tare=-25s891ms
+      whenElapsed=+1h49m33s928ms maxWhenElapsed=+1h49m33s928ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-24 00:00:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+6h8m33s928ms app_standby=-25s892ms device_idle=-- battery_saver=-25s892ms tare=-25s892ms
+      whenElapsed=+6h8m33s928ms maxWhenElapsed=+6h8m33s928ms
+--
+      *walarm*:com.aqrabmasjid.app.WIDGET_TICK
+    +108ms running, 1 wakeups, 1 alarms: 1000:android
+      *walarm*:WifiConnectivityManager Restart Single Scan
+  
+--
+      *walarm*:com.aqrabmasjid.app.WIDGET_TICK
+  
+  Alarm manager stats:
+    REORDER_ALARMS_FOR_STANDBY: count=235, total=1.9ms, avg=0.008ms, max calls/s=181 max dur/s=0.5ms max time=0.4ms

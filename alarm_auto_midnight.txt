@@ -1,0 +1,40 @@
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-24 04:11:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+4h10m34s45ms app_standby=-25s836ms device_idle=-- battery_saver=-25s836ms tare=-25s836ms
+      whenElapsed=+4h10m34s45ms maxWhenElapsed=+4h10m34s45ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-24 05:11:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+5h10m34s44ms app_standby=-25s835ms device_idle=-- battery_saver=-25s835ms tare=-25s835ms
+      whenElapsed=+5h10m34s44ms maxWhenElapsed=+5h10m34s44ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-24 05:36:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+5h35m34s44ms app_standby=-25s834ms device_idle=-- battery_saver=-25s834ms tare=-25s834ms
+      whenElapsed=+5h35m34s44ms maxWhenElapsed=+5h35m34s44ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-24 05:46:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+5h45m34s45ms app_standby=-25s833ms device_idle=-- battery_saver=-25s833ms tare=-25s833ms
+      whenElapsed=+5h45m34s45ms maxWhenElapsed=+5h45m34s45ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-24 06:11:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+6h10m34s45ms app_standby=-25s831ms device_idle=-- battery_saver=-25s831ms tare=-25s831ms
+      whenElapsed=+6h10m34s45ms maxWhenElapsed=+6h10m34s45ms
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-25 00:00:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+23h59m34s45ms app_standby=-25s832ms device_idle=-- battery_saver=-25s832ms tare=-25s832ms
+      whenElapsed=+23h59m34s45ms maxWhenElapsed=+23h59m34s45ms
+--
+          type=RTC_WAKEUP tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK 
+          policyWhenElapsed: requester=-6h9m25s955ms app_standby=-1m22s680ms device_idle=-- battery_saver=-1m22s680ms tare=-1m22s680ms
+      #2: Reason=alarm_cancelled elapsed=-56s215ms rtc=2026-12-23 23:59:30.040
+        Snapshot:
+--
+      *walarm*:com.aqrabmasjid.app.WIDGET_TICK
+    +261ms running, 11 wakeups, 11 alarms: 1000:android
+      *walarm*:*job.deadline*
+    +214ms running, 0 wakeups, 4 alarms: 1000:android
+--
