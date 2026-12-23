@@ -56,6 +56,17 @@ enum WidgetData {
     /// After the adhan: countdown to the iqama (at least 1 min).
     static func afterEnd(_ t: PrayerTime) -> Date { max(t.iqama, t.adhan.addingTimeInterval(60)) }
 
+    /// 23 Dec 2026 (same as Android): in the whole-day tables a prayer stays marked for 1 hour from its adhan
+    /// (Maghrib 40 min), and never less than to its iqama. Isha stays marked until midnight.
+    static func markEnd(_ t: PrayerTime) -> Date {
+        max(t.adhan.addingTimeInterval((t.prayer == .maghrib ? 40 : 60) * 60), t.iqama)
+    }
+
+    static func marked(_ day: [PrayerTime], at now: Date) -> Int {
+        guard let i = day.lastIndex(where: { $0.adhan <= now }) else { return 0 }
+        return i == day.count - 1 || now < markEnd(day[i]) ? i : i + 1
+    }
+
     static func state(at now: Date, in all: [PrayerTime]) -> WidgetState? {
         let shown: PrayerTime
         let phase: WidgetState.Phase
@@ -69,20 +80,18 @@ enum WidgetData {
         let today = all.filter { cal.isDate($0.adhan, inSameDayAs: shown.adhan) }
         let idx = today.firstIndex { $0.adhan == shown.adhan }
         var dayList = today, dayIdx = idx
-        if !cal.isDate(shown.adhan, inSameDayAs: now) {
-            let own = all.filter { cal.isDate($0.adhan, inSameDayAs: now) }
-            if !own.isEmpty { dayList = own; dayIdx = own.count - 1 }
-        }
+        let own = all.filter { cal.isDate($0.adhan, inSameDayAs: now) }
+        if !own.isEmpty { dayList = own; dayIdx = marked(own, at: now) }
         return WidgetState(name: name(shown), adhan: shown.adhan, iqama: shown.iqama, jumuah: isJumuah(shown),
                            phase: phase, today: today, nextIndex: idx, dayList: dayList, dayIndex: dayIdx)
     }
 
-    /// Moments when the widget must change (start/end of red and green parts).
+    /// Moments when the widget must change (start/end of red and green parts, the mark in the tables).
     static func changePoints(after now: Date, in all: [PrayerTime], hours: Double = 26) -> [Date] {
         let end = now.addingTimeInterval(hours * 3600)
         var pts: [Date] = []
         for t in all {
-            pts += [t.adhan.addingTimeInterval(-beforeWindow(t)), t.adhan, afterEnd(t)]
+            pts += [t.adhan.addingTimeInterval(-beforeWindow(t)), t.adhan, afterEnd(t), markEnd(t)]
         }
         pts += (1...2).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: Calendar.current.startOfDay(for: now)) }
         return Array(Set(pts.filter { $0 > now && $0 <= end })).sorted()
