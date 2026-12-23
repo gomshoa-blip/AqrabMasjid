@@ -1,0 +1,9 @@
+12-23 23:59:30.083  5640  6320 I AlarmManager: setExactAndAllowWhileIdle [name: RemindersNSREFRESH_TIME_REMINDERS_ALARM type: 0 triggerAtMillis: 1798059600000]
+12-23 23:59:30.112   546   578 I ActivityManager: Start proc 6398:com.aqrabmasjid.app/u0a192 for next-top-activity {com.aqrabmasjid.app/com.aqrabmasjid.app.WidgetShot}
+12-24 00:00:00.005  5640  6523 I AlarmManager: setExactAndAllowWhileIdle [name: RemindersNSREFRESH_TIME_REMINDERS_ALARM type: 0 triggerAtMillis: 1798146000000]
+12-24 00:00:16.561   546  2503 I ActivityManager: Force stopping com.aqrabmasjid.app appid=10192 user=0: from pid 6550
+12-24 00:00:16.563   546  2503 I ActivityManager: Killing 6398:com.aqrabmasjid.app/u0a192 (adj 0): stop com.aqrabmasjid.app due to from pid 6550
+12-24 00:00:16.583   546  1266 V ActivityManager: Got obituary of 6398:com.aqrabmasjid.app
+12-24 00:00:16.790   546  1266 I ActivityManager: Force stopping com.aqrabmasjid.app appid=10192 user=0: from pid 6567
+12-24 00:00:16.993   546  1266 I ActivityManager: Force stopping com.aqrabmasjid.app appid=10192 user=0: from pid 6579
+12-24 00:00:17.076   546  1266 I ActivityManager: Force stopping com.aqrabmasjid.app appid=10192 user=0: from pid 6591

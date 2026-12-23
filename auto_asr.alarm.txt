@@ -1,0 +1,45 @@
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 15:51:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+24s57ms app_standby=-4s465ms device_idle=-- battery_saver=-4s465ms tare=-4s465ms
+      whenElapsed=+24s57ms maxWhenElapsed=+24s57ms
+      operation=PendingIntent{d16a686: PendingIntentRecord{a3897d6 com.aqrabmasjid.app broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED_WAKEUP #9: Alarm{b05eb47 type 2 origWhen 120000 whenElapsed 120000 com.google.android.gms}
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 16:11:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+20m24s57ms app_standby=-4s474ms device_idle=-- battery_saver=-4s474ms tare=-4s474ms
+      whenElapsed=+20m24s57ms maxWhenElapsed=+20m24s57ms
+      operation=PendingIntent{63b2da4: PendingIntentRecord{ff2970d com.aqrabmasjid.app broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #20: Alarm{4100e3 type 3 origWhen 1822548 whenElapsed 1822548 android}
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 17:11:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h20m24s57ms app_standby=-4s473ms device_idle=-- battery_saver=-4s473ms tare=-4s473ms
+      whenElapsed=+1h20m24s57ms maxWhenElapsed=+1h20m24s57ms
+      operation=PendingIntent{a148d3c: PendingIntentRecord{ffa3f2f com.aqrabmasjid.app broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    RTC_WAKEUP #29: Alarm{6309ac5 type 0 origWhen 1798035660300 whenElapsed 5517557 com.aqrabmasjid.app}
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 17:21:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h30m24s57ms app_standby=-4s471ms device_idle=-- battery_saver=-4s471ms tare=-4s471ms
+      whenElapsed=+1h30m24s57ms maxWhenElapsed=+1h30m24s57ms
+      operation=PendingIntent{b381c1a: PendingIntentRecord{34c581a com.aqrabmasjid.app broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    RTC_WAKEUP #30: Alarm{590134b type 0 origWhen 1798036260300 whenElapsed 6117557 com.aqrabmasjid.app}
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-23 17:31:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+1h40m24s57ms app_standby=-4s470ms device_idle=-- battery_saver=-4s470ms tare=-4s470ms
+      whenElapsed=+1h40m24s57ms maxWhenElapsed=+1h40m24s57ms
+      operation=PendingIntent{b3b4128: PendingIntentRecord{f25d072 com.aqrabmasjid.app broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #31: Alarm{3051e41 type 3 origWhen 7199999 whenElapsed 7199999 com.google.android.gms}
+--
+      tag=*walarm*:com.aqrabmasjid.app.WIDGET_TICK
+      type=RTC_WAKEUP origWhen=2026-12-24 00:00:00.300 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+8h9m24s56ms app_standby=-4s470ms device_idle=-- battery_saver=-4s470ms tare=-4s470ms
+      whenElapsed=+8h9m24s56ms maxWhenElapsed=+8h9m24s56ms
+      operation=PendingIntent{7064e04: PendingIntentRecord{2916f59 com.aqrabmasjid.app broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    RTC #46: Alarm{fafb71e type 1 origWhen 1798070400000 whenElapsed 40257257 android}
