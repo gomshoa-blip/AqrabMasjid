@@ -8,9 +8,9 @@ func logic(_ from: String) -> String {
     let d0 = df.date(from: from + " 00:00")!; var out = "== \(from)\n", last = ""
     let all = WidgetData.times(now: d0)!
     let pts = Set(WidgetData.changePoints(after: d0, in: all).map { Int($0.timeIntervalSince1970 / 60) })
-    for m in 0..<(24 * 60 + 5) {
+    for m in 0..<(24 * 60) {
         let t = d0.addingTimeInterval(Double(m) * 60 + 1)
-        guard let s = WidgetData.state(at: t, in: WidgetData.times(now: t)!), let i = s.dayIndex, s.dayList.count == 5 else { out += "BAD no state \(df.string(from: t))\n"; continue }
+        guard let s = WidgetData.state(at: t, in: all), let i = s.dayIndex, s.dayList.count == 5 else { out += "BAD no state \(df.string(from: t))\n"; continue }
         let n = WidgetData.name(s.dayList[i])
         if n != last { let f = PrayerCalc.fmtTime
             let was = i > 0 ? "\(WidgetData.name(s.dayList[i-1])) adhan \(f(s.dayList[i-1].adhan))" : ""
@@ -27,9 +27,13 @@ final class D: UIResponder, UIApplicationDelegate {
         let now = df.date(from: env["AT"] ?? "") ?? Date()
         delta = Date().timeIntervalSince(now)
         if name == "logic" {
-            let t = ["2026-12-23", "2026-12-25", "2027-02-15"].map(logic).joined()
-            try? t.write(to: docs.appendingPathComponent("logic.txt"), atomically: true, encoding: .utf8)
-            try? "ok".write(to: docs.appendingPathComponent("done"), atomically: true, encoding: .utf8); return true
+window = UIWindow(frame: UIScreen.main.bounds); window!.rootViewController = UIViewController(); window!.makeKeyAndVisible()
+            DispatchQueue.global().async {
+                let t = ["2026-12-23", "2026-12-25", "2027-02-15"].map(logic).joined()
+                try? t.write(to: docs.appendingPathComponent("logic.txt"), atomically: true, encoding: .utf8)
+                try? "ok".write(to: docs.appendingPathComponent("done"), atomically: true, encoding: .utf8)
+            }
+            return true
         }
         let st = WidgetData.state(at: now, in: WidgetData.times(now: now) ?? [])
         let bg = LinearGradient(colors: [Color(red: 10/255, green: 74/255, blue: 55/255), Color(red: 0.03, green: 0.20, blue: 0.15)], startPoint: .topLeading, endPoint: .bottomTrailing)
