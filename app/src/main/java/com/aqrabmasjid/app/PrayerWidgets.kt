@@ -258,6 +258,20 @@ object PrayerWidgets {
         return PrayerCalc.hijriText(now) + "  ·  " + g
     }
 
+    /** 23 Dec 2026: a prayer stays marked in the tables for 1 hour from its adhan (Maghrib 40 min), and never less than to its iqama. */
+    private fun markEnd(p: PrayerTime): Long =
+        maxOf(p.adhan + (if (p.prayer == Prayer.MAGHRIB) 40 else 60) * MIN, p.iqama)
+
+    /** The prayer to mark in today's table. Isha stays marked until midnight, then Fajr. */
+    private fun marked(c: Context, loc: Pair<Double, Double>, list: List<PrayerTime>, now: Long): Prayer? {
+        // Far north: yesterday's Isha can be after midnight
+        val late = PrayerCalc.day(c, loc.first, loc.second, now - 24 * 60 * MIN).list.lastOrNull()
+        if (late != null && sameDay(late.adhan, now) && now < markEnd(late)) return late.prayer
+        val i = list.indexOfLast { it.adhan <= now }
+        if (i < 0) return list.firstOrNull()?.prayer
+        return if (i == list.lastIndex || now < markEnd(list[i])) list[i].prayer else list[i + 1].prayer
+    }
+
     private val rowIds = intArrayOf(R.id.dRow0, R.id.dRow1, R.id.dRow2, R.id.dRow3, R.id.dRow4)
     private val nameIds = intArrayOf(R.id.dName0, R.id.dName1, R.id.dName2, R.id.dName3, R.id.dName4)
     private val adhanIds = intArrayOf(R.id.dAdhan0, R.id.dAdhan1, R.id.dAdhan2, R.id.dAdhan3, R.id.dAdhan4)
@@ -283,12 +297,10 @@ object PrayerWidgets {
             return v
         }
         v.setTextViewText(R.id.dDate, dates())
-        // The day of the shown prayer (after Isha it is tomorrow's Fajr, so tomorrow's times)
         // 20 Dec 2026: after Isha keep today's times with Isha marked until midnight, then tomorrow's Fajr
         val nowMs = System.currentTimeMillis()
-        val afterIsha = !sameDay(n.adhan, nowMs)
-        val list = PrayerCalc.day(c, loc.first, loc.second, if (afterIsha) nowMs else n.adhan).list
-        val mark = if (afterIsha) list.getOrNull(4)?.prayer else n.prayer
+        val list = PrayerCalc.day(c, loc.first, loc.second, nowMs).list
+        val mark = marked(c, loc, list, nowMs)
         for ((i, p) in list.withIndex()) {
             if (i > 4) break
             v.setTextViewText(nameIds[i], p.pname)
@@ -388,12 +400,11 @@ object PrayerWidgets {
         }
         // 20 Dec 2026: after Isha keep today's times with Isha marked until midnight, then tomorrow's Fajr
         val nowMs = System.currentTimeMillis()
-        val afterIsha = !sameDay(n.adhan, nowMs)
-        val list = PrayerCalc.day(c, loc.first, loc.second, if (afterIsha) nowMs else n.adhan).list
-        val mark = if (afterIsha) list.getOrNull(4)?.prayer else n.prayer
+        val list = PrayerCalc.day(c, loc.first, loc.second, nowMs).list
+        val mark = marked(c, loc, list, nowMs)
         for ((i, p) in list.withIndex()) {
             if (i > 4) break
-            val on = p.prayer == n.prayer
+            val on = p.prayer == mark
             v.setTextViewText(sNameIds[i], p.pname)
             v.setTextViewText(sTimeIds[i], shortTime(p.adhan))
             v.setTextViewText(sIqamaIds[i], shortTime(p.iqama))
@@ -406,7 +417,7 @@ object PrayerWidgets {
     }
 
     /**
-     * Refresh the widgets exactly at each change: 60 min before adhan, adhan, iqama, 10 min after iqama.
+     * Refresh the widgets exactly at each change: 60 min before adhan, adhan, iqama, 10 min after iqama, when the mark moves.
      * Each change has its own alarm, so one missed alarm does not stop the next ones.
      * 15 Dec 2026: the counter went below zero (-02:32) after the iqama, because the refresh came late:
      * the alarm did not wake the phone, and it was pushed 60 s ahead when the widget had just been updated.
@@ -426,7 +437,11 @@ object PrayerWidgets {
         val n = now(c) ?: return
         val am = c.getSystemService(AlarmManager::class.java)
         val nowMs = System.currentTimeMillis()
-        val changes = longArrayOf(n.adhan - 60L * MIN, n.adhan, n.iqama, maxOf(n.adhan, n.iqama) + 10 * MIN, nextMidnight())
+        // The next moment the mark moves in the two tables
+        val markMoves = Prefs.location(c)?.let { (lat, lng) ->
+            PrayerCalc.day(c, lat, lng, nowMs).list.map { markEnd(it) }.filter { it > nowMs }.minOrNull()
+        } ?: 0L
+        val changes = longArrayOf(n.adhan - 60L * MIN, n.adhan, n.iqama, maxOf(n.adhan, n.iqama) + 10 * MIN, nextMidnight(), markMoves)
         for ((i, change) in changes.withIndex()) {
             val pi = PendingIntent.getBroadcast(
                 c, 410 + i,
