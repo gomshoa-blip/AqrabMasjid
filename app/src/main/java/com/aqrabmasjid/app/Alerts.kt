@@ -624,6 +624,19 @@ class AlarmReceiver : BroadcastReceiver() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
+        // Phone just started: Android 15+ does not allow sound services from here. Only set an alarm;
+        // AlarmReceiver then plans the prayer alerts and refreshes the widgets.
+        if (i.action == Intent.ACTION_BOOT_COMPLETED) {
+            val pi = PendingIntent.getBroadcast(c, 104, Intent(c, AlarmReceiver::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val am = c.getSystemService(AlarmManager::class.java)
+            val at = System.currentTimeMillis() + 2_000
+            try {
+                if (Alerts.canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            } catch (_: SecurityException) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
+            return
+        }
         Alerts.scheduleNext(c)
         PrayerWidgets.updateAll(c)
         runCatching { CalendarExport.refreshIfDue(c) }
