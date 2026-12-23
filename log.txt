@@ -1,0 +1,3 @@
+12-23 19:13:00.183  5458  6097 I AlarmManager: setExactAndAllowWhileIdle [name: RemindersNSREFRESH_TIME_REMINDERS_ALARM type: 0 triggerAtMillis: 1798059600000]
+12-23 19:13:00.460   547   579 I ActivityManager: Start proc 6185:com.aqrabmasjid.app/u0a192 for next-top-activity {com.aqrabmasjid.app/com.aqrabmasjid.app.WidgetShot}
+12-23 19:13:05.882  5398  6274 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360096641 windowMillis: -1 intervalMillis: 0]
