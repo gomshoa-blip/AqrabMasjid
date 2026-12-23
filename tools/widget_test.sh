@@ -40,6 +40,6 @@ at ram_a 021518202027.00 المغرب
 at ram_b 021518352027.00 العشاء
 prefs ar '<string name="w_mode">light</string>'; at light 122319132026.00 العشاء 12
 prefs en "$G"; at english 122312002026.00 Dhuhr 12
-prefs ur "$G"; at urdu 122319132026.00 x 12
+prefs ur "$G"; at urdu 122319132026.00 عشاء 12
 prefs ar "$G<boolean name=\"w_big\" value=\"true\"/>"; at big 122319132026.00 العشاء 12
 adb logcat -d -b crash > shots/crash.txt; echo "crash lines: $(wc -l < shots/crash.txt)" >> $R; cat $R; true

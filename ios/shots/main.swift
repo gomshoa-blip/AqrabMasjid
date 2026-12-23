@@ -1,6 +1,7 @@
 import SwiftUI
 import WidgetKit
 import UIKit
+var delta: TimeInterval = 0   // real clock minus shown clock, so the countdowns are right
 let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 let df: DateFormatter = { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH:mm"; return f }()
 func logic(_ from: String) -> String {
@@ -24,6 +25,7 @@ final class D: UIResponder, UIApplicationDelegate {
         let name = env["SHOT"] ?? "x"
         Prefs.location = (24.7136, 46.6753); Prefs.country = "SA"
         let now = df.date(from: env["AT"] ?? "") ?? Date()
+        delta = Date().timeIntervalSince(now)
         if name == "logic" {
             let t = ["2026-12-23", "2026-12-25", "2027-02-15"].map(logic).joined()
             try? t.write(to: docs.appendingPathComponent("logic.txt"), atomically: true, encoding: .utf8)
@@ -36,7 +38,7 @@ final class D: UIResponder, UIApplicationDelegate {
         let p = PrayerEntry(date: now, state: st), n = NearEntry(date: now, state: st, mosque: nil)
         let after = st?.phase == .after, time = after ? st!.iqama : st!.adhan
         let page = VStack(spacing: 10) {
-            Text(verbatim: "\(name)  shown \(df.string(from: now))  clock \(df.string(from: Date()))").font(.system(size: 13))
+            Text(verbatim: "\(name)  shown \(df.string(from: now))").font(.system(size: 13))
             HStack(alignment: .top, spacing: 12) {
                 VStack(spacing: 12) { card(NearBody(family: .systemMedium, entry: n), 338, 158); card(NearBody(family: .systemLarge, entry: n), 338, 354) }
                 VStack(spacing: 12) { card(HomeBody(family: .systemMedium, entry: p), 338, 158); card(HomeBody(family: .systemLarge, entry: p), 338, 354) }
@@ -45,7 +47,7 @@ final class D: UIResponder, UIApplicationDelegate {
                     NearOnlyView().frame(width: 158, height: 158).background(Color.yellow).clipShape(RoundedRectangle(cornerRadius: 24)) }
             }
             HStack(spacing: 20) {
-                lock(LockNext(name: after ? "إقامة \(st!.name)" : st!.name, time: time, label: after ? "تقام الصلاة بعد" : "متبقي على الأذان", until: time), 160, 72)
+                lock(LockNext(name: after ? "إقامة \(st!.name)" : st!.name, time: time, label: after ? "تقام الصلاة بعد" : "متبقي على الأذان", until: time.addingTimeInterval(delta)), 160, 72)
                 lock(LockDayView(entry: p), 160, 72)
                 lock(LockNextCircle(name: after ? "الإقامة" : st!.name, time: time), 72, 72)
                 lock(LockButton(title: "أقرب مسجد") { MosqueIcon() }, 72, 72)

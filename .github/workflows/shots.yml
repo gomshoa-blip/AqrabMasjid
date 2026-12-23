@@ -12,6 +12,8 @@ jobs:
         run: |
           cp -R ../AqrabWidget W; rm -f W/*.xcprivacy W/*.plist W/*.entitlements
           sed -i '' -e 's/^@main$//' -e 's/iOSApplicationExtension/iOS/' W/*.swift
+          sed -i '' -e 's/let to = s.phase == .after ? s.iqama : s.adhan$/let to = (s.phase == .after ? s.iqama : s.adhan).addingTimeInterval(delta)/' -e 's/min(start, to)/min(start.addingTimeInterval(delta), to)/' W/AqrabWidget.swift
+          grep -c delta W/AqrabWidget.swift
           xcodegen generate
           set +e
           xcodebuild -project Shots.xcodeproj -scheme Shots -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath b CODE_SIGNING_ALLOWED=NO build > log 2>&1; c=$?
@@ -25,8 +27,7 @@ jobs:
             SIMCTL_CHILD_TZ=Asia/Riyadh SIMCTL_CHILD_SHOT=$1 SIMCTL_CHILD_AT="$2" xcrun simctl launch $ID com.shots.app
             for i in $(seq 40); do sleep 1; [ -f "$D/done" ] && break; done; }
           go logic ""
-          START=$(date +%s); SECONDS=0; sudo systemsetup -setusingnetworktime off
-          at() { sudo env TZ=Asia/Riyadh date $2; go $1 "$3"; }
+          at() { go $1 "$3"; }
           at i0005 122300052026 "2026-12-23 00:05"
           at i0613 122306132026 "2026-12-23 06:13"
           at i1200 122312002026 "2026-12-23 12:00"
@@ -35,7 +36,6 @@ jobs:
           at i1753 122317532026 "2026-12-23 17:53"
           at i1913 122319132026 "2026-12-23 19:13"
           at ifri 122511552026 "2026-12-25 11:55"
-          sudo date -u $(date -u -r $((START+SECONDS)) +%m%d%H%M%Y.%S)
           cp "$D"/*.png "$D"/*.txt ../../shots/; ls -la ../../shots; cat ../../shots/logic.txt
       - run: |
           cd shots && git init -q -b claude-shots-ios && git add -A && git -c user.name=x -c user.email=x@x commit -qm shots
