@@ -393,7 +393,7 @@ object PrayerWidgets {
         val mark = if (afterIsha) list.getOrNull(4)?.prayer else n.prayer
         for ((i, p) in list.withIndex()) {
             if (i > 4) break
-            val on = p.prayer == n.prayer
+            val on = p.prayer == mark
             v.setTextViewText(sNameIds[i], p.pname)
             v.setTextViewText(sTimeIds[i], shortTime(p.adhan))
             v.setTextViewText(sIqamaIds[i], shortTime(p.iqama))
