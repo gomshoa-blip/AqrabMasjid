@@ -100,6 +100,8 @@ dependencies {
     implementation("androidx.camera:camera-camera2:1.4.2")
     implementation("androidx.camera:camera-lifecycle:1.4.2")
     implementation("androidx.camera:camera-view:1.4.2")
+    // Google Play's own rating window
+    implementation("com.google.android.play:review:2.0.2")
     // Prayer times (Umm Al-Qura and other methods)
     implementation("com.batoulapps.adhan:adhan:1.2.1")
 }
