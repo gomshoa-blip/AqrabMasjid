@@ -1000,6 +1000,7 @@ class MainActivity : Activity() {
         info.addView(nameRow, 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap).also { it.topMargin = dp(10) })
         tvCountdown = TextView(this).apply {
             gravity = android.view.Gravity.CENTER; textSize = 21f; maxLines = 2
+            setLineSpacing(dp(5).toFloat(), 1f)   // the words must not touch the clock under them
             typeface = tvHeroLabel.typeface; setTypeface(typeface, Typeface.BOLD)
             setPadding(dp(10), dp(8), dp(10), dp(8))
         }
