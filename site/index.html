@@ -701,6 +701,9 @@
     background:linear-gradient(160deg,#0E5A41 0%,#073826 55%,#052A1D 100%);border:1.5px solid rgba(246,212,107,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px rgba(0,0,0,.35)}
   .tag3{border:1.5px solid rgba(246,212,107,.7);border-radius:12px;padding:4px 14px;font:800 .95rem "Tajawal",sans-serif!important;color:#FFF1C9!important;background:rgba(0,0,0,.2)}
   .tag3:empty{display:none}
+  .hTop3{align-self:stretch;display:flex;align-items:center;gap:6px;direction:rtl}.hMid3{flex:1;min-width:0;display:flex;justify-content:center}.hMid3 .tag3{unicode-bidi:plaintext;text-align:center}
+  .hIc3{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:13px;border:1.5px solid rgba(246,212,107,.55);background:rgba(0,0,0,.2)}
+  .hIc3 svg{width:28px;height:28px;fill:url(#hcG)}.hIc3:active{transform:scale(.94)}
   .prow3{display:flex;align-items:center;justify-content:center;gap:18px;width:100%}
   .prow3 .pn{font:700 clamp(2.4rem,13vw,3.6rem) "Reem Kufi","Tajawal",sans-serif!important;color:#fff!important;line-height:1.15;white-space:nowrap}
   .psep3{width:1.5px;height:60px;background:rgba(246,212,107,.5)}
@@ -947,7 +950,8 @@
     <button class="pill3" id="topB" type="button"></button>
   </div>
   <div class="pcard3" id="hero">
-    <div class="tag3" id="heroLbl"></div>
+    <!-- 24 Dec 2026: last mushaf page (right, under the date) and Qibla (left, under the city) -->
+    <div class="hTop3"><a class="hIc3" id="cardQuran" data-ga="main_card_quran" href="/quran/"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="hcG" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="45"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".5" stop-color="#F6D65E"/><stop offset="1" stop-color="#E5B321"/></linearGradient></defs><path d="M23,13C18.500,8.500 13,7.500 8.500,7.500V31.500C14,31.500 19,33 23,36.800z"/><path d="M25,13C29.500,8.500 35,7.500 39.500,7.500V31.500C34,31.500 29,33 25,36.800z"/><path d="M6.500,11.500H4L1.500,36.500C9,35.500 16,36.500 20.500,39.500C21.500,42 26.500,42 27.500,39.500C32,36.500 39,35.500 46.500,36.500L44,11.500H41.500V33.500C35,33.500 29,35.500 24,40C19,35.500 13,33.500 6.500,33.500z"/></svg></a><div class="hMid3"><div class="tag3" id="heroLbl"></div></div><a class="hIc3" id="cardQibla" data-ga="main_card_qibla" href="/qibla/"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24,2L31.500,11H16.500z"/><path d="M24,13.500L41.500,20L24,26.500L6.500,20z"/><path d="M4.500,22L23,28.900V32.400L4.500,25.500z"/><path d="M43.500,22L25,28.900V32.400L43.500,25.500z"/><path d="M4.500,28.500L23,35.400V46.500L4.500,39.600z"/><path d="M43.500,28.500L25,35.400V46.500L43.500,39.600z"/></svg></a></div>
     <div class="prow3" id="heroInfo"><div class="pn" id="pName">—</div><i class="psep3"></i><div class="ptm3" id="pTime"></div></div>
     <div id="heroNeed" class="heroNeed"></div>
     <div class="cdRow3"><div class="cd3" id="cdBox"><span id="cdT"></span><b id="cdV"></b></div><a class="cdMic3" id="cdMic" data-ga="main_mic_baqiyat" href="/baqiyat/?mic=1" aria-label="الباقيات الصالحات بالمايك"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></a></div>
@@ -2535,7 +2539,7 @@ function got(lat, lng, at){
   setStatus("stOk");
   setTimeout(() => nearPrefetch(lat, lng), 1500);   // get «أقرب مسجد» ready
   try { const s = savedLoc(); if (!s || Math.abs(s.lat - lat) > 1e-4 || Math.abs(s.lng - lng) > 1e-4) localStorage.setItem("myLoc", JSON.stringify({lat, lng, t: Date.now()})); } catch(_){}
-  $("qiblaBtn").href = `/qibla/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}`;
+  $("cardQibla").href = $("qiblaBtn").href = `/qibla/?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}`;
 }
 // Update the location by itself when the page comes back (no button needed)
 document.addEventListener("visibilitychange", () => { if (!document.hidden && me) locate(); });
@@ -3753,6 +3757,7 @@ function topDraw(){
   if (key === topKey) return; topKey = key;
   for (const id of ["topA", "topB"]) { const b = $(id); b.innerHTML = b._h; b.dataset.k = b._k; b.classList.toggle("lng", b._l);
     b.setAttribute("aria-label", topName(b._k) + ": " + b.textContent); }
+  $("cardQuran").setAttribute("aria-label", $("quranSecT").textContent); $("cardQibla").setAttribute("aria-label", topName("q"));
   $("langRowT").textContent = X("اللغة", "Language"); $("langNow").textContent = T[lang].self;
   $("topAT").textContent = X("الزر الأيمن في الأعلى", "Top right button"); $("topBT").textContent = X("الزر الأيسر في الأعلى", "Top left button");
   document.querySelectorAll(".topPk").forEach(p => { const cur = topKind(p.dataset.top);
