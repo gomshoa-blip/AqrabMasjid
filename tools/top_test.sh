@@ -6,12 +6,12 @@ source <(sed -n '/^shot() {/,/^down() {/p' tools/settings_test.sh)
 has() { dump; if grep -q "$1" w.xml; then echo "OK $1"; else echo "FAIL not on screen: $1"; BAD=1; fi; }
 adb root; sleep 5; adb shell settings put global hide_error_dialogs 1; adb emu geo fix 46.6753 24.7136
 adb shell cmd alarm set-timezone Asia/Riyadh || true
-adb shell pm clear $P; for g in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$g; done
+adb shell pm clear $P; for g in CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$g; done
 adb shell am start -n $P/.MainActivity; sleep 20; has "Choose your language"; shot 1_language
 tap "العربية"; tap "ابدأ"; sleep 4; has "بطاقة الصلاة"; shot 2_guide; tap "تخطي"; sleep 3; shot 3_main
 has 'content-desc="التاريخ واليوم'; has 'content-desc="المدينة'
 has 'content-desc="القبلة"'; has 'content-desc="القرآن الكريم"'
-# The two buttons in the prayer card (Qibla may ask for a permission over the page, so look for the page itself)
+# The two buttons in the prayer card
 tap "القبلة"; adb shell dumpsys activity activities | grep -q "ActivityRecord.*QiblaActivity" && echo "OK card Qibla" || { echo "FAIL card Qibla"; BAD=1; }
 adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
 tap "القرآن الكريم"; adb shell dumpsys activity activities | grep -q "ActivityRecord.*QuranActivity" && echo "OK card mushaf" || { echo "FAIL card mushaf"; BAD=1; }
