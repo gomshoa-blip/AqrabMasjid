@@ -22,8 +22,8 @@ fs.writeFileSync("/tmp/site.txt", out.join("\n") + "\n");
 const miss = []; let n = 0;
 for (const o of JSON.parse(fs.readFileSync("tools/times/official.json", "utf8"))) {
   const [y, m, d] = o.date.split("-").map(Number), t = day("SA", o.lat, o.lng, new Date(y, m - 1, d));
-  ["fajr", "sunrise", "dhuhr", "asr", "maghrib"].forEach((k, i) => { n++;
-    const got = hm(+t[k] + 3 * 3600e3), want = o.times.split(" ")[i]; if (got !== want) miss.push(`${o.date} ${o.city} ${k}: site ${got}, official ${want}`); });
+  ["fajr", "sunrise", "dhuhr", "asr", "maghrib"].forEach((k, i) => { const want = o.times.split(" ")[i]; if (want === "-") return; n++;   // "-" = not readable in the photo
+    const got = hm(+t[k] + 3 * 3600e3); if (got !== want) miss.push(`${o.date} ${o.city} ${k}: site ${got}, official ${want}`); });
 }
 console.log(`Official Umm Al-Qura: ${n - miss.length} of ${n} match`); if (miss.length) console.log(miss.join("\n"));
 if (miss.length > 1) process.exit(1);
