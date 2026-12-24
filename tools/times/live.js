@@ -27,7 +27,7 @@ function ours([lat, lng], t){
 (async () => {
   const off = {}, years = [...new Set([0, DAYS - 1].map(i => new Date(start + i * DAY).getUTCFullYear()))];
   try { for (const k in CITY) { off[k] = {}; for (const y of years) Object.assign(off[k], await year(y, CITY[k])); } }
-  catch (e) { console.log("::warning::The official site did not answer, nothing was compared: " + e.message + " " + (e.cause && e.cause.code || "")); process.exit(process.env.STRICT ? 1 : 0); }
+  catch (e) { console.log("::error::The official site did not answer, nothing was compared. Run it again later: " + e.message + " " + (e.cause && e.cause.code || "")); process.exit(1); }
   let n = 0, one = 0, skipped = 0; const bad = [], list = [];
   for (let i = 0; i < DAYS; i++) {
     const t = start + i * DAY, ds = new Date(t).toISOString().slice(0, 10), diff = [0, 0], rows = [];
