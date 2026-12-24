@@ -1,0 +1,28 @@
+name: Prayer times weekly check
+
+# Every Sunday 7:17 AM Riyadh: our Saudi times for the next 35 days against the official Umm Al-Qura site.
+# When it fails, GitHub sends an email to the owner.
+on:
+  schedule:
+    - cron: "17 4 * * 0"
+  push:
+    paths:
+      - "site/methods.js"
+      - "tools/times/live.js"
+      - ".github/workflows/times-weekly.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  official-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/times/live.js
