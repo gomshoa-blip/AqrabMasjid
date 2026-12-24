@@ -133,9 +133,9 @@ enum CarMosques {
         return kind + " – " + street
     }
 
-    /// No "Unnamed Road" and no plus codes (JJ5Q+8F).
+    /// No "Unnamed Road", no plus codes (JJ5Q+8F) and no bare numbers (12215).
     private static func clean(_ s: String?) -> String? {
-        guard let t = s?.trimmingCharacters(in: .whitespaces), !t.isEmpty, !t.contains("+"),
+        guard let t = s?.trimmingCharacters(in: .whitespaces), t.contains(where: \.isLetter), !t.contains("+"),
               !t.lowercased().contains("unnamed"), !t.contains("بدون اسم") else { return nil }
         return t
     }
