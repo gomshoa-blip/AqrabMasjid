@@ -104,6 +104,14 @@ object PrayerCalc {
         return f.format(Date(adj(millis)))
     }
 
+    /** Hijri day and month only, like "15 رجب" (top button). */
+    fun hijriShort(millis: Long): String {
+        val loc = ULocale(L.icu + (if ('@' in L.icu) ";" else "@") + "calendar=islamic-umalqura")
+        val c = islamic(millis)
+        val month = android.icu.text.SimpleDateFormat("LLLL", loc).format(Date(adj(millis)))
+        return "${c.get(IslamicCalendar.DAY_OF_MONTH)} $month"
+    }
+
     /** A calculation method the user can choose. */
     class Calc(val key: String, val ar: String, val en: String, val make: () -> CalculationParameters)
     val METHODS = listOf(

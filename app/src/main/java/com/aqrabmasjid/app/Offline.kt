@@ -149,7 +149,7 @@ object Offline {
     fun stop(c: Context) { stop = true; sp(c).edit().putBoolean("want", false).apply() }
     fun remove(c: Context) { stop(c); dir(c).listFiles()?.forEach { it.delete() } }
 
-    // ---------- The question on the main screen ----------
+    // ---------- The question on the Quran screen ----------
     /** title, text, download, later, started, done, not complete */
     private val T: Map<String, List<String>> = mapOf(
         "ar" to listOf("القرآن بدون إنترنت", "أوقات الصلاة والقبلة والأذكار تعمل بدون إنترنت. هل تريد تحميل المصحف أيضًا لتقرأه بدون إنترنت؟ الحجم تقريبًا 38 ميجابايت، والأفضل على واي فاي.", "حمّل الآن", "لاحقًا", "جاري تحميل المصحف", "اكتمل تحميل المصحف", "لم يكتمل تحميل المصحف. سنكمله عند فتح التطبيق مرة أخرى."),
@@ -170,7 +170,7 @@ object Offline {
     )
     private var asked = false   // once per app start
 
-    /** Main screen is open and calm. «Later» = ask again after 3 days, 3 times at most. Never while driving. */
+    /** The Quran screen is open and calm. «Later» = ask again after 3 days, 3 times at most. Never while driving. */
     fun ask(a: Activity) {
         if (asked || busy || !online(a) || LocationHelper.heading() != null) return
         asked = true

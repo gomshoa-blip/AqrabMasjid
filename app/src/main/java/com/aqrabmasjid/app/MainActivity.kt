@@ -163,23 +163,9 @@ class MainActivity : Activity() {
         // Round corners also cut the star pattern inside the prayer card
         findViewById<View>(R.id.hero).clipToOutline = true
 
-        findViewById<View>(R.id.btnLang).setOnClickListener {
-            // Pick the app language
-            val names = L.LANGS.map { it.second }.toTypedArray()
-            val cur = L.LANGS.indexOfFirst { it.first == L.lang }
-            AlertDialog.Builder(this)
-                .setTitle("🌐 " + L.t("اللغة", "Language"))
-                .setSingleChoiceItems(names, cur) { d, i ->
-                    d.dismiss()
-                    if (i != cur) {
-                        L.setLang(this, L.LANGS[i].first)
-                        Alerts.createChannel(this)
-                        PrayerWidgets.updateAll(this)
-                        recreate()
-                    }
-                }
-                .show()
-        }
+        for ((id, slot) in listOf(R.id.btnTopA to "a", R.id.btnTopB to "b"))
+            findViewById<View>(id).setOnClickListener { topTap(Prefs.top(this, slot)) }
+        if (!Tour.done(this) && !Prefs.langAsked(this)) firstLanguage()
         // Scrolling back up to the top part closes all the tabs
         // Back-to-top button: a round gold button at the bottom, shown after scrolling down
         val topBtn = TextView(this).apply {
@@ -248,7 +234,6 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.tileQuran).setOnClickListener { startActivity(Intent(this, QuranActivity::class.java)) }
         findViewById<View>(R.id.tileAdhkar).setOnClickListener { startActivity(Intent(this, AdhkarActivity::class.java)) }
         findViewById<View>(R.id.tileQirat).setOnClickListener { openInApp(Config.QIRAT_URL) }
-        findViewById<View>(R.id.btnQibla).setOnClickListener { startActivity(Intent(this, QiblaActivity::class.java)) }
         // Support center: WhatsApp help, Telegram channel, report a problem, suggest a feature
         findViewById<View>(R.id.btnWaHelp).setOnClickListener { waHelp() }
         findViewById<View>(R.id.btnTelegram).setOnClickListener {
@@ -638,6 +623,7 @@ class MainActivity : Activity() {
         tvHijri.text = PrayerCalc.hijriText(now) + if (day.ramadan) L.t(" · رمضان", " · Ramadan") else ""
         tvWeekday.text = java.text.SimpleDateFormat("EEEE", L.locale).format(java.util.Date(now))
         tvClock.text = PrayerCalc.fmtTime(now)
+        drawTop()   // new day, or the city name was found
         tvGregorian.text = java.text.SimpleDateFormat("d MMMM yyyy", L.locale).format(java.util.Date(now)) + L.t(" م", "")
         // Qirat (Riyadh funerals and cemeteries): only for people in Riyadh (about 70 km from the center)
         val inRiyadh = MosqueRepo.distanceKm(lat, lng, 24.7136, 46.6753) <= 70
@@ -2591,7 +2577,7 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.rootFrame).layoutDirection =
             View.LAYOUT_DIRECTION_RTL  // same layout in every language
         fun b(id: Int, ar: String, en: String) { findViewById<TextView>(id).text = L.t(ar, en) }
-        findViewById<TextView>(R.id.btnLang).text = L.code() + " ▾"
+        drawTop()
         b(R.id.tvAppName, "أقرب مسجد", "Aqrab Masjid")
         b(R.id.btnGoText, "أقرب مسجد / جامع", "Nearest mosque / Jami")
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
@@ -2612,7 +2598,6 @@ class MainActivity : Activity() {
         b(R.id.tileQuranText, "القرآن", "Quran")
         b(R.id.tileAdhkarText, "الأذكار", "Adhkar")
         b(R.id.tileQiratText, "قيراط", "Qirat")
-        b(R.id.btnQibla, "القبلة", "Qibla")
         b(R.id.tileShareText, "شارك التطبيق", "Share the app")
         b(R.id.tileGcalText, "شارك أوقات الأذان والإقامة عبر التقويم", "Share adhan & iqama times via calendar")
         b(R.id.btnAtheerText, "إذاعة أثير", "Atheer Radio")
@@ -3037,11 +3022,152 @@ class MainActivity : Activity() {
             temp.addView(ui.seg(listOf(Triple("c", "\u200E°C", 0), Triple("f", "\u200E°F", 0), Triple("off", L.t("إخفاء", "Hide"), 0)), Weather.mode(this)) { id ->
                 Weather.setMode(this, id); lastTableKey = ""; renderTimes(); drawTemp() }) }
         drawTemp()
+        // Language and Qibla, then what the two top buttons show
+        val tops = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun drawTops() { tops.removeAllViews()
+            for ((slot, name) in listOf("a" to L.t("الزر الأيمن في الأعلى", "Top right button"), "b" to L.t("الزر الأيسر في الأعلى", "Top left button"))) {
+                tops.addView(ui.row(R.drawable.s7_phone, name).apply { setPadding(dp(14), dp(12), dp(14), 0) })
+                for (two in listOf(listOf("d", "c"), listOf("q", "l")))
+                    tops.addView(ui.seg(two.map { Triple(it, topName(it), 0) }, Prefs.top(this, slot)) { k ->
+                        Prefs.setTop(this, slot, k); Ga.ev(this, "main", "top_button", k); drawTop(); drawTops() }
+                        .apply { if (two[0] == "d") (layoutParams as LinearLayout.LayoutParams).bottomMargin = dp(4) })
+            } }
+        drawTops()
+        add(ui.group(ui.row(R.drawable.s7_globe, L.t("اللغة", "Language"), ui.sub(L.name())) { languageDialog() },
+            ui.row(R.drawable.s7_compass, L.t("القبلة", "Qibla")) { startActivity(Intent(this, QiblaActivity::class.java)) }, tops), 14, lookPage)
         add(ui.group(look, font, temp,
             ui.row(R.drawable.s7_phone, L.t("إعدادات الشاشة والعناصر المصغّرة", "Screen and widgets settings")) { startActivity(WidgetLookActivity.intent(this)) }), 14, lookPage)
         add(ui.group(carBoxV), 12, lookPage)
         themeV?.let { detach(it); holder.addView(it) }
     }
+    // ---------- 24 Dec 2026: the two top buttons (the user picks what they show) ----------
+    private fun topName(k: String) = when (k) {
+        "d" -> L.t("التاريخ واليوم", "Date and day"); "c" -> L.t("المدينة", "City")
+        "q" -> L.t("القبلة", "Qibla"); else -> L.t("اللغة", "Language") }
+
+    /** City only, without the district. */
+    private fun topCity(): String? {
+        Prefs.manualCity(this)?.let { return it.split('،', ',')[0].trim() }
+        val (la, lo) = Prefs.location(this) ?: return null
+        return Prefs.city(this, la, lo)?.split('،', ',')?.last()?.trim()?.ifEmpty { null }
+    }
+
+    private fun drawTop() {
+        for ((id, slot) in listOf(R.id.btnTopA to "a", R.id.btnTopB to "b")) {
+            val tv = findViewById<TextView>(id); val k = Prefs.top(this, slot)
+            val txt: CharSequence = when (k) {
+                "d" -> {
+                    val now = System.currentTimeMillis()
+                    fun g(p: String) = java.text.SimpleDateFormat(p, L.locale).apply { PrayerCalc.viewTz?.let { timeZone = it } }.format(java.util.Date(now))
+                    val wd = g("EEEE")
+                    android.text.SpannableString(L.latin(wd + "\n" + PrayerCalc.hijriShort(now) + "\n" + g("d MMMM"))).apply {
+                        setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#F6D46B")), 0, wd.length, 0) }
+                }
+                "c" -> topCity() ?: topName("c")
+                "q" -> topName("q")
+                else -> L.code() + " ▾"
+            }
+            if (tv.tag == k + "|" + txt) continue   // nothing changed
+            tv.tag = k + "|" + txt
+            tv.text = txt
+            tv.textDirection = if (L.rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
+            tv.textSize = if (k != "d") 15f else if (txt.split("\n").any { it.length > 12 }) 11f else 12.5f
+            tv.maxLines = if (k == "c") 2 else 3
+            tv.ellipsize = if (k == "c") android.text.TextUtils.TruncateAt.END else null
+            tv.maxWidth = dp(if (k == "c") 100 else 124)
+            tv.setCompoundDrawablesRelativeWithIntrinsicBounds(if (k == "q") R.drawable.ic_qibla_arrow else 0, 0, 0, 0)
+            tv.contentDescription = topName(k) + ": " + txt.toString().replace("\n", " ")
+        }
+    }
+
+    private fun topTap(k: String) {
+        Ga.ev(this, "main", "top_tap", k)
+        when (k) {
+            "d" -> openCardNow(L.t("التقويم", "Calendar"))
+            "c" -> openCardNow(L.t("أوقات الصلاة", "Prayer times"))   // the city is changed inside the prayer table
+            "q" -> startActivity(Intent(this, QiblaActivity::class.java))
+            else -> languageDialog()
+        }
+    }
+
+    /** Opens «كل الخدمات» on one card. */
+    private fun openCardNow(title: String) {
+        val c = accCards.firstOrNull { it.title == title } ?: return
+        setMode(false)
+        findViewById<View>(R.id.homeSection).apply { alpha = 1f; translationY = 0f }
+        if (c.box.visibility == View.VISIBLE) c.box.visibility = View.GONE   // accOpen closes an open card
+        c.head.post { accOpen(c, true) }
+    }
+
+    private fun changeLanguage(code: String) {
+        L.setLang(this, code)
+        Alerts.createChannel(this)
+        PrayerWidgets.updateAll(this)
+        recreate()
+    }
+
+    private fun languageDialog() {
+        val cur = L.LANGS.indexOfFirst { it.first == L.lang }
+        AlertDialog.Builder(this)
+            .setTitle(L.t("اللغة", "Language"))
+            .setSingleChoiceItems(L.LANGS.map { it.second }.toTypedArray(), cur) { d, i -> d.dismiss(); if (i != cur) changeLanguage(L.LANGS[i].first) }
+            .show()
+    }
+
+    /** First open: only one question, the language. The mushaf download is asked inside the Quran page. */
+    private var firstLang: View? = null
+    private fun firstLanguage() {
+        val phone = java.util.Locale.getDefault().language.let { when (it) { "in" -> "id"; "tl" -> "fil"; else -> it } }
+        var pick = if (L.LANGS.any { it.first == phone }) phone else L.lang
+        val start = mapOf("ar" to "ابدأ", "ur" to "شروع کریں", "id" to "Mulai", "bn" to "শুরু করুন", "tr" to "Başla", "fr" to "Commencer", "it" to "Inizia", "es" to "Empezar", "ru" to "Начать", "sw" to "Anza", "fa" to "شروع", "ms" to "Mula", "ha" to "Fara", "fil" to "Magsimula")
+        fun box(color: String, line: String) = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(16).toFloat(); setColor(Color.parseColor(color)); setStroke(dp(2), Color.parseColor(line)) }
+        fun words(t: String, size: Float, color: String) = TextView(this).apply {
+            text = t; textSize = size; setTextColor(Color.parseColor(color)); gravity = android.view.Gravity.CENTER; setTypeface(Typeface.DEFAULT_BOLD) }
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; isClickable = true; elevation = dp(40).toFloat(); layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.parseColor("#0E5A41"), Color.parseColor("#052A1D")))
+        }
+        page.addView(android.widget.ImageView(this).apply { setImageResource(R.drawable.ic_logo_pin) },
+            LinearLayout.LayoutParams(dp(56), dp(68)).also { it.gravity = android.view.Gravity.CENTER_HORIZONTAL })
+        page.addView(words("اختر اللغة", 26f, "#FFFFFF"))
+        page.addView(words("Choose your language", 17f, "#F6D46B"))
+        val go = words("", 21f, "#0A3B2D").apply { minHeight = dp(58); background = box("#F4D77E", "#C99A2E"); isClickable = true; isFocusable = true }
+        val cells = mutableListOf<Pair<String, TextView>>()
+        fun draw() {
+            for ((c, tv) in cells) { val on = c == pick
+                tv.background = if (on) box("#EFCB66", "#FFF6D2") else box("#38000000", "#99F6D46B")
+                tv.setTextColor(Color.parseColor(if (on) "#0A3B2D" else "#FFFFFF")); tv.isSelected = on }
+            go.text = start[pick] ?: "Start"
+        }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        for (two in L.LANGS.chunked(2)) list.addView(LinearLayout(this).apply {
+            for (i in 0..1) { val l = two.getOrNull(i)
+                val v = if (l == null) View(this@MainActivity) else words(l.second, 18f, "#FFFFFF").apply {
+                    isClickable = true; isFocusable = true; setOnClickListener { pick = l.first; draw() } }.also { cells += l.first to it }
+                addView(v, LinearLayout.LayoutParams(0, dp(56), 1f).also { it.setMargins(dp(5), dp(5), dp(5), dp(5)) }) }
+        })
+        page.addView(android.widget.ScrollView(this).apply { addView(list) }, LinearLayout.LayoutParams(-1, 0, 1f).also { it.topMargin = dp(12); it.bottomMargin = dp(12) })
+        page.addView(go, LinearLayout.LayoutParams(-1, -2))
+        go.setOnClickListener {
+            Ga.ev(this, "main", "first_language", pick)
+            if (pick == L.lang) {   // same language: no need to draw the screen again
+                L.setLang(this, pick); (page.parent as? ViewGroup)?.removeView(page); firstLang = null
+                window.decorView.postDelayed({ if (!isFinishing && !Tour.done(this) && !Tour.showing) startTour() }, 600)
+            } else changeLanguage(pick)
+        }
+        draw()
+        val pad = dp(18)
+        page.setPadding(pad, pad * 2, pad, pad)
+        page.setOnApplyWindowInsetsListener { v, ins ->
+            @Suppress("DEPRECATION")
+            v.setPadding(pad, pad + ins.systemWindowInsetTop, pad, pad + ins.systemWindowInsetBottom); ins }
+        firstLang = page
+        findViewById<android.widget.FrameLayout>(android.R.id.content).addView(page, android.widget.FrameLayout.LayoutParams(-1, -1))
+        page.requestApplyInsets()
+    }
+
     private fun minPick(title: String, min: Int, max: Int, cur: Int, label: ((Int) -> String)?, save: (Int) -> Unit) {
         val np = android.widget.NumberPicker(this).apply {
             minValue = min; maxValue = max; value = cur.coerceIn(min, max); wrapSelectorWheel = false
@@ -3060,18 +3186,17 @@ class MainActivity : Activity() {
     private fun startTour() {
         fun head(ar: String, en: String): View? = accCards.firstOrNull { it.title == L.t(ar, en) }?.head
         val steps = listOf(
-            Tour.Step({ findViewById(R.id.btnLang) }, false),
-            Tour.Step({ findViewById(R.id.btnQibla) }, false),
-            Tour.Step({ findViewById(R.id.hero) }, false),
-            Tour.Step({ findViewById(R.id.btnGo) }, false),
-            Tour.Step({ findViewById(R.id.radioBar) }, false),
-            Tour.Step({ findViewById(R.id.btnMode) }, false),
-            Tour.Step({ head("الباقيات الصالحات", "Al-Baqiyat As-Salihat") }, true),
-            Tour.Step({ head("القرآن الكريم", "Holy Quran") }, true),
-            Tour.Step({ head("أوقات الصلاة", "Prayer times") }, true),
-            Tour.Step({ timesCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, false) }; prayerPill }, true),
-            Tour.Step({ head("تواصل معنا", "Contact us") }, true),
-            Tour.Step({ null }, false))
+            Tour.Step({ findViewById(R.id.hero) }, false, 2),
+            Tour.Step({ findViewById(R.id.btnGo) }, false, 3),
+            Tour.Step({ findViewById(R.id.radioBar) }, false, 4),
+            Tour.Step({ findViewById(R.id.btnMode) }, false, 5),
+            Tour.Step({ head("الباقيات الصالحات", "Al-Baqiyat As-Salihat") }, true, 6),
+            Tour.Step({ head("القرآن الكريم", "Holy Quran") }, true, 7),
+            Tour.Step({ head("أوقات الصلاة", "Prayer times") }, true, 8),
+            Tour.Step({ timesCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, false) }; prayerPill }, true, 9),
+            Tour.Step({ head("الإعدادات", "Settings") }, true, -1),
+            Tour.Step({ head("تواصل معنا", "Contact us") }, true, 10),
+            Tour.Step({ null }, false, 11))
         Ga.ev(this, "main", "tour", "start")
         Tour.start(this, steps, findViewById(R.id.rootScroll), { open ->
             val drive = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)
@@ -3082,11 +3207,8 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         // Start the guide once, after any permission window has closed
-        if (hasFocus && !Tour.done(this) && !Tour.showing) window.decorView.postDelayed({
-            if (!isFinishing && hasWindowFocus() && !Tour.done(this) && !Tour.showing) startTour() }, 1500)
-        // Then offer to save the mushaf for reading without internet
-        else if (hasFocus && Tour.done(this)) window.decorView.postDelayed({
-            if (!isFinishing && hasWindowFocus() && !Tour.showing) Offline.ask(this) }, 4000)
+        if (hasFocus && firstLang == null && !Tour.done(this) && !Tour.showing) window.decorView.postDelayed({
+            if (!isFinishing && hasWindowFocus() && firstLang == null && !Tour.done(this) && !Tour.showing) startTour() }, 1500)
     }
 
     private fun setMode(drive: Boolean) {

@@ -21,8 +21,9 @@ import android.widget.TextView
 /** First-open guide: lights up one button at a time with one short line. Shown once; replay from Settings «شرح التطبيق». */
 object Tour {
     class Texts(val steps: List<Pair<String, String>>, val btn: List<String>)
-    /** One step: the view to light up (null = message in the middle) and whether «كل الخدمات» must be open. */
-    class Step(val view: () -> View?, val open: Boolean)
+    /** One step: the view to light up (null = message in the middle), whether «كل الخدمات» must be open, and which text
+     *  (-1 = language + Qibla together: they are in settings). */
+    class Step(val view: () -> View?, val open: Boolean, val text: Int)
 
     private val T: Map<String, Texts> = mapOf(
         "ar" to Texts(listOf("اللغة" to "غيّر لغة التطبيق من هنا.", "القبلة" to "اعرف اتجاه القبلة.", "بطاقة الصلاة" to "الصلاة القادمة والوقت المتبقي على الأذان والإقامة.", "أقرب مسجد / جامع" to "اضغط لترى أقرب المساجد منك.", "الإذاعات" to "اضغط للتشغيل، واضغط مطولاً لإضافة المحطة للمفضلة.", "كل الخدمات" to "افتح باقي الخدمات من هنا.", "الباقيات الصالحات" to "عدّاد الأذكار، باللمس أو بالصوت.", "القرآن الكريم" to "المصحف والورد اليومي.", "أوقات الصلاة والتنبيهات" to "اضبط تنبيه كل صلاة.", "تشغيل وإيقاف التنبيهات" to "افتح هذا القسم وشغّل التنبيهات. اخترها لكل الصلوات مرة واحدة، أو لكل صلاة وحدها: قبل الأذان، عند الأذان، بعد الأذان، عند الإقامة. شغّل أو أطفئ أي تنبيه من المفتاح الذي بجانبه.", "تواصل معنا" to "أرسل ملاحظتك أو أضف مسجداً.", "أهلاً بك" to "اسمح بالموقع والتنبيهات لتصلك أوقات دقيقة وتنبيه الأذان."), listOf("التالي", "تخطي", "ابدأ", "شرح التطبيق")),
@@ -101,7 +102,8 @@ object Tour {
                 if (v != null && (v.visibility != View.VISIBLE || !v.isShown)) { if (k < steps.size - 1) show(k + 1) else end(true); return@post }
                 target = v
                 val t = tx()
-                title.text = t.steps[k].first; body.text = t.steps[k].second
+                if (s.text < 0) { title.text = t.steps[0].first + " · " + t.steps[1].first; body.text = t.steps[0].second + " " + t.steps[1].second }
+                else { title.text = t.steps[s.text].first; body.text = t.steps[s.text].second }
                 val last = k == steps.size - 1
                 next.text = if (last) t.btn[2] else t.btn[0]
                 skip.text = t.btn[1]; skip.visibility = if (last) View.INVISIBLE else View.VISIBLE
