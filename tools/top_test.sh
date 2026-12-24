@@ -9,6 +9,7 @@ adb shell cmd alarm set-timezone Asia/Riyadh || true
 adb shell pm clear $P; for g in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$g; done
 adb shell am start -n $P/.MainActivity; sleep 20; has "Choose your language"; shot 1_language
 tap "العربية"; tap "ابدأ"; sleep 4; has "بطاقة الصلاة"; shot 2_guide; tap "تخطي"; sleep 3; shot 3_main
+python3 -c "from PIL import Image; i=Image.open('shots/3_main.png').convert('RGB'); i.thumbnail((420,1000)); i.save('t.jpg',quality=60)"; echo PICSTART; base64 -w 900 t.jpg; echo PICEND
 has 'content-desc="التاريخ واليوم'; has 'content-desc="المدينة'
 has 'content-desc="القبلة"'; has 'content-desc="القرآن الكريم"'
 # The two buttons in the prayer card (Qibla may ask for a permission over the page, so look for the page itself)
