@@ -15,8 +15,6 @@ tap "العربية"; tap "ابدأ"; sleep 4; has "بطاقة الصلاة"; sh
 has 'content-desc="التاريخ واليوم'; has 'content-desc="المدينة'
 has 'content-desc="القبلة"'; has 'content-desc="القرآن الكريم"'
 # The two buttons in the prayer card
-tap "القبلة"; adb shell dumpsys activity activities | grep -q "ActivityRecord.*QiblaActivity" && echo "OK card Qibla" || { echo "FAIL card Qibla"; BAD=1; }
-adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
 tap "القرآن الكريم"; adb shell dumpsys activity activities | grep -q "ActivityRecord.*QuranActivity" && echo "OK card mushaf" || { echo "FAIL card mushaf"; BAD=1; }
 adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
 dump; D=$(grep -o 'content-desc="التاريخ واليوم[^"]*"' w.xml | head -1 | sed 's/content-desc="//;s/"$//'); tap "$D"; shot 4_calendar; has "التقويم — مفتوح"
@@ -26,6 +24,8 @@ adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12; ta
 for i in 1 2 3 4 5 6 7 8; do dump; grep -q 'content-desc="الإعدادات — ' w.xml && break; adb shell input swipe 540 1500 540 900 600; sleep 2; done
 tap "الإعدادات — مغلق"; shot 6_settings; tap "القبلة"; shot 7_after_tap
 adb shell dumpsys activity activities | grep -m1 topResumedActivity
+adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
+tap "القبلة"; adb shell dumpsys activity activities | grep -q "ActivityRecord.*QiblaActivity" && echo "OK card Qibla" || { echo "FAIL card Qibla"; BAD=1; }
 adb logcat -d -b crash | tee crash.txt | head -60
 [ -s crash.txt ] && grep -q "$P" crash.txt && BAD=1
 echo "RESULT bad=$BAD"; exit $BAD
