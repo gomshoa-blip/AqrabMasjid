@@ -7,6 +7,8 @@ struct Mosque: Identifiable, Hashable {
     var distKm: Double
     /// Area of a big mosque (minLat, minLng, maxLat, maxLng): distance is to its edge, not its pin
     var bb: [Double]? = nil
+    /// Street from the map (car list: shown when the mosque has no name)
+    var street: String? = nil
     var id: String { "\(lat),\(lng)" }
     /// You are standing in it
     var inside: Bool { distKm < 0.03 }

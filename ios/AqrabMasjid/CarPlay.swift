@@ -35,6 +35,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private var foundHere: CLLocation?            // where the last list was made
     private var watch: Timer?                     // looks again when the car has moved
     private var retried = false
+    private let course = CarCourse()              // driving direction, only while the mosque list is on screen
+    private var firstAhead: Mosque?               // the first mosque of the list, when it was ahead of the car
 
     private struct Station { let ar: String; let en: String; let urls: [String]; var recording = false
         /// Picture on the tile: an SF Symbol name, or short letters
@@ -87,20 +89,27 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func checkMoved() {
-        guard let bar, bar.selectedTemplate === mosqueTab, finding == nil else { return }
+        guard let bar, bar.selectedTemplate === mosqueTab else { course.stop(); return }
+        course.start()
+        guard finding == nil else { return }
         Task { @MainActor [weak self] in
             let here: (lat: Double, lng: Double)?
             if let quick = OneShotLocation.fresh(CLLocationManager().location, maxAge: 40) { here = quick }
             else { here = await OneShotLocation().get(timeout: 6) }
             guard let self, let here else { return }
             let now = CLLocation(latitude: here.lat, longitude: here.lng)
-            if let old = self.foundHere, now.distance(from: old) < 700 { return }
+            // Passed the first mosque of the list: do not wait for the 700 m
+            let passed = self.firstAhead.map { m in
+                CarMosques.heading(CLLocationManager().location).map { !CarMosques.isAhead(here.lat, here.lng, m.lat, m.lng, $0) } ?? false
+            } ?? false
+            if let old = self.foundHere, now.distance(from: old) < (passed ? 200 : 700) { return }
             self.findMosques()
         }
     }
 
     /// Open the mosque tab: look again if the list is older than 1 minute (the car moves).
     func tabBarTemplate(_ tabBarTemplate: CPTabBarTemplate, didSelect selectedTemplate: CPTemplate) {
+        if selectedTemplate === mosqueTab { course.start() } else { course.stop() }
         if selectedTemplate === mosqueTab, Date().timeIntervalSince(foundAt) > 45 { findMosques() }
     }
 
@@ -137,12 +146,21 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         for _ in 0..<40 { try? await Task.sleep(nanoseconds: 250_000_000); if state != .connecting { break } }
         print("CARTEST dua again: \(state)")
         stopAll()
-        let list = await CarMosques.near(lat: 24.7136, lng: 46.6753, arabic: true)
+        // 12 mosques 1-2 km behind, 2 mosques 5 km ahead (driving north): a mosque ahead must come first, with or without driving times
+        let far = (0..<12).map { Mosque(name: "B\($0)", lat: 24.70 - 0.0007 * Double($0), lng: 46.6753, distKm: 1.5 + 0.08 * Double($0)) }
+            + (0..<2).map { Mosque(name: "A\($0)", lat: 24.7586 + 0.002 * Double($0), lng: 46.6753, distKm: 5 + 0.2 * Double($0)) }
+        let ten = CarMosques.pick(lat: 24.7136, lng: 46.6753, heading: 0, far)
+        let noTimes = CarMosques.rank(lat: 24.7136, lng: 46.6753, heading: 0, ten, ten.map { _ in nil })
+        print("CARTEST ahead first: \(ten.count == 10 && noTimes.first?.m.name == "A0" ? "OK" : "BAD") " + noTimes.map(\.m.name).joined(separator: " "))
+        let list = await CarMosques.near(lat: 24.7136, lng: 46.6753, heading: 0)
         for h in [nil, 0.0, 180.0] as [Double?] {
             let s = await CarMosques.byDriving(lat: 24.7136, lng: 46.6753, heading: h, list)
             print("CARTEST drive \(h.map { "\($0)" } ?? "-"): " + s.map { "\($0.m.name) \($0.min ?? -1)min \(String(format: "%.1f", $0.km ?? -1))km line \(String(format: "%.2f", $0.m.distKm)) \($0.ahead.map { $0 ? "A" : "B" } ?? "-")" }.joined(separator: " | "))
         }
         print("CARTEST mosques \(list.count): " + list.map { "\($0.name) \(String(format: "%.2f", $0.distKm))" }.joined(separator: " | "))
+        for m in list where !CarMosques.named(m) {
+            print("CARTEST street \(m.name) -> \(await CarMosques.nameByStreet(m, arabic: true) ?? "-") | \(await CarMosques.nameByStreet(m, arabic: false) ?? "-")")
+        }
         print("CARTEST done")
     }
     #endif
@@ -184,6 +202,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         finding?.cancel(); finding = nil
         net.cancel()
         watch?.invalidate(); watch = nil
+        course.stop()
         ui = nil; radioTab = nil; adhkarTab = nil; mosqueTab = nil
     }
 
@@ -351,6 +370,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private func findMosques() {
         finding?.cancel()
         Ga.ev("car", "mosques", "find")
+        course.start()
         foundAt = Date()
         setMosques([note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")])
         finding = Task { [weak self] in
@@ -365,7 +385,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                     self.arabic ? "اسمح للتطبيق بالموقع من إعدادات الجوال" : "Allow location for the app in the phone settings", tap: again)])
                 return
             }
-            let list = await CarMosques.near(lat: here.lat, lng: here.lng, arabic: self.arabic)
+            let list = await CarMosques.near(lat: here.lat, lng: here.lng, heading: CarMosques.heading(CLLocationManager().location))
             guard !Task.isCancelled else { return }
             if list.isEmpty {
                 // Weak signal for a moment: try once more by itself before asking the driver
@@ -387,6 +407,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             self.retried = false
             self.finding = nil
             self.foundHere = CLLocation(latitude: here.lat, longitude: here.lng)
+            self.firstAhead = stops.first.flatMap { $0.ahead == true ? $0.m : nil }
             let items = stops.prefix(8).enumerated().map { n, s -> CPListItem in
                 let m = s.m, km = s.km ?? m.distKm
                 var parts: [String] = []
@@ -408,6 +429,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
                 CPListSection(items: [refresh]),
                 CPListSection(items: [items[0]], header: self.arabic ? "الأقرب إليك" : "Nearest to you", sectionIndexTitle: nil),
                 CPListSection(items: Array(items.dropFirst()), header: self.arabic ? "مساجد أخرى" : "More mosques", sectionIndexTitle: nil)])
+            // Mosques with no name: put their street in the row (the list is already on screen)
+            for (item, s) in zip(items, stops) {
+                guard let name = await CarMosques.nameByStreet(s.m, arabic: self.arabic) else { continue }
+                if Task.isCancelled { return }
+                item.setText(name)
+            }
         }
     }
 
