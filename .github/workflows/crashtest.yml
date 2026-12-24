@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "recite = only the background recitation test; offline = only the pages with no internet; top = first language screen and the two top buttons; settings / contact = only pictures of that page; count = only pictures of the countdown notification; boot = alerts planned again after the phone starts; alerts = only the alerts test (Friday, after midnight, far north)"
+        description: "recite = only the background recitation test; offline = only the pages with no internet; top = first language screen and the two top buttons; ask = where the mushaf download is asked; settings / contact = only pictures of that page; count = only pictures of the countdown notification; boot = alerts planned again after the phone starts; alerts = only the alerts test (Friday, after midnight, far north)"
         default: ""
       build:
         description: "debug, or shrunk = same code as the Google Play build"
@@ -75,8 +75,23 @@ jobs:
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/boot_test.sh
+      - name: Mushaf download question
+        if: inputs.only == 'ask'
+        timeout-minutes: 12
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            adb install -r -g app/build/outputs/apk/debug/*.apk
+            bash tools/ask_test.sh
       - name: Background recitation
-        if: inputs.only != 'top' && inputs.only != 'offline' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'count' && inputs.only != 'boot'
+        if: inputs.only != 'top' && inputs.only != 'ask' && inputs.only != 'offline' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'count' && inputs.only != 'boot'
         timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -90,7 +105,7 @@ jobs:
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/recite_test.sh
-      - if: inputs.only != 'top' && inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'count' && inputs.only != 'boot'
+      - if: inputs.only != 'top' && inputs.only != 'ask' && inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'count' && inputs.only != 'boot'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -98,6 +113,7 @@ jobs:
           target: google_apis
           cores: 4
           ram-size: 4096M
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             adb logcat -c
