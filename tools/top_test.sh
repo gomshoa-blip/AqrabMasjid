@@ -10,7 +10,12 @@ adb shell pm clear $P; for g in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST
 adb shell am start -n $P/.MainActivity; sleep 20; has "Choose your language"; shot 1_language
 tap "العربية"; tap "ابدأ"; sleep 4; has "بطاقة الصلاة"; shot 2_guide; tap "تخطي"; sleep 3; shot 3_main
 has 'content-desc="التاريخ واليوم'; has 'content-desc="المدينة'
-has 'content-desc="القبلة"'; tap "القبلة"; shot 3b_card_qibla; adb shell dumpsys activity activities | grep -m1 topResumedActivity | tee -a q.txt; grep -q QiblaActivity q.txt || { echo "FAIL card Qibla"; BAD=1; }; adb shell input keyevent 4; sleep 3
+has 'content-desc="القبلة"'; has 'content-desc="القرآن الكريم"'
+# The two buttons in the prayer card (Qibla may ask for a permission over the page, so look for the page itself)
+tap "القبلة"; adb shell dumpsys activity activities | grep -q "ActivityRecord.*QiblaActivity" && echo "OK card Qibla" || { echo "FAIL card Qibla"; BAD=1; }
+adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
+tap "القرآن الكريم"; adb shell dumpsys activity activities | grep -q "ActivityRecord.*QuranActivity" && echo "OK card mushaf" || { echo "FAIL card mushaf"; BAD=1; }
+adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
 dump; D=$(grep -o 'content-desc="التاريخ واليوم[^"]*"' w.xml | head -1 | sed 's/content-desc="//;s/"$//'); tap "$D"; shot 4_calendar; has "التقويم — مفتوح"
 adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
 dump; D=$(grep -o 'content-desc="المدينة[^"]*"' w.xml | head -1 | sed 's/content-desc="//;s/"$//'); tap "$D"; shot 5_times; has "أوقات الصلاة — مفتوح"
