@@ -147,11 +147,15 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         print("CARTEST dua again: \(state)")
         stopAll()
         // 12 mosques 1-2 km behind, 2 mosques 5 km ahead (driving north): a mosque ahead must come first, with or without driving times
-        let far = (0..<12).map { Mosque(name: "B\($0)", lat: 24.70 - 0.0007 * Double($0), lng: 46.6753, distKm: 1.5 + 0.08 * Double($0)) }
-            + (0..<2).map { Mosque(name: "A\($0)", lat: 24.7586 + 0.002 * Double($0), lng: 46.6753, distKm: 5 + 0.2 * Double($0)) }
+        var far: [Mosque] = []
+        for n in 0..<12 { let x = Double(n); far.append(Mosque(name: "B\(n)", lat: 24.70 - 0.0007 * x, lng: 46.6753, distKm: 1.5 + 0.08 * x)) }
+        for n in 0..<2 { let x = Double(n); far.append(Mosque(name: "A\(n)", lat: 24.7586 + 0.002 * x, lng: 46.6753, distKm: 5 + 0.2 * x)) }
         let ten = CarMosques.pick(lat: 24.7136, lng: 46.6753, heading: 0, far)
-        let noTimes = CarMosques.rank(lat: 24.7136, lng: 46.6753, heading: 0, ten, ten.map { _ in nil })
-        print("CARTEST ahead first: \(ten.count == 10 && noTimes.first?.m.name == "A0" ? "OK" : "BAD") " + noTimes.map(\.m.name).joined(separator: " "))
+        let none = [(min: Int, km: Double)?](repeating: nil, count: ten.count)
+        let noTimes: [CarMosques.Stop] = CarMosques.rank(lat: 24.7136, lng: 46.6753, heading: 0, ten, none)
+        let order: [String] = noTimes.map { $0.m.name }
+        let good = ten.count == 10 && order.first == "A0"
+        print("CARTEST ahead first: \(good ? "OK" : "BAD") " + order.joined(separator: " "))
         let list = await CarMosques.near(lat: 24.7136, lng: 46.6753, heading: 0)
         for h in [nil, 0.0, 180.0] as [Double?] {
             let s = await CarMosques.byDriving(lat: 24.7136, lng: 46.6753, heading: h, list)
@@ -159,7 +163,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         }
         print("CARTEST mosques \(list.count): " + list.map { "\($0.name) \(String(format: "%.2f", $0.distKm))" }.joined(separator: " | "))
         for m in list where !CarMosques.named(m) {
-            print("CARTEST street \(m.name) -> \(await CarMosques.nameByStreet(m, arabic: true) ?? "-") | \(await CarMosques.nameByStreet(m, arabic: false) ?? "-")")
+            let ar = await CarMosques.nameByStreet(m, arabic: true), en = await CarMosques.nameByStreet(m, arabic: false)
+            print("CARTEST street \(m.name) -> \(ar ?? "-") | \(en ?? "-")")
         }
         print("CARTEST done")
     }
