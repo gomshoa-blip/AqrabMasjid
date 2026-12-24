@@ -31,3 +31,4 @@ jobs:
           for i in $(seq 1 120); do sleep 2; grep -aq "CARTEST done" car.txt && break; done
           grep -aE "^CARTEST" car.txt | cut -c1-900
           [ $(grep -acE "^CARTEST [0-9]+ .*: live" car.txt) -ge 9 ]
+          grep -aq "^CARTEST ahead first: OK" car.txt
