@@ -118,11 +118,13 @@ enum CarMosques {
     static func nameByStreet(_ m: Mosque, arabic: Bool) async -> String? {
         guard !named(m) else { return nil }
         let key = "\(arabic):\(m.lat),\(m.lng)"
-        var street = streets[key] ?? clean(m.street)
+        // Apple's search answers in the phone's language: use its street only when that is the app's language
+        let given = clean(m.street).flatMap { t in t.unicodeScalars.contains { (0x600...0x6FF).contains($0.value) } == arabic ? t : nil }
+        var street = streets[key] ?? given
         if street == nil {
             let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: m.lat, longitude: m.lng),
                                                                   preferredLocale: Locale(identifier: arabic ? "ar" : "en")).first
-            street = clean(p?.thoroughfare) ?? clean(p?.subLocality)
+            street = clean(p?.thoroughfare) ?? clean(p?.subLocality) ?? clean(m.street)
         }
         guard let street else { return nil }
         streets[key] = street
