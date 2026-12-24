@@ -7,7 +7,10 @@ has() { dump; if grep -q "$1" w.xml; then echo "OK $1"; else echo "FAIL not on s
 adb root; sleep 5; adb shell settings put global hide_error_dialogs 1; adb emu geo fix 46.6753 24.7136
 adb shell cmd alarm set-timezone Asia/Riyadh || true
 adb shell pm clear $P; for g in CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$g; done
-adb shell am start -n $P/.MainActivity; sleep 20; has "Choose your language"; shot 1_language
+adb shell am start -n $P/.MainActivity; sleep 20
+# A slow test phone shows «Pixel Launcher isn't responding» over the app: close it
+for i in 1 2 3; do dump; grep -q "responding" w.xml || break; adb shell am force-stop com.google.android.apps.nexuslauncher; tap "Close app"; sleep 6; done
+has "Choose your language"; shot 1_language
 tap "العربية"; tap "ابدأ"; sleep 4; has "بطاقة الصلاة"; shot 2_guide; tap "تخطي"; sleep 3; shot 3_main
 has 'content-desc="التاريخ واليوم'; has 'content-desc="المدينة'
 has 'content-desc="القبلة"'; has 'content-desc="القرآن الكريم"'
