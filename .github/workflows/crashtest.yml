@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "recite = only the background recitation test; offline = only the pages with no internet; settings / contact = only pictures of that page; count = only pictures of the countdown notification; boot = alerts planned again after the phone starts; alerts = only the alerts test (Friday, after midnight, far north)"
+        description: "recite = only the background recitation test; offline = only the pages with no internet; top = first language screen and the two top buttons; settings / contact = only pictures of that page; count = only pictures of the countdown notification; boot = alerts planned again after the phone starts; alerts = only the alerts test (Friday, after midnight, far north)"
         default: ""
       build:
         description: "debug, or shrunk = same code as the Google Play build"
@@ -28,7 +28,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       # Recitation from the mushaf page goes on after the app is closed
       - name: Settings and alerts page
-        if: inputs.only == 'settings' || inputs.only == 'contact' || inputs.only == 'alerts'
+        if: inputs.only == 'top' || inputs.only == 'settings' || inputs.only == 'contact' || inputs.only == 'alerts'
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:

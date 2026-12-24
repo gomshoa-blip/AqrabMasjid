@@ -12,6 +12,18 @@ object Prefs {
         return lat to lng
     }
 
+    /** The two top buttons: d = date and day, c = city, q = Qibla, l = language. Slot "a" is on the right, "b" on the left. */
+    fun top(c: Context, slot: String): String =
+        p(c).getString("top_$slot", null)?.takeIf { it in listOf("d", "c", "q", "l") } ?: if (slot == "a") "d" else "c"
+    /** Picking what the other button already shows swaps the two (never the same button twice). */
+    fun setTop(c: Context, slot: String, kind: String) {
+        val o = if (slot == "a") "b" else "a"
+        val was = top(c, slot); val other = top(c, o)
+        p(c).edit().putString("top_$slot", kind).putString("top_$o", if (other == kind) was else other).apply()
+    }
+    /** First open: the language was asked (or chosen before). */
+    fun langAsked(c: Context): Boolean = p(c).contains("lang")
+
     fun saveLocation(c: Context, lat: Double, lng: Double) {
         p(c).edit().putString("lat", lat.toString()).putString("lng", lng.toString())
             .putLong("loc_t", System.currentTimeMillis()).apply()

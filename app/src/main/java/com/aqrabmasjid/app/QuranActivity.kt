@@ -103,6 +103,8 @@ class QuranActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideBars()
+        // Offer to save the mushaf for reading without internet: asked only here, when the user reads Quran (24 Dec 2026)
+        if (hasFocus) web.postDelayed({ if (!isFinishing && hasWindowFocus()) Offline.ask(this) }, 4000)
     }
 
     // Hide the status bar (time, notifications) and the bottom bar so the page fills the screen

@@ -33,7 +33,7 @@
             android:paddingBottom="20dp">
 
 
-        <!-- Top row: qibla, name + logo, language -->
+        <!-- Top row: two buttons the user picks (date, city, qibla, language), name + logo between them -->
         <LinearLayout
             android:id="@+id/topBar"
             android:layout_width="match_parent"
@@ -47,18 +47,21 @@
             android:paddingBottom="14dp">
 
             <TextView
-                android:id="@+id/btnQibla"
+                android:id="@+id/btnTopA"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_height="wrap_content"
                 android:background="@drawable/bg_pill_gold_frame"
                 android:clickable="true"
-                android:drawableStart="@drawable/ic_qibla_arrow"
                 android:drawablePadding="6dp"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingStart="12dp"
-                android:paddingEnd="14dp"
-                android:text="القبلة"
+                android:maxWidth="118dp"
+                android:maxLines="3"
+                android:minHeight="38dp"
+                android:paddingStart="11dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="11dp"
+                android:paddingBottom="4dp"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -101,16 +104,21 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/btnLang"
+                android:id="@+id/btnTopB"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_height="wrap_content"
                 android:background="@drawable/bg_pill_gold_frame"
                 android:clickable="true"
+                android:drawablePadding="6dp"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingStart="13dp"
-                android:paddingEnd="13dp"
-                android:text="AR"
+                android:maxWidth="118dp"
+                android:maxLines="3"
+                android:minHeight="38dp"
+                android:paddingStart="11dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="11dp"
+                android:paddingBottom="4dp"
                 android:textColor="#FFFFFF"
                 android:textSize="15sp"
                 android:textStyle="bold" />

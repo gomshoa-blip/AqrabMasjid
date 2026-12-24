@@ -3240,9 +3240,9 @@ fileJSON(MUS === "i" ? "indopak.json" : "mushaf.json").then(j => { D = j; NP = D
   if (MUS === "i") { try { caches.open("quran-offline").then(c => c.add(location.origin + "/quran/indopak.json")).catch(() => {}); } catch(_){} }
   render(); setTimeout(offerMark, 800); if (RN) RN({c: "hello", gen: natGen = Date.now()}); })
   .then(() => setTimeout(() => {
-    // Installed site or iPhone app: offer to save the mushaf (the Android app asks on its main screen)
+    // Installed site or iPhone app: offer to save the mushaf (the Android app asks by itself on this screen)
     const app = /AqrabMasjidiOS/.test(navigator.userAgent) || matchMedia("(display-mode: standalone)").matches;
-    if (app && window.OFFP && $("ask").hidden && $("list").hidden) OFFP.ask("ar");
+    if (app && window.OFFP && $("ask").hidden && $("list").hidden) { let l = "ar"; try { l = localStorage.getItem("lang") || "ar"; } catch(_){} OFFP.ask(l); }
   }, 4000))
   .catch(() => { $("msg").innerHTML = "تعذر تحميل المصحف.<br>تأكد من الإنترنت."; });
 
