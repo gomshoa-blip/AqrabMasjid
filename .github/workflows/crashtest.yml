@@ -76,7 +76,7 @@ jobs:
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/boot_test.sh
       - name: Background recitation
-        if: inputs.only != 'offline' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'count' && inputs.only != 'boot'
+        if: inputs.only != 'top' && inputs.only != 'offline' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'count' && inputs.only != 'boot'
         timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -90,7 +90,7 @@ jobs:
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/recite_test.sh
-      - if: inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'count' && inputs.only != 'boot'
+      - if: inputs.only != 'top' && inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'count' && inputs.only != 'boot'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
