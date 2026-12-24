@@ -251,8 +251,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     private func setMosques(_ list: [CPListSection]) {
-        mosqueList = list
-        mosqueTab?.updateSections(withTop(2, list))
+        mosqueList = [CPListSection(items: [googleRow])] + list   // also while looking, or when nothing is found
+        mosqueTab?.updateSections(withTop(2, mosqueList))
     }
 
     /// Sounds that do not tell us when they start or end (phone page, alert, saved recording): look every 2 s.
@@ -314,14 +314,38 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     }
 
     // MARK: Nearest mosque
-    // Google Maps on the car screen ignores a search link («مسجد») and opens an empty map (17 Dec 2026),
+    // 17 Dec 2026: Google Maps on the car screen opened an empty map for a search link WITHOUT a place (q only),
     // so we show the mosques here and send Google Maps one place to drive to.
+    // 24 Dec 2026: the driver can also choose in Google Maps himself; the link now has the car's place (center + zoom). Needs a test in a car.
     // Our CarPlay category is Audio — if Apple App Review rejects this tab, remove it from the tab bar.
 
     private func note(_ text: String, _ detail: String? = nil, tap: (() -> Void)? = nil) -> CPListSection {
         let item = CPListItem(text: text, detailText: detail)
         item.handler = { _, done in tap?(); done() }
         return CPListSection(items: [item])
+    }
+
+    /// First row, as on Android Auto: Google Maps shows the mosques around the car and the driver chooses.
+    private lazy var googleRow: CPListItem = {
+        let it = CPListItem(text: arabic ? "ابحث في خرائط Google" : "Search in Google Maps",
+                            detailText: arabic ? "اختر المسجد بنفسك من الخريطة" : "Choose the mosque yourself on the map",
+                            image: CarTile.image(symbol: "magnifyingglass", gold: true))
+        it.handler = { [weak self] _, done in self?.searchMaps(); done() }
+        return it
+    }()
+
+    private func searchMaps() {
+        Ga.ev("car", "maps", "search")
+        guard let scene = carScene else { return }
+        let here = OneShotLocation.fresh(CLLocationManager().location, maxAge: 120)
+            ?? foundHere.map { (lat: $0.coordinate.latitude, lng: $0.coordinate.longitude) }
+        // One word on purpose: «مسجد» already gives both مساجد and جوامع; «مسجد أو جامع» gave almost only big جوامع (checked in Google Maps, Riyadh, 24 Dec 2026)
+        let q = "مسجد".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "mosque"
+        guard let google = URL(string: "comgooglemaps://?q=\(q)" + (here.map { "&center=\($0.lat),\($0.lng)&zoom=15" } ?? "")),
+              let apple = URL(string: "maps://?q=\(q)" + (here.map { "&sll=\($0.lat),\($0.lng)&z=15" } ?? "")) else { return }
+        if UIApplication.shared.canOpenURL(google) {
+            scene.open(google, options: nil) { ok in if !ok { scene.open(apple, options: nil, completionHandler: nil) } }
+        } else { scene.open(apple, options: nil, completionHandler: nil) }
     }
 
     private func findMosques() {
