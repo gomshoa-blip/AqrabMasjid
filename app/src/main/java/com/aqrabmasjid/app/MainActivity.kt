@@ -1020,6 +1020,23 @@ class MainActivity : Activity() {
         tvHeroLabel.setPadding(dp(14), dp(4), dp(14), dp(4))
         tvHeroLabel.setTextColor(0xFFFFF1C9.toInt())
         tvIqamaLeft.visibility = View.GONE
+        // 24 Dec 2026: the label between two small gold buttons: last mushaf page (right, under the date), Qibla (left, under the city)
+        fun cardBtn(icon: Int, label: String, ga: String, to: Class<*>) = android.widget.ImageView(this).apply {
+            setImageResource(icon); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(8)); contentDescription = label
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(13).toFloat(); setColor(0x33000000); setStroke(dp(1), 0x99F6D46B.toInt()) }
+            setOnClickListener { Ga.ev(this@MainActivity, "main", ga, "tap"); startActivity(Intent(this@MainActivity, to)) }
+        }
+        info.removeView(tvHeroLabel)
+        val mid = android.widget.FrameLayout(this)
+        mid.addView(tvHeroLabel, android.widget.FrameLayout.LayoutParams(wrap, wrap, android.view.Gravity.CENTER))
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        top.addView(cardBtn(R.drawable.mi_quran, L.t("القرآن الكريم", "Holy Quran"), "card_quran", QuranActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44)))
+        top.addView(mid, LinearLayout.LayoutParams(0, wrap, 1f))
+        top.addView(cardBtn(R.drawable.ic_card_qibla, L.t("القبلة", "Qibla"), "card_qibla", QiblaActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44)))
+        info.addView(top, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap))
         cdStyle(false)
     }
 
@@ -1052,7 +1069,7 @@ class MainActivity : Activity() {
             val hero = findViewById<View>(R.id.hero)
             val row = findViewById<View>(R.id.heroRow)
             if (hero.height > 0) {
-                val used = row.paddingTop + row.paddingBottom + tvHeroLabel.height + tvCountdown.height + dp(10 + 14 + 12)
+                val used = row.paddingTop + row.paddingBottom + maxOf(tvHeroLabel.height, dp(44)) + tvCountdown.height + dp(10 + 14 + 12)
                 val kH = (hero.height - used) / (dp(58) * 1.3f)
                 k = k.coerceAtMost(kH).coerceAtLeast(0.5f)
             }
@@ -1086,7 +1103,7 @@ class MainActivity : Activity() {
         if (hero.height > 0) {
             val row = findViewById<View>(R.id.heroRow)
             val dateV: View? = findViewById(R.id.heroDate)
-            var used = row.paddingTop + row.paddingBottom + tvHeroLabel.height + tvHeroAdhan.height + dp(16)
+            var used = row.paddingTop + row.paddingBottom + maxOf(tvHeroLabel.height, dp(44)) + tvHeroAdhan.height + dp(16)
             if (tvIqamaLeft.visibility == View.VISIBLE) used += tvIqamaLeft.height
             if (dateV != null && dateV.visibility == View.VISIBLE && dateV.parent === row) used += dateV.height + dp(8)
             if (ringOn) used += ring.height + dp(8)

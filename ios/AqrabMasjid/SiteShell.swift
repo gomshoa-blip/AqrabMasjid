@@ -42,6 +42,10 @@ struct SiteShell: View {
     var body: some View {
         ZStack {
             siteBg.ignoresSafeArea()
+            // Mushaf: the strip under the page takes the page's own color (no green strip under the buttons)
+            if let c = model.stripColor {
+                VStack(spacing: 0) { siteBg; Color(uiColor: c) }.ignoresSafeArea()
+            }
             // Phone sideways (mushaf): use the whole screen; the page itself keeps away from the camera
             WebViewBox(model: model)
                 .ignoresSafeArea(.container, edges: vSize == .compact ? .all : [])
@@ -118,11 +122,18 @@ struct SiteShell: View {
 @MainActor
 final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
     @Published var failed = false
+    @Published var stripColor: UIColor?   // mushaf page only, from its theme-color
+    private var colorWatch: [NSKeyValueObservation] = []
     let webView: WKWebView
     private let geo = GeoBridge()
     private let radio = RadioBridge.shared
     private let compass = CompassBridge()
     private let speech = SpeechBridge()
+
+    private func syncStrip() {
+        let c = webView.url?.path.hasPrefix("/quran") == true ? webView.themeColor : nil
+        if c != stripColor { stripColor = c }
+    }
 
     override init() {
         let cfg = WKWebViewConfiguration()
@@ -135,6 +146,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         cfg.userContentController.addUserScript(WKUserScript(source: SpeechBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView = WKWebView(frame: .zero, configuration: cfg)
         super.init()
+        colorWatch = [webView.observe(\.themeColor) { [weak self] _, _ in Task { @MainActor in self?.syncStrip() } },
+                      webView.observe(\.url) { [weak self] _, _ in Task { @MainActor in self?.syncStrip() } }]
         cfg.userContentController.add(geo, name: "geo")
         // Prayer alerts planned by the site (same times and settings the user sees on screen)
         cfg.userContentController.add(AlertsBridge(), name: "alerts")

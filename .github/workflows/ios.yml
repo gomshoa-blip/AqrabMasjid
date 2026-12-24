@@ -71,7 +71,7 @@ jobs:
             grep -aE "^(PAGE|NAV)" out.txt | cut -c1-700
             grep -aq "^PAGE" out.txt || tail -n 15 out.txt | cut -c1-300
           }
-          look / "القبلة|Qibla"
+          look / "أقرب مسجد"
           look /quran/ "سورة"
           look /qibla/ "القبلة"
           look /baqiyat/ "سبحان الله"
@@ -85,7 +85,7 @@ jobs:
           # Phone sideways: the mushaf turns, the main screen stays upright (look at the pictures)
           TURN="-sideways YES"
           look "/quran/?turn=1" "turned.{1,4}true.*QCF4_Hafs_01"
-          look "/?turn=1" "turned.{1,4}false.*(القبلة|Qibla)"
+          look "/?turn=1" "turned.{1,4}false.*أقرب مسجد"
           echo "RESULT bad=$BAD"; exit $BAD
 
       - name: Upload the pictures

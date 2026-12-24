@@ -1018,8 +1018,14 @@ function applyTheme(){
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F2D675" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1E9A72" d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M6 18l7-7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
   $("bDay").setAttribute("aria-label", theme === "dark" ? "الوضع الليلي — اضغط للأخضر" : "الوضع الأخضر — اضغط لليلي");
-  document.querySelector('meta[name=theme-color]').content = ({dark:"#111613",green:"#EAF4EC"})[theme] || "#FBF7EC";
+  barColor();
 }
+// Color around the page (the strip under the buttons on iPhone): same as the bar when it is shown, same as the paper when hidden
+function barColor(){
+  const c = getComputedStyle(document.documentElement).getPropertyValue(document.body.classList.contains("calm") ? "--paper" : "--panel").trim();
+  const m = document.querySelector("meta[name=theme-color]"); if (c && m.content !== c) m.content = c;
+}
+new MutationObserver(barColor).observe(document.body, {attributes: true, attributeFilter: ["class"]});
 $("bTheme").onclick = () => { themeMode = {auto: "green", green: "dark", dark: "auto"}[themeMode] || "auto"; store.set("qthemeMode", themeMode); applyTheme(); };
 // 21 Dec 2026: the top button switches green ⇄ night; its icon shows the color now on the page
 $("bDay").onclick = () => { themeMode = theme === "dark" ? "green" : "dark"; store.set("qthemeMode", themeMode); applyTheme(); toast(theme === "dark" ? "🌙 الوضع الليلي" : "🟢 الوضع الأخضر"); };
