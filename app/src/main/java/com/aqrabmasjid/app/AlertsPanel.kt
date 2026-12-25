@@ -298,9 +298,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         box.addView(r, LP(-1, -2))
         if (on && !Silent.hasDnd(a)) box.addView(ui.link(dndText(), true, label) { openDnd() }, LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) })
         // Without it Android may delay the silent time by many minutes
-        if (on && !Alerts.canExact(a)) box.addView(ui.link(L.t("اسمح بالتنبيه في الوقت الدقيق", "Allow exact-time alerts"), true, label) {
-            try { a.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:${a.packageName}"))) } catch (_: Exception) {}
-        }, LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) })
+        if (on && !Alerts.canExact(a)) box.addView(ui.link(L.t("اسمح بالتنبيه في الوقت الدقيق", "Allow exact-time alerts"), true, label) { openExact() }, LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) })
         return box
     }
 
@@ -310,9 +308,22 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
 
     /** Switch turned on, but Android does not let the app make the phone fully silent yet: ask now. */
     private fun askDnd() {
-        if (Silent.hasDnd(a) || a.isFinishing) return
+        if (a.isFinishing) return
+        if (Silent.hasDnd(a)) { askExact(); return }
         AlertDialog.Builder(a).setTitle(L.t("صامت عند الإقامة", "Silent at iqama")).setMessage(dndText())
             .setPositiveButton(L.t("افتح الإعدادات", "Open Settings")) { _, _ -> openDnd() }
+            .setNegativeButton(L.t("لاحقاً", "Later")) { _, _ -> askExact() }.show()
+    }
+
+    private fun openExact() { try { a.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:${a.packageName}"))) } catch (_: Exception) {} }
+
+    /** Without «Alarms & reminders» Android may start the silent time minutes late. */
+    private fun askExact() {
+        if (Alerts.canExact(a)) return
+        AlertDialog.Builder(a).setTitle(L.t("التنبيه في وقته", "Alerts on time")).setMessage(L.t(
+                "حتى يصل تنبيه الأذان في وقته بالضبط بدون تأخير، اسمح للتطبيق بـ «المنبّهات والتذكيرات».\n\nفي الصفحة التالية: فعّل الزر، ثم ارجع للتطبيق.",
+                "So the adhan alert comes exactly on time, with no delay, allow the app to use \"Alarms & reminders\".\n\nOn the next page: turn the switch on, then come back to the app."))
+            .setPositiveButton(L.t("اسمح", "Allow")) { _, _ -> openExact() }
             .setNegativeButton(L.t("لاحقاً", "Later"), null).show()
     }
 
