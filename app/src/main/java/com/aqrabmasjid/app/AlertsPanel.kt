@@ -294,11 +294,26 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 if (qs.size > 1 && n in 1 until qs.size) addView(ui.text(L.t("$n من ${qs.size}", "$n of ${qs.size}"), 13f, a.getColor(R.color.set_muted), false), LP(-2, -2).also { it.marginStart = dp(7) }) })
             addView(ui.link(if (m.size == 1) L.t("يرجع الصوت بعد ${m[0]} د", "Sound back after ${m[0]} min") else L.t("مختلف", "Mixed"), on, label) { silentDialog(qs) }, LP(-2, -2))
         }, LP(0, -2, 1f))
-        r.addView(ui.switch(n == qs.size, label) { v -> qs.forEach { Silent.setOn(a, it, v) }; Silent.schedule(a); post { build() } }, LP(-2, -2).also { it.marginStart = dp(6) })
+        r.addView(ui.switch(n == qs.size, label) { v -> qs.forEach { Silent.setOn(a, it, v) }; Silent.schedule(a); if (v) askDnd(); post { build() } }, LP(-2, -2).also { it.marginStart = dp(6) })
         box.addView(r, LP(-1, -2))
-        if (on && !Silent.hasDnd(a)) box.addView(ui.link(L.t("للصامت الكامل: اسمح بـ«عدم الإزعاج» (الآن: اهتزاز فقط)", "For full silent: allow \"Do not disturb\" (now: vibrate only)"), true, label) {
-            try { a.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Exception) {} }, LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) })
+        if (on && !Silent.hasDnd(a)) box.addView(ui.link(dndText(), true, label) { openDnd() }, LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) })
+        // Without it Android may delay the silent time by many minutes
+        if (on && !Alerts.canExact(a)) box.addView(ui.link(L.t("اسمح بالتنبيه في الوقت الدقيق", "Allow exact-time alerts"), true, label) {
+            try { a.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:${a.packageName}"))) } catch (_: Exception) {}
+        }, LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) })
         return box
+    }
+
+    private fun dndText() = L.t("للصامت الكامل: اسمح بـ«عدم الإزعاج» (الآن: اهتزاز فقط)", "⚠️ For full silent: allow \"Do not disturb\" (now: vibrate only)")
+
+    private fun openDnd() { try { a.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Exception) {} }
+
+    /** Switch turned on, but Android does not let the app make the phone fully silent yet: ask now. */
+    private fun askDnd() {
+        if (Silent.hasDnd(a) || a.isFinishing) return
+        AlertDialog.Builder(a).setTitle(L.t("صامت عند الإقامة", "Silent at iqama")).setMessage(dndText())
+            .setPositiveButton(L.t("افتح الإعدادات", "Open Settings")) { _, _ -> openDnd() }
+            .setNegativeButton(L.t("لاحقاً", "Later"), null).show()
     }
 
     private fun silentDialog(qs: List<Prayer>) {
