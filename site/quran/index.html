@@ -2227,9 +2227,9 @@ $("view").addEventListener("click", e => {
   if (heldAt > tapAt || (tapAt && Date.now() - tapAt > 550)) return;   // a hold on an ayah is not a tap
   if (marking || active) { showChrome(); return; }   // reciting: the tap plays from the ayah (above)
   const w = e.target.closest("span[data-v]");
-  // Hidden ayahs: a tap on an ayah only shows / hides its words and never brings the bars over the page (23 Dec 2026).
+  // Hidden ayahs: a tap on an ayah only moves the start of the hiding (memoTap) and never brings the bars over the page (23 Dec 2026).
   // The ayah number, a surah title or an empty place shows the bars.
-  if (memoOn && w && w !== byAyah()[w.dataset.v].pop()) { memoReveal(w.dataset.v); clearTimeout(calmT); hideChrome(); return; }
+  if (memoOn && w && w !== byAyah()[w.dataset.v].pop()) { memoTap(w.dataset.v); clearTimeout(calmT); hideChrome(); return; }
   // 21 Dec 2026: one tap anywhere shows / hides the bars; the ayah window opens with a press (see holdStart)
   if (document.body.classList.contains("calm")) showChrome(); else { clearTimeout(calmT); hideChrome(); }
 });
@@ -2769,24 +2769,28 @@ function khFirst(){ const r = khRead(); for (let p = 1; p <= NP; p++) if (!r.has
 // ================= 14 Dec 2026: memorize mode, notes, wird, stats =================
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 function byAyah(){ const by = {}; const sh = $("sheet"); if (sh) sh.querySelectorAll("span[data-v]").forEach(w => (by[w.dataset.v] = by[w.dataset.v] || []).push(w)); return by; }
-// Memorize: hide the ayahs (numbers stay); tap an ayah to show or hide it
-let memoOn = store.get("qmemo", "0") === "1", memoP = 0;
-const memoSeen = new Set();
-const memoTxt = () => memoOn ? "🙈 إخفاء الآيات للحفظ: نعم (اضغط الآية لإظهارها)" : "🙈 إخفاء الآيات للحفظ: لا";
+// Memorize: hide the ayahs (numbers stay).
+// 25 Dec 2026: only the chosen ayah and all after it are hidden (next pages too); the ones before it stay open.
+// Tap an open ayah = hide from it; tap a hidden ayah = open up to it.
+const memoK = v => { const [s, a] = v.split(":"); return s * 1000 + +a; };
+let memoOn = store.get("qmemo", "0") === "1", memoS = +store.get("qmemoS", "0");   // memoS: first hidden ayah, 0 = not chosen yet
+if (memoOn && !memoS) memoOn = false;
+const memoTxt = () => memoOn ? "🙈 إخفاء الآيات للحفظ: نعم (من الآية المختارة وما بعدها)" : "🙈 إخفاء الآيات للحفظ: لا";
 function memoBtn(){
   $("bMemo").textContent = memoTxt();
   $("bHide").classList.toggle("on", memoOn); $("bHide").setAttribute("aria-pressed", memoOn);
   $("bHideT").textContent = memoOn ? "إظهار الآيات" : "إخفاء الآيات";
 }
 function memoDraw(){
-  if (memoP !== page) { memoP = page; memoSeen.clear(); }
   const by = byAyah();
-  Object.keys(by).forEach(v => by[v].forEach((w, k) => w.classList.toggle("mmo", memoOn && !memoSeen.has(v) && k < by[v].length - 1)));
+  Object.keys(by).forEach(v => by[v].forEach((w, k) => w.classList.toggle("mmo", memoOn && memoS > 0 && memoK(v) >= memoS && k < by[v].length - 1)));
 }
-function memoReveal(v){ if (memoSeen.has(v)) memoSeen.delete(v); else memoSeen.add(v); buzz(15); memoDraw(); }
+function memoFrom(k){ memoS = k; store.set("qmemoS", String(k)); }
+function memoTap(v){ const k = memoK(v); memoFrom(memoS && k >= memoS ? k + 1 : k); buzz(15); memoDraw(); }
 $("bMemo").onclick = () => {
-  memoOn = !memoOn; memoSeen.clear(); store.set("qmemo", memoOn ? "1" : "0"); memoBtn(); memoDraw();
-  $("opts").hidden = true; toast(memoOn ? "🙈 الآيات مخفية: اضغط على الآية لإظهارها" : "👁 ظهرت الآيات");
+  memoOn = !memoOn; memoFrom(memoOn && active && cur ? memoK(cur) : 0);   // while reciting a tap plays, so start from the recited ayah
+  store.set("qmemo", memoOn ? "1" : "0"); memoBtn(); memoDraw();
+  $("opts").hidden = true; toast(memoOn ? memoS ? "🙈 أُخفيت الآيات من الآية الحالية" : "👆 اضغط على الآية التي يبدأ منها الإخفاء" : "👁 ظهرت الآيات");
   if (memoOn) setTimeout(() => { clearTimeout(calmT); hideChrome(); }, 300);   // clear the page at once
 };
 $("bHide").onclick = () => $("bMemo").onclick();   // same switch, on the main bar
