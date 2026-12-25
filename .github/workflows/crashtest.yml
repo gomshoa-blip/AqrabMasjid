@@ -28,7 +28,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       # Recitation from the mushaf page goes on after the app is closed
       - name: Settings and alerts page
-        if: inputs.only == 'top' || inputs.only == 'settings' || inputs.only == 'contact' || inputs.only == 'alerts' || inputs.only == 'silent'
+        if: inputs.only == 'top' || inputs.only == 'settings' || inputs.only == 'contact' || inputs.only == 'alerts'
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -44,7 +44,7 @@ jobs:
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/${{ inputs.only }}_test.sh
       - name: Countdown notification (Android 16)
-        if: inputs.only == 'count'
+        if: inputs.only == 'count' || inputs.only == 'silent'
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -58,7 +58,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
-            bash tools/count_test.sh
+            bash tools/${{ inputs.only }}_test.sh
       - name: Phone start (Android 16)
         if: inputs.only == 'boot'
         timeout-minutes: 15

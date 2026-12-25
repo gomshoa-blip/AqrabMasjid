@@ -78,6 +78,8 @@ object Silent {
         val now = System.currentTimeMillis()
         val cur = windows(c, now).firstOrNull { now >= it.second.first && now < it.second.second }
         val active = sp(c).getBoolean("silent_active", false)
+        // Phone clock moved back (e.g. the user is testing): the same prayer may go silent again
+        if (now < sp(c).getLong("silent_done_at", 0L)) sp(c).edit().remove("silent_done").remove("silent_done_at").apply()
         if (cur == null) { if (active) restore(c); return }
         // Once per prayer: if the user puts the sound back himself, leave it
         if (active || sp(c).getString("silent_done", null) != cur.first) mute(c, cur.first, active)
@@ -90,11 +92,12 @@ object Silent {
             // Already done. Only go from vibrate to full silent if "Do not disturb" was allowed just now
             if (sp(c).getInt("silent_set", -1) == mode || am.ringerMode != sp(c).getInt("silent_set", -1)) return
         } else if (am.ringerMode == AudioManager.RINGER_MODE_SILENT) {   // already silent by the user
-            sp(c).edit().putString("silent_done", id).apply(); return
+            sp(c).edit().putString("silent_done", id).putLong("silent_done_at", System.currentTimeMillis()).apply(); return
         }
         val prev = am.ringerMode
         try { am.ringerMode = mode } catch (_: SecurityException) { return }
         val e = sp(c).edit().putBoolean("silent_active", true).putInt("silent_set", mode).putString("silent_done", id)
+            .putLong("silent_done_at", System.currentTimeMillis())
         if (!active) e.putInt("silent_prev", prev)
         e.apply()
     }
