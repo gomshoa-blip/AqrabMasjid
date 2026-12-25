@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         // Daily background refresh: renew prayer alerts even if the app is not opened
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshID, using: nil) { task in
             Self.planRefresh()
-            let job = Task { await Alerts.reschedule(nearest: nil); task.setTaskCompleted(success: true) }
+            let job = Task { if await UqSync.run() { WidgetSync.reload(force: true) }; await Alerts.reschedule(nearest: nil); task.setTaskCompleted(success: true) }
             task.expirationHandler = { job.cancel(); task.setTaskCompleted(success: false) }
         }
         Self.planRefresh()

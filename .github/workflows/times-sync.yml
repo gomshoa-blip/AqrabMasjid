@@ -1,0 +1,52 @@
+name: Prayer times sync with Umm Al-Qura
+
+# The official Umm Al-Qura service (ummulqura.org.sa, KACST) is the source of our Saudi times.
+# Every Sunday 7:17 AM Riyadh: download all days (2026 to four years ahead) of the 41 Saudi city points, write them in the apps' files,
+# test them, and publish when something changed. The site changes at once; the phones take site/uq-fix-1.txt once a day.
+# Anything strange (no answer, a missing day, a time 2 minutes or more away from the calculation) = nothing is published and GitHub emails the owner.
+on:
+  schedule:
+    - cron: "17 4 * * 0"
+  push:
+    paths:
+      - "tools/times/fetch.js"
+      - "tools/times/truth.js"
+      - "tools/times/build.js"
+      - "tools/times/live.js"
+      - ".github/workflows/times-sync.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: times-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Download the official times
+        run: node tools/times/fetch.js 2026 $(( $(date +%Y) + 4 ))
+      - name: Write them in the site, Android and iPhone
+        run: |
+          gzip -9nc /tmp/official-years.json > tools/times/official-years.json.gz
+          node tools/times/build.js
+      - name: Test every city and day
+        run: node tools/times/site.js
+      - name: Next 35 days against the official site
+        run: node tools/times/live.js
+      - name: Publish when something changed
+        run: |
+          git add -A site tools app ios
+          if git diff --cached --quiet; then echo "Nothing changed: our times are the official times"; exit 0; fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Prayer times: synced with the official Umm Al-Qura service"
+          git pull -q --rebase && git push

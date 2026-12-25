@@ -1,5 +1,5 @@
 // Downloads the official Umm Al-Qura times (ummulqura.org.sa, the service of KACST) for every Saudi city point of the app -> /tmp/official-years.json
-// The workflow "Official prayer times download" runs it, because the site answers GitHub.
+// The workflow "Prayer times sync with Umm Al-Qura" (times-sync.yml) runs it every week.
 // Run from the repo root: node tools/times/fetch.js 2026 2030
 const fs = require("fs");
 const src = fs.readFileSync("site/methods.js", "utf8"), CITIES = JSON.parse(src.match(/const CITIES = (\[\[.*?\]\]);/)[1]);
@@ -21,7 +21,7 @@ async function year(y, [lat, lng]){
   for (const c of SA) { const k = c.join(","); out[k] = {};
     for (let y = from; y <= to; y++) {
       try { const o = await year(y, c); Object.assign(out[k], o); console.log(k, y, Object.keys(o).length); }
-      catch (e) { console.log(k, y, "no answer:", e.message); if (c === SA[0]) continue; process.exitCode = 1; }
+      catch (e) { console.log(k, y, "no answer:", e.message); process.exit(1); }
       await new Promise(r => setTimeout(r, 400));   // be gentle with the official service
     } }
   fs.writeFileSync("/tmp/official-years.json", JSON.stringify(out));

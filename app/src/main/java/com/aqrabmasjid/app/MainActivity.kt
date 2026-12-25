@@ -361,6 +361,7 @@ class MainActivity : Activity() {
         super.onResume()
         AppShortcuts.update(this)
         updateAlertBanner()
+        UqSync.run(this)   // official Umm Al-Qura times, once a day
         // Count app users once a day (Google Analytics, nothing personal)
         handler.postDelayed({ if (!isFinishing) AppPing.maybeSend(this) }, 3_000)
         // Google Play's own rating window, at a calm moment
