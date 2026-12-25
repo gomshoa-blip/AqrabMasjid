@@ -1,16 +1,19 @@
 name: Official prayer times download
 
-# Downloads the official Umm Al-Qura times for all Saudi cities (tools/times/fetch.js).
+# Downloads the official Umm Al-Qura times for all Saudi cities (tools/times/fetch.js)
+# and saves them on the same branch as tools/times/official-years.json.gz. Never runs on main.
 on:
   push:
+    branches-ignore: [main]
     paths: ["tools/times/fetch.js"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fetch:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -18,6 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/times/fetch.js 2026 2030
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: official-years, path: /tmp/official-years.json }
+      - name: Save on this branch
+        run: |
+          gzip -9nc /tmp/official-years.json > tools/times/official-years.json.gz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/times/official-years.json.gz
+          git commit -m "Official Umm Al-Qura times, all Saudi cities" && git push
