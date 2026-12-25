@@ -202,7 +202,7 @@ object Alerts {
     private fun duaRow(c: Context, head: String, iqama: Long) =
         android.widget.RemoteViews(c.packageName, R.layout.notif_countdown_row).also { v ->
             v.setTextViewText(R.id.nPrayer, head)
-            v.setTextViewText(R.id.nSub, L.t("دخول المسجد: «اللهم افتح لي أبواب رحمتك»", "«اللهم افتح لي أبواب رحمتك»"))
+            v.setTextViewText(R.id.nSub, "«اللهم افتح لي أبواب رحمتك»")
             v.setTextColor(R.id.nChrono, android.graphics.Color.parseColor("#E53935"))
             v.setChronometer(R.id.nChrono, android.os.SystemClock.elapsedRealtime() + (iqama - System.currentTimeMillis()), null, true)
             v.setChronometerCountDown(R.id.nChrono, true)
