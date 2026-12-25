@@ -21,8 +21,8 @@ import android.widget.Toast
 import com.aqrabmasjid.app.Prefs.Sec
 
 /**
- * Prayer alerts: main switch, general alerts (the 4 alerts for all prayers together), then the path of the 5 prayers
- * (tap one) with its own 4 alerts and countdown, each with its clock time, minutes, sound and switch.
+ * Prayer alerts: main switch, general alerts (the 5 alerts for all prayers together), then the path of the 5 prayers
+ * (tap one) with its own 5 alerts and countdown, each with its clock time, minutes, sound and switch.
  * Used in the «تنبيهات الصلاة» card of the main screen.
  */
 class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit) : LinearLayout(a) {
@@ -91,6 +91,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         Sec.ADHAN -> t.adhan
         Sec.AFTER -> (t.adhan + Prefs.alMin(a, Sec.AFTER, t.prayer) * min).takeIf { !t.isJumuah && it < t.iqama }
         Sec.IQAMA -> t.iqama.takeIf { !t.isJumuah }
+        Sec.OUT -> (t.iqama + Prefs.alMin(a, Sec.OUT, t.prayer) * min).takeIf { !t.isJumuah }
     }
 
     private val kinds: List<Triple<Sec?, String, Int>> get() = listOf(
@@ -98,6 +99,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         Triple(Sec.ADHAN, L.t("عند الأذان", "At adhan"), R.drawable.s7_adhan),
         Triple(Sec.AFTER, L.t("بعد الأذان", "After adhan"), R.drawable.s7_after),
         Triple(Sec.IQAMA, L.t("عند الإقامة", "At iqama"), R.drawable.s7_iqama),
+        Triple(Sec.OUT, L.t("بعد الصلاة", "After prayer"), R.drawable.s7_out),
         Triple(null, L.t("العد التنازلي", "Countdown"), R.drawable.s7_count))
 
     fun build() {
@@ -169,7 +171,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                     addView(ui.title(label).apply { maxLines = 1 })
                     if (n in 1 until all.size) addView(ui.text(L.t("$n من ${all.size}", "$n of ${all.size}"), 13f, a.getColor(R.color.set_muted), false), LP(-2, -2).also { it.marginStart = dp(7) }) })
                 addView(LinearLayout(a).apply { orientation = HORIZONTAL
-                    if (s == Sec.PRE || s == Sec.AFTER) { val m = all.map { Prefs.alMin(a, s, it) }.distinct()
+                    if (s == Sec.PRE || s == Sec.AFTER || s == Sec.OUT) { val m = all.map { Prefs.alMin(a, s, it) }.distinct()
                         addView(ui.link(if (m.size == 1) L.t("${m[0]} د", "${m[0]} min") else L.t("مختلف", "Mixed"), on, label) { genMinDialog(s) }) }
                     val tn = all.map { Prefs.alTone(a, s, it) }.distinct()
                     addView(ui.link(if (tn.size == 1) toneName(tn[0]).substringBefore(" (") else L.t("نغمات مختلفة", "Different sounds"), on, label) { toneDialog(s, null) }, LP(-2, -2))
@@ -182,15 +184,15 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         }
         if (allSame("alAll")) silentRow(all.toList())?.let { gen.addView(it, LP(-1, -2)) }
         gen.addView(yesNo("alAll", p, L.t("طبّقها على الجميع", "Apply to all prayers")) { q -> Silent.setOn(a, q, Silent.on(a, p)); Silent.setBackMin(a, q, Silent.backMin(a, p)); for (s in Sec.values()) { Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p))
-            if (s == Sec.PRE || (s == Sec.AFTER && Prefs.alMin(a, s, p) < minutes(Sec.IQAMA, q))) Prefs.setAlMin(a, s, q, Prefs.alMin(a, s, p)) } }, LP(-1, -2))
+            if (s == Sec.PRE || s == Sec.OUT || (s == Sec.AFTER && Prefs.alMin(a, s, p) < minutes(Sec.IQAMA, q))) Prefs.setAlMin(a, s, q, Prefs.alMin(a, s, p)) } }, LP(-1, -2))
     }
 
     private fun genMinDialog(s: Sec) {
         val np = NumberPicker(a).apply { minValue = 1; maxValue = 60; value = Prefs.alMin(a, s, Prayer.FAJR).coerceIn(1, 60); wrapSelectorWheel = false }
-        AlertDialog.Builder(a).setTitle(if (s == Sec.PRE) L.t("كل الصلوات: دقائق قبل الأذان", "All prayers: minutes before adhan") else L.t("كل الصلوات: دقائق بعد الأذان", "All prayers: minutes after adhan")).setView(np)
+        AlertDialog.Builder(a).setTitle(if (s == Sec.PRE) L.t("كل الصلوات: دقائق قبل الأذان", "All prayers: minutes before adhan") else if (s == Sec.OUT) L.t("كل الصلوات: دقائق بعد الإقامة", "All prayers: minutes after iqama") else L.t("كل الصلوات: دقائق بعد الأذان", "All prayers: minutes after adhan")).setView(np)
             .setPositiveButton(L.t("حفظ", "Save")) { _, _ ->
                 // The reminder after adhan must stay before the iqama: such a prayer keeps its own minutes
-                val (ok, no) = Prayer.values().partition { s == Sec.PRE || np.value < minutes(Sec.IQAMA, it) }
+                val (ok, no) = Prayer.values().partition { s != Sec.AFTER || np.value < minutes(Sec.IQAMA, it) }
                 ok.forEach { Prefs.setAlMin(a, s, it, np.value) }; undo = null
                 if (no.isNotEmpty()) no.joinToString("، ") { it.ar }.let { Toast.makeText(a, L.t("لم تتغير ($it) لأن إقامتها أقرب", "Not changed ($it): the iqama is sooner"), Toast.LENGTH_LONG).show() }
                 changed()
@@ -362,10 +364,10 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 val o = Prefs.alOn(a, s, q); val tn = Prefs.alTone(a, s, q)
                 back += { Prefs.setAlOn(a, s, q, o); Prefs.setAlTone(a, s, q, tn) }
                 Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p))
-                if (s == Sec.PRE || s == Sec.AFTER) {
+                if (s == Sec.PRE || s == Sec.AFTER || s == Sec.OUT) {
                     val m = Prefs.alMin(a, s, q); val v = Prefs.alMin(a, s, p)
                     // The reminder after adhan must stay before the iqama of that prayer
-                    if (s == Sec.PRE || v < minutes(Sec.IQAMA, q)) { back += { Prefs.setAlMin(a, s, q, m) }; Prefs.setAlMin(a, s, q, v) }
+                    if (s != Sec.AFTER || v < minutes(Sec.IQAMA, q)) { back += { Prefs.setAlMin(a, s, q, m) }; Prefs.setAlMin(a, s, q, v) }
                 }
             }
         }
@@ -395,6 +397,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         val title = when (s) {
             Sec.PRE -> L.t("${p.ar}: دقائق قبل الأذان", "${p.ar}: minutes before adhan")
             Sec.AFTER -> L.t("${p.ar}: دقائق بعد الأذان", "${p.ar}: minutes after adhan")
+            Sec.OUT -> L.t("${p.ar}: دقائق بعد الإقامة", "${p.ar}: minutes after iqama")
             else -> L.t("${p.ar}: الإقامة بعد الأذان (دقيقة)", "${p.ar}: iqama after adhan (min)")
         }
         AlertDialog.Builder(a).setTitle(title).setView(np)

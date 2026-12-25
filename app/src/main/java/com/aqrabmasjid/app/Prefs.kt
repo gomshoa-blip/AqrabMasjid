@@ -99,17 +99,18 @@ object Prefs {
     fun preMin(c: Context): Int = p(c).getInt("pre_min", 15)
     fun setPreMin(c: Context, m: Int) = p(c).edit().putInt("pre_min", m).apply()
 
-    /** Alerts page: each prayer has its own setting in 4 parts. */
-    enum class Sec { PRE, ADHAN, AFTER, IQAMA }
+    /** Alerts page: each prayer has its own setting in 5 parts (OUT = after prayer: dua for leaving the mosque). */
+    enum class Sec { PRE, ADHAN, AFTER, IQAMA, OUT }
     fun alOn(c: Context, s: Sec, pr: Prayer): Boolean = p(c).getBoolean("al_${s}_${pr}", true)
     fun setAlOn(c: Context, s: Sec, pr: Prayer, on: Boolean) = p(c).edit().putBoolean("al_${s}_${pr}", on).apply()
-    /** Minutes: before adhan (PRE) or after adhan (AFTER). Iqama minutes use [iqama]. */
+    /** Minutes: before adhan (PRE) after adhan (AFTER) or after iqama (OUT). Iqama minutes use [iqama]. */
     fun alMin(c: Context, s: Sec, pr: Prayer): Int {
         val m = p(c).getInt("alm_${s}_${pr}", -1)
         if (m >= 0) return m
         return when (s) {
             Sec.PRE -> if (p(c).contains("pre_min")) preMin(c) else 10
             Sec.AFTER -> Config.IQAMA_ALERT_AFTER_MIN
+            Sec.OUT -> 15
             else -> 0
         }
     }
@@ -118,6 +119,8 @@ object Prefs {
     fun alTone(c: Context, s: Sec, pr: Prayer): Alerts.Tone? {
         val n = p(c).getString("alt_${s}_${pr}", null)
         // Nothing chosen: the main sound (beeps 1-2-3-4 by default)
+        // After prayer people may still be in the mosque: only a buzz, no sound
+        if (n == null && s == Sec.OUT) return Alerts.Tone.VIBRATE
         if (n == null || n == "MAIN") return null
         return runCatching { Alerts.Tone.valueOf(n) }.getOrNull()
     }
