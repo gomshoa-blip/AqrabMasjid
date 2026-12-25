@@ -20,6 +20,12 @@ enum Prefs {
         set { d.set(newValue, forKey: "country") }
     }
 
+    /// Official Umm Al-Qura minutes synced from our site (UqSync); nil = use the copy inside the app.
+    static var uqFix: String? {
+        get { d.string(forKey: "uq_fix") }
+        set { d.set(newValue, forKey: "uq_fix") }
+    }
+
     /// User iqama minutes for a prayer, or nil if not set.
     static func iqama(_ p: Prayer) -> Int? {
         d.object(forKey: "iq_" + p.rawValue) == nil ? nil : d.integer(forKey: "iq_" + p.rawValue)

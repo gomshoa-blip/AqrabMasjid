@@ -9,6 +9,7 @@ on:
       - "app/src/main/java/com/aqrabmasjid/app/PrayerCalc.kt"
       - "ios/AqrabMasjid/PrayerCalc.swift"
       - "tools/times/**"
+      - "site/uq-fix-1.txt"
       - ".github/workflows/times.yml"
   workflow_dispatch:
 
@@ -18,7 +19,7 @@ permissions:
 jobs:
   times:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       TZ: UTC
     steps:

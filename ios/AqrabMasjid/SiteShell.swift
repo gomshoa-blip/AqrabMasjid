@@ -115,6 +115,7 @@ struct SiteShell: View {
         Task {
             if Prefs.alertsOn { _ = await Alerts.requestPermission() }
             await Alerts.reschedule(nearest: nil)
+            if await UqSync.run() { WidgetSync.reload(force: true); await Alerts.reschedule(nearest: nil) }
         }
     }
 }

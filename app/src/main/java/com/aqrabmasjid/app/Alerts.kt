@@ -619,6 +619,7 @@ class AlarmReceiver : BroadcastReceiver() {
         Alerts.scheduleNext(c)
         PrayerWidgets.updateAll(c)
         runCatching { CalendarExport.refreshIfDue(c) }
+        val wait = goAsync(); UqSync.run(c) { runCatching { wait?.finish() } }   // app not opened for days: still the newest official times
     }
 }
 

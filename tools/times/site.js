@@ -17,8 +17,18 @@ for (const [cc, la, lo] of places) for (let m = 1; m <= 12; m++) for (const dd o
   const t = day(cc, +la, +lo, new Date(2027, m - 1, dd));
   out.push([cc, la, lo, `2027-${String(m).padStart(2, "0")}-${String(dd).padStart(2, "0")}`, ...K.map(k => hm(t[k]))].join(" "));
 }
+// Every Saudi city point, every day of the official tables
+const T = require("./truth.js")(c.AQ_UQ_CALC), wrong = []; let all = 0, none = 0;
+for (const k of T.keys) { const [la, lo] = k.split(",").map(Number); T.days.forEach((ds, i) => {
+  const [y, m, d] = ds.split("-").map(Number), t = day("SA", la, lo, new Date(y, m - 1, d)); out.push(["SA", la, lo, ds, ...K.map(x => hm(t[x]))].join(" "));
+  const o = T.times[k][i]; if (!o) { none++; return; }
+  ["fajr", "sunrise", "dhuhr", "asr", "maghrib"].forEach((x, j) => { all++; const got = (+t[x] - Date.UTC(y, m - 1, d)) / 60000 + 180; if (got !== o[j]) wrong.push(`${ds} ${k} ${x}: site ${got}, official ${o[j]}`); }); }); }
+console.log(`Official tables, all cities and days: ${all - wrong.length} of ${all} match (${none / T.keys.length} days have no right official table)`);
+if (wrong.length) { console.log(wrong.slice(0, 40).join("\n")); process.exitCode = 1; }
 fs.writeFileSync("/tmp/site.txt", out.join("\n") + "\n");
-// Official Umm Al-Qura tables
+fs.writeFileSync("/tmp/sa-points.txt", T.keys.map(k => k.replace(",", " ")).join("\n") + "\n");
+fs.writeFileSync("/tmp/sa-days.txt", T.days.join("\n") + "\n");
+// Printed calendar and samples
 const miss = []; let n = 0;
 for (const o of JSON.parse(fs.readFileSync("tools/times/official.json", "utf8"))) {
   const [y, m, d] = o.date.split("-").map(Number), t = day("SA", o.lat, o.lng, new Date(y, m - 1, d));
@@ -26,4 +36,4 @@ for (const o of JSON.parse(fs.readFileSync("tools/times/official.json", "utf8"))
     const got = hm(+t[k] + 3 * 3600e3); if (got !== want) miss.push(`${o.date} ${o.city} ${k}: site ${got}, official ${want}`); });
 }
 console.log(`Official Umm Al-Qura: ${n - miss.length} of ${n} match`); if (miss.length) console.log(miss.join("\n"));
-if (miss.length > n * 0.012) process.exit(1);   // 99% must be the same minute
+if (miss.length > 1) process.exit(1);   // one printed sunrise (Madinah, 28 Feb 2026) is not the same as on the official site

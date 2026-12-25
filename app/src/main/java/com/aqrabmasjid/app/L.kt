@@ -50,6 +50,7 @@ object L {
         val v = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("lang", "ar") ?: "ar"
         lang = if (LANGS.any { it.first == v }) v else "ar"
         PrayerCalc.hijriAdj = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getInt("hijri_adj", 0)
+        PrayerCalc.useFix(c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("uq_fix", null))   // official Umm Al-Qura minutes (UqSync)
         // A city chosen by hand: its times are shown in its own clock (widgets and alerts too, when the app is closed)
         PrayerCalc.viewTz = Prefs.manualTz(c)?.let { java.util.TimeZone.getTimeZone(it) }
     }

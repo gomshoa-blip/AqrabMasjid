@@ -1,5 +1,5 @@
 // Weekly check: our Umm Al-Qura times against the official site (ummulqura.org.sa, the service of KACST), next 35 days, 16 cities.
-// Run with TZ=UTC from the repo root. Fails when any time is 2 minutes or more off, or less than 97% are the same minute.
+// Run with TZ=UTC from the repo root. Fails when any time is 2 minutes or more off, or less than 99.5% are the same minute.
 const fs = require("fs"), vm = require("vm");
 const c = {console, Date, Math, Intl}; c.window = c; c.self = c; vm.createContext(c);
 for (const f of ["site/adhan.js", "site/methods.js"]) vm.runInContext(fs.readFileSync(f, "utf8"), c);
@@ -44,5 +44,5 @@ function ours([lat, lng], t){
   console.log(`${n} official times: ${pct.toFixed(1)}% the same minute, ${one} are 1 minute off, ${bad.length} are wrong. Days skipped: ${skipped}`);
   if (list.length) console.log("1 minute off:\n" + list.join("\n"));
   if (bad.length) console.log("WRONG:\n" + bad.slice(0, 60).join("\n"));
-  if (bad.length || !(pct >= 97) || skipped > 5) { console.log("::error::Prayer times do not match the official Umm Al-Qura calendar"); process.exit(1); }
+  if (bad.length || !(pct >= 99.5) || skipped > 5) { console.log("::error::Prayer times do not match the official Umm Al-Qura calendar"); process.exit(1); }
 })();
