@@ -1,0 +1,23 @@
+name: Official prayer times download
+
+# Downloads the official Umm Al-Qura times for all Saudi cities (tools/times/fetch.js).
+on:
+  push:
+    paths: ["tools/times/fetch.js"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/times/fetch.js 2026 2030
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: official-years, path: /tmp/official-years.json }
