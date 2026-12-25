@@ -2,7 +2,7 @@ package com.aqrabmasjid.app
 
 import android.content.Context
 
-/** Once a day: takes the newest official Umm Al-Qura minutes from our site (the site syncs with the official service every week),
+/** Every day the phone has internet (no internet = tries again at the next chance): takes the newest official Umm Al-Qura minutes from our site (the site syncs with the official service every day),
  *  so alerts and widgets stay right with no app update. No internet or a broken file: the last good copy stays. */
 object UqSync {
     @Volatile private var busy = false
@@ -10,7 +10,7 @@ object UqSync {
     fun run(c: Context, done: () -> Unit = {}) {
         val app = c.applicationContext
         val sp = app.getSharedPreferences("aqrab", Context.MODE_PRIVATE)
-        if (busy || Math.abs(System.currentTimeMillis() - sp.getLong("uq_at", 0)) < 86_400_000L) { done(); return }
+        if (busy || Math.abs(System.currentTimeMillis() - sp.getLong("uq_at", 0)) < 12 * 3600_000L) { done(); return }
         busy = true
         Thread {
             try {

@@ -1,5 +1,5 @@
 // The official Umm Al-Qura times of each Saudi city point, every day in official-years.json.gz (minutes, Saudi time).
-// Known fault of the official site: on the day before the last days of each lunar month it repeats the day before. Sometimes the next day
+// Known fault of the official site: once every lunar month (2nd to 4th Hijri day) it repeats the day before, in all cities. Sometimes the next day
 // is late too, and then its row holds the missing day (proved with the printed calendar of 12 Dec 2026: 22 of 22 times).
 // A day the site never shows right has no official times here (null): the app uses its own calculation.
 const fs = require("fs"), z = require("zlib"), DAY = 864e5;
