@@ -2810,7 +2810,7 @@ function alRows(anim){
       const tx = el("span", "s7tx"), b = el("b"), ln = el("span", "s7gl"); b.append(el("span", "", label)); if (nOn && nOn < 5) b.append(el("span", "t", nOn + (ar ? " من 5" : " of 5")));
       if (k === "pre" || k === "after") { const pre = k === "pre";
         const vals = pre ? [5,10,15,20] : [3,5,7,10,12,15,20], key = pre ? "preMin" : "afterMin", ms = pick("", vals, pre ? preMin() : afterMin(), minL, v => s7Set(key, v), label); ln.append(ms); }
-      if (k === "out") ln.append(pick("", [10,15,20,25,30,45,60], outMin(), v => (ar ? "بعد الإقامة بـ " : "") + minL(v) + (ar ? "" : " after iqama"), v => s7Set("outMin", v), label));
+      if (k === "out") ln.append(pick("", [10,15,20,25,30,45,60], outMin(), minL, v => s7Set("outMin", v), label));
       const snd = S7K.map(q => alSnd(k, q)), same = snd.every(v => v === snd[0]), s = el("select"); s.setAttribute("aria-label", (ar ? "نغمة " : "Sound: ") + label);
       if (!same) { const o = el("option", "", ar ? "نغمات مختلفة" : "Different sounds"); o.value = ""; o.disabled = o.selected = true; s.append(o); }
       for (const [v, n] of SN) { const o = el("option", "", n); o.value = v; o.selected = same && v === snd[0]; s.append(o); }
