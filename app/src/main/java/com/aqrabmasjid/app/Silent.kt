@@ -7,7 +7,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
-import android.os.Build
 
 /**
  * Auto silent mode for each prayer.
@@ -20,7 +19,11 @@ object Silent {
     private fun sp(c: Context) = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE)
 
     fun on(c: Context, p: Prayer) = sp(c).getBoolean("silent_$p", false)
-    fun setOn(c: Context, p: Prayer, v: Boolean) = sp(c).edit().putBoolean("silent_$p", v).apply()
+    fun setOn(c: Context, p: Prayer, v: Boolean) {
+        if (v == on(c, p)) return
+        // Turned on by the user: allowed to start at once if we are inside the silent time now
+        sp(c).edit().putBoolean("silent_$p", v).remove("silent_done").apply()
+    }
     /** Minutes from the iqama until the sound comes back (the old single value is the fallback). */
     fun backMin(c: Context, p: Prayer) = sp(c).getInt("silent_back_$p", sp(c).getInt("silent_back", 10))
     fun setBackMin(c: Context, p: Prayer, m: Int) = sp(c).edit().putInt("silent_back_$p", m).apply()
@@ -48,40 +51,52 @@ object Silent {
         val pi = PendingIntent.getBroadcast(app, 101, Intent(app, SilentReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         am.cancel(pi)
+        if (!anyOn(app) && !sp(app).getBoolean("silent_active", false)) return
+        sync(app)
         val now = System.currentTimeMillis()
-        // Sound still off from us and nothing more to do: bring it back later at the right time
-        val (lat, lng) = Prefs.location(app) ?: return
-        val evs = mutableListOf<Pair<Long, Boolean>>()   // time, mute?
-        for (t in PrayerCalc.around(app, lat, lng, now)) {
-            if (!on(app, t.prayer)) continue
-            val (s, e) = window(app, t)
-            evs += s to true; evs += e to false
-        }
-        if (sp(app).getBoolean("silent_active", false)) {
-            // We muted the phone: make sure the sound comes back even if the user turned the prayer off
-            val restoreAt = sp(app).getLong("silent_until", 0L)
-            if (restoreAt <= now) { restore(app) } else evs += restoreAt to false
-        }
-        val next = evs.filter { it.first > now + 2_000 }.minByOrNull { it.first } ?: return
-        val i = Intent(app, SilentReceiver::class.java).putExtra("mute", next.second)
+        val next = windows(app, now).flatMap { listOf(it.second.first, it.second.second) }
+            .filter { it > now }.minOrNull() ?: return
+        val i = Intent(app, SilentReceiver::class.java)
         val pending = PendingIntent.getBroadcast(app, 101, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        if (Alerts.canExact(app)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.first, pending)
-        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.first, pending)
+        if (Alerts.canExact(app)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
     }
 
-    fun mute(c: Context) {
-        val am = c.getSystemService(AudioManager::class.java)
+    /** Silent times (start to end) of the prayers that are turned on, with an id for each one. */
+    private fun windows(c: Context, now: Long): List<Pair<String, Pair<Long, Long>>> {
+        val (lat, lng) = Prefs.location(c) ?: return emptyList()
+        return PrayerCalc.around(c, lat, lng, now).filter { on(c, it.prayer) }
+            .map { "${it.prayer}_${it.adhan / 86_400_000L}" to window(c, it) }
+            .filter { it.second.first < it.second.second }
+    }
+
+    /**
+     * Put the phone in the right state for this minute. It looks at the clock, not at which alarm came,
+     * so a late or lost alarm is fixed at the next one, or when the app is opened.
+     */
+    private fun sync(c: Context) {
         val now = System.currentTimeMillis()
-        val (lat, lng) = Prefs.location(c) ?: return
-        // When to bring the sound back: end of the current window
-        val until = PrayerCalc.around(c, lat, lng, now)
-            .filter { on(c, it.prayer) }.map { window(c, it) }
-            .firstOrNull { now >= it.first - MIN && now < it.second }?.second ?: return
-        if (am.ringerMode == AudioManager.RINGER_MODE_SILENT) return   // already silent by the user
-        val mode = if (hasDnd(c) || Build.VERSION.SDK_INT < 24) AudioManager.RINGER_MODE_SILENT else AudioManager.RINGER_MODE_VIBRATE
-        if (!sp(c).getBoolean("silent_active", false)) sp(c).edit().putInt("silent_prev", am.ringerMode).apply()
+        val cur = windows(c, now).firstOrNull { now >= it.second.first && now < it.second.second }
+        val active = sp(c).getBoolean("silent_active", false)
+        if (cur == null) { if (active) restore(c); return }
+        // Once per prayer: if the user puts the sound back himself, leave it
+        if (active || sp(c).getString("silent_done", null) != cur.first) mute(c, cur.first, active)
+    }
+
+    private fun mute(c: Context, id: String, active: Boolean) {
+        val am = c.getSystemService(AudioManager::class.java)
+        val mode = if (hasDnd(c)) AudioManager.RINGER_MODE_SILENT else AudioManager.RINGER_MODE_VIBRATE
+        if (active) {
+            // Already done. Only go from vibrate to full silent if "Do not disturb" was allowed just now
+            if (sp(c).getInt("silent_set", -1) == mode || am.ringerMode != sp(c).getInt("silent_set", -1)) return
+        } else if (am.ringerMode == AudioManager.RINGER_MODE_SILENT) {   // already silent by the user
+            sp(c).edit().putString("silent_done", id).apply(); return
+        }
+        val prev = am.ringerMode
         try { am.ringerMode = mode } catch (_: SecurityException) { return }
-        sp(c).edit().putBoolean("silent_active", true).putInt("silent_set", mode).putLong("silent_until", until).apply()
+        val e = sp(c).edit().putBoolean("silent_active", true).putInt("silent_set", mode).putString("silent_done", id)
+        if (!active) e.putInt("silent_prev", prev)
+        e.apply()
     }
 
     fun restore(c: Context) {
@@ -97,7 +112,7 @@ object Silent {
 
 class SilentReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        if (i.getBooleanExtra("mute", false)) Silent.mute(c) else Silent.restore(c)
-        Silent.schedule(c)
+        L.init(c)   // clock of a city chosen by hand (the app may be closed)
+        Silent.schedule(c)   // silent or sound back, as the time says, then the next alarm
     }
 }
