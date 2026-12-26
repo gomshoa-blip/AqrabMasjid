@@ -101,6 +101,23 @@ class MainActivity : Activity() {
             sp.setSpan(android.text.style.RelativeSizeSpan(1.5f), nl + 1, s.length, 0)
             tv.text = sp
         } else tv.text = s
+        if (::tvCountdown.isInitialized && (tv === tvCountdown || tv === tvHeroLabel)) fitCardText()
+    }
+
+    /** Big phone font or zoomed screen: the card label and the countdown get smaller instead of wrapping (a wrapped label hid the clock). */
+    private fun fitCardText() {
+        fun fit(tv: TextView, sp: Float, room: Int) {
+            if (room <= 0) return
+            val base = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
+            val p = android.graphics.Paint(tv.paint).also { it.textSize = base }
+            // Same width for every digit, so the size does not jump each second; the clock line is 1.5 times bigger
+            val w = tv.text.toString().split('\n').mapIndexed { i, l -> p.measureText(l.replace(Regex("[0-9]"), "8")) * (if (i > 0) 1.5f else 1f) }.maxOrNull() ?: return
+            val px = if (w > room) base * room / w * 0.96f else base
+            if (kotlin.math.abs(tv.textSize - px) > 1f) tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px)
+        }
+        fit(tvCountdown, 21f, tvCountdown.width - tvCountdown.paddingLeft - tvCountdown.paddingRight)
+        val mid = tvHeroLabel.parent as? View ?: return
+        fit(tvHeroLabel, 16f, mid.width - dp(12) - tvHeroLabel.paddingLeft - tvHeroLabel.paddingRight)
     }
 
     private lateinit var tvHijri: TextView
@@ -120,7 +137,7 @@ class MainActivity : Activity() {
     private var nearest: Mosque? = null
 
     override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(Look.wrap(base))
+        super.attachBaseContext(Look.wrap(base, 1.15f))   // the texts here are big already
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -603,7 +620,86 @@ class MainActivity : Activity() {
             renderTimes()
             Alerts.scheduleNext(this)
             PrayerWidgets.updateAll(this)
+            autoTour(1500)   // the first-open guide waits for the location
         }
+    }
+
+    // ---------- 26 Dec 2026: no location yet = the prayer card shows the location button and the main cities ----------
+    private var needBox: LinearLayout? = null
+
+    private fun showNeed(on: Boolean) {
+        if (!on && needBox == null) return
+        findViewById<View>(R.id.heroRow).visibility = if (on) View.GONE else View.VISIBLE
+        if (!on) { (needBox?.parent as? ViewGroup)?.removeView(needBox); needBox = null; fitCard(); return }
+        if (needBox != null) return
+        val gold = 0xFFF6D46B.toInt(); val dark = 0xFF2A1E00.toInt()
+        fun words(s: String, size: Float, color: Int, bold: Boolean = true) = TextView(this).apply {
+            text = s; textSize = size; setTextColor(color); gravity = android.view.Gravity.CENTER
+            if (bold) setTypeface(typeface, Typeface.BOLD) }
+        fun btn(s: String, size: Float, fill: Int, color: Int, line: Int, tap: () -> Unit) = words(s, size, color).apply {
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(fill); setStroke(dp(1), line) }
+            maxLines = 2; setPadding(dp(4), dp(4), dp(4), dp(4)); minHeight = dp(48)
+            isClickable = true; isFocusable = true; setOnClickListener { tap() } }
+        val full = ViewGroup.LayoutParams.MATCH_PARENT; val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(20), dp(18), dp(20)) }
+        // The mushaf and Qibla buttons stay in their places
+        fun icon(res: Int, label: String, ga: String, to: Class<*>) = android.widget.ImageView(this).apply {
+            setImageResource(res); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(8)); contentDescription = label
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(13).toFloat(); setColor(0x33000000); setStroke(dp(1), 0x99F6D46B.toInt()) }
+            setOnClickListener { Ga.ev(this@MainActivity, "main", ga, "tap"); startActivity(Intent(this@MainActivity, to)) } }
+        box.addView(LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            addView(icon(R.drawable.mi_quran, L.t("القرآن الكريم", "Holy Quran"), "card_quran", QuranActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44)))
+            addView(words(L.t("حدد موقعك لعرض مواقيت الصلاة واتجاه القبلة", "Choose your location to see prayer times 📍"), 17f, Color.WHITE),
+                LinearLayout.LayoutParams(0, wrap, 1f).also { it.marginStart = dp(6); it.marginEnd = dp(6) })
+            addView(icon(R.drawable.ic_card_qibla, L.t("القبلة", "Qibla"), "card_qibla", QiblaActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44))) })
+        box.addView(btn(L.t("استخدم موقع جوالي", "Use my phone location"), 18f, gold, dark, gold) { usePhoneLocation() },
+            LinearLayout.LayoutParams(full, wrap).also { it.topMargin = dp(12) })
+        box.addView(words(L.t("أو اختر مدينتك", "Or choose your city"), 15f, 0xFFFFF1C9.toInt(), false),
+            LinearLayout.LayoutParams(full, wrap).also { it.topMargin = dp(12); it.bottomMargin = dp(4) })
+        val cells = QUICK_CITIES.map { c -> btn(if (L.rtl) c.ar else c.en, 15f, 0x66041A13, Color.WHITE, gold) {
+            Ga.ev(this, "main", "city_quick", c.en)
+            LocationHelper.saveManual(this, c.lat, c.lng)   // like a place from the map: the phone location replaces it when it works
+            renderTimes(); refresh() } } +
+            btn(L.t("مدينة أخرى", "Other city"), 15f, Color.TRANSPARENT, gold, gold) { startActivity(MapPickActivity.intent(this)) }
+        for (three in cells.chunked(3)) box.addView(LinearLayout(this).apply { isBaselineAligned = false
+            for (v in three) addView(v, LinearLayout.LayoutParams(0, dp(48), 1f).also { it.setMargins(dp(4), dp(4), dp(4), dp(4)) }) })
+        findViewById<android.widget.FrameLayout>(R.id.hero).addView(box, android.widget.FrameLayout.LayoutParams(full, wrap))
+        needBox = box
+        fitCard()
+    }
+
+    /** The card height again: fixed for the prayer card, as tall as needed for the city buttons. */
+    private fun fitCard() {
+        settling = needBox == null
+        setMode(getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true))
+        if (!settling) return
+        // Start with a small prayer name and measure it when the card has its normal height again (else the card stays too tall)
+        tvHeroName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(29).toFloat())
+        tvHeroAdhan.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(25).toFloat())
+        tvHeroName.postDelayed({ settling = false; sizeHeroName() }, 400)
+    }
+    private var settling = false
+
+    private class City(val ar: String, val en: String, val lat: Double, val lng: Double)
+    private val QUICK_CITIES = listOf(City("الرياض", "Riyadh", 24.7136, 46.6753), City("جدة", "Jeddah", 21.5433, 39.1728),
+        City("مكة المكرمة", "Makkah", 21.4225, 39.8262), City("المدينة المنورة", "Madinah", 24.4672, 39.6111), City("الدمام", "Dammam", 26.4207, 50.0888))
+
+    /** Permission first, then GPS on. When the phone will not ask again, open the right settings page. */
+    private fun usePhoneLocation() {
+        Ga.ev(this, "main", "phone_location", "tap")
+        val fine = Manifest.permission.ACCESS_FINE_LOCATION
+        if (!LocationHelper.hasPermission(this)) {
+            if (shouldShowRequestPermissionRationale(fine)) { askPermissions(); return }
+            try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } catch (_: Exception) {}
+            return
+        }
+        val lm = getSystemService(LOCATION_SERVICE) as? android.location.LocationManager
+        if (lm != null && !androidx.core.location.LocationManagerCompat.isLocationEnabled(lm)) {
+            try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) } catch (_: Exception) {}
+            return
+        }
+        refresh()
     }
 
     private fun renderTimes() {
@@ -611,12 +707,11 @@ class MainActivity : Activity() {
         val calKey = L.lang + "|" + PrayerCalc.hijriAdj + "|" + calMonth.timeInMillis + "|" + java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)
         if (calKey != lastCalKey) { lastCalKey = calKey; fillCalendar() }
         val (lat, lng) = Prefs.location(this) ?: run {
-            tvHeroLabel.text = L.t("حدد موقعك لعرض المواقيت 📍", "Choose your location to see prayer times 📍")
-            tvHeroLabel.setOnClickListener { startActivity(MapPickActivity.intent(this)) }
+            showNeed(true); drawTop()
             ring.visibility = View.GONE
             return
         }
-        tvHeroLabel.setOnClickListener(null)
+        showNeed(false)
         val now = System.currentTimeMillis()
         val day = PrayerCalc.day(this, lat, lng, now)
         val st = PrayerCalc.status(this, lat, lng, now)
@@ -1039,6 +1134,9 @@ class MainActivity : Activity() {
         top.addView(mid, LinearLayout.LayoutParams(0, wrap, 1f))
         top.addView(cardBtn(R.drawable.ic_card_qibla, L.t("القبلة", "Qibla"), "card_qibla", QiblaActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44)))
         info.addView(top, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap))
+        tvHeroLabel.maxLines = 1
+        // First layout, or the screen turned: fit the texts to the new width
+        info.addOnLayoutChangeListener { v, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) v.post { fitCardText() } }
         cdStyle(false)
     }
 
@@ -1059,6 +1157,7 @@ class MainActivity : Activity() {
 
     /** Prayer name size: fills the card width when there is no ring, normal size with the ring. */
     private fun sizeHeroName() {
+        if (needBox != null || settling) return   // city buttons in the card, or the card is changing its height
         if (heroNewDone) {
             val info = findViewById<View>(R.id.heroInfo)
             val avail = info.width.toFloat() - dp(40)
@@ -1124,6 +1223,7 @@ class MainActivity : Activity() {
     private var fitTries = 0
     /** If the card is shorter than its content, give it the full height it needs. */
     private fun fitHeroHeight() {
+        if (needBox != null || settling) return
         val hero = findViewById<View>(R.id.hero)
         val row = findViewById<View>(R.id.heroRow)
         val info = findViewById<View>(R.id.heroInfo)
@@ -2596,8 +2696,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.rootFrame).layoutDirection =
             View.LAYOUT_DIRECTION_RTL  // same layout in every language
         fun b(id: Int, ar: String, en: String) { findViewById<TextView>(id).text = L.t(ar, en) }
-        drawTop()
         b(R.id.tvAppName, "أقرب مسجد", "Aqrab Masjid")
+        drawTop()
         b(R.id.btnGoText, "أقرب مسجد / جامع", "Nearest mosque / Jami")
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
         findViewById<View>(R.id.tvServices).visibility = View.GONE
@@ -3082,13 +3182,17 @@ class MainActivity : Activity() {
                     android.text.SpannableString(L.latin(wd + "\n" + PrayerCalc.hijriShort(now) + "\n" + g("d MMMM"))).apply {
                         setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#F6D46B")), 0, wd.length, 0) }
                 }
-                "c" -> topCity() ?: topName("c")
+                "c" -> if (Prefs.location(this) == null) L.t("اختر مدينتك", "Choose your city") else topCity() ?: topName("c")
                 "q" -> topName("q")
                 else -> L.code() + " ▾"
             }
             if (tv.tag == k + "|" + txt) continue   // nothing changed
             tv.tag = k + "|" + txt
             tv.text = txt
+            val need = k == "c" && Prefs.location(this) == null   // no location yet: a gold button
+            if (need) tv.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setColor(0xFFF6D46B.toInt()) }
+            else tv.setBackgroundResource(R.drawable.bg_pill_gold_frame)
+            tv.setTextColor(if (need) 0xFF2A1E00.toInt() else Color.WHITE)
             tv.textDirection = if (L.rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
             tv.textSize = if (k != "d") 15f else if (txt.split("\n").any { it.length > 12 }) 11f else 12.5f
             tv.maxLines = if (k == "c") 2 else 3
@@ -3096,14 +3200,48 @@ class MainActivity : Activity() {
             tv.maxWidth = dp(if (k == "c") 100 else 124)
             tv.setCompoundDrawablesRelativeWithIntrinsicBounds(if (k == "q") R.drawable.ic_qibla_arrow else 0, 0, 0, 0)
             tv.contentDescription = topName(k) + ": " + txt.toString().replace("\n", " ")
+            topSize[id] = tv.textSize; topFitKey = ""
         }
+        fitTop()
+    }
+
+    private val topSize = HashMap<Int, Float>()
+    private var topNameSize = 0f
+    private var topFitKey = ""
+    private var topHook = false
+
+    /** Top row: date, name and city always fit side by side. Everything gets smaller together; the small pin goes last. */
+    private fun fitTop() {
+        val bar = findViewById<LinearLayout>(R.id.topBar)
+        if (!topHook) { topHook = true
+            bar.addOnLayoutChangeListener { v, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) v.post { fitTop() } } }
+        val room = bar.width - bar.paddingLeft - bar.paddingRight
+        if (room <= 0) return   // not on the screen yet: the listener calls again
+        val name = findViewById<TextView>(R.id.tvAppName)
+        val pin = findViewById<View>(R.id.imgTopPin)
+        val pills = listOf(R.id.btnTopA, R.id.btnTopB).map { findViewById<TextView>(it) }
+        val key = "$room|${name.text}"
+        if (key == topFitKey) return
+        topFitKey = key
+        if (topNameSize == 0f) topNameSize = name.textSize
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        fun fits(k: Float, withPin: Boolean): Boolean {
+            pin.visibility = if (withPin) View.VISIBLE else View.GONE
+            name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, topNameSize * k)
+            var w = if (withPin) dp(40) else 0
+            for (p in pills) { p.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (topSize[p.id] ?: p.textSize) * k); p.measure(free, free); w += p.measuredWidth }
+            name.measure(free, free)
+            return w + name.measuredWidth + dp(12) <= room
+        }
+        for (k in listOf(1f, 0.95f, 0.9f, 0.85f, 0.8f, 0.75f)) if (fits(k, true)) return
+        for (k in listOf(0.9f, 0.85f, 0.8f, 0.75f, 0.7f, 0.65f, 0.6f)) if (fits(k, false)) return
     }
 
     private fun topTap(k: String) {
         Ga.ev(this, "main", "top_tap", k)
         when (k) {
             "d" -> openCardNow(L.t("التقويم", "Calendar"))
-            "c" -> openCardNow(L.t("أوقات الصلاة", "Prayer times"))   // the city is changed inside the prayer table
+            "c" -> if (Prefs.location(this) == null) startActivity(MapPickActivity.intent(this)) else openCardNow(L.t("أوقات الصلاة", "Prayer times"))   // the city is changed inside the prayer table
             "q" -> startActivity(Intent(this, QiblaActivity::class.java))
             else -> languageDialog()
         }
@@ -3173,7 +3311,7 @@ class MainActivity : Activity() {
             Ga.ev(this, "main", "first_language", pick)
             if (pick == L.lang) {   // same language: no need to draw the screen again
                 L.setLang(this, pick); (page.parent as? ViewGroup)?.removeView(page); firstLang = null
-                window.decorView.postDelayed({ if (!isFinishing && !Tour.done(this) && !Tour.showing) startTour() }, 600)
+                autoTour(600)
             } else changeLanguage(pick)
         }
         draw()
@@ -3205,6 +3343,7 @@ class MainActivity : Activity() {
     private fun startTour() {
         fun head(ar: String, en: String): View? = accCards.firstOrNull { it.title == L.t(ar, en) }?.head
         val steps = listOf(
+            Tour.Step({ null }, false, -2),
             Tour.Step({ findViewById(R.id.hero) }, false, 2),
             Tour.Step({ findViewById(R.id.btnGo) }, false, 3),
             Tour.Step({ findViewById(R.id.radioBar) }, false, 4),
@@ -3226,8 +3365,13 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         // Start the guide once, after any permission window has closed
-        if (hasFocus && firstLang == null && !Tour.done(this) && !Tour.showing) window.decorView.postDelayed({
-            if (!isFinishing && hasWindowFocus() && firstLang == null && !Tour.done(this) && !Tour.showing) startTour() }, 1500)
+        if (hasFocus) autoTour(1500)
+    }
+
+    /** Starts the first-open guide once: after the language, after any permission window, and only when there is a location. */
+    private fun autoTour(wait: Long) {
+        fun ok() = firstLang == null && !Tour.done(this) && !Tour.showing && Prefs.location(this) != null
+        if (ok()) window.decorView.postDelayed({ if (!isFinishing && hasWindowFocus() && ok()) startTour() }, wait)
     }
 
     private fun setMode(drive: Boolean) {
@@ -3271,13 +3415,13 @@ class MainActivity : Activity() {
         // Driving: the car part fills the whole screen (card, buttons, ayah, switch spread out)
         val car = findViewById<LinearLayout>(R.id.carSection)
         val sv0 = findViewById<View>(R.id.rootScroll)
-        fun carHeight() = if (big && sv0.height > 0) sv0.height - sv0.paddingTop - sv0.paddingBottom else ViewGroup.LayoutParams.WRAP_CONTENT
+        fun carHeight() = if (big && sv0.height > 0 && needBox == null) sv0.height - sv0.paddingTop - sv0.paddingBottom else ViewGroup.LayoutParams.WRAP_CONTENT
         car.layoutParams = car.layoutParams.also { it.height = carHeight() }
         fun weigh(id: Int, w: Float) {
             val v = findViewById<View>(id)
             val lp = v.layoutParams as LinearLayout.LayoutParams
             // Weight only works when the car part has a fixed height; else the card shrinks to nothing
-            val fixed = big && sv0.height > 0
+            val fixed = big && sv0.height > 0 && needBox == null   // city buttons in the card: it grows to fit them
             lp.height = if (fixed) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
             lp.weight = if (fixed) w else 0f
             v.layoutParams = lp
