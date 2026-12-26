@@ -1674,7 +1674,12 @@ function alOn(k, p){ try { if (p) { const v = localStorage.getItem("al_" + p + "
 function afterMin(){ let m = 7; try { m = parseInt(localStorage.getItem("afterMin") || "7", 10); } catch(_){} return m > 0 && m < 60 ? m : 7; }
 // Sound per alert. Files are in the iPhone app.
 // Nothing chosen = beeps that go up: 1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama (Duha and night prayer: 1)
-function alSnd(k, p){ try { const v = localStorage.getItem("snd_" + p + "_" + k); return v && v !== "near" && v !== "iqama" ? v : "beep"; } catch(_){ return "beep"; } }   // near / iqama: old voice recordings, removed 22 Dec 2026
+function alSnd(k, p){ try { const v = localStorage.getItem("snd_" + p + "_" + k); return v && v !== "near" && v !== "iqama" ? v : k === "out" ? "none" : "beep"; } catch(_){ return "beep"; } }   // near / iqama: old voice recordings, removed 22 Dec 2026
+const DUA_IN = () => lang === "ar" ? "دعاء دخول المسجد: «اللهم افتح لي أبواب رحمتك»" : "Entering the mosque: «اللهم افتح لي أبواب رحمتك» (O Allah, open for me the doors of Your mercy)";
+const DUA_OUT_T = () => lang === "ar" ? "دعاء الخروج من المسجد" : "Dua when leaving the mosque";
+const DUA_OUT = () => "«اللهم إني أسألك من فضلك»" + (lang === "ar" ? "" : " (O Allah, I ask You of Your bounty)");
+// «After prayer» alert (25 Dec 2026): minutes after the iqama, 15 by default
+const outMin = () => { const m = parseInt(s7Get("outMin") || "15", 10); return m > 0 && m <= 60 ? m : 15; };
 const beepN = k => ({pre:1, adhan:2, after:3, iq:4})[k] || 1;
 const SND_FILE = {takbeer:"takbeer_makkah.caf", chime:"prayer_chime.wav", none:"none"};
 // Countdown before adhan: per prayer on/off and minutes (60 by default)
@@ -1715,7 +1720,7 @@ function iosPlan(make, plus){
   const items = [], now = Date.now(), pm = preMin();
   // Modern alert (19 Dec): no emoji, short title, details in the second line
   const clean = x => String(x).replace(/^[^\p{L}\p{N}]+/u, "").trim();
-  const add = (at, title, kind, sk, p, go, nm) => { if (at > now + 5000) { let ti = clean(title), bo = go ? goTxt() : "";
+  const add = (at, title, kind, sk, p, go, nm, txt) => { if (at > now + 5000) { let ti = clean(title), bo = txt || (go ? goTxt() : "");
     if (nm && lang === "ar" && kind === "adhan") { ti = "أذان " + nm; bo = "حان الآن وقت الصلاة" + (go ? " · " + bo : ""); }
     if (nm && lang === "ar" && kind === "iqnow") { ti = "إقامة " + nm; bo = "حان الآن · " + bo; }
     if (nm && lang === "en" && kind === "adhan") { ti = nm + " adhan"; bo = "It is prayer time now" + (go ? " · " + bo : ""); }
@@ -1736,8 +1741,9 @@ function iosPlan(make, plus){
       if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan", "adhan", k, jum, nm);
       if (!jum) {
         const iqm = iqDelay(k), am = afterMin();
-        if (iqm > am + 1 && alOn("after", k)) add(t.getTime() + am*60000, L().nIq(nm, iqm - am), "iqama", "after", k);
+        if (iqm > am + 1 && alOn("after", k)) add(t.getTime() + am*60000, L().nIq(nm, iqm - am), "iqama", "after", k, false, "", DUA_IN());
         if (alOn("iq", k)) add(plus(t, k).getTime(), L().nIqNow(nm), "iqnow", "iq", k, true, nm);
+        if (alOn("out", k)) add(plus(t, k).getTime() + outMin()*60000, DUA_OUT_T(), "out", "out", k, false, "", DUA_OUT());
       }
     }
     // Duha (sunrise + the user's minutes) and night prayer (last third, or minutes before Fajr)
@@ -1838,14 +1844,6 @@ const AYAH = {
   asr:"﴿أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ إِلَىٰ غَسَقِ اللَّيْلِ﴾",
   maghrib:"﴿رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي﴾",
   isha:"﴿وَأَقِمِ الصَّلَاةَ طَرَفَيِ النَّهَارِ وَزُلَفًا مِّنَ اللَّيْلِ﴾"
-};
-// Short reminder in the adhan alert (authentic hadith / ayah)
-const REMIND = {
-  fajr:["«من صلى الصبح فهو في ذمة الله» رواه مسلم","«من صلى البردين دخل الجنة» متفق عليه","«ركعتا الفجر خير من الدنيا وما فيها» رواه مسلم"],
-  dhuhr:["«إنها ساعة تُفتح فيها أبواب السماء، وأحب أن يصعد لي فيها عمل صالح» الترمذي","«أحب الأعمال إلى الله: الصلاة على وقتها» متفق عليه"],
-  asr:["«الذي تفوته صلاة العصر كأنما وُتِر أهله وماله» متفق عليه","«من ترك صلاة العصر فقد حبط عمله» رواه البخاري","﴿حافظوا على الصلوات والصلاة الوسطى﴾ البقرة: 238"],
-  maghrib:["«صلاة الجماعة أفضل من صلاة الفذّ بسبع وعشرين درجة» متفق عليه","«أحب الأعمال إلى الله: الصلاة على وقتها» متفق عليه"],
-  isha:["«من صلى العشاء في جماعة فكأنما قام نصف الليل» رواه مسلم","«لو يعلمون ما في العتمة والصبح لأتوهما ولو حبوًا» متفق عليه"]
 };
 // Prayer name: biggest size that fits; smaller while the ring shows
 // Long words (mostly English) must not touch or pass the edges: shrink only the text that does not fit
@@ -2057,7 +2055,7 @@ function prayerTimes(lat, lng, labelKey){
     const curIq = curT ? plus(curT, cur) : null;
     const nowMode = since >= 0 && n < Math.max(curT.getTime(), curIq.getTime()) + 10*60000;
     const hl = nowMode ? cur : key;
-    notifTick(key, t, nowMode ? cur : null, curT, n, nameOf);
+    notifTick(key, t, nowMode ? cur : null, curT, n, nameOf, cur);
     const W = 60*60000, C = 339.3;
     const ring = (big, sub, prog, after) => {
       $("ringWrap").hidden = false; $("ringWrap").classList.toggle("after", after);
@@ -2180,6 +2178,7 @@ const ar = () => lang === "ar";
 const S7P = {
   bell:["M6 16.5V11a6 6 0 0 1 12 0v5.5z","M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2.2 2.2 0 0 0 4 0M12 5V3.2"],
   count:["M12 13V6.5a6.5 6.5 0 0 1 6.5 6.5z","M12 6.5a7 7 0 1 0 7 7M12 13.5l4.2-4.2M9.5 2.8h5M19 8.5l.01 0"],
+  out:["M5 21V6a3 3 0 0 1 3-3h6v18z","M14 21H5V6a3 3 0 0 1 3-3h6M14 3v18M10.8 12.2l.01 0M17 12h5M19.6 9.4 22.2 12l-2.6 2.6"],
   before:["M4 12a8 8 0 0 1 8-8v8z","M12 4a8 8 0 1 1-8 8M12 7.5V12l3 2M4.6 8.2l.01 0M7.4 5.3l.01 0"],
   adhan:["M4 10v4h3.5L13 18V6L7.5 10z","M4 10v4h3.500L13 18V6L7.5 10zM16.2 9.300a4 4 0 0 1 0 5.400M18.8 6.800a7.5 7.5 0 0 1 0 10.4"],
   after:["M12 4a8 8 0 0 1 8 8h-8z","M12 4a8 8 0 1 0 8 8M12 7.500V12l-3 2M19.4 8.200l.01 0M16.6 5.300l.01 0"],
@@ -2695,7 +2694,7 @@ function sendOnce(id, title, body, go){
   showNotif(title, id, body, go);
 }
 function preMin(){ let m = 15; try { m = +(localStorage.getItem("preMin") || 15); } catch(_){} return [5,10,15,20].includes(m) ? m : 15; }
-function notifTick(key, t, cur, curT, n, nameOf){
+function notifTick(key, t, cur, curT, n, nameOf, last){
   notifBtnText();
   if (IOS_APP) return;   // the iPhone plans its own alerts (iosPlan)
   if (!notifOn || !notifOK() || Notification.permission !== "granted") return;
@@ -2704,6 +2703,11 @@ function notifTick(key, t, cur, curT, n, nameOf){
   const pm = preMin();
   if (alOn("pre", key) && !cur && left > 0 && left <= pm*60000 && left > (pm-3)*60000)
     sendOnce("pre-" + key + "-" + t.toDateString(), L().nPre(nameOf(key), Math.max(1, Math.round(left/60000))));
+  // After prayer: dua for leaving the mosque, minutes after the iqama (not for Jumuah)
+  if (curT && alOn("out", last) && !(n.getDay() === 5 && last === "dhuhr")) {
+    const o = n - curT - (iqDelay(last) + outMin())*60000;
+    if (o >= 0 && o < 5*60000) sendOnce("out-" + last + "-" + curT.toDateString(), DUA_OUT_T(), DUA_OUT());
+  }
   if (cur && curT) {
     const since = n - curT;
     // 1) at adhan
@@ -2714,8 +2718,7 @@ function notifTick(key, t, cur, curT, n, nameOf){
     const am = afterMin();
     if (alOn("after", cur) && !jumuah && since >= am*60000 && since < (am+5)*60000 && since < iqm*60000) {
       const m = iqm - am;
-      sendOnce("iq-" + cur + "-" + curT.toDateString(), m > 0 ? L().nIq(nameOf(cur), m) : L().nIqNow(nameOf(cur)),
-        lang === "ar" && REMIND[cur] ? REMIND[cur][new Date().getDate() % REMIND[cur].length] : "");
+      sendOnce("iq-" + cur + "-" + curT.toDateString(), m > 0 ? L().nIq(nameOf(cur), m) : L().nIqNow(nameOf(cur)), DUA_IN());
     }
     if (alOn("iq", cur) && !jumuah && iqm > 8 && since >= iqm*60000 && since < (iqm+5)*60000)
       sendOnce("iqnow-" + cur + "-" + curT.toDateString(), L().nIqNow(nameOf(cur)), "", true);
@@ -2807,7 +2810,7 @@ const s7Get = k => { try { return localStorage.getItem(k); } catch(_){ return nu
 const s7Jum = (p, d) => p === "dhuhr" && d.getDay() === 5;
 const s7Name = (p, d) => s7Jum(p, d) ? L().jumua : L().names[p];
 const s7Kinds = () => { const ar = lang === "ar"; return [["pre", ar ? "قبل الأذان" : "Before adhan"],
-  ["adhan", ar ? "عند الأذان" : "At adhan"], ["after", ar ? "بعد الأذان" : "After adhan"], ["iq", ar ? "عند الإقامة" : "At iqama"], ["count", ar ? "العد التنازلي" : "Countdown"]]; };
+  ["adhan", ar ? "عند الأذان" : "At adhan"], ["after", ar ? "بعد الأذان" : "After adhan"], ["iq", ar ? "عند الإقامة" : "At iqama"], ["out", ar ? "بعد الصلاة" : "After prayer"], ["count", ar ? "العد التنازلي" : "Countdown"]]; };
 // Clock time of one alert (null when it does not apply: no iqama alerts on Friday noon)
 function s7At(k, p, t, d){
   if (!(t instanceof Date)) return null;
@@ -2815,6 +2818,7 @@ function s7At(k, p, t, d){
   if (k === "pre") return new Date(t - preMin()*60000);
   if (k === "adhan") return t;
   if (s7Jum(p, d)) return null;
+  if (k === "out") return new Date(+s7T.plus(t, p) + outMin()*60000);
   return k === "after" ? (iqDelay(p) > afterMin() + (IOS_APP ? 1 : 0) ? new Date(+t + afterMin()*60000) : null) : s7T.plus(t, p);
 }
 // After the Isha iqama the page shows tomorrow
@@ -2867,7 +2871,7 @@ function alRows(anim){
     ["none", ar ? "صامت" : "Silent"]];
   if (toneAu) { try { toneAu.pause(); } catch(_){} toneAu = toneBtn = null; }
   // General alerts: one switch, time and sound for the 5 prayers together
-  const DOT = {count:"count", pre:"before", adhan:"adhan", after:"after", iq:"iqama"};
+  const DOT = {count:"count", pre:"before", adhan:"adhan", after:"after", iq:"iqama", out:"out"};
   const gen = () => { const g = $("alGen"); g.innerHTML = "";
     const done = () => { s7Und = null; iosReplan(); alRows(); };
     for (const [k, label] of s7Kinds()) { if (k === "count") continue;
@@ -2875,6 +2879,7 @@ function alRows(anim){
       const tx = el("span", "s7tx"), b = el("b"), ln = el("span", "s7gl"); b.append(el("span", "", label)); if (nOn && nOn < 5) b.append(el("span", "t", nOn + (ar ? " من 5" : " of 5")));
       if (k === "pre" || k === "after") { const pre = k === "pre";
         const vals = pre ? [5,10,15,20] : [3,5,7,10,12,15,20], key = pre ? "preMin" : "afterMin", ms = pick("", vals, pre ? preMin() : afterMin(), minL, v => s7Set(key, v), label); ln.append(ms); }
+      if (k === "out") ln.append(pick("", [10,15,20,25,30,45,60], outMin(), minL, v => s7Set("outMin", v), label));
       const snd = S7K.map(q => alSnd(k, q)), same = snd.every(v => v === snd[0]), s = el("select"); s.setAttribute("aria-label", (ar ? "نغمة " : "Sound: ") + label);
       if (!same) { const o = el("option", "", ar ? "نغمات مختلفة" : "Different sounds"); o.value = ""; o.disabled = o.selected = true; s.append(o); }
       for (const [v, n] of SN) { const o = el("option", "", n); o.value = v; o.selected = same && v === snd[0]; s.append(o); }
@@ -2901,7 +2906,7 @@ function alRows(anim){
   if (!cdAll) for (const q of S7K) cdRow([q], q, s7Name(q, now));
   // 2) Alerts: same for all prayers, or open the 5 prayers one by one
   if (alAll) gen(); else $("alGen").innerHTML = "";
-  $("alGen").append(yn("alAll", q => { for (const k of ["pre", "adhan", "after", "iq"]) { s7Set("al_" + q + "_" + k, alOn(k, p) ? "1" : "0"); s7Set("snd_" + q + "_" + k, alSnd(k, p)); } }, ar ? "طبّقها على الجميع" : "Apply to all prayers"));
+  $("alGen").append(yn("alAll", q => { for (const k of ["pre", "adhan", "after", "iq", "out"]) { s7Set("al_" + q + "_" + k, alOn(k, p) ? "1" : "0"); s7Set("snd_" + q + "_" + k, alSnd(k, p)); } }, ar ? "طبّقها على الجميع" : "Apply to all prayers"));
   $("alEach").hidden = alAll;
   box.innerHTML = "";
   const hd = el("div", "s7dh"); hd.append(el("b", "", (ar ? "تنبيهات " : "") + s7Name(p, now) + (ar ? "" : " alerts"))); box.append(hd);
