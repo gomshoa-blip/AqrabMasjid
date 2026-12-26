@@ -19,15 +19,22 @@ object Look {
         } catch (_: Exception) {}
     }
 
-    /** Every Android: change the night flag for the screen that asks. */
-    fun wrap(base: Context): Context {
+    /**
+     * Every Android: change the night flag for the screen that asks.
+     * A very big phone font broke the screens: text still follows the phone, but only up to [maxFont].
+     */
+    fun wrap(base: Context, maxFont: Float = 1.3f): Context {
+        val now = base.resources.configuration
         val flag = when (Prefs.theme(base)) {
             "day" -> Configuration.UI_MODE_NIGHT_NO
             "night" -> Configuration.UI_MODE_NIGHT_YES
-            else -> return base
+            else -> null
         }
-        val cfg = Configuration(base.resources.configuration)
-        cfg.uiMode = (cfg.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or flag
+        val bigFont = now.fontScale > maxFont
+        if (flag == null && !bigFont) return base
+        val cfg = Configuration(now)
+        if (flag != null) cfg.uiMode = (cfg.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or flag
+        if (bigFont) cfg.fontScale = maxFont
         return base.createConfigurationContext(cfg)
     }
 

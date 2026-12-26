@@ -101,6 +101,23 @@ class MainActivity : Activity() {
             sp.setSpan(android.text.style.RelativeSizeSpan(1.5f), nl + 1, s.length, 0)
             tv.text = sp
         } else tv.text = s
+        if (::tvCountdown.isInitialized && (tv === tvCountdown || tv === tvHeroLabel)) fitCardText()
+    }
+
+    /** Big phone font or zoomed screen: the card label and the countdown get smaller instead of wrapping (a wrapped label hid the clock). */
+    private fun fitCardText() {
+        fun fit(tv: TextView, sp: Float, room: Int) {
+            if (room <= 0) return
+            val base = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
+            val p = android.graphics.Paint(tv.paint).also { it.textSize = base }
+            // Same width for every digit, so the size does not jump each second; the clock line is 1.5 times bigger
+            val w = tv.text.toString().split('\n').mapIndexed { i, l -> p.measureText(l.replace(Regex("[0-9]"), "8")) * (if (i > 0) 1.5f else 1f) }.maxOrNull() ?: return
+            val px = if (w > room) base * room / w * 0.96f else base
+            if (kotlin.math.abs(tv.textSize - px) > 1f) tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px)
+        }
+        fit(tvCountdown, 21f, tvCountdown.width - tvCountdown.paddingLeft - tvCountdown.paddingRight)
+        val mid = tvHeroLabel.parent as? View ?: return
+        fit(tvHeroLabel, 16f, mid.width - dp(12) - tvHeroLabel.paddingLeft - tvHeroLabel.paddingRight)
     }
 
     private lateinit var tvHijri: TextView
@@ -120,7 +137,7 @@ class MainActivity : Activity() {
     private var nearest: Mosque? = null
 
     override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(Look.wrap(base))
+        super.attachBaseContext(Look.wrap(base, 1.15f))   // the texts here are big already
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1117,6 +1134,9 @@ class MainActivity : Activity() {
         top.addView(mid, LinearLayout.LayoutParams(0, wrap, 1f))
         top.addView(cardBtn(R.drawable.ic_card_qibla, L.t("القبلة", "Qibla"), "card_qibla", QiblaActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44)))
         info.addView(top, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap))
+        tvHeroLabel.maxLines = 1
+        // First layout, or the screen turned: fit the texts to the new width
+        info.addOnLayoutChangeListener { v, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) v.post { fitCardText() } }
         cdStyle(false)
     }
 
@@ -2676,8 +2696,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.rootFrame).layoutDirection =
             View.LAYOUT_DIRECTION_RTL  // same layout in every language
         fun b(id: Int, ar: String, en: String) { findViewById<TextView>(id).text = L.t(ar, en) }
-        drawTop()
         b(R.id.tvAppName, "أقرب مسجد", "Aqrab Masjid")
+        drawTop()
         b(R.id.btnGoText, "أقرب مسجد / جامع", "Nearest mosque / Jami")
         b(R.id.btnJamiText, "أقرب جامع", "Nearest Jami")
         findViewById<View>(R.id.tvServices).visibility = View.GONE
@@ -3180,7 +3200,41 @@ class MainActivity : Activity() {
             tv.maxWidth = dp(if (k == "c") 100 else 124)
             tv.setCompoundDrawablesRelativeWithIntrinsicBounds(if (k == "q") R.drawable.ic_qibla_arrow else 0, 0, 0, 0)
             tv.contentDescription = topName(k) + ": " + txt.toString().replace("\n", " ")
+            topSize[id] = tv.textSize; topFitKey = ""
         }
+        fitTop()
+    }
+
+    private val topSize = HashMap<Int, Float>()
+    private var topNameSize = 0f
+    private var topFitKey = ""
+    private var topHook = false
+
+    /** Top row: date, name and city always fit side by side. Everything gets smaller together; the small pin goes last. */
+    private fun fitTop() {
+        val bar = findViewById<LinearLayout>(R.id.topBar)
+        if (!topHook) { topHook = true
+            bar.addOnLayoutChangeListener { v, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) v.post { fitTop() } } }
+        val room = bar.width - bar.paddingLeft - bar.paddingRight
+        if (room <= 0) return   // not on the screen yet: the listener calls again
+        val name = findViewById<TextView>(R.id.tvAppName)
+        val pin = findViewById<View>(R.id.imgTopPin)
+        val pills = listOf(R.id.btnTopA, R.id.btnTopB).map { findViewById<TextView>(it) }
+        val key = "$room|${name.text}"
+        if (key == topFitKey) return
+        topFitKey = key
+        if (topNameSize == 0f) topNameSize = name.textSize
+        val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        fun fits(k: Float, withPin: Boolean): Boolean {
+            pin.visibility = if (withPin) View.VISIBLE else View.GONE
+            name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, topNameSize * k)
+            var w = if (withPin) dp(40) else 0
+            for (p in pills) { p.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (topSize[p.id] ?: p.textSize) * k); p.measure(free, free); w += p.measuredWidth }
+            name.measure(free, free)
+            return w + name.measuredWidth + dp(12) <= room
+        }
+        for (k in listOf(1f, 0.95f, 0.9f, 0.85f, 0.8f, 0.75f)) if (fits(k, true)) return
+        for (k in listOf(0.9f, 0.85f, 0.8f, 0.75f, 0.7f, 0.65f, 0.6f)) if (fits(k, false)) return
     }
 
     private fun topTap(k: String) {
