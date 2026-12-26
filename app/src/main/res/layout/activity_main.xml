@@ -488,7 +488,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="32dp"
                             android:autoSizeMaxTextSize="19sp"
-                            android:autoSizeMinTextSize="12sp"
+                            android:autoSizeMinTextSize="10sp"
                             android:autoSizeTextType="uniform"
                             android:gravity="start|center_vertical"
                             android:includeFontPadding="false"
