@@ -44,21 +44,21 @@ object Tour {
     )
     /** Welcome card, before the guide: the app is a waqf (text -2, no number). */
     private val WEL: Map<String, Pair<String, String>> = mapOf(
-        "ar" to ("أهلًا بك" to "هذا التطبيق وقف عنّا وعنك وعن كل من شارك في نشره. لا تنسونا ووالدينا من دعائكم."),
-        "en" to ("Welcome" to "This app is a waqf (ongoing charity) on behalf of us, you, and everyone who helps share it. Please remember us and our parents in your duas."),
-        "ur" to ("خوش آمدید" to "یہ ایپ ہماری، آپ کی اور اسے پھیلانے میں حصہ لینے والے ہر شخص کی طرف سے وقف ہے۔ ہمیں اور ہمارے والدین کو اپنی دعاؤں میں یاد رکھیں۔"),
-        "id" to ("Selamat datang" to "Aplikasi ini adalah wakaf atas nama kami, Anda, dan semua yang ikut menyebarkannya. Jangan lupakan kami dan orang tua kami dalam doa Anda."),
-        "bn" to ("স্বাগতম" to "এই অ্যাপটি আমাদের, আপনার এবং এটি প্রচারে অংশ নেওয়া সবার পক্ষ থেকে ওয়াকফ। আপনার দোয়ায় আমাদের ও আমাদের বাবা-মাকে মনে রাখবেন।"),
-        "tr" to ("Hoş geldiniz" to "Bu uygulama bizim, sizin ve yayılmasına katkıda bulunan herkes adına bir vakıftır. Bizi ve anne babamızı dualarınızda unutmayın."),
-        "fr" to ("Bienvenue" to "Cette application est un waqf (aumône continue) en notre nom, au vôtre et au nom de tous ceux qui la partagent. Ne nous oubliez pas, ainsi que nos parents, dans vos invocations."),
-        "it" to ("Benvenuto" to "Questa app è un waqf (carità continua) a nome nostro, tuo e di tutti coloro che la condividono. Ricorda noi e i nostri genitori nelle tue preghiere."),
-        "es" to ("Te damos la bienvenida" to "Esta app es un waqf (caridad continua) en nuestro nombre, en el tuyo y en el de todos los que la comparten. Recuérdanos a nosotros y a nuestros padres en tus súplicas."),
-        "ru" to ("Добро пожаловать" to "Это приложение — вакф (непрерывная милостыня) от нас, от вас и от всех, кто помогает его распространять. Не забывайте нас и наших родителей в своих дуа."),
-        "sw" to ("Karibu" to "Programu hii ni waqfu kwa niaba yetu, yako na ya kila aliyeshiriki kuisambaza. Msitusahau sisi na wazazi wetu katika dua zenu."),
-        "fa" to ("خوش آمدید" to "این برنامه وقفی است از طرف ما، شما و همهٔ کسانی که در نشر آن سهیم‌اند. ما و پدر و مادرمان را از دعای خود فراموش نکنید."),
-        "ms" to ("Selamat datang" to "Aplikasi ini ialah wakaf bagi pihak kami, anda dan semua yang turut menyebarkannya. Jangan lupakan kami dan ibu bapa kami dalam doa anda."),
-        "ha" to ("Barka da zuwa" to "Wannan manhaja waƙafi ce a madadinmu, da kai, da duk wanda ya taimaka wajen yaɗa ta. Kada ku manta da mu da iyayenmu a cikin addu'o'inku."),
-        "fil" to ("Maligayang pagdating" to "Ang app na ito ay waqf (patuloy na kawanggawa) sa ngalan namin, ninyo, at ng lahat ng tumutulong na ipamahagi ito. Isama ninyo kami at ang aming mga magulang sa inyong mga dua."),
+        "ar" to ("السلام عليكم ورحمة الله" to "هذا التطبيق وقف عنّا وعنك وعن كل من شارك في نشره. لا تنسونا ووالدينا من دعائكم."),
+        "en" to ("Assalamu alaikum" to "This app is a waqf (ongoing charity) on behalf of us, you, and everyone who helps share it. Please remember us and our parents in your duas."),
+        "ur" to ("السلام علیکم" to "یہ ایپ ہماری، آپ کی اور اسے پھیلانے میں حصہ لینے والے ہر شخص کی طرف سے وقف ہے۔ ہمیں اور ہمارے والدین کو اپنی دعاؤں میں یاد رکھیں۔"),
+        "id" to ("Assalamu'alaikum" to "Aplikasi ini adalah wakaf atas nama kami, Anda, dan semua yang ikut menyebarkannya. Jangan lupakan kami dan orang tua kami dalam doa Anda."),
+        "bn" to ("আসসালামু আলাইকুম" to "এই অ্যাপটি আমাদের, আপনার এবং এটি প্রচারে অংশ নেওয়া সবার পক্ষ থেকে ওয়াকফ। আপনার দোয়ায় আমাদের ও আমাদের বাবা-মাকে মনে রাখবেন।"),
+        "tr" to ("Selamün aleyküm" to "Bu uygulama bizim, sizin ve yayılmasına katkıda bulunan herkes adına bir vakıftır. Bizi ve anne babamızı dualarınızda unutmayın."),
+        "fr" to ("Assalamou alaykoum" to "Cette application est un waqf (aumône continue) en notre nom, au vôtre et au nom de tous ceux qui la partagent. Ne nous oubliez pas, ainsi que nos parents, dans vos invocations."),
+        "it" to ("Assalamu alaikum" to "Questa app è un waqf (carità continua) a nome nostro, tuo e di tutti coloro che la condividono. Ricorda noi e i nostri genitori nelle tue preghiere."),
+        "es" to ("Assalamu alaikum" to "Esta app es un waqf (caridad continua) en nuestro nombre, en el tuyo y en el de todos los que la comparten. Recuérdanos a nosotros y a nuestros padres en tus súplicas."),
+        "ru" to ("Ассаляму алейкум" to "Это приложение — вакф (непрерывная милостыня) от нас, от вас и от всех, кто помогает его распространять. Не забывайте нас и наших родителей в своих дуа."),
+        "sw" to ("Assalamu alaikum" to "Programu hii ni waqfu kwa niaba yetu, yako na ya kila aliyeshiriki kuisambaza. Msitusahau sisi na wazazi wetu katika dua zenu."),
+        "fa" to ("السلام علیکم" to "این برنامه وقفی است از طرف ما، شما و همهٔ کسانی که در نشر آن سهیم‌اند. ما و پدر و مادرمان را از دعای خود فراموش نکنید."),
+        "ms" to ("Assalamualaikum" to "Aplikasi ini ialah wakaf bagi pihak kami, anda dan semua yang turut menyebarkannya. Jangan lupakan kami dan ibu bapa kami dalam doa anda."),
+        "ha" to ("Assalamu alaikum" to "Wannan manhaja waƙafi ce a madadinmu, da kai, da duk wanda ya taimaka wajen yaɗa ta. Kada ku manta da mu da iyayenmu a cikin addu'o'inku."),
+        "fil" to ("Assalamu alaikum" to "Ang app na ito ay waqf (patuloy na kawanggawa) sa ngalan namin, ninyo, at ng lahat ng tumutulong na ipamahagi ito. Isama ninyo kami at ang aming mga magulang sa inyong mga dua."),
     )
     fun tx(): Texts = T[L.lang] ?: T.getValue("en")
     fun replayLabel(): String = tx().btn[3]
