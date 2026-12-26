@@ -565,7 +565,7 @@
   #qs button:active{background:var(--btn)}
   #qs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #qs [data-q=play]{background:#0F6B4F;color:#fff}#qs [data-q=play] svg{fill:currentColor}
-  #amenu .amk,#amenu .amtip,#amenu #amFrom,#amenu #amTaf,#amenu #amShare{display:none}
+  #amenu .amk,#amenu .amtip,#amenu #amTaf,#amenu #amShare{display:none}
   /* Tafsir: a sheet at the bottom (or the top), the ayah stays in view */
   #tafs{background:transparent;padding:0}
   #tafs .card{max-width:760px;height:44vh;max-height:none;border-width:2px 0 0;border-radius:22px 22px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -6px 20px rgba(0,0,0,.22);overscroll-behavior:contain;touch-action:pan-y}
@@ -759,7 +759,6 @@
   </div>
   <div class="amg">
     <button class="amr" id="amFrom"><span class="ic">⏩</span><span class="tx">تلاوة من هذه الآية</span></button>
-    <button class="amr" id="amPlay"><span class="ic">▶</span><span class="tx">تلاوة هذه الآية</span></button>
     <button class="amr" id="amMic" hidden style="display:none"><span class="ic">🎤</span><span class="tx">سمّع من هذه الآية</span></button>
     <button class="amr" id="amTaf"><span class="ic">📖</span><span class="tx">التفسير</span></button>
     <button class="amr" id="amTjw"><span class="ic">🎨</span><span class="tx">أحكام التجويد</span></button>
@@ -2322,7 +2321,7 @@ player.addEventListener("timeupdate", () => {
 $("aSeek").addEventListener("input", () => { seeking = true; $("aSeek").style.setProperty("--p", $("aSeek").value + "%"); const d = player.duration || 0; $("aT1").textContent = mmss(d * $("aSeek").value / 100); });
 $("aSeek").addEventListener("change", () => { const d = player.duration || 0; if (d) player.currentTime = d * $("aSeek").value / 100; seeking = false; });
 $("aRep").onclick = openRep;
-// While reciting, a tap only shows the bars (to start from an ayah: long press, then "تلاوة هذه الآية")
+// While reciting, a tap only shows the bars (to hear one ayah: long press, then «تلاوة»)
 // Lock screen and headphone / car buttons
 function media(){
   if (RN || !("mediaSession" in navigator) || !cur) return;
@@ -2394,7 +2393,7 @@ $("view").addEventListener("click", e => {
 $("qs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const v = menuV = qsV, q = b.dataset.q; qsClose();
-  if (q === "play") playFrom(v);
+  if (q === "play") playOne(v);   // 26 Dec 2026: one ayah only; «تلاوة من هذه الآية» is under «المزيد»
   else if (q === "taf") openTafsir(v);
   else if (q === "mark") quickMark(v);
   else if (q === "share") $("amShare").onclick();
@@ -2449,7 +2448,6 @@ $("amX").onclick = amClose;   // back to the full page
 $("amenu").addEventListener("click", e => { if (e.target === $("amenu")) amClose(); });
 $("amTaf").onclick = () => { amClose(); openTafsir(menuV); };
 $("amFrom").onclick = () => { amClose(); playFrom(menuV); };
-$("amPlay").onclick = () => { amClose(); playOne(menuV); };
 $("amMic").onclick = () => { const v = menuV; amClose(); micBegin(v); };
 document.querySelectorAll("#amenu [data-mk]").forEach(b => b.onclick = () => { const v = menuV; amClose(); place(b.dataset.mk, page, v); });
 $("amShare").onclick = async () => {
