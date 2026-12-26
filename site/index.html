@@ -1905,9 +1905,21 @@ function ptDay(d){ ptOff = d === 0 ? 0 : Math.max(-366, Math.min(366, ptOff + d)
 const RIYADH_NAME = {ar:"الرياض", en:"Riyadh", ur:"ریاض", id:"Riyadh", bn:"রিয়াদ", tr:"Riyad", fr:"Riyad", it:"Riad", es:"Riad"};
 let cityCache = {}; try { cityCache = JSON.parse(localStorage.getItem("cityCache") || "{}") || {}; } catch(_){}
 const cityKey = (la, lo) => la.toFixed(2) + "," + lo.toFixed(2) + "," + lang;
+// Big cities: always the city name, never the district (26 Dec 2026). The map service sometimes gives the district as the city.
+// [lat, lng, km, names]
+const BIG_CITY = [
+  [24.71, 46.69, 35, RIYADH_NAME],
+  [21.54, 39.17, 30, {ar:"جدة", en:"Jeddah", ur:"جدہ", id:"Jeddah", bn:"জেদ্দা", tr:"Cidde", fr:"Djeddah", it:"Gedda", es:"Yeda"}],
+  [21.42, 39.83, 20, {ar:"مكة المكرمة", en:"Makkah", ur:"مکہ مکرمہ", id:"Makkah", bn:"মক্কা", tr:"Mekke", fr:"La Mecque", it:"La Mecca", es:"La Meca"}],
+  [24.47, 39.61, 20, {ar:"المدينة المنورة", en:"Madinah", ur:"مدینہ منورہ", id:"Madinah", bn:"মদিনা", tr:"Medine", fr:"Médine", it:"Medina", es:"Medina"}]];
+function bigCity(la, lo){
+  const c = BIG_CITY.find(c => Math.hypot((la - c[0]) * 111, (lo - c[1]) * 111 * Math.cos(c[0] * Math.PI / 180)) <= c[2]);
+  return c ? c[3][lang] || c[3].en : "";
+}
 function cityName(la, lo, labelKey){
   if (labelKey !== "byLoc") return RIYADH_NAME[lang] || "Riyadh";
-  const k = cityKey(la, lo);
+  const k = cityKey(la, lo), big = bigCity(la, lo);
+  if (big) { if (!ccCache[ccKey(la, lo)] && !cityFail[k]) lookupCity(la, lo, k); return big; }
   if (cityCache[k]) { if (!ccCache[ccKey(la, lo)] && !cityFail[k]) lookupCity(la, lo, k); return cityCache[k]; }
   lookupCity(la, lo, k);
   return "";
@@ -3739,7 +3751,7 @@ function topDate(cal, o){
 }
 // City only (no district)
 function topCity(){
-  const m = manualLoc(); if (m && m.name) return m.name.split(/[،,]/)[0].trim();
+  const m = manualLoc(); if (m && m.name) return bigCity(+m.lat, +m.lng) || m.name.split(/[،,]/)[0].trim();
   const n = ptArgs ? cityName(...ptArgs) : ""; return n ? n.split(/[،,]/).pop().trim() : "";
 }
 let topKey = "";
