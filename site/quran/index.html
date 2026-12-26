@@ -430,7 +430,19 @@
   #tjh .r i{flex:none;width:22px;height:22px;border-radius:7px}#tjh .r p{margin:5px 32px 0 0;font:500 15px/1.7 system-ui,sans-serif;color:var(--ink)}#tjh .r em{font-style:normal;color:var(--green);font-weight:800}
   #tjh .w{font:500 19px "Amiri Quran","KFGQPC Uthmanic Script HAFS",serif;color:var(--green)}#tjh .tsrc{margin-top:10px;font:500 12.5px/1.6 system-ui,sans-serif;opacity:.75}
   #tjw .lg{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font:700 16px system-ui,sans-serif;color:var(--ink)}#tjw .lg:last-child{border-bottom:0}#tjw .lg i{flex:none;width:26px;height:26px;border-radius:8px}
-  #nav #bHide{flex:1.25}#nav #bHide.on .sl{display:none}   /* hide / show the ayahs */
+  /* 26 Dec 2026: 6 buttons; the bar slides right and left. The last one in view is cut on purpose, and an arrow shows there is more */
+  #nav{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}#nav::-webkit-scrollbar{display:none}
+  #nav button{flex:1 0 calc(100%/4.9)}
+  @media(min-width:620px){#nav button{flex:1 0 0}}
+  #navm{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);height:71px;z-index:3;pointer-events:none;transition:transform .25s ease,opacity .25s ease}
+  body.calm #navm,body.mic #navm{transform:translateY(110%);opacity:0}
+  @media(max-height:500px){#navm{height:51px}}
+  #navm i{position:absolute;top:0;bottom:0;width:28px;display:flex;align-items:center;opacity:0;transition:opacity .2s;color:var(--green)}
+  #navm i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  #navm .l{left:0;background:linear-gradient(90deg,var(--panel) 45%,transparent)}
+  #navm .r{right:0;justify-content:flex-end;background:linear-gradient(270deg,var(--panel) 45%,transparent)}
+  #navm.ml .l,#navm.mr .r{opacity:1}
+  #nav #bHide.on .sl{display:none}   /* hide / show the ayahs */
   @media(max-width:350px){#nav{gap:2px;padding-left:3px;padding-right:3px}#nav button small{font-size:11.5px}}
   /* "المزيد" window: clean cards */
   #opts .card{padding:12px 12px 16px;background:var(--panel)}
@@ -545,6 +557,19 @@
   .pw .nl b{color:var(--green)}
   .pw .empty{text-align:center;color:var(--soft);padding:16px 4px}
   :is(#sheet,.scopy) .ln span.mmo{color:transparent!important;-webkit-text-fill-color:transparent;border-bottom:2px dotted rgba(201,162,39,.55)}
+  /* 26 Dec 2026: translation view — each ayah, then its meaning under it. The mushaf page itself is not changed */
+  #view.tr{touch-action:pan-y}
+  :is(#sheet,.scopy).trs{padding:0 6px 8px;box-sizing:border-box}
+  :is(#sheet,.scopy) .ln.tvl{display:block;white-space:normal;line-height:inherit;padding:10px 2px 14px;border-bottom:1px solid var(--line)}
+  .tvl .tvq{line-height:1.75;text-align:right}
+  .tvl .tvq span{display:inline-block;margin-inline-start:.05em}
+  .tvl.ip .tvq{line-height:2.1}.tvl.ip .tvq span{margin-inline-start:.22em}
+  .tvl .tvt{font:500 1em/1.75 system-ui,sans-serif;color:var(--ink);margin-top:6px;overflow-wrap:anywhere}
+  .tvl .tvt[lang=ur]{line-height:2.1}
+  .trpick{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto 8px;min-height:44px;padding:6px 18px;border:1.5px solid var(--gold);border-radius:999px;background:var(--panel);color:var(--green);font:800 15px system-ui,sans-serif}
+  .trs .tsrc{padding:0 8px}
+  #view.tr #nextp{display:block}
+  body.trv #bind .lines,body.trv #bind .spine{display:none}
   :is(#sheet,.scopy) .ln span.hasnote{text-shadow:0 0 8px rgba(47,111,214,.95)}
   #tfK{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
   #tfK button{flex:1 1 30%;min-height:42px;border:2px solid var(--gold);border-radius:12px;background:var(--panel);color:var(--green);font:800 15px system-ui,sans-serif}
@@ -605,10 +630,12 @@
   <button id="bList"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 7h9M8 12h9M8 17h9"/><circle cx="5" cy="7" r=".6"/><circle cx="5" cy="12" r=".6"/><circle cx="5" cy="17" r=".6"/></svg></span><small>الفهرس</small><small id="pno" hidden></small></button>
   <button id="bPlay"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><small>التلاوة</small></button>
   <button id="bMicN" hidden style="display:none"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><small>صحّح تلاوتي</small></button>
+  <button id="bTr" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M11 6c-.8 3.6-3.200 6-6.500 7.500M6 8.500c1 2.200 3 4 5.500 5"/><path d="M12.500 20l4-9.500 4 9.500M13.800 17h5.400"/></svg></span><small id="bTrT">ترجمة</small></button>
   <button id="bMarks"><span class="ni"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/><path d="M12 7.2l1 1.8 2-.3-1.2 1.6 1.2 1.6-2-.3-1 1.8-1-1.8-2 .3 1.2-1.6L9 8.7l2 .3z"/></svg></span><small>فواصل</small></button>
   <button id="bHide" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="sl" d="M4.5 4.5l15 15"/></svg></span><small id="bHideT">إخفاء الآيات</small></button>
   <button id="bOpts"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><small>المزيد</small></button>
 </div>
+<div id="navm" aria-hidden="true"><i class="l"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></i><i class="r"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></div>
 <div id="bind"><div class="spine"></div><div class="lines"></div><div class="edges"></div></div>
 <div id="zlbl"></div>
 <button id="gomark" hidden></button>
@@ -851,6 +878,8 @@ function tjToggle(){
 // Size 1 = the whole page fits the screen. Bigger = the whole page grows; move it with the finger
 // to see the rest of a line. Change it with أ+ / أ− or with two fingers (pinch).
 const SMIN = 1, SMAX = 4;
+const TRMIN = .8, TRMAX = 2;   // text size of the translation view
+let trOn = store.get("qtr", "0") === "1", trS = Math.min(TRMAX, Math.max(TRMIN, parseFloat(store.get("qtrs", "1")) || 1));
 let scale = Math.min(SMAX, Math.max(SMIN, parseFloat(store.get("qscale", 1)) || 1));
 const RATIO = 1.62;   // page height / page width, like the printed mushaf
 
@@ -907,6 +936,8 @@ function layout(keep){
   const [f, , , lines, vk] = D.p[page-1];
   const view = $("view"), sheet = $("sheet");
   sheet.className = ""; sheet.style.cssText = "";
+  view.classList.toggle("tr", trOn); document.body.classList.toggle("trv", trOn);
+  if (trOn) { trLayout(keep); return; }
   const vw = view.clientWidth, vh = view.clientHeight;
   const pad = 20;   // room for the page frame
   const fitAll = vw <= vh * 1.1;
@@ -984,6 +1015,7 @@ function focusPoint(cx, cy){
   return {fx: (b.right - cx) / b.width, fy: (cy - b.top) / b.height, sx: vb.right - cx, sy: cy - vb.top};
 }
 function setScale(s2, keep){
+  if (trOn) { trSize(s2); return; }
   s2 = Math.min(SMAX, Math.max(SMIN, Math.round(s2 * 100) / 100));
   if (Math.abs(s2 - scale) < 0.01) { if (D) layout(keep); return; }
   scale = s2; store.set("qscale", scale);
@@ -1184,6 +1216,7 @@ function colorAyah(sheet, v, cls){
     const h = ln.offsetHeight, d = document.createElement("div");
     d.className = cls;
     d.style.cssText = full ? `left:${l - base.left - 3}px;width:${r - l + 6}px;top:${ln.offsetTop}px;height:${h}px;border-radius:0` : `left:${l - base.left - 3}px;width:${r - l + 6}px;top:${ln.offsetTop + h * 0.08}px;height:${h * 0.84}px`;
+    if (ln.classList.contains("tvl")) { d.style.left = "0"; d.style.width = "100%"; }   // translation view: the ayah with its meaning
     sheet.appendChild(d);
   });
 }
@@ -1321,6 +1354,8 @@ function putMark(v){   // press and hold on an ayah: color it, then ask which bo
 //   0.5 s: the ayah is colored; lift the finger -> its window opens
 //   2 s: the reading bookmark is put on it (no window)
 const HOLD_MENU = 500, HOLD_MARK = 2000;
+// In the translation view the text under the ayah counts as the ayah too
+const ayahAt = t => t.closest("span[data-v]") || (t.closest(".tvl") ? t.closest(".tvl").querySelector("span[data-v]") : null);
 let holdT = null, holdV = null, heldAt = 0, hx = 0, hy = 0;
 function holdStop(){ clearTimeout(holdT); holdT = null; if (holdV) { holdV = null; clearSel(); } }
 function holdStart(w, x, y){
@@ -1340,12 +1375,12 @@ function holdEnd(e){
   if (v) { heldAt = Date.now(); ayahMenu(v); }
   if ((v || marked) && e && e.cancelable) e.preventDefault();   // no click after a hold
 }
-$("view").addEventListener("touchstart", e => { if (e.touches.length > 1) { holdStop(); return; } holdStart(e.target.closest("span[data-v]"), e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+$("view").addEventListener("touchstart", e => { if (e.touches.length > 1) { holdStop(); return; } holdStart(ayahAt(e.target), e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
 $("view").addEventListener("touchmove", e => holdMove(e.touches[0].clientX, e.touches[0].clientY), {passive:true});
 $("view").addEventListener("touchend", holdEnd, {passive:false});
 $("view").addEventListener("touchcancel", () => holdEnd());
 // Computer: the same with the mouse button
-$("view").addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) { tapAt = Date.now(); holdStart(e.target.closest("span[data-v]"), e.clientX, e.clientY); } });
+$("view").addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) { tapAt = Date.now(); holdStart(ayahAt(e.target), e.clientX, e.clientY); } });
 $("view").addEventListener("pointermove", e => { if (e.pointerType === "mouse") holdMove(e.clientX, e.clientY); });
 $("view").addEventListener("pointerup", e => { if (e.pointerType === "mouse") holdEnd(); });
 $("view").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") holdStop(); });
@@ -1560,7 +1595,7 @@ view.addEventListener("touchstart", e => {
   if (e.touches.length === 2) {
     const [a, b] = e.touches;
     const cx = (a.clientX + b.clientX) / 2, cy = (a.clientY + b.clientY) / 2;
-    T = {mode: "pinch", d0: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s0: scale, keep: focusPoint(cx, cy), cx, cy};
+    T = {mode: "pinch", d0: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s0: trOn ? trS : scale, keep: focusPoint(cx, cy), cx, cy};
     $("sheet").style.transformOrigin = `${cx - $("sheet").getBoundingClientRect().left}px ${cy - $("sheet").getBoundingClientRect().top}px`;
     return;
   }
@@ -1575,7 +1610,7 @@ addEventListener("touchmove", e => {
     e.preventDefault();
     const [a, b] = e.touches;
     const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-    T.s = Math.min(SMAX, Math.max(SMIN, T.s0 * d / T.d0));
+    T.s = Math.min(trOn ? TRMAX : SMAX, Math.max(trOn ? TRMIN : SMIN, T.s0 * d / T.d0));
     $("sheet").style.transform = `scale(${T.s / T.s0})`;
     return;
   }
@@ -1839,6 +1874,7 @@ function showPlaying(){
   const sheet = $("sheet");
   sheet.querySelectorAll(".pl").forEach(e => e.remove());
   if (cur && active && !surahMode()) colorAyah(sheet, cur, "pl");
+  try { trFollow(); } catch(_){}
   try { placeBar(); } catch(_){}
 }
 function barInfo(){
@@ -2474,8 +2510,8 @@ async function tafFetch(k, s){
   if (!m[1]) throw new Error("tafsir");
   return m;
 }
-async function tafsirOf(v){
-  const [s, a] = v.split(":").map(Number), k = tafK, id = k + s, sk = "qtaf" + (k === "arabic_mokhtasar" ? "" : k === "arabic_moyassar" ? "m" : "_" + k) + s;
+async function tafsirOf(v, k = tafK){
+  const [s, a] = v.split(":").map(Number), id = k + s, sk = "qtaf" + (k === "arabic_mokhtasar" ? "" : k === "arabic_moyassar" ? "m" : "_" + k) + s;
   if (!TAF[id]) {
     try { const c = store.get(sk, ""); if (c) TAF[id] = JSON.parse(c); } catch(_){}
   }
@@ -2506,6 +2542,134 @@ $("tafs").addEventListener("click", e => { if (e.target === $("tafs")) { $("tafs
 $("tfNext").onclick = () => { const [s, a] = tafV.split(":").map(Number); if (a < AYAS[s-1]) openTafsir(s + ":" + (a + 1)); else if (s < 114) openTafsir((s + 1) + ":1"); };
 $("tfPrev").onclick = () => { const [s, a] = tafV.split(":").map(Number); if (a > 1) openTafsir(s + ":" + (a - 1)); else if (s > 1) openTafsir((s - 1) + ":" + AYAS[s - 2]); };
 $("tfShare").onclick = () => share("🎙️ " + TAFN[tafK] + "- شارك ليعم الخير و يصلك الأجر\n\n" + $("tfName").textContent + "\n" + $("tfAyah").textContent + "\n\n" + $("tfText").textContent);
+
+// ================= 26 Dec 2026: translation view (each ayah, then its meaning) =================
+// Same page, same words and same fonts as the mushaf; only the way they are shown changes. So the bookmarks,
+// notes, recitation, hiding and the page count work the same. The meaning comes from the same QuranEnc source as the tafsir window.
+const TRL = {english_saheeh: "en", french_hameedullah: "fr", urdu_junagarhi: "ur", indonesian_affairs: "id"};
+const TRN = {arabic_mokhtasar: "العربية: المختصر في التفسير", arabic_moyassar: "العربية: التفسير الميسر", english_saheeh: "English", french_hameedullah: "Français", urdu_junagarhi: "اردو", indonesian_affairs: "Bahasa Indonesia"};
+let trK = store.get("qtrk", "");
+if (!TAFN[trK]) {   // first time: the language of the app
+  let l = "ar"; try { l = localStorage.getItem("lang") || "ar"; } catch(_){}
+  trK = l === "ar" ? "arabic_mokhtasar" : Object.keys(TRL).find(k => TRL[k] === l) || "english_saheeh";
+}
+// The words of every ayah on page p: [ayah, words]. The last word is the ayah number.
+function trWords(p){
+  const [f, , , lines, vk] = D.p[p-1], tj = tjOn && tjReady[p] ? tjSeq(p) : null, out = [];
+  let off = 0;
+  lines.forEach((l, i) => {
+    if (typeof l !== "string" && (MUS !== "i" || l[0] === "h" || l[0] === "b")) return;
+    const ch = typeof l !== "string" ? l : tj ? tj.slice(off, off + [...l].length) : [...l];
+    off += ch.length; let k = 0;
+    for (const [n, v] of vk[i] || []) {
+      if (!out.length || out[out.length-1][0] !== v) out.push([v, []]);
+      for (let j = 0; j < n; j++) out[out.length-1][1].push(ch[k++] || "");
+    }
+  });
+  return {list: out, fam: tj ? "QPC4T_" + p : famOf(f), tj: !!tj};
+}
+function trLayout(keep){
+  const view = $("view"), sheet = $("sheet"), at = keep ? trTop() : null, p = page, k = trK;
+  view.classList.add("scroll");
+  const W = Math.min(view.clientWidth - 28, 760), {list, fam, tj} = trWords(p), q = Math.min(W / 13.5, 34) * trS * (MUS === "i" ? 1 : 1.15);
+  sheet.className = "trs"; sheet.style.cssText = `width:${W}px;margin-top:8px;font-size:${(17 * trS).toFixed(1)}px`;
+  let html = `<button class="trpick" type="button">🌐 ${TRN[k]} ▾</button>`;
+  list.forEach(([v, ws]) => {
+    const [s, a] = v.split(":").map(Number);
+    if (a === 1 && !(p > 1 && ayahsOn(p - 1).includes(v))) {   // not when ayah 1 only goes on from the page before (IndoPak)
+      html += `<div class="hd" style="height:58px"><span class="fr" style="height:50px"><i class="md"><i></i></i><span class="sn" style="font:${Math.min(W / 13, 32)}px ${HDR}">${String.fromCharCode(0xF100 + s - 1)}</span><i class="md"><i></i></i></span></div>`;
+      const b = D.p[p-1][3].find(l => Array.isArray(l) && l[0] === "b");
+      if (b && s !== 1 && s !== 9) html += `<div class="ln" style="height:${q * 1.9}px;font:${q}px ${MUS === "i" ? IPK : fontName(1)}">${MUS === "i" ? IPB() : String.fromCharCode(b[1])}</div>`;
+    }
+    html += `<div class="ln tvl${MUS === "i" ? " ip" : ""}${tj ? " tj" + p : ""}"><div class="tvq" style="font-family:${fam};font-size:${q}px">${ws.map(w => `<span data-v="${v}">${w}</span>`).join("")}</div><div class="tvt" data-t="${v}" dir="${TAFL[k] || "rtl"}" lang="${TRL[k] || "ar"}" style="text-align:${TAFL[k] ? "left" : "right"}">…</div></div>`;
+  });
+  sheet.innerHTML = html + `<div class="tsrc">${TAFS[k]}</div>`;
+  sheet.querySelector(".trpick").onclick = e => { e.stopPropagation(); trPick(); };
+  showMarks();
+  view.scrollLeft = 0; view.scrollTop = 0;
+  if (at) trTo(at);
+  $("nextp").style.visibility = page < NP ? "visible" : "hidden";
+  try { memoDraw(); noteDraw(); } catch(_){}
+  trFill(sheet, list.map(x => x[0]), k, at);
+}
+async function trFill(sheet, vs, k, at){
+  const boxes = [...sheet.querySelectorAll(".tvt")];
+  // Surah by surah: the first ayah of each surah loads it, the others read it from memory
+  const txt = {}; let bad = false;
+  for (const v of vs) { if (bad && !TAF[k + v.split(":")[0]]) continue; try { txt[v] = await tafsirOf(v, k); } catch(_) { bad = true; } }
+  if (!sheet.isConnected || !trOn || trK !== k || boxes[0] !== sheet.querySelector(".tvt")) return;
+  const top = sheet.id === "sheet" && view.scrollTop > 40 ? trTop() : null;
+  boxes.forEach(b => {
+    const t = txt[b.dataset.t];
+    if (t) { b.textContent = t; return; }
+    b.dir = "rtl"; b.lang = "ar"; b.style.textAlign = "right";
+    b.textContent = "تعذر تحميل الترجمة. تأكد من الإنترنت، ثم اضغط هنا.";
+    b.onclick = e => { e.stopPropagation(); layout(true); };
+  });
+  if (sheet.id !== "sheet") return;
+  showMarks();   // the texts moved the ayahs: draw the marks in their new places
+  if (at || top) trTo(at || top);
+  else if (active && cur) trFollow(true);
+}
+// The first ayah in view, and its place on the screen
+function trTop(){
+  const y = view.getBoundingClientRect().top;
+  for (const e of $("sheet").querySelectorAll(".tvl")) { const b = e.getBoundingClientRect(); if (b.bottom > y + 30) return {v: e.querySelector("[data-v]").dataset.v, d: Math.max(-b.height / 2, b.top - y)}; }
+  return null;
+}
+function trTo(at){
+  const w = $("sheet").querySelector(`span[data-v="${at.v}"]`); if (!w) return;
+  view.scrollTop += w.closest(".tvl").getBoundingClientRect().top - view.getBoundingClientRect().top - at.d;
+}
+// While reciting: the ayah being read comes to the top of the screen
+let trF = "";
+function trFollow(force){
+  if (!trOn || !active || !cur || surahMode() || T) return;
+  const key = page + "|" + cur; if (key === trF && !force) return; trF = key;
+  const w = $("sheet").querySelector(`span[data-v="${cur}"]`); if (!w) return;
+  const y = w.closest(".tvl").getBoundingClientRect().top - view.getBoundingClientRect().top;
+  view.scrollTo({top: view.scrollTop + y - 24, behavior: "smooth"});
+}
+// Two fingers change the size of the text
+function trSize(x){
+  x = Math.min(TRMAX, Math.max(TRMIN, Math.round(x * 100) / 100));
+  trS = x; store.set("qtrs", x); if (D) layout(true);
+  showLabel("حجم الخط " + AR(Math.round(x * 100)) + "٪");
+}
+function trBtn(){
+  $("bTrT").textContent = trOn ? "المصحف" : "ترجمة"; $("bTr").classList.toggle("on", trOn); $("bTr").setAttribute("aria-pressed", trOn);
+}
+function trPick(){
+  clearTimeout(calmT);
+  ask("🌐 اختر لغة الترجمة أو التفسير", Object.keys(TRN).map(k => [(k === trK ? "✓ " : "") + TRN[k], k === trK ? "gold" : "", () => { trK = k; store.set("qtrk", k); layout(true); }]));
+}
+$("bTr").onclick = () => {
+  if (!D) return;
+  if (AS.on) asStop();
+  const at = trOn ? trTop() : null, first = at && ayahsOn(page)[0] === at.v;
+  trOn = !trOn; store.set("qtr", trOn ? "1" : "0"); trBtn(); trF = "";
+  layout();
+  if (at && !first && !active) showAyah(at.v);   // back in the mushaf: light the ayah you were reading
+};
+trBtn();
+// The bottom bar slides: arrows show that there are more buttons
+(function(){
+  const n = $("nav"), m = $("navm");
+  const ui = () => { const max = n.scrollWidth - n.clientWidth, x = Math.abs(n.scrollLeft); m.classList.toggle("ml", max > 4 && x < max - 4); m.classList.toggle("mr", max > 4 && x > 4); };
+  let byHand = false;
+  n.addEventListener("scroll", () => { ui(); if (byHand) showChrome(); }, {passive: true});
+  ["touchstart", "pointerdown", "wheel"].forEach(e => n.addEventListener(e, () => { byHand = true; if (e !== "touchstart") return; clearTimeout(calmT); store.set("qnavs", "9"); }, {passive: true}));
+  n.addEventListener("touchend", showChrome, {passive: true});
+  addEventListener("resize", ui); ui(); setTimeout(ui, 600);
+  // The first 3 times the bar shows, it moves a little by itself, so the hidden button is noticed
+  let done = false;
+  new MutationObserver(() => {
+    if (done || document.body.classList.contains("calm") || n.scrollWidth - n.clientWidth < 5) return;
+    done = true; const c = +store.get("qnavs", "0"); if (c >= 3) return; store.set("qnavs", String(c + 1));
+    setTimeout(() => { if (!byHand) n.scrollTo({left: -70, behavior: "smooth"}); }, 450);
+    setTimeout(() => { if (!byHand) n.scrollTo({left: 0, behavior: "smooth"}); }, 1200);
+  }).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+})();
 
 // ================= Player: never covers the ayahs =================
 // The page area ends above the player, so the page is drawn smaller instead of hidden under it.
@@ -2593,7 +2757,7 @@ function boxWord(w, cls){
   const sheet = $("sheet"), ln = w.closest(".ln"); if (!ln) return;
   const base = sheet.getBoundingClientRect(), b = w.getBoundingClientRect(), h = ln.offsetHeight, d = document.createElement("div");
   d.className = cls;
-  d.style.cssText = `left:${b.left - base.left - 2}px;width:${b.width + 4}px;top:${ln.offsetTop + h * 0.1}px;height:${h * 0.8}px`;
+  d.style.cssText = `left:${b.left - base.left - 2}px;width:${b.width + 4}px;${ln.classList.contains("tvl") ? `top:${b.top - base.top}px;height:${b.height}px` : `top:${ln.offsetTop + h * 0.1}px;height:${h * 0.8}px`}`;
   sheet.appendChild(d);
 }
 function wordTick(){
@@ -2654,7 +2818,7 @@ async function hlWords(v, q){
 // ================= Where I stopped: a line you drag on the side of the page =================
 let stopOn = false;   // the side stop marker was removed
 function getStop(){ try { return JSON.parse(store.get("qstop", "null")); } catch(_) { return null; } }
-function rows(sheet){ return [...sheet.children].filter(e => e.classList.contains("ln") || e.classList.contains("hd")); }
+function rows(sheet){ return [...sheet.children].filter(e => trOn ? e.classList.contains("tvl") : e.classList.contains("ln") || e.classList.contains("hd")); }
 function yOf(list, l){
   if (l <= 0) return list[0].offsetTop;
   if (l >= list.length) { const x = list[list.length - 1]; return x.offsetTop + x.offsetHeight; }
@@ -2971,7 +3135,7 @@ function topicOf(v){
 function topicShade(){
   const sheet = $("sheet"); if (!sheet) return;
   sheet.querySelectorAll(".tsh").forEach(e => e.remove());
-  if (!tpcOn || !D) return;
+  if (!tpcOn || !D || trOn) return;
   if (!TPC) { loadTopics().then(() => TPC && topicShade()); return; }
   const base = sheet.getBoundingClientRect(), fr = $("bind").getBoundingClientRect(), out = [];
   // Whole page on the screen: stay inside the frame lines at the top and the bottom too
