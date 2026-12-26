@@ -557,6 +557,83 @@
   .pw .nl b{color:var(--green)}
   .pw .empty{text-align:center;color:var(--soft);padding:16px 4px}
   :is(#sheet,.scopy) .ln span.mmo{color:transparent!important;-webkit-text-fill-color:transparent;border-bottom:2px dotted rgba(201,162,39,.55)}
+  /* 26 Dec 2026: small bar next to the pressed ayah (it replaced the big window; the rest is under «المزيد») */
+  #qs{position:fixed;z-index:30;display:flex;gap:2px;padding:5px;background:var(--panel);border:2px solid var(--gold);border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.28);animation:amup .15s ease}
+  #qs[hidden]{display:none}
+  #qs button{width:clamp(54px,16vw,64px);height:56px;border:0;border-radius:12px;background:transparent;color:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;font:800 12.5px system-ui,sans-serif}
+  #qs button:active{background:var(--btn)}
+  #qs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #qs [data-q=play]{background:#0F6B4F;color:#fff}#qs [data-q=play] svg{fill:currentColor}
+  #amenu .amk,#amenu .amtip,#amenu #amFrom,#amenu #amTaf,#amenu #amShare{display:none}
+  /* Tafsir: a sheet at the bottom (or the top), the ayah stays in view */
+  #tafs{background:transparent;padding:0}
+  #tafs .card{max-width:760px;height:44vh;max-height:none;border-width:2px 0 0;border-radius:22px 22px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -6px 20px rgba(0,0,0,.22);overscroll-behavior:contain;touch-action:pan-y}
+  #tafs.up{align-items:flex-start}#tafs.up .card{border-width:0 0 2px;border-radius:0 0 22px 22px;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+  #tafs .ta,#tafs .tn{display:none}
+  #tafs #tfK{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0 4px;scrollbar-width:none}#tafs #tfK::-webkit-scrollbar{display:none}
+  #tafs #tfK button{flex:none;width:auto;min-height:44px;padding:6px 14px;font-size:14px}
+  #tafs .tt{margin:8px 2px 14px}
+  /* 26 Dec 2026: new khatma screen (his choice): two looks, «الوردة» (30 petals = 30 juz) and «المكتبة» (30 books), the user picks */
+  @font-face{font-family:"KhKufi";font-weight:700;font-display:swap;src:url(/fonts/reem-kufi-700.woff2) format("woff2")}
+  @font-face{font-family:"KhTaj";font-weight:800;font-display:swap;src:url(/fonts/tajawal-ar-800.woff2) format("woff2");unicode-range:U+0600-06FF}
+  @font-face{font-family:"KhTaj";font-weight:500;font-display:swap;src:url(/fonts/tajawal-ar-500.woff2) format("woff2");unicode-range:U+0600-06FF}
+  #wird,#khdone{padding:0;align-items:stretch;background:var(--paper)}
+  #khdone{background:#0B4636}
+  #ask{z-index:60}#toast{z-index:61}
+  #wird .card,#khdone .card{max-width:520px;max-height:none;border:0;border-radius:0;padding:0;background:transparent;box-shadow:none;font:500 16px KhTaj,system-ui,sans-serif}
+  #wird .ph{position:sticky;top:0;z-index:2;margin:0;padding:calc(var(--tsat) - var(--qt) + 8px) 14px 8px;background:#0B4636}
+  #wird .ph b{flex:1;text-align:center;padding-inline-end:44px;font:700 23px KhKufi,system-ui,sans-serif;color:#fff}
+  #wird .ph button,#khdone .kx{width:44px;height:44px;border:0;border-radius:50%;background:#175A47;color:#fff;font:800 18px system-ui,sans-serif}
+  #wird :is(b,h3),#wird button{font-family:KhTaj,system-ui,sans-serif}
+  .khh{background:#0B4636;color:#fff;padding:4px 14px 18px;border-radius:0 0 28px 28px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .khv{display:flex;background:#083628;border-radius:22px;padding:4px}
+  .khv button{min-width:104px;min-height:44px;border:0;border-radius:18px;background:none;color:#D5E8DE;font-weight:800;font-size:16px}
+  .khv button.on{background:#E3C04A;color:#14281F}
+  .khr{position:relative;width:min(86vw,330px);aspect-ratio:1}
+  .khr svg{display:block;width:100%;height:100%}
+  .khr .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .khr .mid span{font-size:15px;color:#D5E8DE}
+  #wird .khr .mid b,#khdone .khr .mid b{font:700 31px/1.25 KhKufi,system-ui,sans-serif;color:#F3D77A}
+  .khr .mid i{font-style:normal;font-weight:800;font-size:20px;color:#fff}
+  .khl{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-weight:800;font-size:15px}
+  .kht{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #wird .kht b{font:700 27px/1.3 KhKufi,system-ui,sans-serif;color:#fff}
+  .kht i{font-style:normal;font-weight:800;font-size:38px;color:#F3D77A}
+  .khs{width:100%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px 4px}
+  #wird .khs button,#khpap button.j{position:relative;overflow:hidden;height:88px;padding:0;border:1.5px solid #4F8A76;border-radius:6px 6px 2px 2px;background:#12523F;color:#fff;font-weight:800;font-size:16px;box-shadow:0 5px 0 -1px #2E7A62}
+  .khs button i{position:absolute;left:0;right:0;bottom:0;background:#E3C04A}
+  .khs button span{position:relative;display:block;padding:12px 0;margin:0 5px;border-block:2px solid currentColor}
+  #wird .khs button.on{color:#14281F;border-color:#A9861A;background:#E3C04A}
+  #wird .khs button.now{border-color:#F3D77A;border-width:2.5px}
+  .khs button.now span{background:#0B4636}
+  .khb{padding:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
+  #wird .bx{border:0;border-radius:20px;margin:0;padding:14px;background:var(--panel);box-shadow:0 1px 5px rgba(0,0,0,.09)}
+  #wird .bx h3{font-weight:800;font-size:18px;color:var(--ink);margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  #wird .bx h3 small{font-weight:800;font-size:14.5px;color:var(--soft)}
+  #wird .bar{background:rgba(201,162,39,.22)}
+  #wird .nums div{border:0;background:var(--btn)}#wird .nums b{color:var(--btnt)}#wird .nums small{color:var(--btnt)}
+  #wird .go,#wird .khp{width:100%;min-height:54px;border:0;border-radius:16px;background:#0F6B4F;color:#fff;font-weight:800;font-size:18px;margin-top:8px;padding:8px}
+  #wird .khp{margin:0;background:none;border:2px solid var(--green);color:var(--green);font-size:16px}
+  #wird :is(.chips button,.sw).on{color:#14281F;background:#E3C04A}
+  #wird .chips button{border-color:transparent;background:var(--btn);color:var(--btnt)}
+  .kst{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}
+  .kst div{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:13.5px;color:var(--soft)}
+  .kcn{display:flex;align-items:center;justify-content:space-between;direction:rtl}
+  #wird .kcn button{width:58px;height:58px;border:0;border-radius:50%;background:#E3C04A;color:#14281F;font-weight:800;font-size:28px;line-height:1}
+  #wird .kcn b{font-weight:800;font-size:66px;line-height:1.1;color:var(--green)}
+  .kpr{display:flex;justify-content:space-between;align-items:center;min-height:42px;border-top:1px solid var(--line);font-weight:800;font-size:16.5px}
+  .kpr em{font-style:normal;color:var(--green)}
+  #khpap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  #wird #khpap button{height:46px;border-radius:12px;box-shadow:none;background:var(--btn);border:0;color:var(--btnt);font-weight:800;font-size:17px}
+  #wird #khpap button.on{background:#E3C04A;color:#14281F}
+  #wird #khpap button.half{box-shadow:inset 0 -6px 0 #E3C04A}
+  #khdone .card{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;color:#fff;text-align:center;padding:calc(var(--tsat) - var(--qt) + 8px) 16px calc(env(safe-area-inset-bottom) + 20px)}
+  #khdone .kx{align-self:flex-start}
+  #khdone h2{margin:0;font:700 32px/1.35 KhKufi,system-ui,sans-serif;color:#F3D77A}
+  #khdone p{margin:8px auto 0;max-width:330px;font-size:19px;line-height:1.7}
+  #khdone .khr .mid :is(span,i){color:#14281F}#khdone .khr .mid b{color:#14281F}
+  #khdone .kb{width:100%;min-height:56px;border:0;border-radius:16px;background:#E3C04A;color:#14281F;font:800 18px KhTaj,system-ui,sans-serif;margin-top:10px}
+  #khdone .kb.o{background:none;border:2px solid #4F8A76;color:#fff}
   /* 26 Dec 2026: translation view — each ayah, then its meaning under it. The mushaf page itself is not changed */
   #view.tr{touch-action:pan-y}
   :is(#sheet,.scopy).trs{padding:0 6px 8px;box-sizing:border-box}
@@ -642,7 +719,9 @@
 <button id="tpc" class="out" hidden></button>
 <div id="toast"></div>
 <!-- Wird, stats and reminder -->
-<div id="wird" class="pw" hidden><div class="card"><div class="ph"><b>📊 وردي وإنجازي</b><button data-x aria-label="إغلاق">✕</button></div><div id="wdBody"></div></div></div>
+<div id="wird" class="pw" hidden><div class="card"><div class="ph"><button data-x aria-label="إغلاق">✕</button><b>ختماتي</b></div><div id="wdBody"></div></div></div>
+<!-- Khatma finished -->
+<div id="khdone" class="pw khf" hidden><div class="card" id="kdBody"></div></div>
 <!-- Tajweed colors -->
 <!-- Tajweed rules for an ayah (simple guide) -->
 <div id="tjh" class="pw" hidden><div class="card"><div class="ph"><b>🎨 أحكام التجويد</b><button data-x aria-label="إغلاق">✕</button></div>
@@ -660,7 +739,15 @@
   <div class="acts"><button class="gold" id="nwSave">حفظ</button><button class="red" id="nwDel">حذف</button></div></div></div>
 <!-- All my notes -->
 <div id="notes" class="pw" hidden><div class="card"><div class="ph"><b>📝 ملاحظاتي</b><button data-x aria-label="إغلاق">✕</button></div><div id="nlBody"></div></div></div>
-<!-- Press on an ayah: what to do with it -->
+<!-- Press on an ayah: small bar next to it -->
+<div id="qs" role="toolbar" aria-label="خيارات الآية" hidden>
+  <button data-q="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>تلاوة</button>
+  <button data-q="taf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg>تفسير</button>
+  <button data-q="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500h10v17l-5-4-5 4z"/></svg>فاصل</button>
+  <button data-q="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500l4-4 4 4M5 12v8h14v-8"/></svg>مشاركة</button>
+  <button data-q="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="4" d="M6 12h.01M12 12h.01M18 12h.01"/></svg>المزيد</button>
+</div>
+<!-- «المزيد»: the other things to do with the ayah -->
 <div id="amenu" hidden><div class="card">
   <div class="grab" aria-hidden="true"><i></i></div>
   <div class="amh"><button id="amX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button><b id="amT"></b><button id="amShare" aria-label="مشاركة">📤</button></div>
@@ -745,7 +832,7 @@ const CDN = ["https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/", "http
 // 19 Dec 2026: two mushafs. "m" = Madinah (604 pages), "i" = IndoPak 15 lines (نسخ). Each mushaf keeps its own
 // last page, bookmarks, last places read, stop place, wird and khatma (saved with "ip_" in front). Ayah notes are shared.
 let MUS = "m"; try { MUS = localStorage.getItem("qmus") === "i" ? "i" : "m"; } catch(_){}
-const PERM = new Set(["qpage", "qmarks", "qmarks3", "qhist5", "qstop", "qkh", "qkhd", "qkhn", "qtodp", "qwg"]);
+const PERM = new Set(["qpage", "qmarks", "qmarks3", "qhist5", "qstop", "qkh", "qkhd", "qkhn", "qtodp", "qwg", "qplan", "qkhs", "qkhl"]);
 const mk = k => MUS === "i" && PERM.has(k) ? "ip_" + k : k;
 const store = {
   get(k, d){ try { const v = localStorage.getItem(mk(k)); return v === null ? d : v; } catch(_) { return d; } },
@@ -935,6 +1022,7 @@ async function render(keep){
 function layout(keep){
   const [f, , , lines, vk] = D.p[page-1];
   const view = $("view"), sheet = $("sheet");
+  qsClose();
   sheet.className = ""; sheet.style.cssText = "";
   view.classList.toggle("tr", trOn); document.body.classList.toggle("trv", trOn);
   if (trOn) { trLayout(keep); return; }
@@ -1364,7 +1452,7 @@ function holdStart(w, x, y){
   holdT = setTimeout(() => {
     holdT = null;
     if (T && (T.mode === "turn" || T.mode === "pinch")) return;
-    holdV = v; buzz(20); clearSel(); colorAyah($("sheet"), v, "sel");
+    qsClose(); holdV = v; buzz(20); clearSel(); colorAyah($("sheet"), v, "sel");
     holdT = setTimeout(() => { holdStop(); heldAt = Date.now(); buzz(40); quickMark(v); }, HOLD_MARK - HOLD_MENU);
   }, HOLD_MENU);
 }
@@ -1372,7 +1460,7 @@ function holdMove(x, y){ if ((holdT || holdV) && Math.hypot(x - hx, y - hy) > 10
 function holdEnd(e){
   const v = holdV, marked = heldAt > tapAt;   // the 2 s bookmark was just put
   holdStop();
-  if (v) { heldAt = Date.now(); ayahMenu(v); }
+  if (v) { heldAt = Date.now(); qsOpen(v); }
   if ((v || marked) && e && e.cancelable) e.preventDefault();   // no click after a hold
 }
 $("view").addEventListener("touchstart", e => { if (e.touches.length > 1) { holdStop(); return; } holdStart(ayahAt(e.target), e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
@@ -1416,7 +1504,7 @@ function fillMarks(el){
   }).join("") + (hist().length ? `<div class="hh">🕘 آخر 5 مواضع قراءة</div>` + hist().map((x, i) =>
       `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
     `<div class="empty">🟢 فاصل التلاوة: اضغط على الآية نصف ثانية واختر «أضف فاصل تلاوة»، أو اضغط ثانيتين فيوضع فورًا (نحفظ آخر 5 مواضع).<br>🔵 فاصل الختمة: اضغط على الآية نصف ثانية ثم ارفع إصبعك واختره.</div>` +
-    `<section class="mc"><div class="mt"><i></i>وردي وإنجازي</div>` +
+    `<section class="mc"><div class="mt"><i></i>ختماتي ووردي</div>` +
     `<button class="tg" data-mx="wird">📊 الورد اليومي والإحصائيات</button>` +
     `<button class="tg" data-mx="bell">${wrdTxt()}</button>` +
     `<button class="tg" data-mx="notes">📝 ملاحظاتي على الآيات</button>` +
@@ -2276,7 +2364,41 @@ document.body.classList.add("calm");   // 21 Dec 2026: the mushaf opens as a ful
 // Store buttons: stay 10 seconds on opening, so people have time to see them
 
 // ================= Ayah window (press on an ayah) =================
-let menuV = null;
+let menuV = null, qsV = null;
+// 26 Dec 2026: the small bar. Above the ayah; below it when there is no room; at the bottom for a very long ayah
+function qsOpen(v){
+  qsV = v; clearTimeout(calmT); hideChrome();
+  clearSel(); colorAyah($("sheet"), v, "sel");
+  $("qs").hidden = false; qsPlace();
+}
+function qsClose(){ if ($("qs").hidden) return; $("qs").hidden = true; qsV = null; clearSel(); }
+function qsPlace(){
+  const b = $("qs"); if (b.hidden) return;
+  const r = [...$("sheet").querySelectorAll(".sel")].map(e => e.getBoundingClientRect()), vh = innerHeight, H = b.offsetHeight, W = b.offsetWidth;
+  const top = Math.min(...r.map(x => x.top)), bot = Math.max(...r.map(x => x.bottom));
+  if (!r.length || bot < 0 || top > vh) { qsClose(); return; }
+  const y0 = $("view").getBoundingClientRect().top;
+  b.style.left = Math.max(4, (innerWidth - W) / 2) + "px";
+  b.style.top = (top - H - 8 >= y0 ? top - H - 8 : bot + 8 + H <= vh - 6 ? bot + 8 : vh - H - 24) + "px";
+}
+$("view").addEventListener("scroll", qsPlace, {passive: true});
+addEventListener("resize", () => { if (!$("qs").hidden) qsClose(); });
+// While the bar is open: a tap on another ayah moves it there; a tap on the same ayah or an empty place closes it
+$("view").addEventListener("click", e => {
+  if ($("qs").hidden || heldAt > tapAt || (tapAt && Date.now() - tapAt > 550)) return;
+  e.stopImmediatePropagation();
+  const w = ayahAt(e.target), v = w && w.dataset.v;
+  if (v && v !== qsV) { buzz(10); qsOpen(v); } else qsClose();
+}, true);
+$("qs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const v = menuV = qsV, q = b.dataset.q; qsClose();
+  if (q === "play") playFrom(v);
+  else if (q === "taf") openTafsir(v);
+  else if (q === "mark") quickMark(v);
+  else if (q === "share") $("amShare").onclick();
+  else ayahMenu(v);
+});
 function ayahMenu(v){
   menuV = v; clearTimeout(calmT);
   const [s, a] = v.split(":");
@@ -2399,14 +2521,18 @@ async function makeCard(t, v){
 async function shareCard(t, v, txt){
   toast("⏳ جاري تجهيز البطاقة...");
   let c; try { c = await makeCard(t, v); } catch(_) { share(txt); return; }
-  const url = c.toDataURL("image/png"), cap = ayaName(v) + "\n📖 من مصحف «أقرب مسجد»\nhttps://masjid.gomshoa.com/quran/";
+  return sendImg(c, ayaName(v) + "\n📖 من مصحف «أقرب مسجد»\nhttps://masjid.gomshoa.com/quran/", "ayah.png");
+}
+// Send a picture: Android app, iPhone app, browser share, or save it
+async function sendImg(c, cap, name){
+  const url = c.toDataURL("image/png");
   try { if (window.AqrabNet && AqrabNet.shareImage) { AqrabNet.shareImage(url.split(",")[1], cap); return; } } catch(_){}
   try { if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.shareimg) { webkit.messageHandlers.shareimg.postMessage({img: url.split(",")[1], text: cap}); return; } } catch(_){}
   try {
-    const b = await (await fetch(url)).blob(), f = new File([b], "ayah.png", {type: "image/png"});
+    const b = await (await fetch(url)).blob(), f = new File([b], name, {type: "image/png"});
     if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], text: cap}); return; }
   } catch(e) { if (e && e.name === "AbortError") return; }
-  const a = document.createElement("a"); a.href = url; a.download = "ayah.png"; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   toast("✅ حُفظت البطاقة كصورة");
 }
 function share(text){
@@ -2523,9 +2649,10 @@ async function tafsirOf(v, k = tafK){
 let tafV = null;
 async function openTafsir(v){
   tafV = v; clearTimeout(calmT); tafUI();
+  $("tfT").textContent = "📖 " + ayaName(v);   // the name of the book is on its button and in the source line
   $("tfName").textContent = ayaName(v);
   $("tfAyah").textContent = "…"; $("tfText").textContent = "⏳ جاري تحميل التفسير…";
-  $("tafs").hidden = false;
+  $("tafs").hidden = false; $("tafs").querySelector(".card").scrollTop = 0; tfShow(v);
   $("tfAyah").textContent = "﴿" + (await ayahText(v)) + "﴾";
   try {
     const t = await tafsirOf(v);
@@ -2537,8 +2664,34 @@ async function openTafsir(v){
     }
   }
 }
-$("tfX").onclick = () => { $("tafs").hidden = true; showChrome(); };
-$("tafs").addEventListener("click", e => { if (e.target === $("tafs")) { $("tafs").hidden = true; showChrome(); } });
+// The ayah of the tafsir is colored on the page and stays in view: the sheet goes to the side that does not cover it
+function tfShow(v){
+  const p = pageOfV(v), draw = () => {
+    if (tafV !== v || $("tafs").hidden) return;
+    clearSel(); colorAyah($("sheet"), v, "sel");
+    const box = () => { const r = [...$("sheet").querySelectorAll(".sel")].map(e => e.getBoundingClientRect()); return r.length ? [Math.min(...r.map(x => x.top)), Math.max(...r.map(x => x.bottom))] : null; };
+    let b = box(); if (!b) return;
+    const H = $("tafs").querySelector(".card").offsetHeight, vh = innerHeight;
+    if (view.classList.contains("scroll") && b[1] > vh - H) { view.scrollTop += Math.min(b[1] - (vh - H) + 8, b[0] - 20); b = box(); }
+    const low = Math.max(0, b[1] - (vh - H)), high = Math.max(0, H - b[0]);   // how much of the ayah each side covers
+    $("tafs").classList.toggle("up", low > high);
+  };
+  if (p !== page && !ayahsOn(page).includes(v) && !locked()) { go(p); setTimeout(draw, 350); setTimeout(draw, 900); } else draw();
+}
+function tfClose(){ $("tafs").hidden = true; tafV = null; clearSel(); }
+$("tfX").onclick = tfClose;
+$("tafs").addEventListener("click", e => { if (e.target === $("tafs")) tfClose(); });
+// Slide the sheet right = next ayah, left = the one before (the same way as the pages)
+(function(){
+  let x = 0, y = 0, on = false;
+  const c = $("tafs").querySelector(".card");
+  c.addEventListener("touchstart", e => { on = e.touches.length === 1 && !e.target.closest("#tfK"); x = e.touches[0].clientX; y = e.touches[0].clientY; }, {passive: true});
+  c.addEventListener("touchend", e => {
+    if (!on || !tafV) return; on = false;
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) $(dx > 0 ? "tfNext" : "tfPrev").click();
+  }, {passive: true});
+})();
 $("tfNext").onclick = () => { const [s, a] = tafV.split(":").map(Number); if (a < AYAS[s-1]) openTafsir(s + ":" + (a + 1)); else if (s < 114) openTafsir((s + 1) + ":1"); };
 $("tfPrev").onclick = () => { const [s, a] = tafV.split(":").map(Number); if (a > 1) openTafsir(s + ":" + (a - 1)); else if (s > 1) openTafsir((s - 1) + ":" + AYAS[s - 2]); };
 $("tfShare").onclick = () => share("🎙️ " + TAFN[tafK] + "- شارك ليعم الخير و يصلك الأجر\n\n" + $("tfName").textContent + "\n" + $("tfAyah").textContent + "\n\n" + $("tfText").textContent);
@@ -2795,7 +2948,7 @@ let lastTouch = 0;
 ["touchstart", "pointerdown", "wheel", "keydown"].forEach(ev => addEventListener(ev, () => lastTouch = Date.now(), {passive: true, capture: true}));
 setInterval(() => {
   if (!D || !active || !cur || surahMode() || player.paused || Date.now() - lastTouch < 6000) return;
-  if (["list", "opts", "ask", "amenu", "tafs", "repd"].some(id => !$(id).hidden) || T || (lastTurn && !lastTurn.ending)) return;
+  if (["list", "opts", "ask", "amenu", "tafs", "repd", "qs"].some(id => !$(id).hidden) || T || (lastTurn && !lastTurn.ending)) return;
   const p = pageOfV(cur);
   if (p !== page) { go(p, true); return; }
   const el = $("sheet").querySelector(".wd") || $("sheet").querySelector(".pl");
@@ -2920,12 +3073,8 @@ function pageShown(){
     if (p !== page || document.hidden) return;
     const r = khRead();
     if (r.has(p)) return;
-    r.add(p); khSave(r); logPage(); try { todAdd(p); progDraw(); wirdCheck(); } catch(_){}
-    if (r.size >= NP) {
-      const n = +store.get("qkhn", "0") + 1;
-      store.set("qkhn", String(n)); khSave(new Set());
-      ask("🎉 مبارك! أتممت ختمة القرآن الكريم\nعدد ختماتك: " + AR(n) + "\n\nاللهم ارحمني بالقرآن واجعله لي إمامًا ونورًا وهدى ورحمة", [["آمين", "gold", null]]);
-    }
+    khStart(); r.add(p); khSave(r); logPage(); try { todAdd(p); progDraw(); wirdCheck(); } catch(_){}
+    if (r.size >= NP) khDone();
   }, 20000);
 }
 function khFirst(){ const r = khRead(); for (let p = 1; p <= NP; p++) if (!r.has(p)) return p; return 1; }
@@ -3069,37 +3218,201 @@ const wrdTxt = () => `⏰ تنبيه الورد اليومي ${store.get("qwr", 
 const wrdBtn = () => $("bWrd").textContent = wrdTxt();
 $("bWrd").onclick = () => { wirdBell = true; $("bWird").onclick(); };
 let wirdBell = false;   // 21 Dec 2026: «⏰ تنبيه الورد اليومي» button opens the panel at the reminder
+// ---- 26 Dec 2026: khatma screen ----
+const ORD = ["", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة", "العاشرة"];
+const ordK = n => ORD[n] || "رقم " + AR(n);
+let khLook = store.get("qkhv", "a") === "b" ? "b" : "a", khView = "main";   // look: a = petals, b = books
+let planN = 0, planK = "";
+const pgs = n => n === 1 ? "صفحة واحدة" : n === 2 ? "صفحتان" : AR(n) + (n % 100 >= 3 && n % 100 <= 10 ? " صفحات" : " صفحة");
+const khs = n => n === 1 ? "ختمة واحدة" : n === 2 ? "ختمتان" : AR(n) + (n % 100 >= 3 && n % 100 <= 10 ? " ختمات" : " ختمة");
+function hijri(d){   // {m, d} Umm Al-Qura; null if the phone does not know it
+  try { const o = {}; new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {month: "numeric", day: "numeric"}).formatToParts(d).forEach(x => o[x.type] = +x.value);
+    return o.month >= 1 && o.month <= 12 && o.day ? {m: o.month, d: o.day} : null; } catch(_) { return null; }
+}
+const HM = ["", "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+function hDate(d){ const h = hijri(d); return h ? AR(h.d) + " " + HM[h.m] : AR(d.getDate() + "/" + (d.getMonth() + 1)); }
+const inRam = () => { const h = hijri(new Date()); return !!h && h.m === 9; };
+const ramLeft = () => Math.max(1, 30 - hijri(new Date()).d);   // days left, counted on 29 days
+function khStart(){ if (!store.get("qkhs", "")) store.set("qkhs", String(Date.now())); }
+function khList(){ try { return JSON.parse(store.get("qkhl", "[]")) || []; } catch(_) { return []; } }
+const khCount = () => +store.get("qkhn", "0") || 0;
+// Plan: {n: khatmas wanted, k: "r" Ramadan / "m" 30 days, on: started, done0: khatmas finished before it, t: start}
+function plan(){ try { const p = JSON.parse(store.get("qplan", "null")); return p && p.n ? p : null; } catch(_) { return null; } }
+const perDay = (n, days, fresh) => Math.max(1, Math.ceil((NP * n - (fresh ? 0 : khRead().size)) / days));
+function planTick(){   // a Ramadan plan saved early starts by itself in Ramadan
+  const p = plan(); if (!p || p.on || p.k !== "r" || !inRam()) return;
+  p.on = 1; p.done0 = khCount(); p.t = Date.now(); store.set("qplan", JSON.stringify(p));
+  wirdGoal = perDay(p.n, ramLeft()); store.set("qwg", String(wirdGoal));
+}
+const planDone = p => p && p.on ? Math.max(0, khCount() - p.done0) : 0;
+// The number shown in the middle: inside a running plan it counts from the plan's start
+function khNo(){ const p = plan(), d = planDone(p); return p && p.on && d < p.n ? d + 1 : khCount() + 1; }
+// For each juz: pages, pages read, first page not read
+function juzRead(){
+  const r = khRead(), J = Array.from({length: 30}, () => ({n: 0, r: 0, f: 0, p: []}));
+  D.p.forEach((x, i) => { const j = J[x[1] - 1]; if (!j) return; j.n++; j.p.push(i + 1); if (r.has(i + 1)) j.r++; else if (!j.f) j.f = i + 1; });
+  return J;
+}
+const PETAL = "M-6 -85C-9.5 -100 -11.5 -112 -9.5 -121Q-6 -131 0 -139Q6 -131 9.5 -121C11.5 -112 9.5 -100 6 -85Z";
+function rose(fr, full){   // fr = 30 numbers 0..1
+  return `<svg viewBox="-150 -150 300 300" aria-hidden="true">` + (full ? `<circle r="79" fill="#E3C04A"/><circle r="73" fill="none" stroke="#7A5C00" stroke-width="1.2"/>` : `<circle r="79" fill="none" stroke="#D9B53A" stroke-width="1.2"/>`) +
+    fr.map((f, i) => { const y = 85 + 54 * f, c = f ? "#F3D77A" : "#4F8A76";
+      return `<g transform="rotate(${i * 12 + 6})"><path d="${PETAL}" fill="${f >= 1 ? (full && i % 2 ? "#C9A227" : "#D9B53A") : "#12523F"}"/>` +
+        (f > 0 && f < 1 ? `<clipPath id="kc${i}"><rect x="-12" y="${-y}" width="24" height="${y - 85}"/></clipPath><path d="${PETAL}" fill="#D9B53A" clip-path="url(#kc${i})"/>` : "") +
+        `<path d="${PETAL}" fill="none" stroke="${c}" stroke-width="1.3"/><circle cy="-145" r="1.8" fill="${c}"/></g>`; }).join("") + `</svg>`;
+}
+const KSTAR = "M0 -25L7.3 -17.7L17.7 -17.7L17.7 -7.3L25 0L17.7 7.3L17.7 17.7L7.3 17.7L0 25L-7.3 17.7L-17.7 17.7L-17.7 7.3L-25 0L-17.7 -7.3L-17.7 -17.7L-7.3 -17.7Z";
+const starK = (n, st, lbl) => `<div><svg width="52" height="52" viewBox="-27 -27 54 54" aria-hidden="true"><path d="${KSTAR}" fill="${["none", "#F6E9B8", "#E3C04A"][st]}" stroke="#A9861A" stroke-width="1.6" stroke-linejoin="round"/><text y="7" text-anchor="middle" font-family="KhTaj,system-ui" font-weight="800" font-size="19" fill="${st ? "#14281F" : "var(--ink)"}">${AR(n)}</text></svg>${lbl}</div>`;
+// Expected finish: by the daily goal, or by the last 7 days if there is no goal
+function khEta(left, tp, wk){
+  const g = wirdGoal || Math.round(wk.reduce((a, x) => a + x[1], 0) / 7); if (!g) return "";
+  const d = new Date(); d.setDate(d.getDate() + Math.ceil(Math.max(0, left - Math.max(0, g - tp)) / g)); return "تختم " + hDate(d);
+}
 async function wirdDraw(){
-  wrdBtn();
+  wrdBtn(); planTick();
+  if (!D) return;
   try { await loadText(); } catch(_){}
+  if (wirdBell) khView = "main";
+  if (khView === "plan") return planDraw();
+  if (khView === "paper") return paperDraw();
   const r = [...khRead()], all = sumPages(r), td = sumPages(todayPages()), L = dayLog(), tp = L[today()] || 0;
-  const pct = Math.round(r.length * 1000 / NP) / 10, nk = +store.get("qkhn", "0");
-  const on = store.get("qwr", "0") === "1", tm = store.get("qwrt", "20:00");
+  const pct = Math.floor(r.length * 100 / NP), nk = khCount(), left = NP - r.length, J = juzRead(), first = khFirst();
+  const on = store.get("qwr", "0") === "1", tm = store.get("qwrt", "20:00"), P = plan(), pd = planDone(P);
   const days = ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"], wk = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); wk.push([days[d.getDay()], L[dkey(d)] || 0]); }
-  const mx = Math.max(1, wirdGoal, ...wk.map(x => x[1]));
-  let h = `<div class="bx" id="wrBox" style="border:2px solid var(--gold)"><h3>⏰ تنبيه الورد اليومي</h3>` +
-    `<div class="rowx"><span>الوقت</span><input type="time" id="wrT" value="${tm}"><button class="sw ${on ? "on" : ""}" data-wr>${on ? "مفعّل" : "متوقف"}</button></div>` +
-    (hasNatWird() ? `<div class="note">يصلك تنبيه كل يوم في هذا الوقت لقراءة وردك.</div>` : `<div class="note">التنبيه يعمل في تطبيق «أقرب مسجد» على الجوال.</div>`) + `</div>`;
-  h += `<div class="bx"><h3>📖 الورد اليومي</h3><div class="chips">` +
-    [[0, "بدون"], [1, "1"], [2, "2"], [4, "4"], [5, "5"], [10, "10"], [20, "20"]].map(([g, t]) => `<button data-g="${g}" class="${g === wirdGoal ? "on" : ""}">${t}</button>`).join("") +
-    `</div><div class="note">عدد الصفحات كل يوم · ${AR(20)} صفحة يوميًا = ختمة في شهر</div>`;
-  if (wirdGoal) h += `<div class="bar"><i style="width:${Math.min(100, tp * 100 / wirdGoal)}%"></i></div>` +
-    `<div>${tp >= wirdGoal ? "✅ أتممت وردك اليوم: " + AR(tp) + " صفحة" : "قرأت اليوم " + AR(tp) + " من " + AR(wirdGoal) + " صفحة · باقي " + AR(wirdGoal - tp)}</div>`;
-  h += `<button class="go" data-go>ابدأ من أول صفحة لم تقرأها (ص ${AR(khFirst())})</button>` +
-    `</div>`;
-  h += `<div class="bx"><h3>📅 اليوم</h3><div class="nums">${N3(tp, "صفحة")}${N3(td.a, "آية")}${N3(td.l, "حرف")}</div></div>`;
-  h += `<div class="bx"><h3>🏁 الختمة الحالية: ${AR(pct)}٪</h3><div class="bar"><i style="width:${pct}%"></i></div>` +
-    `<div class="nums">${N3(all.n, "صفحة من " + AR(NP))}${N3(all.a, "آية")}${N3(all.l, "حرف")}</div>` +
-    `<div class="nums" style="margin-top:6px">${N3(nk, "ختمة كاملة")}${N3(streak(), "يوم متتالي")}${N3(NP - all.n, "صفحة باقية")}</div></div>`;
-  h += `<div class="bx"><h3>📈 آخر ${AR(7)} أيام (صفحات)</h3><div class="wk">` +
+  const mx = Math.max(1, wirdGoal, ...wk.map(x => x[1])), eta = khEta(left, tp, wk), jn = D.p[first-1][1];
+  const line = [`الجزء ${AR(jn)}`, `باقي ${pgs(left)}`, eta].filter(Boolean).map(x => `<span>${x}</span>`).join("");
+  let h = `<div class="khh"><div class="khv" role="group" aria-label="شكل الختمة">` + [["a", "الوردة"], ["b", "المكتبة"]].map(([k, n]) => `<button data-look="${k}" class="${k === khLook ? "on" : ""}" aria-pressed="${k === khLook}">${n}</button>`).join("") + `</div>`;
+  if (khLook === "a") h += `<div class="khr" role="img" aria-label="${AR(pct)}٪ من الختمة">${rose(J.map(j => j.r / j.n))}<div class="mid"><span>الختمة</span><b>${ordK(khNo())}</b><i>${AR(pct)}٪</i></div></div>`;
+  else h += `<div class="kht"><b>الختمة ${ordK(khNo())}</b><i>${AR(pct)}٪</i></div><div class="khs">` +
+    J.map((j, i) => `<button data-juz="${i}" class="${j.r === j.n ? "on" : i + 1 === jn ? "now" : ""}" aria-label="الجزء ${AR(i + 1)}، قرأت ${AR(j.r)} من ${AR(j.n)}">${j.r && j.r < j.n ? `<i style="height:${Math.round(j.r * 100 / j.n)}%"></i>` : ""}<span>${AR(i + 1)}</span></button>`).join("") + `</div>`;
+  h += `<div class="khl">${line}</div></div><div class="khb">`;
+  h += `<div class="bx"><h3>ورد اليوم<small>${wirdGoal ? AR(tp) + " من " + pgs(wirdGoal) : "قرأت " + (tp ? pgs(tp) : AR(0))}</small></h3>` +
+    (wirdGoal ? `<div class="bar"><i style="width:${Math.min(100, tp * 100 / wirdGoal)}%"></i></div>` + (tp >= wirdGoal ? `<div>أتممت وردك اليوم، تقبّل الله منك</div>` : "") : "") +
+    `<button class="go" data-go>${r.length ? "أكمل من" : "ابدأ من"} سورة ${D.s[D.p[first-1][2]-1][0]}، صفحة ${AR(first)}</button></div>`;
+  h += `<div class="bx"><h3>${P && P.k === "r" ? "هدف رمضان" : "هدف الختمات"}${P ? `<small>${P.on ? AR(Math.min(pd, P.n)) + " من " + AR(P.n) : "يبدأ أول رمضان"}</small>` : ""}</h3>`;
+  if (P) h += `<div class="kst">` + Array.from({length: P.n}, (_, i) => starK(i + 1, i < pd ? 2 : P.on && i === pd ? 1 : 0, i < pd ? "تمت" : P.on && i === pd ? "الآن" : "")).join("") + `</div>`;
+  else h += `<div class="note" style="margin:0">اختر عدد الختمات، ونقول لك كم صفحة تقرأ كل يوم وبعد كل صلاة.</div>`;
+  h += `<button class="khp" data-kv="plan" style="margin-top:10px">${P ? "غيّر الهدف" : "اختر هدفك"}</button></div>`;
+  h += `<button class="khp" data-kv="paper">+ قرأت من مصحف ورقي</button>`;
+  h += `<div class="bx"><h3>إنجازك</h3><div class="nums">${N3(nk, "كل ختماتك")}${N3(streak(), "يوم متتالي")}${N3(all.n, "صفحة في الختمة")}</div>` +
+    `<div class="nums" style="margin-top:6px">${N3(td.a, "آية اليوم")}${N3(td.l, "حرف اليوم")}${N3(all.l, "حرف في الختمة")}</div></div>`;
+  h += `<div class="bx"><h3>آخر ${AR(7)} أيام<small>صفحات</small></h3><div class="wk">` +
     wk.map(([n, c]) => `<div>${c ? AR(c) : ""}<i style="height:${Math.round(c * 52 / mx)}px"></i>${n}</div>`).join("") + `</div>` +
     `<div class="note">تُحسب الصفحة مقروءة بعد ${AR(20)} ثانية عليها. «حرف» = حروف الآيات بدون التشكيل.</div></div>`;
+  const G = [[0, "بدون"], [1, "1"], [2, "2"], [4, "4"], [5, "5"], [10, "10"], [20, "20"]]; if (!G.some(x => x[0] === wirdGoal)) G.push([wirdGoal, String(wirdGoal)]);
+  h += `<div class="bx"><h3>عدد الصفحات كل يوم</h3><div class="chips">` + G.map(([g, t]) => `<button data-g="${g}" class="${g === wirdGoal ? "on" : ""}">${AR(t)}</button>`).join("") +
+    `</div><div class="note">${AR(20)} صفحة يوميًا = ختمة في شهر</div></div>`;
+  h += `<div class="bx" id="wrBox"><h3>تنبيه الورد اليومي</h3><div class="rowx"><span>الوقت</span><input type="time" id="wrT" value="${tm}"><button class="sw ${on ? "on" : ""}" data-wr>${on ? "مفعّل" : "متوقف"}</button></div>` +
+    `<div class="note">${hasNatWird() ? "يصلك تنبيه كل يوم في هذا الوقت لقراءة وردك." : "التنبيه يعمل في تطبيق «أقرب مسجد» على الجوال."}</div></div></div>`;
   $("wdBody").innerHTML = h;
-  if (wirdBell) { wirdBell = false; const b = $("wrBox"); if (b) b.scrollIntoView({block: "start"}); }
+  if (wirdBell) { wirdBell = false; const b = $("wrBox"); if (b) b.scrollIntoView({block: "center"}); }
 }
-$("bWird").onclick = () => { $("opts").hidden = true; $("wird").hidden = false; $("wdBody").innerHTML = '<div class="empty">⏳</div>'; wirdDraw(); };
+// Days of the plan, and khatmas already finished in it (a changed goal keeps what is done)
+function planCalc(){
+  const P = plan(), ram = inRam(), same = P && P.on && P.k === planK, d = same ? planDone(P) : 0, now = planK === "m" || ram;
+  const days = planK === "m" ? (same ? Math.max(1, 30 - Math.floor((Date.now() - P.t) / 864e5)) : 30) : ram ? ramLeft() : 29;
+  return {now, days, d, done0: same ? P.done0 : khCount(), t: same ? P.t : Date.now(), day: planN > d ? perDay(planN - d, days, !now) : 0};
+}
+const khBack = `<button class="khp" data-kv="main">رجوع</button>`;
+function planDraw(){
+  const P = plan(), ram = inRam();
+  if (!planN) { planN = P ? P.n : 1; planK = ram ? "r" : P ? P.k : "m"; }
+  const {now, days, d, day} = planCalc(), b = Math.floor(day / 5), x = day % 5;
+  let h = `<div class="khb"><div class="bx"><h3 style="justify-content:center">كم ختمة تريد؟</h3>`;
+  if (!ram) h += `<div class="chips">` + [["m", "من اليوم، " + AR(30) + " يومًا"], ["r", "في رمضان"]].map(([k, n]) => `<button data-pk="${k}" class="${k === planK ? "on" : ""}">${n}</button>`).join("") + `</div>`;
+  h += `<div class="kcn"><button data-pn="1" aria-label="زيادة">+</button><b>${AR(planN)}</b><button data-pn="-1" aria-label="تقليل">−</button></div>` +
+    `<div style="text-align:center;font-weight:800;font-size:19px">${day ? pgs(day) + " كل يوم" : "أتممت هذا الهدف"}</div></div>`;
+  h += `<div class="bx"><h3>اقرأ بعد كل صلاة</h3>` + ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"].map((n, i) => { const c = b + (i < x ? 1 : 0); return `<div class="kpr"><span>${n}</span><em>${c ? pgs(c) : "—"}</em></div>`; }).join("") +
+    `<div class="note">${planK === "r" ? (ram ? `الأيام الباقية: ${AR(days)}. الحساب على رمضان ${AR(29)} يومًا، حتى تختم قبل العيد.` : `الحساب على ${AR(29)} يومًا، حتى تختم قبل العيد.`) + (ram ? "" : " تبدأ الخطة وحدها أول رمضان.") : `الحساب على ${AR(days)} يومًا من اليوم.`}${d ? " أتممت " + khs(d) + " من هذه الخطة." : ""}${now && khRead().size ? " حسبنا ما قرأته من الختمة الحالية." : ""}</div></div>`;
+  h += `<button class="go" data-ps style="margin:0">${now ? "ابدأ الخطة" : "احفظ الخطة"}</button>` + (P ? `<button class="khp" data-px>أوقف الخطة</button>` : "") + khBack + `</div>`;
+  $("wdBody").innerHTML = h;
+}
+// Reading from a paper mushaf: mark whole juz
+function paperDraw(){
+  const J = juzRead();
+  $("wdBody").innerHTML = `<div class="khb"><div class="bx"><h3>أي جزء قرأت؟</h3><div id="khpap">` +
+    J.map((j, i) => `<button data-pj="${i}" class="${j.r === j.n ? "on" : j.r ? "half" : ""}" aria-pressed="${j.r === j.n}">${AR(i + 1)}</button>`).join("") +
+    `</div><div class="note">اضغط على الجزء الذي قرأته. اضغط مرة ثانية لإلغائه.</div></div>` +
+    `<button class="khp" data-kall>أتممت ختمة كاملة من مصحف ورقي</button>${khBack}</div>`;
+}
+const PAP = {};   // pages added by the last tap on a juz: undo removes only these
+function paperJuz(i){
+  const j = juzRead()[i], r = khRead();
+  if (j.r === j.n) {
+    ask("إلغاء الجزء " + AR(i + 1) + " من ختمتك الحالية؟", [["نعم، ألغه", "red", () => {
+      const a = todayPages(), s = new Set(PAP[i] || j.p), k = a.filter(p => s.has(p)).length, L = dayLog();   // pages counted today leave today's count
+      if (k) { store.set("qtodp", JSON.stringify({d: today(), p: a.filter(p => !s.has(p))})); L[today()] = Math.max(0, (L[today()] || 0) - k); if (!L[today()]) delete L[today()]; store.set("qkhd", JSON.stringify(L)); }
+      s.forEach(p => r.delete(p)); delete PAP[i]; khSave(r); progDraw(); wirdDraw();
+    }], ["رجوع", "", null]]);
+    return;
+  }
+  khStart();
+  const add = j.p.filter(p => !r.has(p)), L = dayLog(); PAP[i] = add; add.forEach(p => { r.add(p); todAdd(p); });
+  L[today()] = (L[today()] || 0) + add.length; store.set("qkhd", JSON.stringify(L));
+  khSave(r); progDraw();
+  if (r.size >= NP) { khDone(); return; }
+  toast("أُضيف الجزء " + AR(i + 1)); wirdDraw();
+}
+// Khatma finished: count it, then the golden page
+let kdLast = null;
+function khDone(){
+  const no = khNo(), n = khCount() + 1, s = +store.get("qkhs", "0") || Date.now(), l = khList();
+  l.push({s, e: Date.now()}); store.set("qkhl", JSON.stringify(l.slice(-200)));
+  store.set("qkhn", String(n)); store.set("qkhs", ""); khSave(new Set()); progDraw();
+  const a = hDate(new Date(s)), b = hDate(new Date());
+  kdLast = {no, when: a === b ? b : "من " + a + " إلى " + b};
+  $("kdBody").innerHTML = `<button class="kx" data-kx aria-label="إغلاق">✕</button><div class="khr">${rose(Array(30).fill(1), true)}<div class="mid"><span>الختمة</span><b>${ordK(no)}</b><i style="font-size:15px">${b}</i></div></div>` +
+    `<div><h2>مبارك! ختمت القرآن</h2><div style="font-weight:800">${kdLast.when}</div><div>عدد كل ختماتك: ${AR(n)}</div><p>اللهم ارحمني بالقرآن واجعله لي إمامًا ونورًا وهدى ورحمة</p></div>` +
+    `<div style="width:100%"><button class="kb" data-kn>ابدأ ختمة جديدة</button><button class="kb o" data-ksh>شارك الصورة</button></div>`;
+  $("wird").hidden = true; $("khdone").hidden = false; khView = "main";
+}
+async function khCard(k){
+  await cardFonts();
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), F = "CardKufi, CardTaj, system-ui, sans-serif";
+  x.fillStyle = "#0B4636"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "#D9B53A"; x.lineWidth = 5; x.strokeRect(40, 40, W - 80, H - 80);
+  const p = new Path2D(PETAL);
+  x.save(); x.translate(W / 2, 500); x.scale(2.5, 2.5);
+  for (let i = 0; i < 30; i++) { x.save(); x.rotate((i * 12 + 6) * Math.PI / 180); x.fillStyle = i % 2 ? "#C9A227" : "#D9B53A"; x.fill(p); x.strokeStyle = "#F3D77A"; x.lineWidth = 1.3; x.stroke(p); x.fillStyle = "#F3D77A"; x.beginPath(); x.arc(0, -145, 1.8, 0, 7); x.fill(); x.restore(); }
+  x.fillStyle = "#E3C04A"; x.beginPath(); x.arc(0, 0, 79, 0, 7); x.fill(); x.restore();
+  x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "middle";
+  const T = (s, y, z, col, f) => { x.fillStyle = col; let q = z; do { x.font = `700 ${q}px ${f || F}`; q -= 2; } while (x.measureText(s).width > (y < 700 ? 340 : W - 180) && q > 20); x.fillText(s, W / 2, y); };
+  T("الختمة", 445, 44, "#14281F"); T(ordK(k.no), 530, 84, "#14281F");
+  T("الحمد لله، ختمت القرآن", 985, 78, "#F3D77A"); T(k.when, 1070, 40, "#FFFFFF");
+  T("اللهم ارحمني بالقرآن واجعله لي إمامًا ونورًا وهدى ورحمة", 1150, 38, "#FFFFFF", "CardTaj, system-ui, sans-serif");
+  T("تطبيق أقرب مسجد", 1250, 34, "#D5E8DE");
+  return c;
+}
+$("khdone").addEventListener("click", async e => {
+  if (e.target.closest("[data-kx]")) { $("khdone").hidden = true; showChrome(); return; }
+  if (e.target.closest("[data-kn]")) { $("khdone").hidden = true; $("list").hidden = true; go(1, true); return; }
+  if (e.target.closest("[data-ksh]") && kdLast) { toast("⏳ جاري تجهيز الصورة..."); try { await sendImg(await khCard(kdLast), "الحمد لله، ختمت القرآن\n📖 من مصحف «أقرب مسجد»\nhttps://masjid.gomshoa.com/quran/", "khatma.png"); } catch(_){ toast("تعذر تجهيز الصورة"); } }
+});
+$("bWird").onclick = () => { khView = "main"; $("opts").hidden = true; $("wird").hidden = false; $("wdBody").innerHTML = '<div class="empty">⏳</div>'; wirdDraw(); };
+const khTop = () => { $("wird").querySelector(".card").scrollTop = 0; };
 $("wdBody").addEventListener("click", e => {
+  const q = s => e.target.closest("[data-" + s + "]"); let b;
+  if (b = q("look")) { khLook = b.dataset.look; store.set("qkhv", khLook); wirdDraw(); return; }
+  if (b = q("kv")) { khView = b.dataset.kv; planN = 0; wirdDraw(); khTop(); return; }
+  if (b = q("juz")) { const j = juzRead()[+b.dataset.juz]; $("wird").hidden = true; $("list").hidden = true; go(j.f || j.p[0], true); return; }
+  if (b = q("pn")) { planN = Math.min(10, Math.max(1, planN + +b.dataset.pn)); planDraw(); return; }
+  if (b = q("pk")) { planK = b.dataset.pk; planDraw(); return; }
+  if (b = q("pj")) { paperJuz(+b.dataset.pj); return; }
+  if (q("ps")) {
+    const c = planCalc(), now = c.now;
+    store.set("qplan", JSON.stringify({n: planN, k: planK, on: now ? 1 : 0, done0: c.done0, t: c.t}));
+    if (now && c.day) { wirdGoal = c.day; store.set("qwg", String(wirdGoal)); }
+    toast(now ? "بدأت الخطة، أعانك الله" : "حُفظت الخطة، وتبدأ أول رمضان"); khView = "main"; wirdDraw(); khTop(); return;
+  }
+  if (q("px")) { store.set("qplan", "null"); toast("أُوقفت الخطة"); khView = "main"; wirdDraw(); khTop(); return; }
+  if (q("kall")) {
+    ask("تأكيد: أتممت ختمة كاملة من مصحف ورقي؟\n\nنضيفها إلى عدد ختماتك، وختمتك الحالية في التطبيق تبقى كما هي.", [["نعم، أضفها", "gold", () => {
+      store.set("qkhn", String(khCount() + 1)); nativeSync(); khView = "main"; wirdDraw(); khTop();
+      ask("أُضيفت الختمة. عدد ختماتك: " + AR(khCount()), [["تمام", "gold", null], ["تراجع", "", () => { store.set("qkhn", String(Math.max(0, khCount() - 1))); nativeSync(); wirdDraw(); }]]);
+    }], ["رجوع", "", null]]); return;
+  }
   const g = e.target.closest("[data-g]");
   if (g) { wirdGoal = +g.dataset.g; store.set("qwg", String(wirdGoal)); wirdDraw(); return; }
   if (e.target.closest("[data-wr]")) {
@@ -3110,7 +3423,7 @@ $("wdBody").addEventListener("click", e => {
 });
 $("wdBody").addEventListener("change", e => { if (e.target.id === "wrT") { store.set("qwrt", e.target.value || "20:00"); wrdBtn(); if (store.get("qwr", "0") === "1") { wirdNative(); toast("⏰ وقت التنبيه: " + e.target.value); } } });
 document.querySelectorAll(".pw").forEach(w => w.addEventListener("click", e => { if (e.target === w || e.target.closest("[data-x]")) { w.hidden = true; showChrome(); } }));
-memoBtn(); flipBtn(); progDraw(); wrdBtn();
+memoBtn(); flipBtn(); progDraw(); wrdBtn(); planTick();
 if (store.get("qwr", "0") === "1") wirdNative();   // keep the phone's reminder in step
 
 // ================= Downloads: read and listen without internet =================

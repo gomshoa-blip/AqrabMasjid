@@ -1912,9 +1912,57 @@ function ptDay(d){ ptOff = d === 0 ? 0 : Math.max(-366, Math.min(366, ptOff + d)
 const RIYADH_NAME = {ar:"الرياض", en:"Riyadh", ur:"ریاض", id:"Riyadh", bn:"রিয়াদ", tr:"Riyad", fr:"Riyad", it:"Riad", es:"Riad"};
 let cityCache = {}; try { cityCache = JSON.parse(localStorage.getItem("cityCache") || "{}") || {}; } catch(_){}
 const cityKey = (la, lo) => la.toFixed(2) + "," + lo.toFixed(2) + "," + lang;
+// Big cities: always the city name, never the district (26 Dec 2026). The map service sometimes gives the district as the city.
+// [lat, lng, km, names]
+const BIG_CITY = [
+  [24.71, 46.69, 35, RIYADH_NAME],
+  [21.54, 39.17, 30, {ar:"جدة", en:"Jeddah", ur:"جدہ", id:"Jeddah", bn:"জেদ্দা", tr:"Cidde", fr:"Djeddah", it:"Gedda", es:"Yeda"}],
+  [21.42, 39.83, 20, {ar:"مكة المكرمة", en:"Makkah", ur:"مکہ مکرمہ", id:"Makkah", bn:"মক্কা", tr:"Mekke", fr:"La Mecque", it:"La Mecca", es:"La Meca"}],
+  [24.47, 39.61, 20, {ar:"المدينة المنورة", en:"Madinah", ur:"مدینہ منورہ", id:"Madinah", bn:"মদিনা", tr:"Medine", fr:"Médine", it:"Medina", es:"Medina"}],
+  // Other Saudi cities (Latin-letter languages use the English name)
+  [26.42, 50.09, 15, {ar:"الدمام", en:"Dammam", ur:"دمام", bn:"দাম্মাম"}],
+  [26.28, 50.20, 9, {ar:"الخبر", en:"Khobar", ur:"الخبر", bn:"আল খোবার"}],
+  [26.29, 50.12, 6, {ar:"الظهران", en:"Dhahran", ur:"ظہران", bn:"ধাহরান"}],
+  [26.56, 50.00, 9, {ar:"القطيف", en:"Qatif", ur:"قطیف", bn:"কাতিফ"}],
+  [25.38, 49.59, 18, {ar:"الأحساء", en:"Al-Ahsa", ur:"الاحساء", bn:"আল আহসা"}],
+  [27.00, 49.62, 14, {ar:"الجبيل", en:"Jubail", ur:"جبیل", bn:"জুবাইল"}],
+  [28.43, 45.97, 14, {ar:"حفر الباطن", en:"Hafar Al-Batin", ur:"حفر الباطن", bn:"হাফর আল বাতিন"}],
+  [28.42, 48.50, 10, {ar:"الخفجي", en:"Khafji", ur:"خفجی", bn:"খাফজি"}],
+  [21.28, 40.42, 18, {ar:"الطائف", en:"Taif", ur:"طائف", bn:"তায়েফ"}],
+  [22.80, 39.03, 10, {ar:"رابغ", en:"Rabigh", ur:"رابغ", bn:"রাবিগ"}],
+  [19.13, 41.08, 10, {ar:"القنفذة", en:"Al Qunfudhah", ur:"القنفذہ", bn:"আল কুনফুদাহ"}],
+  [24.05, 38.10, 20, {ar:"ينبع", en:"Yanbu", ur:"ینبع", bn:"ইয়ানবু"}],
+  [26.62, 37.92, 12, {ar:"العلا", en:"AlUla", ur:"العلا", bn:"আল উলা"}],
+  [18.22, 42.51, 9, {ar:"أبها", en:"Abha", ur:"ابہا", bn:"আবহা"}],
+  [18.31, 42.73, 12, {ar:"خميس مشيط", en:"Khamis Mushait", ur:"خمیس مشیط", bn:"খামিস মুশাইত"}],
+  [20.00, 42.60, 12, {ar:"بيشة", en:"Bisha", ur:"بیشہ", bn:"বিশা"}],
+  [16.89, 42.56, 10, {ar:"جازان", en:"Jazan", ur:"جازان", bn:"জাজান"}],
+  [17.54, 44.22, 15, {ar:"نجران", en:"Najran", ur:"نجران", bn:"নাজরান"}],
+  [17.47, 47.10, 10, {ar:"شرورة", en:"Sharurah", ur:"شرورہ", bn:"শারুরাহ"}],
+  [20.01, 41.47, 8, {ar:"الباحة", en:"Al Baha", ur:"الباحہ", bn:"আল বাহা"}],
+  [28.39, 36.57, 15, {ar:"تبوك", en:"Tabuk", ur:"تبوک", bn:"তাবুক"}],
+  [27.52, 41.70, 15, {ar:"حائل", en:"Hail", ur:"حائل", bn:"হাইল"}],
+  [26.35, 43.97, 13, {ar:"بريدة", en:"Buraydah", ur:"بریدہ", bn:"বুরাইদাহ"}],
+  [26.09, 43.99, 9, {ar:"عنيزة", en:"Unaizah", ur:"عنیزہ", bn:"উনাইজাহ"}],
+  [30.97, 41.02, 12, {ar:"عرعر", en:"Arar", ur:"عرعر", bn:"আরার"}],
+  [29.63, 43.50, 10, {ar:"رفحاء", en:"Rafha", ur:"رفحاء", bn:"রাফহা"}],
+  [29.97, 40.20, 12, {ar:"سكاكا", en:"Sakaka", ur:"سکاکا", bn:"সাকাকা"}],
+  [31.33, 37.35, 10, {ar:"القريات", en:"Al Qurayyat", ur:"القریات", bn:"কুরাইয়াত"}],
+  [24.15, 47.31, 14, {ar:"الخرج", en:"Al Kharj", ur:"الخرج", bn:"আল খারজ"}],
+  [24.50, 44.39, 10, {ar:"الدوادمي", en:"Dawadmi", ur:"دوادمی", bn:"দাওয়াদমি"}],
+  [25.90, 45.35, 10, {ar:"المجمعة", en:"Al Majmaah", ur:"المجمعہ", bn:"আল মাজমাআহ"}],
+  [26.30, 44.80, 10, {ar:"الزلفي", en:"Zulfi", ur:"زلفی", bn:"জুলফি"}],
+  [20.46, 44.78, 15, {ar:"وادي الدواسر", en:"Wadi ad-Dawasir", ur:"وادی الدواسر", bn:"ওয়াদি আদ দাওয়াসির"}]];
+function bigCity(la, lo){
+  // Neighbour cities (Dammam, Khobar, Dhahran): the one we are deepest inside
+  let c = null, bd = 1;
+  BIG_CITY.forEach(x => { const d = Math.hypot((la - x[0]) * 111, (lo - x[1]) * 111 * Math.cos(x[0] * Math.PI / 180)) / x[2]; if (d <= bd) { bd = d; c = x; } });
+  return c ? c[3][lang] || c[3].en : "";
+}
 function cityName(la, lo, labelKey){
   if (labelKey !== "byLoc") return RIYADH_NAME[lang] || "Riyadh";
-  const k = cityKey(la, lo);
+  const k = cityKey(la, lo), big = bigCity(la, lo);
+  if (big) { if (!ccCache[ccKey(la, lo)] && !cityFail[k]) lookupCity(la, lo, k); return big; }
   if (cityCache[k]) { if (!ccCache[ccKey(la, lo)] && !cityFail[k]) lookupCity(la, lo, k); return cityCache[k]; }
   lookupCity(la, lo, k);
   return "";
@@ -3760,7 +3808,7 @@ function topDate(cal, o){
 }
 // City only (no district)
 function topCity(){
-  const m = manualLoc(); if (m && m.name) return m.name.split(/[،,]/)[0].trim();
+  const m = manualLoc(); if (m && m.name) return bigCity(+m.lat, +m.lng) || m.name.split(/[،,]/)[0].trim();
   const n = ptArgs ? cityName(...ptArgs) : ""; return n ? n.split(/[،,]/).pop().trim() : "";
 }
 let topKey = "";
