@@ -1385,6 +1385,22 @@ class MainActivity : Activity() {
         openUrl(Config.WHATSAPP_URL + "?text=" + Uri.encode(text))
     }
 
+    /** The QR card (PDF, kept inside the app) in the share sheet: print, WhatsApp, Drive. No browser page. */
+    private fun shareQrCard() {
+        try {
+            val f = java.io.File(java.io.File(cacheDir, "share").apply { mkdirs() }, "aqrab-masjid-qr-card.pdf")
+            resources.openRawResource(R.raw.qr_card).use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+            val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", f)
+            val send = Intent(Intent.ACTION_SEND).setType("application/pdf")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            send.clipData = android.content.ClipData.newRawUri("", uri)
+            startActivity(Intent.createChooser(send, L.t("مشاركة", "Share")))
+        } catch (_: Exception) {
+            openUrl(Config.SITE_URL + "/print/aqrab-masjid-qr-card.pdf")
+        }
+    }
+
     /** QR code of the app, with a short text about it, to print or share. */
     private fun qrDialog() {
         val about = L.t("تطبيق مجاني يذكرك بالصلاة ويدلك على أقرب مسجد وأنت تسوق. شاركه والدال على الخير كفاعله",
@@ -1408,7 +1424,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(L.t("🔳 رمز QR للطباعة", "🔳 QR code to print"))
             .setView(box)
-            .setPositiveButton(L.t("🖨️ ملف للطباعة", "🖨️ File to print")) { _, _ -> openUrl(Config.SITE_URL + "/print/aqrab-masjid-qr-card.pdf") }
+            .setPositiveButton(L.t("🖨️ ملف للطباعة", "🖨️ File to print")) { _, _ -> shareQrCard() }
             .setNeutralButton(L.t("📤 شارك", "📤 Share")) { _, _ -> share() }
             .setNegativeButton(L.t("إغلاق", "Close"), null)
             .show()

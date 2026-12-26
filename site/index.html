@@ -111,7 +111,7 @@
   .iqrow select{width:auto;min-width:120px}
   .locbtn{background:var(--soft);color:var(--green);border:2px dashed var(--green2);font-size:1rem;padding:12px}
   .locbtn.done{border-style:solid}
-  #qrModal.shr .big[download]::after{content:" 📤"}
+  #qrModal .shr::after{content:" 📤"}
   .qrimg{display:block;width:min(280px,80%);margin:4px auto 12px;border-radius:12px;border:1px solid var(--line)}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;z-index:1000}
   .toast[hidden]{display:none}
@@ -3206,14 +3206,15 @@ $("islamSend").addEventListener("click", async () => {
 });
 $("qrClose").addEventListener("click", () => $("qrModal").hidden = true);
 // iPhone: a file link opens a bare viewer with no share button (and no way back in the app),
-// so the two QR files go straight to the share sheet (print, save, WhatsApp)
-if (isIOS) {
+// so the two QR files go straight to the share sheet (print, save, WhatsApp).
+// Android: the PDF only; the poster still downloads (its share sheet may have no «save»)
+if (isIOS || /Android/i.test(ua)) {
   const files = {}, img = window.webkit && webkit.messageHandlers && webkit.messageHandlers.shareimg;
   const getQr = a => files[a.id] || (files[a.id] = fetch(a.href).then(r => { if (!r.ok) throw 0; return r.blob(); })
     .then(b => new File([b], a.download, {type: a.id === "qrPdf" ? "application/pdf" : "image/png"})).catch(e => { delete files[a.id]; throw e; }));
   const png = async () => { const f = await getQr($("qrDl")); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); }); };
-  const links = [$("qrDl"), $("qrPdf")], ready = () => links.forEach(a => getQr(a).catch(() => {}));
-  $("qrModal").classList.add("shr");
+  const links = isIOS ? [$("qrDl"), $("qrPdf")] : [$("qrPdf")], ready = () => links.forEach(a => getQr(a).catch(() => {}));
+  links.forEach(a => a.classList.add("shr"));
   $("qrBtn").addEventListener("click", ready);   // files ready before the tap: the share sheet must open at once
   if (location.hash === "#qr") ready();
   links.forEach(a => a.addEventListener("click", async e => {
@@ -3225,6 +3226,7 @@ if (isIOS) {
         catch(err) { if (err && (err.name === "AbortError" || err.name === "InvalidStateError")) return; }
       }
       if (img) { img.postMessage({img: await png(), text: ""}); return; }   // app without web share: the poster picture
+      if (!isIOS) { const d = document.createElement("a"); d.href = a.href; d.download = a.download; document.body.appendChild(d); d.click(); d.remove(); return; }
       if (!IOS_APP) { location.href = a.href; return; }
     } catch(_) {}
     toast(L().fErr || "⚠️");
