@@ -22,7 +22,7 @@ import android.widget.TextView
 object Tour {
     class Texts(val steps: List<Pair<String, String>>, val btn: List<String>)
     /** One step: the view to light up (null = message in the middle), whether «كل الخدمات» must be open, and which text
-     *  (-1 = language + Qibla together: they are in settings). */
+     *  (-1 = language + Qibla together: they are in settings; -2 = the welcome card). */
     class Step(val view: () -> View?, val open: Boolean, val text: Int)
 
     private val T: Map<String, Texts> = mapOf(
@@ -41,6 +41,24 @@ object Tour {
         "ms" to Texts(listOf("Bahasa" to "tukar bahasa aplikasi di sini.", "Kiblat" to "cari arah kiblat.", "Kad solat" to "solat seterusnya dan baki masa ke azan dan iqamah.", "Masjid terdekat" to "ketik untuk melihat masjid berhampiran.", "Radio" to "ketik untuk memainkan. Tekan lama untuk tambah ke kegemaran.", "Semua perkhidmatan" to "buka perkhidmatan lain di sini.", "Al-Baqiyat As-Salihat" to "pembilang zikir, dengan sentuhan atau suara.", "Al-Quran" to "mushaf dan wirid harian.", "Waktu solat dan peringatan" to "tetapkan peringatan setiap solat.", "Hidupkan atau matikan peringatan" to "buka bahagian ini, kemudian peringatan solat, dan hidupkan peringatan. Setiap solat ada 4 peringatan: sebelum azan, ketika azan, selepas azan, ketika iqamah. Hidupkan atau matikan setiap satu dengan butang di sebelahnya.", "Hubungi kami" to "hantar nota atau tambah masjid.", "Selamat datang" to "benarkan lokasi dan pemberitahuan untuk waktu tepat dan peringatan azan."), listOf("Seterusnya", "Langkau", "Mula", "Panduan aplikasi")),
         "ha" to Texts(listOf("Harshe" to "canza harshen manhaja a nan.", "Alƙibla" to "nemo hanyar Alƙibla.", "Katin salla" to "salla mai zuwa da lokacin da ya rage zuwa kiran salla da iƙama.", "Masallaci mafi kusa" to "taɓa don ganin masallatai kusa da kai.", "Rediyo" to "taɓa don kunnawa. Danna ka riƙe don ƙara cikin waɗanda aka fi so.", "Duk ayyuka" to "buɗe sauran ayyuka a nan.", "Al-Baqiyat As-Salihat" to "ma'aunin zikiri, da taɓawa ko da murya.", "Alƙur'ani Mai Girma" to "mushafi da wirdi na kullum.", "Lokutan salla da faɗakarwa" to "saita faɗakarwa ga kowace salla.", "Kunna ko kashe faɗakarwa" to "buɗe wannan sashe, sannan faɗakarwar salla, ka kunna faɗakarwa. Kowace salla tana da faɗakarwa 4: kafin kiran salla, lokacin kiran salla, bayan kiran salla, lokacin iƙama. Kunna ko kashe kowace da maɓallin da ke gefenta.", "Tuntuɓe mu" to "aika saƙo ko ƙara masallaci.", "Barka da zuwa" to "ba da izinin wuri da sanarwa don lokuta daidai da faɗakarwar kiran salla."), listOf("Na gaba", "Tsallake", "Fara", "Jagorar manhaja")),
         "fil" to Texts(listOf("Wika" to "palitan dito ang wika ng app.", "Qibla" to "alamin ang direksyon ng Qibla.", "Prayer card" to "susunod na dasal at natitirang oras bago ang adhan at iqama.", "Pinakamalapit na masjid" to "i-tap para makita ang mga masjid na malapit sa iyo.", "Radyo" to "i-tap para tumugtog. Pindutin nang matagal para idagdag sa paborito.", "Lahat ng serbisyo" to "buksan dito ang iba pang serbisyo.", "Al-Baqiyat As-Salihat" to "bilangan ng dhikr, sa pagpindot o sa boses.", "Banal na Quran" to "ang mushaf at ang araw-araw na wird.", "Oras ng dasal at alerto" to "itakda ang alerto ng bawat dasal.", "I-on o i-off ang mga alerto" to "buksan ang seksyong ito, pagkatapos ang mga alerto sa dasal, at i-on ang mga alerto. May 4 na alerto ang bawat dasal: bago ang adhan, sa adhan, pagkatapos ng adhan, sa iqama. I-on o i-off ang bawat isa gamit ang switch sa tabi nito.", "Makipag-ugnayan" to "magpadala ng mensahe o magdagdag ng masjid.", "Maligayang pagdating" to "payagan ang lokasyon at notipikasyon para sa eksaktong oras at alerto ng adhan."), listOf("Susunod", "Laktawan", "Simulan", "Gabay sa app"))
+    )
+    /** Welcome card, before the guide: the app is a waqf (text -2, no number). */
+    private val WEL: Map<String, Pair<String, String>> = mapOf(
+        "ar" to ("أهلًا بك" to "هذا التطبيق وقف عنّا وعنك وعن كل من شارك في نشره. لا تنسونا ووالدينا من دعائكم."),
+        "en" to ("Welcome" to "This app is a waqf (ongoing charity) on behalf of us, you, and everyone who helps share it. Please remember us and our parents in your duas."),
+        "ur" to ("خوش آمدید" to "یہ ایپ ہماری، آپ کی اور اسے پھیلانے میں حصہ لینے والے ہر شخص کی طرف سے وقف ہے۔ ہمیں اور ہمارے والدین کو اپنی دعاؤں میں یاد رکھیں۔"),
+        "id" to ("Selamat datang" to "Aplikasi ini adalah wakaf atas nama kami, Anda, dan semua yang ikut menyebarkannya. Jangan lupakan kami dan orang tua kami dalam doa Anda."),
+        "bn" to ("স্বাগতম" to "এই অ্যাপটি আমাদের, আপনার এবং এটি প্রচারে অংশ নেওয়া সবার পক্ষ থেকে ওয়াকফ। আপনার দোয়ায় আমাদের ও আমাদের বাবা-মাকে মনে রাখবেন।"),
+        "tr" to ("Hoş geldiniz" to "Bu uygulama bizim, sizin ve yayılmasına katkıda bulunan herkes adına bir vakıftır. Bizi ve anne babamızı dualarınızda unutmayın."),
+        "fr" to ("Bienvenue" to "Cette application est un waqf (aumône continue) en notre nom, au vôtre et au nom de tous ceux qui la partagent. Ne nous oubliez pas, ainsi que nos parents, dans vos invocations."),
+        "it" to ("Benvenuto" to "Questa app è un waqf (carità continua) a nome nostro, tuo e di tutti coloro che la condividono. Ricorda noi e i nostri genitori nelle tue preghiere."),
+        "es" to ("Te damos la bienvenida" to "Esta app es un waqf (caridad continua) en nuestro nombre, en el tuyo y en el de todos los que la comparten. Recuérdanos a nosotros y a nuestros padres en tus súplicas."),
+        "ru" to ("Добро пожаловать" to "Это приложение — вакф (непрерывная милостыня) от нас, от вас и от всех, кто помогает его распространять. Не забывайте нас и наших родителей в своих дуа."),
+        "sw" to ("Karibu" to "Programu hii ni waqfu kwa niaba yetu, yako na ya kila aliyeshiriki kuisambaza. Msitusahau sisi na wazazi wetu katika dua zenu."),
+        "fa" to ("خوش آمدید" to "این برنامه وقفی است از طرف ما، شما و همهٔ کسانی که در نشر آن سهیم‌اند. ما و پدر و مادرمان را از دعای خود فراموش نکنید."),
+        "ms" to ("Selamat datang" to "Aplikasi ini ialah wakaf bagi pihak kami, anda dan semua yang turut menyebarkannya. Jangan lupakan kami dan ibu bapa kami dalam doa anda."),
+        "ha" to ("Barka da zuwa" to "Wannan manhaja waƙafi ce a madadinmu, da kai, da duk wanda ya taimaka wajen yaɗa ta. Kada ku manta da mu da iyayenmu a cikin addu'o'inku."),
+        "fil" to ("Maligayang pagdating" to "Ang app na ito ay waqf (patuloy na kawanggawa) sa ngalan namin, ninyo, at ng lahat ng tumutulong na ipamahagi ito. Isama ninyo kami at ang aming mga magulang sa inyong mga dua."),
     )
     fun tx(): Texts = T[L.lang] ?: T.getValue("en")
     fun replayLabel(): String = tx().btn[3]
@@ -102,12 +120,13 @@ object Tour {
                 if (v != null && (v.visibility != View.VISIBLE || !v.isShown)) { if (k < steps.size - 1) show(k + 1) else end(true); return@post }
                 target = v
                 val t = tx()
-                if (s.text < 0) { title.text = t.steps[0].first + " · " + t.steps[1].first; body.text = t.steps[0].second + " " + t.steps[1].second }
+                if (s.text == -2) { val w = WEL[L.lang] ?: WEL.getValue("en"); title.text = w.first; body.text = w.second }
+                else if (s.text < 0) { title.text = t.steps[0].first + " · " + t.steps[1].first; body.text = t.steps[0].second + " " + t.steps[1].second }
                 else { title.text = t.steps[s.text].first; body.text = t.steps[s.text].second }
                 val last = k == steps.size - 1
                 next.text = if (last) t.btn[2] else t.btn[0]
                 skip.text = t.btn[1]; skip.visibility = if (last) View.INVISIBLE else View.VISIBLE
-                num.text = "${k + 1} / ${steps.size}"
+                num.text = if (k == 0) "" else "$k / ${steps.size - 1}"
                 if (v != null) box.post {
                     val r = IntArray(2); v.getLocationInWindow(r); val me = IntArray(2); getLocationInWindow(me)
                     val y = r[1] - me[1]
