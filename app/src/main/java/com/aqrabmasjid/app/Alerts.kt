@@ -198,6 +198,16 @@ object Alerts {
         return v
     }
 
+    /** Closed alert after the adhan: the iqama countdown on one side, the dua for entering the mosque under the title. */
+    private fun duaRow(c: Context, head: String, iqama: Long) =
+        android.widget.RemoteViews(c.packageName, R.layout.notif_countdown_row).also { v ->
+            v.setTextViewText(R.id.nPrayer, head)
+            v.setTextViewText(R.id.nSub, "«اللهم افتح لي أبواب رحمتك»")
+            v.setTextColor(R.id.nChrono, android.graphics.Color.parseColor("#E53935"))
+            v.setChronometer(R.id.nChrono, android.os.SystemClock.elapsedRealtime() + (iqama - System.currentTimeMillis()), null, true)
+            v.setChronometerCountDown(R.id.nChrono, true)
+        }
+
     /** Countdown to adhan: prayer and its time, «متبقي على الأذان», and the big countdown beside them. Open ([iqama] given): bigger, with the iqama time. */
     private fun preRow(c: Context, prayer: Prayer, adhan: Long, iqama: Long? = null): android.widget.RemoteViews {
         val v = android.widget.RemoteViews(c.packageName, R.layout.notif_countdown_row)
@@ -325,6 +335,7 @@ object Alerts {
                 val after = it.adhan + Prefs.alMin(app, Prefs.Sec.AFTER, p) * MIN
                 if (Prefs.alOn(app, Prefs.Sec.AFTER, p) && after > it.adhan && after < it.iqama - MIN) evs += Ev(after, "after", it)
                 if (Prefs.alOn(app, Prefs.Sec.IQAMA, p) && it.iqama > it.adhan) evs += Ev(it.iqama, "iqama", it)
+                if (Prefs.alOn(app, Prefs.Sec.OUT, p)) evs += Ev(it.iqama + Prefs.alMin(app, Prefs.Sec.OUT, p) * MIN, "out", it)
             }
             // Smart watch: silent buzz at adhan (if the adhan alert is off or silent), and N minutes before iqama
             if (Prefs.watchOn(app)) {
@@ -333,7 +344,7 @@ object Alerts {
                 val near = it.iqama - Prefs.watchNearMin(app) * MIN
                 // Skip if another alert of this prayer already buzzes within a minute of it
                 if (Prefs.watchNear(app) && !isJumuah(it) && near > it.adhan + MIN &&
-                    evs.none { e -> e.type != "pre" && kotlin.math.abs(e.at - near) < MIN })
+                    evs.none { e -> e.type != "pre" && e.type != "out" && kotlin.math.abs(e.at - near) < MIN })
                     evs += Ev(near, "watch_near", it)
             }
             // Suhoor alert before Fajr (all year, time chosen by the user)
@@ -435,6 +446,27 @@ object Alerts {
         try { NotificationManagerCompat.from(c).notify(322, n) } catch (_: SecurityException) {}
     }
 
+    /** After prayer: dua for leaving the mosque. */
+    private fun showOut(c: Context, t: Tone) {
+        val text = L.t("«اللهم إني أسألك من فضلك»", "«اللهم إني أسألك من فضلك»\nO Allah, I ask You of Your bounty")
+        val open = PendingIntent.getActivity(c, 208, Intent(c, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(c, channelFor(c, false, t))
+            .setSmallIcon(R.drawable.ic_stat_mosque).setColor(0xFF0B3D2E.toInt())
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentTitle(brand(L.t("دعاء الخروج من المسجد", "Dua when leaving the mosque")))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
+            .setTimeoutAfter(20 * MIN)
+            .build()
+        try { NotificationManagerCompat.from(c).notify(323, n) } catch (_: SecurityException) {}
+    }
+
     /** Ramadan: time for suhoor, Fajr adhan at … */
     private fun showSuhoor(c: Context, fajr: Long) {
         val title = L.t("🌙 السحور: أذان الفجر ${PrayerCalc.fmtTime(fajr)}", "🌙 Suhoor: Fajr adhan at ${PrayerCalc.fmtTime(fajr)}")
@@ -459,7 +491,7 @@ object Alerts {
 
     fun show(c: Context, type0: String, prayer: Prayer, adhan: Long, iqama: Long) {
         // Sound chosen for this prayer and this part of the alerts page
-        val sec = when (type0) { "pre" -> Prefs.Sec.PRE; "adhan" -> Prefs.Sec.ADHAN; "after" -> Prefs.Sec.AFTER; else -> Prefs.Sec.IQAMA }
+        val sec = when (type0) { "pre" -> Prefs.Sec.PRE; "adhan" -> Prefs.Sec.ADHAN; "after" -> Prefs.Sec.AFTER; "out" -> Prefs.Sec.OUT; else -> Prefs.Sec.IQAMA }
         val t = Prefs.alTone(c, sec, prayer) ?: tone(c)
         val type = if (type0 == "after") "iqama" else type0
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -471,6 +503,7 @@ object Alerts {
         if (type0 == "count") { showPre(c, prayer, adhan, iqama, sound = false); return }
         if (type == "pre") { showPre(c, prayer, adhan, iqama, t = t); return }
         if (type == "kahf" || type == "early") { showFriday(c, type, adhan); return }
+        if (type == "out") { showOut(c, t); return }
         if (type == "suhoor") { showSuhoor(c, adhan); return }
         if (type == "watch_adhan" || type == "watch_near") { showWatch(c, type == "watch_near", prayer, adhan, iqama); return }
 
@@ -481,9 +514,9 @@ object Alerts {
         // Phone alert: a short reminder for this prayer + iqama time
         // Ramadan Maghrib: iftar dua first
         val iftar = type == "adhan" && prayer == Prayer.MAGHRIB && PrayerCalc.isRamadan(adhan)
-        // The nice reminder for this prayer comes in the alert after the adhan (7 min later), not at the adhan
+        // The alert after the adhan (7 min later) carries the dua for entering the mosque (25 Dec 2026)
         val phoneText = when {
-            type0 == "after" -> PrayerReminders.next(c, prayer) + L.t("\nالإقامة ${PrayerCalc.fmtTime(iqama)}", "\nIqama ${PrayerCalc.fmtTime(iqama)}")
+            type0 == "after" -> L.t("دعاء دخول المسجد: «اللهم افتح لي أبواب رحمتك»", "Entering the mosque: «اللهم افتح لي أبواب رحمتك»")
             iftar -> L.t("🌙 دعاء الإفطار: «ذهب الظمأ، وابتلّت العروق، وثبت الأجر إن شاء الله» رواه أبو داود",
                 "🌙 Iftar dua: “The thirst is gone, the veins are moist, and the reward is sure, if Allah wills” (Abu Dawud)") +
                 L.t("\nالإقامة ${PrayerCalc.fmtTime(iqama)}", "\nIqama ${PrayerCalc.fmtTime(iqama)}")
@@ -546,10 +579,10 @@ object Alerts {
 
         // Live countdown to iqama (the clock in the alert counts down by itself).
         if (countdown) {
-            // After adhan: only «تبقى على إقامة صلاة الفجر» and a red mm:ss counter, no other text
+            // «تبقى على إقامة صلاة الفجر» and a red mm:ss counter; the alert after the adhan also has the dua under it
             val head = L.t("تبقى على إقامة صلاة ${pn(prayer, adhan)}", "${pn(prayer, adhan)} iqama in")
             nb.setShowWhen(false)
-                .setContentTitle(brand(head)).setContentText(null).setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setContentTitle(brand(head)).setContentText(if (type0 == "after") phoneText else null).setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .also {
                     fun view(small: Boolean) = countdownViews(c, prayer, adhan, iqama, "", "", head, small).also { v ->
                         v.setViewVisibility(R.id.nSub, android.view.View.GONE)
@@ -557,8 +590,16 @@ object Alerts {
                         v.setChronometer(R.id.nChrono, android.os.SystemClock.elapsedRealtime() + (iqama - now), L.t("%s دقيقة", "%s min"), true)
                         v.setChronometerCountDown(R.id.nChrono, true)
                     }
-                    it.setCustomContentView(view(true))
-                    it.setCustomBigContentView(view(false))
+                    if (type0 == "after") {
+                        it.setCustomContentView(duaRow(c, L.t("إقامة ${pn(prayer, adhan)} بعد", "${pn(prayer, adhan)} iqama in"), iqama))
+                        it.setCustomBigContentView(view(false).also { v ->
+                            v.setViewVisibility(R.id.nSub, android.view.View.VISIBLE)
+                            v.setInt(R.id.nSub, "setMaxLines", 2)
+                            v.setTextViewText(R.id.nSub, phoneText) })
+                    } else {
+                        it.setCustomContentView(view(true))
+                        it.setCustomBigContentView(view(false))
+                    }
                 }
                 // Remove the alert a few minutes after iqama
                 .setTimeoutAfter(iqama - now + 5 * MIN)
