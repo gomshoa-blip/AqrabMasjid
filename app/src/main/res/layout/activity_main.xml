@@ -96,6 +96,7 @@
                 </LinearLayout>
 
                 <ImageView
+                    android:id="@+id/imgTopPin"
                     android:layout_width="34dp"
                     android:layout_height="42dp"
                     android:layout_marginStart="6dp"
