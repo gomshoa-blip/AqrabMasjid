@@ -432,7 +432,8 @@
   #tjw .lg{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font:700 16px system-ui,sans-serif;color:var(--ink)}#tjw .lg:last-child{border-bottom:0}#tjw .lg i{flex:none;width:26px;height:26px;border-radius:8px}
   /* 26 Dec 2026: 6 buttons; the bar slides right and left. The last one in view is cut on purpose, and an arrow shows there is more */
   #nav{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}#nav::-webkit-scrollbar{display:none}
-  #nav button{flex:1 0 calc(100%/4.9)}
+  #nav{gap:0;scroll-snap-type:x mandatory;scroll-padding:0 calc(env(safe-area-inset-right) + 6px) 0 calc(env(safe-area-inset-left) + 6px)}
+  #nav button{flex:0 0 25%;scroll-snap-align:start}   /* 4 buttons show, slide for the rest */
   @media(min-width:620px){#nav button{flex:1 0 0}}
   #navm{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);height:71px;z-index:3;pointer-events:none;transition:transform .25s ease,opacity .25s ease}
   body.calm #navm,body.mic #navm{transform:translateY(110%);opacity:0}
@@ -443,7 +444,7 @@
   #navm .r{right:0;justify-content:flex-end;background:linear-gradient(270deg,var(--panel) 45%,transparent)}
   #navm.ml .l,#navm.mr .r{opacity:1}
   #nav #bHide.on .sl{display:none}   /* hide / show the ayahs */
-  @media(max-width:350px){#nav{gap:2px;padding-left:3px;padding-right:3px}#nav button small{font-size:11.5px}}
+  @media(max-width:350px){#nav{padding-left:3px;padding-right:3px}#nav button small{font-size:11.5px}}
   /* "المزيد" window: clean cards */
   #opts .card{padding:12px 12px 16px;background:var(--panel)}
   #opts .mhd{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px}
