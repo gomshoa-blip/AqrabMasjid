@@ -3343,6 +3343,7 @@ class MainActivity : Activity() {
     private fun startTour() {
         fun head(ar: String, en: String): View? = accCards.firstOrNull { it.title == L.t(ar, en) }?.head
         val steps = listOf(
+            Tour.Step({ null }, false, -2),
             Tour.Step({ findViewById(R.id.hero) }, false, 2),
             Tour.Step({ findViewById(R.id.btnGo) }, false, 3),
             Tour.Step({ findViewById(R.id.radioBar) }, false, 4),
