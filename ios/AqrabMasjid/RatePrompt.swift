@@ -19,10 +19,20 @@ enum RatePrompt {
             d.set(d.integer(forKey: "rate_days") + 1, forKey: "rate_days")
         }
         wait?.cancel()
-        guard due else { return }
+        let upd = UpdatePrompt.due
+        guard upd || due else { return }
         // Give the user time to see the prayer time first
         wait = Task {
-            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            // One message at a time: «يوجد تحديث جديد» first; with no update, the rating as before
+            if upd {
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                guard !Task.isCancelled, !nearPrayer, !carOn, isCalm() else { return }
+                let new = await UpdatePrompt.hasNew()
+                guard !Task.isCancelled, isCalm(), let scene = activeScene else { return }
+                if new { UpdatePrompt.show(in: scene); return }
+                guard due else { return }
+            }
+            try? await Task.sleep(nanoseconds: upd ? 10_000_000_000 : 15_000_000_000)
             guard !Task.isCancelled, due, !nearPrayer, !carOn, isCalm(), let scene = activeScene else { return }
             d.set(Date().timeIntervalSince1970, forKey: "rate_last")
             AppStore.requestReview(in: scene)

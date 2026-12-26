@@ -102,6 +102,8 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.2")
     // Google Play's own rating window
     implementation("com.google.android.play:review:2.0.2")
+    // Asks Google Play if a newer version is out (UpdateAsk)
+    implementation("com.google.android.play:app-update:2.1.0")
     // Prayer times (Umm Al-Qura and other methods)
     implementation("com.batoulapps.adhan:adhan:1.2.1")
 }
