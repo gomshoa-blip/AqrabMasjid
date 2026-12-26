@@ -430,7 +430,7 @@
   #tjh .r i{flex:none;width:22px;height:22px;border-radius:7px}#tjh .r p{margin:5px 32px 0 0;font:500 15px/1.7 system-ui,sans-serif;color:var(--ink)}#tjh .r em{font-style:normal;color:var(--green);font-weight:800}
   #tjh .w{font:500 19px "Amiri Quran","KFGQPC Uthmanic Script HAFS",serif;color:var(--green)}#tjh .tsrc{margin-top:10px;font:500 12.5px/1.6 system-ui,sans-serif;opacity:.75}
   #tjw .lg{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font:700 16px system-ui,sans-serif;color:var(--ink)}#tjw .lg:last-child{border-bottom:0}#tjw .lg i{flex:none;width:26px;height:26px;border-radius:8px}
-  /* 26 Dec 2026: 5 buttons; hide / show the ayahs is in «المزيد» */
+  /* 26 Dec 2026: 5 buttons; the translation is in «المزيد» */
   #nav{gap:0}   /* 5 fixed buttons, no sliding: a swipe here switches apps on Android */
   #nav #bHide.on .sl{display:none}   /* hide / show the ayahs */
   @media(max-width:350px){#nav{padding-left:3px;padding-right:3px}#nav button small{font-size:11.5px}}
@@ -664,7 +664,7 @@
   </section>
   <section class="mc">
     <div class="mt"><i></i>الإعدادات</div>
-    <button id="bMemo" class="tg"></button>
+    <button id="bTr" class="tg" aria-pressed="false"></button>
     <button id="bFlip" class="tg"></button>
     <button id="bTopic" class="tg"></button>
     <button id="bAwake" class="tg"></button>
@@ -681,7 +681,7 @@
     <button id="bDl" class="tg">⬇️ التحميلات: القراءة والاستماع بدون إنترنت</button>
   </section>
 
-  <div hidden><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button><button id="bWird"></button><button id="bNotes"></button></div>
+  <div hidden><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button><button id="bWird"></button><button id="bNotes"></button><button id="bMemo"></button></div>
 </div></div>
 <div id="aspill" hidden><button id="asSlow" aria-label="أبطأ">−</button><span id="asLbl"></span><button id="asFast" aria-label="أسرع">+</button><button id="asGo" aria-label="إيقاف"></button></div>
 <div id="micpill" hidden>
@@ -698,9 +698,8 @@
   <button id="bList"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 7h9M8 12h9M8 17h9"/><circle cx="5" cy="7" r=".6"/><circle cx="5" cy="12" r=".6"/><circle cx="5" cy="17" r=".6"/></svg></span><small>الفهرس</small><small id="pno" hidden></small></button>
   <button id="bPlay"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><small>التلاوة</small></button>
   <button id="bMicN" hidden style="display:none"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><small>صحّح تلاوتي</small></button>
-  <button id="bTr" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M11 6c-.8 3.6-3.200 6-6.500 7.500M6 8.500c1 2.200 3 4 5.500 5"/><path d="M12.500 20l4-9.500 4 9.500M13.800 17h5.400"/></svg></span><small id="bTrT">ترجمة</small></button>
   <button id="bMarks"><span class="ni"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/><path d="M12 7.2l1 1.8 2-.3-1.2 1.6 1.2 1.6-2-.3-1 1.8-1-1.8-2 .3 1.2-1.6L9 8.7l2 .3z"/></svg></span><small>فواصل</small></button>
-  <button id="bHide" hidden style="display:none" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="sl" d="M4.5 4.5l15 15"/></svg></span><small id="bHideT">إخفاء الآيات</small></button>
+  <button id="bHide" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="sl" d="M4.5 4.5l15 15"/></svg></span><small id="bHideT">إخفاء الآيات</small></button>
   <button id="bOpts"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><small>المزيد</small></button>
 </div>
 <div id="bind"><div class="spine"></div><div class="lines"></div><div class="edges"></div></div>
@@ -2778,13 +2777,14 @@ function trSize(x){
   showLabel("حجم الخط " + AR(Math.round(x * 100)) + "٪");
 }
 function trBtn(){
-  $("bTrT").textContent = trOn ? "المصحف" : "ترجمة"; $("bTr").classList.toggle("on", trOn); $("bTr").setAttribute("aria-pressed", trOn);
+  $("bTr").textContent = trOn ? "📖 العودة إلى صفحة المصحف" : "🌐 ترجمة الآيات ومعانيها"; $("bTr").setAttribute("aria-pressed", trOn);
 }
 function trPick(){
   clearTimeout(calmT);
   ask("🌐 اختر لغة الترجمة أو التفسير", Object.keys(TRN).map(k => [(k === trK ? "✓ " : "") + TRN[k], k === trK ? "gold" : "", () => { trK = k; store.set("qtrk", k); layout(true); }]));
 }
-$("bTr").onclick = () => {
+$("bTr").onclick = () => {   // in «المزيد»
+  $("opts").hidden = true;
   if (!D) return;
   if (AS.on) asStop();
   const at = trOn ? trTop() : null, first = at && ayahsOn(page)[0] === at.v;
