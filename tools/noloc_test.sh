@@ -9,7 +9,7 @@ adb root; sleep 5; adb shell settings put global hide_error_dialogs 1
 adb shell pm clear $P; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 for g in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm revoke $P android.permission.$g; adb shell pm set-permission-flags $P android.permission.$g user-fixed; done
 adb shell am start -n $P/.MainActivity; sleep 20
-for i in 1 2 3; do dump; grep -q "responding" w.xml || break; adb shell am force-stop com.google.android.apps.nexuslauncher; tap "Close app"; sleep 6; done
+for i in 1 2 3; do dump; grep -q "responding" w.xml || break; adb shell am force-stop com.google.android.apps.nexuslauncher; T=$BAD; tap "Close app"; BAD=$T; sleep 6; done
 tap "العربية"; tap "ابدأ"; sleep 8
 has "استخدم موقع جوالي"; has "مدينة أخرى"; has "اختر مدينتك"
 grep -q "بطاقة الصلاة" w.xml && { echo "FAIL guide covers the location buttons"; BAD=1; }

@@ -645,7 +645,7 @@ class MainActivity : Activity() {
             LocationHelper.saveManual(this, c.lat, c.lng)   // like a place from the map: the phone location replaces it when it works
             renderTimes(); refresh() } } +
             btn(L.t("مدينة أخرى", "Other city"), 15f, Color.TRANSPARENT, gold, gold) { startActivity(MapPickActivity.intent(this)) }
-        for (three in cells.chunked(3)) box.addView(LinearLayout(this).apply {
+        for (three in cells.chunked(3)) box.addView(LinearLayout(this).apply { isBaselineAligned = false
             for (v in three) addView(v, LinearLayout.LayoutParams(0, dp(48), 1f).also { it.setMargins(dp(4), dp(4), dp(4), dp(4)) }) })
         findViewById<android.widget.FrameLayout>(R.id.hero).addView(box, android.widget.FrameLayout.LayoutParams(full, wrap))
         needBox = box
@@ -653,7 +653,16 @@ class MainActivity : Activity() {
     }
 
     /** The card height again: fixed for the prayer card, as tall as needed for the city buttons. */
-    private fun fitCard() = setMode(getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true))
+    private fun fitCard() {
+        settling = needBox == null
+        setMode(getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true))
+        if (!settling) return
+        // Start with a small prayer name and measure it when the card has its normal height again (else the card stays too tall)
+        tvHeroName.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(29).toFloat())
+        tvHeroAdhan.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dp(25).toFloat())
+        tvHeroName.postDelayed({ settling = false; sizeHeroName() }, 400)
+    }
+    private var settling = false
 
     private class City(val ar: String, val en: String, val lat: Double, val lng: Double)
     private val QUICK_CITIES = listOf(City("الرياض", "Riyadh", 24.7136, 46.6753), City("جدة", "Jeddah", 21.5433, 39.1728),
@@ -1128,6 +1137,7 @@ class MainActivity : Activity() {
 
     /** Prayer name size: fills the card width when there is no ring, normal size with the ring. */
     private fun sizeHeroName() {
+        if (needBox != null || settling) return   // city buttons in the card, or the card is changing its height
         if (heroNewDone) {
             val info = findViewById<View>(R.id.heroInfo)
             val avail = info.width.toFloat() - dp(40)
@@ -1193,6 +1203,7 @@ class MainActivity : Activity() {
     private var fitTries = 0
     /** If the card is shorter than its content, give it the full height it needs. */
     private fun fitHeroHeight() {
+        if (needBox != null || settling) return
         val hero = findViewById<View>(R.id.hero)
         val row = findViewById<View>(R.id.heroRow)
         val info = findViewById<View>(R.id.heroInfo)
