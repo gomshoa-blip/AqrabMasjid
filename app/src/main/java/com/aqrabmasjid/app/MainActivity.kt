@@ -613,7 +613,7 @@ class MainActivity : Activity() {
     private fun showNeed(on: Boolean) {
         if (!on && needBox == null) return
         findViewById<View>(R.id.heroRow).visibility = if (on) View.GONE else View.VISIBLE
-        if (!on) { (needBox?.parent as? ViewGroup)?.removeView(needBox); needBox = null; return }
+        if (!on) { (needBox?.parent as? ViewGroup)?.removeView(needBox); needBox = null; fitCard(); return }
         if (needBox != null) return
         val gold = 0xFFF6D46B.toInt(); val dark = 0xFF2A1E00.toInt()
         fun words(s: String, size: Float, color: Int, bold: Boolean = true) = TextView(this).apply {
@@ -625,7 +625,17 @@ class MainActivity : Activity() {
             isClickable = true; isFocusable = true; setOnClickListener { tap() } }
         val full = ViewGroup.LayoutParams.MATCH_PARENT; val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(20), dp(18), dp(20)) }
-        box.addView(words(L.t("حدد موقعك لعرض مواقيت الصلاة واتجاه القبلة", "Choose your location to see prayer times 📍"), 18f, Color.WHITE))
+        // The mushaf and Qibla buttons stay in their places
+        fun icon(res: Int, label: String, ga: String, to: Class<*>) = android.widget.ImageView(this).apply {
+            setImageResource(res); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(8)); contentDescription = label
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(13).toFloat(); setColor(0x33000000); setStroke(dp(1), 0x99F6D46B.toInt()) }
+            setOnClickListener { Ga.ev(this@MainActivity, "main", ga, "tap"); startActivity(Intent(this@MainActivity, to)) } }
+        box.addView(LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            addView(icon(R.drawable.mi_quran, L.t("القرآن الكريم", "Holy Quran"), "card_quran", QuranActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44)))
+            addView(words(L.t("حدد موقعك لعرض مواقيت الصلاة واتجاه القبلة", "Choose your location to see prayer times 📍"), 17f, Color.WHITE),
+                LinearLayout.LayoutParams(0, wrap, 1f).also { it.marginStart = dp(6); it.marginEnd = dp(6) })
+            addView(icon(R.drawable.ic_card_qibla, L.t("القبلة", "Qibla"), "card_qibla", QiblaActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44))) })
         box.addView(btn(L.t("استخدم موقع جوالي", "Use my phone location"), 18f, gold, dark, gold) { usePhoneLocation() },
             LinearLayout.LayoutParams(full, wrap).also { it.topMargin = dp(12) })
         box.addView(words(L.t("أو اختر مدينتك", "Or choose your city"), 15f, 0xFFFFF1C9.toInt(), false),
@@ -639,7 +649,11 @@ class MainActivity : Activity() {
             for (v in three) addView(v, LinearLayout.LayoutParams(0, dp(48), 1f).also { it.setMargins(dp(4), dp(4), dp(4), dp(4)) }) })
         findViewById<android.widget.FrameLayout>(R.id.hero).addView(box, android.widget.FrameLayout.LayoutParams(full, wrap))
         needBox = box
+        fitCard()
     }
+
+    /** The card height again: fixed for the prayer card, as tall as needed for the city buttons. */
+    private fun fitCard() = setMode(getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true))
 
     private class City(val ar: String, val en: String, val lat: Double, val lng: Double)
     private val QUICK_CITIES = listOf(City("الرياض", "Riyadh", 24.7136, 46.6753), City("جدة", "Jeddah", 21.5433, 39.1728),
@@ -3335,13 +3349,13 @@ class MainActivity : Activity() {
         // Driving: the car part fills the whole screen (card, buttons, ayah, switch spread out)
         val car = findViewById<LinearLayout>(R.id.carSection)
         val sv0 = findViewById<View>(R.id.rootScroll)
-        fun carHeight() = if (big && sv0.height > 0) sv0.height - sv0.paddingTop - sv0.paddingBottom else ViewGroup.LayoutParams.WRAP_CONTENT
+        fun carHeight() = if (big && sv0.height > 0 && needBox == null) sv0.height - sv0.paddingTop - sv0.paddingBottom else ViewGroup.LayoutParams.WRAP_CONTENT
         car.layoutParams = car.layoutParams.also { it.height = carHeight() }
         fun weigh(id: Int, w: Float) {
             val v = findViewById<View>(id)
             val lp = v.layoutParams as LinearLayout.LayoutParams
             // Weight only works when the car part has a fixed height; else the card shrinks to nothing
-            val fixed = big && sv0.height > 0
+            val fixed = big && sv0.height > 0 && needBox == null   // city buttons in the card: it grows to fit them
             lp.height = if (fixed) 0 else ViewGroup.LayoutParams.WRAP_CONTENT
             lp.weight = if (fixed) w else 0f
             v.layoutParams = lp
