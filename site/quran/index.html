@@ -689,6 +689,10 @@
     <div class="mt"><i></i>التحميلات</div>
     <button id="bDl" class="tg">⬇️ التحميلات: القراءة والاستماع بدون إنترنت</button>
   </section>
+  <section class="mc">
+    <div class="mt"><i></i>عن المصحف</div>
+    <button id="bSrc" class="tg">📖 مصادر المصحف والتفسير</button>
+  </section>
 
   <div hidden><button id="zOut"></button><button id="zIn"></button><button id="bTheme"></button><button id="bMark"></button><button id="bWird"></button><button id="bNotes"></button><button id="bMemo"></button></div>
 </div></div>
@@ -821,7 +825,7 @@
   <div id="qh"></div>
 </div>
   <div id="slist"></div>
-  <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)<br>التقسيم الموضوعي: حدود المقاطع من بيانات QUL (Tarteel) وTanzil، والعناوين مختصرة للتيسير وليست تفسيرًا</div>
+  <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)<br>التقسيم الموضوعي: حدود المقاطع من بيانات QUL (Tarteel) وTanzil، والعناوين مختصرة للتيسير وليست تفسيرًا<br><a href="/quran/sources/" style="color:var(--green);font-weight:800;display:inline-block;padding:10px">كل المصادر بأسمائها وروابطها</a></div>
 </div>
 
 <script src="/offline.js"></script>
@@ -1764,6 +1768,7 @@ $("qgo").onclick = goPage;
 $("qp").addEventListener("keydown", e => { if (e.key === "Enter") goPage(); });
 // Reading options: text size, night mode, keep the screen on
 $("bOpts").onclick = () => { awakeBtn(); $("opts").hidden = false; };
+$("bSrc").onclick = () => { location.href = "/quran/sources/"; };
 $("optsX").onclick = () => $("opts").hidden = true;
 $("opts").addEventListener("click", e => { if (e.target === $("opts")) $("opts").hidden = true; });
 let awakeOn = store.get("qawake", "1") === "1", readLock = null;
@@ -2618,7 +2623,7 @@ const TAFN = {arabic_mokhtasar: "المختصر في تفسير القرآن ا�
 const TAFL = {english_saheeh: "ltr", french_hameedullah: "ltr", indonesian_affairs: "ltr"};
 const TAFS = {arabic_mokhtasar: "المصدر: المختصر في تفسير القرآن الكريم – مركز تفسير للدراسات القرآنية، عبر موسوعة القرآن الكريم (QuranEnc)",
   arabic_moyassar: "المصدر: التفسير الميسر – مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (QuranEnc)",
-  english_saheeh: "المصدر: الترجمة الإنجليزية – صحيح إنترناشيونال، عبر موسوعة القرآن الكريم (QuranEnc)",
+  english_saheeh: "المصدر: الترجمة الإنجليزية – مركز نور إنترناشونال، عبر موسوعة القرآن الكريم (QuranEnc)",
   french_hameedullah: "المصدر: الترجمة الفرنسية – محمد حميد الله، عبر موسوعة القرآن الكريم (QuranEnc)",
   urdu_junagarhi: "المصدر: الترجمة الأردية – محمد جوناكري، عبر موسوعة القرآن الكريم (QuranEnc)",
   indonesian_affairs: "المصدر: الترجمة الإندونيسية – وزارة الشؤون الدينية الإندونيسية، عبر موسوعة القرآن الكريم (QuranEnc)"};
