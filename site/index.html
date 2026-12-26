@@ -523,6 +523,13 @@
   .heroNeed{display:none;text-align:center;color:#FFF1C9;font-size:1.15rem;line-height:1.7;padding:6px 8px}
   .heroNeed.on{display:block}
   .heroNeed .hnBtn{display:inline-block;margin-top:12px;padding:12px 20px;border-radius:14px;background:linear-gradient(180deg,#FFF3B0,#E5B321 60%,#C8920F);color:#2A1E00;font-weight:800;text-decoration:none;border:1.5px solid #A97A08;box-shadow:0 4px 0 #6E5005}
+  .heroNeed .hnMsg{margin-top:8px;font-size:1rem;line-height:1.6;color:#FFD9A0}
+  .heroNeed button.hnBtn{width:100%;font:inherit;font-weight:800;cursor:pointer}
+  .heroNeed .hnOr{margin:14px 0 8px;font-size:1rem}
+  .hnCity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .hnCity>*{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:4px;border-radius:12px;border:1.5px solid #D4AF37;background:rgba(4,26,19,.55);color:#fff;font:inherit;font-size:.98rem;line-height:1.25;font-weight:700;text-decoration:none;cursor:pointer}
+  .hnCity>a{border-style:dashed;color:#F6D46B}
+  body .pill3.need{background:linear-gradient(180deg,#FFF3B0,#E5B321);color:#2A1E00!important}
   .heroNeed .dots::after{content:"";animation:hnDots 1.2s steps(4) infinite}
   @keyframes hnDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
   #hero.need #pName,#hero.need #heroLbl{display:none}
@@ -695,7 +702,7 @@
   .flG button[aria-checked="true"]{background:linear-gradient(180deg,#F9E08F,#E2B54A);border-color:#FFF6D2;color:#0A3B2D}
   #flGo{flex:none;min-height:58px;width:100%;max-width:520px;margin:0 auto;border:0;border-radius:18px;background:linear-gradient(180deg,#FFF6D2,#F4D77E 38%,#C99A2E);color:#0A3B2D;font:800 1.35rem "Tajawal",sans-serif;cursor:pointer}
   .hdr3 .pill3{flex:none}.hdr3 .logo3{flex:1 1 auto;justify-content:center}
-  @media (max-width:360px){.hdr3{padding-inline:8px;gap:4px}.hdr3 .pill3{padding:5px 9px;font-size:.85rem!important}.logo3 b{font-size:1.2rem!important}.pin3{width:30px;height:37px}}
+  @media (max-width:360px){.hdr3{padding-inline:8px;gap:4px}.hdr3 .pill3.need{padding:5px 6px;font-size:.72rem!important}.hdr3 .pill3.need span{max-width:62px;-webkit-line-clamp:3}.hdr3 .pill3{padding:5px 9px;font-size:.85rem!important}.logo3 b{font-size:1.2rem!important}.pin3{width:30px;height:37px}}
   .pin3{flex:none;width:36px;height:44px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}
   .pcard3{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 14px;border-radius:22px;color:#fff;
     background:linear-gradient(160deg,#0E5A41 0%,#073826 55%,#052A1D 100%);border:1.5px solid rgba(246,212,107,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px rgba(0,0,0,.35)}
@@ -1903,9 +1910,57 @@ function ptDay(d){ ptOff = d === 0 ? 0 : Math.max(-366, Math.min(366, ptOff + d)
 const RIYADH_NAME = {ar:"الرياض", en:"Riyadh", ur:"ریاض", id:"Riyadh", bn:"রিয়াদ", tr:"Riyad", fr:"Riyad", it:"Riad", es:"Riad"};
 let cityCache = {}; try { cityCache = JSON.parse(localStorage.getItem("cityCache") || "{}") || {}; } catch(_){}
 const cityKey = (la, lo) => la.toFixed(2) + "," + lo.toFixed(2) + "," + lang;
+// Big cities: always the city name, never the district (26 Dec 2026). The map service sometimes gives the district as the city.
+// [lat, lng, km, names]
+const BIG_CITY = [
+  [24.71, 46.69, 35, RIYADH_NAME],
+  [21.54, 39.17, 30, {ar:"جدة", en:"Jeddah", ur:"جدہ", id:"Jeddah", bn:"জেদ্দা", tr:"Cidde", fr:"Djeddah", it:"Gedda", es:"Yeda"}],
+  [21.42, 39.83, 20, {ar:"مكة المكرمة", en:"Makkah", ur:"مکہ مکرمہ", id:"Makkah", bn:"মক্কা", tr:"Mekke", fr:"La Mecque", it:"La Mecca", es:"La Meca"}],
+  [24.47, 39.61, 20, {ar:"المدينة المنورة", en:"Madinah", ur:"مدینہ منورہ", id:"Madinah", bn:"মদিনা", tr:"Medine", fr:"Médine", it:"Medina", es:"Medina"}],
+  // Other Saudi cities (Latin-letter languages use the English name)
+  [26.42, 50.09, 15, {ar:"الدمام", en:"Dammam", ur:"دمام", bn:"দাম্মাম"}],
+  [26.28, 50.20, 9, {ar:"الخبر", en:"Khobar", ur:"الخبر", bn:"আল খোবার"}],
+  [26.29, 50.12, 6, {ar:"الظهران", en:"Dhahran", ur:"ظہران", bn:"ধাহরান"}],
+  [26.56, 50.00, 9, {ar:"القطيف", en:"Qatif", ur:"قطیف", bn:"কাতিফ"}],
+  [25.38, 49.59, 18, {ar:"الأحساء", en:"Al-Ahsa", ur:"الاحساء", bn:"আল আহসা"}],
+  [27.00, 49.62, 14, {ar:"الجبيل", en:"Jubail", ur:"جبیل", bn:"জুবাইল"}],
+  [28.43, 45.97, 14, {ar:"حفر الباطن", en:"Hafar Al-Batin", ur:"حفر الباطن", bn:"হাফর আল বাতিন"}],
+  [28.42, 48.50, 10, {ar:"الخفجي", en:"Khafji", ur:"خفجی", bn:"খাফজি"}],
+  [21.28, 40.42, 18, {ar:"الطائف", en:"Taif", ur:"طائف", bn:"তায়েফ"}],
+  [22.80, 39.03, 10, {ar:"رابغ", en:"Rabigh", ur:"رابغ", bn:"রাবিগ"}],
+  [19.13, 41.08, 10, {ar:"القنفذة", en:"Al Qunfudhah", ur:"القنفذہ", bn:"আল কুনফুদাহ"}],
+  [24.05, 38.10, 20, {ar:"ينبع", en:"Yanbu", ur:"ینبع", bn:"ইয়ানবু"}],
+  [26.62, 37.92, 12, {ar:"العلا", en:"AlUla", ur:"العلا", bn:"আল উলা"}],
+  [18.22, 42.51, 9, {ar:"أبها", en:"Abha", ur:"ابہا", bn:"আবহা"}],
+  [18.31, 42.73, 12, {ar:"خميس مشيط", en:"Khamis Mushait", ur:"خمیس مشیط", bn:"খামিস মুশাইত"}],
+  [20.00, 42.60, 12, {ar:"بيشة", en:"Bisha", ur:"بیشہ", bn:"বিশা"}],
+  [16.89, 42.56, 10, {ar:"جازان", en:"Jazan", ur:"جازان", bn:"জাজান"}],
+  [17.54, 44.22, 15, {ar:"نجران", en:"Najran", ur:"نجران", bn:"নাজরান"}],
+  [17.47, 47.10, 10, {ar:"شرورة", en:"Sharurah", ur:"شرورہ", bn:"শারুরাহ"}],
+  [20.01, 41.47, 8, {ar:"الباحة", en:"Al Baha", ur:"الباحہ", bn:"আল বাহা"}],
+  [28.39, 36.57, 15, {ar:"تبوك", en:"Tabuk", ur:"تبوک", bn:"তাবুক"}],
+  [27.52, 41.70, 15, {ar:"حائل", en:"Hail", ur:"حائل", bn:"হাইল"}],
+  [26.35, 43.97, 13, {ar:"بريدة", en:"Buraydah", ur:"بریدہ", bn:"বুরাইদাহ"}],
+  [26.09, 43.99, 9, {ar:"عنيزة", en:"Unaizah", ur:"عنیزہ", bn:"উনাইজাহ"}],
+  [30.97, 41.02, 12, {ar:"عرعر", en:"Arar", ur:"عرعر", bn:"আরার"}],
+  [29.63, 43.50, 10, {ar:"رفحاء", en:"Rafha", ur:"رفحاء", bn:"রাফহা"}],
+  [29.97, 40.20, 12, {ar:"سكاكا", en:"Sakaka", ur:"سکاکا", bn:"সাকাকা"}],
+  [31.33, 37.35, 10, {ar:"القريات", en:"Al Qurayyat", ur:"القریات", bn:"কুরাইয়াত"}],
+  [24.15, 47.31, 14, {ar:"الخرج", en:"Al Kharj", ur:"الخرج", bn:"আল খারজ"}],
+  [24.50, 44.39, 10, {ar:"الدوادمي", en:"Dawadmi", ur:"دوادمی", bn:"দাওয়াদমি"}],
+  [25.90, 45.35, 10, {ar:"المجمعة", en:"Al Majmaah", ur:"المجمعہ", bn:"আল মাজমাআহ"}],
+  [26.30, 44.80, 10, {ar:"الزلفي", en:"Zulfi", ur:"زلفی", bn:"জুলফি"}],
+  [20.46, 44.78, 15, {ar:"وادي الدواسر", en:"Wadi ad-Dawasir", ur:"وادی الدواسر", bn:"ওয়াদি আদ দাওয়াসির"}]];
+function bigCity(la, lo){
+  // Neighbour cities (Dammam, Khobar, Dhahran): the one we are deepest inside
+  let c = null, bd = 1;
+  BIG_CITY.forEach(x => { const d = Math.hypot((la - x[0]) * 111, (lo - x[1]) * 111 * Math.cos(x[0] * Math.PI / 180)) / x[2]; if (d <= bd) { bd = d; c = x; } });
+  return c ? c[3][lang] || c[3].en : "";
+}
 function cityName(la, lo, labelKey){
   if (labelKey !== "byLoc") return RIYADH_NAME[lang] || "Riyadh";
-  const k = cityKey(la, lo);
+  const k = cityKey(la, lo), big = bigCity(la, lo);
+  if (big) { if (!ccCache[ccKey(la, lo)] && !cityFail[k]) lookupCity(la, lo, k); return big; }
   if (cityCache[k]) { if (!ccCache[ccKey(la, lo)] && !cityFail[k]) lookupCity(la, lo, k); return cityCache[k]; }
   lookupCity(la, lo, k);
   return "";
@@ -2413,11 +2468,24 @@ $("nearClose").onclick = () => $("nearModal").hidden = true;
 // Saved location (from the phone or picked on the map). We never use a default city.
 function savedLoc(){ try { const s = JSON.parse(localStorage.getItem("myLoc") || "null"); if (s && isFinite(s.lat) && isFinite(s.lng)) return s; } catch(_){} return null; }
 function pickUrl(){ return "/pick/?back=/&lang=" + (X("ar", "en")) + (me ? "&lat=" + me[0].toFixed(4) + "&lng=" + me[1].toFixed(4) : ""); }
+// 26 Dec 2026: no location yet = the user can choose a city at once. Saved like a place from the map: the phone location replaces it when it works.
+const QCITY = [["الرياض", "Riyadh", 24.7136, 46.6753], ["جدة", "Jeddah", 21.5433, 39.1728], ["مكة المكرمة", "Makkah", 21.4225, 39.8262],
+  ["المدينة المنورة", "Madinah", 24.4672, 39.6111], ["الدمام", "Dammam", 26.4207, 50.0888]];
+let locBad = false, locAsked = false;   // locBad: we know there is no location; locAsked: the user tapped «استخدم موقع جوالي»
+function quickCity(i){
+  const c = QCITY[i]; track("city_quick", {city: c[1]});
+  try { localStorage.setItem("myLoc", JSON.stringify({lat: c[2], lng: c[3], manual: true, t: Date.now()})); } catch(_){}
+  // Name and country are known: show them at once, no internet needed
+  cityCache[cityKey(c[2], c[3])] = ["ar", "ur", "fa"].includes(lang) ? c[0] : c[1]; ccCache[ccKey(c[2], c[3])] = "SA";
+  got(c[2], c[3]); setStatus("locSaved"); topDraw();
+}
+function phoneLoc(){ locAsked = true; track("phone_location"); heroNeed(true); locate(); }
 function heroNeed(waiting){
   const h = $("hero"), b = $("heroNeed"); if (!h || !b) return;
   h.classList.add("need"); b.classList.add("on");
   b.innerHTML = waiting ? `<span class="dots">${L().locating.replace(/…$/,"")}</span>`
-    : `${L().needLoc}<br><a class="hnBtn" href="${pickUrl()}">${L().pickMap}</a>`;
+    : `${L().needLoc}${locAsked ? `<div class="hnMsg">${L().locFail}</div>` : ""}<button type="button" class="hnBtn" onclick="phoneLoc()">${X("استخدم موقع جوالي", "Use my phone location")}</button>
+      <div class="hnOr">${X("أو اختر مدينتك", "Or choose your city")}</div><div class="hnCity">${QCITY.map((c, i) => `<button type="button" onclick="quickCity(${i})">${["ar", "ur", "fa"].includes(lang) ? c[0] : c[1]}</button>`).join("")}<a href="${pickUrl()}">${X("مدينة أخرى", "Other city")}</a></div>`;
 }
 function heroReady(){ const h = $("hero"), b = $("heroNeed"); if (h) h.classList.remove("need"); if (b) b.classList.remove("on"); }
 function showNeedLoc(waiting){
@@ -2530,7 +2598,7 @@ function locate(){
 }
 function got(lat, lng, at){
   try { if (window.gtag && !got.sent) { got.sent = true; gtag("event", "location_ok"); } } catch(_){}
-  me = [lat, lng];
+  me = [lat, lng]; locBad = false;
   locAt = at || Date.now();
   if (!mosques.length) $("goNearest").href = `https://www.google.com/maps/search/%D9%85%D8%B3%D8%AC%D8%AF/@${lat},${lng},15z`;
   if (!jami) $("goJami").href = `https://www.google.com/maps/search/%D8%AC%D8%A7%D9%85%D8%B9/@${lat},${lng},14z`;
@@ -2548,7 +2616,7 @@ function fail(err){
   try { if (window.gtag) gtag("event", err && err.code === 1 ? "location_denied" : "location_failed", {error_code: (err && err.code) || 0}); } catch(_){}
   const s = savedLoc();
   if (s) { got(s.lat, s.lng, s.t); setStatus("locSaved"); }
-  else { setStatus("locFail"); showNeedLoc(false); }
+  else { locBad = true; setStatus("locFail"); showNeedLoc(false); topDraw(); }
 }
 $("retry").addEventListener("click", locate);
 
@@ -3726,6 +3794,7 @@ $("radioList").addEventListener("click", e => {
   radioPlay(i);
 });
 // Language list
+Object.assign(XT, {"Choose your city": {"ur": "اپنا شہر چنیں", "id": "Pilih kota Anda", "bn": "আপনার শহর বেছে নিন", "tr": "Şehrinizi seçin", "fr": "Choisissez votre ville", "it": "Scegli la tua città", "es": "Elige tu ciudad", "ru": "Выберите свой город", "sw": "Chagua mji wako", "fa": "شهر خود را انتخاب کنید", "ms": "Pilih bandar anda", "ha": "Zaɓi birninka", "fil": "Piliin ang iyong lungsod"}, "Or choose your city": {"ur": "یا اپنا شہر چنیں", "id": "Atau pilih kota Anda", "bn": "অথবা আপনার শহর বেছে নিন", "tr": "Veya şehrinizi seçin", "fr": "Ou choisissez votre ville", "it": "Oppure scegli la tua città", "es": "O elige tu ciudad", "ru": "Или выберите свой город", "sw": "Au chagua mji wako", "fa": "یا شهر خود را انتخاب کنید", "ms": "Atau pilih bandar anda", "ha": "Ko zaɓi birninka", "fil": "O piliin ang iyong lungsod"}, "Other city": {"ur": "دوسرا شہر", "id": "Kota lain", "bn": "অন্য শহর", "tr": "Başka şehir", "fr": "Autre ville", "it": "Altra città", "es": "Otra ciudad", "ru": "Другой город", "sw": "Mji mwingine", "fa": "شهر دیگر", "ms": "Bandar lain", "ha": "Wani birni", "fil": "Ibang lungsod"}, "Use my phone location": {"ur": "میرے فون کا مقام استعمال کریں", "id": "Gunakan lokasi ponsel saya", "bn": "আমার ফোনের লোকেশন ব্যবহার করুন", "tr": "Telefonumun konumunu kullan", "fr": "Utiliser la position du téléphone", "it": "Usa la posizione del telefono", "es": "Usar la ubicación del teléfono", "ru": "Использовать геолокацию телефона", "sw": "Tumia mahali pa simu yangu", "fa": "از مکان گوشی من استفاده کن", "ms": "Guna lokasi telefon saya", "ha": "Yi amfani da wurin wayata", "fil": "Gamitin ang lokasyon ng phone ko"}});
 // ===== 24 Dec 2026: the two top buttons =====
 // The user picks what each one shows: d = date and day, c = city, q = Qibla, l = language. Language and Qibla always stay in settings too.
 for (const [k, v] of Object.entries({"Top right button": {"ur": "اوپر دائیں بٹن", "id": "Tombol kanan atas", "bn": "উপরের ডান বোতাম", "tr": "Sağ üst düğme", "fr": "Bouton en haut à droite", "it": "Pulsante in alto a destra", "es": "Botón superior derecho", "ru": "Верхняя правая кнопка", "sw": "Kitufe cha juu kulia", "fa": "دکمهٔ بالا سمت راست", "ms": "Butang kanan atas", "ha": "Maɓallin sama na dama", "fil": "Button sa itaas, kanan"}, "Top left button": {"ur": "اوپر بائیں بٹن", "id": "Tombol kiri atas", "bn": "উপরের বাম বোতাম", "tr": "Sol üst düğme", "fr": "Bouton en haut à gauche", "it": "Pulsante in alto a sinistra", "es": "Botón superior izquierdo", "ru": "Верхняя левая кнопка", "sw": "Kitufe cha juu kushoto", "fa": "دکمهٔ بالا سمت چپ", "ms": "Butang kiri atas", "ha": "Maɓallin sama na hagu", "fil": "Button sa itaas, kaliwa"}, "Date and day": {"ur": "تاریخ اور دن", "id": "Tanggal dan hari", "bn": "তারিখ ও দিন", "tr": "Tarih ve gün", "fr": "Date et jour", "it": "Data e giorno", "es": "Fecha y día", "ru": "Дата и день", "sw": "Tarehe na siku", "fa": "تاریخ و روز", "ms": "Tarikh dan hari", "ha": "Kwanan wata da rana", "fil": "Petsa at araw"}, "City": {"ur": "شہر", "id": "Kota", "bn": "শহর", "tr": "Şehir", "fr": "Ville", "it": "Città", "es": "Ciudad", "ru": "Город", "sw": "Mji", "fa": "شهر", "ms": "Bandar", "ha": "Birni", "fil": "Lungsod"}, "Start": {"ur": "شروع کریں", "id": "Mulai", "bn": "শুরু করুন", "tr": "Başla", "fr": "Commencer", "it": "Inizia", "es": "Empezar", "ru": "Начать", "sw": "Anza", "fa": "شروع", "ms": "Mula", "ha": "Fara", "fil": "Magsimula"}, "Language": {"ur": "زبان", "id": "Bahasa", "bn": "ভাষা", "tr": "Dil", "fr": "Langue", "it": "Lingua", "es": "Idioma", "ru": "Язык", "sw": "Lugha", "fa": "زبان", "ms": "Bahasa", "ha": "Harshe", "fil": "Wika"}})) XT[k] = Object.assign({}, v, XT[k]);
@@ -3744,25 +3813,25 @@ function topDate(cal, o){
 }
 // City only (no district)
 function topCity(){
-  const m = manualLoc(); if (m && m.name) return m.name.split(/[،,]/)[0].trim();
+  const m = manualLoc(); if (m && m.name) return bigCity(+m.lat, +m.lng) || m.name.split(/[،,]/)[0].trim();
   const n = ptArgs ? cityName(...ptArgs) : ""; return n ? n.split(/[،,]/).pop().trim() : "";
 }
 let topKey = "";
 function topDraw(){
   let key = lang;
   for (const id of ["topA", "topB"]) {
-    const b = $(id), k = topKind(id); let h, lng = false;
+    const b = $(id), k = topKind(id); let h, lng = false, need = false;
     if (k === "d") {
       const dm = {day: "numeric", month: "long"}, hj = topDate("islamic-umalqura", dm).replace(/\s*(هـ|AH)\s*$/, ""), g = topDate("gregory", dm);
       lng = Math.max(hj.length, g.length) > 12;
       h = `<small>${esc(topDate("gregory", {weekday: "long"}))}</small><span dir="${RTL(lang) ? "rtl" : "ltr"}">${esc(hj)}</span><span dir="${RTL(lang) ? "rtl" : "ltr"}">${esc(g)}</span>`;
-    } else if (k === "c") h = `<span>${esc(topCity() || topName("c"))}</span>`;
+    } else if (k === "c") { need = locBad && !me; h = `<span>${esc(need ? X("اختر مدينتك", "Choose your city") : topCity() || topName("c"))}</span>`; }
     else if (k === "q") h = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 3L3 10.5l7.5 2.5L13 21z" fill="currentColor"/></svg><span>${esc(topName("q"))}</span>`;
     else h = esc(lang.toUpperCase()) + " ▾";
-    key += "|" + h; b._h = h; b._k = k; b._l = lng;
+    key += "|" + h; b._h = h; b._k = k; b._l = lng; b._n = need;
   }
   if (key === topKey) return; topKey = key;
-  for (const id of ["topA", "topB"]) { const b = $(id); b.innerHTML = b._h; b.dataset.k = b._k; b.classList.toggle("lng", b._l);
+  for (const id of ["topA", "topB"]) { const b = $(id); b.innerHTML = b._h; b.dataset.k = b._k; b.classList.toggle("lng", b._l); b.classList.toggle("need", b._n);
     b.setAttribute("aria-label", topName(b._k) + ": " + b.textContent); }
   $("cardQuran").setAttribute("aria-label", $("quranSecT").textContent); $("cardQibla").setAttribute("aria-label", topName("q"));
   $("langRowT").textContent = X("اللغة", "Language"); $("langNow").textContent = T[lang].self;
@@ -3778,6 +3847,7 @@ function topOpen(sec){ setMode(false); if ($(sec).hidden) accOpen(sec, false);
 for (const id of ["topA", "topB"]) $(id).addEventListener("click", () => {
   const k = topKind(id); track("top_tap", {kind: k});
   if (k === "d") topOpen("calSec");
+  else if (k === "c" && locBad && !me) location.href = pickUrl();   // no location yet: choose the place now
   else if (k === "c") topOpen("timesSec");   // the city is changed inside the prayer table
   else if (k === "q") location.href = $("qiblaBtn").href;
   else $("langBtn").click();
@@ -3914,10 +3984,12 @@ document.addEventListener("click", e => {
 /* First-open guide: lights up one button at a time with one short line (site + iPhone app). Shown once; replay from Contact us «شرح التطبيق». */
 (function(){
 const TT = {"ar": {"s": [["اللغة", "غيّر لغة التطبيق من هنا."], ["القبلة", "اعرف اتجاه القبلة."], ["بطاقة الصلاة", "الصلاة القادمة والوقت المتبقي على الأذان والإقامة."], ["أقرب مسجد / جامع", "اضغط لترى أقرب المساجد منك."], ["الإذاعات", "اضغط للتشغيل، واضغط مطولاً لإضافة المحطة للمفضلة."], ["كل الخدمات", "افتح باقي الخدمات من هنا."], ["الباقيات الصالحات", "عدّاد الأذكار، باللمس أو بالصوت."], ["القرآن الكريم", "المصحف والورد اليومي."], ["أوقات الصلاة والتنبيهات", "اضبط تنبيه كل صلاة."], ["تشغيل وإيقاف التنبيهات", "افتح هذا القسم وشغّل التنبيهات. اخترها لكل الصلوات مرة واحدة، أو لكل صلاة وحدها: قبل الأذان، عند الأذان، بعد الأذان، عند الإقامة. شغّل أو أطفئ أي تنبيه من المفتاح الذي بجانبه."], ["تواصل معنا", "أرسل ملاحظتك أو أضف مسجداً."], ["أهلاً بك", "اسمح بالموقع والتنبيهات لتصلك أوقات دقيقة وتنبيه الأذان."]], "b": ["التالي", "تخطي", "ابدأ", "شرح التطبيق"]}, "en": {"s": [["Language", "change the app language here."], ["Qibla", "find the Qibla direction."], ["Prayer card", "next prayer and time left to adhan and iqama."], ["Nearest mosque", "tap to see the mosques near you."], ["Radio", "tap to play. Long press to add a station to favorites."], ["All services", "open the other services here."], ["Al-Baqiyat As-Salihat", "dhikr counter, by touch or by voice."], ["Holy Quran", "the mushaf and your daily wird."], ["Prayer times and alerts", "set the alert for each prayer."], ["Turn alerts on or off", "open this section and turn alerts on. Choose them once for all prayers, or for each prayer: before adhan, at adhan, after adhan, at iqama. Use the switch next to each one to turn it on or off."], ["Contact us", "send a note or add a mosque."], ["Welcome", "allow location and notifications for exact times and adhan alerts."]], "b": ["Next", "Skip", "Start", "App guide"]}, "ur": {"s": [["زبان", "یہاں سے ایپ کی زبان بدلیں۔"], ["قبلہ", "قبلے کی سمت معلوم کریں۔"], ["نماز کارڈ", "اگلی نماز اور اذان و اقامت میں باقی وقت۔"], ["قریب ترین مسجد", "اپنے قریب مساجد دیکھنے کے لیے دبائیں۔"], ["ریڈیو", "چلانے کے لیے دبائیں۔ پسندیدہ میں شامل کرنے کے لیے دیر تک دبائیں۔"], ["تمام خدمات", "باقی خدمات یہاں سے کھولیں۔"], ["الباقیات الصالحات", "ذکر کاؤنٹر، چھو کر یا آواز سے۔"], ["قرآن کریم", "مصحف اور روزانہ کا ورد۔"], ["نماز کے اوقات اور الرٹ", "ہر نماز کا الرٹ سیٹ کریں۔"], ["الرٹ آن یا آف کریں", "یہ حصہ کھولیں، پھر نماز کے الرٹ پر جائیں اور الرٹ آن کریں۔ ہر نماز کے 4 الرٹ ہیں: اذان سے پہلے، اذان کے وقت، اذان کے بعد، اقامت کے وقت۔ ہر الرٹ کو اس کے ساتھ والے بٹن سے آن یا آف کریں۔"], ["رابطہ کریں", "اپنی رائے بھیجیں یا مسجد شامل کریں۔"], ["خوش آمدید", "درست اوقات اور اذان کے الرٹ کے لیے مقام اور اطلاعات کی اجازت دیں۔"]], "b": ["اگلا", "چھوڑیں", "شروع کریں", "ایپ کی رہنمائی"]}, "id": {"s": [["Bahasa", "ganti bahasa aplikasi di sini."], ["Kiblat", "temukan arah kiblat."], ["Kartu salat", "salat berikutnya dan sisa waktu menuju azan dan iqamah."], ["Masjid terdekat", "ketuk untuk melihat masjid di dekat Anda."], ["Radio", "ketuk untuk memutar. Tekan lama untuk menambah ke favorit."], ["Semua layanan", "buka layanan lainnya di sini."], ["Al-Baqiyat Ash-Shalihat", "penghitung zikir, dengan sentuhan atau suara."], ["Al-Qur'an", "mushaf dan wirid harian."], ["Waktu salat dan pengingat", "atur pengingat untuk setiap salat."], ["Nyalakan atau matikan pengingat", "buka bagian ini, lalu pengingat salat, dan nyalakan pengingat. Setiap salat punya 4 pengingat: sebelum azan, saat azan, setelah azan, saat iqamah. Nyalakan atau matikan masing-masing dengan tombol di sampingnya."], ["Hubungi kami", "kirim catatan atau tambah masjid."], ["Selamat datang", "izinkan lokasi dan notifikasi untuk waktu tepat dan pengingat azan."]], "b": ["Lanjut", "Lewati", "Mulai", "Panduan aplikasi"]}, "bn": {"s": [["ভাষা", "এখানে অ্যাপের ভাষা বদলান।"], ["কিবলা", "কিবলার দিক জানুন।"], ["নামাজ কার্ড", "পরের নামাজ এবং আজান ও ইকামতের বাকি সময়।"], ["নিকটতম মসজিদ", "কাছের মসজিদ দেখতে চাপুন।"], ["রেডিও", "চালাতে চাপুন। প্রিয়তে যোগ করতে চেপে ধরুন।"], ["সব সেবা", "বাকি সেবা এখান থেকে খুলুন।"], ["আল-বাকিয়াত আস-সালিহাত", "জিকির গণনা, স্পর্শে বা কণ্ঠে।"], ["কুরআন", "মুসহাফ ও দৈনিক ওয়ির্দ।"], ["নামাজের সময় ও সতর্কতা", "প্রতিটি নামাজের সতর্কতা ঠিক করুন।"], ["সতর্কতা চালু বা বন্ধ করুন", "এই অংশটি খুলুন, তারপর নামাজের সতর্কতায় গিয়ে সতর্কতা চালু করুন। প্রতিটি নামাজের 4টি সতর্কতা আছে: আজানের আগে, আজানের সময়, আজানের পরে, ইকামতের সময়। পাশের সুইচ দিয়ে প্রতিটি চালু বা বন্ধ করুন।"], ["যোগাযোগ", "মতামত পাঠান বা মসজিদ যোগ করুন।"], ["স্বাগতম", "সঠিক সময় ও আজানের সতর্কতার জন্য অবস্থান ও নোটিফিকেশনের অনুমতি দিন।"]], "b": ["পরবর্তী", "বাদ দিন", "শুরু করুন", "অ্যাপ নির্দেশিকা"]}, "tr": {"s": [["Dil", "uygulama dilini buradan değiştirin."], ["Kıble", "kıble yönünü bulun."], ["Namaz kartı", "sıradaki namaz ve ezan ile kameta kalan süre."], ["En yakın cami", "yakınınızdaki camileri görmek için dokunun."], ["Radyo", "çalmak için dokunun. Favorilere eklemek için basılı tutun."], ["Tüm hizmetler", "diğer hizmetleri buradan açın."], ["El-Bâkiyâtü's-Sâlihât", "zikir sayacı, dokunarak veya sesle."], ["Kur'an-ı Kerim", "mushaf ve günlük vird."], ["Namaz vakitleri ve uyarılar", "her namaz için uyarı ayarlayın."], ["Uyarıları açma ve kapatma", "bu bölümü açın, namaz uyarılarına girin ve uyarıları açın. Her namazın 4 uyarısı vardır: ezandan önce, ezan vaktinde, ezandan sonra, kamette. Her birini yanındaki düğmeden açıp kapatın."], ["Bize ulaşın", "not gönderin veya cami ekleyin."], ["Hoş geldiniz", "doğru vakitler ve ezan uyarısı için konum ve bildirim izni verin."]], "b": ["İleri", "Geç", "Başla", "Uygulama rehberi"]}, "fr": {"s": [["Langue", "changez la langue de l'application ici."], ["Qibla", "trouvez la direction de la Qibla."], ["Carte de prière", "prochaine prière et temps restant avant l'adhan et l'iqama."], ["Mosquée la plus proche", "touchez pour voir les mosquées près de vous."], ["Radio", "touchez pour écouter. Appui long pour ajouter aux favoris."], ["Tous les services", "ouvrez les autres services ici."], ["Al-Baqiyat As-Salihat", "compteur de dhikr, au toucher ou à la voix."], ["Saint Coran", "le mushaf et votre wird quotidien."], ["Horaires et alertes", "réglez l'alerte de chaque prière."], ["Activer ou désactiver les alertes", "ouvrez cette section, puis les alertes de prière, et activez les alertes. Chaque prière a 4 alertes : avant l'adhan, à l'adhan, après l'adhan, à l'iqama. Activez ou désactivez chacune avec le bouton à côté."], ["Contact", "envoyez un message ou ajoutez une mosquée."], ["Bienvenue", "autorisez la position et les notifications pour des horaires exacts et l'alerte de l'adhan."]], "b": ["Suivant", "Passer", "Commencer", "Guide de l'application"]}, "it": {"s": [["Lingua", "cambia qui la lingua dell'app."], ["Qibla", "trova la direzione della Qibla."], ["Scheda preghiera", "prossima preghiera e tempo rimasto all'adhan e all'iqama."], ["Moschea più vicina", "tocca per vedere le moschee vicine."], ["Radio", "tocca per ascoltare. Tieni premuto per aggiungere ai preferiti."], ["Tutti i servizi", "apri qui gli altri servizi."], ["Al-Baqiyat As-Salihat", "contatore di dhikr, al tocco o con la voce."], ["Sacro Corano", "il mushaf e il wird quotidiano."], ["Orari e avvisi", "imposta l'avviso per ogni preghiera."], ["Attivare o disattivare gli avvisi", "apri questa sezione, poi gli avvisi di preghiera, e attiva gli avvisi. Ogni preghiera ha 4 avvisi: prima dell'adhan, all'adhan, dopo l'adhan, all'iqama. Attiva o disattiva ognuno con il pulsante accanto."], ["Contattaci", "invia una nota o aggiungi una moschea."], ["Benvenuto", "consenti posizione e notifiche per orari esatti e avvisi dell'adhan."]], "b": ["Avanti", "Salta", "Inizia", "Guida dell'app"]}, "es": {"s": [["Idioma", "cambia aquí el idioma de la app."], ["Qibla", "encuentra la dirección de la Qibla."], ["Tarjeta de oración", "próxima oración y tiempo que falta para el adhan y la iqama."], ["Mezquita más cercana", "toca para ver las mezquitas cerca de ti."], ["Radio", "toca para escuchar. Mantén pulsado para añadir a favoritos."], ["Todos los servicios", "abre aquí los demás servicios."], ["Al-Baqiyat As-Salihat", "contador de dhikr, al tocar o con la voz."], ["Sagrado Corán", "el mushaf y tu wird diario."], ["Horarios y avisos", "ajusta el aviso de cada oración."], ["Activar o desactivar los avisos", "abre esta sección, luego los avisos de oración, y activa los avisos. Cada oración tiene 4 avisos: antes del adhan, en el adhan, después del adhan, en la iqama. Activa o desactiva cada uno con el botón de al lado."], ["Contáctanos", "envía una nota o añade una mezquita."], ["Bienvenido", "permite ubicación y notificaciones para horarios exactos y avisos del adhan."]], "b": ["Siguiente", "Omitir", "Empezar", "Guía de la app"]}, "ru": {"s": [["Язык", "смените язык приложения здесь."], ["Кибла", "узнайте направление киблы."], ["Карточка намаза", "следующий намаз и время до азана и икамы."], ["Ближайшая мечеть", "нажмите, чтобы увидеть мечети рядом."], ["Радио", "нажмите, чтобы слушать. Удерживайте, чтобы добавить в избранное."], ["Все услуги", "откройте другие разделы здесь."], ["Аль-Бакият ас-Салихат", "счётчик зикра, касанием или голосом."], ["Священный Коран", "мусхаф и ежедневный вирд."], ["Время намаза и уведомления", "настройте уведомление для каждого намаза."], ["Включить или выключить уведомления", "откройте этот раздел, затем уведомления о намазе, и включите их. У каждого намаза 4 уведомления: до азана, во время азана, после азана, во время икамы. Включайте и выключайте каждое переключателем рядом."], ["Связаться с нами", "отправьте отзыв или добавьте мечеть."], ["Добро пожаловать", "разрешите геолокацию и уведомления для точного времени и азана."]], "b": ["Далее", "Пропустить", "Начать", "Обзор приложения"]}, "sw": {"s": [["Lugha", "badilisha lugha ya programu hapa."], ["Kibla", "jua mwelekeo wa Kibla."], ["Kadi ya swala", "swala ijayo na muda uliobaki hadi adhana na iqama."], ["Msikiti wa karibu", "gusa kuona misikiti iliyo karibu nawe."], ["Redio", "gusa kusikiliza. Bonyeza kwa muda kuongeza kwenye vipendwa."], ["Huduma zote", "fungua huduma nyingine hapa."], ["Al-Baqiyat As-Salihat", "kihesabu cha dhikri, kwa kugusa au kwa sauti."], ["Qur'ani Tukufu", "msahafu na wirdi ya kila siku."], ["Nyakati za swala na arifa", "weka arifa kwa kila swala."], ["Washa au zima arifa", "fungua sehemu hii, kisha arifa za swala, na uwashe arifa. Kila swala ina arifa 4: kabla ya adhana, wakati wa adhana, baada ya adhana, wakati wa iqama. Washa au zima kila moja kwa kitufe kilicho pembeni yake."], ["Wasiliana nasi", "tuma maoni au ongeza msikiti."], ["Karibu", "ruhusu mahali na arifa kwa nyakati sahihi na arifa ya adhana."]], "b": ["Ifuatayo", "Ruka", "Anza", "Mwongozo wa programu"]}, "fa": {"s": [["زبان", "زبان برنامه را از اینجا تغییر دهید."], ["قبله", "جهت قبله را پیدا کنید."], ["کارت نماز", "نماز بعدی و زمان باقی‌مانده تا اذان و اقامه."], ["نزدیک‌ترین مسجد", "برای دیدن مساجد نزدیک بزنید."], ["رادیو", "برای پخش بزنید. برای افزودن به علاقه‌مندی‌ها نگه دارید."], ["همه خدمات", "خدمات دیگر را از اینجا باز کنید."], ["الباقیات الصالحات", "شمارنده ذکر، با لمس یا صدا."], ["قرآن کریم", "مصحف و ورد روزانه."], ["اوقات نماز و هشدارها", "هشدار هر نماز را تنظیم کنید."], ["روشن و خاموش کردن هشدارها", "این بخش را باز کنید، سپس به هشدارهای نماز بروید و هشدارها را روشن کنید. هر نماز 4 هشدار دارد: قبل از اذان، هنگام اذان، بعد از اذان، هنگام اقامه. هر کدام را با کلید کنارش روشن یا خاموش کنید."], ["تماس با ما", "نظر بفرستید یا مسجد اضافه کنید."], ["خوش آمدید", "برای اوقات دقیق و هشدار اذان، اجازه موقعیت و اعلان را بدهید."]], "b": ["بعدی", "رد شدن", "شروع", "راهنمای برنامه"]}, "ms": {"s": [["Bahasa", "tukar bahasa aplikasi di sini."], ["Kiblat", "cari arah kiblat."], ["Kad solat", "solat seterusnya dan baki masa ke azan dan iqamah."], ["Masjid terdekat", "ketik untuk melihat masjid berhampiran."], ["Radio", "ketik untuk memainkan. Tekan lama untuk tambah ke kegemaran."], ["Semua perkhidmatan", "buka perkhidmatan lain di sini."], ["Al-Baqiyat As-Salihat", "pembilang zikir, dengan sentuhan atau suara."], ["Al-Quran", "mushaf dan wirid harian."], ["Waktu solat dan peringatan", "tetapkan peringatan setiap solat."], ["Hidupkan atau matikan peringatan", "buka bahagian ini, kemudian peringatan solat, dan hidupkan peringatan. Setiap solat ada 4 peringatan: sebelum azan, ketika azan, selepas azan, ketika iqamah. Hidupkan atau matikan setiap satu dengan butang di sebelahnya."], ["Hubungi kami", "hantar nota atau tambah masjid."], ["Selamat datang", "benarkan lokasi dan pemberitahuan untuk waktu tepat dan peringatan azan."]], "b": ["Seterusnya", "Langkau", "Mula", "Panduan aplikasi"]}, "ha": {"s": [["Harshe", "canza harshen manhaja a nan."], ["Alƙibla", "nemo hanyar Alƙibla."], ["Katin salla", "salla mai zuwa da lokacin da ya rage zuwa kiran salla da iƙama."], ["Masallaci mafi kusa", "taɓa don ganin masallatai kusa da kai."], ["Rediyo", "taɓa don kunnawa. Danna ka riƙe don ƙara cikin waɗanda aka fi so."], ["Duk ayyuka", "buɗe sauran ayyuka a nan."], ["Al-Baqiyat As-Salihat", "ma'aunin zikiri, da taɓawa ko da murya."], ["Alƙur'ani Mai Girma", "mushafi da wirdi na kullum."], ["Lokutan salla da faɗakarwa", "saita faɗakarwa ga kowace salla."], ["Kunna ko kashe faɗakarwa", "buɗe wannan sashe, sannan faɗakarwar salla, ka kunna faɗakarwa. Kowace salla tana da faɗakarwa 4: kafin kiran salla, lokacin kiran salla, bayan kiran salla, lokacin iƙama. Kunna ko kashe kowace da maɓallin da ke gefenta."], ["Tuntuɓe mu", "aika saƙo ko ƙara masallaci."], ["Barka da zuwa", "ba da izinin wuri da sanarwa don lokuta daidai da faɗakarwar kiran salla."]], "b": ["Na gaba", "Tsallake", "Fara", "Jagorar manhaja"]}, "fil": {"s": [["Wika", "palitan dito ang wika ng app."], ["Qibla", "alamin ang direksyon ng Qibla."], ["Prayer card", "susunod na dasal at natitirang oras bago ang adhan at iqama."], ["Pinakamalapit na masjid", "i-tap para makita ang mga masjid na malapit sa iyo."], ["Radyo", "i-tap para tumugtog. Pindutin nang matagal para idagdag sa paborito."], ["Lahat ng serbisyo", "buksan dito ang iba pang serbisyo."], ["Al-Baqiyat As-Salihat", "bilangan ng dhikr, sa pagpindot o sa boses."], ["Banal na Quran", "ang mushaf at ang araw-araw na wird."], ["Oras ng dasal at alerto", "itakda ang alerto ng bawat dasal."], ["I-on o i-off ang mga alerto", "buksan ang seksyong ito, pagkatapos ang mga alerto sa dasal, at i-on ang mga alerto. May 4 na alerto ang bawat dasal: bago ang adhan, sa adhan, pagkatapos ng adhan, sa iqama. I-on o i-off ang bawat isa gamit ang switch sa tabi nito."], ["Makipag-ugnayan", "magpadala ng mensahe o magdagdag ng masjid."], ["Maligayang pagdating", "payagan ang lokasyon at notipikasyon para sa eksaktong oras at alerto ng adhan."]], "b": ["Susunod", "Laktawan", "Simulan", "Gabay sa app"]}};
+// Welcome card, before the guide: the app is a waqf (text -2, no number)
+const WEL = {"ar": ["السلام عليكم ورحمة الله", "هذا التطبيق وقف عنّا وعنك وعن كل من شارك في نشره. لا تنسونا ووالدينا من دعائكم."], "en": ["Assalamu alaikum", "This app is a waqf (ongoing charity) on behalf of us, you, and everyone who helps share it. Please remember us and our parents in your duas."], "ur": ["السلام علیکم", "یہ ایپ ہماری، آپ کی اور اسے پھیلانے میں حصہ لینے والے ہر شخص کی طرف سے وقف ہے۔ ہمیں اور ہمارے والدین کو اپنی دعاؤں میں یاد رکھیں۔"], "id": ["Assalamu'alaikum", "Aplikasi ini adalah wakaf atas nama kami, Anda, dan semua yang ikut menyebarkannya. Jangan lupakan kami dan orang tua kami dalam doa Anda."], "bn": ["আসসালামু আলাইকুম", "এই অ্যাপটি আমাদের, আপনার এবং এটি প্রচারে অংশ নেওয়া সবার পক্ষ থেকে ওয়াকফ। আপনার দোয়ায় আমাদের ও আমাদের বাবা-মাকে মনে রাখবেন।"], "tr": ["Selamün aleyküm", "Bu uygulama bizim, sizin ve yayılmasına katkıda bulunan herkes adına bir vakıftır. Bizi ve anne babamızı dualarınızda unutmayın."], "fr": ["Assalamou alaykoum", "Cette application est un waqf (aumône continue) en notre nom, au vôtre et au nom de tous ceux qui la partagent. Ne nous oubliez pas, ainsi que nos parents, dans vos invocations."], "it": ["Assalamu alaikum", "Questa app è un waqf (carità continua) a nome nostro, tuo e di tutti coloro che la condividono. Ricorda noi e i nostri genitori nelle tue preghiere."], "es": ["Assalamu alaikum", "Esta app es un waqf (caridad continua) en nuestro nombre, en el tuyo y en el de todos los que la comparten. Recuérdanos a nosotros y a nuestros padres en tus súplicas."], "ru": ["Ассаляму алейкум", "Это приложение — вакф (непрерывная милостыня) от нас, от вас и от всех, кто помогает его распространять. Не забывайте нас и наших родителей в своих дуа."], "sw": ["Assalamu alaikum", "Programu hii ni waqfu kwa niaba yetu, yako na ya kila aliyeshiriki kuisambaza. Msitusahau sisi na wazazi wetu katika dua zenu."], "fa": ["السلام علیکم", "این برنامه وقفی است از طرف ما، شما و همهٔ کسانی که در نشر آن سهیم‌اند. ما و پدر و مادرمان را از دعای خود فراموش نکنید."], "ms": ["Assalamualaikum", "Aplikasi ini ialah wakaf bagi pihak kami, anda dan semua yang turut menyebarkannya. Jangan lupakan kami dan ibu bapa kami dalam doa anda."], "ha": ["Assalamu alaikum", "Wannan manhaja waƙafi ce a madadinmu, da kai, da duk wanda ya taimaka wajen yaɗa ta. Kada ku manta da mu da iyayenmu a cikin addu'o'inku."], "fil": ["Assalamu alaikum", "Ang app na ito ay waqf (patuloy na kawanggawa) sa ngalan namin, ninyo, at ng lahat ng tumutulong na ipamahagi ito. Isama ninyo kami at ang aming mga magulang sa inyong mga dua."]};
 const tt = () => TT[lang] || TT.en;
 // Steps: [element id, needs «كل الخدمات» open]
 // Third number: the text to show; -1 = language + Qibla together (they are in settings)
-const STEPS = [["hero",0,2],["goNearest",0,3],["radioBar",0,4],["modeBtn",0,5],
+const STEPS = [[null,0,-2],["hero",0,2],["goNearest",0,3],["radioBar",0,4],["modeBtn",0,5],
   ["baqiyatBtn",1,6],["quranBtn",1,7],[()=>document.querySelector('[data-fold="timesSec"]'),1,8],[()=>{ const t = document.querySelector('[data-fold="timesSec"]'); if ($("timesSec").hidden) t.click(); return $("psetBtn"); },1,9],[()=>document.querySelector('[data-fold="setSec"]'),1,-1],[()=>document.querySelector('[data-fold="conSec"]'),1,10],[null,0,11]];
 const css = document.createElement("style");
 css.textContent = `#tourOv{position:fixed;inset:0;z-index:9999;touch-action:none}
@@ -3946,9 +4018,9 @@ function show(){
   if (!s[1] && !document.body.classList.contains("drive")) setMode(true);
   el = tgt(s);
   if (!el && s[0]) { i++; return i < STEPS.length ? show() : end(); }   // button not on this screen: skip it
-  const box = ov.querySelector("#tourBox"), st = s[2] < 0 ? [T.s[0][0] + " · " + T.s[1][0], T.s[0][1] + " " + T.s[1][1]] : T.s[s[2]];
+  const box = ov.querySelector("#tourBox"), st = s[2] === -2 ? (WEL[lang] || WEL.en) : s[2] < 0 ? [T.s[0][0] + " · " + T.s[1][0], T.s[0][1] + " " + T.s[1][1]] : T.s[s[2]];
   box.dir = RTL(lang) ? "rtl" : "ltr";
-  box.innerHTML = `<b></b><p></p><div class="tr"><button id="tourNext" type="button"></button><span class="tn" dir="ltr">${i+1} / ${STEPS.length}</span><button id="tourSkip" type="button"></button></div>`;
+  box.innerHTML = `<b></b><p></p><div class="tr"><button id="tourNext" type="button"></button><span class="tn" dir="ltr">${i ? i + " / " + (STEPS.length - 1) : ""}</span><button id="tourSkip" type="button"></button></div>`;
   box.querySelector("b").textContent = st[0]; box.querySelector("p").textContent = st[1];
   const last = i === STEPS.length - 1;
   box.querySelector("#tourNext").textContent = last ? T.b[2] : T.b[0];
@@ -3982,7 +4054,8 @@ addEventListener("resize", place); addEventListener("scroll", place, {passive: t
 { const lbl = () => { $("tourT").textContent = noEmo(tt().b[3]); }; lbl(); setInterval(lbl, 1500); $("tourBtn").onclick = () => startTour(); }
 // First open only: wait until the page is ready and no window is open
 let done = false; try { done = localStorage.getItem("tourDone") === "1"; } catch(_){}
-if (!done) { let n = 0; const go = () => { n++;
+// 26 Dec 2026: the guide waits for the location, so it never covers the location buttons
+if (!done) { let n = 0; const go = () => { if (!me) return setTimeout(go, 1500); n++;
   const busy = document.querySelector(".modal:not([hidden]), [id$='Modal']:not([hidden])");
   if (!$("flModal").hidden || busy && n < 40) return setTimeout(go, 1500);   // the language comes first
   startTour(); }; setTimeout(go, 1800); }
