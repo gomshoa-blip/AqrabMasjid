@@ -603,7 +603,63 @@ class MainActivity : Activity() {
             renderTimes()
             Alerts.scheduleNext(this)
             PrayerWidgets.updateAll(this)
+            autoTour(1500)   // the first-open guide waits for the location
         }
+    }
+
+    // ---------- 26 Dec 2026: no location yet = the prayer card shows the location button and the main cities ----------
+    private var needBox: LinearLayout? = null
+
+    private fun showNeed(on: Boolean) {
+        if (!on && needBox == null) return
+        findViewById<View>(R.id.heroRow).visibility = if (on) View.GONE else View.VISIBLE
+        if (!on) { (needBox?.parent as? ViewGroup)?.removeView(needBox); needBox = null; return }
+        if (needBox != null) return
+        val gold = 0xFFF6D46B.toInt(); val dark = 0xFF2A1E00.toInt()
+        fun words(s: String, size: Float, color: Int, bold: Boolean = true) = TextView(this).apply {
+            text = s; textSize = size; setTextColor(color); gravity = android.view.Gravity.CENTER
+            if (bold) setTypeface(typeface, Typeface.BOLD) }
+        fun btn(s: String, size: Float, fill: Int, color: Int, line: Int, tap: () -> Unit) = words(s, size, color).apply {
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(fill); setStroke(dp(1), line) }
+            maxLines = 2; setPadding(dp(4), dp(4), dp(4), dp(4)); minHeight = dp(48)
+            isClickable = true; isFocusable = true; setOnClickListener { tap() } }
+        val full = ViewGroup.LayoutParams.MATCH_PARENT; val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(20), dp(18), dp(20)) }
+        box.addView(words(L.t("حدد موقعك لعرض مواقيت الصلاة واتجاه القبلة", "Choose your location to see prayer times 📍"), 18f, Color.WHITE))
+        box.addView(btn(L.t("استخدم موقع جوالي", "Use my phone location"), 18f, gold, dark, gold) { usePhoneLocation() },
+            LinearLayout.LayoutParams(full, wrap).also { it.topMargin = dp(12) })
+        box.addView(words(L.t("أو اختر مدينتك", "Or choose your city"), 15f, 0xFFFFF1C9.toInt(), false),
+            LinearLayout.LayoutParams(full, wrap).also { it.topMargin = dp(12); it.bottomMargin = dp(4) })
+        val cells = QUICK_CITIES.map { c -> btn(if (L.rtl) c.ar else c.en, 15f, 0x66041A13, Color.WHITE, gold) {
+            Ga.ev(this, "main", "city_quick", c.en)
+            LocationHelper.saveManual(this, c.lat, c.lng)   // like a place from the map: the phone location replaces it when it works
+            renderTimes(); refresh() } } +
+            btn(L.t("مدينة أخرى", "Other city"), 15f, Color.TRANSPARENT, gold, gold) { startActivity(MapPickActivity.intent(this)) }
+        for (three in cells.chunked(3)) box.addView(LinearLayout(this).apply {
+            for (v in three) addView(v, LinearLayout.LayoutParams(0, dp(48), 1f).also { it.setMargins(dp(4), dp(4), dp(4), dp(4)) }) })
+        findViewById<android.widget.FrameLayout>(R.id.hero).addView(box, android.widget.FrameLayout.LayoutParams(full, wrap))
+        needBox = box
+    }
+
+    private class City(val ar: String, val en: String, val lat: Double, val lng: Double)
+    private val QUICK_CITIES = listOf(City("الرياض", "Riyadh", 24.7136, 46.6753), City("جدة", "Jeddah", 21.5433, 39.1728),
+        City("مكة المكرمة", "Makkah", 21.4225, 39.8262), City("المدينة المنورة", "Madinah", 24.4672, 39.6111), City("الدمام", "Dammam", 26.4207, 50.0888))
+
+    /** Permission first, then GPS on. When the phone will not ask again, open the right settings page. */
+    private fun usePhoneLocation() {
+        Ga.ev(this, "main", "phone_location", "tap")
+        val fine = Manifest.permission.ACCESS_FINE_LOCATION
+        if (!LocationHelper.hasPermission(this)) {
+            if (shouldShowRequestPermissionRationale(fine)) { askPermissions(); return }
+            try { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } catch (_: Exception) {}
+            return
+        }
+        val lm = getSystemService(LOCATION_SERVICE) as? android.location.LocationManager
+        if (lm != null && !androidx.core.location.LocationManagerCompat.isLocationEnabled(lm)) {
+            try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) } catch (_: Exception) {}
+            return
+        }
+        refresh()
     }
 
     private fun renderTimes() {
@@ -611,12 +667,11 @@ class MainActivity : Activity() {
         val calKey = L.lang + "|" + PrayerCalc.hijriAdj + "|" + calMonth.timeInMillis + "|" + java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)
         if (calKey != lastCalKey) { lastCalKey = calKey; fillCalendar() }
         val (lat, lng) = Prefs.location(this) ?: run {
-            tvHeroLabel.text = L.t("حدد موقعك لعرض المواقيت 📍", "Choose your location to see prayer times 📍")
-            tvHeroLabel.setOnClickListener { startActivity(MapPickActivity.intent(this)) }
+            showNeed(true); drawTop()
             ring.visibility = View.GONE
             return
         }
-        tvHeroLabel.setOnClickListener(null)
+        showNeed(false)
         val now = System.currentTimeMillis()
         val day = PrayerCalc.day(this, lat, lng, now)
         val st = PrayerCalc.status(this, lat, lng, now)
@@ -3082,13 +3137,17 @@ class MainActivity : Activity() {
                     android.text.SpannableString(L.latin(wd + "\n" + PrayerCalc.hijriShort(now) + "\n" + g("d MMMM"))).apply {
                         setSpan(android.text.style.ForegroundColorSpan(Color.parseColor("#F6D46B")), 0, wd.length, 0) }
                 }
-                "c" -> topCity() ?: topName("c")
+                "c" -> if (Prefs.location(this) == null) L.t("اختر مدينتك", "Choose your city") else topCity() ?: topName("c")
                 "q" -> topName("q")
                 else -> L.code() + " ▾"
             }
             if (tv.tag == k + "|" + txt) continue   // nothing changed
             tv.tag = k + "|" + txt
             tv.text = txt
+            val need = k == "c" && Prefs.location(this) == null   // no location yet: a gold button
+            if (need) tv.background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(20).toFloat(); setColor(0xFFF6D46B.toInt()) }
+            else tv.setBackgroundResource(R.drawable.bg_pill_gold_frame)
+            tv.setTextColor(if (need) 0xFF2A1E00.toInt() else Color.WHITE)
             tv.textDirection = if (L.rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
             tv.textSize = if (k != "d") 15f else if (txt.split("\n").any { it.length > 12 }) 11f else 12.5f
             tv.maxLines = if (k == "c") 2 else 3
@@ -3103,7 +3162,7 @@ class MainActivity : Activity() {
         Ga.ev(this, "main", "top_tap", k)
         when (k) {
             "d" -> openCardNow(L.t("التقويم", "Calendar"))
-            "c" -> openCardNow(L.t("أوقات الصلاة", "Prayer times"))   // the city is changed inside the prayer table
+            "c" -> if (Prefs.location(this) == null) startActivity(MapPickActivity.intent(this)) else openCardNow(L.t("أوقات الصلاة", "Prayer times"))   // the city is changed inside the prayer table
             "q" -> startActivity(Intent(this, QiblaActivity::class.java))
             else -> languageDialog()
         }
@@ -3173,7 +3232,7 @@ class MainActivity : Activity() {
             Ga.ev(this, "main", "first_language", pick)
             if (pick == L.lang) {   // same language: no need to draw the screen again
                 L.setLang(this, pick); (page.parent as? ViewGroup)?.removeView(page); firstLang = null
-                window.decorView.postDelayed({ if (!isFinishing && !Tour.done(this) && !Tour.showing) startTour() }, 600)
+                autoTour(600)
             } else changeLanguage(pick)
         }
         draw()
@@ -3226,8 +3285,13 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         // Start the guide once, after any permission window has closed
-        if (hasFocus && firstLang == null && !Tour.done(this) && !Tour.showing) window.decorView.postDelayed({
-            if (!isFinishing && hasWindowFocus() && firstLang == null && !Tour.done(this) && !Tour.showing) startTour() }, 1500)
+        if (hasFocus) autoTour(1500)
+    }
+
+    /** Starts the first-open guide once: after the language, after any permission window, and only when there is a location. */
+    private fun autoTour(wait: Long) {
+        fun ok() = firstLang == null && !Tour.done(this) && !Tour.showing && Prefs.location(this) != null
+        if (ok()) window.decorView.postDelayed({ if (!isFinishing && hasWindowFocus() && ok()) startTour() }, wait)
     }
 
     private fun setMode(drive: Boolean) {

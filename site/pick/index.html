@@ -3,30 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B100D">
+<meta name="theme-color" content="#06281D">
 <meta name="robots" content="noindex">
 <title>حدد موقعك – أقرب مسجد</title>
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-  html,body{margin:0;height:100%;background:#0B100D;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  html,body{margin:0;height:100%;background:#06281D;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
   #map{position:fixed;inset:0;background:#dfe6e0}
-  .top{position:fixed;top:0;left:0;right:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:rgba(11,16,13,.92)}
-  .top h1{margin:0 0 4px;font-size:1.15rem}
-  .top p{margin:0 0 10px;font-size:.92rem;opacity:.85;line-height:1.6}
+  .top{position:fixed;top:0;left:0;right:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:rgba(6,40,29,.95)}
+  .top h1{margin:0;min-height:44px;display:flex;align-items:center;font-size:1.25rem}
+  #cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+  #cities button{min-height:44px;padding:4px;background:#0B3B2B;color:#fff;border:1.5px solid #C9A03A;font-size:.95rem}
+  #cities button.on{background:#F3CF6B;color:#06281D;border-color:#F3CF6B}
   .row{display:flex;gap:8px}
   #q{flex:1;min-width:0;border:0;border-radius:12px;padding:12px;font:inherit;font-size:1rem}
   button{border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
-  #find{padding:0 16px;background:#2ECC8A;color:#06140d}
+  #find{padding:0 16px;background:#F3CF6B;color:#06281D}
   #res{margin-top:8px;background:#fff;color:#111;border-radius:12px;overflow:hidden}
   #res div{padding:11px 12px;border-bottom:1px solid #eee;font-size:.95rem}
   #res div:last-child{border-bottom:0}
   #pin{position:fixed;left:50%;top:50%;z-index:900;transform:translate(-50%,-100%);font-size:44px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-  .bottom{position:fixed;bottom:0;left:0;right:0;z-index:1000;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);background:rgba(11,16,13,.92);display:flex;flex-direction:column;gap:8px}
+  .bottom{position:fixed;bottom:0;left:0;right:0;z-index:1000;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);background:rgba(6,40,29,.95);display:flex;flex-direction:column;gap:8px}
   #msg{font-size:.92rem;text-align:center;min-height:1.2em;opacity:.9}
+  #ok:disabled{background:#35443D!important;color:#C9D3CD!important;cursor:default}
   #ok{padding:15px;font-size:1.1rem;background:linear-gradient(135deg,#E2BE4E,#C79A22);color:#1B1606}
   #me{padding:12px;background:rgba(255,255,255,.14);color:#fff}
-  .top h1,.top h1+p{padding-right:56px}   /* room for the close button */
+  .top h1{padding-right:56px}   /* room for the close button */
   #close{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:1001;background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:800}
 </style>
 <script defer src="/ga.js"></script>
@@ -36,7 +39,7 @@
 <div id="pin">📍</div>
 <div class="top">
   <h1 id="tTitle"></h1>
-  <p id="tHelp"></p>
+  <div id="cities"></div>
   <div class="row"><input id="q" type="search" enterkeyhint="search"><button id="find" type="button"></button></div>
   <div id="res" hidden></div>
 </div>
@@ -53,12 +56,12 @@
 const q = new URLSearchParams(location.search);
 const lang = q.get("lang") === "en" ? "en" : "ar";
 const T = {
-  ar:{title:"حدد موقعك على الخريطة", help:"حرّك الخريطة حتى يكون الدبوس 📍 على مكانك، أو ابحث عن مدينتك. نستخدم الموقع لاتجاه القبلة ومواقيت الصلاة.", ph:"اكتب اسم المدينة أو الحي", find:"بحث", ok:"✓ تأكيد هذا الموقع", me:"📍 استخدم موقع جوالي", meWait:"جاري تحديد موقعك…", meFail:"ما قدرنا نحدد موقعك. حرّك الخريطة يدويًا.", none:"لا توجد نتائج. جرّب اسمًا آخر.", net:"تأكد من الإنترنت ثم حاول مرة ثانية.", zoom:"قرّب الخريطة أكثر حتى يكون الموقع دقيقًا", saved:"تم حفظ الموقع ✓"},
-  en:{title:"Choose your location on the map", help:"Move the map until the pin 📍 is on your place, or search for your city. We use it for the Qibla and prayer times.", ph:"City or area name", find:"Search", ok:"✓ Use this location", me:"📍 Use my phone location", meWait:"Finding your location…", meFail:"Could not get your location. Move the map by hand.", none:"No results. Try another name.", net:"Check the internet and try again.", zoom:"Zoom in more so the place is exact", saved:"Location saved ✓"}
+  ar:{title:"اختر مدينتك", at:"المكان المختار: ", ph:"اكتب اسم المدينة أو الحي", find:"بحث", ok:"✓ تأكيد هذا الموقع", me:"📍 استخدم موقع جوالي", meWait:"جاري تحديد موقعك…", meFail:"ما قدرنا نحدد موقعك. اختر مدينة أو حرّك الخريطة.", none:"لا توجد نتائج. جرّب اسمًا آخر.", net:"تأكد من الإنترنت ثم حاول مرة ثانية.", zoom:"اختر مدينة، أو قرّب الخريطة على مكانك", saved:"تم حفظ الموقع ✓"},
+  en:{title:"Choose your city", at:"Chosen place: ", ph:"City or area name", find:"Search", ok:"✓ Use this location", me:"📍 Use my phone location", meWait:"Finding your location…", meFail:"Could not get your location. Choose a city or move the map.", none:"No results. Try another name.", net:"Check the internet and try again.", zoom:"Choose a city, or zoom the map in on your place", saved:"Location saved ✓"}
 }[lang];
 if (lang === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
 const $ = id => document.getElementById(id);
-$("tTitle").textContent = T.title; $("tHelp").textContent = T.help; $("q").placeholder = T.ph;
+$("tTitle").textContent = T.title; $("q").placeholder = T.ph;
 $("find").textContent = T.find; $("ok").textContent = T.ok; $("me").textContent = T.me;
 document.title = T.title;
 
@@ -77,18 +80,35 @@ const map = L.map("map", {zoomControl:false, attributionControl:true}).setView(s
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
 
 function say(t){ $("msg").textContent = t || ""; }
-map.on("moveend", () => { if (map.getZoom() < 10) say(T.zoom); else if ($("msg").textContent === T.zoom) say(""); });
-if (!start) say(T.zoom);
+// The confirm button works only when a place is chosen (a city, a search result, the phone location, or the map zoomed in by hand)
+let chosen = "", touched = false;   // chosen = name of the picked city; touched = the user already chose, so a late phone location must not move the map
+function check(){
+  const far = map.getZoom() < 10;
+  $("ok").disabled = far;
+  say(far ? T.zoom : chosen ? T.at + chosen : "");
+  document.querySelectorAll("#cities button").forEach(b => b.classList.toggle("on", !!chosen && b.textContent === chosen));
+}
+function goTo(lat, lng, z, name){ touched = true; chosen = name; map.setView([lat, lng], z, {animate: false}); check(); }
+map.on("dragstart", () => { touched = true; chosen = ""; });
+map.on("moveend", check);
+[["الرياض", "Riyadh", 24.7136, 46.6753], ["جدة", "Jeddah", 21.5433, 39.1728], ["مكة المكرمة", "Makkah", 21.4225, 39.8262],
+ ["المدينة المنورة", "Madinah", 24.4672, 39.6111], ["الدمام", "Dammam", 26.4207, 50.0888]].forEach(c => {
+  const b = document.createElement("button"); b.type = "button"; b.id = "city" + c[1]; b.textContent = lang === "ar" ? c[0] : c[1];
+  b.addEventListener("click", () => { $("res").hidden = true; goTo(c[2], c[3], 12, b.textContent); });
+  $("cities").appendChild(b);
+});
+check();
 
-function myLocation(){
+function myLocation(auto){
   if (!navigator.geolocation) { say(T.meFail); return; }
   say(T.meWait);
   navigator.geolocation.getCurrentPosition(p => {
-    map.setView([p.coords.latitude, p.coords.longitude], 16); say("");
-  }, () => say(T.meFail), {enableHighAccuracy:true, timeout:12000, maximumAge:60000});
+    if (auto === true && touched) return;
+    goTo(p.coords.latitude, p.coords.longitude, 16, "");
+  }, () => { if (auto !== true || !touched) say(T.meFail); }, {enableHighAccuracy:true, timeout:12000, maximumAge:60000});
 }
-$("me").addEventListener("click", myLocation);
-if (!start) myLocation();
+$("me").addEventListener("click", () => myLocation());
+if (!start) myLocation(true);
 
 // Search (OpenStreetMap Nominatim): only when the user taps Search
 async function search(){
@@ -104,7 +124,7 @@ async function search(){
     list.forEach(it => {
       const d = document.createElement("div");
       d.textContent = it.display_name;
-      d.addEventListener("click", () => { map.setView([+it.lat, +it.lon], 14); box.hidden = true; $("q").blur(); });
+      d.addEventListener("click", () => { goTo(+it.lat, +it.lon, 14, it.display_name.split(/[،,]/)[0].trim()); box.hidden = true; $("q").blur(); });
       box.appendChild(d);
     });
     box.hidden = false;

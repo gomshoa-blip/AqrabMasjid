@@ -523,6 +523,13 @@
   .heroNeed{display:none;text-align:center;color:#FFF1C9;font-size:1.15rem;line-height:1.7;padding:6px 8px}
   .heroNeed.on{display:block}
   .heroNeed .hnBtn{display:inline-block;margin-top:12px;padding:12px 20px;border-radius:14px;background:linear-gradient(180deg,#FFF3B0,#E5B321 60%,#C8920F);color:#2A1E00;font-weight:800;text-decoration:none;border:1.5px solid #A97A08;box-shadow:0 4px 0 #6E5005}
+  .heroNeed .hnMsg{margin-top:8px;font-size:1rem;line-height:1.6;color:#FFD9A0}
+  .heroNeed button.hnBtn{width:100%;font:inherit;font-weight:800;cursor:pointer}
+  .heroNeed .hnOr{margin:14px 0 8px;font-size:1rem}
+  .hnCity{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .hnCity>*{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:4px;border-radius:12px;border:1.5px solid #D4AF37;background:rgba(4,26,19,.55);color:#fff;font:inherit;font-size:.98rem;line-height:1.25;font-weight:700;text-decoration:none;cursor:pointer}
+  .hnCity>a{border-style:dashed;color:#F6D46B}
+  body .pill3.need{background:linear-gradient(180deg,#FFF3B0,#E5B321);color:#2A1E00!important}
   .heroNeed .dots::after{content:"";animation:hnDots 1.2s steps(4) infinite}
   @keyframes hnDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
   #hero.need #pName,#hero.need #heroLbl{display:none}
@@ -2414,11 +2421,22 @@ $("nearClose").onclick = () => $("nearModal").hidden = true;
 // Saved location (from the phone or picked on the map). We never use a default city.
 function savedLoc(){ try { const s = JSON.parse(localStorage.getItem("myLoc") || "null"); if (s && isFinite(s.lat) && isFinite(s.lng)) return s; } catch(_){} return null; }
 function pickUrl(){ return "/pick/?back=/&lang=" + (X("ar", "en")) + (me ? "&lat=" + me[0].toFixed(4) + "&lng=" + me[1].toFixed(4) : ""); }
+// 26 Dec 2026: no location yet = the user can choose a city at once. Saved like a place from the map: the phone location replaces it when it works.
+const QCITY = [["الرياض", "Riyadh", 24.7136, 46.6753], ["جدة", "Jeddah", 21.5433, 39.1728], ["مكة المكرمة", "Makkah", 21.4225, 39.8262],
+  ["المدينة المنورة", "Madinah", 24.4672, 39.6111], ["الدمام", "Dammam", 26.4207, 50.0888]];
+let locBad = false, locAsked = false;   // locBad: we know there is no location; locAsked: the user tapped «استخدم موقع جوالي»
+function quickCity(i){
+  const c = QCITY[i]; track("city_quick", {city: c[1]});
+  try { localStorage.setItem("myLoc", JSON.stringify({lat: c[2], lng: c[3], manual: true, t: Date.now()})); } catch(_){}
+  got(c[2], c[3]); setStatus("locSaved");
+}
+function phoneLoc(){ locAsked = true; track("phone_location"); heroNeed(true); locate(); }
 function heroNeed(waiting){
   const h = $("hero"), b = $("heroNeed"); if (!h || !b) return;
   h.classList.add("need"); b.classList.add("on");
   b.innerHTML = waiting ? `<span class="dots">${L().locating.replace(/…$/,"")}</span>`
-    : `${L().needLoc}<br><a class="hnBtn" href="${pickUrl()}">${L().pickMap}</a>`;
+    : `${L().needLoc}${locAsked ? `<div class="hnMsg">${L().locFail}</div>` : ""}<button type="button" class="hnBtn" onclick="phoneLoc()">${X("استخدم موقع جوالي", "Use my phone location")}</button>
+      <div class="hnOr">${X("أو اختر مدينتك", "Or choose your city")}</div><div class="hnCity">${QCITY.map((c, i) => `<button type="button" onclick="quickCity(${i})">${["ar", "ur", "fa"].includes(lang) ? c[0] : c[1]}</button>`).join("")}<a href="${pickUrl()}">${X("مدينة أخرى", "Other city")}</a></div>`;
 }
 function heroReady(){ const h = $("hero"), b = $("heroNeed"); if (h) h.classList.remove("need"); if (b) b.classList.remove("on"); }
 function showNeedLoc(waiting){
@@ -2531,7 +2549,7 @@ function locate(){
 }
 function got(lat, lng, at){
   try { if (window.gtag && !got.sent) { got.sent = true; gtag("event", "location_ok"); } } catch(_){}
-  me = [lat, lng];
+  me = [lat, lng]; locBad = false;
   locAt = at || Date.now();
   if (!mosques.length) $("goNearest").href = `https://www.google.com/maps/search/%D9%85%D8%B3%D8%AC%D8%AF/@${lat},${lng},15z`;
   if (!jami) $("goJami").href = `https://www.google.com/maps/search/%D8%AC%D8%A7%D9%85%D8%B9/@${lat},${lng},14z`;
@@ -2549,7 +2567,7 @@ function fail(err){
   try { if (window.gtag) gtag("event", err && err.code === 1 ? "location_denied" : "location_failed", {error_code: (err && err.code) || 0}); } catch(_){}
   const s = savedLoc();
   if (s) { got(s.lat, s.lng, s.t); setStatus("locSaved"); }
-  else { setStatus("locFail"); showNeedLoc(false); }
+  else { locBad = true; setStatus("locFail"); showNeedLoc(false); topDraw(); }
 }
 $("retry").addEventListener("click", locate);
 
@@ -3721,6 +3739,7 @@ $("radioList").addEventListener("click", e => {
   radioPlay(i);
 });
 // Language list
+Object.assign(XT, {"Choose your city": {"ur": "اپنا شہر چنیں", "id": "Pilih kota Anda", "bn": "আপনার শহর বেছে নিন", "tr": "Şehrinizi seçin", "fr": "Choisissez votre ville", "it": "Scegli la tua città", "es": "Elige tu ciudad", "ru": "Выберите свой город", "sw": "Chagua mji wako", "fa": "شهر خود را انتخاب کنید", "ms": "Pilih bandar anda", "ha": "Zaɓi birninka", "fil": "Piliin ang iyong lungsod"}, "Or choose your city": {"ur": "یا اپنا شہر چنیں", "id": "Atau pilih kota Anda", "bn": "অথবা আপনার শহর বেছে নিন", "tr": "Veya şehrinizi seçin", "fr": "Ou choisissez votre ville", "it": "Oppure scegli la tua città", "es": "O elige tu ciudad", "ru": "Или выберите свой город", "sw": "Au chagua mji wako", "fa": "یا شهر خود را انتخاب کنید", "ms": "Atau pilih bandar anda", "ha": "Ko zaɓi birninka", "fil": "O piliin ang iyong lungsod"}, "Other city": {"ur": "دوسرا شہر", "id": "Kota lain", "bn": "অন্য শহর", "tr": "Başka şehir", "fr": "Autre ville", "it": "Altra città", "es": "Otra ciudad", "ru": "Другой город", "sw": "Mji mwingine", "fa": "شهر دیگر", "ms": "Bandar lain", "ha": "Wani birni", "fil": "Ibang lungsod"}, "Use my phone location": {"ur": "میرے فون کا مقام استعمال کریں", "id": "Gunakan lokasi ponsel saya", "bn": "আমার ফোনের লোকেশন ব্যবহার করুন", "tr": "Telefonumun konumunu kullan", "fr": "Utiliser la position du téléphone", "it": "Usa la posizione del telefono", "es": "Usar la ubicación del teléfono", "ru": "Использовать геолокацию телефона", "sw": "Tumia mahali pa simu yangu", "fa": "از مکان گوشی من استفاده کن", "ms": "Guna lokasi telefon saya", "ha": "Yi amfani da wurin wayata", "fil": "Gamitin ang lokasyon ng phone ko"}});
 // ===== 24 Dec 2026: the two top buttons =====
 // The user picks what each one shows: d = date and day, c = city, q = Qibla, l = language. Language and Qibla always stay in settings too.
 for (const [k, v] of Object.entries({"Top right button": {"ur": "اوپر دائیں بٹن", "id": "Tombol kanan atas", "bn": "উপরের ডান বোতাম", "tr": "Sağ üst düğme", "fr": "Bouton en haut à droite", "it": "Pulsante in alto a destra", "es": "Botón superior derecho", "ru": "Верхняя правая кнопка", "sw": "Kitufe cha juu kulia", "fa": "دکمهٔ بالا سمت راست", "ms": "Butang kanan atas", "ha": "Maɓallin sama na dama", "fil": "Button sa itaas, kanan"}, "Top left button": {"ur": "اوپر بائیں بٹن", "id": "Tombol kiri atas", "bn": "উপরের বাম বোতাম", "tr": "Sol üst düğme", "fr": "Bouton en haut à gauche", "it": "Pulsante in alto a sinistra", "es": "Botón superior izquierdo", "ru": "Верхняя левая кнопка", "sw": "Kitufe cha juu kushoto", "fa": "دکمهٔ بالا سمت چپ", "ms": "Butang kiri atas", "ha": "Maɓallin sama na hagu", "fil": "Button sa itaas, kaliwa"}, "Date and day": {"ur": "تاریخ اور دن", "id": "Tanggal dan hari", "bn": "তারিখ ও দিন", "tr": "Tarih ve gün", "fr": "Date et jour", "it": "Data e giorno", "es": "Fecha y día", "ru": "Дата и день", "sw": "Tarehe na siku", "fa": "تاریخ و روز", "ms": "Tarikh dan hari", "ha": "Kwanan wata da rana", "fil": "Petsa at araw"}, "City": {"ur": "شہر", "id": "Kota", "bn": "শহর", "tr": "Şehir", "fr": "Ville", "it": "Città", "es": "Ciudad", "ru": "Город", "sw": "Mji", "fa": "شهر", "ms": "Bandar", "ha": "Birni", "fil": "Lungsod"}, "Start": {"ur": "شروع کریں", "id": "Mulai", "bn": "শুরু করুন", "tr": "Başla", "fr": "Commencer", "it": "Inizia", "es": "Empezar", "ru": "Начать", "sw": "Anza", "fa": "شروع", "ms": "Mula", "ha": "Fara", "fil": "Magsimula"}, "Language": {"ur": "زبان", "id": "Bahasa", "bn": "ভাষা", "tr": "Dil", "fr": "Langue", "it": "Lingua", "es": "Idioma", "ru": "Язык", "sw": "Lugha", "fa": "زبان", "ms": "Bahasa", "ha": "Harshe", "fil": "Wika"}})) XT[k] = Object.assign({}, v, XT[k]);
@@ -3746,18 +3765,18 @@ let topKey = "";
 function topDraw(){
   let key = lang;
   for (const id of ["topA", "topB"]) {
-    const b = $(id), k = topKind(id); let h, lng = false;
+    const b = $(id), k = topKind(id); let h, lng = false, need = false;
     if (k === "d") {
       const dm = {day: "numeric", month: "long"}, hj = topDate("islamic-umalqura", dm).replace(/\s*(هـ|AH)\s*$/, ""), g = topDate("gregory", dm);
       lng = Math.max(hj.length, g.length) > 12;
       h = `<small>${esc(topDate("gregory", {weekday: "long"}))}</small><span dir="${RTL(lang) ? "rtl" : "ltr"}">${esc(hj)}</span><span dir="${RTL(lang) ? "rtl" : "ltr"}">${esc(g)}</span>`;
-    } else if (k === "c") h = `<span>${esc(topCity() || topName("c"))}</span>`;
+    } else if (k === "c") { need = locBad && !me; h = `<span>${esc(need ? X("اختر مدينتك", "Choose your city") : topCity() || topName("c"))}</span>`; }
     else if (k === "q") h = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 3L3 10.5l7.5 2.5L13 21z" fill="currentColor"/></svg><span>${esc(topName("q"))}</span>`;
     else h = esc(lang.toUpperCase()) + " ▾";
-    key += "|" + h; b._h = h; b._k = k; b._l = lng;
+    key += "|" + h; b._h = h; b._k = k; b._l = lng; b._n = need;
   }
   if (key === topKey) return; topKey = key;
-  for (const id of ["topA", "topB"]) { const b = $(id); b.innerHTML = b._h; b.dataset.k = b._k; b.classList.toggle("lng", b._l);
+  for (const id of ["topA", "topB"]) { const b = $(id); b.innerHTML = b._h; b.dataset.k = b._k; b.classList.toggle("lng", b._l); b.classList.toggle("need", b._n);
     b.setAttribute("aria-label", topName(b._k) + ": " + b.textContent); }
   $("cardQuran").setAttribute("aria-label", $("quranSecT").textContent); $("cardQibla").setAttribute("aria-label", topName("q"));
   $("langRowT").textContent = X("اللغة", "Language"); $("langNow").textContent = T[lang].self;
@@ -3773,6 +3792,7 @@ function topOpen(sec){ setMode(false); if ($(sec).hidden) accOpen(sec, false);
 for (const id of ["topA", "topB"]) $(id).addEventListener("click", () => {
   const k = topKind(id); track("top_tap", {kind: k});
   if (k === "d") topOpen("calSec");
+  else if (k === "c" && locBad && !me) location.href = pickUrl();   // no location yet: choose the place now
   else if (k === "c") topOpen("timesSec");   // the city is changed inside the prayer table
   else if (k === "q") location.href = $("qiblaBtn").href;
   else $("langBtn").click();
@@ -3977,7 +3997,8 @@ addEventListener("resize", place); addEventListener("scroll", place, {passive: t
 { const lbl = () => { $("tourT").textContent = noEmo(tt().b[3]); }; lbl(); setInterval(lbl, 1500); $("tourBtn").onclick = () => startTour(); }
 // First open only: wait until the page is ready and no window is open
 let done = false; try { done = localStorage.getItem("tourDone") === "1"; } catch(_){}
-if (!done) { let n = 0; const go = () => { n++;
+// 26 Dec 2026: the guide waits for the location, so it never covers the location buttons
+if (!done) { let n = 0; const go = () => { if (!me) return setTimeout(go, 1500); n++;
   const busy = document.querySelector(".modal:not([hidden]), [id$='Modal']:not([hidden])");
   if (!$("flModal").hidden || busy && n < 40) return setTimeout(go, 1500);   // the language comes first
   startTour(); }; setTimeout(go, 1800); }

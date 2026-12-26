@@ -11,7 +11,7 @@ adb shell am start -n $P/.MainActivity; sleep 20
 # A slow test phone shows «Pixel Launcher isn't responding» over the app: close it
 for i in 1 2 3; do dump; grep -q "responding" w.xml || break; adb shell am force-stop com.google.android.apps.nexuslauncher; tap "Close app"; sleep 6; done
 has "Choose your language"; shot 1_language
-tap "العربية"; tap "ابدأ"; sleep 4; has "بطاقة الصلاة"; shot 2_guide; tap "تخطي"; sleep 3; shot 3_main
+tap "العربية"; tap "ابدأ"; sleep 10; has "بطاقة الصلاة"; shot 2_guide; tap "تخطي"; sleep 3; shot 3_main
 has 'content-desc="التاريخ واليوم'; has 'content-desc="المدينة'
 has 'content-desc="القبلة"'; has 'content-desc="القرآن الكريم"'
 # The two buttons in the prayer card. The mushaf page stops this emulator (-gpu swiftshader): it is opened by ask_test.sh
@@ -24,6 +24,13 @@ tap "الإعدادات — مغلق"; shot 6_settings; tap "القبلة"; shot
 adb shell dumpsys activity activities | grep -m1 topResumedActivity
 adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
 tap "القبلة"; adb shell dumpsys activity activities | grep -q "ActivityRecord.*QiblaActivity" && echo "OK card Qibla" || { echo "FAIL card Qibla"; BAD=1; }
+# No location permission: the card shows the location button and the cities, and the guide waits
+adb shell am force-stop $P; adb shell pm clear $P; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+for g in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm revoke $P android.permission.$g; adb shell pm set-permission-flags $P android.permission.$g user-fixed; done
+adb shell am start -n $P/.MainActivity; sleep 15; tap "العربية"; tap "ابدأ"; sleep 8; shot 8_no_location
+has "استخدم موقع جوالي"; has "مدينة أخرى"; has "اختر مدينتك"
+grep -q "بطاقة الصلاة" w.xml && { echo "FAIL guide covers the location buttons"; BAD=1; }
+tap "الرياض"; sleep 7; has "بطاقة الصلاة"; shot 9_after_city; tap "تخطي"; sleep 3; has "الصلاة القادمة\|دخل وقت صلاة"; shot 10_city_main
 adb logcat -d -b crash | tee crash.txt | head -60
 [ -s crash.txt ] && grep -q "$P" crash.txt && BAD=1
 echo "RESULT bad=$BAD"; exit $BAD
