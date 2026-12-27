@@ -12,14 +12,14 @@ adb shell am start -n $P/.MainActivity; sleep 20
 for i in 1 2 3; do dump; grep -q "responding" w.xml || break; adb shell am force-stop com.google.android.apps.nexuslauncher; T=$BAD; tap "Close app"; BAD=$T; sleep 6; done
 tap "العربية"; tap "ابدأ"; sleep 8
 has "استخدم موقع جوالي"; has "مدينة أخرى"; has "اختر مدينتك"
-grep -q "بطاقة الصلاة" w.xml && { echo "FAIL guide covers the location buttons"; BAD=1; }
+grep -q "هذا التطبيق وقف" w.xml && { echo "FAIL guide covers the location buttons"; BAD=1; }
 python3 - <<'PY' || BAD=1
 import re,sys
 n=next(m for m in re.findall(r'<node [^>]*>',open('w.xml',encoding='utf-8').read()) if 'text="مدينة أخرى"' in m)
 a,b=map(int,re.search(r'bounds="\[\d+,(\d+)\]\[\d+,(\d+)\]"',n).groups()); print("OK" if b-a>=115 else "FAIL cut:","city button height",b-a); sys.exit(b-a<115)
 PY
 shot 1_no_location
-tap "الرياض"; sleep 7; has "بطاقة الصلاة"; shot 2_guide_after_city
+tap "الرياض"; sleep 7; has "هذا التطبيق وقف"; shot 2_guide_after_city
 tap "تخطي"; sleep 3; has "الصلاة القادمة\\|دخل وقت صلاة"; shot 3_main
 grep -q "استخدم موقع جوالي" w.xml && { echo "FAIL city buttons still there"; BAD=1; }
 adb logcat -d -b crash > crash.txt; head -40 crash.txt

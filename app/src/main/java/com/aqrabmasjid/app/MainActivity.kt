@@ -3357,19 +3357,12 @@ class MainActivity : Activity() {
 
     /** First-open guide: one button at a time, then the location and notification permissions. */
     private fun startTour() {
-        fun head(ar: String, en: String): View? = accCards.firstOrNull { it.title == L.t(ar, en) }?.head
+        // 27 Dec 2026: 4 steps only (was 11): 6 of 10 people skipped the long guide
         val steps = listOf(
             Tour.Step({ null }, false, -2),
-            Tour.Step({ findViewById(R.id.hero) }, false, 2),
             Tour.Step({ findViewById(R.id.btnGo) }, false, 3),
-            Tour.Step({ findViewById(R.id.radioBar) }, false, 4),
             Tour.Step({ findViewById(R.id.btnMode) }, false, 5),
-            Tour.Step({ head("الباقيات الصالحات", "Al-Baqiyat As-Salihat") }, true, 6),
-            Tour.Step({ head("القرآن الكريم", "Holy Quran") }, true, 7),
-            Tour.Step({ head("أوقات الصلاة", "Prayer times") }, true, 8),
             Tour.Step({ timesCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, false) }; prayerPill }, true, 9),
-            Tour.Step({ head("الإعدادات", "Settings") }, true, -1),
-            Tour.Step({ head("تواصل معنا", "Contact us") }, true, 10),
             Tour.Step({ null }, false, 11))
         Ga.ev(this, "main", "tour", "start")
         Tour.start(this, steps, findViewById(R.id.rootScroll), { open ->
