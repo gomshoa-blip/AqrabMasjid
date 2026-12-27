@@ -1474,8 +1474,9 @@ function putMark(v){   // press and hold on an ayah: color it, then ask which bo
   ask("الفاصل على:\n" + ayaName(v), [btn("g"), btn("b"), ["إلغاء", "", null]]);
 }
 // Press and hold on an ayah (21 Dec 2026):
-//   0.5 s: the ayah is colored; lift the finger -> its window opens
-//   2 s: the reading bookmark is put on it (no window)
+//   0.5 s: the ayah is colored and its small bar shows (27 Dec 2026: at once, before the finger is lifted);
+//          the ring goes on counting next to the bar. Lift the finger -> the ring goes, the bar stays
+//   2 s: the reading bookmark is put on it, the bar stays
 const HOLD_MENU = 500, HOLD_MARK = 2000;
 // In the translation view the text under the ayah counts as the ayah too
 const ayahAt = t => t.closest("span[data-v]") || (t.closest(".tvl") ? t.closest(".tvl").querySelector("span[data-v]") : null);
@@ -1483,29 +1484,34 @@ let holdT = null, holdV = null, heldAt = 0, hx = 0, hy = 0;
 // 26 Dec 2026: while the finger is down a ring fills up above it, so the long press is easy to understand
 function holdRing(x, y){
   const h = $("hold"); clearTimeout(holdRing.t); h.className = ""; h.lastChild.textContent = "استمر بالضغط"; h.hidden = false;
-  h.style.left = Math.min(innerWidth - 80, Math.max(80, x)) + "px"; h.style.top = (y > 190 ? y - 165 : y + 50) + "px";
+  h.style.left = Math.min(innerWidth - 80, Math.max(80, x)) + "px";
+  // Above the finger, but never over the small bar or outside the screen
+  const b = $("qs").getBoundingClientRect(), H = h.offsetHeight, bar = !$("qs").hidden;
+  const ok = t => t >= 4 && t + H <= innerHeight - 4 && (!bar || t + H <= b.top - 4 || t >= b.bottom + 4);
+  const tops = [y - 165, b.top - H - 8, y + 50, b.bottom + 8];
+  h.style.top = (tops.find(ok) ?? (y > 190 ? y - 165 : y + 50)) + "px";
   void h.offsetWidth; h.className = "run";
 }
 function holdOk(){ const h = $("hold"); h.className = "ok"; h.lastChild.textContent = "وُضع الفاصل هنا"; h.hidden = false; clearTimeout(holdRing.t); holdRing.t = setTimeout(() => h.hidden = true, 1100); }
-function holdStop(){ if ($("hold").className === "run") $("hold").hidden = true; clearTimeout(holdT); holdT = null; if (holdV) { holdV = null; clearSel(); } }
+function holdStop(){ if ($("hold").className === "run") $("hold").hidden = true; clearTimeout(holdT); holdT = null; if (holdV) { holdV = null; if ($("qs").hidden) clearSel(); } }
 function holdStart(w, x, y){
   holdStop(); if (!w) return;
   hx = x; hy = y; const v = w.dataset.v;
   holdT = setTimeout(() => {
     holdT = null;
     if (T && (T.mode === "turn" || T.mode === "pinch")) return;
-    qsClose(); holdV = v; buzz(20); clearSel(); colorAyah($("sheet"), v, "sel"); holdRing(hx, hy);
+    holdV = v; heldAt = Date.now(); buzz(20); qsOpen(v); holdRing(hx, hy);
     holdT = setTimeout(() => { holdStop(); heldAt = Date.now(); buzz(40); holdOk(); quickMark(v); }, HOLD_MARK - HOLD_MENU);
   }, HOLD_MENU);
 }
 function holdMove(x, y){ if ((holdT || holdV) && Math.hypot(x - hx, y - hy) > 10) holdStop(); }
 function holdEnd(e){
-  const v = holdV, marked = heldAt > tapAt;   // the 2 s bookmark was just put
+  const held = heldAt > tapAt;   // the bar was opened by this press
   holdStop();
-  if (v) { heldAt = Date.now(); qsOpen(v); }
-  if ((v || marked) && e && e.cancelable) e.preventDefault();   // no click after a hold
+  if (held) heldAt = Date.now();
+  if (held && e && e.cancelable) e.preventDefault();   // no click after a hold
 }
-$("view").addEventListener("touchstart", e => { if (e.touches.length > 1) { holdStop(); return; } holdStart(ayahAt(e.target), e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+$("view").addEventListener("touchstart", e => { if (e.touches.length > 1) { if (holdV) qsClose(); holdStop(); return; } holdStart(ayahAt(e.target), e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
 $("view").addEventListener("touchmove", e => holdMove(e.touches[0].clientX, e.touches[0].clientY), {passive:true});
 $("view").addEventListener("touchend", holdEnd, {passive:false});
 $("view").addEventListener("touchcancel", () => holdEnd());
