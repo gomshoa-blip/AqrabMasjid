@@ -21,6 +21,7 @@ object StoreRate {
     private const val DAY = 24 * 60 * MIN
     private const val GAP = 90 * DAY                     // between two asks
     private const val WAIT = 15_000L                     // the user sees the prayer time first
+    private const val WAIT_UPDATE = 5_000L               // «يوجد تحديث جديد» (UpdateAsk) comes sooner
 
     private val h = Handler(Looper.getMainLooper())
     private var car: LiveData<Int>? = null
@@ -37,9 +38,10 @@ object StoreRate {
         if (p.getInt("store_rate_day", 0) != today)
             p.edit().putInt("store_rate_day", today).putInt("store_rate_days", p.getInt("store_rate_days", 0) + 1).apply()
         closed()
-        if (!due(a)) return
+        val upd = UpdateAsk.due(a)
+        if (!upd && !due(a)) return
         car = CarConnection(a.applicationContext).type.also { it.observeForever(carSeen) }
-        h.postDelayed({ runCatching { ask(a) }; closed() }, WAIT)
+        h.postDelayed({ runCatching { ask(a, upd) }; closed() }, if (upd) WAIT_UPDATE else WAIT)
     }
 
     /** Main screen left: do not ask. */
@@ -57,11 +59,16 @@ object StoreRate {
         return p.getInt("store_rate_days", 0) >= NEED_DAYS && now - p.getLong("store_rate_last", 0L) > GAP && !notesNow
     }
 
-    private fun ask(a: Activity) {
+    private fun ask(a: Activity, upd: Boolean) {
         // hasWindowFocus: no dialog or notification panel is open on top
         if (a.isFinishing || !a.hasWindowFocus()) return
         if (carType != CarConnection.CONNECTION_TYPE_NOT_CONNECTED || LocationHelper.heading() != null) return   // in the car
         if (nearPrayer(a)) return
+        // One message at a time: the update first; with no update, the rating as before
+        if (upd) UpdateAsk.check(a) { if (due(a)) runCatching { rate(a) } } else rate(a)
+    }
+
+    private fun rate(a: Activity) {
         val m = ReviewManagerFactory.create(a)
         m.requestReviewFlow().addOnCompleteListener { t ->
             if (!t.isSuccessful || a.isFinishing || !a.hasWindowFocus()) return@addOnCompleteListener

@@ -42,6 +42,16 @@ echo "== 2. App opened (or switch turned on) in the middle of the silent time"
 start "$(date -u -d "@$((S+120))" +%m%d%H%M%Y.%S)"; check "in the silent time" SILENT
 echo "== 3. The user puts the sound back himself: it stays"
 adb shell cmd notification set_dnd off; adb shell input keyevent HOME; sleep 2; adb shell am start -n $P/.MainActivity >/dev/null; sleep 8; check "after user sound on" NORMAL
+echo "== 5. Same as the user: app closed, clock moved to 2 min before iqama, wait (3 times: twice the same prayer, then no exact alarms)"
+adb shell cmd notification allow_dnd $P
+start 122614302026.00; adb shell input keyevent HOME; sleep 2; adb shell am kill $P
+for n in 1 2; do
+  clock $((S-140)); sleep 5; echo "planned: $(plan)"; check "round $n: 2 min before iqama" NORMAL
+  sleep 170; check "round $n: after iqama" SILENT
+done
+clock $((S-3600)); sleep 8; check "clock back: sound" NORMAL
+adb shell appops set $P SCHEDULE_EXACT_ALARM deny; sleep 3; adb shell am start -n $P/.MainActivity >/dev/null; sleep 8; adb shell input keyevent HOME; sleep 2; adb shell am kill $P
+clock $((S-140)); sleep 175; echo "INFO no exact alarms: $(adb shell date +%T) $(ext)"; adb shell dumpsys alarm | grep -A6 "tag=.*$P/.SilentReceiver" | head -12
 echo "== 4. No Do not disturb permission: vibrate"
 adb shell cmd notification disallow_dnd $P
 start "$(date -u -d "@$((S+120))" +%m%d%H%M%Y.%S)"; check "vibrate only" VIBRATE
