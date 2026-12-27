@@ -135,6 +135,9 @@
   #list .bm3 .nm .whn{color:var(--green);font-weight:700}
   #list .bm3 .hn{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:#1E9A72;color:#fff;font:800 14px system-ui,sans-serif}
   #list .bm3 button{border:0;border-radius:10px;background:var(--btn);color:var(--btnt);font:800 15px system-ui,sans-serif;padding:9px 12px}
+  #list .bm3 .bt{flex:none;display:flex;flex-direction:column;gap:8px}
+  #list .bm3 .bt button{min-height:44px;min-width:64px}
+  #list .bm3 button.rm{background:transparent;color:#D9534F;box-shadow:inset 0 0 0 1.5px #D9534F}
   /* Page turn: the old page is a "leaf" that turns over the new page, like a paper book */
   #turnbox{position:fixed;z-index:4;pointer-events:none;perspective:1300px;overflow:visible}
   #leaf{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;contain:layout paint}
@@ -1403,6 +1406,12 @@ function removeMark(c){
   ask("هل تريد إزالة " + MC[c][1] + "؟\n" + markName(x),
     [["نعم، أزله", "red", () => { setMark(c, null); toast("حُذف " + MC[c][1]); showMarks(); if (!$("list").hidden) fillList(); }], ["لا", "", null]]);
 }
+// Remove one line of «آخر 5 مواضع قراءة» (27 Dec 2026)
+function removeHist(i){
+  const x = hist()[i]; if (!x) return;
+  ask("هل تريد إزالة هذا الموضع؟\n" + markName(x),
+    [["نعم، أزله", "red", () => { const h = hist(); h.splice(i, 1); store.set("qhist5", JSON.stringify(h)); toast("أُزيل الموضع"); if (!$("list").hidden) fillList(); }], ["لا", "", null]]);
+}
 // ---- Drag from the tray ----
 let drag = null;
 function dropPoint(e){ return {x: e.clientX, y: e.clientY - 46}; }   // the ribbon tip is just above the finger
@@ -1533,10 +1542,10 @@ function fillMarks(el){
   el.innerHTML = `<button class="khm" data-mx="wird"><b>الختمة</b><span>${plan() ? "وصلت إلى " + kp.t + "، صفحة " + AR(kp.p) : "اختر عدد الختمات وابدأ"}</span></button>` + ["g"].map(c => {
     const x = m[c];
     return `<div class="bm3"><span class="dot" style="background:${MC[c][0]}"></span>` +
-      (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><button data-go="${x.p}">اذهب</button><button data-del="${c}"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>`
+      (x && x.p ? `<span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><span class="bt"><button data-go="${x.p}">اذهب</button><button class="rm" data-del="${c}">إزالة</button></span>`
                : `<span class="nm">${MC[c][1]}<small>غير مستخدمة – اضغط على الآية نصف ثانية</small></span>`) + `</div>`;
   }).join("") + (hist().length ? `<div class="hh">🕘 آخر 5 مواضع قراءة</div>` + hist().map((x, i) =>
-      `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><button data-go="${x.p}">اذهب</button></div>`).join("") : "") +
+      `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><span class="bt"><button data-go="${x.p}">اذهب</button><button class="rm" data-hdel="${i}">إزالة</button></span></div>`).join("") : "") +
     `<div class="empty">لوضع فاصل: اضغط على الآية ضغطة طويلة حتى تكتمل الدائرة.</div>` +
     `<section class="mc"><div class="mt"><i></i>الملاحظات والحفظ</div>` +
     `<button class="tg" data-mx="notes">📝 ملاحظاتي على الآيات</button>` +
@@ -1595,6 +1604,8 @@ $("slist").addEventListener("click", e => {
   if (mx) { const k = mx.dataset.mx; if (k === "bell") { wirdBell = true; $("bWird").onclick(); return; } if (k === "memo") $("list").hidden = true; $({wird: "bWird", notes: "bNotes", memo: "bMemo"}[k]).onclick(); return; }
   const d = e.target.closest("[data-del]");
   if (d) { e.stopPropagation(); removeMark(d.dataset.del); return; }
+  const hd = e.target.closest("[data-hdel]");
+  if (hd) { e.stopPropagation(); removeHist(+hd.dataset.hdel); return; }
   const g = e.target.closest("[data-go]");
   if (g) { go(+g.dataset.go); $("list").hidden = true; return; }
   const av = e.target.closest("[data-av]");
