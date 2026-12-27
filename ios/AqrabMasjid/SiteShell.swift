@@ -145,6 +145,12 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         // Location from the iPhone (no second "site wants your location" question)
         cfg.userContentController.addUserScript(WKUserScript(source: GeoBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         cfg.userContentController.addUserScript(WKUserScript(source: SpeechBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        #if DEBUG
+        // Store video: -demo64 <script>
+        if let b = UserDefaults.standard.string(forKey: "demo64"), let d = Data(base64Encoded: b), let js = String(data: d, encoding: .utf8) {
+            cfg.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        #endif
         webView = WKWebView(frame: .zero, configuration: cfg)
         super.init()
         colorWatch = [webView.observe(\.themeColor) { [weak self] _, _ in Task { @MainActor in self?.syncStrip() } },
