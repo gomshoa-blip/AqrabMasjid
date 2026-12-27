@@ -47,6 +47,7 @@ object Tr3 {
         "Alert before adhan, at adhan, 7 minutes later, and at iqama" to arrayOf("Уведомление до азана, при азане, через 7 минут и при икаме", "Arifa kabla ya adhana, wakati wa adhana, dakika 7 baadaye, na wakati wa iqama", "هشدار پیش از اذان، هنگام اذان، ۷ دقیقه بعد و هنگام اقامه", "Amaran sebelum azan, ketika azan, 7 minit selepas, dan ketika iqamah"),
         "Tarteel" to arrayOf("Тартиль", "Tarteel", "ترتیل", "Tarteel"),
         "Wahy" to arrayOf("Вахй", "Wahy", "وحی", "Wahy"),
+        "Quran Mobasher" to arrayOf("Коран Мубашир", "Quran Mobasher", "قرآن مباشر", "Quran Mobasher"),
         "Next prayer" to arrayOf("Следующий намаз", "Swala inayofuata", "نماز بعدی", "Solat seterusnya"),
         "to adhan" to arrayOf("до азана", "hadi adhana", "تا اذان", "lagi ke azan"),
         "to iqama" to arrayOf("до икамы", "hadi iqama", "تا اقامه", "lagi ke iqamah"),

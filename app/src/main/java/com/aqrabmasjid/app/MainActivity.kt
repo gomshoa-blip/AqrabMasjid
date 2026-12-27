@@ -300,6 +300,7 @@ class MainActivity : Activity() {
         }
         findViewById<View>(R.id.btnTarteel).setOnClickListener { openStore(Config.TARTEEL_PKG, null) }
         findViewById<View>(R.id.btnWahy).setOnClickListener { openStore(Config.WAHY_PKG, null) }
+        findViewById<View>(R.id.btnMobasher).setOnClickListener { openStore(Config.MOBASHER_PKG, null) }
         val sw = findViewById<Switch>(R.id.switchAlerts)
         sw.isChecked = Prefs.alertsOn(this)
         sw.setOnCheckedChangeListener { _, on ->
@@ -2744,6 +2745,7 @@ class MainActivity : Activity() {
         b(R.id.btnExact, "اسمح بالتنبيه في الوقت الدقيق", "Allow exact-time alerts")
         b(R.id.btnTarteelText, "ترتيل", "Tarteel")
         b(R.id.btnWahyText, "وحي", "Wahy")
+        b(R.id.btnMobasherText, "القرآن مباشر", "Quran Mobasher")
     }
 
     /** Dark icons on the top bar in day mode, light icons in night mode. */
@@ -2950,7 +2952,7 @@ class MainActivity : Activity() {
         val mosqTitle = findViewById<View>(R.id.tvGrpMosques)
         val mosqRow = findViewById<View>(R.id.tileNear).parent as View
         val recTitle = findViewById<View>(R.id.tvRecommended)
-        val recTiles = listOf(R.id.btnTarteel, R.id.btnWahy, R.id.btnHisn, R.id.tileIslam, R.id.tileQirat).map { findViewById<View>(it) }
+        val recTiles = listOf(R.id.btnTarteel, R.id.btnWahy, R.id.btnMobasher, R.id.btnHisn, R.id.tileIslam, R.id.tileQirat).map { findViewById<View>(it) }
         val contactTitle = findViewById<View>(R.id.tvGrpContact)
         val contactRow = findViewById<View>(R.id.btnWaHelp).parent as ViewGroup
         val shareRow = findViewById<View>(R.id.tileShare).parent as ViewGroup

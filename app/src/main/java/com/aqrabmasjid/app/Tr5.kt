@@ -45,6 +45,7 @@ object Tr5 {
         "Alert before adhan, at adhan, 7 minutes later, and at iqama" to "Alerto bago ang adhan, sa adhan, 7 minuto pagkatapos, at sa iqama",
         "Tarteel" to "Tarteel",
         "Wahy" to "Wahy",
+        "Quran Mobasher" to "Quran Mobasher",
         "Next prayer" to "Susunod na salah",
         "to adhan" to "hanggang adhan",
         "to iqama" to "hanggang iqama",

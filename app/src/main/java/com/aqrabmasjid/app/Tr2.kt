@@ -165,6 +165,7 @@ object Tr2 {
         "Allow exact-time alerts" to arrayOf("Autoriser les alertes à l'heure exacte", "Consenti avvisi all'ora esatta", "Permitir avisos a la hora exacta"),
         "Tarteel" to arrayOf("Tarteel", "Tarteel", "Tarteel"),
         "Wahy" to arrayOf("Wahy", "Wahy", "Wahy"),
+        "Quran Mobasher" to arrayOf("Quran Mobasher", "Quran Mobasher", "Quran Mobasher"),
         "Prayer alerts - my sound" to arrayOf("Alertes de prière - mon son", "Avvisi di preghiera - il mio suono", "Avisos de oración - mi sonido"),
         "Prayer alerts - {}" to arrayOf("Alertes de prière - {}", "Avvisi di preghiera - {}", "Avisos de oración - {}"),
         "{} iqama in {} min" to arrayOf("Iqama de {} dans {} min", "Iqama di {} tra {} min", "Iqama de {} en {} min"),
