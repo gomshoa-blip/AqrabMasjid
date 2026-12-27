@@ -474,12 +474,16 @@
   /* Auto scroll bar */
   #aspill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:6px;border:2px solid var(--gold);border-radius:999px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
   #aspill[hidden]{display:none}
-  /* «صحّح تلاوتي»: royal green and gold panel */
+  /* «سمّع لي»: royal green and gold panel */
   #micpill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);z-index:7;width:min(94vw,440px);padding:10px 14px 8px;border-radius:22px;
     background:radial-gradient(120% 140% at 50% 0%,#1d6b4f 0%,#0f4a36 55%,#0a3628 100%);border:2px solid #D4AF37;
     box-shadow:0 0 0 4px rgba(10,54,40,.9),0 0 0 5px #D4AF37,0 10px 30px rgba(0,0,0,.45);color:#F5E6B8;animation:micIn .35s ease}
   @keyframes micIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
   #micpill[hidden]{display:none}
+  #micpill.up{bottom:auto;top:calc(var(--tsat, env(safe-area-inset-top)) + 14px)}
+  .mcur.stop{background:rgba(192,57,43,.25)!important;box-shadow:0 0 0 2px #C0392B,0 0 16px 3px rgba(192,57,43,.7)!important}
+  .tnote{display:block;margin-top:4px;font:600 13px/1.6 system-ui,sans-serif;opacity:.75}
+  .trial{font:800 12px system-ui,sans-serif;color:#7a4b00;background:#FFE7A8;border:1px solid var(--gold);border-radius:999px;padding:2px 9px}
   #micpill .mtop{display:flex;align-items:center;justify-content:center;gap:10px;font:800 18px "Amiri","Traditional Arabic",serif;color:#F3D77A;letter-spacing:.5px}
   #micpill .mtop i{font-style:normal;color:#D4AF37;font-size:16px}
   #micpill .mtop::before,#micpill .mtop::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#D4AF37,transparent)}
@@ -495,8 +499,8 @@
   #micH{display:block;margin-top:3px;font:600 14px system-ui,sans-serif;color:#CFE3D6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #micpill .mst{display:block;font:700 12px system-ui,sans-serif;color:#F3D77A;opacity:.85}
   #micpill .mnote{display:block;margin-top:7px;padding-top:6px;border-top:1px dashed rgba(212,175,55,.5);text-align:center;font:700 12.5px system-ui,sans-serif;color:#F3D77A}
-  #micpill .mtools{display:flex;gap:8px;margin-top:8px}
-  #micpill .mtools button{flex:1;min-height:40px;border-radius:12px;border:1.5px solid #D4AF37;background:rgba(255,255,255,.06);color:#F3D77A;font:800 14px system-ui,sans-serif}
+  #micpill .mtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  #micpill .mtools button{flex:1 1 auto;min-height:40px;padding:0 8px;border-radius:12px;border:1.5px solid #D4AF37;background:rgba(255,255,255,.06);color:#F3D77A;font:800 14px system-ui,sans-serif}
   #micpill .mtools button.on{background:#D4AF37;color:#0f4a36}
   #micpill .mtools button[hidden]{display:none}
   :is(#sheet,.scopy) .ln span.mhid{color:transparent!important;-webkit-text-fill-color:transparent;border-bottom:2px dotted rgba(201,162,39,.55)}
@@ -697,6 +701,11 @@
     <div id="rws"><a href="#" data-mus="m">المدينة</a><a href="#" data-mus="i">إندوباك</a><a href="/quran/riwaya/?k=warsh">ورش</a><a href="/quran/riwaya/?k=qalun">قالون</a><a href="/quran/riwaya/?k=duri">الدوري</a></div>
   </section>
   <section class="mc">
+    <div class="mt"><i></i>سمّع لي <span class="trial">تحت التجربة</span></div>
+    <button id="bMicR" class="tg">🎤 اقرأ والمصحف يتبعك ويبيّن الخطأ<small class="tnote">نموذج تجريبي وقد يخطئ. يركّز على صحة الكلمات فقط، ولا يفحص التشكيل ولا التجويد.</small></button>
+    <button id="bMicMode" class="tg"></button>
+  </section>
+  <section class="mc">
     <div class="mt"><i></i>الإعدادات</div>
     <button id="bTr" class="tg" aria-pressed="false"></button>
     <button id="bFlip" class="tg"></button>
@@ -723,19 +732,18 @@
 </div></div>
 <div id="aspill" hidden><button id="asSlow" aria-label="أبطأ">−</button><span id="asLbl"></span><button id="asFast" aria-label="أسرع">+</button><button id="asGo" aria-label="إيقاف"></button></div>
 <div id="micpill" hidden>
-  <div class="mtop"><i>۞</i>صحّح تلاوتي<i>۞</i></div>
+  <div class="mtop"><i>۞</i>سمّع لي<i>۞</i></div>
   <div class="mrow">
     <button id="micX" aria-label="إيقاف"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></button>
     <div class="minfo"><span id="micT"></span><span id="micH"></span><span class="mst" id="micS"></span></div>
   </div>
-  <div class="mtools"><button id="micHide">🙈 إخفاء الآيات</button><button id="micHint" hidden>💡 تلميح</button></div>
-  <span class="mnote">⚠️ ميزة في طور التجربة، وقد لا تعطي النتائج المرجوة</span>
+  <div class="mtools"><button id="micSkip" hidden>⏭ تخطَّ الكلمة</button><button id="micMode"></button><button id="micHide">🙈 إخفاء الآيات</button><button id="micHint" hidden>💡 تلميح</button></div>
+  <span class="mnote">⚠️ نموذج تجريبي · يركّز على الكلمات فقط، لا التجويد</span>
 </div>
 <div id="view"><div id="sheet"></div><button id="nextp">الصفحة التالية ←</button><div id="msg">جاري التحميل…</div></div>
 <div id="nav">
   <button id="bList"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 7h9M8 12h9M8 17h9"/><circle cx="5" cy="7" r=".6"/><circle cx="5" cy="12" r=".6"/><circle cx="5" cy="17" r=".6"/></svg></span><small>الفهرس</small><small id="pno" hidden></small></button>
   <button id="bPlay"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg></span><small>التلاوة</small></button>
-  <button id="bMicN" hidden style="display:none"><span class="ni"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><small>صحّح تلاوتي</small></button>
   <button id="bMarks"><span class="ni"><svg viewBox="0 0 24 24"><path d="M7 3.5h10v17l-5-3.6-5 3.6z"/><path d="M12 7.2l1 1.8 2-.3-1.2 1.6 1.2 1.6-2-.3-1 1.8-1-1.8-2 .3 1.2-1.6L9 8.7l2 .3z"/></svg></span><small>فواصل</small></button>
   <button id="bHide" aria-pressed="false"><span class="ni"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="sl" d="M4.5 4.5l15 15"/></svg></span><small id="bHideT">إخفاء الآيات</small></button>
   <button id="bOpts"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg></span><small>المزيد</small></button>
@@ -3615,191 +3623,279 @@ $("bDl").onclick = openDl;
 document.addEventListener("change", e => { if (e.target.id === "dlRec") { setReciter(e.target.value); fillList(); } });
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch(_){} }
 
-// ================= Correct my recitation (trial): the microphone listens and checks the words =================
-// The phone turns speech into text (Arabic), then we compare it with the words of the ayah.
-// It checks the words only (missing, wrong, extra), not tajweed.
+// ================= 27 Dec 2026: «سمّع لي» (trial): the mushaf listens, follows and marks wrong words =================
+// The phone turns speech into text (Arabic); we compare it with the words of the mushaf.
+// It checks the words only (missing or different), not the vowels and not tajweed.
+// Two ways: "free" = a wrong word turns red and the reading goes on; "strict" = it waits until the word is said right.
+// Web: SpeechRecognition. Android app: AqrabMic (micText/micPart/micState). iPhone app: IOSSpeech (spPartial/spFinal/spState).
 const MIC_NAT = window.AqrabMic || null;
 const MIC_WEB = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-let MIC = null;   // {v, words, plain, st: [0 wait | 1 ok | 2 wrong], i, miss, rec, res: {v: st}}
-const micNorm = t => plain(t).replace(/[^ء-ي ]/g, "").replace(/ا/g, "").replace(/ه$/, "");
-function micSim(a, b){
-  a = micNorm(a); b = micNorm(b);
-  if (!a || !b) return 0; if (a === b) return 1;
-  const m = a.length, n = b.length, d = [...Array(n + 1).keys()];
-  for (let i = 1; i <= m; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= n; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } }
+let MIC = null;   // {W: words, at: {ayah: first word}, base: {i, st} heard for sure, vw: {i, st, cur} with the words still being heard}
+// Letters that sound the same in both spellings: no hamza, no alif (الصلوة / الصلاة، شيـٔا / شيئا), no doubles
+const micNorm = t => { const p = plain((t || "").replace(/[ءئؤٕٔٔ]/g, "")).replace(/[^ء-ي]/g, ""); return p.replace(/ا/g, "").replace(/ه$/, "").replace(/(.)\1+/g, "$1") || p; };
+function micSim(a, b){   // two words after micNorm: 0..1. A missing و or ي (long vowel) counts half
+  if (a === b) return 1; if (!a || !b) return 0;
+  const c = x => x === "و" || x === "ي" ? .5 : 1, m = a.length, n = b.length, d = [0];
+  for (let j = 1; j <= n; j++) d[j] = d[j - 1] + c(b[j - 1]);
+  for (let i = 1; i <= m; i++) { let p = d[0]; d[0] += c(a[i - 1]); for (let j = 1; j <= n; j++) { const t = d[j]; d[j] = Math.min(t + c(a[i - 1]), d[j - 1] + c(b[j - 1]), p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } }
   return 1 - d[n] / Math.max(m, n);
 }
-// Ayahs of separate letters (الم، طه، يس…): read letter by letter, so they are not checked
-const MUQ = new Set(["2:1","3:1","7:1","19:1","20:1","26:1","28:1","29:1","30:1","31:1","32:1","36:1","40:1","41:1","42:1","42:2","43:1","44:1","45:1","46:1"]);
-async function micAyah(v){
-  if (MUQ.has(v)) { const n = nextAyah(v); MIC.res[v] = [1]; if (n) return micAyah(n.v); }
-  const t = await ayahText(v);
-  const words = t.split(/\s+/).filter(Boolean);
-  MIC.v = v; MIC.words = words; MIC.i = 0; MIC.cur = -1; MIC.hint = -1; MIC.st = MIC.res[v] = words.map(() => 0);
-  const nx = nextAyah(v); MIC.next = nx ? (await ayahText(nx.v)).split(/\s+/)[0] : "";
-  const p = pageOfV(v); if (p !== page) go(p, true);
-  micUI(); micDraw();
+const micSame = (a, b) => micSim(a, b) >= 0.7;
+// Ayahs of separate letters (الم، طه، يس…): read letter by letter, so they are never marked wrong
+const MUQ = new Set(["2:1","3:1","7:1","10:1","11:1","12:1","13:1","14:1","15:1","19:1","20:1","26:1","27:1","28:1","29:1","30:1","31:1","32:1","36:1","38:1","40:1","41:1","42:1","42:2","43:1","44:1","45:1","46:1","50:1","68:1"]);
+const MIC_LET = new Set("الف لام ميم صاد را كاف ها يا عين طا سين حا قاف نون".split(" ").map(micNorm));
+// Said before reading, not part of the ayah: isti'adha and basmala
+const MIC_SKIP = new Set("اعوذ بالله من الشيطان الرجيم بسم الله الرحمن الرحيم".split(" ").map(micNorm));
+const MIC_NUM = /^(و|ف|ب|ل|ال)*(واحد|اثن|اثنت|ثلث|ثلاث|ربع|اربع|خمس|ست|سبع|ثمن|ثمان|تسع|عشر|ماي|مي|الف)/;
+function micMore(M, n){   // words from the start ayah on, some at a time
+  while (M.W.length < n && M.nx) {
+    const [s, a] = M.nx, v = s + ":" + a, ws = QT[s - 1][a - 1].split(/\s+/).filter(Boolean);
+    M.at[v] = M.W.length; M.len[v] = ws.length;
+    ws.forEach((t, k) => M.W.push({v, k, t, n: micNorm(t), p: plain(t), free: !k && MUQ.has(v)}));
+    M.nx = a < QT[s - 1].length ? [s, a + 1] : s < 114 ? [s + 1, 1] : null;
+  }
 }
+// Compare heard words (T, after micNorm; R as written) with the mushaf from base.i on. Changes nothing: gives {i, st, cur, bad}
+function micEval(M, text, final){
+  const R = text.split(/\s+/).filter(x => micNorm(x) || /\d|[٠-٩]/.test(x)), T = R.map(micNorm), L = T.length, W = M.W;
+  const st = {}, get = k => k in st ? st[k] : M.base.st[k];
+  let i = M.base.i, cur = -1, bad = 0, miss = 0, t = 0;
+  // Does the heard word t fit the mushaf word j? One to one, or one word written as two on one side
+  const fit = (t, j) => {
+    const w = W[j]; if (!w || t >= L) return null;
+    if (micSame(T[t], w.n)) return [1, 1];
+    if (/\d|[٠-٩]/.test(R[t])) return MIC_NUM.test(w.p) ? [1, 1] : null;
+    if (t + 1 < L && micSim(micNorm(R[t] + R[t + 1]), w.n) >= 0.85) return [2, 1];
+    if (W[j + 1] && W[j + 1].v === w.v && micSim(T[t], micNorm(w.t + W[j + 1].t)) >= 0.85) return [1, 2];
+    return null;
+  };
+  const ok = (f, j) => { for (let k = 0; k < f[1]; k++) st[j + k] = 1; cur = j + f[1] - 1; i = j + f[1]; t += f[0]; miss = 0; };
+  loop: while (t < L && i < W.length) {
+    let f = fit(t, i);
+    if (f) { ok(f, i); continue; }
+    if (W[i].free) {
+      if (MIC_LET.has(T[t]) && !fit(t, i + 1)) { t++; continue; }
+      if ((f = fit(t, i + 1))) { st[i] = 1; ok(f, i + 1); continue; }
+    }
+    if (!final && t === L - 1) break;   // the last word may still change
+    if (!W[i].k && MIC_SKIP.has(T[t])) { t++; continue; }
+    if (!M.strict) {
+      for (let j = i + 1; j <= i + 5; j++) {
+        if (!(f = fit(t, j))) continue;
+        const t2 = t + f[0];
+        const sure = t2 < L ? fit(t2, j + f[1]) || (T[t].length >= 4 && j - i <= 2) : final && T[t].length >= 3;
+        if (!sure) { if (t2 >= L && !final) break loop; continue; }
+        // Right after the phone began to listen again it may have missed a word or two: these are not mistakes
+        const lost = cur < 0 && j - i <= 2;
+        for (let k = i; k < j; k++) st[k] = W[k].free ? 1 : lost ? 0 : 2;
+        ok(f, j); continue loop;
+      }
+    }
+    // The reader went back and says earlier words again
+    for (let k = i - 1; k >= Math.max(0, i - 30); k--) if (micSame(T[t], W[k].n)) { if (get(k) === 2) st[k] = 1; t++; continue loop; }
+    if (M.strict) { st[i] = 2; bad++; t++; continue; }
+    if (++miss >= 4) {   // far from here: a longer part was left out
+      for (let j = i + 6; j < Math.min(W.length, i + 80); j++) {
+        let a = t, b = j, n = 0; while (n < 3 && (f = fit(a, b))) { a += f[0]; b += f[1]; n++; }
+        if (n === 3) { for (let k = i; k < j; k++) st[k] = W[k].free ? 1 : 2; ok(fit(t, j), j); continue loop; }
+      }
+    }
+    t++;
+  }
+  return {i, st, cur, bad, miss};
+}
+// New text for this piece of speech. final: the phone will not change it any more
+function micTake(text, final){
+  const M = MIC; if (!M || !M.W.length) return;
+  text = (text || "").trim();
+  if (!text && !final) return;
+  micMore(M, M.base.i + 250);
+  const r = text ? micEval(M, text, final) : {i: M.base.i, st: {}, cur: -1, bad: 0, miss: 0}, was = M.vw.i;
+  // A red word shows when it is heard twice the same (or for sure), so it does not flash
+  const red = Object.keys(r.st).filter(k => r.st[k] === 2);
+  let fresh = false;
+  red.forEach(k => {
+    if (!final && !M.red.has(k)) { delete r.st[k]; return; }
+    if (!M.told.has(k)) { M.told.add(k); M.bad++; fresh = true; }
+  });
+  M.red = new Set(red);
+  Object.keys(r.st).forEach(k => { if (r.st[k] === 1) M.told.delete(k); });
+  if (M.strict && r.bad > M.said && !fresh && red.some(k => M.told.has(k))) fresh = true;   // tried again, still not right
+  M.said = r.bad;
+  if (final) { Object.assign(M.base.st, r.st); M.base.i = r.i; M.said = 0; M.red = new Set(); M.part = ""; r.st = {}; }
+  M.vw = r;
+  if (fresh) micBuzz();
+  if (r.miss >= 6 && !M.lostAt) { M.lostAt = 1; toast("⚠️ لم أجد ما تقرؤه قرب " + ayaName(M.W[Math.min(r.i, M.W.length - 1)].v)); } else if (r.miss < 6) M.lostAt = 0;
+  if (r.i >= M.W.length) { micStop(); toast("صدق الله العظيم"); return; }
+  if (r.i !== was) { const p = pageOfV(M.W[r.i].v); if (p !== page) { go(p, true); } }
+  micUI(text); micDraw();
+}
+const micFlush = () => { if (MIC && MIC.part) micTake(MIC.part, true); };
+const micHeard = t => { if (!MIC) return; micTake(MIC.cut ? MIC.part || t : t || MIC.part, true); if (MIC) MIC.cut = false; };
+function micPreview(t){
+  if (!MIC || !t) return;
+  // After a pause some phones start the text again from zero: keep what was heard before
+  const a = MIC.part.split(/\s+/).filter(Boolean).length, b = t.split(/\s+/).filter(Boolean).length;
+  if (a >= 2 && b * 2 <= a && Date.now() - MIC.pat > 700) { micFlush(); if (!MIC) return; MIC.cut = true; }
+  if (t !== MIC.part) MIC.pat = Date.now();
+  MIC.part = t; micTake(t, false);
+}
+// The words of an ayah on the page: no ayah number, no ۞ at the start of a hizb quarter, no ۩ at the end of a sajda ayah
+const MIC_SAJ = new Set("7:206 13:15 16:50 17:109 19:58 22:18 22:77 25:60 27:26 32:15 38:24 41:38 53:62 84:21 96:19".split(" "));
+function micSpans(v){ const ws = [...$("sheet").querySelectorAll(`span[data-v="${v}"]`)].slice(0, -1); return ws.length !== MIC.len[v] + 1 ? ws : MIC_SAJ.has(v) ? ws.slice(0, -1) : ws.slice(1); }
+const micSt = k => { const a = MIC.vw.st[k]; return a === undefined ? MIC.base.st[k] : a; };
 function micDraw(){
   const sh = $("sheet"); if (!sh) return;
   sh.querySelectorAll(".mok,.mbad").forEach(e => e.remove());
   let c = sh.querySelector(".mcur");
-  if (!MIC || !MIC.words) { if (c) c.remove(); return; }
-  Object.keys(MIC.res).forEach(v => {
-    const st = MIC.res[v], ws = [...sh.querySelectorAll(`span[data-v="${v}"]`)].slice(0, -1);
-    if (!ws.length) return;
+  if (!MIC || !MIC.W.length) { if (c) c.remove(); return; }
+  ayahsOn(page).forEach(v => {
+    const a = MIC.at[v]; if (a === undefined) return;
+    const st = [...Array(MIC.len[v]).keys()].map(k => micSt(a + k));
+    if (!st.some(Boolean)) return;
+    const ws = micSpans(v); if (!ws.length) return;
     if (ws.length === st.length) st.forEach((x, i) => { if (x) boxWord(ws[i], x === 1 ? "mok" : "mbad"); });
-    else if (st.every(x => x)) colorAyah(sh, v, st.includes(2) ? "mbad" : "mok");   // written differently: color the whole ayah
+    else if (st.includes(2) || a + st.length <= MIC.vw.i) colorAyah(sh, v, st.includes(2) ? "mbad" : "mok");   // written differently: color the whole ayah
   });
   micHideDraw();
-  // The word being read now: one golden light that slides from word to word
-  const ws = [...sh.querySelectorAll(`span[data-v="${MIC.v}"]`)].slice(0, -1);
-  const k = MIC.cur >= 0 ? MIC.cur : MIC.i, w = ws.length === MIC.words.length ? ws[Math.min(k, ws.length - 1)] : null;
-  if (!w) { if (c) c.remove(); return; }
-  const ln = w.closest(".ln"); if (!ln) return;
+  // The word to read now: one golden light that slides from word to word
+  const w0 = MIC.W[Math.min(MIC.vw.i, MIC.W.length - 1)], ws = micSpans(w0.v);
+  const w = ws.length === MIC.len[w0.v] ? ws[w0.k] : null, ln = w && w.closest(".ln");
+  if (!ln) { if (c) c.remove(); return; }
   const base = sh.getBoundingClientRect(), b = w.getBoundingClientRect(), h = ln.offsetHeight;
   if (!c) { c = document.createElement("div"); c.className = "mcur"; sh.appendChild(c); }
+  c.classList.toggle("stop", MIC.strict && micSt(MIC.vw.i) === 2);
   c.style.left = (b.left - base.left - 3) + "px"; c.style.width = (b.width + 6) + "px";
   c.style.top = (ln.offsetTop + h * 0.06) + "px"; c.style.height = (h * 0.88) + "px";
+  // The panel never covers the word being read
+  const pill = $("micpill"), ph = pill.offsetHeight + 50, vb = view.getBoundingClientRect();
+  if (!pill.classList.contains("up") && b.bottom > innerHeight - ph) pill.classList.add("up");
+  else if (pill.classList.contains("up") && b.top < ph + 40) pill.classList.remove("up");
   // Zoomed page: keep the word in view
-  const vb = view.getBoundingClientRect();
-  if (b.top < vb.top + 20 || b.bottom > vb.bottom - 200) view.scrollBy({top: b.top - (vb.top + vb.height * 0.35), behavior: "smooth"});
+  if (b.top < vb.top + 20 || b.bottom > vb.bottom - 20) view.scrollBy({top: b.top - (vb.top + vb.height * 0.35), behavior: "smooth"});
 }
 function micUI(heard){
-  if (!MIC) return;
-  const bad = MIC.st.filter(x => x === 2).length;
-  $("micT").textContent = ayaName(MIC.v) + (bad ? " · أخطاء " + AR(bad) : "");
-  if (heard !== undefined) $("micH").textContent = heard ? "« " + heard + " »" : "";
+  if (!MIC || !MIC.W.length) return;
+  const w = MIC.W[Math.min(MIC.vw.i, MIC.W.length - 1)], stop = MIC.strict && micSt(MIC.vw.i) === 2;
+  $("micT").textContent = ayaName(w.v) + (MIC.bad ? " · أخطاء " + AR(MIC.bad) : "");
+  if (heard !== undefined) MIC.last = heard;
+  $("micH").textContent = stop ? "✋ أعد الكلمة" + (MIC.hide ? "" : ": " + w.t) : MIC.last ? "« " + MIC.last.split(/\s+/).slice(-6).join(" ") + " »" : "";
   $("micpill").classList.toggle("on", !!MIC.listen);
   $("micS").textContent = MIC.listen ? "يستمع الآن… اضغط المايك للإيقاف" : "لحظة…";
+  $("micSkip").hidden = !stop;
 }
 // A short buzz for a mistake (the app vibrates itself; browsers that can, too)
-function micBuzz(){ try { if (MIC_NAT && MIC_NAT.vibrate) MIC_NAT.vibrate(250); else navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch(_){} }
-// Words said before reading that are not part of the ayah: isti'adha and basmala
-const MIC_SKIP = new Set("اعوذ بالله من الشيطان الرجيم بسم الله الرحمن الرحيم".split(" ").map(w => micNorm(w)));
-function micWord(r){
-  // Find the heard word in the next few words of the ayah. Words heard that are not in the ayah
-  // (like the basmala, or noise) are left out; a word is wrong only when the reader went past it.
-  for (let j = MIC.i; j < Math.min(MIC.words.length, MIC.i + 4); j++) if (micSim(r, MIC.words[j]) >= 0.7) {
-    for (let k = MIC.i; k < j; k++) MIC.st[k] = 2;
-    if (j > MIC.i && !MIC.pv) micBuzz();   // a word was skipped or read wrong
-    MIC.st[j] = 1; MIC.i = j + 1; MIC.cur = j; MIC.miss = 0; return 0;
-  }
-  // Near the end of the ayah, the reader may already be on the next ayah
-  if (MIC.i >= MIC.words.length - 2 && MIC.next && micSim(r, MIC.next) >= 0.7) { for (let k = MIC.i; k < MIC.words.length; k++) MIC.st[k] = 2; if (!MIC.pv) micBuzz(); MIC.i = MIC.words.length; return 1; }
-  // Many words that are not in this ayah: maybe another ayah or surah is being read
-  if (!MIC.pv && !MIC_SKIP.has(micNorm(r)) && ++MIC.miss >= 5) { MIC.miss = 0; micBuzz(); toast("⚠️ القراءة لا تطابق " + ayaName(MIC.v)); }
-  return 0;
-}
-async function micHeard(text){
-  if (!MIC || !text) return;
-  for (const r of text.split(/\s+/).filter(Boolean)) {
-    if (!MIC) return;
-    const jumped = micWord(r);
-    if (MIC.i >= MIC.words.length) {
-      const bad = MIC.st.filter(x => x === 2).length;
-      if (!bad) buzz(30);
-      toast(bad ? "✖ " + ayaName(MIC.v) + ": " + AR(bad) + " خطأ" : "✔ " + ayaName(MIC.v) + " صحيحة");
-      const n = nextAyah(MIC.v);
-      if (!n) { micStop(); toast("صدق الله العظيم"); return; }
-      await micAyah(n.v);
-      if (jumped && MIC) { MIC.st[0] = 1; MIC.i = 1; }
-    }
-  }
-  micUI(text); micDraw();
-}
-// Words heard so far (not final yet): light them now, keep the real result for the final text
-function micPreview(text){
-  if (!MIC || !MIC.words || !text) return;
-  const i0 = MIC.i, c0 = MIC.cur, st0 = MIC.st, m0 = MIC.miss; MIC.pv = true;
-  MIC.st = MIC.res[MIC.v] = st0.slice();
-  for (const r of text.split(/\s+/).filter(Boolean)) { if (MIC.i >= MIC.words.length) break; micWord(r); }
-  const cur = MIC.cur;
-  micDraw(); $("micH").textContent = "« " + text + " »";
-  MIC.i = i0; MIC.st = MIC.res[MIC.v] = st0; MIC.cur = c0; MIC.miss = m0; MIC.pv = false;
-  MIC.prev = cur;
+let micBz = 0;
+function micBuzz(){
+  if (Date.now() - micBz < 900) return; micBz = Date.now();
+  try { if (MIC_NAT && MIC_NAT.vibrate) MIC_NAT.vibrate(250); else if (window.IOSSpeech && IOSSpeech.buzz) IOSSpeech.buzz(); else navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch(_){}
 }
 // Hide the ayahs (memorize mode): words show only after you read them; ayah numbers stay
-const vNum = v => { const [a, b] = v.split(":").map(Number); return a * 1000 + b; };
 function micHideDraw(){
   const sh = $("sheet"); if (!sh) return;
-  const on = MIC && MIC.hide && MIC.words;
+  const on = MIC && MIC.hide && MIC.W.length;
   sh.querySelectorAll("span.mhid").forEach(e => { if (!on) e.classList.remove("mhid"); });
   if (!on) return;
-  const now = vNum(MIC.v), seen = Math.max(MIC.i, MIC.hint + 1);
-  const by = {};
-  sh.querySelectorAll("span[data-v]").forEach(w => (by[w.dataset.v] = by[w.dataset.v] || []).push(w));
-  Object.keys(by).forEach(v => {
-    const ws = by[v], n = vNum(v);
-    ws.forEach((w, k) => w.classList.toggle("mhid", k < ws.length - 1 && (n > now || (n === now && k >= seen))));
+  const seen = Math.max(MIC.vw.i, MIC.hint + 1);
+  ayahsOn(page).forEach(v => {
+    const a = MIC.at[v]; if (a === undefined) return;   // before the start ayah: stays shown
+    const ws = micSpans(v), same = ws.length === MIC.len[v];
+    ws.forEach((w, k) => w.classList.toggle("mhid", same ? a + k >= seen : a + MIC.len[v] > seen));
   });
 }
+const micModeTx = () => store.get("qmstrict", "0") === "1" ? "✋ عند الخطأ: توقّف حتى أصحّح" : "⏩ عند الخطأ: اسمح بالتقدم";
 function micToolsUI(){
+  $("bMicMode").textContent = $("micMode").textContent = micModeTx();
   if (!MIC) return;
   $("micHide").textContent = MIC.hide ? "👁 إظهار الآيات" : "🙈 إخفاء الآيات";
   $("micHide").classList.toggle("on", MIC.hide); $("micHint").hidden = !MIC.hide;
 }
-$("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set("qmhide", MIC.hide ? "1" : "0"); micToolsUI(); micHideDraw(); };
-$("micHint").onclick = () => { if (!MIC || !MIC.words) return; MIC.hint = MIC.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
+$("bMicMode").onclick = $("micMode").onclick = () => {
+  const on = store.get("qmstrict", "0") !== "1"; store.set("qmstrict", on ? "1" : "0"); micToolsUI();
+  if (MIC) { micFlush(); if (!MIC) return; MIC.strict = on; MIC.said = 0; micUI(); micDraw(); toast(on ? "✋ لن يتقدم حتى تصحّح الكلمة" : "⏩ يتقدم، والخطأ يظهر بالأحمر"); }
+};
+// The phone may not understand a word that was read right: the reader can go on by himself
+$("micSkip").onclick = () => {
+  if (!MIC) return; const k = MIC.vw.i; micFlush(); if (!MIC) return;
+  if (MIC.base.i === k) { MIC.base.st[k] = 2; MIC.base.i = k + 1; }
+  MIC.vw = {i: MIC.base.i, st: {}, cur: -1}; micMore(MIC, MIC.base.i + 250);
+  if (MIC.base.i >= MIC.W.length) { micStop(); return; }
+  const p = pageOfV(MIC.W[MIC.base.i].v); if (p !== page) go(p, true);
+  micUI(""); micDraw();
+};
+$("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set("qmhide", MIC.hide ? "1" : "0"); micToolsUI(); micUI(); micHideDraw(); };
+$("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 function micListen(){
   if (!MIC) return;
   if (MIC_NAT) { MIC_NAT.start("ar-SA"); return; }
+  if (window.IOSSpeech) { (IOSSpeech.search || IOSSpeech.start)(); MIC.listen = true; micUI(); return; }
   const r = new MIC_WEB(); MIC.rec = r;
   r.lang = "ar-SA"; r.continuous = true; r.interimResults = true;
   r.onstart = () => { if (MIC) { MIC.listen = true; micUI(); } };
   r.onresult = e => {
+    if (!MIC || MIC.rec !== r) return;
     let part = "";
-    for (let k = e.resultIndex; k < e.results.length; k++) {
-      if (e.results[k].isFinal) micHeard(e.results[k][0].transcript); else part += e.results[k][0].transcript + " ";
+    for (let k = 0; k < e.results.length; k++) {
+      if (!e.results[k].isFinal) part += e.results[k][0].transcript + " "; else if (k >= e.resultIndex) micHeard(e.results[k][0].transcript);
     }
     if (part.trim()) micPreview(part.trim());
   };
-  r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { micStop(); toast("🎤 اسمح باستخدام المايك من إعدادات المتصفح"); } };
-  r.onend = () => { if (MIC && MIC.rec === r) { MIC.listen = false; micUI(); setTimeout(() => MIC && MIC.rec === r && micListen(), 300); } };
+  r.onerror = e => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") { micStop(); toast("🎤 اسمح باستخدام المايك من إعدادات المتصفح"); }
+    else if (e.error === "network") { micStop(); toast("«سمّع لي» يحتاج إلى الإنترنت"); }
+  };
+  r.onend = () => { if (MIC && MIC.rec === r) { micFlush(); if (!MIC) return; MIC.listen = false; micUI(); setTimeout(() => MIC && MIC.rec === r && micListen(), 300); } };
   try { r.start(); } catch(_) {}
 }
-// Answers from the app (Android)
+// Answers from the app (Android and iPhone)
 window.micText = t => micHeard(t);
 window.micPart = t => micPreview(t);
 window.micState = s => {
   if (!MIC) return;
   if (s === "denied") { micStop(); toast("🎤 اسمح للتطبيق باستخدام المايك"); return; }
   if (s === "none") { micStop(); toast("التعرف على الكلام غير متاح في هذا الجوال"); return; }
+  micFlush(); if (!MIC) return;   // the phone began a new piece without closing the old one
   MIC.listen = s === "listening"; micUI();
 };
-function micStart(v0){
-  if (!MIC_NAT && !MIC_WEB) { toast("الميزة غير مدعومة في هذا المتصفح. جرّب Chrome أو Safari"); return; }
-  if (active) stopAudio();
-  const m = getMark(), list = ayahsOn(page);
-  const v = v0 || (m && m.p === page && m.v && list.includes(m.v) ? m.v : list[0]);
-  MIC = {res: {}, listen: false, hide: store.get("qmhide", "0") === "1", hint: -1, miss: 0};
-  micToolsUI();
-  $("opts").hidden = true; $("micpill").hidden = false; document.body.classList.add("mic"); $("micH").textContent = "";
-  micAyah(v).then(micListen);
+async function micStart(v0){
+  if (!MIC_NAT && !window.IOSSpeech && !MIC_WEB) { toast("الميزة غير مدعومة في هذا المتصفح. جرّب Chrome أو Safari"); return; }
+  if (MIC) micStop(); if (active) stopAudio();
+  try { if (AS.on) asStop(); } catch(_) {}
+  if (trOn) $("bTr").onclick();   // the words are marked on the mushaf page itself
+  const v = v0 || ayahsOn(page)[0];
+  const M = MIC = {W: [], at: {}, len: {}, nx: v.split(":").map(Number), base: {i: 0, st: {}}, vw: {i: 0, st: {}, cur: -1}, red: new Set(), told: new Set(),
+    bad: 0, said: 0, part: "", pat: 0, cut: false, last: "", hint: -1, listen: false, hide: store.get("qmhide", "0") === "1", strict: store.get("qmstrict", "0") === "1"};
+  $("opts").hidden = true; $("micpill").classList.remove("up"); $("micpill").hidden = false; document.body.classList.add("mic"); micToolsUI();
+  try { await loadText(); } catch(_) { if (MIC === M) micStop(); toast("تعذر تحميل نص المصحف. تأكد من الإنترنت"); return; }
+  if (MIC !== M) return;
+  micMore(M, 250); const p = pageOfV(v); if (p !== page) go(p, true);
+  micUI(""); micDraw(); micListen(); keepAwake(true);
   toast("🎤 ابدأ القراءة من " + ayaName(v));
+  try { if (typeof ev === "function") ev("quran_voice_recite"); } catch(_) {}
 }
 function micStop(){
   if (!MIC) return;
   const r = MIC.rec; MIC = null;
   try { r && r.abort(); } catch(_) {}
-  try { MIC_NAT && MIC_NAT.stop(); } catch(_) {}
+  try { if (MIC_NAT) MIC_NAT.stop(); else if (window.IOSSpeech) IOSSpeech.stop(); } catch(_) {}
   $("micpill").hidden = true; document.body.classList.remove("mic"); micDraw(); micHideDraw();
+  if (!active) keepAwake(false);
 }
-$("bMicN").onclick = () => { if (MIC) { micStop(); return; } micAsk(); };
 // Choose where to start: the top of the page, or tap an ayah
 let micPick = false;
-function micBegin(v){ micAsk(v); }
 $("view").addEventListener("click", e => {
   if (!micPick) return;
-  const w = e.target.closest("span[data-v]"); if (!w) return;
+  const w = e.target.closest("[data-v]"); if (!w) return;
   e.stopPropagation(); micPick = false; micStart(w.dataset.v);
 }, true);
 function micPickStart(){ micPick = true; showChrome(); toast("👆 اضغط على الآية التي تبدأ منها"); }
-const micAsk = v => ask("🎤 صحّح تلاوتي\n\n⚠️ تنبيه: هذه ميزة في طور التجربة، وقد لا تعطي النتائج المرجوة.\n\nتكشف الكلمات الناقصة أو الخطأ فقط، ولا تصحح أحكام التجويد. تحتاج إلى الإنترنت وإذن المايك.\n\nاختر: من أول الصفحة، أو من آية تحددها. ويمكنك إخفاء الآيات للتسميع من حفظك. اقرأ بصوت واضح في مكان هادئ.\n\n✨ ضوء ذهبي يتبع الكلمة التي تقرؤها\n🟩 أخضر = صحيحة · 🟥 أحمر = خطأ أو ناقصة",
+const micBegin = v => ask("🎤 سمّع لي\n\n⚠️ هذا نموذج تجريبي، وقد يخطئ.\n\nاقرأ بصوت واضح في مكان هادئ. الكلمة الخاطئة أو الناقصة تظهر بالأحمر ويهتز الجوال.\n\nنركّز الآن على صحة الكلمات فقط، ولا نفحص التشكيل ولا التجويد.\n\nيحتاج إلى الإنترنت وإذن المايك.",
   v ? [["ابدأ من " + ayaName(v), "gold", () => micStart(v)], ["إلغاء", "", null]]
     : [["▶ ابدأ من أول الصفحة", "gold", () => micStart()], ["👆 اختر آية البداية", "", micPickStart], ["إلغاء", "", null]]);
-$("micX").onclick = () => { micStop(); toast("⏹ توقف التصحيح"); };
+$("bMicR").onclick = () => { $("opts").hidden = true; micBegin(); };
+$("micX").onclick = () => { const n = MIC ? MIC.bad : 0; micStop(); toast(n ? "⏹ انتهت التلاوة. الأخطاء: " + AR(n) : "⏹ انتهت التلاوة"); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && MIC) micStop(); });
+micToolsUI();
 
 fileJSON(MUS === "i" ? "indopak.json" : "mushaf.json").then(j => { D = j; NP = D.p.length; page = Math.min(NP, page); $("qp").max = NP;
   if (MUS === "i") { try { caches.open("quran-offline").then(c => c.add(location.origin + "/quran/indopak.json")).catch(() => {}); } catch(_){} }
@@ -3848,9 +3944,9 @@ $("qmic").onclick = () => VS ? vsPut($("q").value, true) : vsStart();
   window.micText = t => VS ? vsPut(t, true) : t0 && t0(t);
   window.micPart = t => VS ? vsPut(t, false) : p0 && p0(t);
   window.micState = s => VS ? st(s) : s0 && s0(s);
-  window.spPartial = t => VS && vsPut(t, false);
-  window.spFinal = t => { if (VS && t) vsPut(t, true); };
-  window.spState = s => VS && st(s);
+  window.spPartial = t => VS ? vsPut(t, false) : p0(t);
+  window.spFinal = t => { if (VS) { if (t) vsPut(t, true); } else t0(t); };
+  window.spState = s => VS ? st(s) : s === "stopped" ? 0 : s0(s);
 }
 // ===== 22 Dec 2026: the recitation goes on in the other pages (mini player, /mini.js) =====
 // In the app the phone's player keeps going by itself. On the website we save where we are when leaving,

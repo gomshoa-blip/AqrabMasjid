@@ -120,7 +120,8 @@ object Tour {
                 if (v != null && (v.visibility != View.VISIBLE || !v.isShown)) { if (k < steps.size - 1) show(k + 1) else end(true); return@post }
                 target = v
                 val t = tx()
-                if (s.text == -2) { val w = WEL[L.lang] ?: WEL.getValue("en"); title.text = w.first; body.text = w.second }
+                if (s.text == -2) { val w = WEL[L.lang] ?: WEL.getValue("en"); title.text = w.first; body.text = w.second
+                    Ga.ev(a, "welcome", "waqf", "shown") }   // counts the waqf card, same name as the website
                 else if (s.text < 0) { title.text = t.steps[0].first + " · " + t.steps[1].first; body.text = t.steps[0].second + " " + t.steps[1].second }
                 else { title.text = t.steps[s.text].first; body.text = t.steps[s.text].second }
                 val last = k == steps.size - 1

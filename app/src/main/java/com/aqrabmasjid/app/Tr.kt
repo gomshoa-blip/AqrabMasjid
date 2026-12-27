@@ -171,6 +171,7 @@ object Tr {
         "Allow exact-time alerts" to arrayOf("ٹھیک وقت پر اطلاع کی اجازت دیں", "Izinkan pengingat tepat waktu", "সঠিক সময়ে সতর্কতার অনুমতি দিন", "Tam zamanında uyarılara izin ver"),
         "Tarteel" to arrayOf("ترتیل", "Tarteel", "তারতিল", "Tarteel"),
         "Wahy" to arrayOf("وحی", "Wahy", "ওহী", "Wahy"),
+        "Quran Mobasher" to arrayOf("قرآن مباشر", "Quran Mobasher", "কুরআন মুবাশির", "Quran Mobasher"),
         "Prayer alerts - my sound" to arrayOf("نماز کی اطلاع - میری آواز", "Pengingat sholat - suara saya", "নামাজের সতর্কতা - আমার শব্দ", "Namaz uyarıları - benim sesim"),
         "Prayer alerts - {}" to arrayOf("نماز کی اطلاع - {}", "Pengingat sholat - {}", "নামাজের সতর্কতা - {}", "Namaz uyarıları - {}"),
         "{} iqama in {} min" to arrayOf("{} کی اقامت {} منٹ میں", "Iqamah {} dalam {} menit", "{} এর ইকামত {} মিনিটে", "{} kameti {} dakika sonra"),

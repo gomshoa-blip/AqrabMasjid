@@ -1058,6 +1058,7 @@
     <a class="tile tl" style="grid-column:1/-1" id="suqyaBtn" data-ga="suqya_open" href="/suqya/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg></span><span data-t="sqT"></span></a>
     <a class="tile tl" id="tarteel" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="tarteel2"></span></a>
     <a class="tile tl" id="wahy" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span data-t="wahy2"></span></a>
+    <a class="tile tl" id="mobasher" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/></svg></span><span id="mobasherT"></span></a>
     <a class="tile tl" id="hisnBtn" href="https://www.hisnmuslim.com/" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></span><span id="hisnT"></span></a>
     <button class="tile tl" id="islamBtn" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span data-t="islamT"></span></button>
     <a class="tile tl" id="goQirat" href="https://qirat.gomshoa.com" target="_blank" rel="noopener"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-6l-3-4 2-2 4 4v8"/><path d="M17 21v-6l3-4-2-2-4 4v8"/></svg></span><span data-t="qiratT"></span></a>
@@ -2226,6 +2227,7 @@ function psetTexts(){
   $("psTemp").querySelector("[data-w=off]").textContent = X("مخفية", "hidden"); tempMark();
   $("psXT").textContent = a ? "تنبيهات أخرى" : "Other alerts";
   $("psCalcT").textContent = a ? "طريقة الحساب" : "Calculation method";
+  $("mobasherT").textContent = {ar:"القرآن مباشر", ur:"قرآن مباشر", fa:"قرآن مباشر", bn:"কুরআন মুবাশির", ru:"Коран Мубашир"}[lang] || "Quran Mobasher";
   $("hisnT").textContent = a ? "حصن المسلم" : "Hisn al-Muslim";
   $("timesSecT").textContent = a ? "أوقات الصلاة" : "Prayer times";
   $("conSecT").textContent = a ? "تواصل معنا" : "Contact us";
@@ -3359,6 +3361,7 @@ closeOnBackdrop("dkModal");
 // ---------- Recommended Quran apps: App Store on iPhone, Google Play elsewhere ----------
 $("tarteel").href = isIOS ? "https://apps.apple.com/sa/app/id1391009396" : "https://play.google.com/store/apps/details?id=com.mmmoussa.iqra";
 $("wahy").href = isIOS ? "https://apps.apple.com/sa/app/id1615454207" : "https://play.google.com/store/apps/details?id=com.logicdev.quran_reader";
+$("mobasher").href = isIOS ? "https://apps.apple.com/sa/app/id1602922387" : "https://play.google.com/store/apps/details?id=maknoon.student";
 
 const SITE_VER = "1.1", SITE_BUILD = "2026.12.08";
 function apply(){
@@ -3949,9 +3952,9 @@ locate();
 </script>
 <script>
 document.addEventListener("click", e => {
-  const el = e.target.closest("#goNearest,#goDonate,#goQirat,#waContact,#tarteel,#wahy,#adhkarBtn,#quranBtn,#qiblaBtn,#waBtn,#instBtn,#instTop,#near,#shareBtn,#qrBtn,#qrDl,#addBtn,#iqSet,#goJami,#tgBtn,#islamBtn,#islamOpen,#mapBtn,#goRajhi,#qrPdf,#bugBtn,#suggestBtn,.go");
+  const el = e.target.closest("#goNearest,#goDonate,#goQirat,#waContact,#tarteel,#wahy,#mobasher,#adhkarBtn,#quranBtn,#qiblaBtn,#waBtn,#instBtn,#instTop,#near,#shareBtn,#qrBtn,#qrDl,#addBtn,#iqSet,#goJami,#tgBtn,#islamBtn,#islamOpen,#mapBtn,#goRajhi,#qrPdf,#bugBtn,#suggestBtn,.go");
   if (!el || !window.gtag) return;
-  const name = {goNearest:"nearest_mosque_click", goDonate:"donate_click", goQirat:"qirat_click", waContact:"whatsapp_contact", tarteel:"tarteel_click", wahy:"wahy_click", adhkarBtn:"adhkar_click", quranBtn:"quran_click", qiblaBtn:"qibla_click", waBtn:"whatsapp_share", instBtn:"install_click", instTop:"install_click", near:"show_nearest_click",
+  const name = {goNearest:"nearest_mosque_click", goDonate:"donate_click", goQirat:"qirat_click", waContact:"whatsapp_contact", tarteel:"tarteel_click", wahy:"wahy_click", mobasher:"quran_mobasher_click", adhkarBtn:"adhkar_click", quranBtn:"quran_click", qiblaBtn:"qibla_click", waBtn:"whatsapp_share", instBtn:"install_click", instTop:"install_click", near:"show_nearest_click",
     shareBtn:"share_click", qrBtn:"qr_open", qrDl:"qr_download", addBtn:"add_mosque_open", iqSet:"iqama_settings_open", goJami:"nearest_jami_click", tgBtn:"telegram_click", islamBtn:"discover_islam_open", islamOpen:"discover_islam_go", mapBtn:"mosques_map_open",
     goRajhi:"rajhi_funerals_click", qrPdf:"qr_pdf_download", bugBtn:"report_problem_click", suggestBtn:"suggest_feature_click"}[el.id] || "directions_click";
   gtag("event", name);
@@ -4017,8 +4020,8 @@ const WEL = {"ar": ["السلام عليكم ورحمة الله", "هذا ال�
 const tt = () => TT[lang] || TT.en;
 // Steps: [element id, needs «كل الخدمات» open]
 // Third number: the text to show; -1 = language + Qibla together (they are in settings)
-const STEPS = [[null,0,-2],["hero",0,2],["goNearest",0,3],["radioBar",0,4],["modeBtn",0,5],
-  ["baqiyatBtn",1,6],["quranBtn",1,7],[()=>document.querySelector('[data-fold="timesSec"]'),1,8],[()=>{ const t = document.querySelector('[data-fold="timesSec"]'); if ($("timesSec").hidden) t.click(); return $("psetBtn"); },1,9],[()=>document.querySelector('[data-fold="setSec"]'),1,-1],[()=>document.querySelector('[data-fold="conSec"]'),1,10],[null,0,11]];
+// 27 Dec 2026: 4 steps only (was 11): 6 of 10 people skipped the long guide
+const STEPS = [[null,0,-2],["goNearest",0,3],["modeBtn",0,5],[()=>{ const t = document.querySelector('[data-fold="timesSec"]'); if ($("timesSec").hidden) t.click(); return $("psetBtn"); },1,9],[null,0,11]];
 const css = document.createElement("style");
 css.textContent = `#tourOv{position:fixed;inset:0;z-index:9999;touch-action:none}
 #tourHole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);border:3px solid #E5B321;transition:all .3s ease;pointer-events:none}
@@ -4050,6 +4053,7 @@ function show(){
   box.dir = RTL(lang) ? "rtl" : "ltr";
   box.innerHTML = `<b></b><p></p><div class="tr"><button id="tourNext" type="button"></button><span class="tn" dir="ltr">${i ? i + " / " + (STEPS.length - 1) : ""}</span><button id="tourSkip" type="button"></button></div>`;
   box.querySelector("b").textContent = st[0]; box.querySelector("p").textContent = st[1];
+  if (s[2] === -2) try { track("welcome_waqf_shown"); } catch(_){}   // counts the waqf card
   const last = i === STEPS.length - 1;
   box.querySelector("#tourNext").textContent = last ? T.b[2] : T.b[0];
   const sk = box.querySelector("#tourSkip"); sk.textContent = T.b[1]; sk.hidden = last;

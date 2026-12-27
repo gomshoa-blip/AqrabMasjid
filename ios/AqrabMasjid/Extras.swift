@@ -12,6 +12,7 @@ enum Links {
     static let addMosque = URL(string: "https://forms.gle/x7dxa6TpwfuavvsFA")!
     static let tarteel = URL(string: "https://apps.apple.com/sa/app/id1391009396")!
     static let wahy = URL(string: "https://apps.apple.com/sa/app/id1615454207")!
+    static let mobasher = URL(string: "https://apps.apple.com/sa/app/id1602922387")!
     static let hisn = URL(string: "https://www.hisnmuslim.com/")!
     static let islam = URL(string: "https://byenah.com/en/discover-islam")!
     static let whatsapp = URL(string: "https://wa.me/966556512678")!

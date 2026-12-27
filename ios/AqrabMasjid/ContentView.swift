@@ -390,6 +390,7 @@ struct ContentView: View {
                 SubTab(title: "سقيا المساجد: تبرع بالماء لمسجد") { web = WebPage(url: Links.suqya) }
                 SubTab(title: "ترتيل") { openURL(Links.tarteel) }
                 SubTab(title: "وحي") { openURL(Links.wahy) }
+                SubTab(title: "القرآن مباشر") { openURL(Links.mobasher) }
                 SubTab(title: "حصن المسلم") { web = WebPage(url: Links.hisn) }
                 SubTab(title: "تعرّف على الإسلام") { web = WebPage(url: Links.islam) }
                 SubTab(title: "قيراط – الجنائز والمقابر في الرياض") { openURL(Config.qiratURL) }

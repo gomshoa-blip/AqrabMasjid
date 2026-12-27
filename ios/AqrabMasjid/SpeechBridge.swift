@@ -3,6 +3,7 @@ import Speech
 import AVFoundation
 import WebKit
 import UIKit
+import AudioToolbox
 #if canImport(ActivityKit)
 import ActivityKit
 #endif
@@ -30,12 +31,14 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
     private var watching = false
     private var quiet = false   // Quran voice search: no Baqiyat lock-screen card
 
-    static let js = "window.IOSSpeech={start:function(){webkit.messageHandlers.speech.postMessage('start')},search:function(){webkit.messageHandlers.speech.postMessage('search')},stop:function(){webkit.messageHandlers.speech.postMessage('stop')},count:function(t,l){webkit.messageHandlers.speech.postMessage({count:t})}};"
+    static let js = "window.IOSSpeech={start:function(){webkit.messageHandlers.speech.postMessage('start')},search:function(){webkit.messageHandlers.speech.postMessage('search')},buzz:function(){webkit.messageHandlers.speech.postMessage({buzz:1})},stop:function(){webkit.messageHandlers.speech.postMessage('stop')},count:function(t,l){webkit.messageHandlers.speech.postMessage({count:t})}};"
 
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
         if let d = m.body as? [String: Any], let t = (d["count"] as? NSNumber)?.intValue {
             total = t; if !away { liveUpdate() }; return
         }
+        // «سمّع لي»: vibrate when a word is read wrong
+        if let d = m.body as? [String: Any], d["buzz"] != nil { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate); return }
         let cmd = m.body as? String ?? ""
         if cmd == "start" || cmd == "search" { quiet = cmd == "search"; ask() } else { stop(); send("spState", "stopped") }
     }
@@ -65,6 +68,7 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
         do {
             let s = AVAudioSession.sharedInstance()
             try s.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
+            try? s.setAllowHapticsAndSystemSoundsDuringRecording(true)   // else iPhone does not vibrate while the mic is open
             try s.setActive(true, options: .notifyOthersOnDeactivation)
             let input = engine.inputNode
             input.removeTap(onBus: 0)

@@ -66,6 +66,7 @@ object Config {
     /** Recommended Quran apps. */
     const val TARTEEL_PKG = "com.mmmoussa.iqra"
     const val WAHY_PKG = "com.logicdev.quran_reader"
+    const val MOBASHER_PKG = "maknoon.student"   // القرآن مباشر (Quran Mobasher)
     const val HISN_PKG = "com.arabiait.hisnmuslim"
 
     /** Minutes after adhan for the iqama alert. */

@@ -45,6 +45,7 @@ object Tr4 {
         "Alert before adhan, at adhan, 7 minutes later, and at iqama" to "Sanarwa kafin kiran sallah, lokacin kira, minti 7 bayan haka, da lokacin ikama",
         "Tarteel" to "Tarteel",
         "Wahy" to "Wahy",
+        "Quran Mobasher" to "Quran Mobasher",
         "Next prayer" to "Sallah mai zuwa",
         "to adhan" to "zuwa kiran sallah",
         "to iqama" to "zuwa ikama",

@@ -300,6 +300,7 @@ class MainActivity : Activity() {
         }
         findViewById<View>(R.id.btnTarteel).setOnClickListener { openStore(Config.TARTEEL_PKG, null) }
         findViewById<View>(R.id.btnWahy).setOnClickListener { openStore(Config.WAHY_PKG, null) }
+        findViewById<View>(R.id.btnMobasher).setOnClickListener { openStore(Config.MOBASHER_PKG, null) }
         val sw = findViewById<Switch>(R.id.switchAlerts)
         sw.isChecked = Prefs.alertsOn(this)
         sw.setOnCheckedChangeListener { _, on ->
@@ -2744,6 +2745,7 @@ class MainActivity : Activity() {
         b(R.id.btnExact, "اسمح بالتنبيه في الوقت الدقيق", "Allow exact-time alerts")
         b(R.id.btnTarteelText, "ترتيل", "Tarteel")
         b(R.id.btnWahyText, "وحي", "Wahy")
+        b(R.id.btnMobasherText, "القرآن مباشر", "Quran Mobasher")
     }
 
     /** Dark icons on the top bar in day mode, light icons in night mode. */
@@ -2950,7 +2952,7 @@ class MainActivity : Activity() {
         val mosqTitle = findViewById<View>(R.id.tvGrpMosques)
         val mosqRow = findViewById<View>(R.id.tileNear).parent as View
         val recTitle = findViewById<View>(R.id.tvRecommended)
-        val recTiles = listOf(R.id.btnTarteel, R.id.btnWahy, R.id.btnHisn, R.id.tileIslam, R.id.tileQirat).map { findViewById<View>(it) }
+        val recTiles = listOf(R.id.btnTarteel, R.id.btnWahy, R.id.btnMobasher, R.id.btnHisn, R.id.tileIslam, R.id.tileQirat).map { findViewById<View>(it) }
         val contactTitle = findViewById<View>(R.id.tvGrpContact)
         val contactRow = findViewById<View>(R.id.btnWaHelp).parent as ViewGroup
         val shareRow = findViewById<View>(R.id.tileShare).parent as ViewGroup
@@ -3357,19 +3359,12 @@ class MainActivity : Activity() {
 
     /** First-open guide: one button at a time, then the location and notification permissions. */
     private fun startTour() {
-        fun head(ar: String, en: String): View? = accCards.firstOrNull { it.title == L.t(ar, en) }?.head
+        // 27 Dec 2026: 4 steps only (was 11): 6 of 10 people skipped the long guide
         val steps = listOf(
             Tour.Step({ null }, false, -2),
-            Tour.Step({ findViewById(R.id.hero) }, false, 2),
             Tour.Step({ findViewById(R.id.btnGo) }, false, 3),
-            Tour.Step({ findViewById(R.id.radioBar) }, false, 4),
             Tour.Step({ findViewById(R.id.btnMode) }, false, 5),
-            Tour.Step({ head("الباقيات الصالحات", "Al-Baqiyat As-Salihat") }, true, 6),
-            Tour.Step({ head("القرآن الكريم", "Holy Quran") }, true, 7),
-            Tour.Step({ head("أوقات الصلاة", "Prayer times") }, true, 8),
             Tour.Step({ timesCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, false) }; prayerPill }, true, 9),
-            Tour.Step({ head("الإعدادات", "Settings") }, true, -1),
-            Tour.Step({ head("تواصل معنا", "Contact us") }, true, 10),
             Tour.Step({ null }, false, 11))
         Ga.ev(this, "main", "tour", "start")
         Tour.start(this, steps, findViewById(R.id.rootScroll), { open ->
