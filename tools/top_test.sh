@@ -11,7 +11,14 @@ adb shell am start -n $P/.MainActivity; sleep 20
 # A slow test phone shows «Pixel Launcher isn't responding» over the app: close it
 for i in 1 2 3; do dump; grep -q "responding" w.xml || break; adb shell am force-stop com.google.android.apps.nexuslauncher; tap "Close app"; sleep 6; done
 has "Choose your language"; shot 1_language
-tap "العربية"; tap "ابدأ"; sleep 10; has "بطاقة الصلاة"; shot 2_guide; tap "تخطي"; sleep 3; shot 3_main
+tap "العربية"; tap "ابدأ"; sleep 10; has "هذا التطبيق وقف"; shot 2_card
+adb shell cat /data/data/$P/shared_prefs/aqrab_ga.xml | grep -q welcome_waqf_shown && echo "OK card counted" || { echo "FAIL card not counted"; BAD=1; }
+# The guide: 4 steps
+tap "التالي"; sleep 2; has "1 / 4"; has "اضغط لترى أقرب المساجد منك"; shot 2_guide1
+tap "التالي"; sleep 2; has "2 / 4"; has "افتح باقي الخدمات من هنا"; shot 2_guide2
+tap "التالي"; sleep 3; has "3 / 4"; has "تشغيل وإيقاف التنبيهات"; shot 2_guide3
+tap "التالي"; sleep 2; has "4 / 4"; has "أهلاً بك"; shot 2_guide4
+tap "ابدأ"; sleep 4; shot 3_main
 has 'content-desc="التاريخ واليوم'; has 'content-desc="المدينة'
 has 'content-desc="القبلة"'; has 'content-desc="القرآن الكريم"'
 # The two buttons in the prayer card. The mushaf page stops this emulator (-gpu swiftshader): it is opened by ask_test.sh

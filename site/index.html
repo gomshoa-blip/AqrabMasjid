@@ -4020,8 +4020,8 @@ const WEL = {"ar": ["السلام عليكم ورحمة الله", "هذا ال�
 const tt = () => TT[lang] || TT.en;
 // Steps: [element id, needs «كل الخدمات» open]
 // Third number: the text to show; -1 = language + Qibla together (they are in settings)
-const STEPS = [[null,0,-2],["hero",0,2],["goNearest",0,3],["radioBar",0,4],["modeBtn",0,5],
-  ["baqiyatBtn",1,6],["quranBtn",1,7],[()=>document.querySelector('[data-fold="timesSec"]'),1,8],[()=>{ const t = document.querySelector('[data-fold="timesSec"]'); if ($("timesSec").hidden) t.click(); return $("psetBtn"); },1,9],[()=>document.querySelector('[data-fold="setSec"]'),1,-1],[()=>document.querySelector('[data-fold="conSec"]'),1,10],[null,0,11]];
+// 27 Dec 2026: 4 steps only (was 11): 6 of 10 people skipped the long guide
+const STEPS = [[null,0,-2],["goNearest",0,3],["modeBtn",0,5],[()=>{ const t = document.querySelector('[data-fold="timesSec"]'); if ($("timesSec").hidden) t.click(); return $("psetBtn"); },1,9],[null,0,11]];
 const css = document.createElement("style");
 css.textContent = `#tourOv{position:fixed;inset:0;z-index:9999;touch-action:none}
 #tourHole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);border:3px solid #E5B321;transition:all .3s ease;pointer-events:none}
@@ -4053,6 +4053,7 @@ function show(){
   box.dir = RTL(lang) ? "rtl" : "ltr";
   box.innerHTML = `<b></b><p></p><div class="tr"><button id="tourNext" type="button"></button><span class="tn" dir="ltr">${i ? i + " / " + (STEPS.length - 1) : ""}</span><button id="tourSkip" type="button"></button></div>`;
   box.querySelector("b").textContent = st[0]; box.querySelector("p").textContent = st[1];
+  if (s[2] === -2) try { track("welcome_waqf_shown"); } catch(_){}   // counts the waqf card
   const last = i === STEPS.length - 1;
   box.querySelector("#tourNext").textContent = last ? T.b[2] : T.b[0];
   const sk = box.querySelector("#tourSkip"); sk.textContent = T.b[1]; sk.hidden = last;
