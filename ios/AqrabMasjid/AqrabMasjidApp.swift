@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         Self.planRefresh()
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "carTest") { Task { @MainActor in let t = CarPlaySceneDelegate(); await t.selfTest() } }
+        TestDump.start()
         #endif
         return true
     }
