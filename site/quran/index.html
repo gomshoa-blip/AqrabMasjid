@@ -329,6 +329,7 @@
   #slist .av{display:block;padding:12px 10px;border-bottom:1px solid var(--line);cursor:pointer}
   #slist .av b{display:block;color:var(--green);font-size:15px;margin-bottom:4px}
   #slist .av span{font:500 19px/1.8 "Amiri Quran","Traditional Arabic",serif;color:var(--ink)}
+  #slist .rbw{font:500 20px/1.7 "Amiri Quran","Traditional Arabic",serif;color:var(--ink)!important;white-space:normal!important}
   #slist .av mark{background:rgba(201,162,39,.4);color:inherit;border-radius:4px}
   #slist .sh{color:var(--soft);font:800 15px system-ui,sans-serif;padding:12px 6px 4px}
 
@@ -456,12 +457,26 @@
   #list.solo #trow,#list.solo #find{display:none}
   /* فواصل: its own page, without the index tabs */
   #mttl{display:none;font:800 21px/42px system-ui,sans-serif;color:var(--green)}
-  #list.marks #mttl{display:block}
+  #list:not(.solo) #mttl{display:block}
   #list.marks :is(#trow,#find,#qh),#list.marks .credit{display:none!important}
   #list.marks .mc{margin-top:8px}
-  #lhead{position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:3;background:var(--panel);margin:calc(-10px - env(safe-area-inset-top)) -12px 0;padding:calc(env(safe-area-inset-top) + 10px) 12px 6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.35)}
-  #lhead::after{content:"";display:block;clear:both}
-  #lhead #close{position:static}
+  /* 27 Dec 2026: the list is on top; tabs, page number and search are at the bottom, near the thumb.
+     --kb = keyboard height, --kt = how far iOS moved the page (see listKb) */
+  #list{display:flex;flex-direction:column;overflow:hidden;top:var(--kt,0px);bottom:var(--kb,0px);padding-bottom:0}
+  #lhead{flex:none;display:flex;align-items:center;gap:12px;padding-bottom:6px}
+  #lhead #close{position:static;float:none;flex:none}
+  #lmid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 2px 16px;margin:0 -2px}
+  #lfoot{flex:none;border-top:1px solid var(--line);margin:0 calc(-12px - env(safe-area-inset-right)) 0 calc(-12px - env(safe-area-inset-left));padding:4px calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px)}
+  #list.kb #lfoot{padding-bottom:6px}
+  #list.marks #lfoot,#list.solo #lfoot{display:none}
+  #lfoot #qh{flex-wrap:nowrap;overflow-x:auto;margin:4px 0;scrollbar-width:none}
+  #lfoot #qh::-webkit-scrollbar{display:none}
+  #lfoot #qh :is(small,button){flex:none;width:auto;white-space:nowrap}
+  #lfoot #qh button{padding:8px 14px}
+  #lfoot #find{margin:0}
+  /* Android app: the keyboard may cover the bottom, so the search goes up while typing */
+  #list.kbtop #lhead{order:-2}
+  #list.kbtop #lfoot{order:-1;border-top:0;border-bottom:1px solid var(--line);padding-bottom:6px}
   .rcb{background:var(--btn);border:1.5px solid var(--gold);border-radius:14px;padding:10px;margin:4px 0 10px}
   .rcb .rr2{display:flex;align-items:center;gap:8px;margin:6px 0;font:700 16px system-ui,sans-serif;color:var(--btnt)}
   .rcb .rr2 b{flex:0 0 74px}
@@ -847,17 +862,21 @@
 <div id="lhead">
   <button id="close"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button>
   <b id="mttl">فواصل</b>
+</div>
+  <div id="lmid">
+  <div id="slist"></div>
+  <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)<br>التقسيم الموضوعي: حدود المقاطع من بيانات QUL (Tarteel) وTanzil، والعناوين مختصرة للتيسير وليست تفسيرًا<br><a href="/quran/sources/" style="color:var(--green);font-weight:800;display:inline-block;padding:10px">كل المصادر بأسمائها وروابطها</a></div>
+  </div>
+  <div id="lfoot">
+  <div id="qh"></div>
   <div id="trow"><div id="tabs">
     <button data-t="s" class="on">السور</button>
     <button data-t="j">الأجزاء</button>
     <button data-t="h">الأحزاب</button>
-    <button data-t="t">المواضيع</button>
+    <button data-t="q">الأرباع</button>
   </div><span class="pg"><input id="qp" type="number" inputmode="numeric" min="1" max="604" placeholder="صفحة"><button id="qgo">اذهب</button></span></div>
   <div id="find"><input id="q" type="search" placeholder="🔍 سورة، أو كلمة، أو آية مثل ٢:٢٥٥" autocomplete="off"><button type="button" id="qmic" aria-label="البحث بالصوت" title="البحث بالصوت">🎤</button></div>
-  <div id="qh"></div>
-</div>
-  <div id="slist"></div>
-  <div class="credit">مصحف المدينة النبوية – مجمع الملك فهد لطباعة المصحف الشريف<br>رواية حفص عن عاصم – خط عثمان طه<br>نص الآيات للبحث والمشاركة: موسوعة القرآن الكريم (QuranEnc) عبر مشروع quran-json (CC BY-SA 4.0)<br>التقسيم الموضوعي: حدود المقاطع من بيانات QUL (Tarteel) وTanzil، والعناوين مختصرة للتيسير وليست تفسيرًا<br><a href="/quran/sources/" style="color:var(--green);font-weight:800;display:inline-block;padding:10px">كل المصادر بأسمائها وروابطها</a></div>
+  </div>
 </div>
 
 <script src="/offline.js"></script>
@@ -1561,13 +1580,15 @@ function fillMarks(el){
   }).join("") + (hist().length ? `<div class="hh">🕘 آخر 5 مواضع قراءة</div>` + hist().map((x, i) =>
       `<div class="bm3"><span class="hn">${AR(i + 1)}</span><span class="nm" data-p="${x.p}">${markName(x)}<small>صفحة ${AR(x.p)}</small>${whenTxt(x.t)}</span><span class="bt"><button data-go="${x.p}">اذهب</button><button class="rm" data-hdel="${i}">إزالة</button></span></div>`).join("") : "") +
     `<div class="empty">لوضع فاصل: اضغط على الآية ضغطة طويلة حتى تكتمل الدائرة.</div>` +
-    `<section class="mc"><div class="mt"><i></i>الملاحظات والحفظ</div>` +
-    `<button class="tg" data-mx="notes">📝 ملاحظاتي على الآيات</button>` +
-    `<button class="tg" data-mx="memo">${memoTxt()}</button></section>`;
+    `<section class="mc"><div class="mt"><i></i>الملاحظات</div>` +
+    `<button class="tg" data-mx="notes">📝 ملاحظاتي على الآيات</button></section>`;
 }
 
 // ---- Index: surahs, parts, bookmarks ----
 let tab = "s";
+// First ayah of each of the 240 quarters (same as the ۞ marks of the Madinah mushaf)
+const RUB = "1:1 2:26 2:44 2:60 2:75 2:92 2:106 2:124 2:142 2:158 2:177 2:189 2:203 2:219 2:233 2:243 2:253 2:263 2:272 2:283 3:15 3:33 3:52 3:75 3:93 3:113 3:133 3:153 3:171 3:186 4:1 4:12 4:24 4:36 4:58 4:74 4:88 4:100 4:114 4:135 4:148 4:163 5:1 5:12 5:27 5:41 5:51 5:67 5:82 5:97 5:109 6:13 6:36 6:59 6:74 6:95 6:111 6:127 6:141 6:151 7:1 7:31 7:47 7:65 7:88 7:117 7:142 7:156 7:171 7:189 8:1 8:22 8:41 8:61 9:1 9:19 9:34 9:46 9:60 9:75 9:93 9:111 9:122 10:11 10:26 10:53 10:71 10:90 11:6 11:24 11:41 11:61 11:84 11:108 12:7 12:30 12:53 12:77 12:101 13:5 13:19 13:35 14:10 14:28 15:1 15:49 16:1 16:30 16:51 16:75 16:90 16:111 17:1 17:23 17:50 17:70 17:99 18:17 18:32 18:51 18:75 18:99 19:22 19:59 20:1 20:55 20:83 20:111 21:1 21:29 21:51 21:83 22:1 22:19 22:38 22:60 23:1 23:36 23:75 24:1 24:21 24:35 24:53 25:1 25:21 25:53 26:1 26:52 26:111 26:181 27:1 27:27 27:56 27:82 28:12 28:29 28:51 28:76 29:1 29:26 29:46 30:1 30:31 30:54 31:22 32:11 33:1 33:18 33:31 33:51 33:60 34:10 34:24 34:46 35:15 35:41 36:28 36:60 37:22 37:83 37:145 38:21 38:52 39:8 39:32 39:53 40:1 40:21 40:41 40:66 41:9 41:25 41:47 42:13 42:27 42:51 43:24 43:57 44:17 45:12 46:1 46:21 47:10 47:33 48:18 49:1 49:14 50:27 51:31 52:24 53:26 54:9 55:1 56:1 56:75 57:16 58:1 58:14 59:11 60:7 62:1 63:4 65:1 66:1 67:1 68:1 69:1 70:19 72:1 73:20 75:1 76:19 78:1 80:1 82:1 84:1 87:1 90:1 94:1 100:9".split(" ");
+const toCur = () => { const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block: "center"}); };
 // Makkah = Kaaba, Madinah = the Green Dome (in place of the words مكية / مدنية)
 const PLACE = [
   `<svg viewBox="0 0 32 32" role="img" aria-label="مكية"><path d="M4 8.5L16 4l12 4.5v17L16 30 4 25.5z" fill="#1b1b1b" stroke="#C9A227" stroke-width="1.2" stroke-linejoin="round"/><path d="M4 8.5L16 13l12-4.5L16 4z" fill="#4a4a4a"/><path d="M4 12.2l12 4.5 12-4.5v3.2l-12 4.5-12-4.5z" fill="#D4AF37"/><path d="M20 21.2l4-1.5v7.3l-4 1.5z" fill="#D4AF37"/></svg>`,
@@ -1575,10 +1596,10 @@ const PLACE = [
 function fillList(){
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
   $("list").classList.toggle("marks", tab === "m");
+  $("mttl").textContent = tab === "m" ? "فواصل" : "الفهرس";
   let html = "";
   const q = ($("q").value || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
   const norm = t => t.replace(/[\u064B-\u0652\u0670]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه");
-  $("find").style.display = tab === "s" || tab === "t" ? "" : "none";
   if (tab === "s") {
     const ref = ayahRef($("q").value || "");
     // Other names people use for a surah (تبارك = الملك …)
@@ -1598,13 +1619,14 @@ function fillList(){
     const cur = Math.ceil(hz(page) / 4);
     html = Object.keys(first).map(h => { const pg = first[h], x = D.p[pg-1];
       return `<div class="s${+h === cur ? " cur" : ""}" data-p="${pg}"><span class="no"><i>${AR(h)}</i></span><span class="nm2">الحزب ${AR(h)}<small>الجزء ${AR(x[1])} · سورة ${D.s[x[2]-1][0]}</small></span><span>صفحة ${AR(pg)}</span></div>`; }).join("");
-  } else if (tab === "t") {
-    // Thematic division: topics grouped by surah, search by word
-    if (!TPC) { html = `<div class="empty">جاري التحميل…</div>`; loadTopics().then(() => tab === "t" && fillList()); }
-    else { let last = 0; const now = curTopic();
-      html = TPC.map((x, i) => { if (q && !norm(x[2]).includes(q) && !norm(D.s[x[0]-1][0]).includes(q)) return "";
-        const hd = x[0] !== last ? `<div class="tps">سورة ${D.s[x[0]-1][0]}</div>` : ""; last = x[0];
-        return hd + `<div class="s${i === now ? " cur" : ""}" data-p="${pageOfV(x[0] + ":" + x[1])}"><span class="no"><i>${AR(i + 1)}</i></span><span class="nm2">${x[2]}<small>من الآية ${AR(x[1])}</small></span><span>صفحة ${AR(pageOfV(x[0] + ":" + x[1]))}</span></div>`; }).join("") || `<div class="empty">لا توجد نتائج</div>`; }
+  } else if (tab === "q") {
+    // 240 quarters (4 in each hizb): first words of the quarter, its surah, ayah and page
+    if (!QT) loadText().then(() => { if (!$("list").hidden && tab === "q") { fillList(); toCur(); } }).catch(() => {});
+    const cur = hz(page);
+    html = RUB.map((v, i) => { const [x, a] = v.split(":").map(Number), k = i % 4;
+      const w = QT ? QT[x-1][a-1].replace(/۞\s*/, "").split(/\s+/).slice(0, 4).join(" ") : "";
+      return (k ? "" : `<div class="tps">الجزء ${AR(Math.floor(i / 8) + 1)} · الحزب ${AR(i / 4 + 1)}</div>`) +
+        `<div class="s${i + 1 === cur ? " cur" : ""}" data-av="${v}"><span class="no"><i>${AR(i + 1)}</i></span><span class="nm2">${w ? `<span class="rbw">${w}</span>` : ""}<small>${["بداية الحزب", "ربع الحزب", "نصف الحزب", "ثلاثة أرباع الحزب"][k]} · ${D.s[x-1][0]}، الآية ${AR(a)}</small></span><span>صفحة ${AR(pageOfV(v))}</span></div>`; }).join("");
   } else if (tab === "r") {
     html = rcBox() + `<div class="dlb"><button class="dlbtn" data-dl="open">⬇️ التحميلات: الاستماع والقراءة بدون إنترنت</button></div>`;
   } else if (tab === "d") {
@@ -1612,10 +1634,10 @@ function fillList(){
   } else { fillMarks($("slist")); return; }
   $("slist").innerHTML = html;
 }
-$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; fillList(); drawQh(); } };
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; fillList(); drawQh(); toCur(); } };
 $("slist").addEventListener("click", e => {
   const mx = e.target.closest("[data-mx]");   // wird, notes, memorize (same as in «المزيد»)
-  if (mx) { const k = mx.dataset.mx; if (k === "bell") { wirdBell = true; $("bWird").onclick(); return; } if (k === "memo") $("list").hidden = true; $({wird: "bWird", notes: "bNotes", memo: "bMemo"}[k]).onclick(); return; }
+  if (mx) { const k = mx.dataset.mx; if (k === "bell") { wirdBell = true; $("bWird").onclick(); return; } $({wird: "bWird", notes: "bNotes"}[k]).onclick(); return; }
   const d = e.target.closest("[data-del]");
   if (d) { e.stopPropagation(); removeMark(d.dataset.del); return; }
   const hd = e.target.closest("[data-hdel]");
@@ -1796,13 +1818,14 @@ addEventListener("touchend", e => {
 });
 addEventListener("touchcancel", () => { if (T && T.mode === "turn") endTurn(T.t, T.t.p > 0.5); if (T && T.mode === "pinch") { $("sheet").style.transform = ""; } T = null; });
 addEventListener("keydown", e => { if (locked()) return; if (e.key === "ArrowLeft") turn(1); if (e.key === "ArrowRight") turn(-1); if (flipMode === "vert" && e.key === "ArrowDown") turn(1); if (flipMode === "vert" && e.key === "ArrowUp") turn(-1); });
-$("bList").onclick = () => { if (!["s", "j", "h", "t"].includes(tab)) tab = "s"; fillList(); drawQh(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
-$("bMarks").onclick = () => { tab = "m"; fillList(); $("list").hidden = false; };
-$("q").addEventListener("input", () => { fillList(); drawQh(); });
+$("bList").onclick = () => { if (!["s", "j", "h", "q"].includes(tab)) tab = "s"; fillList(); drawQh(); $("list").hidden = false; toCur(); };
+$("bMarks").onclick = () => { tab = "m"; fillList(); $("list").hidden = false; $("lmid").scrollTop = 0; };
+$("q").addEventListener("input", () => { tab = "s"; fillList(); drawQh(); });
 // 14 Dec 2026: search history (last 8), shown under the search box when it is empty
 let qHist = []; try { qHist = JSON.parse(store.get("qhist", "[]")) || []; } catch(_) {}
 function drawQh(){
   const box = $("qh"); if (!box) return;
+  $("lmid").scrollTop = 0;   // new results: start from the first one
   box.style.display = tab === "s" && !$("q").value.trim() && qHist.length ? "" : "none";
   box.innerHTML = '<small>🕘 آخر ما بحثت عنه:</small>' + qHist.map((t, i) => `<button type="button" data-i="${i}"></button>`).join("") + '<button type="button" data-x="1">✕ مسح</button>';
   box.querySelectorAll("button[data-i]").forEach(b => b.textContent = qHist[+b.dataset.i]);
@@ -1836,6 +1859,18 @@ $("bAwake").onclick = () => { awakeOn = !awakeOn; store.set("qawake", awakeOn ? 
 document.addEventListener("visibilitychange", readAwake);
 readAwake();
 $("close").onclick = () => $("list").hidden = true;
+// 27 Dec 2026: keep the bottom search above the keyboard
+function listKb(){
+  const v = window.visualViewport, L = $("list"); if (!v) return;
+  const typing = /^(q|qp)$/.test((document.activeElement || {}).id || ""), kb = typing ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0;
+  L.style.setProperty("--kb", kb + "px"); L.style.setProperty("--kt", (typing ? Math.max(0, Math.round(v.offsetTop)) : 0) + "px");
+  L.classList.toggle("kb", kb > 80);
+}
+if (window.visualViewport) { visualViewport.addEventListener("resize", listKb); visualViewport.addEventListener("scroll", listKb); }
+["q", "qp"].forEach(id => {
+  $(id).addEventListener("focus", () => setTimeout(() => { if (document.activeElement === $(id) && document.documentElement.classList.contains("andapp")) $("list").classList.add("kbtop"); listKb(); }, 60));
+  $(id).addEventListener("blur", () => setTimeout(() => { if (!/^(q|qp)$/.test((document.activeElement || {}).id || "")) $("list").classList.remove("kbtop"); listKb(); }, 150));
+});
 new MutationObserver(() => { if ($("list").hidden) $("list").classList.remove("solo"); }).observe($("list"), {attributes: true, attributeFilter: ["hidden"]});
 // Turning the phone: redraw to fit the new screen
 let rt; const relayout = () => { clearTimeout(rt); rt = setTimeout(() => { if (D && $("msg").style.display === "none") layout(); }, 150); };
@@ -2346,7 +2381,7 @@ function rcStart(){
   toast("▶ سورة " + D.s[s-1][0] + " من " + AR(f) + " إلى " + AR(t) + (rc.n >= 0 ? " · 🔁 " + RCN.find(x => x[0] === rc.n)[1] : ""));
 }
 // "التلاوة": choose the reciter first; the recitation starts only with the ▶ button
-function openRecite(){ rcInit(); if (!recBusy) recTried = new Set(); tab = "r"; $("list").classList.add("solo"); fillList(); $("list").hidden = false; }
+function openRecite(){ rcInit(); if (!recBusy) recTried = new Set(); tab = "r"; $("list").classList.add("solo"); fillList(); $("list").hidden = false; $("lmid").scrollTop = 0; }
 $("bPlay").onclick = () => {
   if (!D) return;
   if (active) { $("abar").hidden = false; if (aMini) $("aMin").click(); return; }
@@ -3151,7 +3186,6 @@ $("bHide").onclick = () => $("bMemo").onclick();   // same switch, on the main b
 if (MUS === "i") { $("bTjO").hidden = true; }
 $("bTjO").onclick = tjToggle; $("bTjL").onclick = tjLegend; tjBtn();
 $("bTopic").onclick = () => { tpcOn = !tpcOn; store.set("qtopic", tpcOn ? "1" : "0"); topicBtn(); topicShade(); showTopic(true); };
-$("tpc").onclick = () => { tab = "t"; fillList(); drawQh(); $("list").hidden = false; const c = document.querySelector("#slist .s.cur"); if (c) c.scrollIntoView({block:"center"}); };
 topicBtn();
 $("bFlip").onclick = () => { flipMode = {slide: "vert", vert: "flip", flip: "slide"}[flipMode] || "slide"; store.set("qflip", flipMode); flipBtn(); };
 
@@ -3532,7 +3566,7 @@ function topicShade(){
 function topicBtn(){ $("bTopic").textContent = "📑 التقسيم الموضوعي: " + (tpcOn ? "تظليل المواضيع وعناوينها" : "مخفي"); }
 async function showTopic(force){
   const b = $("tpc");
-  // 21 Dec 2026: no topic titles over the page (they covered the ayahs). Shading stays; titles are in the topics list.
+  // 21 Dec 2026: no topic titles over the page (they covered the ayahs). Shading stays.
   b.hidden = true; return;
   if (!await loadTopics()) return;
   if (showTopic.p === page && !force) return; showTopic.p = page;
@@ -3618,7 +3652,7 @@ function savedBox(){
   return dlCard("💾 قرّاء آخرون في جوالك", "", AR(rows.length), "", rows.map(([id, n, mb]) =>
     `<div class="s"><span>${n}<small style="display:block;color:#888">${AR(mb)} ميجابايت</small></span><button class="dllink" style="margin:0" data-dl="rm:${id}">حذف</button></div>`).join(""));
 }
-function openDl(){ tab = "d"; if (!pg.busy) pg.have = null; $("opts").hidden = true; $("list").classList.add("solo"); fillList(); $("list").hidden = false; $("slist").scrollTop = 0; }
+function openDl(){ tab = "d"; if (!pg.busy) pg.have = null; $("opts").hidden = true; $("list").classList.add("solo"); fillList(); $("list").hidden = false; $("lmid").scrollTop = 0; }
 $("bDl").onclick = openDl;
 document.addEventListener("change", e => { if (e.target.id === "dlRec") { setReciter(e.target.value); fillList(); } });
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.js").catch(() => {}); } catch(_){} }
@@ -3915,7 +3949,7 @@ let VS = null;
 function vsUI(on){ $("qmic").classList.toggle("on", on); $("qmic").setAttribute("aria-label", on ? "إيقاف البحث بالصوت" : "البحث بالصوت"); $("q").placeholder = on ? "🎤 تكلّم الآن… اسم السورة أو كلمات من الآية" : QPH; }
 function vsPut(t, done){
   t = (t || "").replace(/^\s*(سور[ةه]|سوره)\s+/, "").replace(/[.,،؟?!]/g, " ").replace(/\s+/g, " ").trim();
-  if (t) { $("q").value = t; fillList(); drawQh(); }
+  if (t) { $("q").value = t; tab = "s"; fillList(); drawQh(); }
   if (done) { if (t) $("q").dispatchEvent(new Event("change")); vsEnd(); if (!t) toast("لم أسمع شيئًا. حاول مرة أخرى"); }
 }
 function vsEnd(){
@@ -3927,7 +3961,7 @@ function vsEnd(){
 function vsStart(){
   if (!MIC_NAT && !window.IOSSpeech && !MIC_WEB) { toast("البحث بالصوت غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari"); return; }
   if (MIC) micStop(); if (active) stopAudio();
-  VS = {}; vsUI(true); $("q").value = ""; fillList(); drawQh();
+  VS = {}; vsUI(true); $("q").value = ""; tab = "s"; fillList(); drawQh();
   VS.tm = setTimeout(() => vsPut($("q").value, true), 12000);   // stop by itself after 12 s
   if (typeof ev === "function") try { ev("quran_voice_search"); } catch(_) {}
   if (MIC_NAT) { MIC_NAT.start("ar-SA"); return; }
