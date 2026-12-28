@@ -89,7 +89,7 @@ object Occasions {
             .setContentIntent(open).setAutoCancel(true)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .build()
-        try { NotificationManagerCompat.from(c).notify(if (monThu) 321 else 320, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(if (monThu) 321 else 320, n); Alerts.onlyLatest(c, if (monThu) 321 else 320) } catch (_: SecurityException) {}
     }
 }
 

@@ -535,6 +535,7 @@ final class WirdBridge: NSObject, WKScriptMessageHandler {
         c.title = "📖 وردك اليومي من القرآن"
         c.body = "«اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه» رواه مسلم"
         c.sound = .default
+        c.threadIdentifier = "prayer"   // one group with the prayer alerts
         var d = DateComponents(); d.hour = t[0]; d.minute = t[1]
         try? await center.add(UNNotificationRequest(identifier: "quran_wird", content: c,
                                                     trigger: UNCalendarNotificationTrigger(dateMatching: d, repeats: true)))
