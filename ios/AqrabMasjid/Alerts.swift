@@ -140,6 +140,7 @@ enum Alerts {
                 c.title = lang == "en" ? "Keep prayer alerts on" : "حتى لا تتوقف تنبيهات الصلاة"
                 c.body = lang == "en" ? "Open the app once to renew the alerts." : "افتح التطبيق مرة واحدة لتجديد التنبيهات."
                 c.sound = .default
+                c.threadIdentifier = "prayer"
                 let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
                 try? await center.add(UNNotificationRequest(identifier: "renew",
                     content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
@@ -156,6 +157,7 @@ enum Alerts {
                 c.body = lang == "en" ? "Open Aqrab Masjid to see today's prayer times and the nearest mosque."
                                       : "افتح أقرب مسجد لترى مواقيت اليوم وأقرب مسجد لك."
                 c.sound = .default
+                c.threadIdentifier = "prayer"
                 let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
                 try? await center.add(UNNotificationRequest(identifier: "missYou",
                     content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))

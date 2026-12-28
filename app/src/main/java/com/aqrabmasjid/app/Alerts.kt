@@ -32,6 +32,26 @@ object Alerts {
     const val CHANNEL = "prayer_soft_v5"
     /** Adhan / iqama alert (own id, so it pops up as new; 300 is the quiet countdown) */
     const val ALERT_ID = 301
+    private const val LIVE_UNTIL = "live_until"
+
+    /**
+     * 28 Dec 2026: only the newest alert stays, older ones are removed so they do not pile up.
+     * Kept: a counter that is still running (to the adhan, iqama or Fajr), and an alert shown in the
+     * same minute (phone + watch alerts come together). Radio, Quran and other services are not touched.
+     */
+    fun onlyLatest(c: Context, keep: Int) {
+        try {
+            val now = System.currentTimeMillis()
+            for (s in c.getSystemService(NotificationManager::class.java).activeNotifications) {
+                val old = s.id == ALERT_ID || s.id in 310..348   // 300 = countdown to adhan, it ends by itself
+                if (!old || s.id == keep || now - s.postTime < 60_000) continue
+                if (s.notification.extras.getLong(LIVE_UNTIL) > now) continue
+                // Adhan voice (320) and dhikr counter (340) are running services with the same numbers
+                if (s.notification.flags and (android.app.Notification.FLAG_FOREGROUND_SERVICE or android.app.Notification.FLAG_ONGOING_EVENT) != 0) continue
+                NotificationManagerCompat.from(c).cancel(s.id)
+            }
+        } catch (_: Exception) {}
+    }
     const val PRE_CHANNEL = "prayer_count_v2"   // 16 Dec 2026: high importance (v1 was LOW and hidden on some phones)
     /** Smart watch: vibration only, no sound. Long buzz at adhan, short buzz near iqama. */
     const val WATCH_ADHAN_CH = "prayer_watch_adhan_v1"
@@ -289,6 +309,7 @@ object Alerts {
         try {
             if (sound) NotificationManagerCompat.from(c).cancel(300)   // new alert pops up; quiet updates stay quiet
             NotificationManagerCompat.from(c).notify(300, n)
+            if (sound) onlyLatest(c, 300)
         } catch (_: SecurityException) {}
     }
 
@@ -411,7 +432,7 @@ object Alerts {
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .setTimeoutAfter(if (kahf) 6 * 60 * MIN else 60 * MIN)
             .build()
-        try { NotificationManagerCompat.from(c).notify(if (kahf) 310 else 311, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(if (kahf) 310 else 311, n); onlyLatest(c, if (kahf) 310 else 311) } catch (_: SecurityException) {}
     }
 
     /** Watch: big short text and a "go to the nearest mosque" button that opens the app on the phone. */
@@ -443,7 +464,7 @@ object Alerts {
             .extend(watchExt(c, open))
             .setTimeoutAfter(if (near) (iqama - now + 2 * MIN).coerceAtLeast(MIN) else 15 * MIN)
             .build()
-        try { NotificationManagerCompat.from(c).notify(322, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(322, n); onlyLatest(c, 322) } catch (_: SecurityException) {}
     }
 
     /** After prayer: dua for leaving the mosque. */
@@ -464,7 +485,7 @@ object Alerts {
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .setTimeoutAfter(20 * MIN)
             .build()
-        try { NotificationManagerCompat.from(c).notify(323, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(323, n); onlyLatest(c, 323) } catch (_: SecurityException) {}
     }
 
     /** Ramadan: time for suhoor, Fajr adhan at … */
@@ -485,8 +506,9 @@ object Alerts {
             .setAutoCancel(true)
             .setWhen(fajr).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
             .setTimeoutAfter(fajr - System.currentTimeMillis() + 60_000)
+            .addExtras(android.os.Bundle().apply { putLong(LIVE_UNTIL, fajr) })
             .build()
-        try { NotificationManagerCompat.from(c).notify(312, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(312, n); onlyLatest(c, 312) } catch (_: SecurityException) {}
     }
 
     fun show(c: Context, type0: String, prayer: Prayer, adhan: Long, iqama: Long) {
@@ -603,6 +625,7 @@ object Alerts {
                 }
                 // Remove the alert a few minutes after iqama
                 .setTimeoutAfter(iqama - now + 5 * MIN)
+                .addExtras(android.os.Bundle().apply { putLong(LIVE_UNTIL, iqama) })
         } else {
             nb.setTimeoutAfter(40 * MIN)
         }
@@ -628,6 +651,7 @@ object Alerts {
             NotificationManagerCompat.from(c).cancel(300)
             NotificationManagerCompat.from(c).cancel(ALERT_ID)
             NotificationManagerCompat.from(c).notify(ALERT_ID, n)
+            onlyLatest(c, ALERT_ID)
         } catch (_: SecurityException) {
         }
     }

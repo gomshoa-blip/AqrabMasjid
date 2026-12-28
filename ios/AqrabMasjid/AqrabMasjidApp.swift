@@ -77,6 +77,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// Show the alert (with sound) even when the app is open.
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        // Only the newest alert stays (iPhone lets us remove old ones only while the app is running)
+        let newest = notification.request.identifier
+        center.getDeliveredNotifications { old in
+            center.removeDeliveredNotifications(withIdentifiers: old.map(\.request.identifier).filter { $0 != newest })
+        }
         // Prayer alert with the app open: we play the sound ourselves, so turning the phone face down can stop it
         if let snd = notification.request.content.userInfo["snd"] as? String, FlipStop.shared.play(snd) {
             completionHandler([.banner, .list]); return
@@ -89,6 +94,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let toMaps = response.actionIdentifier == UNNotificationDefaultActionIdentifier
             && response.notification.request.content.userInfo["go"] as? String == "mosque"
+        center.removeAllDeliveredNotifications()   // one alert tapped: clear the older ones too
         Ga.ev("alert", toMaps ? "mosque" : "notification", "tap")
         completionHandler()
         guard toMaps else { return }

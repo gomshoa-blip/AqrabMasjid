@@ -92,7 +92,7 @@ object Rewards {
             .setContentIntent(open).setAutoCancel(true)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
             .build()
-        try { NotificationManagerCompat.from(c).notify(330 + kind.length, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(330 + kind.length, n); Alerts.onlyLatest(c, 330 + kind.length) } catch (_: SecurityException) {}
     }
 }
 

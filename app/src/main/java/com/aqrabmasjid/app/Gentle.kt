@@ -192,7 +192,7 @@ object Gentle {
             .setTimeoutAfter(if (kind == "frihour") 60 * MIN else 3 * 60 * MIN)
             .build()
         val id = when (kind) { "kahf" -> 345; "jum" -> 346; "sabah" -> 347; "masa" -> 348; "duha" -> 341; "frihour" -> 342; "third" -> 343; "wird" -> 344; else -> 340 }
-        try { NotificationManagerCompat.from(c).notify(id, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(c).notify(id, n); Alerts.onlyLatest(c, id) } catch (_: SecurityException) {}
     }
 }
 
