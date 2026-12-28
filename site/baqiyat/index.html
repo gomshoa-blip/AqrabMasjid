@@ -590,6 +590,8 @@ window.spState = s => {
   if (s === "denied") { listening = false; setMic(); err(T("اسمح للتطبيق باستخدام المايك من الإعدادات.", "Allow the microphone in Settings.")); }
   else if (s === "none") { listening = false; setMic(); err(T("خدمة التعرف على الصوت غير موجودة في جوالك. استخدم اللمس.", "Speech recognition is not available on this phone. Use touch.")); }
   else if (s === "stopped") { listening = false; setMic(); store.set("live", false); }
+  // iPhone: a call or another app has the microphone
+  else if (s === "busy") { listening = false; setMic(); store.set("live", false); err(T("المايك مشغول الآن. اضغط المايك مرة أخرى بعد المكالمة.", "The microphone is busy now. Tap the mic again after the call.")); }
   else if (s === "offline") { listening = false; setMic(); err(T("بدون إنترنت يحتاج جوالك حزمة اللغة العربية للتعرف على الصوت (من إعدادات Google). استخدم اللمس الآن.", "Offline voice needs the Arabic speech pack (Google settings). Use touch for now.")); }
 };
 function startWeb() {

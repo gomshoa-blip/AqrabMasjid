@@ -1716,15 +1716,18 @@ const GO_TXT = {ar: "اضغط لأقرب مسجد", en: "Tap for the nearest mos
   es: "Toca para la mezquita más cercana", ha: "Taɓa don masallaci mafi kusa", ru: "Нажмите, чтобы найти ближайшую мечеть", sw: "Gusa kupata msikiti wa karibu",
   fa: "برای نزدیک‌ترین مسجد بزنید", ms: "Ketik untuk masjid terdekat", fil: "Pindutin para sa pinakamalapit na masjid"};
 const goTxt = () => GO_TXT[lang] || GO_TXT.en;
+// Ramadan: the Maghrib alert carries the iftar dua (same words as the Android app)
+const IFTAR = {"ar": "دعاء الإفطار: «ذهب الظمأ، وابتلّت العروق، وثبت الأجر إن شاء الله» رواه أبو داود", "en": "Iftar dua: “The thirst is gone, the veins are moist, and the reward is sure, if Allah wills” (Abu Dawud)", "ur": "افطار کی دعا: «پیاس چلی گئی، رگیں تر ہو گئیں، اور اجر ثابت ہو گیا ان شاء اللہ» (ابو داود)", "id": "Doa berbuka: “Telah hilang dahaga, urat-urat telah basah, dan pahala telah tetap, insya Allah” (Abu Dawud)", "bn": "ইফতারের দোয়া: “পিপাসা দূর হলো, শিরাগুলো সিক্ত হলো, আর ইনশাআল্লাহ সওয়াব নিশ্চিত হলো” (আবু দাউদ)", "tr": "İftar duası: “Susuzluk gitti, damarlar ıslandı, inşallah sevap da sabit oldu” (Ebû Dâvûd)", "fr": "Invocation de l'iftar : « La soif est partie, les veines sont humectées et la récompense est assurée, si Allah le veut » (Abu Dawud)", "it": "Dua dell'iftar: “La sete è andata, le vene sono bagnate e la ricompensa è certa, se Allah vuole” (Abu Dawud)", "es": "Dua del iftar: “Se fue la sed, las venas se humedecieron y la recompensa es segura, si Allah quiere” (Abu Dawud)", "ru": "Дуа ифтара: «Ушла жажда, увлажнились жилы, и награда утвердилась, если пожелает Аллах» (Абу Дауд)", "sw": "Dua ya futari: “Kiu imeondoka, mishipa imeloweka, na thawabu imethibiti, Allah akipenda” (Abu Dawud)", "fa": "دعای افطار: «تشنگی رفت، رگ‌ها تر شد و پاداش ان‌شاءالله ثابت شد» (ابوداود)", "ms": "Doa berbuka: “Telah hilang dahaga, urat-urat telah basah, dan pahala telah tetap, insya-Allah” (Abu Dawud)", "ha": "Addu'ar buɗa baki: “Ƙishirwa ta tafi, jijiyoyi sun jiƙe, kuma lada ta tabbata, in Allah Ya so” (Abu Dawud)", "fil": "Dua sa iftar: “Nawala ang uhaw, nabasa ang mga ugat, at tiyak ang gantimpala, kung loloobin ng Allah” (Abu Dawud)"};
+const iftarTxt = (k, d) => k === "maghrib" && isRamadan(d) ? IFTAR[lang] || IFTAR.en : "";
 function iosPlan(make, plus){
   if (!IOS_APP) return;
   const items = [], now = Date.now(), pm = preMin();
   // Modern alert (19 Dec): no emoji, short title, details in the second line
   const clean = x => String(x).replace(/^[^\p{L}\p{N}]+/u, "").trim();
   const add = (at, title, kind, sk, p, go, nm, txt) => { if (at > now + 5000) { let ti = clean(title), bo = txt || (go ? goTxt() : "");
-    if (nm && lang === "ar" && kind === "adhan") { ti = "أذان " + nm; bo = "حان الآن وقت الصلاة" + (go ? " · " + bo : ""); }
+    if (nm && lang === "ar" && kind === "adhan") { ti = "أذان " + nm; if (!txt) bo = "حان الآن وقت الصلاة" + (go ? " · " + bo : ""); }
     if (nm && lang === "ar" && kind === "iqnow") { ti = "إقامة " + nm; bo = "حان الآن · " + bo; }
-    if (nm && lang === "en" && kind === "adhan") { ti = nm + " adhan"; bo = "It is prayer time now" + (go ? " · " + bo : ""); }
+    if (nm && lang === "en" && kind === "adhan") { ti = nm + " adhan"; if (!txt) bo = "It is prayer time now" + (go ? " · " + bo : ""); }
     if (nm && lang === "en" && kind === "iqnow") { ti = nm + " iqama"; bo = "Now · " + bo; }
     const it = {t: at, title: ti, body: bo, kind: kind}; if (go) it.go = "mosque";
     const sv = sk ? alSnd(sk, sk.startsWith("x_") ? "x" : p) : "none";
@@ -1739,7 +1742,7 @@ function iosPlan(make, plus){
       const jum = fri && k === "dhuhr", nm = jum ? L().jumua : L().names[k];
       if (cdOn(k)) add(t.getTime() - cdMin(k)*60000, (lang === "ar" ? "⏱ بقي " + cdMin(k) + " دقيقة على أذان " + nm : "⏱ " + cdMin(k) + " min to " + nm + " adhan"), "count");
       if (alOn("pre", k)) add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre", "pre", k);
-      if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan", "adhan", k, jum, nm);
+      if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan", "adhan", k, jum, nm, iftarTxt(k, d));
       if (!jum) {
         const iqm = iqDelay(k), am = afterMin();
         if (iqm > am + 1 && alOn("after", k)) add(t.getTime() + am*60000, L().nIq(nm, iqm - am), "iqama", "after", k, false, "", DUA_IN());
@@ -1777,7 +1780,8 @@ function iosPlan(make, plus){
     const pt = make(d);
     for (const k of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
       const t = pt[k]; if (!(t instanceof Date) || t.getTime() <= now || !alOn("adhan", k)) continue;
-      const it = {t: t.getTime(), k: k, title: L().nNow(d.getDay() === 5 && k === "dhuhr" ? L().jumua : L().names[k]), kind: "adhan"}, sv = alSnd("adhan", k);
+      const it = {t: t.getTime(), k: k, title: L().nNow(d.getDay() === 5 && k === "dhuhr" ? L().jumua : L().names[k]), kind: "adhan"}, sv = alSnd("adhan", k), dua = iftarTxt(k, d);
+      if (dua) it.body = dua;
       if (sv === "beep") it.beep = 2; else it.snd = SND_FILE[sv] || "none";
       far.push(it);
     }

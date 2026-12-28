@@ -25,7 +25,7 @@
       window.spFinal = t => { const pw = wn(parts.join(" "));
         if (!(pw && t && wn(t) - wn(lastP) >= Math.max(2, pw * .8))) parts.forEach(keep);   // else the final text has them too
         parts = []; keep(wn(t) < wn(lastP) ? lastP : t); lastP = ""; if (f0) try { f0(t); } catch(_){} };
-      window.spState = s => { if (s === "stopped" || s === "denied" || s === "none") { set("live", false); if (dock) dock.remove(); } if (s0) try { s0(s); } catch(_){} };
+      window.spState = s => { if (s === "stopped" || s === "denied" || s === "none" || s === "busy") { set("live", false); if (dock) dock.remove(); } if (s0) try { s0(s); } catch(_){} };
       const css = document.createElement("style");
       css.textContent = "#bqmic{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:10000;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 13px system-ui,sans-serif;color:#fff}"
         + "body.qmini #bqmic{bottom:calc(env(safe-area-inset-bottom) + 108px)}"

@@ -3892,6 +3892,7 @@ window.micState = s => {
   if (!MIC) return;
   if (s === "denied") { micStop(); toast("🎤 اسمح للتطبيق باستخدام المايك"); return; }
   if (s === "none") { micStop(); toast("التعرف على الكلام غير متاح في هذا الجوال"); return; }
+  if (s === "busy") { micStop(); toast("🎤 المايك مشغول الآن. حاول مرة أخرى بعد المكالمة"); return; }
   micFlush(); if (!MIC) return;   // the phone began a new piece without closing the old one
   MIC.listen = s === "listening"; micUI();
 };
@@ -3978,7 +3979,7 @@ function vsStart(){
 }
 $("qmic").onclick = () => VS ? vsPut($("q").value, true) : vsStart();
 { const t0 = window.micText, p0 = window.micPart, s0 = window.micState;
-  const st = s => { if (s === "denied") { toast("🎤 اسمح للتطبيق باستخدام المايك"); vsEnd(); } else if (s === "none") { toast("التعرف على الكلام غير متاح في هذا الجوال"); vsEnd(); } else if (s === "stopped") vsEnd(); };
+  const st = s => { if (s === "denied") { toast("🎤 اسمح للتطبيق باستخدام المايك"); vsEnd(); } else if (s === "none") { toast("التعرف على الكلام غير متاح في هذا الجوال"); vsEnd(); } else if (s === "busy") { toast("🎤 المايك مشغول الآن. حاول مرة أخرى بعد المكالمة"); vsEnd(); } else if (s === "stopped") vsEnd(); };
   window.micText = t => VS ? vsPut(t, true) : t0 && t0(t);
   window.micPart = t => VS ? vsPut(t, false) : p0 && p0(t);
   window.micState = s => VS ? st(s) : s0 && s0(s);
