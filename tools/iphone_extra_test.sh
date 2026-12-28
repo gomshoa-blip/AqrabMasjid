@@ -15,25 +15,19 @@ go() { # name secs args...
   for i in $(seq 1 $((T/2+40))); do sleep 2; grep -aq "TD END" o.txt && break; kill -0 $P 2>/dev/null || { echo "APP ENDED EARLY"; break; }; done
   xcrun simctl io $ID screenshot shots/$(printf %02d $k)_$N.png >/dev/null 2>&1
   grep -aE "^(TD|PAGE|Fatal|.*\*\*\*)" o.txt | cut -c1-330; grep -aq "TD END" o.txt || { echo "NO END"; tail -4 o.txt | cut -c1-300; }; xcrun simctl terminate $ID $A 2>/dev/null; }
-go alerts_ar 20
-go alerts_hijri_phone 20 -AppleLocale "ar_SA@calendar=islamic-umalqura" -AppleLanguages "(ar)"
-go alerts_buddhist 20 -AppleLocale "en_TH@calendar=buddhist"
-go alerts_en 20 -tdjs "localStorage.setItem('lang','en');location.reload()"
-go alerts_ur 20 -tdjs "localStorage.setItem('lang','ur');location.reload()"
-go alerts_off 20 -tdjs "localStorage.setItem('lang','ar');localStorage.setItem('notif','0');location.reload()"
-go alerts_on 20 -tdjs "localStorage.setItem('notif','1');location.reload()"
-go alert_app_open 20 -tdalert YES
-go radio 30 -tdjs "document.getElementById('rPlay').click();return 'play'"
-go radio_fast 30 -tdjs "for(let i=0;i<9;i++)setTimeout(()=>document.getElementById('rPlay').click(),i*250);return 'x9'"
-BG=26 go radio_background 40 -tdjs "document.getElementById('rPlay').click();return 'play'"
-go radio_record 25 -tdjs "document.getElementById('rPlay').click();return 1@@return 2@@return 3@@document.getElementById('rRec').click();return 'rec'@@return 4@@return 5@@document.getElementById('rRec').click();return 'stop'"
-go quran 60 -openPath /quran/ -tdjs "var b=document.getElementById('bPlay');b.click();return b.innerText@@return [...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.id+':'+b.innerText).join(' ').slice(0,300)@@var b=[...document.querySelectorAll('[data-q=play]')].find(b=>b.offsetParent);if(b)b.click();return !!b"
-BG=34 go quran_background 60 -openPath /quran/ -tdjs "var b=document.getElementById('bPlay');b.click();return b.innerText@@var b=[...document.querySelectorAll('[data-q=play]')].find(b=>b.offsetParent);if(b)b.click();return !!b"
-URL="aqrabmasjid://go?mode=qibla" go link_qibla 25
-URL="aqrabmasjid://go?mode=radio" go link_radio 25
-URL="aqrabmasjid://go?mode=car" go link_mosque 25
-xcrun simctl privacy $ID revoke location $A; go no_location 20 -tdjs "return document.body.innerText.slice(0,200)"
-xcrun simctl privacy $ID reset location $A
+go skip 20 -tdjs "document.querySelector('#wGo,#welGo')?.click();localStorage.setItem('lang','en');location.reload()"
+go en_later 40
+go ur 40 -tdjs "localStorage.setItem('lang','ur');location.reload()"
+go ar_cal 40 -tdcal YES -tdjs "localStorage.setItem('lang','ar');location.reload()"
+R="[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&b.innerText.trim()=='لاحقًا').forEach(b=>b.click());"
+J="$R document.getElementById('bPlay').click();return 1@@$R var b=document.querySelector('[data-start]');if(b)b.click();return !!b@@$R return document.getElementById('abar').innerText.slice(0,80)"
+go quran 50 -openPath /quran/ -tdjs "$J"
+BG=34 go quran_background 60 -openPath /quran/ -tdjs "$J"
+for C in islamic-umalqura buddhist; do
+  xcrun simctl spawn $ID defaults write -g AppleLocale "ar_SA@calendar=$C"; xcrun simctl shutdown $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null; xcrun simctl location $ID set 24.7136,46.6753
+  go sys_$C 40 -tdcal YES
+done
+cp /tmp/uishots/*.png shots/ 2>/dev/null
 for f in $(ls -t ~/Library/Logs/DiagnosticReports/Aqrab*.ips 2>/dev/null | head -6); do echo "CRASHFILE $f"; head -c 6000 "$f"; done
 python3 - $1 <<'PY'
 import glob,io,base64,sys

@@ -24,6 +24,16 @@ import UserNotifications
                 log("S\(i) app=\(UIApplication.shared.applicationState.rawValue) url=\(w?.url?.absoluteString ?? "-") radio=\(RadioBridge.shared.carState) quran=\(ReciteBridge.shared.isRunning) \(ReciteBridge.shared.nowTitle) flip=\(FlipStop.shared.isOn) clips=\(RadioClipRecorder.list().count)")
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
             }
+            if d.bool(forKey: "tdcal") {
+                let at = Date().addingTimeInterval(3600), c = UNMutableNotificationContent(); c.title = "cal"
+                var g = Calendar(identifier: .gregorian); g.timeZone = .current
+                var gc = g.dateComponents([.year, .month, .day, .hour, .minute, .second], from: at); gc.calendar = g
+                let u = UNUserNotificationCenter.current()
+                for (n, x) in [("asnow", Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: at)), ("fixed", gc)] {
+                    do { try await u.add(.init(identifier: n, content: c, trigger: UNCalendarNotificationTrigger(dateMatching: x, repeats: false))) } catch { log("CAL \(n) ERR \(error)") } }
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                let ids = await u.pendingNotificationRequests().map(\.identifier); log("CAL asnow=\(ids.contains("asnow")) fixed=\(ids.contains("fixed")) total=\(ids.count)")
+            }
             await alerts(); log("END")
         }
     }
