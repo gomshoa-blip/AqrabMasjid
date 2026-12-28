@@ -219,10 +219,10 @@ object Alerts {
     }
 
     /** Closed alert after the adhan: the iqama countdown on one side, the dua for entering the mosque under the title. */
-    private fun duaRow(c: Context, head: String, iqama: Long) =
+    private fun duaRow(c: Context, head: String, iqama: Long, dua: String = "«اللهم افتح لي أبواب رحمتك»") =
         android.widget.RemoteViews(c.packageName, R.layout.notif_countdown_row).also { v ->
             v.setTextViewText(R.id.nPrayer, head)
-            v.setTextViewText(R.id.nSub, "«اللهم افتح لي أبواب رحمتك»")
+            v.setTextViewText(R.id.nSub, dua)
             v.setTextColor(R.id.nChrono, android.graphics.Color.parseColor("#E53935"))
             v.setChronometer(R.id.nChrono, android.os.SystemClock.elapsedRealtime() + (iqama - System.currentTimeMillis()), null, true)
             v.setChronometerCountDown(R.id.nChrono, true)
@@ -604,7 +604,7 @@ object Alerts {
             // «تبقى على إقامة صلاة الفجر» and a red mm:ss counter; the alert after the adhan also has the dua under it
             val head = L.t("تبقى على إقامة صلاة ${pn(prayer, adhan)}", "${pn(prayer, adhan)} iqama in")
             nb.setShowWhen(false)
-                .setContentTitle(brand(head)).setContentText(if (type0 == "after") phoneText else null).setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setContentTitle(brand(head)).setContentText(if (type0 == "after" || iftar) phoneText else null).setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .also {
                     fun view(small: Boolean) = countdownViews(c, prayer, adhan, iqama, "", "", head, small).also { v ->
                         v.setViewVisibility(R.id.nSub, android.view.View.GONE)
@@ -617,6 +617,13 @@ object Alerts {
                         it.setCustomBigContentView(view(false).also { v ->
                             v.setViewVisibility(R.id.nSub, android.view.View.VISIBLE)
                             v.setInt(R.id.nSub, "setMaxLines", 2)
+                            v.setTextViewText(R.id.nSub, phoneText) })
+                    } else if (iftar) {
+                        // Ramadan Maghrib: the iftar dua under the iqama countdown
+                        it.setCustomContentView(duaRow(c, L.t("إقامة ${pn(prayer, adhan)} بعد", "${pn(prayer, adhan)} iqama in"), iqama, "«ذهب الظمأ وابتلّت العروق وثبت الأجر إن شاء الله»"))
+                        it.setCustomBigContentView(view(false).also { v ->
+                            v.setViewVisibility(R.id.nSub, android.view.View.VISIBLE)
+                            v.setInt(R.id.nSub, "setMaxLines", 4)
                             v.setTextViewText(R.id.nSub, phoneText) })
                     } else {
                         it.setCustomContentView(view(true))
