@@ -329,7 +329,10 @@
   #slist .av{display:block;padding:12px 10px;border-bottom:1px solid var(--line);cursor:pointer}
   #slist .av b{display:block;color:var(--green);font-size:15px;margin-bottom:4px}
   #slist .av span{font:500 19px/1.8 "Amiri Quran","Traditional Arabic",serif;color:var(--ink)}
-  #slist .rbw{font:500 20px/1.7 "Amiri Quran","Traditional Arabic",serif;color:var(--ink)!important;white-space:normal!important}
+  #slist .rbw{font:500 20px/1.7 "Amiri Quran","Traditional Arabic",serif;color:var(--ink)!important;display:block;white-space:nowrap!important;overflow:hidden;-webkit-mask-image:linear-gradient(to left,#000 82%,transparent);mask-image:linear-gradient(to left,#000 82%,transparent)}
+  #slist .qn{flex:1;min-width:0}
+  #slist .qpie{flex:none;width:30px;height:30px;margin:0 4px;border-radius:50%;border:2px solid var(--gold);background:conic-gradient(var(--gold) var(--q),transparent 0)}
+  #slist .k1{--q:25%}#slist .k2{--q:50%}#slist .k3{--q:75%}
   #slist .av mark{background:rgba(201,162,39,.4);color:inherit;border-radius:4px}
   #slist .sh{color:var(--soft);font:800 15px system-ui,sans-serif;padding:12px 6px 4px}
 
@@ -1620,13 +1623,14 @@ function fillList(){
     html = Object.keys(first).map(h => { const pg = first[h], x = D.p[pg-1];
       return `<div class="s${+h === cur ? " cur" : ""}" data-p="${pg}"><span class="no"><i>${AR(h)}</i></span><span class="nm2">الحزب ${AR(h)}<small>الجزء ${AR(x[1])} · سورة ${D.s[x[2]-1][0]}</small></span><span>صفحة ${AR(pg)}</span></div>`; }).join("");
   } else if (tab === "q") {
-    // 240 quarters (4 in each hizb): first words of the quarter, its surah, ayah and page
+    // 240 quarters. The star has the hizb number; after it a circle filled 1/4, 1/2, 3/4: first words of the quarter, its surah, ayah and page
     if (!QT) loadText().then(() => { if (!$("list").hidden && tab === "q") { fillList(); toCur(); } }).catch(() => {});
     const cur = hz(page);
     html = RUB.map((v, i) => { const [x, a] = v.split(":").map(Number), k = i % 4;
-      const w = QT ? QT[x-1][a-1].replace(/۞\s*/, "").split(/\s+/).slice(0, 4).join(" ") : "";
-      return (k ? "" : `<div class="tps">الجزء ${AR(Math.floor(i / 8) + 1)} · الحزب ${AR(i / 4 + 1)}</div>`) +
-        `<div class="s${i + 1 === cur ? " cur" : ""}" data-av="${v}"><span class="no"><i>${AR(i + 1)}</i></span><span class="nm2">${w ? `<span class="rbw">${w}</span>` : ""}<small>${["بداية الحزب", "ربع الحزب", "نصف الحزب", "ثلاثة أرباع الحزب"][k]} · ${D.s[x-1][0]}، الآية ${AR(a)}</small></span><span>صفحة ${AR(pageOfV(v))}</span></div>`; }).join("");
+      const w = QT ? QT[x-1][a-1].replace(/۞\s*/, "").split(/\s+/).slice(0, 14).join(" ") : "";
+      const hn = AR(Math.floor(i / 4) + 1);
+      return (i % 8 ? "" : `<div class="tps">الجزء ${AR(i / 8 + 1)}</div>`) +
+        `<div class="s${i + 1 === cur ? " cur" : ""}" data-av="${v}">${k ? `<span class="qpie k${k}" aria-hidden="true"></span>` : `<span class="no"><i>${hn}</i></span>`}<span class="nm2 qn">${w ? `<span class="rbw">${w}</span>` : ""}<small>${["بداية الحزب", "ربع الحزب", "نصف الحزب", "ثلاثة أرباع الحزب"][k]} ${hn} · ${D.s[x-1][0]}، الآية ${AR(a)}</small></span><span>صفحة ${AR(pageOfV(v))}</span></div>`; }).join("");
   } else if (tab === "r") {
     html = rcBox() + `<div class="dlb"><button class="dlbtn" data-dl="open">⬇️ التحميلات: الاستماع والقراءة بدون إنترنت</button></div>`;
   } else if (tab === "d") {
