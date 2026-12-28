@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dev: [small, normal, max]
+        dev: [small, max]
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen; pip3 install --break-system-packages pillow

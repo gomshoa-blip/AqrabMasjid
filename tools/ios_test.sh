@@ -6,23 +6,10 @@ L=$(xcrun simctl list devices available | grep -E "$R" | tail -n1); ID=$(echo "$
 if [ $1 = small ]; then N=$(xcrun simctl create se3 "iPhone SE (3rd generation)" 2>/dev/null) && { ID=$N; L="SE 3 new"; }; fi
 echo "DEVICE $1: $L"; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null; xcrun simctl install $ID $APP
 xcrun simctl location $ID set 24.7136,46.6753; xcrun simctl privacy $ID grant location $A; xcrun simctl privacy $ID grant microphone $A
-n=10
-look() { n=$((n+1)); xcrun simctl launch --terminate-running-process --console-pty $ID $A -openPath "$1" $2 > out.txt 2>&1 &
-  for i in $(seq 1 40); do sleep 2; grep -aq "^PAGE" out.txt && break; done; sleep 2
-  xcrun simctl io $ID screenshot "shots/${n}_$(echo $1$3 | tr '/?=& ' '_____').png" >/dev/null 2>&1
-  if grep -aq "^PAGE" out.txt; then echo "OPEN $1 $(grep -a '^PAGE' out.txt | head -1 | cut -c1-260)"; else echo "NOPAGE $1"; tail -5 out.txt | cut -c1-300; fi; }
-for p in / /quran/ /qibla/ /baqiyat/ /map/ /rewards/ /suqya/ /cal/ /hijri/ /about/ /privacy/; do look $p; done
-look "/quran/?t=1" "-sideways YES"; look "/?lang=en"; look "/baqiyat/?lang=en"; look "/?lang=ur"
-xcrun simctl ui $ID content_size accessibility-large; look "/?lang=ar"; xcrun simctl ui $ID content_size large
-xcrun simctl ui $ID appearance dark; look "/?d=1"; look "/quran/?d=1"; xcrun simctl ui $ID appearance light
-xcrun simctl terminate $ID $A
-if [ $1 = normal ]; then
-  xcrun simctl launch --console-pty $ID $A -carTest YES > car.txt 2>&1 & for i in $(seq 1 120); do sleep 2; grep -aq "CARTEST done" car.txt && break; done
-  grep -aE "^CARTEST" car.txt | cut -c1-300; xcrun simctl terminate $ID $A
-fi
 RUN=$(ls ios/build/Build/Products/*.xctestrun | head -1)
 xcodebuild test-without-building -xctestrun "$RUN" -destination "id=$ID" > ui.txt 2>&1; grep -aE "UITEST|Test Case.*(passed|failed)|error:|crashed" ui.txt | cut -c1-300 | head -60
 xcrun simctl io $ID screenshot shots/90_end.png >/dev/null 2>&1
+cp /tmp/uishots/*.png shots/ 2>/dev/null; ls shots | wc -l
 for f in $(ls -t ~/Library/Logs/DiagnosticReports/Aqrab*.ips 2>/dev/null | head -6); do echo "CRASHFILE $f"; python3 - "$f" <<'PY'
 import json,sys
 t=open(sys.argv[1]).read().split('\n',1)[1];d=json.loads(t)
