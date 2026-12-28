@@ -90,7 +90,9 @@ object L {
             .entries.sortedByDescending { it.key.length }
             .map { (k, v) ->
                 val parts = k.split("{}").map { Regex.escape(it) }
-                Regex("^" + parts.joinToString("(.+?)") + "$", RegexOption.DOT_MATCHES_ALL) to v
+                // "{}h", "{} m", "{} min": only numbers, else a city like "Riyadh" was read as "Riyad" + hours
+                val value = if (parts.size == 2 && k.replace("{}", "").trim().let { it.length <= 3 && it.all { ch -> ch.isLetter() } }) "([^\\p{L}]+?)" else "(.+?)"
+                Regex("^" + parts.joinToString(value) + "$", RegexOption.DOT_MATCHES_ALL) to v
             }
 
     /** Templates like "Adhan {}": the English text has values filled in, so match it by pattern. */

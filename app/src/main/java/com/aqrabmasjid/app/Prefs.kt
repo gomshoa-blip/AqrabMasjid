@@ -66,7 +66,7 @@ object Prefs {
         val lo = sp.getString("city_lng", null)?.toDoubleOrNull() ?: return null
         if (MosqueRepo.distanceKm(lat, lng, la, lo) > 3) return null
         val ar = sp.getString("city_ar", null); val en = sp.getString("city_en", null)
-        return L.t(ar ?: en ?: return null, en ?: ar ?: return null).takeIf { it.isNotBlank() }
+        return (if (L.lang == "ar") ar ?: en else en ?: ar)?.takeIf { it.isNotBlank() }   // a name: never translated
     }
     fun saveCountry(c: Context, code: String) = p(c).edit().putString("country", code).apply()
 
