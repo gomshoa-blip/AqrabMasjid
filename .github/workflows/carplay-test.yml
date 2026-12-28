@@ -3,8 +3,8 @@ on: { workflow_dispatch: {}, push: { branches: ["iphone-test-28-dec"] } }
 permissions: { contents: read }
 jobs:
   extra:
-    strategy: { fail-fast: false, matrix: { os: [macos-15-intel, macos-14] } }
-    runs-on: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { os: [new, old] } }
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4

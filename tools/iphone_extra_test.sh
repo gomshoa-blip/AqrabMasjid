@@ -1,7 +1,7 @@
 #!/bin/bash
 A=com.aqrabmasjid.app; mkdir -p shots; APP=ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
 xcrun simctl list runtimes | grep iOS
-ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-7] \(" | tail -n1 | grep -oE "[0-9A-F-]{36}")
+ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-7] \(" | { [ "$1" = old ] && head -n1 || tail -n1; } | grep -oE "[0-9A-F-]{36}")
 xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null; xcrun simctl list devices booted | grep iPhone
 xcrun simctl location $ID set 24.7136,46.6753
 RUN=$(ls ios/build/Build/Products/*.xctestrun | head -1)
