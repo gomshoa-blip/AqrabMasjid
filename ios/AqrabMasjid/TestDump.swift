@@ -1,6 +1,7 @@
 #if DEBUG
 import UIKit
 import WebKit
+import AVFoundation
 import UserNotifications
 /// Test branch only, not for merge.
 @MainActor enum TestDump {
@@ -19,6 +20,7 @@ import UserNotifications
             if d.bool(forKey: "tdalert") { for i in 0..<3 {
                 let c = UNMutableNotificationContent(); c.title = "T\(i)"; c.userInfo = ["go": "mosque", "snd": "tone_beep2.wav"]
                 try? await UNUserNotificationCenter.current().add(.init(identifier: "t\(i)", content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: Double(2 + i), repeats: false))) } }
+            if d.bool(forKey: "tdmic") { await mic() }
             for i in 0..<(secs / 5) {
                 let w = RadioBridge.shared.webView
                 log("S\(i) app=\(UIApplication.shared.applicationState.rawValue) url=\(w?.url?.absoluteString ?? "-") radio=\(RadioBridge.shared.carState) quran=\(ReciteBridge.shared.isRunning) \(ReciteBridge.shared.nowTitle) flip=\(FlipStop.shared.isOn) clips=\(RadioClipRecorder.list().count)")
@@ -36,6 +38,27 @@ import UserNotifications
             }
             await alerts(); log("END")
         }
+    }
+    static func mic() async {
+        func w(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
+        func say(_ n: String) async {
+            let p = try? await RadioBridge.shared.webView?.evaluateJavaScript("typeof listening=='undefined'?'-':String(listening)")
+            log("MIC \(n): \(SpeechBridge.last?.dbg ?? "nil") radio=\(RadioBridge.shared.carState) page=\(p ?? "-")") }
+        func post(_ n: Notification.Name, _ t: UInt? = nil, _ o: Any? = nil) { NotificationCenter.default.post(name: n, object: o ?? AVAudioSession.sharedInstance(), userInfo: t.map { [AVAudioSessionInterruptionTypeKey: $0] }) }
+        let I = AVAudioSession.interruptionNotification
+        RadioBridge.shared.playCar(urls: [URL(string: "https://stream.radiojar.com/0tpy1h0kxtzuv")!], title: "t", artist: "a"); await w(10); await say("radio on")
+        _ = try? await RadioBridge.shared.webView?.evaluateJavaScript("document.getElementById('mic').click();1"); await w(20); await say("start")
+        await w(5); await say("start+5")
+        post(I, 1); SpeechBridge.last?.dbgStop(); await w(4); await say("call began")
+        post(I, 0); await w(3); await say("call ended")
+        await w(4); await say("call ended+4")
+        if let e = SpeechBridge.last?.dbgEngine { e.stop(); post(.AVAudioEngineConfigurationChange, nil, e) }; await w(4); await say("bluetooth change")
+        post(UIApplication.didEnterBackgroundNotification); post(I, 1); SpeechBridge.last?.dbgStop(); SpeechBridge.fail = true; await w(1); post(I, 0); await w(3); await say("screen off, mic refused")
+        SpeechBridge.fail = false; post(UIApplication.willEnterForegroundNotification); await w(3); await say("app open again")
+        post(I, 1); SpeechBridge.last?.dbgStop(); SpeechBridge.fail = true; await w(1); post(I, 0); await w(3); await say("mic refused")
+        SpeechBridge.fail = false
+        for _ in 0..<8 { _ = try? await RadioBridge.shared.webView?.evaluateJavaScript("IOSSpeech.start();1"); await w(0.4); _ = try? await RadioBridge.shared.webView?.evaluateJavaScript("IOSSpeech.stop();1"); await w(0.2) }
+        await w(2); await say("8 fast on/off")
     }
     static func alerts() async {
         let c = UNUserNotificationCenter.current()

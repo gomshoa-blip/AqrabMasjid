@@ -12,7 +12,11 @@ import ActivityKit
 /// Uses on-device recognition when the iPhone supports it (works without internet).
 /// Page sends "start" / "stop"; we call window.spPartial / spFinal / spState like the Android app.
 final class SpeechBridge: NSObject, WKScriptMessageHandler {
-    weak var webView: WKWebView?
+    weak var webView: WKWebView? { didSet { Self.last = self } }
+    static weak var last: SpeechBridge?; static var fail = false; var heard = 0   // test only
+    var dbg: String { "on=\(on) run=\(engine.isRunning) call=\(onCall) away=\(away) late=\(late ?? "-") tapped=\(tapped) req=\(req != nil) closing=\(closing) heard=\(heard)" }
+    func dbgStop() { engine.stop() }
+    var dbgEngine: AVAudioEngine { engine }
     private let engine = AVAudioEngine()
     private var req: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
@@ -91,7 +95,7 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
         input.removeTap(onBus: 0); tapped = false
         // Microphone busy (a call): no real format, and iPhone would close the app at installTap
         let f = input.outputFormat(forBus: 0)
-        guard f.sampleRate > 0, f.channelCount > 0 else { throw NoMic() }
+        print("TD FMT \(f.sampleRate) \(f.channelCount)"); guard !Self.fail, f.sampleRate > 0, f.channelCount > 0 else { throw NoMic() }
         input.installTap(onBus: 0, bufferSize: 1024, format: f) { [weak self] b, _ in
             self?.hear(b)
         }
@@ -146,7 +150,7 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
     }
 
     private func hear(_ b: AVAudioPCMBuffer) {
-        lock.lock(); defer { lock.unlock() }
+        lock.lock(); defer { lock.unlock() }; heard += 1
         if !closing, let q = req { q.append(b); return }
         gap.append(b)
         if gap.count > 250 { gap.removeFirst(gap.count - 250) }   // a few seconds at most

@@ -15,18 +15,13 @@ go() { # name secs args...
   for i in $(seq 1 $((T/2+40))); do sleep 2; grep -aq "TD END" o.txt && break; kill -0 $P 2>/dev/null || { echo "APP ENDED EARLY"; break; }; done
   xcrun simctl io $ID screenshot shots/$(printf %02d $k)_$N.png >/dev/null 2>&1
   grep -aE "^(TD|PAGE|Fatal|.*\*\*\*)" o.txt | cut -c1-330; grep -aq "TD END" o.txt || { echo "NO END"; tail -4 o.txt | cut -c1-300; }; xcrun simctl terminate $ID $A 2>/dev/null; }
-go skip 20 -tdjs "document.querySelector('#wGo,#welGo')?.click();localStorage.setItem('lang','en');location.reload()"
-go en_later 40
-go ur 40 -tdjs "localStorage.setItem('lang','ur');location.reload()"
-go ar_cal 40 -tdcal YES -tdjs "localStorage.setItem('lang','ar');location.reload()"
+xcrun simctl install $ID $APP; xcrun simctl privacy $ID grant microphone $A; xcrun simctl privacy $ID grant location $A
+go mic 20 -openPath /baqiyat/ -tdmic YES
+go cal_greg 40
+go cal_hijri 40 -AppleLocale "ar_SA@calendar=islamic-umalqura"
+go cal_buddhist 40 -AppleLocale "ar_SA@calendar=buddhist"
 R="[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&b.innerText.trim()=='لاحقًا').forEach(b=>b.click());"
-J="$R document.getElementById('bPlay').click();return 1@@$R var b=document.querySelector('[data-start]');if(b)b.click();return !!b@@$R return document.getElementById('abar').innerText.slice(0,80)"
-go quran 50 -openPath /quran/ -tdjs "$J"
-BG=34 go quran_background 60 -openPath /quran/ -tdjs "$J"
-for C in islamic-umalqura buddhist; do
-  xcrun simctl spawn $ID defaults write -g AppleLocale "ar_SA@calendar=$C"; xcrun simctl shutdown $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b >/dev/null; xcrun simctl location $ID set 24.7136,46.6753
-  go sys_$C 40 -tdcal YES
-done
+go quran 50 -openPath /quran/ -tdjs "$R return 1@@$R document.getElementById('bPlay').click();return 1@@$R return [...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.id+':'+b.innerText.trim().slice(0,14)).join(',').slice(0,250)"
 cp /tmp/uishots/*.png shots/ 2>/dev/null
 for f in $(ls -t ~/Library/Logs/DiagnosticReports/Aqrab*.ips 2>/dev/null | head -6); do echo "CRASHFILE $f"; head -c 6000 "$f"; done
 python3 - $1 <<'PY'
