@@ -44,7 +44,7 @@ jobs:
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/${{ inputs.only }}_test.sh
       - name: Countdown notification (Android 16)
-        if: inputs.only == 'count' || inputs.only == 'silent' || inputs.only == 'fixes'
+        if: inputs.only == 'count' || inputs.only == 'silent'
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -59,6 +59,22 @@ jobs:
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/${{ inputs.only }}_test.sh
+      - name: Fixes of 28 Dec (Android 16)
+        if: inputs.only == 'fixes'
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            adb install -r -g app/build/outputs/apk/debug/*.apk
+            bash tools/fixes_test.sh
       - name: Phone start (Android 16)
         if: inputs.only == 'boot'
         timeout-minutes: 15

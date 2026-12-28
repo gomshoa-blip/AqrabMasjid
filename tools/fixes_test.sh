@@ -47,6 +47,20 @@ PY
 )
 [ -n "$XY" ] && { adb shell input tap $XY; sleep 4; shot 1_after; crash "tap the radio bar"; adb shell pidof $P >/dev/null && ok "app is open" || fail "app closed"; } || fail "radio bar not found"
 
+echo "== 4. Iftar dua: Ramadan 10 Feb 2027, then the same alert on a normal day"
+adb shell settings put global auto_time 0; adb shell am force-stop $P
+for D in 021017452027.00 122817152026.00; do
+  adb shell date $D >/dev/null; NOW=$(adb shell date +%s | tr -d '\r')
+  adb shell am broadcast -n $P/.AlarmReceiver --esa evs "adhan\|MAGHRIB\|${NOW}000\|$((NOW+600))000" >/dev/null; sleep 5
+  adb exec-out screencap -p > /dev/null; shot 4_pop_$D
+  adb shell cmd statusbar expand-notifications; sleep 3; shot 4_open_$D; dump; adb shell cmd statusbar collapse
+  adb shell dumpsys notification --noredact | grep -q "ذهب الظمأ" && F=1 || F=0
+  [ $D = 021017452027.00 ] && W=1 || W=0; [ $F = $W ] && ok "iftar dua $D: $F" || fail "iftar dua $D: $F"
+  adb shell cmd notification cancel_all 2>/dev/null; sleep 65
+done
+crash "iftar"
+adb shell settings put global auto_time 1; adb shell date $(date +%m%d%H%M%Y.%S) >/dev/null
+
 echo "== 2 and 3. Dhikr mic on and off fast, then with the page in the background"
 prefs ar; adb shell pm grant $P android.permission.RECORD_AUDIO; adb shell am start -n $P/.BaqiyatActivity >/dev/null; sleep 20
 page "(async()=>{for(let i=0;i<40;i++){AndroidSpeech.start('ar-SA');if(i%3)await new Promise(r=>setTimeout(r,i*12));AndroidSpeech.stop();if(i%2)await new Promise(r=>setTimeout(r,i*9));}return 'done'})()"
@@ -62,16 +76,4 @@ adb shell am force-stop $P; adb shell am start -n $P/.MainActivity >/dev/null; s
 top | grep -q MainActivity && ok "mic off: back closes the page" || fail "mic off: back"
 crash "back"
 
-echo "== 4. Iftar dua: Ramadan 10 Feb 2027, then the same alert on a normal day"
-adb shell settings put global auto_time 0; adb shell am force-stop $P
-for D in 021017452027.00 122817152026.00; do
-  adb shell date $D >/dev/null; NOW=$(adb shell date +%s | tr -d '\r')
-  adb shell am broadcast -n $P/.AlarmReceiver --esa evs "adhan\|MAGHRIB\|${NOW}000\|$((NOW+600))000" >/dev/null; sleep 5
-  adb exec-out screencap -p > /dev/null; shot 4_pop_$D
-  adb shell cmd statusbar expand-notifications; sleep 3; shot 4_open_$D; dump; adb shell cmd statusbar collapse
-  adb shell dumpsys notification --noredact | grep -q "ذهب الظمأ" && F=1 || F=0
-  [ $D = 021017452027.00 ] && W=1 || W=0; [ $F = $W ] && ok "iftar dua $D: $F" || fail "iftar dua $D: $F"
-  adb shell cmd notification cancel_all 2>/dev/null; sleep 65
-done
-crash "iftar"
 echo "FIXES RESULT bad=$BAD"; exit $BAD
