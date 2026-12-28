@@ -6,10 +6,49 @@ on:
       build: { default: "shrunk" }
 permissions: { contents: read, actions: read }
 jobs:
-  gallery:
+  retrace:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: rm -f local.properties; chmod +x gradlew; ./gradlew assembleShrunk assembleDebug
+      - run: |
+          M=$(find app/build/outputs/mapping -name mapping.txt | head -1); grep -m3 pg_map_id $M
+          printf 'java.lang.NullPointerException: x\n\tat gc0.onClick(r8-map-id-5730d51b5ef7f236dae5ab15a54fe1d9ef13daa7cd93f1f9fdd091e9dd7057b2:76)\n' > st.txt
+          R=$(ls $ANDROID_HOME/cmdline-tools/*/bin/retrace | head -1); echo "RETRACE"; $R $M st.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: app/build/outputs/apk/debug/*.apk }
+  monkey:
+    needs: retrace
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: a34-tablet-ar, api: 34, profile: pixel_tablet, lang: ar }
+          - { n: a33-ar, api: 33, profile: pixel_5, lang: ar }
+          - { n: a29-en, api: 29, profile: pixel_3a, lang: en }
+          - { n: a36-ar, api: 36, profile: pixel_7, lang: ar }
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: art, run-id: "${{ inputs.only }}", github-token: "${{ github.token }}" }
-      - run: pip install -q pillow; python3 tools/report.py
+        with: { name: apk, path: apk }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { T_LANG: "${{ matrix.lang }}" }
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: ${{ matrix.profile }}
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: timeout 2300 bash tools/monkey_test.sh
