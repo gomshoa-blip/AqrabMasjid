@@ -128,3 +128,21 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
         NSWidgetWantsLocation: true
         UIAppFonts: [Tajawal-Bold.ttf]
+
+  AqrabUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [AqrabUITests]
+    dependencies:
+      - target: AqrabMasjid
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+schemes:
+  UITests:
+    build:
+      targets: { AqrabMasjid: all, AqrabUITests: [test] }
+    test:
+      targets: [AqrabUITests]
