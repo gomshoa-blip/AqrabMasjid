@@ -1,0 +1,231 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project ios/AqrabMasjid.xcodeproj -scheme CarShots -destination id=6F2491C0-1F29-44EB-B203-C9A596B0AEB9 -derivedDataPath ios/build ARCHS=x86_64 CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES -parallel-testing-enabled NO test-without-building
+
+Build settings from command line:
+    ARCHS = x86_64
+    CODE_SIGN_IDENTITY = -
+    CODE_SIGN_STYLE = Manual
+    CODE_SIGNING_ALLOWED = YES
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Adhan: https://github.com/batoulapps/adhan-swift @ 1.5.0
+
+2026-12-29 08:58:26.888868+0300 CarShots-Runner[35516:98546] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 1448-07-20 08:58:52.447.
+Test Suite 'CarShots.xctest' started at 1448-07-20 08:58:52.450.
+Test Suite 'CarShots' started at 1448-07-20 08:58:52.450.
+Test Case '-[CarShots.CarShots testOpen]' started.
+    t =     0.00s Start Test at 1448-07-20 08:58:52.454
+    t =     1.58s Set Up
+CARUI com.apple.CarPlayApp state 4
+CARUI com.apple.CarPlay state 1
+CARUI com.apple.CarPlayTemplateUIHost state 1
+CARUI com.apple.CarPlaySplashScreen state 1
+CARUI com.apple.springboard state 4
+CARUI com.aqrabmasjid.app state 1
+CARUI screens 2
+    t =     1.66s Requesting snapshot of accessibility hierarchy for app with pid 29175
+    t =     6.71s Requesting snapshot of accessibility hierarchy for app with pid 29175
+CARUI tree com.apple.CarPlayApp Attributes: Application, 0x10803bd00, pid: 29175, label: 'كاربلاي'
+Element subtree:
+ →Application, 0x10803bd00, pid: 29175, label: 'كاربلاي'
+    Window, 0x105f90070, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f41f20, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f51560, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f41840, {{0.0, 0.0}, {600.0, 800.0}}
+        Other, 0x105f41bb0, {{0.0, 0.0}, {600.0, 800.0}}
+          Other, 0x105f422a0, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f425f0, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f42960, {{0.0, 0.0}, {600.0, 800.0}}
+        Other, 0x105f42ce0, {{0.0, 0.0}, {600.0, 800.0}}
+          Other, 0x105f43030, {{0.0, 0.0}, {600.0, 800.0}}
+            Other, 0x105f433b0, {{0.0, 0.0}, {600.0, 800.0}}
+            Other, 0x105f43700, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f43a60, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f43de0, {{0.0, 0.0}, {600.0, 800.0}}
+        Other, 0x105f44130, {{0.0, 0.0}, {600.0, 800.0}}
+        Other, 0x105f444c0, {{0.0, 0.0}, {600.0, 800.0}}
+        Other, 0x105f44830, {{0.0, 0.0}, {600.0, 800.0}}
+          Other, 0x105f44b80, {{0.0, 0.0}, {600.0, 755.0}}
+            Other, 0x105f44f00, {{0.0, 0.0}, {600.0, 755.0}}
+              Other, 0x105f45250, {{0.0, 0.0}, {600.0, 755.0}}
+                Icon, 0x105f455b0, {{0.0, 0.0}, {0.0, 0.0}}
+                  Icon, 0x105f45900, {{474.0, 77.0}, {92.0, 88.5}}, identifier: 'الرسائل', label: 'الرسائل', Focused
+                    Other, 0x105f45c50, {{475.0, 71.0}, {90.0, 90.0}}
+                    Other, 0x105f45fe0, {{497.4, 141.9}, {45.5, 22.1}}
+                      Other, 0x105f46340, {{497.4, 141.9}, {45.5, 22.0}}
+                        Other, 0x105f46690, {{497.4, 141.9}, {45.5, 22.0}}
+                        Other, 0x105f46a10, {{497.4, 141.9}, {45.5, 22.0}}
+                      Other, 0x105f46db0, {{497.4, 141.9}, {45.5, 22.0}}
+                    Image, 0x105f47120, {{476.0, 143.5}, {88.0, 20.0}}, identifier: 'label-view'
+                    Other, 0x105f47480, {{490.0, 79.0}, {60.0, 60.0}}
+                  Icon, 0x105f477e0, {{363.5, 77.0}, {92.0, 88.5}}, identifier: 'قيد التشغيل', label: 'قيد التشغيل'
+                    Other, 0x105f47b50, {{365.0, 71.0}, {90.0, 90.0}}
+                    Other, 0x105f47e90, {{374.9, 141.9}, {70.5, 22.1}}
+                      Other, 0x105f481f0, {{374.9, 141.9}, {70.5, 22.0}}
+                        Other, 0x105f48550, {{374.9, 141.9}, {70.5, 22.0}}
+                        Other, 0x105f488d0, {{374.9, 141.9}, {70.5, 22.0}}
+                    Image, 0x105f48c40, {{365.5, 143.5}, {88.0, 20.0}}, identifier: 'label-view'
+                    Other, 0x105f48fc0, {{380.0, 79.0}, {60.0, 60.0}}
+                  Icon, 0x105f49350, {{253.5, 77.0}, {92.0, 88.5}}, identifier: 'التقويم', label: 'التقويم'
+                    Other, 0x105f496a0, {{255.0, 71.0}, {90.0, 90.0}}
+                    Other, 0x105f49a40, {{277.9, 141.9}, {44.8, 22.1}}
+                      Other, 0x105f49dc0, {{277.9, 141.9}, {45.0, 22.0}}
+                        Other, 0x105f4a150, {{277.9, 141.9}, {45.0, 22.0}}
+                        Other, 0x105f4a4b0, {{277.9, 141.9}, {45.0, 22.0}}
+                    Image, 0x105f4a820, {{255.5, 143.5}, {88.0, 20.0}}, identifier: 'label-view'
+                    Other, 0x105f4ab90, {{270.0, 79.0}, {60.0, 60.0}}
+                  Icon, 0x105f4af10, {{143.5, 77.0}, {92.0, 88.5}}, identifier: 'الإعدادات', label: 'الإعدادات'
+                    Other, 0x105f4b280, {{145.0, 71.0}, {90.0, 90.0}}
+                    Other, 0x105f4b5e0, {{161.9, 141.9}, {56.8, 22.1}}
+                      Other, 0x105f4b930, {{161.9, 141.9}, {57.0, 22.0}}
+                        Other, 0x105f4bcb0, {{161.9, 141.9}, {57.0, 22.0}}
+                        Other, 0x105f4c030, {{161.9, 141.9}, {57.0, 22.0}}
+                    Image, 0x105f4c380, {{145.5, 143.5}, {88.0, 20.0}}, identifier: 'label-view'
+                    Other, 0x105f4c6f0, {{160.0, 79.0}, {60.0, 60.0}}
+                  Icon, 0x105f4ca60, {{33.5, 77.0}, {92.0, 88.5}}, identifier: 'أقرب مسجد', label: 'أقرب مسجد'
+                    Other, 0x105f4cdc0, {{35.0, 71.0}, {90.0, 90.0}}
+                    Other, 0x105f4d120, {{44.9, 141.9}, {70.8, 22.1}}
+                      Other, 0x105f4d490, {{44.9, 141.9}, {71.0, 22.0}}
+                        Other, 0x105f4d7e0, {{44.9, 141.9}, {71.0, 22.0}}
+                        Other, 0x105f4db50, {{44.9, 141.9}, {71.0, 22.0}}
+                    Image, 0x105f4def0, {{35.5, 143.5}, {88.0, 20.0}}, identifier: 'label-view'
+                    Other, 0x105f4e250, {{50.0, 79.0}, {60.0, 60.0}}
+                Other, 0x105f4e5d0, {{-328.0, 728.0}, {56.0, 26.0}}, value: الصفحة 1 من 1
+                  PageIndicator, 0x105f4e960, {{-328.0, 728.0}, {56.0, 26.0}}, identifier: 'Page control', value: الصفحة 1 من 1
+                Other, 0x105f4ed00, {{0.0, 755.0}, {600.0, 0.0}}
+                  Other, 0x105f4f080, {{0.0, 754.0}, {600.0, 2.5}}
+                    Image, 0x105f4f420, {{0.0, 754.0}, {600.0, 2.5}}
+                  Other, 0x105f4f780, {{0.0, 755.0}, {600.0, 0.0}}
+                  Other, 0x105f4fb00, {{-600.0, 755.0}, {600.0, 0.0}}, label: 'إرساء'
+        Other, 0x105f4fe80, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f501f0, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f50590, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f50910, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f50c70, {{0.0, 0.0}, {600.0, 800.0}}
+        Other, 0x105f50fc0, {{0.0, 0.0}, {600.0, 800.0}}
+          Other, 0x105f51ad0, {{0.0, 0.0}, {600.0, 800.0}}
+            Other, 0x105f51e20, {{0.0, 0.0}, {600.0, 800.0}}
+              Other, 0x105f52190, {{0.0, 0.0}, {600.0, 800.0}}
+              Other, 0x105f524d0, {{0.0, 0.0}, {600.0, 800.0}}
+              Other, 0x105f52820, {{0.0, 0.0}, {600.0, 800.0}}
+              Other, 0x105f52b90, {{0.0, 0.0}, {600.0, 800.0}}
+              Other, 0x105f52f00, {{0.0, 0.0}, {600.0, 800.0}}
+              Other, 0x105f53250, {{0.0, 0.0}, {600.0, 800.0}}
+              Other, 0x105f535b0, {{0.0, 0.0}, {600.0, 800.0}}
+              Other, 0x105f53910, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f53c70, {{0.0, 755.0}, {600.0, 45.0}}
+      Other, 0x105f53fd0, {{0.0, 755.0}, {600.0, 45.0}}
+        Other, 0x105f54330, {{244.5, 755.0}, {111.0, 45.0}}
+          Other, 0x105f548e0, {{244.5, 755.0}, {111.0, 45.0}}, label: 'CARAppDockStackView'
+            Button, 0x105f54c60, {{318.5, 755.0}, {37.0, 45.0}}, label: 'CARAppDockButton-Audio', value: com.aqrabmasjid.app
+              StaticText, 0x105f54fe0, {{318.5, 755.0}, {0.0, 0.0}}
+            Button, 0x105f55350, {{244.5, 755.0}, {74.0, 45.0}}, label: 'CARAppDockButton-Other', value: com.apple.MobileSMS
+              StaticText, 0x105f556f0, {{244.5, 755.0}, {0.0, 0.0}}
+        Other, 0x105f55a60, {{0.0, 755.0}, {600.0, 45.0}}
+          Other, 0x105f55dc0, {{0.0, 755.0}, {600.0, 45.0}}
+            Other, 0x105f56120, {{0.0, 755.0}, {600.0, 45.0}}
+            Other, 0x105f56490, {{0.0, 755.0}, {600.0, 45.0}}
+        Other, 0x105f56810, {{0.0, 755.0}, {600.0, 45.0}}
+          StatusBar, 0x105f56ba0, {{0.0, 755.0}, {600.0, 45.0}}
+            Other, 0x105f56f10, {{0.0, 755.0}, {600.0, 45.0}}
+              Other, 0x105f57290, {{0.0, 755.0}, {600.0, 45.0}}
+                StaticText, 0x105f57600, {{54.5, 769.5}, {28.5, 16.5}}, label: '8:58 ص'
+                Other, 0x105f57980, {{554.0, 772.5}, {16.5, 10.5}}, label: 'خلوي', value: لا توجد إشارة
+                Other, 0x105f57d20, {{574.5, 772.0}, {15.5, 11.0}}, identifier: '‏0 من ‏3 أشرطة Wi-Fi', value: SSID, ‏0 من ‏3 أشر...
+        Other, 0x105f58070, {{0.0, 755.0}, {45.0, 45.0}}, identifier: 'CARStatusBarHomeButton', label: 'CarStatusBarDashboardHomeButton'
+    Window, 0x105f583d0, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f58750, {{0.0, 0.0}, {600.0, 800.0}}
+        Other, 0x105f58ac0, {{0.0, 0.0}, {600.0, 800.0}}
+          Other, 0x105f58e20, {{0.0, 0.0}, {600.0, 800.0}}
+            Other, 0x105f59180, {{0.0, 0.0}, {600.0, 800.0}}
+            Other, 0x105f594d0, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f59850, {{0.0, 0.0}, {600.0, 755.0}}
+      Other, 0x105f59bb0, {{0.0, 0.0}, {600.0, 755.0}}
+        Other, 0x105f59f10, {{0.0, 0.0}, {600.0, 755.0}}
+    Window, 0x105f5a270, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f5a5c0, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f5b0c0, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f5b440, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f5b790, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f5baf0, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f5c040, {{0.0, 0.0}, {600.0, 800.0}}
+      Other, 0x105f5c3a0, {{0.0, 0.0}, {600.0, 800.0}}
+    Window, 0x105f5c700, {{0.0, 0.0}, {300.0, 400.0}}
+      Other, 0x105f5ca50, {{0.0, 0.0}, {300.0, 400.0}}
+Path to element:
+ →Application, 0x10803bd00, pid: 29175, label: 'كاربلاي'
+Query chain:
+ →Find: Application 'com.apple.CarPlayApp'
+  Output: {
+    Application, 0x105e40400, pid: 29175, label: 'كاربلاي'
+  }
+
+    t =     9.50s Find the Any (First Match)
+    t =    10.45s Find the "أقرب مسجد" Icon
+CARUI icon frame (33.5, 77.0, 92.0, 88.5) hittable true
+    t =    11.38s Find the "أقرب مسجد" Icon
+    t =    12.35s Tap "أقرب مسجد" Icon
+    t =    12.35s     Wait for com.apple.CarPlayApp to idle
+    t =    12.36s     Find the "أقرب مسجد" Icon
+    t =    12.97s     Check for interrupting elements affecting "أقرب مسجد" Icon
+    t =    13.05s         Wait for com.apple.springboard to idle
+    t =    13.52s     Synthesize event
+    t =    14.05s     Wait for com.apple.CarPlayApp to idle
+CARUI try 0 host 1 app 1
+    t =    22.28s             Requesting snapshot of accessibility hierarchy for app with pid 29175
+    t =    22.79s             Requesting snapshot of accessibility hierarchy for app with pid 29175
+    t =    23.09s             Find: Descendants matching type Any
+    t =    23.10s             Find: Elements matching predicate 'label CONTAINS "أقرب" OR label CONTAINS "Aqrab" OR label CONTAINS "AqrabMasjid" OR identifier CONTAINS "aqrabmasjid"'
+    t =    23.11s             Requesting snapshot of accessibility hierarchy for app with pid 29175
+    t =    23.29s             Find: Descendants matching type Any
+    t =    23.30s             Requesting snapshot of accessibility hierarchy for app with pid 29175
+    t =    29.86s Collecting debug information to assist test failure triage
+    t =    29.86s     Requesting snapshot of accessibility hierarchy for app with pid 29175
+CARUI no icon, swipe
+    t =    30.10s Swipe left Application 'com.apple.CarPlayApp'
+    t =    30.10s     Wait for com.apple.CarPlayApp to idle
+    t =    30.11s     Find the Application 'com.apple.CarPlayApp'
+    t =    30.23s     Check for interrupting elements affecting "كاربلاي" Application
+    t =    30.26s         Wait for com.apple.springboard to idle
+    t =    30.44s     Synthesize event
+    t =    31.10s     Wait for com.apple.CarPlayApp to idle
+    t =    35.12s             Requesting snapshot of accessibility hierarchy for app with pid 29175
+    t =    35.36s             Requesting snapshot of accessibility hierarchy for app with pid 29175
+    t =    35.55s             Find: Descendants matching type Any
+    t =    35.56s             Find: Elements matching predicate 'label CONTAINS "أقرب" OR label CONTAINS "Aqrab" OR label CONTAINS "AqrabMasjid" OR identifier CONTAINS "aqrabmasjid"'
+    t =    35.58s             Requesting snapshot of accessibility hierarchy for app with pid 29175
+    t =    36.00s             Find: Descendants matching type Any
+    t =    36.01s             Requesting snapshot of accessibility hierarchy for app with pid 29175
+    t =    42.80s Collecting debug information to assist test failure triage
+    t =    42.80s     Requesting snapshot of accessibility hierarchy for app with pid 29175
+CARUI no icon, swipe
+    t =    43.34s Swipe left Application 'com.apple.CarPlayApp'
+    t =    43.34s     Wait for com.apple.CarPlayApp to idle
+    t =    43.35s     Find the Application 'com.apple.CarPlayApp'
+    t =    43.56s     Check for interrupting elements affecting "كاربلاي" Application
+    t =    43.59s         Wait for com.apple.springboard to idle
+    t =    44.30s     Synthesize event
+    t =    45.98s     Wait for com.apple.CarPlayApp to idle
+    t =   158.00s Tear Down
+Test Case '-[CarShots.CarShots testOpen]' passed (160.551 seconds).
+Test Suite 'CarShots' passed at 1448-07-20 09:01:33.005.
+	 Executed 1 test, with 0 failures (0 unexpected) in 160.551 (160.555) seconds
+Test Suite 'CarShots.xctest' passed at 1448-07-20 09:01:33.009.
+	 Executed 1 test, with 0 failures (0 unexpected) in 160.551 (160.559) seconds
+Test Suite 'All tests' passed at 1448-07-20 09:01:33.011.
+	 Executed 1 test, with 0 failures (0 unexpected) in 160.551 (160.564) seconds
+2026-12-29 09:01:34.021 xcodebuild[32540:90355] [MT] IDETestOperationsObserverDebug: 270.701 elapsed -- Testing started completed.
+2026-12-29 09:01:34.022 xcodebuild[32540:90355] [MT] IDETestOperationsObserverDebug: 0.002 sec, +0.002 sec -- start
+2026-12-29 09:01:34.022 xcodebuild[32540:90355] [MT] IDETestOperationsObserverDebug: 270.701 sec, +270.699 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/AqrabMasjid/AqrabMasjid/ios/build/Logs/Test/Test-CarShots-2026.12.29_08-56-57-+0300.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
