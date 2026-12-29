@@ -13,6 +13,7 @@ jobs:
       matrix:
         include:
           - {lang: ar, loc: "ar_SA@numbers=latn", mac: macos-15, arch: arm64}
+          - {lang: ar, loc: "ar_SA@numbers=latn", mac: macos-15-intel, arch: x86_64}
     steps:
       - uses: actions/checkout@v4
       - run: rm -rf site/quran/tafsir; sudo systemsetup -settimezone Asia/Riyadh || true; brew install xcodegen
@@ -52,4 +53,4 @@ jobs:
         run: |
           cd out && git init -q && git checkout -q -b o && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "store video"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:tmp-store-video-out-hajj
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:tmp-store-video-out-hajj-${{ matrix.arch }}
