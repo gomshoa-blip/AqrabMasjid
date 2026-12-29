@@ -17,7 +17,7 @@ enum Alerts {
 
     static func requestPermission() async -> Bool {
         if UserDefaults.standard.bool(forKey: "film") { return true }   // TEMP: no question over the video
-        (try? await UNUserNotificationCenter.current()
+        return (try? await UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
