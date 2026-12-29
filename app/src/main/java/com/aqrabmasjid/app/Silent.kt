@@ -104,7 +104,7 @@ object Silent {
     private fun log(c: Context, id: String, what: String, at: Long = System.currentTimeMillis()) =
         sp(c).edit().putString("silent_log_id", id).putString("silent_log", what).putLong("silent_log_at", at).apply()
 
-    /** What happened the last time, shown under the switch. Null = nothing yet. */
+    /** What happened the last time (for testing: long press on the row). Null = nothing yet. */
     fun lastText(c: Context): String? {
         val what = sp(c).getString("silent_log", null) ?: return null
         val p = runCatching { Prayer.valueOf(sp(c).getString("silent_log_id", "")!!.substringBefore("_")) }.getOrNull() ?: return null

@@ -564,6 +564,17 @@ class MainActivity : Activity() {
                 .show()
             return
         }
+        // «صامت عند الإقامة» is on but the phone does not let the app make it fully silent: ask here too
+        if (Silent.anyOn(this) && !Silent.hasDnd(this)) {
+            if (now - sp.getLong("dndAsked", 0) < wait) return
+            sp.edit().putLong("dndAsked", now).apply()
+            AlertDialog.Builder(this).setTitle(L.t("صامت عند الإقامة", "Silent at iqama"))
+                .setMessage(L.t("للصامت الكامل: اسمح بـ«عدم الإزعاج» (الآن: اهتزاز فقط)", "⚠️ For full silent: allow \"Do not disturb\" (now: vibrate only)"))
+                .setPositiveButton(L.t("افتح الإعدادات", "Open Settings")) { _, _ ->
+                    try { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Exception) {} }
+                .setNegativeButton(L.t("لاحقاً", "Later"), null).show()
+            return
+        }
         // Pop-up alerts: on Xiaomi, Oppo, Vivo, Huawei… «الإشعارات العائمة» is off by default,
         // and a user may have lowered the alert channel. Ask once (again after 30 days) to turn it on.
         val brand = (Build.MANUFACTURER + " " + Build.BRAND).lowercase()

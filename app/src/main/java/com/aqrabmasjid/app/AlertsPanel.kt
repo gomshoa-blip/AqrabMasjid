@@ -299,7 +299,8 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         r.addView(ui.switch(n == qs.size, label) { v -> qs.forEach { Silent.setOn(a, it, v) }; Silent.schedule(a); if (v) askDnd(); post { build() } }, LP(-2, -2).also { it.marginStart = dp(6) })
         box.addView(r, LP(-1, -2))
         if (on && !Silent.hasDnd(a)) box.addView(ui.link(dndText(), true, label) { openDnd() }, LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) })
-        if (on) Silent.lastText(a)?.let { t -> box.addView(ui.sub(t), LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) }) }
+        // For testing only, not shown to users: long press on the row tells what happened the last time
+        r.setOnLongClickListener { android.widget.Toast.makeText(a, Silent.lastText(a) ?: L.t("لا توجد نتيجة بعد", "No result yet"), android.widget.Toast.LENGTH_LONG).show(); true }
         // Without it Android may delay the silent time by many minutes
         if (on && !Alerts.canExact(a)) box.addView(ui.link(L.t("اسمح بالتنبيه في الوقت الدقيق", "Allow exact-time alerts"), true, label) { openExact() }, LP(-2, -2).also { it.marginStart = dp(42); it.bottomMargin = dp(6) })
         return box
