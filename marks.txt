@@ -1,0 +1,35 @@
+START 1798527920.149267
+FILM 1798527829.412888 JS ERR SecurityError: The operation is insecure.
+FILM 1798527829.580261 JS ERR SyntaxError: Invalid URL
+NAV start /
+NAV show /
+FILM 1798527857.902736 JS topA:الثلاثاء
+NAV start /baqiyat
+NAV show /baqiyat
+FILM 1798527868.25016 JS cd:الإذاعات,cd on:الباقيات الصالحا,cd:القرآن الكريم,:سبحان الله
+NAV start /
+NAV show /
+FILM 1798527884.997593 JS topA:الثلاثاء
+FILM 1798527884.997633 main
+FILM 1798527901.3546848 services
+FILM 1798527905.6607718 times
+FILM 1798527914.936849 radio
+NAV start /quran
+NAV show /quran
+FILM 1798527945.4791532 quran
+NAV start /baqiyat
+NAV show /baqiyat
+FILM 1798527966.425307 dhikr
+FILM 1798527968.5290189 JS ERR TypeError: undefined is not an object (evaluating 'a[0 % a.length].click')
+FILM 1798527969.177891 JS ERR TypeError: undefined is not an object (evaluating 'a[1 % a.length].click')
+FILM 1798527969.797676 JS ERR TypeError: undefined is not an object (evaluating 'a[2 % a.length].click')
+FILM 1798527970.433064 JS ERR TypeError: undefined is not an object (evaluating 'a[3 % a.length].click')
+FILM 1798527971.048223 JS ERR TypeError: undefined is not an object (evaluating 'a[4 % a.length].click')
+FILM 1798527971.652611 JS ERR TypeError: undefined is not an object (evaluating 'a[5 % a.length].click')
+FILM 1798527972.29299 JS ERR TypeError: undefined is not an object (evaluating 'a[6 % a.length].click')
+FILM 1798527972.895668 JS ERR TypeError: undefined is not an object (evaluating 'a[7 % a.length].click')
+FILM 1798527973.52323 JS ERR TypeError: undefined is not an object (evaluating 'a[8 % a.length].click')
+FILM 1798527974.129552 JS ERR TypeError: undefined is not an object (evaluating 'a[9 % a.length].click')
+FILM 1798527974.7439241 JS ERR TypeError: undefined is not an object (evaluating 'a[10 % a.length].click')
+FILM 1798527975.3701692 JS ERR TypeError: undefined is not an object (evaluating 'a[11 % a.length].click')
+FILM 1798527979.130931 END
