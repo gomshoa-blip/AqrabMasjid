@@ -42,8 +42,10 @@ pref() { adb shell cat /data/data/$P/shared_prefs/aqrab.xml | grep -oP "name=\"$
 adb shell am start -n $P/.MainActivity; sleep 20
 for i in 1 2 3; do dump; for w in "Wait" "لاحقًا" "حسناً" "إلغاء"; do grep -q "text=\"$w\"" w.xml && tap "$w"; done; done
 tap "كل الخدمات"
-for i in 1 2 3 4 5; do dump; grep -q 'text="تنبيهات الصلاة"' w.xml && break; adb shell input swipe 540 1700 540 900 500; sleep 2; done
-tap "تنبيهات الصلاة — مغلق"
+tap "أوقات الصلاة — مغلق"
+seek() { for i in 1 2 3 4 5 6; do dump; [ -n "$(find_ "$1")" ] && break; adb shell input swipe 540 1600 540 1000 500; sleep 2; done; }
+seek "تنبيهات الصلاة"; tap "تنبيهات الصلاة"; shot alerts_page
+seek "عند الإقامة"; shot rows
 # pick ROW FILE : the sound link of this row (0 = before adhan, 1 = at adhan …), add a file from the phone
 pick() {
   tap "صفارة تصاعدية" "$1"; shot "dialog_$1"
