@@ -69,7 +69,7 @@ val copyOfflineSite by tasks.registering(Sync::class) {
     from(rootProject.file("site")) {
         include("index.html", "*.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "qr.png", "qr-islam.png", "fonts/**",
             "quran/**", "qibla/index.html", "baqiyat/**", "rewards/**", "cal/**", "hijri/**", "suqya/**", "about/**", "privacy/**", "offline/**")
-        exclude("sw.js", "**/README.md")
+        exclude("sw.js", "**/README.md", "quran/tafsir/**")   // tafsir books: 60 MB, from the internet
         into("site")
     }
     into(offlineSite)
