@@ -26,7 +26,7 @@ import WebKit
             }
             await wait(3)
             await open("/baqiyat/", 14)
-            mark("main"); await wait(10)   // the recorder starts here
+            mark("main"); await wait(80)   // the recorder starts here
             mark("mic"); await js("listening=true;setMic();return document.getElementById('mic').className"); await wait(2)
             for k in 0..<14 { await js("var a=document.querySelectorAll('#ph [data-k]');a[\(k) % a.length].click()"); await wait(0.8) }
             await wait(2)
