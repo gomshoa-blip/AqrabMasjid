@@ -6,14 +6,14 @@ permissions: {contents: write}
 concurrency: {group: store-video, cancel-in-progress: true}
 jobs:
   film:
-    runs-on: macos-15-intel
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {lang: ar, loc: "ar_SA@numbers=latn"}
-          - {lang: en, loc: "en_SA"}
+          - {lang: ar, loc: "ar_SA@numbers=latn", mac: macos-15, arch: arm64}
+          - {lang: en, loc: "en_SA", mac: macos-15, arch: arm64}
     steps:
       - uses: actions/checkout@v4
       - run: rm -rf site/quran/tafsir; sudo systemsetup -settimezone Asia/Riyadh || true; brew install xcodegen
@@ -22,7 +22,7 @@ jobs:
         run: |
           xcodegen generate
           xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=${{ matrix.arch }} \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES build > build.log 2>&1 \
             || { grep -E "error:" build.log | head -40; tail -n 30 build.log; exit 1; }
       - name: Film
