@@ -1,0 +1,56 @@
+name: Store video (TEMP)
+on:
+  push:
+    branches: [tmp-store-video]
+permissions: {contents: write}
+concurrency: {group: store-video, cancel-in-progress: true}
+jobs:
+  film:
+    runs-on: macos-15-intel
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {lang: ar, loc: "ar_SA@numbers=latn"}
+          - {lang: en, loc: "en_SA"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rm -rf site/quran/tafsir; sudo systemsetup -settimezone Asia/Riyadh || true; brew install xcodegen
+      - name: Build
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES build > build.log 2>&1 \
+            || { grep -E "error:" build.log | head -40; tail -n 30 build.log; exit 1; }
+      - name: Film
+        timeout-minutes: 20
+        run: |
+          set +e; mkdir -p out; A=com.aqrabmasjid.app
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 16 Pro Max \(" | tail -n1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array ${{ matrix.lang }}
+          xcrun simctl spawn "$ID" defaults write -g AppleLocale "${{ matrix.loc }}"
+          xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+          sleep 60
+          xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
+          for p in location microphone; do xcrun simctl privacy "$ID" grant $p $A; done
+          xcrun simctl location "$ID" set 24.7136,46.6753
+          xcrun simctl status_bar "$ID" override --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --dataNetwork wifi
+          xcrun simctl launch --console-pty "$ID" $A -film YES -filmLang ${{ matrix.lang }} > film.txt 2>&1 &
+          for i in $(seq 1 100); do grep -aq "^FILM.* main" film.txt && break; sleep 0.5; done
+          for i in $(seq 1 200); do grep -aq "^FILM.* main" film.txt && break; sleep 0.3; done
+          xcrun simctl io "$ID" recordVideo --codec h264 --force out/raw.mp4 2> rec.txt & R=$!
+          for i in $(seq 1 100); do grep -q "Recording started" rec.txt && break; sleep 0.1; done
+          python3 -c "import time;print('START',time.time())" >> out/marks.txt
+          for i in $(seq 1 180); do grep -aq "END" film.txt && break; sleep 1; done
+          sleep 1; kill -INT $R; sleep 12
+          grep -a "^FILM\|NAV\|Fatal" film.txt | cut -c1-1200 >> out/marks.txt; ls -la out
+      - name: Save on a branch
+        if: always()
+        run: |
+          cd out && git init -q && git checkout -q -b o && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "store video"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:tmp-store-video-out-${{ matrix.lang }}

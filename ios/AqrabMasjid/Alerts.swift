@@ -16,6 +16,7 @@ enum Alerts {
     private static func beep(_ n: Int) -> UNNotificationSoundName { UNNotificationSoundName("tone_beep\(min(max(n, 1), 4)).wav") }
 
     static func requestPermission() async -> Bool {
+        if UserDefaults.standard.bool(forKey: "film") { return true }   // TEMP: no question over the video
         (try? await UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
