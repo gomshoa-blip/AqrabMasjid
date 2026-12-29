@@ -1,0 +1,14 @@
+name: Store page (TEMP)
+on: {push: {branches: [tmp-store-upload]}}
+permissions: {contents: read}
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests && MODE=$(cat tools/store/mode) python3 tools/store/asc.py
+        env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
