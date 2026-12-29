@@ -1,0 +1,9 @@
+23773	0	com.apple.carkitd
+31058	0	UIKitApplication:com.apple.CarPlayWallpaper[9520][rb-legacy]
+30630	0	com.apple.CarPlayApp
+-	0	com.apple.usbsmartcardreaderd
+23773	0	com.apple.carkitd
+31058	0	UIKitApplication:com.apple.CarPlayWallpaper[9520][rb-legacy]
+35474	0	UIKitApplication:com.apple.CarPlayTemplateUIHost[8268][rb-legacy]
+30630	0	com.apple.CarPlayApp
+-	0	com.apple.usbsmartcardreaderd

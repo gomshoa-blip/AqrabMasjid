@@ -1,0 +1,3 @@
+Disabled, missing value, 640×480, 720×480, 1024×768, 1280×720 (720p), 1920×1080 (1080p), 3840×2160 (4K), missing value, CarPlay…
+fields.scpt:296:300: execution error: Can’t make class of item 1 of «class ects» of item 1 of every window of «class prcs» "Simulator" of application "System Events" into type text. (-1700)
+205:215: execution error: System Events got an error: Can’t make item 1 of entire contents of item 1 of every window of process "Simulator" into type specifier. (-1700)
