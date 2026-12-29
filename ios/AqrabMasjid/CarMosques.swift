@@ -76,7 +76,7 @@ enum CarMosques {
         var out: [Mosque] = []
         // The same mosque from two maps can be ~80 m apart: keep the first one that has a real name
         // (and, in the Arabic app, an Arabic name before an English one)
-        let ar = (UserDefaults.standard.string(forKey: "appLang") ?? "ar") == "ar"
+        let ar = !(UserDefaults.standard.string(forKey: "lang") ?? Locale.preferredLanguages.first ?? "ar").hasPrefix("en")   // same rule as the car screen
         func rank(_ m: Mosque) -> Int { !named(m) ? 2 : ar && !hasArabic(m.name) ? 1 : 0 }
         for m in (0...2).flatMap({ r in (apple + fromRepo).filter { rank($0) == r } }) where !out.contains(where: {
             MosqueRepo.distanceKm($0.lat, $0.lng, m.lat, m.lng) < 0.08
