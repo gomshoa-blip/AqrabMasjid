@@ -1,0 +1,93 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project ios/AqrabMasjid.xcodeproj -scheme CarShots -destination id=6F2491C0-1F29-44EB-B203-C9A596B0AEB9 -derivedDataPath ios/build ARCHS=x86_64 CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES -parallel-testing-enabled NO test-without-building
+
+Build settings from command line:
+    ARCHS = x86_64
+    CODE_SIGN_IDENTITY = -
+    CODE_SIGN_STYLE = Manual
+    CODE_SIGNING_ALLOWED = YES
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  Adhan: https://github.com/batoulapps/adhan-swift @ 1.5.0
+
+2026-12-29 08:22:49.591104+0300 CarShots-Runner[32185:91200] [Default] Running tests...
+2026-12-29 08:22:49.952907+0300 CarShots-Runner[32185:91890] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-29 08:22:49.995119+0300 CarShots-Runner[32185:91891] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 1448-07-20 08:23:16.905.
+Test Suite 'CarShots.xctest' started at 1448-07-20 08:23:16.910.
+Test Suite 'CarShots' started at 1448-07-20 08:23:16.927.
+Test Case '-[CarShots.CarShots testOpen]' started.
+    t =     0.01s Start Test at 1448-07-20 08:23:17.004
+    t =     2.24s Set Up
+CARUI com.apple.CarPlayApp state 4
+CARUI com.apple.CarPlay state 1
+CARUI com.apple.CarPlayTemplateUIHost state 1
+CARUI com.apple.CarPlaySplashScreen state 1
+CARUI com.apple.springboard state 4
+CARUI com.aqrabmasjid.app state 1
+CARUI screens 2
+    t =     2.35s Requesting snapshot of accessibility hierarchy for app with pid 26178
+    t =     2.46s Requesting snapshot of accessibility hierarchy for app with pid 26178
+CARUI tree com.apple.CarPlayApp Attributes: Application, 0x10643b100, pid: 26178, label: 'كاربلاي'
+Element subtree:
+ →Application, 0x10643b100, pid: 26178, label: 'كاربلاي'
+Path to element:
+ →Application, 0x10643b100, pid: 26178, label: 'كاربلاي'
+Query chain:
+ →Find: Application 'com.apple.CarPlayApp'
+  Output: {
+    Application, 0x106c6ac10, pid: 26178, label: 'كاربلاي'
+  }
+
+    t =    11.00s Collecting debug information to assist test failure triage
+    t =    11.00s     Requesting snapshot of accessibility hierarchy for app with pid 26178
+CARUI no icon, swipe
+    t =    11.01s Swipe left Application 'com.apple.CarPlayApp'
+    t =    11.01s     Wait for com.apple.CarPlayApp to idle
+    t =    11.02s     Find the Application 'com.apple.CarPlayApp'
+    t =    11.03s     Check for interrupting elements affecting "كاربلاي" Application
+    t =    11.06s         Wait for com.apple.springboard to idle
+    t =    11.67s     Synthesize event
+    t =    13.41s     Wait for com.apple.CarPlayApp to idle
+    t =    23.45s Collecting debug information to assist test failure triage
+    t =    23.45s     Requesting snapshot of accessibility hierarchy for app with pid 26178
+CARUI no icon, swipe
+    t =    23.47s Swipe left Application 'com.apple.CarPlayApp'
+    t =    23.47s     Wait for com.apple.CarPlayApp to idle
+    t =    23.48s     Find the Application 'com.apple.CarPlayApp'
+    t =    23.50s     Check for interrupting elements affecting "كاربلاي" Application
+    t =    23.52s         Wait for com.apple.springboard to idle
+    t =    23.73s     Synthesize event
+    t =    24.20s     Wait for com.apple.CarPlayApp to idle
+    t =    34.32s Collecting debug information to assist test failure triage
+    t =    34.32s     Requesting snapshot of accessibility hierarchy for app with pid 26178
+CARUI no icon, swipe
+    t =    34.33s Swipe left Application 'com.apple.CarPlayApp'
+    t =    34.33s     Wait for com.apple.CarPlayApp to idle
+    t =    34.35s     Find the Application 'com.apple.CarPlayApp'
+    t =    34.37s     Check for interrupting elements affecting "كاربلاي" Application
+    t =    34.38s         Wait for com.apple.springboard to idle
+    t =    34.92s     Synthesize event
+    t =    35.74s     Wait for com.apple.CarPlayApp to idle
+    t =   147.77s Tear Down
+Test Case '-[CarShots.CarShots testOpen]' passed (148.393 seconds).
+Test Suite 'CarShots' passed at 1448-07-20 08:25:45.393.
+	 Executed 1 test, with 0 failures (0 unexpected) in 148.393 (148.466) seconds
+Test Suite 'CarShots.xctest' passed at 1448-07-20 08:25:45.395.
+	 Executed 1 test, with 0 failures (0 unexpected) in 148.393 (148.484) seconds
+Test Suite 'All tests' passed at 1448-07-20 08:25:45.396.
+	 Executed 1 test, with 0 failures (0 unexpected) in 148.393 (148.491) seconds
+2026-12-29 08:25:45.977 xcodebuild[28167:80628] [MT] IDETestOperationsObserverDebug: 237.824 elapsed -- Testing started completed.
+2026-12-29 08:25:45.977 xcodebuild[28167:80628] [MT] IDETestOperationsObserverDebug: 0.002 sec, +0.002 sec -- start
+2026-12-29 08:25:45.977 xcodebuild[28167:80628] [MT] IDETestOperationsObserverDebug: 237.824 sec, +237.822 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/AqrabMasjid/AqrabMasjid/ios/build/Logs/Test/Test-CarShots-2026.12.29_08-21-45-+0300.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
