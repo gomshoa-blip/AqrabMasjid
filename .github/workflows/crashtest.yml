@@ -45,7 +45,7 @@ jobs:
             bash tools/${{ inputs.only }}_test.sh
       - name: Countdown notification (Android 16)
         if: inputs.only == 'count' || inputs.only == 'silent'
-        timeout-minutes: 15
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36

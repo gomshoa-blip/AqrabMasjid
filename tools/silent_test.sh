@@ -38,6 +38,14 @@ E2=$(plan); echo "sound back alarm: $E2"; R=$(date -u -d "$(echo "$E2" | grep -o
 echo "silent for $(( (R-S+20)/60 )) min after iqama"
 clock $((R-15)); sleep 40; check "10 min after iqama" NORMAL
 
+echo "== 1b. Phone asleep (Doze), app closed: iqama alert, then silent 20 s later"
+start 122614302026.00; adb shell input keyevent HOME; sleep 2; adb shell am kill $P
+clock $((S-60)); adb shell dumpsys battery unplug; adb shell input keyevent SLEEP; sleep 2; adb shell dumpsys deviceidle force-idle
+sleep 48; echo "after iqama alert:"; adb shell dumpsys alarm | grep -A6 "tag=.*$P/.SilentReceiver" | head -8
+sleep 40; adb shell dumpsys deviceidle get deep; check "asleep, after iqama" SILENT
+adb shell "cat /data/data/$P/shared_prefs/aqrab.xml" | grep silent_log
+adb shell dumpsys deviceidle unforce; adb shell dumpsys battery reset; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard
+
 echo "== 2. App opened (or switch turned on) in the middle of the silent time"
 start "$(date -u -d "@$((S+120))" +%m%d%H%M%Y.%S)"; check "in the silent time" SILENT
 echo "== 3. The user puts the sound back himself: it stays"
