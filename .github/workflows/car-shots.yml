@@ -3,7 +3,7 @@ on:
   push:
     branches: [tmp-car-shots]
 permissions: {contents: write}
-concurrency: {group: car-shots-${{ github.sha }}, cancel-in-progress: true}
+concurrency: {group: car-shots, cancel-in-progress: true}
 jobs:
   shots:
     runs-on: macos-15-intel
