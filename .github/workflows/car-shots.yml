@@ -12,9 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {n: tall-ar, lang: ar, loc: "ar_SA@numbers=latn", w: 1200, h: 1600}
-          - {n: wide-ar, lang: ar, loc: "ar_SA@numbers=latn", w: 1920, h: 1200}
-          - {n: tall-en, lang: en, loc: "en_SA", w: 1200, h: 1600}
+          - {n: olaya-ar, lang: ar, loc: "ar_SA@numbers=latn", w: 1200, h: 1600, at: "24.7136,46.6753"}
+          - {n: olaya-en, lang: en, loc: "en_SA", w: 1200, h: 1600, at: "24.7136,46.6753"}
+          - {n: malqa-ar, lang: ar, loc: "ar_SA@numbers=latn", w: 1200, h: 1600, at: "24.7875,46.5700"}
     env: {APP_LANG: "${{ matrix.lang }}", APP_LOCALE: "${{ matrix.loc }}"}
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
           xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
           xcrun simctl install "$ID" ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
           xcrun simctl privacy "$ID" grant location com.aqrabmasjid.app
-          xcrun simctl location "$ID" set 24.7136,46.6753
+          xcrun simctl location "$ID" set ${{ matrix.at }}
           defaults write com.apple.iphonesimulator CarPlayExtraOptions -bool YES
           open -a Simulator --args -CurrentDeviceUDID "$ID"; sleep 25
           cat > menu.scpt <<'A'
@@ -75,11 +75,14 @@ jobs:
           screencapture -x out/desk3.png
           xcrun simctl io "$ID" enumerate > out/displays.txt 2>&1
           xcrun simctl spawn "$ID" launchctl list | grep -i 'car' > out/procs.txt
+          # Opening the Simulator window puts the place back to San Francisco: set Riyadh again, and keep it
+          xcrun simctl location "$ID" set ${{ matrix.at }}; sleep 5
+          ( while true; do xcrun simctl location "$ID" set ${{ matrix.at }}; sleep 10; done ) & L=$!
           ( for i in $(seq -w 1 75); do xcrun simctl io "$ID" screenshot --display=external out/car$i.png > /dev/null 2>&1; sleep 4; done ) & P=$!
           xcodebuild -project ios/AqrabMasjid.xcodeproj -scheme CarShots -destination "id=$ID" -derivedDataPath ios/build ARCHS=x86_64 \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES -parallel-testing-enabled NO test-without-building > out/test.txt 2>&1
           screencapture -x out/desk4.png; xcrun simctl spawn "$ID" launchctl list | grep -i 'car' >> out/procs.txt
-          kill $P; grep -avE '  t = .*(Checking|Capturing|Waiting)' out/test.txt | head -c 90000 > t && mv t out/test.txt
+          kill $P $L; grep -avE '  t = .*(Checking|Capturing|Waiting)' out/test.txt | head -c 90000 > t && mv t out/test.txt
           # keep only pictures that differ
           cd out; L=""; for f in car*.png; do H=$(md5 -q $f); [ "$H" = "$L" ] && rm $f; L=$H; done; ls -la
       - name: Save on a branch
