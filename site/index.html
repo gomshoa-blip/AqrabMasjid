@@ -685,7 +685,7 @@
   .hdr3{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:14px 12px 18px;margin-bottom:10px;border-radius:0 0 22px 22px;
     background:#0B4A34 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 4l8 18 18 8-18 8-8 18-8-18-18-8 18-8z' fill='none' stroke='%23ffffff' stroke-opacity='.06'/%3E%3C/svg%3E");
     border-bottom:3px solid #E2C064;box-shadow:0 6px 14px rgba(0,0,0,.25)}
-  .pill3{display:flex;align-items:center;gap:6px;border:1.5px solid #E2C064;border-radius:999px;padding:6px 13px;background:rgba(4,40,28,.55);font:800 .95rem "Tajawal",sans-serif!important;color:#fff!important;text-decoration:none;cursor:pointer;white-space:nowrap}
+  .pill3{display:flex;align-items:center;justify-content:center;min-height:40px;min-width:64px;gap:6px;border:1.5px solid #E2C064;border-radius:999px;padding:6px 13px;background:rgba(4,40,28,.55);font:800 .95rem "Tajawal",sans-serif!important;color:#fff!important;text-decoration:none;cursor:pointer;white-space:nowrap}
   .logo3{display:flex;align-items:center;gap:6px;min-width:0}
   .logo3 b{display:block;font:800 1.45rem "Tajawal",sans-serif!important;color:#fff;line-height:1.15;white-space:nowrap}
   .logo3 .sw3{display:block;height:3px;margin-top:5px;background:linear-gradient(90deg,transparent,#F6D46B 30%,#F6D46B 70%,transparent);border-radius:3px}
@@ -921,6 +921,7 @@
   html:not([lang="ar"]):not([lang="ur"]):not([lang="fa"]) :is(.s7d .t,.s7 select,.s7 small){direction:ltr}
   .s7tx small,.s7h,.s7n{text-align:right}
   .s7d b>span:first-child{white-space:nowrap}
+  #alCd .s7d b>span:first-child{white-space:normal}   /* long name: two lines, not under the switch */
   @media (max-width:370px){.s7d{gap:7px}.s7d .dot{width:30px;height:30px}.s7d:not(:last-of-type)::after{inset-inline-start:14px}.s7day{padding-inline:10px}.s7d .t{font-size:.78rem;margin:0 4px}.s7d select{font-size:.84rem}.s7d .alP{width:34px;height:34px}.s7tab{font-size:.82rem}.s7tab small{font-size:.7rem}}
   .s7d select,.s7r .s7q{-webkit-appearance:none;appearance:none;border:0;max-width:100%;min-height:30px!important;margin:0;padding:0 0 0 16px;background:none;color:var(--s7k);font-size:.9rem;font-weight:800;text-overflow:ellipsis;field-sizing:content;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-position:left 1px center,left 6px center;background-repeat:no-repeat}
   .s7d:not(.on) select{color:var(--s7m)}
@@ -1663,7 +1664,137 @@ Object.assign(XT, {
   "My clips": {"ur": "میری ریکارڈنگز", "id": "Rekaman saya", "bn": "আমার রেকর্ডিং", "tr": "Kayıtlarım", "fr": "Mes extraits", "it": "Le mie clip", "es": "Mis clips", "ru": "Мои записи", "sw": "Rekodi zangu", "fa": "ضبط‌های من", "ms": "Rakaman saya", "ha": "Rikodina", "fil": "Mga clip ko"},
   "Options": {"ur": "اختیارات", "id": "Opsi", "bn": "বিকল্প", "tr": "Seçenekler", "fr": "Options", "it": "Opzioni", "es": "Opciones", "ru": "Опции", "sw": "Chaguo", "fa": "گزینه‌ها", "ms": "Pilihan", "ha": "Zaɓuɓɓuka", "fil": "Mga opsyon"}
 });
+// 29 Dec 2026: page names, alerts, calendar, mosque list and radio messages in the 13 other languages ({1} {2} = values)
+{ const XN = {
+  "Dua when entering the mosque": {"ur": "مسجد میں داخل ہونے کی دعا", "id": "Doa masuk masjid", "bn": "মসজিদে প্রবেশের দোয়া", "tr": "Camiye giriş duası", "fr": "Doua en entrant à la mosquée", "it": "Dua per entrare in moschea", "es": "Dua al entrar en la mezquita", "ru": "Дуа при входе в мечеть", "sw": "Dua ya kuingia msikitini", "fa": "دعای ورود به مسجد", "ms": "Doa masuk masjid", "ha": "Addu'ar shiga masallaci", "fil": "Dua sa pagpasok sa masjid"},
+  "Dua when leaving the mosque": {"ur": "مسجد سے نکلنے کی دعا", "id": "Doa keluar masjid", "bn": "মসজিদ থেকে বের হওয়ার দোয়া", "tr": "Camiden çıkış duası", "fr": "Doua en sortant de la mosquée", "it": "Dua per uscire dalla moschea", "es": "Dua al salir de la mezquita", "ru": "Дуа при выходе из мечети", "sw": "Dua ya kutoka msikitini", "fa": "دعای خروج از مسجد", "ms": "Doa keluar masjid", "ha": "Addu'ar fita daga masallaci", "fil": "Dua sa paglabas ng masjid"},
+  "O Allah, open for me the doors of Your mercy": {"ur": "اے اللہ! میرے لیے اپنی رحمت کے دروازے کھول دے", "id": "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu", "bn": "হে আল্লাহ, আমার জন্য আপনার রহমতের দরজাগুলো খুলে দিন", "tr": "Allah'ım, bana rahmet kapılarını aç", "fr": "Ô Allah, ouvre-moi les portes de Ta miséricorde", "it": "O Allah, aprimi le porte della Tua misericordia", "es": "Oh Allah, ábreme las puertas de Tu misericordia", "ru": "О Аллах, открой для меня врата Твоей милости", "sw": "Ewe Allah, nifungulie milango ya rehema Yako", "fa": "خدایا درهای رحمتت را به روی من بگشا", "ms": "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu", "ha": "Ya Allah, ka buɗe mini ƙofofin rahamarKa", "fil": "O Allah, buksan Mo para sa akin ang mga pinto ng Iyong awa"},
+  "O Allah, I ask You of Your bounty": {"ur": "اے اللہ! میں تجھ سے تیرا فضل مانگتا ہوں", "id": "Ya Allah, aku memohon karunia-Mu", "bn": "হে আল্লাহ, আমি আপনার অনুগ্রহ চাই", "tr": "Allah'ım, Senden lütfunu isterim", "fr": "Ô Allah, je Te demande de Ta grâce", "it": "O Allah, Ti chiedo della Tua grazia", "es": "Oh Allah, Te pido de Tu favor", "ru": "О Аллах, прошу Тебя о Твоей щедрости", "sw": "Ewe Allah, nakuomba fadhila Zako", "fa": "خدایا از فضل تو درخواست می‌کنم", "ms": "Ya Allah, aku memohon kurniaan-Mu", "ha": "Ya Allah, ina roƙonKa daga falalarKa", "fil": "O Allah, hinihiling ko sa Iyo ang Iyong biyaya"},
+  "Listen": {"ur": "سنیں", "id": "Dengarkan", "bn": "শুনুন", "tr": "Dinle", "fr": "Écouter", "it": "Ascolta", "es": "Escuchar", "ru": "Слушать", "sw": "Sikiliza", "fa": "گوش دهید", "ms": "Dengar", "ha": "Saurara", "fil": "Pakinggan"},
+  "Silent": {"ur": "خاموش", "id": "Senyap", "bn": "নীরব", "tr": "Sessiz", "fr": "Silencieux", "it": "Silenzioso", "es": "Silencio", "ru": "Без звука", "sw": "Kimya", "fa": "بی‌صدا", "ms": "Senyap", "ha": "Shiru", "fil": "Tahimik"},
+  "Silent: no sound": {"ur": "خاموش: کوئی آواز نہیں", "id": "Senyap: tanpa suara", "bn": "নীরব: কোনো শব্দ নেই", "tr": "Sessiz: ses yok", "fr": "Silencieux : aucun son", "it": "Silenzioso: nessun suono", "es": "Silencio: sin sonido", "ru": "Без звука", "sw": "Kimya: hakuna sauti", "fa": "بی‌صدا: بدون صدا", "ms": "Senyap: tiada bunyi", "ha": "Shiru: babu sauti", "fil": "Tahimik: walang tunog"},
+  "Time for the Duha prayer": {"ur": "نمازِ چاشت کا وقت", "id": "Waktu salat Duha", "bn": "চাশতের নামাজের সময়", "tr": "Kuşluk namazı vakti", "fr": "Heure de la prière du Duha", "it": "È l'ora della preghiera di Duha", "es": "Hora de la oración de Duha", "ru": "Время молитвы Духа", "sw": "Wakati wa sala ya Dhuha", "fa": "وقت نماز ضحی", "ms": "Waktu solat Dhuha", "ha": "Lokacin sallar Walaha", "fil": "Oras ng dasal na Duha"},
+  "Surat Al-Kahf on Friday": {"ur": "جمعہ کو سورۃ الکہف", "id": "Surah Al-Kahfi di hari Jumat", "bn": "শুক্রবারে সূরা কাহফ", "tr": "Cuma günü Kehf Suresi", "fr": "Sourate Al-Kahf le vendredi", "it": "Sura Al-Kahf il venerdì", "es": "Sura Al-Kahf el viernes", "ru": "Сура «Аль-Кахф» в пятницу", "sw": "Surat Al-Kahf siku ya Ijumaa", "fa": "سوره کهف در روز جمعه", "ms": "Surah Al-Kahfi pada hari Jumaat", "ha": "Suratul Kahf ranar Juma'a", "fil": "Surah Al-Kahf tuwing Biyernes"},
+  "Morning adhkar": {"ur": "صبح کے اذکار", "id": "Zikir pagi", "bn": "সকালের যিকির", "tr": "Sabah zikirleri", "fr": "Adhkar du matin", "it": "Adhkar del mattino", "es": "Adhkar de la mañana", "ru": "Утренние азкары", "sw": "Adhkar za asubuhi", "fa": "اذکار صبح", "ms": "Zikir pagi", "ha": "Azkar na safe", "fil": "Adhkar sa umaga"},
+  "Evening adhkar": {"ur": "شام کے اذکار", "id": "Zikir petang", "bn": "সন্ধ্যার যিকির", "tr": "Akşam zikirleri", "fr": "Adhkar du soir", "it": "Adhkar della sera", "es": "Adhkar de la tarde", "ru": "Вечерние азкары", "sw": "Adhkar za jioni", "fa": "اذکار شام", "ms": "Zikir petang", "ha": "Azkar na yamma", "fil": "Adhkar sa gabi"},
+  "Night prayer (Qiyam)": {"ur": "قیام اللیل", "id": "Salat malam (Qiyam)", "bn": "রাতের নামাজ (কিয়াম)", "tr": "Gece namazı (Kıyam)", "fr": "Prière de nuit (Qiyam)", "it": "Preghiera notturna (Qiyam)", "es": "Oración de la noche (Qiyam)", "ru": "Ночная молитва (Кыям)", "sw": "Sala ya usiku (Qiyam)", "fa": "نماز شب (قیام اللیل)", "ms": "Solat malam (Qiyam)", "ha": "Sallar dare (Qiyam)", "fil": "Dasal sa gabi (Qiyam)"},
+  "Night prayer": {"ur": "قیام اللیل", "id": "Salat malam", "bn": "রাতের নামাজ", "tr": "Gece namazı", "fr": "Prière de nuit", "it": "Preghiera notturna", "es": "Oración de la noche", "ru": "Ночная молитва", "sw": "Sala ya usiku", "fa": "نماز شب", "ms": "Solat malam", "ha": "Sallar dare", "fil": "Dasal sa gabi"},
+  "Iqama in": {"ur": "اقامت میں باقی", "id": "Iqamah dalam", "bn": "ইকামত হতে বাকি", "tr": "Kamete kalan", "fr": "Iqama dans", "it": "Iqama tra", "es": "Iqama en", "ru": "До икамы", "sw": "Iqama baada ya", "fa": "تا اقامه", "ms": "Iqamah dalam", "ha": "Iqama nan da", "fil": "Iqama sa loob ng"},
+  "Change": {"ur": "تبدیل کریں", "id": "Ubah", "bn": "পরিবর্তন", "tr": "Değiştir", "fr": "Changer", "it": "Cambia", "es": "Cambiar", "ru": "Изменить", "sw": "Badilisha", "fa": "تغییر", "ms": "Tukar", "ha": "Canza", "fil": "Palitan"},
+  "Change city": {"ur": "شہر تبدیل کریں", "id": "Ubah kota", "bn": "শহর পরিবর্তন", "tr": "Şehri değiştir", "fr": "Changer de ville", "it": "Cambia città", "es": "Cambiar ciudad", "ru": "Изменить город", "sw": "Badilisha mji", "fa": "تغییر شهر", "ms": "Tukar bandar", "ha": "Canza birni", "fil": "Palitan ang lungsod"},
+  "Open the calendar": {"ur": "کیلنڈر کھولیں", "id": "Buka kalender", "bn": "ক্যালেন্ডার খুলুন", "tr": "Takvimi aç", "fr": "Ouvrir le calendrier", "it": "Apri il calendario", "es": "Abrir el calendario", "ru": "Открыть календарь", "sw": "Fungua kalenda", "fa": "باز کردن تقویم", "ms": "Buka kalendar", "ha": "Buɗe kalanda", "fil": "Buksan ang kalendaryo"},
+  "Times will be for the city you choose, not where you are now.": {"ur": "اوقات آپ کے منتخب شہر کے ہوں گے، موجودہ جگہ کے نہیں۔", "id": "Waktu akan mengikuti kota yang Anda pilih, bukan lokasi Anda sekarang.", "bn": "সময় আপনার বেছে নেওয়া শহরের হবে, বর্তমান জায়গার নয়।", "tr": "Vakitler bulunduğunuz yere göre değil, seçtiğiniz şehre göre olur.", "fr": "Les horaires seront ceux de la ville choisie, pas de votre position actuelle.", "it": "Gli orari saranno quelli della città scelta, non di dove sei ora.", "es": "Los horarios serán de la ciudad elegida, no de donde estás ahora.", "ru": "Время будет для выбранного города, а не для вашего места.", "sw": "Nyakati zitakuwa za mji uliochagua, si mahali ulipo sasa.", "fa": "اوقات برای شهر انتخابی شما خواهد بود، نه مکان فعلی.", "ms": "Waktu akan mengikut bandar yang anda pilih, bukan lokasi anda sekarang.", "ha": "Lokutan za su zama na birnin da ka zaɓa, ba inda kake yanzu ba.", "fil": "Ang mga oras ay para sa lungsod na pinili mo, hindi sa kinaroroonan mo ngayon."},
+  "Type a city name": {"ur": "شہر کا نام لکھیں", "id": "Ketik nama kota", "bn": "শহরের নাম লিখুন", "tr": "Şehir adı yazın", "fr": "Écrivez le nom d'une ville", "it": "Scrivi il nome di una città", "es": "Escribe el nombre de una ciudad", "ru": "Введите название города", "sw": "Andika jina la mji", "fa": "نام شهر را بنویسید", "ms": "Taip nama bandar", "ha": "Rubuta sunan birni", "fil": "I-type ang pangalan ng lungsod"},
+  "Font": {"ur": "فونٹ", "id": "Huruf", "bn": "ফন্ট", "tr": "Yazı tipi", "fr": "Police", "it": "Carattere", "es": "Letra", "ru": "Шрифт", "sw": "Fonti", "fa": "قلم", "ms": "Fon", "ha": "Rubutu", "fil": "Font"},
+  "Clear": {"ur": "واضح", "id": "Jelas", "bn": "স্পষ্ট", "tr": "Net", "fr": "Claire", "it": "Chiaro", "es": "Clara", "ru": "Чёткий", "sw": "Wazi", "fa": "واضح", "ms": "Jelas", "ha": "Bayyananne", "fil": "Malinaw"},
+  "Kufi": {"ur": "کوفی", "id": "Kufi", "bn": "কুফি", "tr": "Kufi", "fr": "Koufi", "it": "Cufico", "es": "Cúfica", "ru": "Куфи", "sw": "Kufi", "fa": "کوفی", "ms": "Kufi", "ha": "Kufi", "fil": "Kufi"},
+  "Other alerts": {"ur": "دیگر الرٹ", "id": "Pengingat lain", "bn": "অন্যান্য সতর্কতা", "tr": "Diğer uyarılar", "fr": "Autres alertes", "it": "Altri avvisi", "es": "Otros avisos", "ru": "Другие уведомления", "sw": "Arifa nyingine", "fa": "هشدارهای دیگر", "ms": "Peringatan lain", "ha": "Sauran faɗakarwa", "fil": "Iba pang alerto"},
+  "Calculation method": {"ur": "حساب کا طریقہ", "id": "Metode perhitungan", "bn": "হিসাবের পদ্ধতি", "tr": "Hesaplama yöntemi", "fr": "Méthode de calcul", "it": "Metodo di calcolo", "es": "Método de cálculo", "ru": "Метод расчёта", "sw": "Njia ya hesabu", "fa": "روش محاسبه", "ms": "Kaedah pengiraan", "ha": "Hanyar lissafi", "fil": "Paraan ng pagkalkula"},
+  "Hisn al-Muslim": {"ur": "حصن المسلم", "id": "Hisnul Muslim", "bn": "হিসনুল মুসলিম", "tr": "Hisnü'l-Müslim", "fr": "Hisn al-Muslim", "it": "Hisn al-Muslim", "es": "Hisn al-Muslim", "ru": "Крепость мусульманина", "sw": "Hisnul Muslim", "fa": "حصن المسلم", "ms": "Hisnul Muslim", "ha": "Hisnul Muslim", "fil": "Hisn al-Muslim"},
+  "Prayer times": {"ur": "اوقاتِ نماز", "id": "Waktu salat", "bn": "নামাজের সময়", "tr": "Namaz vakitleri", "fr": "Horaires de prière", "it": "Orari di preghiera", "es": "Horarios de oración", "ru": "Время намаза", "sw": "Nyakati za sala", "fa": "اوقات نماز", "ms": "Waktu solat", "ha": "Lokutan sallah", "fil": "Oras ng dasal"},
+  "Contact us": {"ur": "ہم سے رابطہ", "id": "Hubungi kami", "bn": "যোগাযোগ", "tr": "Bize ulaşın", "fr": "Nous contacter", "it": "Contattaci", "es": "Contáctanos", "ru": "Связаться с нами", "sw": "Wasiliana nasi", "fa": "تماس با ما", "ms": "Hubungi kami", "ha": "Tuntuɓe mu", "fil": "Makipag-ugnayan"},
+  "Radio": {"ur": "ریڈیو", "id": "Radio", "bn": "রেডিও", "tr": "Radyo", "fr": "Radio", "it": "Radio", "es": "Radio", "ru": "Радио", "sw": "Redio", "fa": "رادیو", "ms": "Radio", "ha": "Rediyo", "fil": "Radyo"},
+  "Calendar": {"ur": "کیلنڈر", "id": "Kalender", "bn": "ক্যালেন্ডার", "tr": "Takvim", "fr": "Calendrier", "it": "Calendario", "es": "Calendario", "ru": "Календарь", "sw": "Kalenda", "fa": "تقویم", "ms": "Kalendar", "ha": "Kalanda", "fil": "Kalendaryo"},
+  "Calendar tools": {"ur": "کیلنڈر کے ٹولز", "id": "Alat kalender", "bn": "ক্যালেন্ডার টুল", "tr": "Takvim araçları", "fr": "Outils du calendrier", "it": "Strumenti del calendario", "es": "Herramientas del calendario", "ru": "Инструменты календаря", "sw": "Zana za kalenda", "fa": "ابزارهای تقویم", "ms": "Alat kalendar", "ha": "Kayan aikin kalanda", "fil": "Mga tool ng kalendaryo"},
+  "Morning": {"ur": "صبح", "id": "Pagi", "bn": "সকাল", "tr": "Sabah", "fr": "Matin", "it": "Mattino", "es": "Mañana", "ru": "Утро", "sw": "Asubuhi", "fa": "صبح", "ms": "Pagi", "ha": "Safe", "fil": "Umaga"},
+  "Evening": {"ur": "شام", "id": "Petang", "bn": "সন্ধ্যা", "tr": "Akşam", "fr": "Soir", "it": "Sera", "es": "Tarde", "ru": "Вечер", "sw": "Jioni", "fa": "شام", "ms": "Petang", "ha": "Yamma", "fil": "Gabi"},
+  "After prayer": {"ur": "نماز کے بعد", "id": "Setelah salat", "bn": "নামাজের পরে", "tr": "Namazdan sonra", "fr": "Après la prière", "it": "Dopo la preghiera", "es": "Después de la oración", "ru": "После молитвы", "sw": "Baada ya sala", "fa": "بعد از نماز", "ms": "Selepas solat", "ha": "Bayan sallah", "fil": "Pagkatapos ng dasal"},
+  "Riding dua": {"ur": "سواری کی دعا", "id": "Doa naik kendaraan", "bn": "যানবাহনে ওঠার দোয়া", "tr": "Binek duası", "fr": "Doua du transport", "it": "Dua del viaggio in auto", "es": "Dua al subir al vehículo", "ru": "Дуа в дороге", "sw": "Dua ya kupanda chombo", "fa": "دعای سوار شدن", "ms": "Doa naik kenderaan", "ha": "Addu'ar hawa abin hawa", "fil": "Dua sa pagsakay"},
+  "Sleep adhkar": {"ur": "سونے کے اذکار", "id": "Zikir sebelum tidur", "bn": "ঘুমের যিকির", "tr": "Uyku zikirleri", "fr": "Adhkar du coucher", "it": "Adhkar del sonno", "es": "Adhkar para dormir", "ru": "Азкары перед сном", "sw": "Adhkar za kulala", "fa": "اذکار خواب", "ms": "Zikir sebelum tidur", "ha": "Azkar na barci", "fil": "Adhkar bago matulog"},
+  "Al-Baqiyat As-Salihat": {"ur": "الباقیات الصالحات", "id": "Al-Baqiyat As-Salihat", "bn": "আল-বাকিয়াতুস সালিহাত", "tr": "Bâkıyât-ı Sâlihât", "fr": "Al-Baqiyat As-Salihat", "it": "Al-Baqiyat As-Salihat", "es": "Al-Baqiyat As-Salihat", "ru": "Аль-Бакият ас-Салихат", "sw": "Al-Baqiyat As-Salihat", "fa": "باقیات الصالحات", "ms": "Al-Baqiyat As-Salihat", "ha": "Al-Baqiyat As-Salihat", "fil": "Al-Baqiyat As-Salihat"},
+  "Show Sunrise / Duha in the prayer table": {"ur": "جدول میں طلوعِ آفتاب / چاشت دکھائیں", "id": "Tampilkan Terbit / Duha di tabel salat", "bn": "তালিকায় সূর্যোদয় / চাশত দেখান", "tr": "Tabloda Güneş / Kuşluk göster", "fr": "Afficher Lever du soleil / Duha dans le tableau", "it": "Mostra Alba / Duha nella tabella", "es": "Mostrar Amanecer / Duha en la tabla", "ru": "Показывать восход / Духа в таблице", "sw": "Onyesha Macheo / Dhuha kwenye jedwali", "fa": "نمایش طلوع / ضحی در جدول", "ms": "Papar Syuruk / Dhuha dalam jadual", "ha": "Nuna Fitowar rana / Walaha a jadawali", "fil": "Ipakita ang Pagsikat ng araw / Duha sa talaan"},
+  "Note: default times follow the calculation method of your country and location. The app takes no responsibility.": {"ur": "نوٹ: ڈیفالٹ اوقات آپ کے ملک اور مقام کے طریقۂ حساب کے مطابق ہیں۔ ایپ کی کوئی ذمہ داری نہیں۔", "id": "Catatan: waktu bawaan mengikuti metode perhitungan negara dan lokasi Anda. Aplikasi tidak bertanggung jawab.", "bn": "দ্রষ্টব্য: ডিফল্ট সময় আপনার দেশ ও অবস্থানের হিসাব পদ্ধতি অনুযায়ী। অ্যাপ কোনো দায় নেয় না।", "tr": "Not: varsayılan vakitler ülkenizin ve konumunuzun hesaplama yöntemine göredir. Uygulama sorumluluk kabul etmez.", "fr": "Remarque : les horaires par défaut suivent la méthode de calcul de votre pays et position. L'application décline toute responsabilité.", "it": "Nota: gli orari predefiniti seguono il metodo di calcolo del tuo paese e della tua posizione. L'app non si assume responsabilità.", "es": "Nota: los horarios predeterminados siguen el método de cálculo de tu país y ubicación. La aplicación no se hace responsable.", "ru": "Примечание: время по умолчанию рассчитано по методу вашей страны и места. Приложение не несёт ответственности.", "sw": "Kumbuka: nyakati za kawaida hufuata njia ya hesabu ya nchi na mahali ulipo. Programu haiwajibiki.", "fa": "توجه: اوقات پیش‌فرض بر اساس روش محاسبه کشور و مکان شماست. برنامه مسئولیتی ندارد.", "ms": "Nota: waktu lalai mengikut kaedah pengiraan negara dan lokasi anda. Aplikasi tidak bertanggungjawab.", "ha": "Lura: lokutan asali suna bin hanyar lissafin ƙasarku da wurinku. Manhajar ba ta da alhaki.", "fil": "Paalala: sinusunod ng mga default na oras ang paraan ng pagkalkula ng bansa at lokasyon mo. Walang pananagutan ang app."},
+  "No mosques found nearby.": {"ur": "قریب کوئی مسجد نہیں ملی۔", "id": "Tidak ada masjid di sekitar.", "bn": "কাছে কোনো মসজিদ পাওয়া যায়নি।", "tr": "Yakında cami bulunamadı.", "fr": "Aucune mosquée trouvée à proximité.", "it": "Nessuna moschea trovata nelle vicinanze.", "es": "No se encontraron mezquitas cerca.", "ru": "Рядом мечетей не найдено.", "sw": "Hakuna msikiti uliopatikana karibu.", "fa": "مسجدی در نزدیکی پیدا نشد.", "ms": "Tiada masjid ditemui berdekatan.", "ha": "Ba a sami masallaci a kusa ba.", "fil": "Walang nahanap na masjid sa malapit."},
+  "Sorted by distance": {"ur": "فاصلے کے حساب سے", "id": "Diurutkan menurut jarak", "bn": "দূরত্ব অনুযায়ী সাজানো", "tr": "Mesafeye göre sıralı", "fr": "Triées par distance", "it": "Ordinate per distanza", "es": "Ordenadas por distancia", "ru": "По расстоянию", "sw": "Zimepangwa kwa umbali", "fa": "به ترتیب فاصله", "ms": "Disusun mengikut jarak", "ha": "An jera bisa nisa", "fil": "Ayon sa distansya"},
+  "Nearest mosques": {"ur": "قریب ترین مساجد", "id": "Masjid terdekat", "bn": "নিকটতম মসজিদ", "tr": "En yakın camiler", "fr": "Mosquées les plus proches", "it": "Moschee più vicine", "es": "Mezquitas más cercanas", "ru": "Ближайшие мечети", "sw": "Misikiti ya karibu", "fa": "نزدیک‌ترین مساجد", "ms": "Masjid terdekat", "ha": "Masallatai mafi kusa", "fil": "Pinakamalapit na mga masjid"},
+  "Close": {"ur": "بند کریں", "id": "Tutup", "bn": "বন্ধ করুন", "tr": "Kapat", "fr": "Fermer", "it": "Chiudi", "es": "Cerrar", "ru": "Закрыть", "sw": "Funga", "fa": "بستن", "ms": "Tutup", "ha": "Rufe", "fil": "Isara"},
+  "Search in Google Maps": {"ur": "گوگل میپس میں تلاش کریں", "id": "Cari di Google Maps", "bn": "গুগল ম্যাপে খুঁজুন", "tr": "Google Haritalar'da ara", "fr": "Chercher dans Google Maps", "it": "Cerca su Google Maps", "es": "Buscar en Google Maps", "ru": "Искать в Google Картах", "sw": "Tafuta kwenye Google Maps", "fa": "جستجو در Google Maps", "ms": "Cari di Google Maps", "ha": "Nema a Google Maps", "fil": "Hanapin sa Google Maps"},
+  "Finding nearby mosques...": {"ur": "قریبی مساجد تلاش کی جا رہی ہیں...", "id": "Mencari masjid terdekat...", "bn": "কাছের মসজিদ খোঁজা হচ্ছে...", "tr": "Yakındaki camiler aranıyor...", "fr": "Recherche des mosquées proches...", "it": "Ricerca delle moschee vicine...", "es": "Buscando mezquitas cercanas...", "ru": "Ищем ближайшие мечети...", "sw": "Inatafuta misikiti ya karibu...", "fa": "در حال یافتن مساجد نزدیک...", "ms": "Mencari masjid berdekatan...", "ha": "Ana neman masallatai na kusa...", "fil": "Hinahanap ang mga malapit na masjid..."},
+  "Could not load mosques now.": {"ur": "ابھی مساجد لوڈ نہیں ہو سکیں۔", "id": "Masjid tidak dapat dimuat saat ini.", "bn": "এখন মসজিদ লোড করা যায়নি।", "tr": "Camiler şu an yüklenemedi.", "fr": "Impossible de charger les mosquées pour le moment.", "it": "Impossibile caricare le moschee ora.", "es": "No se pudieron cargar las mezquitas ahora.", "ru": "Не удалось загрузить мечети.", "sw": "Imeshindwa kupakia misikiti sasa.", "fa": "اکنون بارگذاری مساجد ممکن نشد.", "ms": "Masjid tidak dapat dimuatkan sekarang.", "ha": "Ba a iya ɗora masallatai yanzu ba.", "fil": "Hindi ma-load ang mga masjid ngayon."},
+  "Previous month": {"ur": "پچھلا مہینہ", "id": "Bulan sebelumnya", "bn": "আগের মাস", "tr": "Önceki ay", "fr": "Mois précédent", "it": "Mese precedente", "es": "Mes anterior", "ru": "Предыдущий месяц", "sw": "Mwezi uliopita", "fa": "ماه قبل", "ms": "Bulan sebelumnya", "ha": "Watan da ya gabata", "fil": "Nakaraang buwan"},
+  "Next month": {"ur": "اگلا مہینہ", "id": "Bulan berikutnya", "bn": "পরের মাস", "tr": "Sonraki ay", "fr": "Mois suivant", "it": "Mese successivo", "es": "Mes siguiente", "ru": "Следующий месяц", "sw": "Mwezi ujao", "fa": "ماه بعد", "ms": "Bulan seterusnya", "ha": "Wata mai zuwa", "fil": "Susunod na buwan"},
+  "Big number: Hijri · small: Gregorian": {"ur": "بڑا عدد: ہجری · چھوٹا: عیسوی", "id": "Angka besar: Hijriah · kecil: Masehi", "bn": "বড় সংখ্যা: হিজরি · ছোট: ইংরেজি", "tr": "Büyük sayı: Hicri · küçük: Miladi", "fr": "Grand chiffre : hégirien · petit : grégorien", "it": "Numero grande: Hijri · piccolo: gregoriano", "es": "Número grande: hijri · pequeño: gregoriano", "ru": "Крупно: хиджра · мелко: григорианский", "sw": "Namba kubwa: Hijria · ndogo: Miladia", "fa": "عدد بزرگ: قمری · کوچک: میلادی", "ms": "Nombor besar: Hijrah · kecil: Masihi", "ha": "Babban lamba: Hijira · ƙarami: Miladiyya", "fil": "Malaking numero: Hijri · maliit: Gregorian"},
+  "Big number: Gregorian · small: Hijri": {"ur": "بڑا عدد: عیسوی · چھوٹا: ہجری", "id": "Angka besar: Masehi · kecil: Hijriah", "bn": "বড় সংখ্যা: ইংরেজি · ছোট: হিজরি", "tr": "Büyük sayı: Miladi · küçük: Hicri", "fr": "Grand chiffre : grégorien · petit : hégirien", "it": "Numero grande: gregoriano · piccolo: Hijri", "es": "Número grande: gregoriano · pequeño: hijri", "ru": "Крупно: григорианский · мелко: хиджра", "sw": "Namba kubwa: Miladia · ndogo: Hijria", "fa": "عدد بزرگ: میلادی · کوچک: قمری", "ms": "Nombor besar: Masihi · kecil: Hijrah", "ha": "Babban lamba: Miladiyya · ƙarami: Hijira", "fil": "Malaking numero: Gregorian · maliit: Hijri"},
+  "Show Gregorian big": {"ur": "عیسوی تاریخ بڑی دکھائیں", "id": "Tampilkan Masehi besar", "bn": "ইংরেজি তারিখ বড় দেখান", "tr": "Miladi'yi büyük göster", "fr": "Grégorien en grand", "it": "Gregoriano in grande", "es": "Gregoriano en grande", "ru": "Григорианский крупно", "sw": "Onyesha Miladia kubwa", "fa": "میلادی بزرگ", "ms": "Papar Masihi besar", "ha": "Nuna Miladiyya babba", "fil": "Gawing malaki ang Gregorian"},
+  "Show Hijri big": {"ur": "ہجری تاریخ بڑی دکھائیں", "id": "Tampilkan Hijriah besar", "bn": "হিজরি তারিখ বড় দেখান", "tr": "Hicri'yi büyük göster", "fr": "Hégirien en grand", "it": "Hijri in grande", "es": "Hijri en grande", "ru": "Хиджра крупно", "sw": "Onyesha Hijria kubwa", "fa": "قمری بزرگ", "ms": "Papar Hijrah besar", "ha": "Nuna Hijira babba", "fil": "Gawing malaki ang Hijri"},
+  "Eid": {"ur": "عید", "id": "Id", "bn": "ঈদ", "tr": "Bayram", "fr": "Aïd", "it": "Eid", "es": "Eid", "ru": "Ид", "sw": "Idi", "fa": "عید", "ms": "Hari Raya", "ha": "Idi", "fil": "Eid"},
+  "Ramadan": {"ur": "رمضان", "id": "Ramadan", "bn": "রমজান", "tr": "Ramazan", "fr": "Ramadan", "it": "Ramadan", "es": "Ramadán", "ru": "Рамадан", "sw": "Ramadhani", "fa": "رمضان", "ms": "Ramadan", "ha": "Ramadan", "fil": "Ramadan"},
+  "Special day": {"ur": "خاص دن", "id": "Hari istimewa", "bn": "বিশেষ দিন", "tr": "Özel gün", "fr": "Jour spécial", "it": "Giorno speciale", "es": "Día especial", "ru": "Особый день", "sw": "Siku maalum", "fa": "روز ویژه", "ms": "Hari istimewa", "ha": "Rana ta musamman", "fil": "Espesyal na araw"},
+  "White days": {"ur": "ایامِ بیض", "id": "Ayyamul bidh", "bn": "আইয়ামে বীজ", "tr": "Eyyâm-ı bîd", "fr": "Jours blancs", "it": "Giorni bianchi", "es": "Días blancos", "ru": "Белые дни", "sw": "Siku nyeupe", "fa": "ایام بیض", "ms": "Hari putih", "ha": "Fararen ranaku", "fil": "Mga puting araw"},
+  "Mon & Thu": {"ur": "پیر اور جمعرات", "id": "Senin & Kamis", "bn": "সোম ও বৃহস্পতি", "tr": "Pzt ve Per", "fr": "Lun. et jeu.", "it": "Lun e gio", "es": "Lun y jue", "ru": "Пн и чт", "sw": "Jtatu na Alhamisi", "fa": "دوشنبه و پنجشنبه", "ms": "Isnin & Khamis", "ha": "Litinin da Alhamis", "fil": "Lun at Huw"},
+  "Tap a day to see what is special about it": {"ur": "کسی دن پر دبائیں اور اس کی خاص بات دیکھیں", "id": "Ketuk hari untuk melihat keistimewaannya", "bn": "কোনো দিনে চাপ দিয়ে তার বিশেষত্ব দেখুন", "tr": "Özelliğini görmek için bir güne dokunun", "fr": "Touchez un jour pour voir ce qu'il a de spécial", "it": "Tocca un giorno per vedere cosa ha di speciale", "es": "Toca un día para ver qué tiene de especial", "ru": "Нажмите на день, чтобы узнать о нём", "sw": "Gusa siku kuona umaalum wake", "fa": "روی یک روز بزنید تا ویژگی آن را ببینید", "ms": "Ketik hari untuk melihat keistimewaannya", "ha": "Taɓa rana don ganin abin da ke cikinta", "fil": "Pindutin ang araw para makita ang espesyal dito"},
+  "City chosen by hand": {"ur": "شہر خود منتخب کیا گیا", "id": "Kota dipilih manual", "bn": "শহর নিজে বেছে নেওয়া", "tr": "Şehir elle seçildi", "fr": "Ville choisie à la main", "it": "Città scelta a mano", "es": "Ciudad elegida a mano", "ru": "Город выбран вручную", "sw": "Mji umechaguliwa kwa mkono", "fa": "شهر دستی انتخاب شده", "ms": "Bandar dipilih sendiri", "ha": "An zaɓi birni da hannu", "fil": "Piniling lungsod"},
+  "Back to my location": {"ur": "میرے مقام پر واپس", "id": "Kembali ke lokasi saya", "bn": "আমার অবস্থানে ফিরুন", "tr": "Konumuma dön", "fr": "Revenir à ma position", "it": "Torna alla mia posizione", "es": "Volver a mi ubicación", "ru": "Вернуться к моему месту", "sw": "Rudi mahali nilipo", "fa": "بازگشت به مکان من", "ms": "Kembali ke lokasi saya", "ha": "Koma wurina", "fil": "Bumalik sa lokasyon ko"},
+  "today": {"ur": "آج", "id": "hari ini", "bn": "আজ", "tr": "bugün", "fr": "aujourd'hui", "it": "oggi", "es": "hoy", "ru": "сегодня", "sw": "leo", "fa": "امروز", "ms": "hari ini", "ha": "yau", "fil": "ngayon"},
+  "Location updated": {"ur": "مقام اپ ڈیٹ ہوا", "id": "Lokasi diperbarui", "bn": "অবস্থান আপডেট", "tr": "Konum güncellendi", "fr": "Position mise à jour", "it": "Posizione aggiornata", "es": "Ubicación actualizada", "ru": "Место обновлено", "sw": "Mahali pamesasishwa", "fa": "مکان به‌روز شد", "ms": "Lokasi dikemas kini", "ha": "An sabunta wuri", "fil": "Na-update ang lokasyon"},
+  "Update": {"ur": "اپ ڈیٹ", "id": "Perbarui", "bn": "আপডেট", "tr": "Güncelle", "fr": "Actualiser", "it": "Aggiorna", "es": "Actualizar", "ru": "Обновить", "sw": "Sasisha", "fa": "به‌روزرسانی", "ms": "Kemas kini", "ha": "Sabunta", "fil": "I-update"},
+  "Before adhan": {"ur": "اذان سے پہلے", "id": "Sebelum azan", "bn": "আজানের আগে", "tr": "Ezandan önce", "fr": "Avant l'adhan", "it": "Prima dell'adhan", "es": "Antes del adhan", "ru": "До азана", "sw": "Kabla ya adhana", "fa": "پیش از اذان", "ms": "Sebelum azan", "ha": "Kafin kiran sallah", "fil": "Bago ang adhan"},
+  "At adhan": {"ur": "اذان کے وقت", "id": "Saat azan", "bn": "আজানের সময়", "tr": "Ezan vaktinde", "fr": "À l'adhan", "it": "All'adhan", "es": "En el adhan", "ru": "Во время азана", "sw": "Wakati wa adhana", "fa": "هنگام اذان", "ms": "Ketika azan", "ha": "Lokacin kiran sallah", "fil": "Sa oras ng adhan"},
+  "After adhan": {"ur": "اذان کے بعد", "id": "Setelah azan", "bn": "আজানের পরে", "tr": "Ezandan sonra", "fr": "Après l'adhan", "it": "Dopo l'adhan", "es": "Después del adhan", "ru": "После азана", "sw": "Baada ya adhana", "fa": "پس از اذان", "ms": "Selepas azan", "ha": "Bayan kiran sallah", "fil": "Pagkatapos ng adhan"},
+  "At iqama": {"ur": "اقامت کے وقت", "id": "Saat iqamah", "bn": "ইকামতের সময়", "tr": "Kamet vaktinde", "fr": "À l'iqama", "it": "All'iqama", "es": "En la iqama", "ru": "Во время икамы", "sw": "Wakati wa iqama", "fa": "هنگام اقامه", "ms": "Ketika iqamah", "ha": "Lokacin iqama", "fil": "Sa oras ng iqama"},
+  "Countdown": {"ur": "الٹی گنتی", "id": "Hitung mundur", "bn": "কাউন্টডাউন", "tr": "Geri sayım", "fr": "Compte à rebours", "it": "Conto alla rovescia", "es": "Cuenta atrás", "ru": "Обратный отсчёт", "sw": "Hesabu ya kurudi", "fa": "شمارش معکوس", "ms": "Kira detik", "ha": "Ƙidayar lokaci", "fil": "Countdown"},
+  "Off. Turn on to choose alerts for each prayer": {"ur": "بند ہے۔ ہر نماز کے الرٹ چننے کے لیے آن کریں", "id": "Mati. Nyalakan untuk memilih pengingat tiap salat", "bn": "বন্ধ। প্রতিটি নামাজের সতর্কতা বাছতে চালু করুন", "tr": "Kapalı. Her namazın uyarılarını seçmek için açın", "fr": "Désactivé. Activez pour choisir les alertes de chaque prière", "it": "Disattivato. Attiva per scegliere gli avvisi di ogni preghiera", "es": "Desactivado. Actívalo para elegir los avisos de cada oración", "ru": "Выключено. Включите, чтобы выбрать уведомления", "sw": "Imezimwa. Washa kuchagua arifa za kila sala", "fa": "خاموش است. برای انتخاب هشدار هر نماز روشن کنید", "ms": "Dimatikan. Hidupkan untuk memilih peringatan setiap solat", "ha": "A kashe. Kunna don zaɓar faɗakarwar kowace sallah", "fil": "Naka-off. I-on para pumili ng alerto sa bawat dasal"},
+  "Next": {"ur": "اگلا", "id": "Berikutnya", "bn": "পরবর্তী", "tr": "Sonraki", "fr": "Suivant", "it": "Successivo", "es": "Siguiente", "ru": "Далее", "sw": "Inayofuata", "fa": "بعدی", "ms": "Seterusnya", "ha": "Na gaba", "fil": "Susunod"},
+  "Previous": {"ur": "پچھلا", "id": "Sebelumnya", "bn": "পূর্ববর্তী", "tr": "Önceki", "fr": "Précédent", "it": "Precedente", "es": "Anterior", "ru": "Назад", "sw": "Iliyopita", "fa": "قبلی", "ms": "Sebelumnya", "ha": "Na baya", "fil": "Nakaraan"},
+  "Today": {"ur": "آج", "id": "Hari ini", "bn": "আজ", "tr": "Bugün", "fr": "Aujourd'hui", "it": "Oggi", "es": "Hoy", "ru": "Сегодня", "sw": "Leo", "fa": "امروز", "ms": "Hari ini", "ha": "Yau", "fil": "Ngayon"},
+  "Back to today": {"ur": "آج پر واپس", "id": "Kembali ke hari ini", "bn": "আজকে ফিরুন", "tr": "Bugüne dön", "fr": "Revenir à aujourd'hui", "it": "Torna a oggi", "es": "Volver a hoy", "ru": "Вернуться к сегодня", "sw": "Rudi leo", "fa": "بازگشت به امروز", "ms": "Kembali ke hari ini", "ha": "Koma yau", "fil": "Bumalik sa ngayon"},
+  "All alerts are off": {"ur": "تمام الرٹ بند ہیں", "id": "Semua pengingat mati", "bn": "সব সতর্কতা বন্ধ", "tr": "Tüm uyarılar kapalı", "fr": "Toutes les alertes sont désactivées", "it": "Tutti gli avvisi sono disattivati", "es": "Todos los avisos están desactivados", "ru": "Все уведомления выключены", "sw": "Arifa zote zimezimwa", "fa": "همه هشدارها خاموش است", "ms": "Semua peringatan dimatikan", "ha": "An kashe duk faɗakarwa", "fil": "Naka-off ang lahat ng alerto"},
+  "General alerts": {"ur": "عمومی الرٹ", "id": "Pengingat umum", "bn": "সাধারণ সতর্কতা", "tr": "Genel uyarılar", "fr": "Alertes générales", "it": "Avvisi generali", "es": "Avisos generales", "ru": "Общие уведомления", "sw": "Arifa za jumla", "fa": "هشدارهای عمومی", "ms": "Peringatan umum", "ha": "Faɗakarwa ta gaba ɗaya", "fil": "Pangkalahatang alerto"},
+  "Rising beeps": {"ur": "بڑھتی بیپ", "id": "Bip meningkat", "bn": "ক্রমবর্ধমান বিপ", "tr": "Artan bip", "fr": "Bips croissants", "it": "Bip crescenti", "es": "Pitidos crecientes", "ru": "Нарастающие сигналы", "sw": "Milio inayoongezeka", "fa": "بوق افزایشی", "ms": "Bip meningkat", "ha": "Ƙara mai ƙaruwa", "fil": "Tumataas na beep"},
+  "Haram takbeer": {"ur": "تکبیرِ حرم", "id": "Takbir Masjidil Haram", "bn": "হারামের তাকবির", "tr": "Harem tekbiri", "fr": "Takbir du Haram", "it": "Takbir del Haram", "es": "Takbir del Haram", "ru": "Такбир из Харама", "sw": "Takbiri ya Haram", "fa": "تکبیر حرم", "ms": "Takbir Masjidil Haram", "ha": "Kabbarar Harami", "fil": "Takbir ng Haram"},
+  "Soft chime": {"ur": "نرم گھنٹی", "id": "Nada lembut", "bn": "মৃদু সুর", "tr": "Yumuşak melodi", "fr": "Carillon doux", "it": "Suono dolce", "es": "Tono suave", "ru": "Мягкий сигнал", "sw": "Mlio laini", "fa": "زنگ ملایم", "ms": "Nada lembut", "ha": "Sauti mai laushi", "fil": "Banayad na tunog"},
+  "Sound": {"ur": "آواز", "id": "Suara", "bn": "শব্দ", "tr": "Ses", "fr": "Son", "it": "Suono", "es": "Sonido", "ru": "Звук", "sw": "Sauti", "fa": "صدا", "ms": "Bunyi", "ha": "Sauti", "fil": "Tunog"},
+  "Different sounds": {"ur": "مختلف آوازیں", "id": "Suara berbeda", "bn": "ভিন্ন শব্দ", "tr": "Farklı sesler", "fr": "Sons différents", "it": "Suoni diversi", "es": "Sonidos distintos", "ru": "Разные звуки", "sw": "Sauti tofauti", "fa": "صداهای مختلف", "ms": "Bunyi berbeza", "ha": "Sautuka daban-daban", "fil": "Iba't ibang tunog"},
+  "Same for all prayers": {"ur": "تمام نمازوں کے لیے یکساں", "id": "Sama untuk semua salat", "bn": "সব নামাজের জন্য একই", "tr": "Tüm namazlar için aynı", "fr": "Pareil pour toutes les prières", "it": "Uguale per tutte le preghiere", "es": "Igual para todas las oraciones", "ru": "Одинаково для всех молитв", "sw": "Sawa kwa sala zote", "fa": "یکسان برای همه نمازها", "ms": "Sama untuk semua solat", "ha": "Iri ɗaya ga duk sallah", "fil": "Pareho sa lahat ng dasal"},
+  "Apply to all prayers": {"ur": "سب نمازوں پر لاگو کریں", "id": "Terapkan ke semua salat", "bn": "সব নামাজে প্রয়োগ করুন", "tr": "Tüm namazlara uygula", "fr": "Appliquer à toutes les prières", "it": "Applica a tutte le preghiere", "es": "Aplicar a todas las oraciones", "ru": "Применить ко всем молитвам", "sw": "Tumia kwa sala zote", "fa": "اعمال برای همه نمازها", "ms": "Guna untuk semua solat", "ha": "Yi amfani ga duk sallah", "fil": "Ilapat sa lahat ng dasal"},
+  "Yes": {"ur": "ہاں", "id": "Ya", "bn": "হ্যাঁ", "tr": "Evet", "fr": "Oui", "it": "Sì", "es": "Sí", "ru": "Да", "sw": "Ndiyo", "fa": "بله", "ms": "Ya", "ha": "Eh", "fil": "Oo"},
+  "No": {"ur": "نہیں", "id": "Tidak", "bn": "না", "tr": "Hayır", "fr": "Non", "it": "No", "es": "No", "ru": "Нет", "sw": "Hapana", "fa": "خیر", "ms": "Tidak", "ha": "A'a", "fil": "Hindi"},
+  "Countdown to the next prayer": {"ur": "اگلی نماز تک الٹی گنتی", "id": "Ke salat berikutnya", "bn": "পরের নামাজের কাউন্টডাউন", "tr": "Sonraki namaza geri sayım", "fr": "Avant la prochaine prière", "it": "Alla prossima preghiera", "es": "Hasta la próxima oración", "ru": "До следующей молитвы", "sw": "Hadi sala ijayo", "fa": "شمارش معکوس تا نماز بعدی", "ms": "Ke solat seterusnya", "ha": "Zuwa sallah ta gaba", "fil": "Sa susunod na dasal"},
+  "Calculation method and minutes": {"ur": "حساب کا طریقہ اور منٹ", "id": "Metode perhitungan dan menit", "bn": "হিসাবের পদ্ধতি ও মিনিট", "tr": "Hesaplama yöntemi ve dakikalar", "fr": "Méthode de calcul et minutes", "it": "Metodo di calcolo e minuti", "es": "Método de cálculo y minutos", "ru": "Метод расчёта и минуты", "sw": "Njia ya hesabu na dakika", "fa": "روش محاسبه و دقیقه‌ها", "ms": "Kaedah pengiraan dan minit", "ha": "Hanyar lissafi da mintuna", "fil": "Paraan ng pagkalkula at minuto"},
+  "Duha prayer": {"ur": "نمازِ چاشت", "id": "Salat Duha", "bn": "চাশতের নামাজ", "tr": "Kuşluk namazı", "fr": "Prière du Duha", "it": "Preghiera di Duha", "es": "Oración de Duha", "ru": "Молитва Духа", "sw": "Sala ya Dhuha", "fa": "نماز ضحی", "ms": "Solat Dhuha", "ha": "Sallar Walaha", "fil": "Dasal na Duha"},
+  "Start of the last third": {"ur": "آخری تہائی کا آغاز", "id": "Awal sepertiga terakhir", "bn": "শেষ তৃতীয়াংশের শুরু", "tr": "Son üçte birin başı", "fr": "Début du dernier tiers", "it": "Inizio dell'ultimo terzo", "es": "Inicio del último tercio", "ru": "Начало последней трети", "sw": "Mwanzo wa theluthi ya mwisho", "fa": "آغاز یک‌سوم پایانی", "ms": "Awal sepertiga terakhir", "ha": "Farkon sulusin ƙarshe", "fil": "Simula ng huling ikatlo"},
+  "Surat Al-Kahf (Friday)": {"ur": "سورۃ الکہف (جمعہ)", "id": "Surah Al-Kahfi (Jumat)", "bn": "সূরা কাহফ (শুক্রবার)", "tr": "Kehf Suresi (Cuma)", "fr": "Sourate Al-Kahf (vendredi)", "it": "Sura Al-Kahf (venerdì)", "es": "Sura Al-Kahf (viernes)", "ru": "Сура «Аль-Кахф» (пятница)", "sw": "Surat Al-Kahf (Ijumaa)", "fa": "سوره کهف (جمعه)", "ms": "Surah Al-Kahfi (Jumaat)", "ha": "Suratul Kahf (Juma'a)", "fil": "Surah Al-Kahf (Biyernes)"},
+  "Go early to Friday prayer": {"ur": "جمعہ کے لیے جلدی جائیں", "id": "Datang awal ke salat Jumat", "bn": "জুমার নামাজে আগে যান", "tr": "Cumaya erken gidin", "fr": "Aller tôt à la prière du vendredi", "it": "Vai presto alla preghiera del venerdì", "es": "Ve temprano a la oración del viernes", "ru": "Приходите на пятничную молитву раньше", "sw": "Nenda mapema sala ya Ijumaa", "fa": "زود رفتن به نماز جمعه", "ms": "Pergi awal ke solat Jumaat", "ha": "Je da wuri sallar Juma'a", "fil": "Pumunta nang maaga sa dasal ng Biyernes"},
+  "Link the phone with the car": {"ur": "فون کو گاڑی سے جوڑیں", "id": "Hubungkan ponsel dengan mobil", "bn": "ফোন গাড়ির সাথে যুক্ত করুন", "tr": "Telefonu araca bağla", "fr": "Relier le téléphone à la voiture", "it": "Collega il telefono all'auto", "es": "Vincular el teléfono con el coche", "ru": "Связать телефон с машиной", "sw": "Unganisha simu na gari", "fa": "اتصال گوشی به خودرو", "ms": "Sambungkan telefon dengan kereta", "ha": "Haɗa waya da mota", "fil": "Ikonekta ang telepono sa kotse"},
+  "Riding dua and adhkar when you connect": {"ur": "جڑتے ہی سواری کی دعا اور اذکار", "id": "Doa kendaraan dan zikir saat tersambung", "bn": "যুক্ত হলে দোয়া ও যিকির", "tr": "Bağlanınca binek duası ve zikirler", "fr": "Doua du transport et adhkar à la connexion", "it": "Dua del viaggio e adhkar alla connessione", "es": "Dua y adhkar al conectar", "ru": "Дуа и азкары при подключении", "sw": "Dua ya safari na adhkar ukiunganisha", "fa": "دعای سوار شدن و اذکار هنگام اتصال", "ms": "Doa kenderaan dan zikir apabila disambung", "ha": "Addu'a da azkar idan ka haɗa", "fil": "Dua sa pagsakay at adhkar kapag nakakonekta"},
+  "Open the Shortcuts app": {"ur": "شارٹ کٹس ایپ کھولیں", "id": "Buka aplikasi Pintasan", "bn": "শর্টকাট অ্যাপ খুলুন", "tr": "Kestirmeler uygulamasını aç", "fr": "Ouvrir l'app Raccourcis", "it": "Apri l'app Comandi Rapidi", "es": "Abrir la app Atajos", "ru": "Открыть «Быстрые команды»", "sw": "Fungua programu ya Shortcuts", "fa": "باز کردن برنامه Shortcuts", "ms": "Buka apl Pintasan", "ha": "Buɗe manhajar Shortcuts", "fil": "Buksan ang Shortcuts app"},
+  "Temperature": {"ur": "درجہ حرارت", "id": "Suhu", "bn": "তাপমাত্রা", "tr": "Sıcaklık", "fr": "Température", "it": "Temperatura", "es": "Temperatura", "ru": "Температура", "sw": "Halijoto", "fa": "دما", "ms": "Suhu", "ha": "Yanayin zafi", "fil": "Temperatura"},
+  "hidden": {"ur": "پوشیدہ", "id": "tersembunyi", "bn": "লুকানো", "tr": "gizli", "fr": "masqué", "it": "nascosta", "es": "oculta", "ru": "скрыта", "sw": "imefichwa", "fa": "پنهان", "ms": "tersembunyi", "ha": "a ɓoye", "fil": "nakatago"},
+  "One moment, updating your location...": {"ur": "ایک لمحہ، آپ کا مقام اپ ڈیٹ ہو رہا ہے...", "id": "Sebentar, memperbarui lokasi Anda...", "bn": "একটু অপেক্ষা করুন, অবস্থান আপডেট হচ্ছে...", "tr": "Bir dakika, konumunuz güncelleniyor...", "fr": "Un instant, mise à jour de votre position...", "it": "Un momento, aggiorno la posizione...", "es": "Un momento, actualizando tu ubicación...", "ru": "Минуту, обновляем ваше место...", "sw": "Subiri kidogo, tunasasisha mahali ulipo...", "fa": "یک لحظه، مکان شما به‌روز می‌شود...", "ms": "Sebentar, mengemas kini lokasi anda...", "ha": "Ɗan jira, ana sabunta wurinka...", "fil": "Sandali, ina-update ang lokasyon mo..."},
+  "Pause": {"ur": "وقفہ", "id": "Jeda", "bn": "বিরতি", "tr": "Duraklat", "fr": "Pause", "it": "Pausa", "es": "Pausa", "ru": "Пауза", "sw": "Sitisha", "fa": "مکث", "ms": "Jeda", "ha": "Dakata", "fil": "I-pause"},
+  "Paused": {"ur": "رکا ہوا", "id": "Dijeda", "bn": "বিরতিতে", "tr": "Duraklatıldı", "fr": "En pause", "it": "In pausa", "es": "En pausa", "ru": "На паузе", "sw": "Imesitishwa", "fa": "متوقف", "ms": "Dijeda", "ha": "An dakatar", "fil": "Naka-pause"},
+  "Adhkar · playing": {"ur": "اذکار · چل رہا ہے", "id": "Zikir · diputar", "bn": "যিকির · চলছে", "tr": "Zikir · çalıyor", "fr": "Adhkar · en lecture", "it": "Adhkar · in riproduzione", "es": "Adhkar · sonando", "ru": "Азкары · звучит", "sw": "Adhkar · inacheza", "fa": "اذکار · در حال پخش", "ms": "Zikir · dimainkan", "ha": "Azkar · yana kunne", "fil": "Adhkar · tumutugtog"},
+  "Radio · playing": {"ur": "ریڈیو · چل رہا ہے", "id": "Radio · diputar", "bn": "রেডিও · চলছে", "tr": "Radyo · çalıyor", "fr": "Radio · en lecture", "it": "Radio · in riproduzione", "es": "Radio · sonando", "ru": "Радио · звучит", "sw": "Redio · inacheza", "fa": "رادیو · در حال پخش", "ms": "Radio · dimainkan", "ha": "Rediyo · yana kunne", "fil": "Radyo · tumutugtog"},
+  "Connecting…": {"ur": "رابطہ ہو رہا ہے…", "id": "Menghubungkan…", "bn": "সংযোগ হচ্ছে…", "tr": "Bağlanıyor…", "fr": "Connexion…", "it": "Connessione…", "es": "Conectando…", "ru": "Подключение…", "sw": "Inaunganisha…", "fa": "در حال اتصال…", "ms": "Menyambung…", "ha": "Ana haɗawa…", "fil": "Kumokonekta…"},
+  "Last 5 clips, saved on your phone only": {"ur": "آخری 5 ریکارڈنگز، صرف آپ کے فون میں محفوظ", "id": "5 rekaman terakhir, hanya tersimpan di ponsel Anda", "bn": "শেষ ৫টি রেকর্ডিং, শুধু আপনার ফোনে সংরক্ষিত", "tr": "Son 5 kayıt, yalnızca telefonunuzda", "fr": "Les 5 derniers extraits, enregistrés seulement sur votre téléphone", "it": "Ultime 5 clip, salvate solo sul telefono", "es": "Últimos 5 clips, guardados solo en tu teléfono", "ru": "Последние 5 записей, только на вашем телефоне", "sw": "Rekodi 5 za mwisho, kwenye simu yako tu", "fa": "۵ ضبط آخر، فقط در گوشی شما", "ms": "5 rakaman terakhir, disimpan dalam telefon anda sahaja", "ha": "Rikodi 5 na ƙarshe, a wayarka kawai", "fil": "Huling 5 clip, naka-save lang sa telepono mo"},
+  "No clips. Play the radio, then press Record.": {"ur": "کوئی ریکارڈنگ نہیں۔ ریڈیو چلائیں، پھر ریکارڈ دبائیں۔", "id": "Belum ada rekaman. Putar radio, lalu tekan Rekam.", "bn": "কোনো রেকর্ডিং নেই। রেডিও চালিয়ে রেকর্ড চাপুন।", "tr": "Kayıt yok. Radyoyu açın, sonra Kaydet'e basın.", "fr": "Aucun extrait. Lancez la radio, puis appuyez sur Enregistrer.", "it": "Nessuna clip. Avvia la radio, poi premi Registra.", "es": "No hay clips. Pon la radio y pulsa Grabar.", "ru": "Записей нет. Включите радио и нажмите «Запись».", "sw": "Hakuna rekodi. Washa redio, kisha bonyeza Rekodi.", "fa": "ضبطی نیست. رادیو را پخش کنید و ضبط را بزنید.", "ms": "Tiada rakaman. Mainkan radio, kemudian tekan Rakam.", "ha": "Babu rikodi. Kunna rediyo, sannan danna Yi rikodi.", "fil": "Walang clip. I-play ang radyo, saka pindutin ang I-record."},
+  "Could not play the clip": {"ur": "ریکارڈنگ نہیں چل سکی", "id": "Rekaman tidak dapat diputar", "bn": "রেকর্ডিং চালানো যায়নি", "tr": "Kayıt oynatılamadı", "fr": "Impossible de lire l'extrait", "it": "Impossibile riprodurre la clip", "es": "No se pudo reproducir el clip", "ru": "Не удалось воспроизвести запись", "sw": "Imeshindwa kucheza rekodi", "fa": "پخش ضبط ممکن نشد", "ms": "Rakaman tidak dapat dimainkan", "ha": "Ba a iya kunna rikodin ba", "fil": "Hindi ma-play ang clip"},
+  "Could not share": {"ur": "شیئر نہیں ہو سکا", "id": "Tidak dapat membagikan", "bn": "শেয়ার করা যায়নি", "tr": "Paylaşılamadı", "fr": "Partage impossible", "it": "Impossibile condividere", "es": "No se pudo compartir", "ru": "Не удалось поделиться", "sw": "Imeshindwa kushiriki", "fa": "اشتراک‌گذاری ممکن نشد", "ms": "Tidak dapat dikongsi", "ha": "Ba a iya rabawa ba", "fil": "Hindi maibahagi"},
+  "Saved in My clips": {"ur": "میری ریکارڈنگز میں محفوظ ہو گیا", "id": "Tersimpan di Rekaman saya", "bn": "আমার রেকর্ডিংয়ে সংরক্ষিত", "tr": "Kayıtlarım'a kaydedildi", "fr": "Enregistré dans Mes extraits", "it": "Salvata in Le mie clip", "es": "Guardado en Mis clips", "ru": "Сохранено в «Мои записи»", "sw": "Imehifadhiwa kwenye Rekodi zangu", "fa": "در ضبط‌های من ذخیره شد", "ms": "Disimpan dalam Rakaman saya", "ha": "An ajiye a rikodina", "fil": "Na-save sa Mga clip ko"},
+  "Could not record. Check the internet": {"ur": "ریکارڈ نہیں ہو سکا۔ انٹرنیٹ چیک کریں", "id": "Tidak dapat merekam. Periksa internet", "bn": "রেকর্ড করা যায়নি। ইন্টারনেট দেখুন", "tr": "Kaydedilemedi. İnterneti kontrol edin", "fr": "Enregistrement impossible. Vérifiez internet", "it": "Impossibile registrare. Controlla internet", "es": "No se pudo grabar. Revisa internet", "ru": "Не удалось записать. Проверьте интернет", "sw": "Imeshindwa kurekodi. Angalia intaneti", "fa": "ضبط نشد. اینترنت را بررسی کنید", "ms": "Tidak dapat merakam. Semak internet", "ha": "Ba a iya rikodi ba. Duba intanet", "fil": "Hindi ma-record. Suriin ang internet"},
+  "Recording the radio is in the Aqrab Masjid phone app": {"ur": "ریڈیو ریکارڈنگ اقرب مسجد کی فون ایپ میں ہے", "id": "Rekam radio ada di aplikasi ponsel Aqrab Masjid", "bn": "রেডিও রেকর্ডিং আকরাব মসজিদ ফোন অ্যাপে আছে", "tr": "Radyo kaydı Aqrab Masjid telefon uygulamasındadır", "fr": "L'enregistrement de la radio est dans l'application mobile Aqrab Masjid", "it": "La registrazione della radio è nell'app Aqrab Masjid", "es": "La grabación de la radio está en la app móvil Aqrab Masjid", "ru": "Запись радио есть в приложении Aqrab Masjid", "sw": "Kurekodi redio kuko kwenye programu ya simu ya Aqrab Masjid", "fa": "ضبط رادیو در برنامه گوشی اقرب مسجد است", "ms": "Rakaman radio ada dalam apl telefon Aqrab Masjid", "ha": "Rikodin rediyo yana cikin manhajar waya ta Aqrab Masjid", "fil": "Nasa phone app ng Aqrab Masjid ang pag-record ng radyo"},
+  "Play the radio first, then press Record": {"ur": "پہلے ریڈیو چلائیں، پھر ریکارڈ دبائیں", "id": "Putar radio dulu, lalu tekan Rekam", "bn": "আগে রেডিও চালান, তারপর রেকর্ড চাপুন", "tr": "Önce radyoyu açın, sonra Kaydet'e basın", "fr": "Lancez d'abord la radio, puis appuyez sur Enregistrer", "it": "Prima avvia la radio, poi premi Registra", "es": "Primero pon la radio y luego pulsa Grabar", "ru": "Сначала включите радио, затем нажмите «Запись»", "sw": "Washa redio kwanza, kisha bonyeza Rekodi", "fa": "اول رادیو را پخش کنید، سپس ضبط را بزنید", "ms": "Mainkan radio dahulu, kemudian tekan Rakam", "ha": "Fara kunna rediyo, sannan danna Yi rikodi", "fil": "I-play muna ang radyo, saka pindutin ang I-record"},
+  "Delete this clip?": {"ur": "یہ ریکارڈنگ حذف کریں؟", "id": "Hapus rekaman ini?", "bn": "এই রেকর্ডিং মুছবেন?", "tr": "Bu kayıt silinsin mi?", "fr": "Supprimer cet extrait ?", "it": "Eliminare questa clip?", "es": "¿Eliminar este clip?", "ru": "Удалить эту запись?", "sw": "Futa rekodi hii?", "fa": "این ضبط حذف شود؟", "ms": "Padam rakaman ini?", "ha": "A goge wannan rikodin?", "fil": "Burahin ang clip na ito?"},
+  "{1} min to {2} adhan": {"ur": "اذان {2} میں {1} منٹ باقی", "id": "{1} menit lagi azan {2}", "bn": "{2} আজানের {1} মিনিট বাকি", "tr": "{2} ezanına {1} dk", "fr": "Adhan {2} dans {1} min", "it": "Adhan {2} tra {1} min", "es": "Adhan de {2} en {1} min", "ru": "{1} мин до азана: {2}", "sw": "Dakika {1} hadi adhana ya {2}", "fa": "{1} دقیقه تا اذان {2}", "ms": "{1} minit lagi azan {2}", "ha": "Minti {1} zuwa kiran sallar {2}", "fil": "{1} min bago ang adhan ng {2}"},
+  "Friday prayer in {1} min": {"ur": "نمازِ جمعہ {1} منٹ میں", "id": "Salat Jumat {1} menit lagi", "bn": "জুমার নামাজ {1} মিনিট পরে", "tr": "Cuma namazına {1} dk", "fr": "Prière du vendredi dans {1} min", "it": "Preghiera del venerdì tra {1} min", "es": "Oración del viernes en {1} min", "ru": "Пятничная молитва через {1} мин", "sw": "Sala ya Ijumaa baada ya dakika {1}", "fa": "نماز جمعه تا {1} دقیقه دیگر", "ms": "Solat Jumaat dalam {1} minit", "ha": "Sallar Juma'a nan da minti {1}", "fil": "Dasal ng Biyernes sa loob ng {1} min"},
+  "{1} of 5": {"ur": "5 میں سے {1}", "id": "{1} dari 5", "bn": "5টির মধ্যে {1}", "tr": "5'ten {1}", "fr": "{1} sur 5", "it": "{1} di 5", "es": "{1} de 5", "ru": "{1} из 5", "sw": "{1} kati ya 5", "fa": "{1} از 5", "ms": "{1} daripada 5", "ha": "{1} cikin 5", "fil": "{1} sa 5"},
+  "{1} min before adhan": {"ur": "اذان سے {1} منٹ پہلے", "id": "{1} menit sebelum azan", "bn": "আজানের {1} মিনিট আগে", "tr": "Ezandan {1} dk önce", "fr": "{1} min avant l'adhan", "it": "{1} min prima dell'adhan", "es": "{1} min antes del adhan", "ru": "За {1} мин до азана", "sw": "Dakika {1} kabla ya adhana", "fa": "{1} دقیقه پیش از اذان", "ms": "{1} minit sebelum azan", "ha": "Minti {1} kafin kiran sallah", "fil": "{1} min bago ang adhan"},
+  "{1} min after sunrise": {"ur": "طلوعِ آفتاب کے {1} منٹ بعد", "id": "{1} menit setelah terbit", "bn": "সূর্যোদয়ের {1} মিনিট পরে", "tr": "Güneşten {1} dk sonra", "fr": "{1} min après le lever du soleil", "it": "{1} min dopo l'alba", "es": "{1} min después del amanecer", "ru": "Через {1} мин после восхода", "sw": "Dakika {1} baada ya macheo", "fa": "{1} دقیقه پس از طلوع", "ms": "{1} minit selepas syuruk", "ha": "Minti {1} bayan fitowar rana", "fil": "{1} min pagkasikat ng araw"},
+  "{1} min before Fajr": {"ur": "فجر سے {1} منٹ پہلے", "id": "{1} menit sebelum Subuh", "bn": "ফজরের {1} মিনিট আগে", "tr": "Sabah ezanından {1} dk önce", "fr": "{1} min avant Fajr", "it": "{1} min prima di Fajr", "es": "{1} min antes del Fajr", "ru": "За {1} мин до Фаджра", "sw": "Dakika {1} kabla ya Alfajiri", "fa": "{1} دقیقه پیش از فجر", "ms": "{1} minit sebelum Subuh", "ha": "Minti {1} kafin Asuba", "fil": "{1} min bago ang Fajr"},
+  "{1} min after Fajr": {"ur": "فجر کے {1} منٹ بعد", "id": "{1} menit setelah Subuh", "bn": "ফজরের {1} মিনিট পরে", "tr": "Sabah ezanından {1} dk sonra", "fr": "{1} min après Fajr", "it": "{1} min dopo Fajr", "es": "{1} min después del Fajr", "ru": "Через {1} мин после Фаджра", "sw": "Dakika {1} baada ya Alfajiri", "fa": "{1} دقیقه پس از فجر", "ms": "{1} minit selepas Subuh", "ha": "Minti {1} bayan Asuba", "fil": "{1} min pagkatapos ng Fajr"},
+  "{1} min after Asr": {"ur": "عصر کے {1} منٹ بعد", "id": "{1} menit setelah Ashar", "bn": "আসরের {1} মিনিট পরে", "tr": "İkindiden {1} dk sonra", "fr": "{1} min après Asr", "it": "{1} min dopo Asr", "es": "{1} min después del Asr", "ru": "Через {1} мин после Асра", "sw": "Dakika {1} baada ya Alasiri", "fa": "{1} دقیقه پس از عصر", "ms": "{1} minit selepas Asar", "ha": "Minti {1} bayan La'asar", "fil": "{1} min pagkatapos ng Asr"},
+  "Friday at {1}": {"ur": "جمعہ {1}", "id": "Jumat pukul {1}", "bn": "শুক্রবার {1}", "tr": "Cuma {1}", "fr": "Vendredi à {1}", "it": "Venerdì alle {1}", "es": "Viernes a las {1}", "ru": "Пятница, {1}", "sw": "Ijumaa saa {1}", "fa": "جمعه ساعت {1}", "ms": "Jumaat jam {1}", "ha": "Juma'a karfe {1}", "fil": "Biyernes ng {1}"},
+  "Duha time": {"ur": "نمازِ چاشت", "id": "Salat Duha", "bn": "চাশতের নামাজ", "tr": "Kuşluk namazı", "fr": "Prière du Duha", "it": "Preghiera di Duha", "es": "Oración de Duha", "ru": "Молитва Духа", "sw": "Sala ya Dhuha", "fa": "نماز ضحی", "ms": "Solat Dhuha", "ha": "Sallar Walaha", "fil": "Dasal na Duha"},
+  "Night prayer time": {"ur": "قیام اللیل", "id": "Salat malam", "bn": "রাতের নামাজ", "tr": "Gece namazı", "fr": "Prière de nuit", "it": "Preghiera notturna", "es": "Oración de la noche", "ru": "Ночная молитва", "sw": "Sala ya usiku", "fa": "نماز شب", "ms": "Solat malam", "ha": "Sallar dare", "fil": "Dasal sa gabi"},
+  "Al-Kahf alert time": {"ur": "سورۃ الکہف (جمعہ)", "id": "Surah Al-Kahfi (Jumat)", "bn": "সূরা কাহফ (শুক্রবার)", "tr": "Kehf Suresi (Cuma)", "fr": "Sourate Al-Kahf (vendredi)", "it": "Sura Al-Kahf (venerdì)", "es": "Sura Al-Kahf (viernes)", "ru": "Сура «Аль-Кахф» (пятница)", "sw": "Surat Al-Kahf (Ijumaa)", "fa": "سوره کهف (جمعه)", "ms": "Surah Al-Kahfi (Jumaat)", "ha": "Suratul Kahf (Juma'a)", "fil": "Surah Al-Kahf (Biyernes)"},
+  "Friday alert time": {"ur": "جمعہ کے لیے جلدی جائیں", "id": "Datang awal ke salat Jumat", "bn": "জুমার নামাজে আগে যান", "tr": "Cumaya erken gidin", "fr": "Aller tôt à la prière du vendredi", "it": "Vai presto alla preghiera del venerdì", "es": "Ve temprano a la oración del viernes", "ru": "Приходите на пятничную молитву раньше", "sw": "Nenda mapema sala ya Ijumaa", "fa": "زود رفتن به نماز جمعه", "ms": "Pergi awal ke solat Jumaat", "ha": "Je da wuri sallar Juma'a", "fil": "Pumunta nang maaga sa dasal ng Biyernes"},
+  "Morning adhkar time": {"ur": "صبح کے اذکار", "id": "Zikir pagi", "bn": "সকালের যিকির", "tr": "Sabah zikirleri", "fr": "Adhkar du matin", "it": "Adhkar del mattino", "es": "Adhkar de la mañana", "ru": "Утренние азкары", "sw": "Adhkar za asubuhi", "fa": "اذکار صبح", "ms": "Zikir pagi", "ha": "Azkar na safe", "fil": "Adhkar sa umaga"},
+  "Evening adhkar time": {"ur": "شام کے اذکار", "id": "Zikir petang", "bn": "সন্ধ্যার যিকির", "tr": "Akşam zikirleri", "fr": "Adhkar du soir", "it": "Adhkar della sera", "es": "Adhkar de la tarde", "ru": "Вечерние азкары", "sw": "Adhkar za jioni", "fa": "اذکار شام", "ms": "Zikir petang", "ha": "Azkar na yamma", "fil": "Adhkar sa gabi"}
+  }; for (const k in XN) XT[k] = Object.assign(XN[k], XT[k]); }
 const X = (ar, en) => lang === "ar" ? ar : ((XT[en] || {})[lang] || en);
+// Z("🌅 Morning adhkar"): the same table, keeps an emoji or space before and « : » after. Zv fills in the values.
+const Z = en => { const m = /^([^\p{L}\p{N}{]*)(.*?)([\s:]*)$/su.exec(en); return m[1] + ((XT[m[2]] || {})[lang] || m[2]) + m[3]; };
+const Zv = (en, ...v) => Z(en).replace(/\{(\d)\}/g, (_, i) => v[i - 1]);
 // Inside the iPhone app the alerts are made by the phone itself (they ring with the app closed)
 const IOS_APP = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.alerts);
 // New iPhone app: the radio plays with Apple's own player (the web player can not play some stations there)
@@ -1677,9 +1808,9 @@ function afterMin(){ let m = 7; try { m = parseInt(localStorage.getItem("afterMi
 // Sound per alert. Files are in the iPhone app.
 // Nothing chosen = beeps that go up: 1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama (Duha and night prayer: 1)
 function alSnd(k, p){ try { const v = localStorage.getItem("snd_" + p + "_" + k); return v && v !== "near" && v !== "iqama" ? v : k === "out" ? "none" : "beep"; } catch(_){ return "beep"; } }   // near / iqama: old voice recordings, removed 22 Dec 2026
-const DUA_IN = () => lang === "ar" ? "دعاء دخول المسجد: «اللهم افتح لي أبواب رحمتك»" : "Entering the mosque: «اللهم افتح لي أبواب رحمتك» (O Allah, open for me the doors of Your mercy)";
-const DUA_OUT_T = () => lang === "ar" ? "دعاء الخروج من المسجد" : "Dua when leaving the mosque";
-const DUA_OUT = () => "«اللهم إني أسألك من فضلك»" + (lang === "ar" ? "" : " (O Allah, I ask You of Your bounty)");
+const DUA_IN = () => lang === "ar" ? "دعاء دخول المسجد: «اللهم افتح لي أبواب رحمتك»" : Z("Dua when entering the mosque") + ": «اللهم افتح لي أبواب رحمتك» (" + Z("O Allah, open for me the doors of Your mercy") + ")";
+const DUA_OUT_T = () => lang === "ar" ? "دعاء الخروج من المسجد" : Z("Dua when leaving the mosque");
+const DUA_OUT = () => "«اللهم إني أسألك من فضلك»" + (lang === "ar" ? "" : " (" + Z("O Allah, I ask You of Your bounty") + ")");
 // «After prayer» alert (25 Dec 2026): minutes after the iqama, 15 by default
 const outMin = () => { const m = parseInt(s7Get("outMin") || "15", 10); return m > 0 && m <= 60 ? m : 15; };
 const beepN = k => ({pre:1, adhan:2, after:3, iq:4})[k] || 1;
@@ -1697,13 +1828,13 @@ function qiyamMin(){ try { return +localStorage.getItem("qiyamMin") || 0; } catc
 let toneAu = null, toneBtn = null;
 const TONE_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>';
 const TONE_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-function toneIcon(b, on){ b.innerHTML = on ? TONE_STOP : TONE_PLAY; b.classList.toggle("on", on); b.setAttribute("aria-label", on ? (lang === "ar" ? "إيقاف" : "Stop") : (lang === "ar" ? "استمع" : "Listen")); }
+function toneIcon(b, on){ b.innerHTML = on ? TONE_STOP : TONE_PLAY; b.classList.toggle("on", on); b.setAttribute("aria-label", on ? (lang === "ar" ? "إيقاف" : Z("Stop")) : (lang === "ar" ? "استمع" : Z("Listen"))); }
 function tonePlay(v, btn, k){
   const f = {takbeer:"takbeer_makkah.mp3", chime:"prayer_chime.wav", beep:"tone_beep" + beepN(k) + ".wav"}[v];
   const was = toneBtn === btn && toneAu && !toneAu.paused;
   if (toneAu) { try { toneAu.pause(); } catch(_){} } if (toneBtn) toneIcon(toneBtn, false);
   toneAu = null; toneBtn = null;
-  if (was || !f) { if (!f) toast(lang === "ar" ? "صامت: بدون صوت" : "Silent: no sound"); return; }
+  if (was || !f) { if (!f) toast(lang === "ar" ? "صامت: بدون صوت" : Z("Silent: no sound")); return; }
   try { if (radioOn !== null || radioHold !== null) radioClose(); if ($("dkAudio").getAttribute("src")) dkStop(); if (window.miniQuiet) miniQuiet(); } catch(_){}   // one sound at a time
   toneAu = new Audio("/sounds/" + f); toneBtn = btn; toneIcon(btn, true);
   toneAu.onended = () => { if (toneBtn === btn) toneIcon(btn, false); };
@@ -1741,7 +1872,7 @@ function iosPlan(make, plus){
     for (const k of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
       const t = pt[k]; if (!(t instanceof Date)) continue;
       const jum = fri && k === "dhuhr", nm = jum ? L().jumua : L().names[k];
-      if (cdOn(k)) add(t.getTime() - cdMin(k)*60000, (lang === "ar" ? "⏱ بقي " + cdMin(k) + " دقيقة على أذان " + nm : "⏱ " + cdMin(k) + " min to " + nm + " adhan"), "count");
+      if (cdOn(k)) add(t.getTime() - cdMin(k)*60000, (lang === "ar" ? "⏱ بقي " + cdMin(k) + " دقيقة على أذان " + nm : Zv("{1} min to {2} adhan", cdMin(k), nm)), "count");
       if (alOn("pre", k)) add(t.getTime() - pm*60000, L().nPre(nm, pm), "pre", "pre", k);
       if (alOn("adhan", k)) add(t.getTime(), L().nNow(nm), "adhan", "adhan", k, jum, nm, iftarTxt(k, d));
       if (!jum) {
@@ -1753,15 +1884,15 @@ function iosPlan(make, plus){
     }
     // Duha (sunrise + the user's minutes) and night prayer (last third, or minutes before Fajr)
     const ar = lang === "ar";
-    if (xOn("duha") && pt.sunrise instanceof Date) add(pt.sunrise.getTime() + duhaMin()*60000, ar ? "☀️ دخل وقت صلاة الضحى" : "☀️ Time for the Duha prayer", "duha", "x_duha");
-    if (fri && xOn("kahf")) { const k2 = new Date(d); k2.setHours(kahfH(), 0, 0, 0); add(k2.getTime(), ar ? "📖 سورة الكهف يوم الجمعة" : "📖 Surat Al-Kahf on Friday", "kahf", "x_kahf"); }
-    if (fri && xOn("jumuah") && pt.dhuhr instanceof Date) add(pt.dhuhr.getTime() - jumMin()*60000, ar ? "🕌 صلاة الجمعة بعد " + jumMin() + " دقيقة · بكّر إليها" : "🕌 Friday prayer in " + jumMin() + " min", "jumuah", "x_jumuah");
-    if (xOn("sabah") && pt.fajr instanceof Date) add(pt.fajr.getTime() + sabahMin()*60000, ar ? "🌅 أذكار الصباح" : "🌅 Morning adhkar", "sabah", "x_sabah");
-    if (xOn("masa") && pt.asr instanceof Date) add(pt.asr.getTime() + masaMin()*60000, ar ? "🌇 أذكار المساء" : "🌇 Evening adhkar", "masa", "x_masa");
+    if (xOn("duha") && pt.sunrise instanceof Date) add(pt.sunrise.getTime() + duhaMin()*60000, ar ? "☀️ دخل وقت صلاة الضحى" : Z("☀️ Time for the Duha prayer"), "duha", "x_duha");
+    if (fri && xOn("kahf")) { const k2 = new Date(d); k2.setHours(kahfH(), 0, 0, 0); add(k2.getTime(), ar ? "📖 سورة الكهف يوم الجمعة" : Z("📖 Surat Al-Kahf on Friday"), "kahf", "x_kahf"); }
+    if (fri && xOn("jumuah") && pt.dhuhr instanceof Date) add(pt.dhuhr.getTime() - jumMin()*60000, ar ? "🕌 صلاة الجمعة بعد " + jumMin() + " دقيقة · بكّر إليها" : Zv("Friday prayer in {1} min", jumMin()), "jumuah", "x_jumuah");
+    if (xOn("sabah") && pt.fajr instanceof Date) add(pt.fajr.getTime() + sabahMin()*60000, ar ? "🌅 أذكار الصباح" : Z("🌅 Morning adhkar"), "sabah", "x_sabah");
+    if (xOn("masa") && pt.asr instanceof Date) add(pt.asr.getTime() + masaMin()*60000, ar ? "🌇 أذكار المساء" : Z("🌇 Evening adhkar"), "masa", "x_masa");
     if (xOn("qiyam") && pt.maghrib instanceof Date) {
       const d2 = new Date(d); d2.setDate(d2.getDate() + 1); const f2 = make(d2).fajr;
       if (f2 instanceof Date) { const q = qiyamMin() > 0 ? f2.getTime() - qiyamMin()*60000 : f2.getTime() - (f2 - pt.maghrib) / 3;
-        add(q, ar ? "🌙 قيام الليل" : "🌙 Night prayer (Qiyam)", "qiyam", "x_qiyam"); }
+        add(q, ar ? "🌙 قيام الليل" : Z("🌙 Night prayer (Qiyam)"), "qiyam", "x_qiyam"); }
     }
   }
   items.sort((a, b) => a.t - b.t);
@@ -1808,7 +1939,7 @@ const clk = parts => { while (parts.length > 2 && parts[0] === 0) parts = parts.
   return `<bdi class="clk" dir="ltr">${digits(parts.map((v, i) => i === 0 ? String(v) : pad2(v)).join(":"))}</bdi>`; };
 // Times are shown in the time zone of the chosen city (a city chosen by hand may be in another zone)
 const viewTZ = () => { try { const m = JSON.parse(localStorage.getItem("manualLoc") || "null"); return m && m.tz || undefined; } catch(_) { return undefined; } };
-const fmt = d => d.toLocaleTimeString(L().locale,{hour:"numeric",minute:"2-digit",timeZone: viewTZ()});
+const fmt = d => { const s = d.toLocaleTimeString(L().locale,{hour:"numeric",minute:"2-digit",timeZone: viewTZ()}); return RTL(lang) ? s : "\u2066" + s + "\u2069"; };   // kept in order: 5:38 AM
 let me = null, mosques = [], statusKey = "locating", ptArgs = null, ptCountryM = "MuslimWorldLeague";
 
 // ---------- Prayer times ----------
@@ -2093,29 +2224,29 @@ function prayerTimes(lat, lng, labelKey){
       if (left <= W) { $("heroLbl").className = "lbl soon2"; ring(hms(left), L().toAdhan, left/W, false); }
     }
     { // New prayer card: time on the left, countdown box under it
-      const tt = nowMode ? curIq : t, ft = fmt(tt), m = ft.match(/^(.*?)\s*([^\d\s:٠-٩.]+)$/);
+      const tt = nowMode ? curIq : t, ft = fmt(tt).replace(/[\u2066\u2069]/g, ""), m = ft.match(/^(.*?)\s*([^\d\s:٠-٩.]+)$/);
       $("pTime").innerHTML = m ? m[1] + "<small>" + m[2] + "</small>" : ft;
       const box = $("cdBox"); box.className = "cd3"; $("heroLbl").className = "tag3";
       if (nowMode) $("heroLbl").textContent = isJ(cur) ? L().nowT : L().iqAt("").trim();  // «الإقامة» so the big time is clearly the iqama time
       if (nowMode) {
         const ls = curIq - n;
-        if (ls > 0) { box.classList.add("red"); $("cdT").textContent = isJ(cur) ? L().jumuaNow : (lang === "ar" ? "تقام الصلاة بعد" : "Iqama in"); $("cdV").innerHTML = isJ(cur) ? "" : hms(ls); }
+        if (ls > 0) { box.classList.add("red"); $("cdT").textContent = isJ(cur) ? L().jumuaNow : (lang === "ar" ? "تقام الصلاة بعد" : Z("Iqama in")); $("cdV").innerHTML = isJ(cur) ? "" : hms(ls); }
         else { box.classList.add("red"); $("cdT").textContent = L().startedLbl; $("cdV").textContent = ""; }
       } else { $("cdT").textContent = lang === "ar" ? "متبقي على الأذان" : L().adhanH + " · " + L().toAdhan; $("cdV").innerHTML = hms(t - n); }
     }
     fitName();
     $("ayah").textContent = AYAH[hl] || "";
     const ml = manualLoc(), cn = ml ? ml.name : cityName(lat, lng, labelKey), cfail = labelKey === "byLoc" && !cn && cityFail[cityKey(lat, lng)];
-    const ak2 = lang === "ar", chg = `<a href="#" onclick="openCity();return false" class="chg">${ak2 ? "✏️ غيّر" : "✏️ Change"}</a>`;
+    const ak2 = lang === "ar", chg = `<a href="#" onclick="openCity();return false" class="chg">${ak2 ? "✏️ غيّر" : Z("✏️ Change")}</a>`;
     // Day shown in the table (arrows): today, or a day before/after
     const vn = new Date(n); if (ptOff) { vn.setDate(vn.getDate() + ptOff); vn.setHours(12, 0, 0, 0); }
     const vd = ptOff ? make(vn) : today, vFri = vn.getDay() === 5;
     const vName = k => (vFri && k === "dhuhr") ? L().jumua : L().names[k], vJ = k => vFri && k === "dhuhr";
     let hj2 = ""; try { hj2 = new Intl.DateTimeFormat((lang==="en"?"en-US":L().locale.replace("-u-nu-latn",""))+"-u-ca-islamic-umalqura"+(lang==="ar"?"-nu-latn":""),{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(ptOff ? vn : hijriDay(n)); } catch(_){}
     const gr2 = vn.toLocaleDateString(lang==="ar" ? "ar-SA-u-ca-gregory-nu-latn" : lang==="en" ? "en-GB" : L().locale.split("-u-")[0] + "-u-ca-gregory-nu-latn", {day:"numeric",month:"long",year:"numeric", timeZone: viewTZ()});
-    const dates = `<div class="tdate">${hj2}<br>${gr2}</div><a class="calOpen" href="/hijri/">📅 ${ak2 ? "افتح التقويم" : "Open the calendar"}</a>`;
+    const dates = `<div class="tdate">${hj2}<br>${gr2}</div><a class="calOpen" href="/hijri/">📅 ${ak2 ? "افتح التقويم" : Z("Open the calendar")}</a>`;
     drawCal();
-    $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : "Change city"}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + dayNavHtml(vn) + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
+    $("times").innerHTML = (cn ? `<div class="city"><a href="#" onclick="openCity();return false" class="cityPill" aria-label="${ak2 ? "غيّر المدينة" : Z("Change city")}">${PIN_SVG}<span>${cn}</span><span class="cityEd">${PEN_SVG}</span></a></div>` : cfail ? `<div class="city">${L().cityUnk} · ${chg}</div>` : `<div class="city">${chg}</div>`) + locLine() + dayNavHtml(vn) + `<div class="r h"><span>${L().prayerH}</span><span>${L().adhanH}</span><span>${L().iqamaH}</span></div>` +
       ORDER.map(k => `<div class="r ${k===hl && !ptOff ? 'on':''}"><span>${vName(k)}${Math.abs(ptOff) <= 7 && wAt(vd[k]) ? " <small class=\"wT\">" + THERMO + "<bdi>" + wAt(vd[k]) + "</bdi></small>" : ""}</span><span>${fmt(vd[k])}</span><span>${vJ(k) ? L().khutba : fmt(plus(vd[k], k))}</span></div>` +
         // One row after Fajr: sunrise under adhan, Duha (sunrise + 15 min, tap to change) under iqama
         (k === "fajr" && vd.sunrise && duhaShown() ? `<div class="r" onclick="duhaPick()" style="cursor:pointer"><span>${nameOf("sunrise")} / ${ak2 ? "الضحى" : X("الضحى", "Duha")}</span><span>${fmt(vd.sunrise)}</span><span>${fmt(new Date(+vd.sunrise + duhaMin() * 60000))}</span></div>` : "")).join("");
@@ -2148,9 +2279,9 @@ $("iqSet").addEventListener("click", openIq);
 // ---------- Change the city by hand ----------
 function openCity(){
   const a = lang === "ar";
-  $("cityH").textContent = a ? "غيّر المدينة" : "Change city";
-  $("cityWarn").textContent = a ? "⚠️ المواقيت ستُحسب للمدينة التي تختارها، لا لموقعك الحالي." : "⚠️ Times will be for the city you choose, not where you are now.";
-  $("cityQ").placeholder = a ? "🔍 اكتب اسم المدينة" : "🔍 Type a city name";
+  $("cityH").textContent = a ? "غيّر المدينة" : Z("Change city");
+  $("cityWarn").textContent = a ? "⚠️ المواقيت ستُحسب للمدينة التي تختارها، لا لموقعك الحالي." : Z("⚠️ Times will be for the city you choose, not where you are now.");
+  $("cityQ").placeholder = a ? "🔍 اكتب اسم المدينة" : Z("🔍 Type a city name");
   $("cityQ").value = ""; $("cityRes").innerHTML = "";
   $("cityModal").hidden = false; setTimeout(() => $("cityQ").focus(), 50);
 }
@@ -2226,31 +2357,31 @@ function psetTexts(){
   $("lookT").textContent = noEmo(L().lookL || T.en.lookL);
   for (const [k, n, i] of [["auto", "lookAuto", "look"], ["day", "lookDay", "sun"], ["night", "lookNight", "moon"]])
     $("lookSeg").querySelector(`[data-look=${k}]`).innerHTML = S7I(i) + "<span>" + esc(noEmo(L()[n] || T.en[n])) + "</span>";
-  $("fontT").textContent = a ? "الخط" : "Font";
-  $("fontSeg").querySelector("[data-font=clear]").innerHTML = "<span>" + (a ? "واضح" : "Clear") + "</span>";
-  $("fontSeg").querySelector("[data-font=kufi]").innerHTML = "<span>" + (a ? "كوفي" : "Kufi") + "</span>";
+  $("fontT").textContent = a ? "الخط" : Z("Font");
+  $("fontSeg").querySelector("[data-font=clear]").innerHTML = "<span>" + (a ? "واضح" : Z("Clear")) + "</span>";
+  $("fontSeg").querySelector("[data-font=kufi]").innerHTML = "<span>" + (a ? "كوفي" : Z("Kufi")) + "</span>";
   $("psTemp").querySelector("[data-w=off]").textContent = X("مخفية", "hidden"); tempMark();
-  $("psXT").textContent = a ? "تنبيهات أخرى" : "Other alerts";
-  $("psCalcT").textContent = a ? "طريقة الحساب" : "Calculation method";
+  $("psXT").textContent = a ? "تنبيهات أخرى" : Z("Other alerts");
+  $("psCalcT").textContent = a ? "طريقة الحساب" : Z("Calculation method");
   $("mobasherT").textContent = {ar:"القرآن مباشر", ur:"قرآن مباشر", fa:"قرآن مباشر", bn:"কুরআন মুবাশির", ru:"Коран Мубашир"}[lang] || "Quran Mobasher";
-  $("hisnT").textContent = a ? "حصن المسلم" : "Hisn al-Muslim";
-  $("timesSecT").textContent = a ? "أوقات الصلاة" : "Prayer times";
-  $("conSecT").textContent = a ? "تواصل معنا" : "Contact us";
-  $("radT").textContent = a ? "الإذاعات" : "Radio";
-  $("calSecT").textContent = a ? "التقويم" : "Calendar";
-  $("calToolsT").textContent = a ? "أدوات التقويم" : "Calendar tools";
+  $("hisnT").textContent = a ? "حصن المسلم" : Z("Hisn al-Muslim");
+  $("timesSecT").textContent = a ? "أوقات الصلاة" : Z("Prayer times");
+  $("conSecT").textContent = a ? "تواصل معنا" : Z("Contact us");
+  $("radT").textContent = a ? "الإذاعات" : Z("Radio");
+  $("calSecT").textContent = a ? "التقويم" : Z("Calendar");
+  $("calToolsT").textContent = a ? "أدوات التقويم" : Z("Calendar tools");
   $("setT").textContent = X("الإعدادات", "Settings");
   $("dkSecT").textContent = X("الأذكار", "Adhkar");
   $("quranSecT").textContent = X("القرآن الكريم", "Holy Quran");
-  $("dkMorT").textContent = a ? "أذكار الصباح" : "Morning";
-  $("dkEveT").textContent = a ? "أذكار المساء" : "Evening";
-  $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : "After prayer";
-  $("dkRideT").textContent = a ? "دعاء الركوب" : "Riding dua";
-  $("dkSlpT").textContent = a ? "أذكار النوم" : "Sleep adhkar";
-  $("baqSecT").textContent = a ? "الباقيات الصالحات" : "Al-Baqiyat As-Salihat";
-  if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : "Show Sunrise / Duha in the prayer table"; }
+  $("dkMorT").textContent = a ? "أذكار الصباح" : Z("Morning");
+  $("dkEveT").textContent = a ? "أذكار المساء" : Z("Evening");
+  $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : Z("After prayer");
+  $("dkRideT").textContent = a ? "دعاء الركوب" : Z("Riding dua");
+  $("dkSlpT").textContent = a ? "أذكار النوم" : Z("Sleep adhkar");
+  $("baqSecT").textContent = a ? "الباقيات الصالحات" : Z("Al-Baqiyat As-Salihat");
+  if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : Z("Show Sunrise / Duha in the prayer table"); }
   $("shareT").textContent = a ? "مشاركة" : X("مشاركة", "Share");
-  $("psetWarn").textContent = a ? "تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : "Note: default times follow the calculation method of your country and location. The app takes no responsibility.";
+  $("psetWarn").textContent = a ? "تنبيه: تُحسب المواقيت الافتراضية وفق طريقة الحساب الخاصة بالبلد والموقع، ولا تقع على التطبيق أي مسؤولية." : Z("Note: default times follow the calculation method of your country and location. The app takes no responsibility.");
 }
 // «تنبيهات الصلاة» button in the prayer times: open that section
 function subTog(id){ const o = $(id); o.hidden = !o.hidden; const p = o.closest(".fold"); if (p) accFit();
@@ -2260,7 +2391,7 @@ $("psetBtn").addEventListener("click", () => subTog("alSec"));
 if (location.hash === "#qr") setTimeout(() => { const q = $("qrModal"); if (q) q.hidden = false; }, 300);
 function calcTexts(){
   try { psetTexts(); } catch(_){}
-  $("calcSetT").textContent = ar() ? "طريقة الحساب وتعديل الدقائق" : "Calculation method and minutes";
+  $("calcSetT").textContent = X("طريقة الحساب وتعديل الدقائق", "Calculation method and minutes");
 }
 function openCalc(){
   const uc = userCalc(), adj = uc.adj || {}, mn = k => (L().methods || T.en.methods)[k] || T.en.methods[k] || k;
@@ -2429,13 +2560,13 @@ function bearing(a, b, c, d){ const t = x => x*Math.PI/180, dl = t(d-b);
   return (Math.atan2(Math.sin(dl)*Math.cos(t(c)), Math.cos(t(a))*Math.sin(t(c)) - Math.sin(t(a))*Math.cos(t(c))*Math.cos(dl))*180/Math.PI + 360) % 360; }
 function nearShow(list, lat, lng, hd){
   const a = lang === "ar";
-  if (!list.length) { $("nearSt").textContent = a ? "ما لقينا مساجد قريبة." : "No mosques found nearby."; $("nearList").innerHTML = ""; return; }
+  if (!list.length) { $("nearSt").textContent = a ? "ما لقينا مساجد قريبة." : Z("No mosques found nearby."); $("nearList").innerHTML = ""; return; }
   // No drive mode: sorted by distance, the user picks the mosque and the way to go
   list = list.slice().sort((x, y) => x.d - y.d);
-  $("nearSt").textContent = a ? "مرتّبة حسب المسافة" : "Sorted by distance";
+  $("nearSt").textContent = a ? "مرتّبة حسب المسافة" : Z("Sorted by distance");
   $("nearList").innerHTML = list.map(m => {
     const parts = [];
-    if (m.d < NEAR_KM) parts.push(a ? "✅ أنت قريب من المسجد" : "✅ You are near the mosque");
+    if (m.d < NEAR_KM) parts.push(a ? "✅ أنت قريب من المسجد" : Z("✅ You are near the mosque"));
     else parts.push(distTxt(m.d));
     if (isJamiName(m)) parts.push("🕌 " + L().jamiTag);
     return `<div class="card"><div class="info"><h3>${esc(nm(m))}</h3><div class="d">${parts.join(" · ")}</div></div>
@@ -2445,14 +2576,14 @@ function nearShow(list, lat, lng, hd){
 function nearOpen(e){
   e.preventDefault();
   const a = lang === "ar";
-  $("nearH").textContent = a ? "🕌 أقرب المساجد والجوامع" : "🕌 Nearest mosques";
-  $("nearClose").textContent = a ? "إغلاق" : "Close";
-  $("nearGm").textContent = a ? "🔎 ابحث في خرائط Google" : "🔎 Search in Google Maps";
+  $("nearH").textContent = a ? "🕌 أقرب المساجد والجوامع" : Z("🕌 Nearest mosques");
+  $("nearClose").textContent = a ? "إغلاق" : Z("Close");
+  $("nearGm").textContent = a ? "🔎 ابحث في خرائط Google" : Z("🔎 Search in Google Maps");
   $("nearGm").href = $("goNearest").href;
   $("nearList").innerHTML = "";
-  cd30($("nearSt"), a ? "جاري البحث عن المساجد القريبة..." : "Finding nearby mosques...");
+  cd30($("nearSt"), a ? "جاري البحث عن المساجد القريبة..." : Z("Finding nearby mosques..."));
   $("nearModal").hidden = false;
-  const err = () => { if (!$("nearList").innerHTML) $("nearSt").textContent = a ? "ما قدرنا نجيب المساجد الحين." : "Could not load mosques now."; };
+  const err = () => { if (!$("nearList").innerHTML) $("nearSt").textContent = a ? "ما قدرنا نجيب المساجد الحين." : Z("Could not load mosques now."); };
   const run = (lat, lng, hd) => { nearDriving = hd != null; return nearFetch(lat, lng).then(l => nearShow(l, lat, lng, hd)).catch(err); };
   const ml = manualLoc();
   nearLocOk = !!(ml || !navigator.geolocation);
@@ -2550,12 +2681,12 @@ function drawCal(force){
   $("cGrid").innerHTML = h;
   $("cPrev").innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   $("cNext").innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  $("cPrev").setAttribute("aria-label", a ? "الشهر السابق" : "Previous month"); $("cNext").setAttribute("aria-label", a ? "الشهر التالي" : "Next month");
-  $("cLeg").textContent = calMainH() ? (a ? "الرقم الكبير هجري، والصغير ميلادي" : "Big number: Hijri · small: Gregorian") : (a ? "الرقم الكبير ميلادي، والصغير هجري" : "Big number: Gregorian · small: Hijri");
-  $("cSw").textContent = calMainH() ? (a ? "اجعل الميلادي هو الكبير" : "Show Gregorian big") : (a ? "اجعل الهجري هو الكبير" : "Show Hijri big");
-  const key2 = [["eid", "rgba(201,162,39,.55)", a ? "عيد" : "Eid"], ["ram", "rgba(46,204,138,.45)", a ? "رمضان" : "Ramadan"], ["day", "transparent;box-shadow:inset 0 0 0 2px #C9A227", a ? "يوم فاضل" : "Special day"], ["white", "transparent;box-shadow:inset 0 0 0 2px #9FB8C8", a ? "الأيام البيض" : "White days"], ["mt", "#C9A227;border-radius:50%;width:7px;height:7px", a ? "الاثنين والخميس" : "Mon & Thu"]];
+  $("cPrev").setAttribute("aria-label", a ? "الشهر السابق" : Z("Previous month")); $("cNext").setAttribute("aria-label", a ? "الشهر التالي" : Z("Next month"));
+  $("cLeg").textContent = calMainH() ? (a ? "الرقم الكبير هجري، والصغير ميلادي" : Z("Big number: Hijri · small: Gregorian")) : (a ? "الرقم الكبير ميلادي، والصغير هجري" : Z("Big number: Gregorian · small: Hijri"));
+  $("cSw").textContent = calMainH() ? (a ? "اجعل الميلادي هو الكبير" : Z("Show Gregorian big")) : (a ? "اجعل الهجري هو الكبير" : Z("Show Hijri big"));
+  const key2 = [["eid", "rgba(201,162,39,.55)", a ? "عيد" : Z("Eid")], ["ram", "rgba(46,204,138,.45)", a ? "رمضان" : Z("Ramadan")], ["day", "transparent;box-shadow:inset 0 0 0 2px #C9A227", a ? "يوم فاضل" : Z("Special day")], ["white", "transparent;box-shadow:inset 0 0 0 2px #9FB8C8", a ? "الأيام البيض" : Z("White days")], ["mt", "#C9A227;border-radius:50%;width:7px;height:7px", a ? "الاثنين والخميس" : Z("Mon & Thu")]];
   $("cKeys").innerHTML = key2.map(k => `<span><u style="background:${k[1]}"></u>${k[2]}</span>`).join("");
-  if (!calSel) $("cInfo").textContent = a ? "اضغط على أي يوم لمعرفة فضله" : "Tap a day to see what is special about it";
+  if (!calSel) $("cInfo").textContent = a ? "اضغط على أي يوم لمعرفة فضله" : Z("Tap a day to see what is special about it");
 }
 // Tap a day: both dates and what is special about it
 $("cGrid").addEventListener("click", e => {
@@ -2586,13 +2717,13 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) setT
 function manualLoc(){ try { return JSON.parse(localStorage.getItem("manualLoc") || "null"); } catch(_) { return null; } }
 function locLine(){
   const ml = manualLoc(), ak = lang === "ar";
-  if (ml) return `<div class="manw">⚠️ ${ak ? "مدينة مختارة يدويًا" : "City chosen by hand"}: <b>${esc(ml.name)}</b><br><a href="#" onclick="openCity();return false">${ak ? "غيّر" : "Change"}</a> · <a href="#" onclick="clearCity();return false">${ak ? "📍 ارجع لموقعي الحالي" : "📍 Back to my location"}</a></div>`;
+  if (ml) return `<div class="manw">⚠️ ${ak ? "مدينة مختارة يدويًا" : Z("City chosen by hand")}: <b>${esc(ml.name)}</b><br><a href="#" onclick="openCity();return false">${ak ? "غيّر" : Z("Change")}</a> · <a href="#" onclick="clearCity();return false">${ak ? "📍 ارجع لموقعي الحالي" : Z("📍 Back to my location")}</a></div>`;
   if (!locAt) return "";
   const d = new Date(locAt), ar = lang === "ar";
   const tm = d.toLocaleTimeString(ar ? "ar-SA-u-nu-latn" : "en-US", {hour:"numeric", minute:"2-digit"});
   const today = new Date().toDateString() === d.toDateString();
-  const dt = today ? (ar ? "اليوم" : "today") : d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-US", {day:"numeric", month:"short"});
-  return `<div style="text-align:center;font-size:13px;opacity:.8;margin:-2px 0 8px">${ar ? "🕒 آخر تحديث للموقع: " : "🕒 Location updated: "}${dt} ${tm} · <a href="#" onclick="locate();return false" style="color:inherit;font-weight:800">${ar ? "حدّث" : "Update"}</a></div>`;
+  const dt = today ? (ar ? "اليوم" : Z("today")) : d.toLocaleDateString(ar ? "ar-SA-u-ca-gregory-nu-latn" : "en-US", {day:"numeric", month:"short"});
+  return `<div style="text-align:center;font-size:13px;opacity:.8;margin:-2px 0 8px">${ar ? "🕒 آخر تحديث للموقع: " : Z("🕒 Location updated: ")}${dt} ${tm} · <a href="#" onclick="locate();return false" style="color:inherit;font-weight:800">${ar ? "حدّث" : Z("Update")}</a></div>`;
 }
 function locate(){
   const ml = manualLoc();
@@ -2816,8 +2947,8 @@ const s7Set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localS
 const s7Get = k => { try { return localStorage.getItem(k); } catch(_){ return null; } };
 const s7Jum = (p, d) => p === "dhuhr" && d.getDay() === 5;
 const s7Name = (p, d) => s7Jum(p, d) ? L().jumua : L().names[p];
-const s7Kinds = () => { const ar = lang === "ar"; return [["pre", ar ? "قبل الأذان" : "Before adhan"],
-  ["adhan", ar ? "عند الأذان" : "At adhan"], ["after", ar ? "بعد الأذان" : "After adhan"], ["iq", ar ? "عند الإقامة" : "At iqama"], ["out", ar ? "بعد الصلاة" : "After prayer"], ["count", ar ? "العد التنازلي" : "Countdown"]]; };
+const s7Kinds = () => { const ar = lang === "ar"; return [["pre", ar ? "قبل الأذان" : Z("Before adhan")],
+  ["adhan", ar ? "عند الأذان" : Z("At adhan")], ["after", ar ? "بعد الأذان" : Z("After adhan")], ["iq", ar ? "عند الإقامة" : Z("At iqama")], ["out", ar ? "بعد الصلاة" : Z("After prayer")], ["count", ar ? "العد التنازلي" : Z("Countdown")]]; };
 // Clock time of one alert (null when it does not apply: no iqama alerts on Friday noon)
 function s7At(k, p, t, d){
   if (!(t instanceof Date)) return null;
@@ -2851,8 +2982,8 @@ function s7Live(){
     for (const p of S7K) for (const [k, lb] of kinds) { if ((k === "count" && !IOS_APP) || !s7On(k, p)) continue;
       const t = s7At(k, p, q[p], d); if (t && t > n && (!best || t < best.t)) best = {t, x: lb + " · " + s7Name(p, d)}; } }
   const a = lang === "ar", on = $("s7Hero").classList.contains("on");
-  const m = !on ? (a ? "متوقفة. شغّلها لتختار تنبيهات كل صلاة" : "Off. Turn on to choose alerts for each prayer")
-    : best ? (a ? "التالي: " : "Next: ") + best.x + " \u2068" + fmt(best.t).replace(/\s/g, "\u00a0") + "\u2069" : (a ? "كل التنبيهات مغلقة" : "All alerts are off");
+  const m = !on ? (a ? "متوقفة. شغّلها لتختار تنبيهات كل صلاة" : Z("Off. Turn on to choose alerts for each prayer"))
+    : best ? (a ? "التالي: " : Z("Next: ")) + best.x + " \u2068" + fmt(best.t).replace(/\s/g, "\u00a0") + "\u2069" : (a ? "كل التنبيهات مغلقة" : Z("All alerts are off"));
   if ($("s7Next").textContent !== m) $("s7Next").textContent = m;
 }
 setInterval(s7Live, 30000);
@@ -2867,15 +2998,15 @@ function alRows(anim){
     s.setAttribute("aria-label", name); s.onchange = () => { save(s.value); iosReplan(); s7Live(); }; return s; };
   const sw = (on, name, save) => { const c = el("input", "s7sw"); c.type = "checkbox"; c.setAttribute("role", "switch"); c.checked = on; c.setAttribute("aria-label", name);
     c.onchange = () => { save(c.checked); iosReplan(); s7Live(); }; return c; };
-  const minW = v => v + (ar ? " دقيقة" : " min");
+  const minW = v => v + (ar ? " دقيقة" : " " + L().minW);
   // Prayers on the path
   const tabs = $("s7Tabs"), Y = [22, 7, 0, 7, 22];
   if (!tabs.children.length) S7K.forEach((q, i) => { const b = el("button", "s7tab"); b.type = "button"; b.dataset.p = q; b.style.setProperty("--y", Y[i] + "px"); b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "alRows");
     b.innerHTML = "<i>" + S7I(q) + "</i><b></b><small></small>"; b.onclick = () => { s7P = q; s7Und = null; alRows(true); }; tabs.append(b); });
   for (const b of tabs.children) { b.setAttribute("aria-selected", b.dataset.p === p ? "true" : "false"); b.querySelector("b").textContent = s7Name(b.dataset.p, now); }
   // Day line of the chosen prayer
-  const SN = [["beep", ar ? "صفارة تصاعدية" : "Rising beeps"], ["takbeer", ar ? "تكبير الحرم" : "Haram takbeer"], ["chime", ar ? "نغمة هادئة" : "Soft chime"],
-    ["none", ar ? "صامت" : "Silent"]];
+  const SN = [["beep", ar ? "صفارة تصاعدية" : Z("Rising beeps")], ["takbeer", ar ? "تكبير الحرم" : Z("Haram takbeer")], ["chime", ar ? "نغمة هادئة" : Z("Soft chime")],
+    ["none", ar ? "صامت" : Z("Silent")]];
   if (toneAu) { try { toneAu.pause(); } catch(_){} toneAu = toneBtn = null; }
   // General alerts: one switch, time and sound for the 5 prayers together
   const DOT = {count:"count", pre:"before", adhan:"adhan", after:"after", iq:"iqama", out:"out"};
@@ -2883,47 +3014,47 @@ function alRows(anim){
     const done = () => { s7Und = null; iosReplan(); alRows(); };
     for (const [k, label] of s7Kinds()) { if (k === "count") continue;
       const nOn = S7K.filter(q => alOn(k, q)).length, r = el("div", "s7d" + (nOn ? " on" : "") + (k === "adhan" ? " ad" : "")), dot = el("span", "dot"); dot.innerHTML = S7I(DOT[k]);
-      const tx = el("span", "s7tx"), b = el("b"), ln = el("span", "s7gl"); b.append(el("span", "", label)); if (nOn && nOn < 5) b.append(el("span", "t", nOn + (ar ? " من 5" : " of 5")));
+      const tx = el("span", "s7tx"), b = el("b"), ln = el("span", "s7gl"); b.append(el("span", "", label)); if (nOn && nOn < 5) b.append(el("span", "t", (ar ? nOn + " من 5" : Zv("{1} of 5", nOn))));
       if (k === "pre" || k === "after") { const pre = k === "pre";
         const vals = pre ? [5,10,15,20] : [3,5,7,10,12,15,20], key = pre ? "preMin" : "afterMin", ms = pick("", vals, pre ? preMin() : afterMin(), minL, v => s7Set(key, v), label); ln.append(ms); }
       if (k === "out") ln.append(pick("", [10,15,20,25,30,45,60], outMin(), minL, v => s7Set("outMin", v), label));
-      const snd = S7K.map(q => alSnd(k, q)), same = snd.every(v => v === snd[0]), s = el("select"); s.setAttribute("aria-label", (ar ? "نغمة " : "Sound: ") + label);
-      if (!same) { const o = el("option", "", ar ? "نغمات مختلفة" : "Different sounds"); o.value = ""; o.disabled = o.selected = true; s.append(o); }
+      const snd = S7K.map(q => alSnd(k, q)), same = snd.every(v => v === snd[0]), s = el("select"); s.setAttribute("aria-label", (ar ? "نغمة " : Z("Sound: ")) + label);
+      if (!same) { const o = el("option", "", ar ? "نغمات مختلفة" : Z("Different sounds")); o.value = ""; o.disabled = o.selected = true; s.append(o); }
       for (const [v, n] of SN) { const o = el("option", "", n); o.value = v; o.selected = same && v === snd[0]; s.append(o); }
       s.onchange = () => { for (const q of S7K) s7Set("snd_" + q + "_" + k, s.value); done(); };
       const pl = el("button", "alP"); pl.type = "button"; toneIcon(pl, false); pl.onclick = () => tonePlay(s.value || snd[0], pl, k);
       ln.append(s); tx.append(b, ln);
-      r.append(dot, tx, pl, sw(nOn === 5, label + (ar ? "، كل الصلوات" : ", all prayers"), v => { for (const q of S7K) s7Set("al_" + q + "_" + k, v ? "1" : "0"); done(); }));
+      r.append(dot, tx, pl, sw(nOn === 5, label + (ar ? "، كل الصلوات" : ", " + X("", "For all prayers")), v => { for (const q of S7K) s7Set("al_" + q + "_" + k, v ? "1" : "0"); done(); }));
       g.append(r); } };
   // «Same for all prayers?» Yes / No. Yes copies the chosen prayer's settings to the other 4.
   const yn = (key, copy, lbl) => { const r = el("div", "s7r s7w"), tx = el("span", "s7tx"), sg = el("div", "s7seg"), cur = s7Get(key) || "1"; r.style.cursor = "default";
-    tx.append(el("b", "", lbl || (ar ? "طبّقه على كل الصلوات" : "Same for all prayers"))); sg.setAttribute("role", "radiogroup");
-    for (const [v, n] of [["1", ar ? "نعم" : "Yes"], ["0", ar ? "لا" : "No"]]) { const b = el("button", v === cur ? "on" : "", n); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", v === cur ? "true" : "false");
+    tx.append(el("b", "", lbl || (ar ? "طبّقه على كل الصلوات" : Z("Same for all prayers")))); sg.setAttribute("role", "radiogroup");
+    for (const [v, n] of [["1", ar ? "نعم" : Z("Yes")], ["0", ar ? "لا" : Z("No")]]) { const b = el("button", v === cur ? "on" : "", n); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", v === cur ? "true" : "false");
       b.onclick = () => { if (v === cur) return; s7Set(key, v); if (v === "1") for (const q of S7K) if (q !== p) copy(q); iosReplan(); alRows(); }; sg.append(b); }
     sg.style.flex = "0 0 150px"; r.append(tx, sg); return r; };
   const cdAll = (s7Get("cdAll") || "1") === "1", alAll = (s7Get("alAll") || "1") === "1";
   // 1) Countdown to the next prayer (60 min by default)
   const cb = $("alCd"); cb.innerHTML = "";
   const cdRow = (qs, icon, name) => { const nOn = qs.filter(cdOn).length, r = el("div", "s7d" + (nOn ? " on" : "")), dot = el("span", "dot"), tx = el("span", "s7tx"), b = el("b");
-    dot.innerHTML = S7I(icon); b.append(el("span", "", name)); if (qs.length > 1 && nOn && nOn < 5) b.append(el("span", "t", nOn + (ar ? " من 5" : " of 5")));
-    tx.append(b, pick("", [5,10,15,20,30,45,60,90,120,180], cdMin(qs.length > 1 ? p : qs[0]), v => (ar ? "يبدأ قبل الأذان بـ " : "Starts ") + minW(v) + (ar ? "" : " before adhan"), v => { for (const q of qs) s7Set("cdm_" + q, v); }, name));
+    dot.innerHTML = S7I(icon); b.append(el("span", "", name)); if (qs.length > 1 && nOn && nOn < 5) b.append(el("span", "t", (ar ? nOn + " من 5" : Zv("{1} of 5", nOn))));
+    tx.append(b, pick("", [5,10,15,20,30,45,60,90,120,180], cdMin(qs.length > 1 ? p : qs[0]), v => ar ? "يبدأ قبل الأذان بـ " + minW(v) : Zv("{1} min before adhan", v), v => { for (const q of qs) s7Set("cdm_" + q, v); }, name));
     r.append(dot, tx, sw(nOn === qs.length, name, v => { for (const q of qs) s7Set("cd_" + q, v ? "1" : "0"); alRows(); })); cb.append(r); };
-  if (cdAll) cdRow(S7K, "count", ar ? "العد التنازلي للصلاة القادمة" : "Countdown to the next prayer");
+  if (cdAll) cdRow(S7K, "count", ar ? "العد التنازلي للصلاة القادمة" : Z("Countdown to the next prayer"));
   cb.append(yn("cdAll", q => { s7Set("cd_" + q, cdOn(p) ? "1" : "0"); s7Set("cdm_" + q, cdMin(p)); }));
   if (!cdAll) for (const q of S7K) cdRow([q], q, s7Name(q, now));
   // 2) Alerts: same for all prayers, or open the 5 prayers one by one
   if (alAll) gen(); else $("alGen").innerHTML = "";
-  $("alGen").append(yn("alAll", q => { for (const k of ["pre", "adhan", "after", "iq", "out"]) { s7Set("al_" + q + "_" + k, alOn(k, p) ? "1" : "0"); s7Set("snd_" + q + "_" + k, alSnd(k, p)); } }, ar ? "طبّقها على الجميع" : "Apply to all prayers"));
+  $("alGen").append(yn("alAll", q => { for (const k of ["pre", "adhan", "after", "iq", "out"]) { s7Set("al_" + q + "_" + k, alOn(k, p) ? "1" : "0"); s7Set("snd_" + q + "_" + k, alSnd(k, p)); } }, ar ? "طبّقها على الجميع" : Z("Apply to all prayers")));
   $("alEach").hidden = alAll;
   box.innerHTML = "";
-  const hd = el("div", "s7dh"); hd.append(el("b", "", (ar ? "تنبيهات " : "") + s7Name(p, now) + (ar ? "" : " alerts"))); box.append(hd);
+  const hd = el("div", "s7dh"); hd.append(el("b", "", ar ? "تنبيهات " + s7Name(p, now) : lang === "en" ? s7Name(p, now) + " alerts" : X("", "Prayer alerts") + ": " + s7Name(p, now))); box.append(hd);
   for (const [k, label] of s7Kinds()) { if (k === "count") continue;
     const on = s7On(k, p), r = el("div", "s7d" + (on ? " on" : "") + (k === "adhan" ? " ad" : "")); r.dataset.k = k;
     const dot = el("span", "dot"); dot.innerHTML = S7I(DOT[k]);
     const tx = el("span", "s7tx"), b = el("b"), t = el("span", "t"); b.append(el("span", "", label), t); tx.append(b);
     const c = sw(on, label, v => { s7Set(k === "count" ? "cd_" + p : "al_" + p + "_" + k, v ? "1" : "0"); r.classList.toggle("on", v); gen(); });
-    if (k === "count") { tx.append(pick("", [5,10,15,20,30,45,60,90,120,180], cdMin(p), v => (ar ? "يبدأ قبل " : "Starts ") + minW(v) + (ar ? "" : " before"), v => s7Set("cdm_" + p, v), label)); r.append(dot, tx, c); }
-    else { const s = el("select"); s.setAttribute("aria-label", (ar ? "نغمة " : "Sound: ") + label);
+    if (k === "count") { tx.append(pick("", [5,10,15,20,30,45,60,90,120,180], cdMin(p), v => ar ? "يبدأ قبل " + minW(v) : Zv("{1} min before adhan", v), v => s7Set("cdm_" + p, v), label)); r.append(dot, tx, c); }
+    else { const s = el("select"); s.setAttribute("aria-label", (ar ? "نغمة " : Z("Sound: ")) + label);
       for (const [v, n] of SN) { const o = el("option", "", n); o.value = v; o.selected = v === alSnd(k, p); s.append(o); }
       s.onchange = () => { s7Set("snd_" + p + "_" + k, s.value); iosReplan(); gen(); };
       const pl = el("button", "alP"); pl.type = "button"; toneIcon(pl, false); pl.onclick = () => tonePlay(s.value, pl, k);
@@ -2935,13 +3066,13 @@ function alRows(anim){
   const xb = $("alExtra"); xb.innerHTML = "";
   const xRow = (icon, name, key, sel) => { const r = el("div", "s7r"), i = el("span", "s7i"), tx = el("span", "s7tx"); r.style.cursor = "default"; i.innerHTML = S7I(icon); sel.className = "s7q"; tx.append(el("b", "", name), sel);
     r.append(i, tx, sw(xOn(key), name, v => s7Set("x_" + key, v ? "1" : "0"))); xb.append(r); };
-  xRow("duha", ar ? "صلاة الضحى" : "Duha prayer", "duha", pick("", [15,20,25,30,45,60,90,120,180], duhaMin(), v => ar ? "بعد الشروق بـ " + minW(v) : v + " min after sunrise", v => s7Set("duhaMin", v), ar ? "وقت الضحى" : "Duha time"));
-  xRow("qiyam", ar ? "قيام الليل" : "Night prayer", "qiyam", pick("", [0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : "Start of the last third") : ar ? "قبل الفجر بـ " + minW(v) : v + " min before Fajr", v => s7Set("qiyamMin", v), ar ? "وقت القيام" : "Night prayer time"));
+  xRow("duha", ar ? "صلاة الضحى" : Z("Duha prayer"), "duha", pick("", [15,20,25,30,45,60,90,120,180], duhaMin(), v => ar ? "بعد الشروق بـ " + minW(v) : Zv("{1} min after sunrise", v), v => s7Set("duhaMin", v), ar ? "وقت الضحى" : Z("Duha time")));
+  xRow("qiyam", ar ? "قيام الليل" : Z("Night prayer"), "qiyam", pick("", [0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : Z("Start of the last third")) : ar ? "قبل الفجر بـ " + minW(v) : Zv("{1} min before Fajr", v), v => s7Set("qiyamMin", v), ar ? "وقت القيام" : Z("Night prayer time")));
   const hr = h => ar ? (h > 12 ? h - 12 : h) + (h < 12 ? " ص" : " م") : (h > 12 ? h - 12 : h) + (h < 12 ? " AM" : " PM");
-  xRow("book", ar ? "سورة الكهف (الجمعة)" : "Surat Al-Kahf (Friday)", "kahf", pick("", [6,7,8,9,10,11,13,16], kahfH(), v => ar ? "الجمعة الساعة " + hr(v) : "Friday at " + hr(v), v => s7Set("kahfH", v), ar ? "وقت تنبيه الكهف" : "Al-Kahf alert time"));
-  xRow("adhan", ar ? "التبكير لصلاة الجمعة" : "Go early to Friday prayer", "jumuah", pick("", [30,45,60,90,120,180], jumMin(), v => ar ? "قبل الأذان بـ " + minW(v) : v + " min before adhan", v => s7Set("jumMin", v), ar ? "وقت تنبيه الجمعة" : "Friday alert time"));
-  xRow("fajr", ar ? "أذكار الصباح" : "Morning adhkar", "sabah", pick("", [15,30,45,60,90,120], sabahMin(), v => ar ? "بعد أذان الفجر بـ " + minW(v) : v + " min after Fajr", v => s7Set("sabahMin", v), ar ? "وقت أذكار الصباح" : "Morning adhkar time"));
-  xRow("asr", ar ? "أذكار المساء" : "Evening adhkar", "masa", pick("", [15,30,45,60,90], masaMin(), v => ar ? "بعد أذان العصر بـ " + minW(v) : v + " min after Asr", v => s7Set("masaMin", v), ar ? "وقت أذكار المساء" : "Evening adhkar time"));
+  xRow("book", ar ? "سورة الكهف (الجمعة)" : Z("Surat Al-Kahf (Friday)"), "kahf", pick("", [6,7,8,9,10,11,13,16], kahfH(), v => ar ? "الجمعة الساعة " + hr(v) : Zv("Friday at {1}", hr(v)), v => s7Set("kahfH", v), ar ? "وقت تنبيه الكهف" : Z("Al-Kahf alert time")));
+  xRow("adhan", ar ? "التبكير لصلاة الجمعة" : Z("Go early to Friday prayer"), "jumuah", pick("", [30,45,60,90,120,180], jumMin(), v => ar ? "قبل الأذان بـ " + minW(v) : Zv("{1} min before adhan", v), v => s7Set("jumMin", v), ar ? "وقت تنبيه الجمعة" : Z("Friday alert time")));
+  xRow("fajr", ar ? "أذكار الصباح" : Z("Morning adhkar"), "sabah", pick("", [15,30,45,60,90,120], sabahMin(), v => ar ? "بعد أذان الفجر بـ " + minW(v) : Zv("{1} min after Fajr", v), v => s7Set("sabahMin", v), ar ? "وقت أذكار الصباح" : Z("Morning adhkar time")));
+  xRow("asr", ar ? "أذكار المساء" : Z("Evening adhkar"), "masa", pick("", [15,30,45,60,90], masaMin(), v => ar ? "بعد أذان العصر بـ " + minW(v) : Zv("{1} min after Asr", v), v => s7Set("masaMin", v), ar ? "وقت أذكار المساء" : Z("Evening adhkar time")));
   s7Live();
 }
 alRows();
@@ -2959,9 +3090,9 @@ const track = (name, p) => { try { if (window.gtag) gtag("event", name, p || {})
 // ---------- iPhone app: link with the car (Apple «Shortcuts» automation) ----------
 function carIosTexts(){
   const a = lang === "ar";
-  $("carIosT").textContent = a ? "ربط الجوال بالسيارة" : "Link the phone with the car";
-  $("carIosS").textContent = a ? "دعاء الركوب والأذكار عند الاتصال" : "Riding dua and adhkar when you connect";
-  $("carIosH").textContent = a ? "ربط الجوال بالسيارة" : "Link the phone with the car";
+  $("carIosT").textContent = a ? "ربط الجوال بالسيارة" : Z("Link the phone with the car");
+  $("carIosS").textContent = a ? "دعاء الركوب والأذكار عند الاتصال" : Z("Riding dua and adhkar when you connect");
+  $("carIosH").textContent = a ? "ربط الجوال بالسيارة" : Z("Link the phone with the car");
   $("carIosP").textContent = a ? "آيفون لا يسمح للتطبيق أن يعرف وحده متى اتصل الجوال بالسيارة. اعملها مرة واحدة من تطبيق «الاختصارات» في جوالك، وبعدها يشتغل دعاء الركوب ثم أذكار الصباح أو المساء تلقائياً عند الاتصال بالسيارة."
     : "iPhone does not let an app know by itself when the phone joins the car. Set it up once in the «Shortcuts» app, then the riding dua and the morning or evening adhkar play by themselves when you connect.";
   const steps = a ? ["افتح تطبيق «الاختصارات» (Shortcuts).", "اضغط «الأتمتة» في الأسفل، ثم زر (+).",
@@ -2971,7 +3102,7 @@ function carIosTexts(){
       "Choose «Is Connected», then «Run Immediately».", "Tap «New Blank Shortcut» → «Add Action», and search «Aqrab Masjid».", "Choose «Riding dua», then tap «Done»."];
   $("carIosL").innerHTML = steps.map(t => "<li>" + esc(t) + "</li>").join("");
   $("carIosN").textContent = a ? "💡 تقدر تجربه الآن: قل «يا سيري، دعاء الركوب في أقرب مسجد»." : "💡 Try it now: say «Hey Siri, riding dua in Aqrab Masjid».";
-  $("carIosGo").textContent = a ? "فتح تطبيق الاختصارات" : "Open the Shortcuts app";
+  $("carIosGo").textContent = a ? "فتح تطبيق الاختصارات" : Z("Open the Shortcuts app");
 }
 if ($("carIosBtn")) {
   if (IOS_APP) $("carIosBtn").hidden = false;
@@ -4013,7 +4144,11 @@ document.addEventListener("click", e => {
 <button type="button" id="toTop" aria-label="Back to top">↑</button>
 <script>
 (function(){ const b = document.getElementById("toTop");
-  addEventListener("scroll", () => b.classList.toggle("on", scrollY > innerHeight), {passive: true});
+  // 29 Dec 2026: only while going back up, then it goes away, so it does not cover arrows and texts
+  let last = scrollY, off = 0;
+  addEventListener("scroll", () => { const y = scrollY, up = y < last - 2, down = y > last + 2; last = y;
+    if (y <= innerHeight || down) { b.classList.remove("on"); return; }
+    if (up) { b.classList.add("on"); clearTimeout(off); off = setTimeout(() => b.classList.remove("on"), 2500); } }, {passive: true});
   b.addEventListener("click", () => scrollTo({top: 0, behavior: "smooth"})); })();
 </script>
 <script>

@@ -75,7 +75,10 @@ enum CarMosques {
         let fromRepo = await repo
         var out: [Mosque] = []
         // The same mosque from two maps can be ~80 m apart: keep the first one that has a real name
-        for m in (apple + fromRepo).sorted(by: { named($0) && !named($1) }) where !out.contains(where: {
+        // (and, in the Arabic app, an Arabic name before an English one)
+        let ar = !(UserDefaults.standard.string(forKey: "lang") ?? Locale.preferredLanguages.first ?? "ar").hasPrefix("en")   // same rule as the car screen
+        func rank(_ m: Mosque) -> Int { !named(m) ? 2 : ar && !hasArabic(m.name) ? 1 : 0 }
+        for m in (0...2).flatMap({ r in (apple + fromRepo).filter { rank($0) == r } }) where !out.contains(where: {
             MosqueRepo.distanceKm($0.lat, $0.lng, m.lat, m.lng) < 0.08
         }) { out.append(m) }
         let list = pick(lat: lat, lng: lng, heading: heading, out)
@@ -105,6 +108,8 @@ enum CarMosques {
     }
 
     /// false for «مسجد», "Masjid Mosque"…: a kind of place, not a name.
+    static func hasArabic(_ t: String) -> Bool { t.unicodeScalars.contains { (0x600...0x6FF).contains($0.value) } }
+
     static func named(_ m: Mosque) -> Bool {
         let kinds: Set<String> = ["مسجد", "المسجد", "جامع", "الجامع", "مصلى", "المصلى", "masjid", "mosque", "jami", "jame", "musalla", "al", "the"]
         return !m.name.lowercased().split(whereSeparator: { !$0.isLetter }).allSatisfy { kinds.contains(String($0)) }
@@ -116,7 +121,7 @@ enum CarMosques {
     /// «مسجد – شارع …» for a mosque with no name (same as Android Auto); nil = it has a name, or no street is known.
     @MainActor
     static func nameByStreet(_ m: Mosque, arabic: Bool) async -> String? {
-        guard !named(m) else { return nil }
+        guard !named(m) || (arabic && !hasArabic(m.name)) else { return nil }
         let key = "\(arabic):\(m.lat),\(m.lng)"
         // Apple's search answers in the phone's language: use its street only when that is the app's language
         let given = clean(m.street).flatMap { t in t.unicodeScalars.contains { (0x600...0x6FF).contains($0.value) } == arabic ? t : nil }
