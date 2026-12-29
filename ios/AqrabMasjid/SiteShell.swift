@@ -51,9 +51,9 @@ struct SiteShell: View {
                 .ignoresSafeArea(.container, edges: vSize == .compact ? .all : [])
             if model.failed {
                 VStack(spacing: 18) {
-                    Text("لا يوجد اتصال بالإنترنت").font(.title2.bold())
-                    Text("تأكد من الإنترنت ثم حاول مرة أخرى").font(.body)
-                    Button("حاول مرة أخرى") { model.reload() }
+                    Text(Say.t("offline")).font(.title2.bold())
+                    Text(Say.t("check")).font(.body)
+                    Button(Say.t("retry")) { model.reload() }
                         .font(.title3.bold())
                         .padding(.horizontal, 30).padding(.vertical, 12)
                         .background(Color(red: 0.97, green: 0.84, blue: 0.38))
@@ -76,7 +76,7 @@ struct SiteShell: View {
             }
         }
         .alert(goMsg ?? "", isPresented: Binding(get: { goMsg != nil }, set: { if !$0 { goMsg = nil } })) {
-            Button("حسناً", role: .cancel) {}
+            Button(Say.t("ok"), role: .cancel) {}
         }
         // Widget buttons: aqrabmasjid://go?mode=car | walk | list | radio | qibla
         .onOpenURL { url in
@@ -91,7 +91,7 @@ struct SiteShell: View {
             }
             // All widget buttons (أقرب مسجد, car, walk) search Google Maps around the phone:
             // our free mosque list misses mosques (e.g. the one in front of a user's house)
-            going = "جاري البحث عن أقرب مسجد..."
+            going = Say.t("searching")
             Task {
                 let msg = await NearestGo.go(walk: false)
                 going = nil
@@ -396,8 +396,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
         let a = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
         a.addTextField { $0.text = defaultText }
-        a.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in completionHandler(nil) })
-        a.addAction(UIAlertAction(title: "تم", style: .default) { [weak a] _ in completionHandler(a?.textFields?.first?.text ?? "") })
+        a.addAction(UIAlertAction(title: Say.t("cancel"), style: .cancel) { _ in completionHandler(nil) })
+        a.addAction(UIAlertAction(title: Say.t("done"), style: .default) { [weak a] _ in completionHandler(a?.textFields?.first?.text ?? "") })
         if let top = topController() { top.present(a, animated: true) } else { completionHandler(nil) }
     }
     private func topController() -> UIViewController? {
@@ -407,8 +407,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     }
     private func present(_ msg: String, cancel: Bool, _ done: @escaping (Bool) -> Void) {
         let a = UIAlertController(title: nil, message: msg, preferredStyle: .alert)
-        if cancel { a.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in done(false) }) }
-        a.addAction(UIAlertAction(title: "تم", style: .default) { _ in done(true) })
+        if cancel { a.addAction(UIAlertAction(title: Say.t("cancel"), style: .cancel) { _ in done(false) }) }
+        a.addAction(UIAlertAction(title: Say.t("done"), style: .default) { _ in done(true) })
         if let top = topController() { top.present(a, animated: true) } else { done(false) }
     }
 }
@@ -532,8 +532,8 @@ final class WirdBridge: NSObject, WKScriptMessageHandler {
         let t = (UserDefaults.standard.string(forKey: "wird_t") ?? "20:00").split(separator: ":").compactMap { Int($0) }
         guard UserDefaults.standard.bool(forKey: "wird_on"), t.count == 2 else { return }
         let c = UNMutableNotificationContent()
-        c.title = "📖 وردك اليومي من القرآن"
-        c.body = "«اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه» رواه مسلم"
+        c.title = Say.t("wirdT")
+        c.body = Say.t("wirdB")
         c.sound = .default
         c.threadIdentifier = "prayer"   // one group with the prayer alerts
         var d = DateComponents(); d.hour = t[0]; d.minute = t[1]
