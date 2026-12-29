@@ -73,6 +73,10 @@ prayer adhan 0 1200 ASR; ok "own adhan plays" "$(voice)" 1; ok "alert only vibra
 adb shell cmd statusbar expand-notifications; sleep 2; shot adhan; adb shell cmd statusbar collapse; sleep 25; ok "still playing after 30 s" "$(voice)" 1
 adb shell am broadcast -n $P/.AlarmReceiver -a com.aqrabmasjid.app.ALERT_CLOSE; sleep 3; ok "close stops it" "$(voice)" 0
 prayer adhan 0 1200 FAJR; ok "Fajr: no own adhan" "$(voice)" 0; ok "Fajr: beeps" "$(chan 301)" "channel=prayer_beep2_v2"
-prayer pre 600 1800 ASR; ok "short sound plays before adhan" "$(voice)" 1; sleep 8; ok "ends by itself" "$(voice)" 0
+# A real alarm (Android lets only real alarms start a sound while the app is closed): Friday 18 Dec, Riyadh adhan 11:50, alert 10 minutes before
+adb shell appops set $P SCHEDULE_EXACT_ALARM allow; adb shell date 121811382026.00
+adb shell am start -n $P/.MainActivity; sleep 15; adb shell input keyevent HOME; sleep 20
+V=0; for i in $(seq 1 120); do [ "$(voice)" = 1 ] && { V=1; break; }; sleep 1; done; adb shell date
+ok "real alarm: short sound plays before adhan" "$V" 1; ok "countdown alert only vibrates" "$(chan 300)" "channel=prayer_adhan_v5"; sleep 9; ok "ends by itself" "$(voice)" 0
 adb logcat -d -b crash | tee crash.txt | head -60; grep -q "$P" crash.txt && BAD=1
 echo "RESULT bad=$BAD"; exit $BAD
