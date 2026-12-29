@@ -3,12 +3,19 @@ on:
   push:
     branches: [tmp-car-shots]
 permissions: {contents: write}
-concurrency: {group: car-shots, cancel-in-progress: true}
+concurrency: {group: car-shots-${{ github.sha }}, cancel-in-progress: true}
 jobs:
   shots:
     runs-on: macos-15-intel
     timeout-minutes: 50
-    env: {APP_LANG: ar, APP_LOCALE: ar_SA}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: tall-ar, lang: ar, loc: "ar_SA@numbers=latn", w: 1200, h: 1600}
+          - {n: wide-ar, lang: ar, loc: "ar_SA@numbers=latn", w: 1920, h: 1200}
+          - {n: tall-en, lang: en, loc: "en_SA", w: 1200, h: 1600}
+    env: {APP_LANG: "${{ matrix.lang }}", APP_LOCALE: "${{ matrix.loc }}"}
     steps:
       - uses: actions/checkout@v4
       - run: sudo systemsetup -settimezone Asia/Riyadh || true; brew install xcodegen
@@ -43,41 +50,16 @@ jobs:
             return n
           end tell
           A
-          cat > fields.scpt <<'A'
-          on run
-            tell application "System Events" to tell process "Simulator"
-              set out to {}
-              repeat with w in windows
-                if name of w does not contain "iPhone" then
-                  set end of out to (name of w) & " / " & (entire contents of w as list)'s length
-                  repeat with e in (entire contents of w)
-                    set end of out to (class of e as text) & "=" & (value of e as text)
-                  end repeat
-                end if
-              end repeat
-              return out
-            end tell
-          end run
-          A
-          sed -i '' "s/ & \" \/ \" & (entire contents of w as list)'s length//" fields.scpt
           osascript menu.scpt > out/dialog.txt 2>&1; sleep 5; screencapture -x out/desk1.png
-          osascript fields.scpt >> out/dialog.txt 2>&1
           osascript >> out/dialog.txt 2>&1 <<'A'
-          tell application "System Events" to tell process "Simulator"
-            set vals to {"1200", "720", "3"}
-            repeat with w in windows
-              set k to 0
-              repeat with e in (entire contents of w)
-                if class of e is text field and k < 3 then
-                  set k to k + 1
-                  set focused of e to true
-                  set value of e to item k of vals
-                  key code 48
-                end if
-              end repeat
-              if k > 0 then return "fields " & k
-            end repeat
-            return "no fields"
+          tell application "System Events"
+            keystroke "a" using command down
+            keystroke "${{ matrix.w }}"
+            key code 48
+            delay 1
+            keystroke "a" using command down
+            keystroke "${{ matrix.h }}"
+            delay 1
           end tell
           A
           screencapture -x out/desk2.png
@@ -103,6 +85,6 @@ jobs:
       - name: Save on a branch
         if: always()
         run: |
-          cd out && git init -q && git checkout -q -b tmp-car-shots-out && git add -A
+          cd out && git init -q && git checkout -q -b tmp-car-shots-out-${{ matrix.n }} && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "car pictures"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-car-shots-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-car-shots-out-${{ matrix.n }}

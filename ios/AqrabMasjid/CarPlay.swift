@@ -83,7 +83,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         self.bar = bar
         controller.setRootTemplate(bar, animated: false, completion: nil)
         if #available(iOS 17.0, *) {   // TEMP pictures: radio, adhkar, mosques, 30 s each
-            for (n, t) in [radio, adhkar, mosque, radio].enumerated() {
+            for (n, t) in [radio, adhkar, mosque].enumerated() {
                 DispatchQueue.main.asyncAfter(deadline: .now() + Double(n) * 30) { [weak bar] in
                     print("CARTAB \(n)"); bar?.select(t) }
             }
