@@ -10,6 +10,8 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import org.json.JSONObject
 
@@ -49,12 +51,36 @@ class QuranMic(private val act: Activity, private val web: WebView) {
         } catch (_: Exception) {}
     }
 
+    /** «سمّع لي» without internet: the page itself uses the microphone (see [chrome]). Older app versions do not have this. */
+    @JavascriptInterface
+    fun web(): Boolean = true
+
+    /** One sound at a time: the radio and a recitation stop before the page listens. */
+    @JavascriptInterface
+    fun hush() { act.runOnUiThread { try { if (RadioService.current != null) RadioService.stop(act); ReciteService.stop() } catch (_: Exception) {} } }
+
     @JavascriptInterface
     fun stop() { act.runOnUiThread { end() } }
+
+    private var page: PermissionRequest? = null   // the mushaf page waits for the microphone
+
+    /** Gives the microphone (only) to our own mushaf page. */
+    val chrome = object : WebChromeClient() {
+        override fun onPermissionRequest(r: PermissionRequest) {
+            act.runOnUiThread {
+                if (!Offline.own(r.origin) || PermissionRequest.RESOURCE_AUDIO_CAPTURE !in r.resources) { r.deny(); return@runOnUiThread }
+                if (act.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) give(r)
+                else { page = r; asking = true; act.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ) }
+            }
+        }
+        override fun onPermissionRequestCanceled(r: PermissionRequest) { if (page === r) page = null }
+    }
+    private fun give(r: PermissionRequest) = r.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
 
     /** Answer of the permission window (from QuranActivity). */
     fun onPermission(granted: Boolean) {
         asking = false
+        page?.let { page = null; if (granted) give(it) else it.deny(); return }
         if (!on) return
         if (granted) begin() else { on = false; state("denied") }
     }

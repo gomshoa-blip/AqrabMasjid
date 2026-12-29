@@ -1,4 +1,4 @@
-const C = "masjid-v184";
+const C = "masjid-v185";
 // Inside the iPhone/Android app: always take the newest page from the internet (saved copy only with no internet)
 const APP = /AqrabMasjid|; wv\)/.test(self.navigator.userAgent);
 const KEEP = ["quran-offline", "quran-tajweed"];   // the mushaf saved from «التحميلات»: never deleted on update
@@ -27,7 +27,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  if (u.pathname.startsWith("/quran/tafsir/")) return;   // big books: the Quran page saves them itself
+  if (/^\/quran\/(tafsir|listen)\//.test(u.pathname)) return;   // big books and «سمّع لي» files: the Quran page saves them itself
   const nav = e.request.mode === "navigate";
   // A page is saved once, without its ?lat=…&lang=… part (so /qibla/?lat=… finds the saved /qibla/)
   const key = nav ? u.origin + u.pathname : e.request;

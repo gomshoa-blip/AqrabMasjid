@@ -19,7 +19,7 @@ jobs:
 
       # The tafsir books (60 MB) stay on the site only; the page downloads them when asked
       - name: Leave the tafsir books out of the app
-        run: rm -rf site/quran/tafsir
+        run: rm -rf site/quran/tafsir site/quran/listen
 
       - name: Install XcodeGen
         run: brew install xcodegen

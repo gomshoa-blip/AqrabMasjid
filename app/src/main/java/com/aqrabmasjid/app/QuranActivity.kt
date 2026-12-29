@@ -48,6 +48,7 @@ class QuranActivity : Activity() {
         // «صحّح تلاوتي» (trial): speech to text for the mushaf page
         mic = QuranMic(this, web)
         web.addJavascriptInterface(mic, "AqrabMic")
+        web.webChromeClient = mic.chrome
         // Tafsir text (the phone gets it, no browser limits) and sharing an ayah
         web.addJavascriptInterface(QuranNet(this, web), "AqrabNet")
         // Mushaf pages saved on the phone (read without internet)
