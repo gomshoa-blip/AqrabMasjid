@@ -32,7 +32,13 @@ enum Alerts {
 
     private static func plan(nearest: Mosque?) async {
         let center = UNUserNotificationCenter.current()
-        center.removeAllPendingNotificationRequests()
+        // An alert due in the next 6 seconds stays: the new plan starts after it
+        let edge = Date().addingTimeInterval(6)
+        let old = await center.pendingNotificationRequests().filter { r in
+            guard let at = (r.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() else { return true }
+            return at > edge
+        }
+        center.removePendingNotificationRequests(withIdentifiers: old.map(\.identifier))
         // Old prayer alerts already shown: clear them, so they do not pile up (iPhone and watch)
         center.removeAllDeliveredNotifications()
         await WirdBridge.add()   // keep the daily Quran wird reminder
@@ -141,8 +147,8 @@ enum Alerts {
             let at = last.addingTimeInterval(-24 * 3600)
             if at > now.addingTimeInterval(3600) {
                 let c = UNMutableNotificationContent()
-                c.title = lang == "en" ? "Keep prayer alerts on" : "حتى لا تتوقف تنبيهات الصلاة"
-                c.body = lang == "en" ? "Open the app once to renew the alerts." : "افتح التطبيق مرة واحدة لتجديد التنبيهات."
+                c.title = Say.t("renewT")
+                c.body = Say.t("renewB")
                 c.sound = .default
                 c.threadIdentifier = "prayer"
                 let comps = when(at)
@@ -157,9 +163,8 @@ enum Alerts {
             let day5 = Calendar.current.date(byAdding: .day, value: 5, to: Date(timeIntervalSince1970: lastOpen))!
             if let at = Calendar.current.date(bySettingHour: 20, minute: 0, second: 0, of: day5), at > now.addingTimeInterval(3600) {
                 let c = UNMutableNotificationContent()
-                c.title = lang == "en" ? "We miss you 🤍" : "اشتقنا لك 🤍"
-                c.body = lang == "en" ? "Open Aqrab Masjid to see today's prayer times and the nearest mosque."
-                                      : "افتح أقرب مسجد لترى مواقيت اليوم وأقرب مسجد لك."
+                c.title = Say.t("missT")
+                c.body = Say.t("missB")
                 c.sound = .default
                 c.threadIdentifier = "prayer"
                 let comps = when(at)

@@ -51,9 +51,9 @@ struct SiteShell: View {
                 .ignoresSafeArea(.container, edges: vSize == .compact ? .all : [])
             if model.failed {
                 VStack(spacing: 18) {
-                    Text("لا يوجد اتصال بالإنترنت").font(.title2.bold())
-                    Text("تأكد من الإنترنت ثم حاول مرة أخرى").font(.body)
-                    Button("حاول مرة أخرى") { model.reload() }
+                    Text(Say.t("offline")).font(.title2.bold())
+                    Text(Say.t("check")).font(.body)
+                    Button(Say.t("retry")) { model.reload() }
                         .font(.title3.bold())
                         .padding(.horizontal, 30).padding(.vertical, 12)
                         .background(Color(red: 0.97, green: 0.84, blue: 0.38))
@@ -76,7 +76,7 @@ struct SiteShell: View {
             }
         }
         .alert(goMsg ?? "", isPresented: Binding(get: { goMsg != nil }, set: { if !$0 { goMsg = nil } })) {
-            Button("حسناً", role: .cancel) {}
+            Button(Say.t("ok"), role: .cancel) {}
         }
         // Widget buttons: aqrabmasjid://go?mode=car | walk | list | radio | qibla
         .onOpenURL { url in
@@ -91,7 +91,7 @@ struct SiteShell: View {
             }
             // All widget buttons (أقرب مسجد, car, walk) search Google Maps around the phone:
             // our free mosque list misses mosques (e.g. the one in front of a user's house)
-            going = "جاري البحث عن أقرب مسجد..."
+            going = Say.t("searching")
             Task {
                 let msg = await NearestGo.go(walk: false)
                 going = nil
@@ -113,7 +113,10 @@ struct SiteShell: View {
         // Apple's rating window: main screen only, and not while the phone is moving fast (driving)
         RatePrompt.opened { model.onMainScreen && going == nil && goMsg == nil && (lm.location?.speed ?? 0) < 3 }
         Task {
-            if Prefs.alertsOn { _ = await Alerts.requestPermission() }
+            if Prefs.alertsOn {
+                await model.waitForFirstGuide()
+                _ = await Alerts.requestPermission()
+            }
             await Alerts.reschedule(nearest: nil)
             if await UqSync.run() { WidgetSync.reload(force: true); await Alerts.reschedule(nearest: nil) }
         }
@@ -196,6 +199,17 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     // MARK: App-icon long-press menu
 
     /// Keep the menu labels in the app language (saved by the site).
+    /// First open: the phone's alerts question comes after the language and the short guide, not over them.
+    /// Not longer than 3 minutes. Phones that already answered do not wait.
+    func waitForFirstGuide() async {
+        guard await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined else { return }
+        for _ in 0..<90 {
+            let r = try? await webView.evaluateJavaScript("(function(){try{return localStorage.getItem('tourDone')==='1'?'yes':'no'}catch(e){return 'yes'}})()")
+            if r as? String == "yes" && webView.url != nil && !webView.isLoading { return }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+        }
+    }
+
     func syncMenuLang() {
         webView.evaluateJavaScript("(function(){try{return localStorage.getItem('lang')}catch(e){return null}})()") { v, _ in
             QuickActions.update(lang: v as? String)
@@ -213,6 +227,13 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         if a == "map" {
             QuickActions.pending = nil
             webView.load(URLRequest(url: siteURL.appendingPathComponent("map/")))
+            return
+        }
+        if a == "baqiyat" {   // like the Qibla: after the first page, or that page would replace it
+            if webView.url == nil || webView.isLoading { return }
+            QuickActions.pending = nil
+            if webView.url?.path.hasPrefix("/baqiyat") == true { return }
+            webView.load(URLRequest(url: siteURL.appendingPathComponent("baqiyat/")))
             return
         }
         if a == "qibla" {
@@ -396,8 +417,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
         let a = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
         a.addTextField { $0.text = defaultText }
-        a.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in completionHandler(nil) })
-        a.addAction(UIAlertAction(title: "تم", style: .default) { [weak a] _ in completionHandler(a?.textFields?.first?.text ?? "") })
+        a.addAction(UIAlertAction(title: Say.t("cancel"), style: .cancel) { _ in completionHandler(nil) })
+        a.addAction(UIAlertAction(title: Say.t("done"), style: .default) { [weak a] _ in completionHandler(a?.textFields?.first?.text ?? "") })
         if let top = topController() { top.present(a, animated: true) } else { completionHandler(nil) }
     }
     private func topController() -> UIViewController? {
@@ -407,8 +428,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     }
     private func present(_ msg: String, cancel: Bool, _ done: @escaping (Bool) -> Void) {
         let a = UIAlertController(title: nil, message: msg, preferredStyle: .alert)
-        if cancel { a.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in done(false) }) }
-        a.addAction(UIAlertAction(title: "تم", style: .default) { _ in done(true) })
+        if cancel { a.addAction(UIAlertAction(title: Say.t("cancel"), style: .cancel) { _ in done(false) }) }
+        a.addAction(UIAlertAction(title: Say.t("done"), style: .default) { _ in done(true) })
         if let top = topController() { top.present(a, animated: true) } else { done(false) }
     }
 }
@@ -532,8 +553,8 @@ final class WirdBridge: NSObject, WKScriptMessageHandler {
         let t = (UserDefaults.standard.string(forKey: "wird_t") ?? "20:00").split(separator: ":").compactMap { Int($0) }
         guard UserDefaults.standard.bool(forKey: "wird_on"), t.count == 2 else { return }
         let c = UNMutableNotificationContent()
-        c.title = "📖 وردك اليومي من القرآن"
-        c.body = "«اقرؤوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه» رواه مسلم"
+        c.title = Say.t("wirdT")
+        c.body = Say.t("wirdB")
         c.sound = .default
         c.threadIdentifier = "prayer"   // one group with the prayer alerts
         var d = DateComponents(); d.hour = t[0]; d.minute = t[1]

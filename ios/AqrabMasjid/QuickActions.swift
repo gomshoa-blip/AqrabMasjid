@@ -1,14 +1,14 @@
 import UIKit
 
-/// App-icon long-press menu (Home Screen Quick Actions), same 3 items as Android.
+/// App-icon long-press menu (Home Screen Quick Actions), 4 items.
 /// Labels follow the app language (saved by the site), not the phone language.
 enum QuickActions {
     static let didRequest = Notification.Name("QuickActionRequested")
     /// Action waiting to run (set at launch, used once the page is ready).
     static var pending: String?
 
-    private static let ids = ["next", "mosque", "radio"]
-    private static let icons = ["clock", "location", "play.circle"]
+    private static let ids = ["next", "mosque", "radio", "baqiyat"]
+    private static let icons = ["clock", "location", "play.circle", "mic"]
     // Order: ar, en, ur, id, bn, tr, fr, it, es, ru, sw, fa, ms, ha, fil
     private static let langs = ["ar", "en", "ur", "id", "bn", "tr", "fr", "it", "es", "ru", "sw", "fa", "ms", "ha", "fil"]
     private static let labels: [[String]] = [
@@ -17,10 +17,12 @@ enum QuickActions {
         ["أقرب مسجد", "Nearest mosque", "قریب ترین مسجد", "Masjid terdekat", "নিকটতম মসজিদ", "En yakın cami",
          "Mosquée la plus proche", "Moschea più vicina", "Mezquita más cercana", "Ближайшая мечеть", "Msikiti wa karibu", "نزدیک‌ترین مسجد", "Masjid terdekat", "Masallaci mafi kusa", "Pinakamalapit na masjid"],
         ["تشغيل الإذاعة", "Play radio", "ریڈیو چلائیں", "Putar radio", "রেডিও চালান", "Radyoyu çal",
-         "Lancer la radio", "Avvia la radio", "Reproducir radio", "Включить радио", "Cheza redio", "پخش رادیو", "Main radio", "Kunna rediyo", "I-play ang radyo"]
+         "Lancer la radio", "Avvia la radio", "Reproducir radio", "Включить радио", "Cheza redio", "پخش رادیو", "Main radio", "Kunna rediyo", "I-play ang radyo"],
+        ["الباقيات الصالحات", "Dhikr counter", "الباقیات الصالحات", "Penghitung dzikir", "জিকির কাউন্টার", "Zikir sayacı",
+         "Compteur de dhikr", "Contatore dhikr", "Contador de dhikr", "Счётчик зикра", "Kihesabu cha dhikri", "ذکرشمار", "Pengira zikir", "Ƙidayar zikiri", "Bilangan ng dhikr"]
     ]
 
-    /// Set the 3 menu items in the given app language.
+    /// Set the 4 menu items in the given app language.
     static func update(lang: String?) {
         let l = lang ?? UserDefaults.standard.string(forKey: "appLang") ?? "ar"
         UserDefaults.standard.set(l, forKey: "appLang")

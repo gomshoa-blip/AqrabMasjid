@@ -75,7 +75,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         setTop(now())
         let radio = tab(arabic ? "الإذاعات" : "Radio", "radio", sections(recordings: false))
         let adhkar = tab(arabic ? "الأذكار" : "Adhkar", "book", sections(recordings: true))
-        let mosque = tab(arabic ? "أقرب مسجد" : "Nearest mosque", "map", withTop(2, [note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")]))
+        let mosque = tab(arabic ? "أقرب مسجد" : "Mosques", "map", withTop(2, [note(arabic ? "جارٍ البحث عن المساجد القريبة…" : "Looking for mosques near you…")]))
         radioTab = radio; adhkarTab = adhkar; mosqueTab = mosque
         setupNowPlaying()
         let bar = CPTabBarTemplate(templates: [radio, adhkar, mosque])
@@ -438,6 +438,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             for (item, s) in zip(items, stops) {
                 guard let name = await CarMosques.nameByStreet(s.m, arabic: self.arabic) else { continue }
                 if Task.isCancelled { return }
+                // A real name in English only (Arabic app): the row gets the street, the English name stays under it
+                if CarMosques.named(s.m), let d = item.detailText { item.setDetailText(s.m.name + " · " + d) }
                 item.setText(name)
             }
         }
