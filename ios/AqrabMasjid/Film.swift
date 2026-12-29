@@ -25,15 +25,11 @@ import WebKit
                 if r as? String == "ok" { mark("lang ok"); break }
             }
             await wait(3)
-            // Surah Al-Hajj, page 334: sajda (22:18), hizb quarter (22:19), then the bookmark
-            await open("/quran/", 25)
-            await js("go(334)"); await wait(6); await js(later); await js("go(332)"); await wait(4); await js("go(333)"); await wait(6); await js(later)
+            await open("/baqiyat/", 14)
             mark("main"); await wait(10)   // the recorder starts here
-            mark("turn"); await js("turn(1)"); await wait(5)
-            await js("return page+' '+[...new Set([...document.querySelectorAll('[data-v]')].map(e=>e.dataset.v))].join()")
-            mark("bookmark"); await js("quickMark('22:18')"); await wait(6)
-            await js("return JSON.stringify(allMarks())")
-            mark("still"); await wait(3)
+            mark("mic"); await js("listening=true;setMic();return document.getElementById('mic').className"); await wait(2)
+            for k in 0..<14 { await js("var a=document.querySelectorAll('#ph [data-k]');a[\(k) % a.length].click()"); await wait(0.8) }
+            await wait(2)
             mark("END")
         }
     }

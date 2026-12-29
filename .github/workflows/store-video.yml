@@ -1,9 +1,9 @@
 name: Store video (TEMP)
 on:
   push:
-    branches: [tmp-store-video]
+    branches: [tmp-store-video-mic]
 permissions: {contents: write}
-concurrency: {group: store-video, cancel-in-progress: true}
+concurrency: {group: store-video-mic, cancel-in-progress: true}
 jobs:
   film:
     runs-on: ${{ matrix.mac }}
@@ -53,4 +53,4 @@ jobs:
         run: |
           cd out && git init -q && git checkout -q -b o && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "store video"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:tmp-store-video-out-hajj-${{ matrix.arch }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:tmp-store-video-out-mic-${{ matrix.arch }}
