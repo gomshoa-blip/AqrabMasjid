@@ -54,11 +54,20 @@ object Silent {
         if (!anyOn(app) && !sp(app).getBoolean("silent_active", false)) return
         sync(app)
         val now = System.currentTimeMillis()
-        val next = windows(app, now).flatMap { listOf(it.second.first, it.second.second) }
+        val wins = windows(app, now)
+        // Remember the next silent time, to know later if it was missed
+        wins.filter { it.second.second > now }.minByOrNull { it.second.first }?.let {
+            sp(app).edit().putString("silent_plan", it.first).putLong("silent_plan_start", it.second.first)
+                .putLong("silent_plan_end", it.second.second).apply()
+        }
+        val next = wins.flatMap { listOf(it.second.first, it.second.second) }
             .filter { it > now }.minOrNull() ?: return
         val i = Intent(app, SilentReceiver::class.java)
         val pending = PendingIntent.getBroadcast(app, 101, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        if (Alerts.canExact(app)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
+        // Silent starts only seconds after the iqama alert. Phones may hold back a second "while idle" alarm that comes
+        // so soon after another one (up to 9 min), so this short wait uses an alarm-clock alarm, which is never held back.
+        if (Alerts.canExact(app) && next - now < 2 * MIN) am.setAlarmClock(AlarmManager.AlarmClockInfo(next, null), pending)
+        else if (Alerts.canExact(app)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
     }
 
@@ -80,9 +89,33 @@ object Silent {
         val active = sp(c).getBoolean("silent_active", false)
         // Phone clock moved back (e.g. the user is testing): the same prayer may go silent again
         if (now < sp(c).getLong("silent_done_at", 0L)) sp(c).edit().remove("silent_done").remove("silent_done_at").apply()
+        // The planned silent time is over and nothing was done: the phone woke the app too late
+        val plan = sp(c).getString("silent_plan", null)
+        if (plan != null && now >= sp(c).getLong("silent_plan_end", Long.MAX_VALUE)) {
+            if (sp(c).getString("silent_done", null) != plan && sp(c).getString("silent_log_id", null) != plan && on(c, Prayer.valueOf(plan.substringBefore("_"))))
+                log(c, plan, "late", sp(c).getLong("silent_plan_start", now))
+            sp(c).edit().remove("silent_plan").apply()
+        }
         if (cur == null) { if (active) restore(c); return }
         // Once per prayer: if the user puts the sound back himself, leave it
         if (active || sp(c).getString("silent_done", null) != cur.first) mute(c, cur.first, active)
+    }
+
+    private fun log(c: Context, id: String, what: String, at: Long = System.currentTimeMillis()) =
+        sp(c).edit().putString("silent_log_id", id).putString("silent_log", what).putLong("silent_log_at", at).apply()
+
+    /** What happened the last time, shown under the switch. Null = nothing yet. */
+    fun lastText(c: Context): String? {
+        val what = sp(c).getString("silent_log", null) ?: return null
+        val p = runCatching { Prayer.valueOf(sp(c).getString("silent_log_id", "")!!.substringBefore("_")) }.getOrNull() ?: return null
+        val at = "${p.ar} ${PrayerCalc.fmtTime(sp(c).getLong("silent_log_at", 0L))}"
+        return when (what) {
+            "ok" -> L.t("آخر مرة: $at، صار صامت", "Last time: $at, went silent")
+            "vib" -> L.t("آخر مرة: $at، اهتزاز فقط", "Last time: $at, vibrate only")
+            "was" -> L.t("آخر مرة: $at، كان الجوال صامت من قبل", "Last time: $at, phone was already silent")
+            "late" -> L.t("آخر مرة: $at، لم يعمل لأن الجوال أخّر التطبيق", "Last time: $at, did not work: the phone delayed the app")
+            else -> L.t("آخر مرة: $at، الجوال رفض الصامت", "Last time: $at, the phone refused silent mode")
+        }
     }
 
     private fun mute(c: Context, id: String, active: Boolean) {
@@ -92,10 +125,12 @@ object Silent {
             // Already done. Only go from vibrate to full silent if "Do not disturb" was allowed just now
             if (sp(c).getInt("silent_set", -1) == mode || am.ringerMode != sp(c).getInt("silent_set", -1)) return
         } else if (am.ringerMode == AudioManager.RINGER_MODE_SILENT) {   // already silent by the user
-            sp(c).edit().putString("silent_done", id).putLong("silent_done_at", System.currentTimeMillis()).apply(); return
+            sp(c).edit().putString("silent_done", id).putLong("silent_done_at", System.currentTimeMillis()).apply()
+            log(c, id, "was"); return
         }
         val prev = am.ringerMode
-        try { am.ringerMode = mode } catch (_: SecurityException) { return }
+        try { am.ringerMode = mode } catch (_: SecurityException) { log(c, id, "no"); return }
+        log(c, id, if (am.ringerMode != mode) "no" else if (mode == AudioManager.RINGER_MODE_SILENT) "ok" else "vib")
         val e = sp(c).edit().putBoolean("silent_active", true).putInt("silent_set", mode).putString("silent_done", id)
             .putLong("silent_done_at", System.currentTimeMillis())
         if (!active) e.putInt("silent_prev", prev)
