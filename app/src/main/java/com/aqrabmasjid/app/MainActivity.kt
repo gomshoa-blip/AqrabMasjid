@@ -646,14 +646,15 @@ class MainActivity : Activity() {
         // The mushaf and Qibla buttons stay in their places
         fun icon(res: Int, label: String, ga: String, to: Class<*>) = android.widget.ImageView(this).apply {
             setImageResource(res); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(8)); contentDescription = label
+            setPadding(dp(6), dp(6), dp(6), dp(6)); contentDescription = label
             background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(13).toFloat(); setColor(0x33000000); setStroke(dp(1), 0x99F6D46B.toInt()) }
             setOnClickListener { Ga.ev(this@MainActivity, "main", ga, "tap"); startActivity(Intent(this@MainActivity, to)) } }
-        box.addView(LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-            addView(icon(R.drawable.mi_quran, L.t("القرآن الكريم", "Holy Quran"), "card_quran", QuranActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44)))
+        box.clipChildren = false; box.clipToPadding = false
+        box.addView(LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; clipChildren = false
+            addView(icon(R.drawable.mi_quran, L.t("القرآن الكريم", "Holy Quran"), "card_quran", QuranActivity::class.java), bigIcon())
             addView(words(L.t("حدد موقعك لعرض مواقيت الصلاة واتجاه القبلة", "Choose your location to see prayer times 📍"), 17f, Color.WHITE),
                 LinearLayout.LayoutParams(0, wrap, 1f).also { it.marginStart = dp(6); it.marginEnd = dp(6) })
-            addView(icon(R.drawable.ic_card_qibla, L.t("القبلة", "Qibla"), "card_qibla", QiblaActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44))) })
+            addView(icon(R.drawable.ic_card_qibla, L.t("القبلة", "Qibla"), "card_qibla", QiblaActivity::class.java), bigIcon()) })
         box.addView(btn(L.t("استخدم موقع جوالي", "Use my phone location"), 18f, gold, dark, gold) { usePhoneLocation() },
             LinearLayout.LayoutParams(full, wrap).also { it.topMargin = dp(12) })
         box.addView(words(L.t("أو اختر مدينتك", "Or choose your city"), 15f, 0xFFFFF1C9.toInt(), false),
@@ -1121,7 +1122,7 @@ class MainActivity : Activity() {
         // 24 Dec 2026: the label between two small gold buttons: last mushaf page (right, under the date), Qibla (left, under the city)
         fun cardBtn(icon: Int, label: String, ga: String, to: Class<*>) = android.widget.ImageView(this).apply {
             setImageResource(icon); scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(8)); contentDescription = label
+            setPadding(dp(6), dp(6), dp(6), dp(6)); contentDescription = label
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = dp(13).toFloat(); setColor(0x33000000); setStroke(dp(1), 0x99F6D46B.toInt()) }
             setOnClickListener { Ga.ev(this@MainActivity, "main", ga, "tap"); startActivity(Intent(this@MainActivity, to)) }
@@ -1130,16 +1131,20 @@ class MainActivity : Activity() {
         val mid = android.widget.FrameLayout(this)
         mid.addView(tvHeroLabel, android.widget.FrameLayout.LayoutParams(wrap, wrap, android.view.Gravity.CENTER))
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        top.addView(cardBtn(R.drawable.mi_quran, L.t("القرآن الكريم", "Holy Quran"), "card_quran", QuranActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44)))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL; clipChildren = false; clipToPadding = false }
+        info.clipChildren = false; info.clipToPadding = false
+        top.addView(cardBtn(R.drawable.mi_quran, L.t("القرآن الكريم", "Holy Quran"), "card_quran", QuranActivity::class.java), bigIcon())
         top.addView(mid, LinearLayout.LayoutParams(0, wrap, 1f))
-        top.addView(cardBtn(R.drawable.ic_card_qibla, L.t("القبلة", "Qibla"), "card_qibla", QiblaActivity::class.java), LinearLayout.LayoutParams(dp(44), dp(44)))
+        top.addView(cardBtn(R.drawable.ic_card_qibla, L.t("القبلة", "Qibla"), "card_qibla", QiblaActivity::class.java), bigIcon())
         info.addView(top, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap))
         tvHeroLabel.maxLines = 1
         // First layout, or the screen turned: fit the texts to the new width
         info.addOnLayoutChangeListener { v, l, _, r, _, ol, _, or, _ -> if (r - l != or - ol) v.post { fitCardText() } }
         cdStyle(false)
     }
+
+    /** 29 Dec 2026: Quran and Qibla in the card: 54 dp with a 42 dp picture; the -5 dp margin keeps the place of the texts. */
+    private fun bigIcon() = LinearLayout.LayoutParams(dp(54), dp(54)).also { it.setMargins(-dp(5), -dp(5), -dp(5), -dp(5)) }
 
     /** Countdown box: white before adhan, red after adhan. */
     private fun cdStyle(red: Boolean) {
