@@ -8,4 +8,4 @@ Build again:
 4. model.onnx and verifier.onnx: release `models-v6` of the Tilawa repo (tilawa-v6-lite-int8-2.onnx, tilawa-v6-verifier-int8-2.onnx). ort.wasm: `ort-wasm-simd-threaded.wasm`. ref.json: `ref-v6-45.json` from the package.
 5. Changed a file? Raise ENG_V and the sizes in ENG_F in site/quran/index.html. Each file must stay under 25 MB (Cloudflare).
 
-Test: `node test.js` (Chromium with a real recitation played as the microphone).
+Test: `node test.js <clip.wav> [strict|find|move]` (Chromium with a real recitation played as the microphone).
