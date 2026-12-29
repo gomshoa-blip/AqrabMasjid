@@ -82,6 +82,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         bar.delegate = self
         self.bar = bar
         controller.setRootTemplate(bar, animated: false, completion: nil)
+        if #available(iOS 17.0, *) {   // TEMP pictures: radio, adhkar, mosques, 30 s each
+            for (n, t) in [radio, adhkar, mosque, radio].enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + Double(n) * 30) { [weak bar] in
+                    print("CARTAB \(n)"); bar?.select(t) }
+            }
+        }
         findMosques()
         pulse = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.look() }
         // The list updates by itself: every 45 s, if the car moved 700 m or more, look again

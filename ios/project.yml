@@ -128,3 +128,24 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
         NSWidgetWantsLocation: true
         UIAppFonts: [Tajawal-Bold.ttf]
+
+  CarShots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [CarShots]
+    dependencies:
+      - target: AqrabMasjid
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.carshots
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TEST_TARGET_NAME: AqrabMasjid
+schemes:
+  CarShots:
+    build:
+      targets:
+        AqrabMasjid: all
+        CarShots: [test]
+    test:
+      targets: [CarShots]
