@@ -35,33 +35,69 @@ jobs:
           xcrun simctl location "$ID" set 24.7136,46.6753
           defaults write com.apple.iphonesimulator CarPlayExtraOptions -bool YES
           open -a Simulator --args -CurrentDeviceUDID "$ID"; sleep 25
-          osascript -e 'tell application "System Events" to tell process "Simulator" to click menu item "CarPlay" of menu 1 of menu item "External Displays" of menu 1 of menu bar item "I/O" of menu bar 1' 2>&1 | tail -1
-          sleep 6
-          osascript -e 'tell application "System Events" to tell process "Simulator" to get {name, entire contents} of windows' > out/dialog.txt 2>&1
-          screencapture -x out/desk1.png
-          osascript <<'A' >> out/dialog.txt 2>&1
+          cat > menu.scpt <<'A'
           tell application "System Events" to tell process "Simulator"
+            set m to menu 1 of menu item "External Displays" of menu 1 of menu bar item "I/O" of menu bar 1
+            set n to name of menu items of m
+            click (first menu item of m whose name starts with "CarPlay")
+            return n
+          end tell
+          A
+          cat > fields.scpt <<'A'
+          on run
+            tell application "System Events" to tell process "Simulator"
+              set out to {}
+              repeat with w in windows
+                if name of w does not contain "iPhone" then
+                  set end of out to (name of w) & " / " & (entire contents of w as list)'s length
+                  repeat with e in (entire contents of w)
+                    set end of out to (class of e as text) & "=" & (value of e as text)
+                  end repeat
+                end if
+              end repeat
+              return out
+            end tell
+          end run
+          A
+          sed -i '' "s/ & \" \/ \" & (entire contents of w as list)'s length//" fields.scpt
+          osascript menu.scpt > out/dialog.txt 2>&1; sleep 5; screencapture -x out/desk1.png
+          osascript fields.scpt >> out/dialog.txt 2>&1
+          osascript >> out/dialog.txt 2>&1 <<'A'
+          tell application "System Events" to tell process "Simulator"
+            set vals to {"1200", "720", "3"}
             repeat with w in windows
-              set f to text fields of w
-              if (count of f) ≥ 3 then
-                set value of item 1 of f to "1200"
-                set value of item 2 of f to "720"
-                set value of item 3 of f to "3"
-                return "fields set: " & (name of buttons of w as text)
-              end if
+              set k to 0
+              repeat with e in (entire contents of w)
+                if class of e is text field and k < 3 then
+                  set k to k + 1
+                  set focused of e to true
+                  set value of e to item k of vals
+                  key code 48
+                end if
+              end repeat
+              if k > 0 then return "fields " & k
             end repeat
             return "no fields"
           end tell
           A
           screencapture -x out/desk2.png
-          osascript -e 'tell application "System Events" to key code 36'
-          sleep 20
+          osascript -e 'tell application "System Events" to key code 36'; sleep 15
+          if ! xcrun simctl io "$ID" screenshot --display=external p.png || [ ! -s p.png ]; then
+            echo "plain car screen" >> out/dialog.txt
+            defaults write com.apple.iphonesimulator CarPlayExtraOptions -bool NO
+            osascript -e 'tell application "System Events" to key code 53'
+            osascript -e 'quit app "Simulator"'; sleep 6; killall Simulator; sleep 3
+            xcrun simctl bootstatus "$ID" -b > /dev/null; open -a Simulator --args -CurrentDeviceUDID "$ID"; sleep 25
+            osascript menu.scpt >> out/dialog.txt 2>&1; sleep 15
+          fi
           screencapture -x out/desk3.png
           xcrun simctl io "$ID" enumerate > out/displays.txt 2>&1
+          xcrun simctl spawn "$ID" launchctl list | grep -i 'car' > out/procs.txt
           ( for i in $(seq -w 1 75); do xcrun simctl io "$ID" screenshot --display=external out/car$i.png > /dev/null 2>&1; sleep 4; done ) & P=$!
           xcodebuild -project ios/AqrabMasjid.xcodeproj -scheme CarShots -destination "id=$ID" -derivedDataPath ios/build ARCHS=x86_64 \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual CODE_SIGNING_ALLOWED=YES -parallel-testing-enabled NO test-without-building > out/test.txt 2>&1
-          kill $P; tail -c 60000 out/test.txt > t && mv t out/test.txt
+          screencapture -x out/desk4.png; xcrun simctl spawn "$ID" launchctl list | grep -i 'car' >> out/procs.txt
+          kill $P; grep -avE '  t = .*(Checking|Capturing|Waiting)' out/test.txt | head -c 90000 > t && mv t out/test.txt
           # keep only pictures that differ
           cd out; L=""; for f in car*.png; do H=$(md5 -q $f); [ "$H" = "$L" ] && rm $f; L=$H; done; ls -la
       - name: Save on a branch
