@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Mushaf «صحّح تلاوتي» (trial): listen to the reader -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Quran radio keeps playing with the screen off -->

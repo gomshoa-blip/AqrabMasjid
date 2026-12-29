@@ -34,14 +34,19 @@ final class SpeechBridge: NSObject, WKScriptMessageHandler {
     private var late: String?   // state to tell the page when the app opens again
     private var quiet = false   // Quran voice search: no Baqiyat lock-screen card
 
-    static let js = "window.IOSSpeech={start:function(){webkit.messageHandlers.speech.postMessage('start')},search:function(){webkit.messageHandlers.speech.postMessage('search')},buzz:function(){webkit.messageHandlers.speech.postMessage({buzz:1})},stop:function(){webkit.messageHandlers.speech.postMessage('stop')},count:function(t,l){webkit.messageHandlers.speech.postMessage({count:t})}};"
+    static let js = "window.IOSSpeech={start:function(){webkit.messageHandlers.speech.postMessage('start')},search:function(){webkit.messageHandlers.speech.postMessage('search')},hush:function(){webkit.messageHandlers.speech.postMessage({hush:1})},buzz:function(){webkit.messageHandlers.speech.postMessage({buzz:1})},stop:function(){webkit.messageHandlers.speech.postMessage('stop')},count:function(t,l){webkit.messageHandlers.speech.postMessage({count:t})}};"
 
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
         if let d = m.body as? [String: Any], let t = (d["count"] as? NSNumber)?.intValue {
             total = t; if !away { liveUpdate() }; return
         }
         // «سمّع لي»: vibrate when a word is read wrong
-        if let d = m.body as? [String: Any], d["buzz"] != nil { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate); return }
+        if let d = m.body as? [String: Any], d["buzz"] != nil {
+            try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)   // the page may hold the microphone
+            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate); return
+        }
+        // «سمّع لي» without internet: the page listens by itself; the radio and the recitation stop first
+        if let d = m.body as? [String: Any], d["hush"] != nil { ReciteBridge.shared.pause(); RadioBridge.shared.stopForMic(); return }
         let cmd = m.body as? String ?? ""
         if cmd == "start" || cmd == "search" { quiet = cmd == "search"; ask() } else { stop(); send("spState", "stopped") }
     }
