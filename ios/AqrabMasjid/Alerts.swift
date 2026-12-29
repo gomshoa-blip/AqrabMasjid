@@ -79,7 +79,10 @@ enum Alerts {
             let body = "اضغط لأقرب مسجد"
             // After adhan: the dua for entering the mosque
             content.body = type == "iqama" ? "دعاء دخول المسجد: «اللهم افتح لي أبواب رحمتك»" : body + " · الإقامة \(PrayerCalc.fmtTime(t.iqama))"
-            if type == "adhan" { content.userInfo = ["go": "mosque"] }
+            if type == "adhan" {
+                if let dua = iftarDua(t, en: false) { content.body = dua }
+                content.userInfo = ["go": "mosque"]
+            }
             // "near" has no sound: only a tap on the Apple Watch (or a quiet banner on the iPhone)
             // Plain beeps (default): 2 beeps at adhan, 3 for the iqama reminder
             let beeps = beepsOn
@@ -114,6 +117,7 @@ enum Alerts {
             } else {
                 c.title = jum ? "حان الآن وقت صلاة الجمعة" : "حان الآن وقت أذان \(t.prayer.ar)"
             }
+            if let dua = iftarDua(t, en: lang == "en") { c.body = dua }
             c.sound = UNNotificationSound(named: beeps ? beep(2) : soundName)
             c.threadIdentifier = "prayer"
             list.append(Planned(at: t.adhan, kind: "adhan", content: c))
@@ -127,7 +131,7 @@ enum Alerts {
             for brand in ["Aqrab Masjid | ", "أقرب مسجد | "] where p.content.title.hasPrefix(brand) { p.content.title.removeFirst(brand.count) }
             p.content.title = String(p.content.title.drop { !$0.isLetter && !$0.isNumber })
             if #available(iOS 15.0, *) { p.content.interruptionLevel = .timeSensitive; p.content.relevanceScore = 1 }
-            let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: p.at)
+            let comps = when(p.at)
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: "\(p.kind)-\(n)-\(Int(p.at.timeIntervalSince1970))",
                                                         content: p.content, trigger: trigger))
@@ -141,7 +145,7 @@ enum Alerts {
                 c.body = lang == "en" ? "Open the app once to renew the alerts." : "افتح التطبيق مرة واحدة لتجديد التنبيهات."
                 c.sound = .default
                 c.threadIdentifier = "prayer"
-                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                let comps = when(at)
                 try? await center.add(UNNotificationRequest(identifier: "renew",
                     content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
             }
@@ -158,7 +162,7 @@ enum Alerts {
                                       : "افتح أقرب مسجد لترى مواقيت اليوم وأقرب مسجد لك."
                 c.sound = .default
                 c.threadIdentifier = "prayer"
-                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                let comps = when(at)
                 try? await center.add(UNNotificationRequest(identifier: "missYou",
                     content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
             }
@@ -212,6 +216,21 @@ enum Alerts {
     /// Smart watch alert before iqama (on by default, 3 minutes).
     static var watchOn: Bool { UserDefaults.standard.object(forKey: "watch_on") as? Bool ?? true }
     static var watchNearMin: Int { let m = UserDefaults.standard.integer(forKey: "watch_near_min"); return m > 0 ? m : 3 }
+
+    /// Date for a waiting alert, always in the Gregorian calendar (the phone's own calendar can be Hijri or Buddhist).
+    private static func when(_ d: Date) -> DateComponents {
+        let cal = Calendar(identifier: .gregorian)
+        var c = cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d)
+        c.calendar = cal
+        return c
+    }
+
+    /// Ramadan Maghrib: the iftar dua is the text of the alert. (The site sends its own text; this is for our own alerts.)
+    private static func iftarDua(_ t: PrayerTime, en: Bool) -> String? {
+        guard t.prayer == .maghrib, PrayerCalc.isRamadan(t.adhan) else { return nil }
+        return en ? "Iftar dua: “The thirst is gone, the veins are moist, and the reward is sure, if Allah wills” (Abu Dawud)"
+                  : "دعاء الإفطار: «ذهب الظمأ، وابتلّت العروق، وثبت الأجر إن شاء الله» رواه أبو داود"
+    }
 
     /// Friday Dhuhr = Jumuah: there is a khutbah, so no iqama alert.
     private static func isJumuah(_ t: PrayerTime) -> Bool {

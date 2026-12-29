@@ -1,3 +1,8 @@
 /* App name under the icon (English phone) */
 "CFBundleDisplayName" = "Aqrab Masjid";
 "CFBundleName" = "Aqrab Masjid";
+/* Permission questions (English phone) */
+"NSLocationWhenInUseUsageDescription" = "We use your location for prayer times and to find the nearest mosque.";
+"NSMicrophoneUsageDescription" = "We use the microphone to count your dhikr by voice, to search the Quran and to follow your recitation. The app does not save your voice.";
+"NSSpeechRecognitionUsageDescription" = "We turn your words into text to count your dhikr, to search the Quran and to follow your recitation. The app does not save your voice.";
+"NSCameraUsageDescription" = "We use the camera to show the Qibla direction on the picture, and to take a photo of a mosque when you add it.";

@@ -169,6 +169,13 @@ final class RadioBridge: NSObject, WKScriptMessageHandler {
 
     func stopCar() { stop(tell: true) }
 
+    /// Our microphone starts: the radio and a playing clip stop, and the phone's sound stays with us.
+    func stopForMic() {
+        giveBack = false
+        if clip != nil { clipStop(); recReply(nil) }
+        if player != nil { stop(tell: true) }
+    }
+
     /// Same station or recording again, from the car («تشغيل» in the first row).
     var canPlayAgain: Bool { !urls.isEmpty }
     func again() {
