@@ -586,7 +586,23 @@
   #tafs.up{align-items:flex-start}#tafs.up .card{border-width:0 0 2px;border-radius:0 0 22px 22px;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
   #tafs .ta,#tafs .tn{display:none}
   #tafs #tfK{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0 4px;scrollbar-width:none}#tafs #tfK::-webkit-scrollbar{display:none}
-  #tafs #tfK button{flex:none;width:auto;min-height:44px;padding:6px 14px;font-size:14px}
+  #tafs #tfK button{flex:none;min-height:44px;padding:6px 14px;border:2px solid var(--gold);border-radius:12px;background:var(--panel);color:var(--green);font:800 15px system-ui,sans-serif}
+  #tafs #tfBook{flex:1!important}#tafs #tfBig{width:52px;font-size:20px!important}
+  #tafs .tt{white-space:pre-line;overflow-wrap:anywhere}
+  #tafs .tt .q{color:var(--green);font-weight:700}#tafs .tt .fn{color:var(--soft);font-size:.78em}
+  #tafs .tt .rg{display:block;color:var(--soft);font:800 14px system-ui,sans-serif;margin-bottom:6px}
+  #tafs.big .card{height:calc(100% - env(safe-area-inset-top) - 8px)}
+  #tfp{position:fixed;inset:0;z-index:58;background:var(--paper);display:flex;flex-direction:column}#tfp[hidden]{display:none}
+  .tph{display:flex;align-items:center;gap:12px;background:#0B4636;color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;font:800 20px system-ui,sans-serif}
+  .tph button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#175A47;color:#fff;font:800 18px system-ui,sans-serif}
+  #tpL{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 0 calc(env(safe-area-inset-bottom) + 20px)}
+  #tpL h3{margin:0;padding:18px 18px 8px;color:var(--soft);font:800 15px system-ui,sans-serif}
+  .tpr{display:flex;align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+  .tpr .n{flex:1;min-width:0;border:0;background:none;color:var(--ink);text-align:right;padding:13px 18px;font:500 15px/1.6 system-ui,sans-serif}
+  .tpr .n b{display:block;font-size:18px}.tpr .n small{display:block;font-size:14px;color:var(--soft)}
+  .tpr .n.on b::before{content:"✓ ";color:var(--green)}
+  .tpr .d{flex:none;width:76px;min-height:56px;border:0;background:none;color:var(--green);font:800 13px system-ui,sans-serif}
+  .tpr .d svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto}
   #tafs .tt{margin:8px 2px 14px}
   /* 26 Dec 2026: new khatma screen (his choice): two looks, «الوردة» (30 petals = 30 juz) and «المكتبة» (30 books), the user picks */
   @font-face{font-family:"KhKufi";font-weight:700;font-display:swap;src:url(/fonts/reem-kufi-700.woff2) format("woff2")}
@@ -694,9 +710,6 @@
   #view.tr #nextp{display:block}
   body.trv #bind .lines,body.trv #bind .spine{display:none}
   :is(#sheet,.scopy) .ln span.hasnote{text-shadow:0 0 8px rgba(47,111,214,.95)}
-  #tfK{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
-  #tfK button{flex:1 1 30%;min-height:42px;border:2px solid var(--gold);border-radius:12px;background:var(--panel);color:var(--green);font:800 15px system-ui,sans-serif}
-  #tfK button.on{background:var(--gold);color:#fff}
 </style>
 <script defer src="/ga.js"></script>
 </head>
@@ -822,7 +835,7 @@
 <!-- Al-Mukhtasar in Tafsir -->
 <div id="tafs" hidden><div class="card">
   <div class="th"><b id="tfT">📖 المختصر في تفسير القرآن الكريم</b><button id="tfX" aria-label="إغلاق"><svg style="width:1.35em;height:1.35em;vertical-align:middle" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></svg></button></div>
-  <div id="tfK"><button data-k="arabic_mokhtasar">المختصر</button><button data-k="arabic_moyassar">الميسر</button><button data-k="english_saheeh">English</button><button data-k="french_hameedullah">Français</button><button data-k="urdu_junagarhi">اردو</button><button data-k="indonesian_affairs">Indonesia</button></div>
+  <div id="tfK"><button id="tfBook" type="button"></button><button id="tfBig" type="button" aria-label="تكبير النافذة">⤢</button></div>
   <div id="tfName" class="tn"></div>
   <div id="tfAyah" class="ta"></div>
   <div id="tfText" class="tt"></div>
@@ -830,6 +843,8 @@
   <button id="tfShare" class="tshare">📤 شارك ليعم الخير ويصلك الأجر</button>
   <div class="tsrc" id="tfSrc">المصدر: المختصر في تفسير القرآن الكريم – مركز تفسير للدراسات القرآنية، عبر موسوعة القرآن الكريم (QuranEnc.com)</div>
 </div></div>
+<!-- 29 Dec 2026: choose the tafsir book -->
+<div id="tfp" hidden role="dialog" aria-label="اختيار الكتاب"><div class="tph"><button id="tpX" type="button" aria-label="إغلاق">✕</button><b>اختيار الكتاب</b></div><div id="tpL"></div></div>
 <!-- Repeat: ayah, part, page, surah -->
 <div id="repd" hidden><div class="card">
   <div class="oh">🔁 التكرار</div>
@@ -2005,8 +2020,9 @@ document.addEventListener("click", e => {
     else if (k === "pgget") pgGet();
     else if (k === "pgstop") OFFP.stop();
     else if (k === "tfget") tfGet();
+    else if (k === "tfbooks") tpOpen();
     else if (k === "tfstop") tf.stop = true;
-    else if (k === "tfdel") ask("حذف التفسير المحفوظ؟", [["نعم، احذف", "red", () => tdb.clear().then(() => { tf.have = 0; toast("🗑 حُذف التفسير"); fillList(); })], ["لا", "", null]]);
+    else if (k === "tfdel") ask("حذف التفسير المحفوظ؟", [["نعم، احذف", "red", () => Promise.all(TFB.map(bkDel)).then(() => { tf.have = 0; toast("🗑 حُذف التفسير"); fillList(); })], ["لا", "", null]]);
     else if (k === "pgdel") ask("حذف صفحات المصحف المحفوظة؟\nستحتاج الإنترنت للقراءة بعدها.", [["نعم، احذف", "red", () => OFFP.remove().then(() => { pg.have = 0; toast("🗑 حُذفت صفحات المصحف"); fillList(); })], ["لا", "", null]]);
     else if (k.startsWith("rm:")) { const id = k.slice(3); ask("حذف تحميلات صوت " + RECITERS.find(r => r[0] === id)[1] + "؟", [["نعم، احذف", "red", () => { NAT.remove(id, 0); toast("🗑 حُذفت التحميلات"); fillList(); }], ["لا", "", null]]); }
     else if (k === "stop") NAT && NAT.cancel();
@@ -2711,9 +2727,14 @@ function natJSON(url){
 let tafK = store.get("qtafk", "arabic_mokhtasar");
 // 19 Dec 2026: translations of the meanings, from the same QuranEnc source
 const TAFN = {arabic_mokhtasar: "المختصر في تفسير القرآن الكريم", arabic_moyassar: "التفسير الميسر",
+  kathir: "تفسير ابن كثير", tabari: "تفسير الطبري",
   english_saheeh: "ترجمة المعاني: الإنجليزية", french_hameedullah: "ترجمة المعاني: الفرنسية", urdu_junagarhi: "ترجمة المعاني: الأردية", indonesian_affairs: "ترجمة المعاني: الإندونيسية"};
 const TAFL = {english_saheeh: "ltr", french_hameedullah: "ltr", indonesian_affairs: "ltr"};
-const TAFS = {arabic_mokhtasar: "المصدر: المختصر في تفسير القرآن الكريم – مركز تفسير للدراسات القرآنية، عبر موسوعة القرآن الكريم (QuranEnc)",
+// 29 Dec 2026: two long books. Files on our site (/quran/tafsir/), made by tools/tafsir/make.py from the QUL texts (Tarteel)
+const TAFO = {kathir: 1, tabari: 1};
+const TAFS = {kathir: "المصدر: تفسير القرآن العظيم – ابن كثير، عبر مكتبة QUL (ترتيل)",
+  tabari: "المصدر: جامع البيان عن تأويل آي القرآن – ابن جرير الطبري، عبر مكتبة QUL (ترتيل)",
+  arabic_mokhtasar: "المصدر: المختصر في تفسير القرآن الكريم – مركز تفسير للدراسات القرآنية، عبر موسوعة القرآن الكريم (QuranEnc)",
   arabic_moyassar: "المصدر: التفسير الميسر – مجمع الملك فهد لطباعة المصحف الشريف، عبر موسوعة القرآن الكريم (QuranEnc)",
   english_saheeh: "المصدر: الترجمة الإنجليزية – مركز نور إنترناشونال، عبر موسوعة القرآن الكريم (QuranEnc)",
   french_hameedullah: "المصدر: الترجمة الفرنسية – محمد حميد الله، عبر موسوعة القرآن الكريم (QuranEnc)",
@@ -2723,11 +2744,17 @@ function tafUI(){
   if (!TAFN[tafK]) tafK = "arabic_mokhtasar";
   $("tfT").textContent = "📖 " + TAFN[tafK]; $("tfSrc").textContent = TAFS[tafK];
   $("tfText").dir = TAFL[tafK] || "rtl"; $("tfText").style.textAlign = TAFL[tafK] ? "left" : "";
-  $("tfK").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === tafK));
+  $("tfBook").textContent = "📚 " + TAFN[tafK] + " ▾";
 }
-$("tfK").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; tafK = b.dataset.k; store.set("qtafk", tafK); if (tafV) openTafsir(tafV); else tafUI(); });
+$("tfBook").onclick = () => tpOpen();
+$("tfBig").onclick = () => { const on = $("tafs").classList.toggle("big"); $("tfBig").textContent = on ? "⤡" : "⤢"; $("tfBig").setAttribute("aria-label", on ? "تصغير النافذة" : "تكبير النافذة"); };
 // One surah of a tafsir from QuranEnc: {ayah: text}
 async function tafFetch(k, s){
+  if (TAFO[k]) {
+    const r = await fetch("/quran/tafsir/" + k + "/" + s + ".json"); if (!r.ok) throw new Error("tafsir");
+    const m = await r.json(); if (!m[1]) throw new Error("tafsir");
+    return m;
+  }
   const j = await getJSON("https://quranenc.com/api/v1/translation/sura/" + k + "/" + s);
   const m = {}; (j.result || []).forEach(x => m[+x.aya] = x.translation);
   if (!m[1]) throw new Error("tafsir");
@@ -2741,7 +2768,20 @@ async function tafsirOf(v, k = tafK){
   if (!TAF[id]) {
     TAF[id] = (await tdb.get(id)) || await tafFetch(k, s).then(m => { tdb.set(id, m); return m; });   // read again without internet
   }
-  return TAF[id][a] || "";
+  const t = TAF[id][a];
+  return (typeof t === "number" ? TAF[id][t] : t) || "";   // a number: explained together with that ayah
+}
+// The ayahs explained together with v: [first, last]
+function tafRange(v, k){
+  const [s, a] = v.split(":").map(Number), m = TAF[k + s]; if (!m || !m[a]) return null;
+  const f = typeof m[a] === "number" ? m[a] : a; let l = a; while (m[l + 1] === f) l++;
+  return l > f ? [f, l] : null;
+}
+let tafRaw = "";
+function tafHtml(t, v, k){
+  const g = TAFO[k] && tafRange(v, k);
+  return (g ? `<span class="rg">تفسير الآيات ${AR(g[0])}–${AR(g[1])} معًا</span>` : "") +
+    (TAFO[k] ? esc(t).replace(/\[\[([\s\S]*?)\]\]/g, '<span class="fn">[$1]</span>').replace(/﴿[^﴾]*﴾|\{[^{}]*\}/g, '<span class="q">$&</span>') : esc(t));
 }
 let tafV = null;
 async function openTafsir(v){
@@ -2749,15 +2789,15 @@ async function openTafsir(v){
   $("tfT").textContent = "📖 " + ayaName(v);   // the name of the book is on its button and in the source line
   $("tfName").textContent = ayaName(v);
   $("tfAyah").textContent = "…"; $("tfText").textContent = "⏳ جاري تحميل التفسير…";
-  $("tafs").hidden = false; $("tafs").querySelector(".card").scrollTop = 0; tfShow(v);
+  tafRaw = ""; $("tafs").hidden = false; $("tafs").querySelector(".card").scrollTop = 0; tfShow(v);
   $("tfAyah").textContent = "﴿" + (await ayahText(v)) + "﴾";
   try {
-    const t = await tafsirOf(v);
-    if (tafV === v) $("tfText").textContent = t || "لا يوجد تفسير لهذه الآية.";
+    const k = tafK, t = await tafsirOf(v, k);
+    if (tafV === v && tafK === k) { tafRaw = t; $("tfText").innerHTML = t ? tafHtml(t, v, k) : "لا يوجد في هذا الكتاب تفسير لهذه الآية وحدها. انظر الآية السابقة."; }
   } catch(_) {
     if (tafV === v) {
       const [s, a] = v.split(":"); $("tfText").dir = "rtl"; $("tfText").style.textAlign = "";
-      $("tfText").innerHTML = `تعذر تحميل التفسير. تأكد من الإنترنت.<br><a href="https://quranenc.com/ar/browse/${tafK}/${s}#${a}" target="_blank" rel="noopener" style="color:var(--green);font-weight:800">افتح التفسير في موقع موسوعة القرآن الكريم</a>`;
+      $("tfText").innerHTML = `تعذر تحميل التفسير. تأكد من الإنترنت.` + (TAFO[tafK] ? "" : `<br><a href="https://quranenc.com/ar/browse/${tafK}/${s}#${a}" target="_blank" rel="noopener" style="color:var(--green);font-weight:800">افتح التفسير في موقع موسوعة القرآن الكريم</a>`);
     }
   }
 }
@@ -2791,7 +2831,9 @@ $("tafs").addEventListener("click", e => { if (e.target === $("tafs")) tfClose()
 })();
 $("tfNext").onclick = () => { const [s, a] = tafV.split(":").map(Number); if (a < AYAS[s-1]) openTafsir(s + ":" + (a + 1)); else if (s < 114) openTafsir((s + 1) + ":1"); };
 $("tfPrev").onclick = () => { const [s, a] = tafV.split(":").map(Number); if (a > 1) openTafsir(s + ":" + (a - 1)); else if (s > 1) openTafsir((s - 1) + ":" + AYAS[s - 2]); };
-$("tfShare").onclick = () => share("🎙️ " + TAFN[tafK] + "- شارك ليعم الخير و يصلك الأجر\n\n" + $("tfName").textContent + "\n" + $("tfAyah").textContent + "\n\n" + $("tfText").textContent);
+$("tfShare").onclick = () => share("🎙️ " + TAFN[tafK] + "- شارك ليعم الخير و يصلك الأجر\n\n" + $("tfName").textContent + "\n" + $("tfAyah").textContent + "\n\n" + tafCut(tafRaw || $("tfText").textContent));
+// The long books: share the start only (a message has a size limit)
+function tafCut(t){ t = t.replace(/\s*\[\[[\s\S]*?\]\]/g, ""); return t.length > 1500 ? t.slice(0, 1500).replace(/\s+\S*$/, "") + "…\n(بقية التفسير في التطبيق)" : t; }
 
 // ================= 26 Dec 2026: translation view (each ayah, then its meaning) =================
 // Same page, same words and same fonts as the mushaf; only the way they are shown changes. So the bookmarks,
@@ -3628,26 +3670,66 @@ const tdb = {
 };
 let tf = {busy: false, stop: false, have: null};
 const TFN = 228;   // 2 books x 114 surahs
-async function tfCount(){ tf.have = (await tdb.keys()).length; if (!$("list").hidden && tab === "d") fillList(); }
+const TFB = ["arabic_mokhtasar", "arabic_moyassar"], tfOf = (ks, b) => ks.filter(x => b.some(k => x.startsWith(k))).length;
+async function tfCount(){ tf.have = tfOf(await tdb.keys(), TFB); if (!$("list").hidden && tab === "d") fillList(); }
 function tfBox(){
-  const T = "📚 التفسير", P = "تفسير المختصر والميسر لكل السور.";
+  const T = "📚 التفسير", P = "تفسير المختصر والميسر لكل السور.", B = `<button class="dlbtn" data-dl="tfbooks">📚 كتب أخرى: ابن كثير والطبري</button>`;
   if (tf.have === null) { tfCount(); return dlCard(T, "", "…", P); }
   if (tf.busy) return dlCard(T, "part", "جاري التحميل", P, dlBar(tf.have, TFN, "", "tfstop"));
-  if (tf.have >= TFN) return dlCard(T, "ok", "✓ محفوظ", "التفسير يعمل بدون إنترنت.", `<button class="dllink" data-dl="tfdel">حذف</button>`);
-  return dlCard(T, tf.have ? "part" : "", tf.have ? "محفوظ جزء" : "غير محفوظ", P, `<button class="dlbtn main" data-dl="tfget">⬇️ تحميل التفسير</button>`);
+  if (tf.have >= TFN) return dlCard(T, "ok", "✓ محفوظ", "التفسير يعمل بدون إنترنت.", `<button class="dllink" data-dl="tfdel">حذف</button>` + B);
+  return dlCard(T, tf.have ? "part" : "", tf.have ? "محفوظ جزء" : "غير محفوظ", P, `<button class="dlbtn main" data-dl="tfget">⬇️ تحميل التفسير</button>` + B);
 }
 async function tfGet(){
   if (tf.busy) return;
   const got = new Set(await tdb.keys());
-  tf = {busy: true, stop: false, have: got.size}; fillList();
+  tf = {busy: true, stop: false, have: tfOf([...got], TFB)}; fillList();
   let bad = 0;
-  for (const k of Object.keys(TAFN)) for (let s = 1; s <= 114 && !tf.stop && bad < 5; s++) {
+  for (const k of TFB) for (let s = 1; s <= 114 && !tf.stop && bad < 5; s++) {
     if (got.has(k + s)) continue;
     try { const m = await tafFetch(k, s); if (!(await tdb.set(k + s, m))) throw 0; tf.have++; } catch(_) { bad++; }
     if (!$("list").hidden && tab === "d") fillList();
   }
   const st = tf.stop; tf.busy = false; await tfCount();
   toast(st ? "⏹ توقف التحميل" : tf.have >= TFN ? "✅ اكتمل تحميل التفسير" : "لم يكتمل تحميل التفسير. تأكد من الإنترنت وأعد المحاولة");
+}
+// ----- 29 Dec 2026: «اختيار الكتاب»: pick the tafsir, and save each book on the phone -----
+const TPB = [["التفسير", [["arabic_mokhtasar", "المختصر", "مركز تفسير للدراسات القرآنية"], ["arabic_moyassar", "التفسير الميسر", "مجمع الملك فهد لطباعة المصحف الشريف"],
+    ["kathir", "تفسير ابن كثير", "تفسير القرآن العظيم<br>لابن كثير الدمشقي (المتوفى ٧٧٤ هـ)", 6],
+    ["tabari", "تفسير الطبري", "جامع البيان عن تأويل آي القرآن<br>لابن جرير الطبري (المتوفى ٣١٠ هـ)", 9]]],
+  ["ترجمة المعاني", [["english_saheeh", "English", "الإنجليزية"], ["french_hameedullah", "Français", "الفرنسية"], ["urdu_junagarhi", "اردو", "الأردية"], ["indonesian_affairs", "Bahasa Indonesia", "الإندونيسية"]]]];
+const bk = {k: "", stop: false, have: {}};
+const CLOUD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5H7z"/><path d="M12 10v5m-2.2-2L12 15.2 14.2 13"/></svg>`;
+async function bkCount(){ const ks = await tdb.keys(); Object.keys(TAFN).forEach(k => bk.have[k] = tfOf(ks, [k])); }
+async function bkDel(k){ for (let s = 1; s <= 114; s++) { delete TAF[k + s]; await tdb.run("readwrite", o => o.delete(k + s)).catch(() => {}); } }
+function tpDraw(){
+  $("tpL").innerHTML = TPB.map(([t, l]) => `<h3>${t}</h3>` + l.map(([k, n, p, mb]) => {
+    const h = bk.have[k] || 0, busy = bk.k === k;
+    return `<div class="tpr"><button type="button" class="n${k === tafK ? " on" : ""}" data-pick="${k}"${k === tafK ? ' aria-current="true"' : ""}><b>${n}</b><small>${p}</small></button>` +
+      `<button type="button" class="d" data-get="${k}" aria-label="${busy ? "إيقاف التحميل" : h >= 114 ? "محفوظ في الجوال، اضغط للحذف" : "تحميل " + n}">${busy ? AR(Math.floor(h / 114 * 100)) + "٪<br>إيقاف" : h >= 114 ? "محفوظ" : CLOUD + (mb ? AR(mb) + " م.ب" : "")}</button></div>`;
+  }).join("")).join("");
+}
+async function tpOpen(){ clearTimeout(calmT); tpDraw(); $("tfp").hidden = false; await bkCount(); tpDraw(); }
+$("tpX").onclick = () => { $("tfp").hidden = true; };
+$("tpL").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = b.dataset.pick, g = b.dataset.get;
+  if (k) { tafK = k; store.set("qtafk", k); $("tfp").hidden = true; if (tafV) openTafsir(tafV); else { tafUI(); toast("✓ " + TAFN[k]); } }
+  else if (bk.k === g) bk.stop = true;
+  else if (bk.k) toast("انتظر حتى ينتهي تحميل الكتاب الآخر");
+  else if ((bk.have[g] || 0) >= 114) ask("حذف «" + TAFN[g] + "» من الجوال؟", [["نعم، احذف", "red", async () => { await bkDel(g); await bkCount(); tf.have = null; tpDraw(); toast("🗑 حُذف الكتاب"); }], ["لا", "", null]]);
+  else bkGet(g);
+});
+async function bkGet(k){
+  bk.k = k; bk.stop = false; tpDraw();
+  const got = new Set(await tdb.keys()); let bad = 0;
+  bk.have[k] = tfOf([...got], [k]);
+  for (let s = 1; s <= 114 && !bk.stop && bad < 5; s++) {
+    if (got.has(k + s)) continue;
+    try { if (!(await tdb.set(k + s, await tafFetch(k, s)))) throw 0; bk.have[k]++; } catch(_) { bad++; }
+    if (!$("tfp").hidden) { const d = $("tpL").querySelector(`[data-get="${k}"]`); if (d) d.innerHTML = AR(Math.floor(bk.have[k] / 114 * 100)) + "٪<br>إيقاف"; }
+  }
+  const st = bk.stop; bk.k = ""; await bkCount(); tf.have = null; tpDraw();
+  toast(st ? "⏹ توقف التحميل" : bk.have[k] >= 114 ? "✅ اكتمل تحميل " + TAFN[k] : "لم يكتمل التحميل. تأكد من الإنترنت وأعد المحاولة");
 }
 function savedBox(){
   if (!NAT) return "";
