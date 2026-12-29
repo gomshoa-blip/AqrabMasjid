@@ -1,0 +1,24 @@
+START 1798528738.1395252
+NAV start /
+NAV show /
+FILM 1798528769.75388 lang ok
+NAV start /quran
+NAV show /quran
+FILM 1798528799.982185 JS qtab:القرآن الكريم,bAuto:,bDay:,bList:الفهرس,bPlay:التلاوة,bMarks:فواصل,bHide:إخفاء الآيات,bOpts:المزيد
+NAV start /baqiyat
+NAV show /baqiyat
+FILM 1798528810.589468 JS cd:الإذاعات,cd on:الباقيات الصالحا,cd:القرآن الكريم,:سبحان الله
+NAV start /
+NAV show /
+FILM 1798528827.288309 JS topA:الثلاثاء
+FILM 1798528827.288429 main
+FILM 1798528844.2071419 services
+FILM 1798528848.4699259 times
+FILM 1798528857.584958 radio
+NAV start /quran
+NAV show /quran
+FILM 1798528882.8599439 quran
+NAV start /baqiyat
+NAV show /baqiyat
+FILM 1798528903.493285 dhikr
+FILM 1798528916.496021 END
