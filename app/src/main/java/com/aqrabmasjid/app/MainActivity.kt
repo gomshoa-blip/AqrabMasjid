@@ -2523,7 +2523,8 @@ class MainActivity : Activity() {
             visibility = View.GONE
             isClickable = true
             setOnClickListener {   // tap the bar: go to the radio card
-                var v: View = findViewById(R.id.radioBar); var y = 0
+                // this@MainActivity: inside the bar, findViewById alone looks only in the bar itself (null = crash)
+                var v: View = this@MainActivity.findViewById(R.id.radioBar) ?: return@setOnClickListener; var y = 0
                 while (v.parent is View && v.parent !== sv) { y += v.top; v = v.parent as View }
                 sv.smoothScrollTo(0, (y - dp(12)).coerceAtLeast(0))
             }

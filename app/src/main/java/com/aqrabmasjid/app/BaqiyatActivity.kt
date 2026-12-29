@@ -64,6 +64,7 @@ class BaqiyatActivity : Activity() {
         web.webViewClient = OfflineClient(this)
         web.addJavascriptInterface(Bridge(), "AndroidSpeech")
         setContentView(web)
+        onBack { back() }
         Edge.fit(this)
         web.openSite(Config.SITE_URL + "/baqiyat/?app=1&lang=" + (if (L.en) "en" else "ar") + (if (intent.getBooleanExtra("mic", false)) "&mic=1" else ""))
     }
@@ -168,7 +169,8 @@ class BaqiyatActivity : Activity() {
     private var fresh = false      // true: the recognizer had a problem or its sound source changes, make a new one
     private var visible = true
     private var feed: Thread? = null
-    @Volatile private var feedOn = false
+    private var feedOn: java.util.concurrent.atomic.AtomicBoolean? = null   // each recording has its own switch
+    private var feedRead: android.os.ParcelFileDescriptor? = null
     private var feedFail = false
     private fun canFeed() = Build.VERSION.SDK_INT >= 33 && !feedFail
 
@@ -186,22 +188,30 @@ class BaqiyatActivity : Activity() {
                 .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
                 .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, android.media.AudioFormat.ENCODING_PCM_16BIT)
                 .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, rate)
-            feedOn = true
+            val live = java.util.concurrent.atomic.AtomicBoolean(true)
+            feedOn = live; feedRead = pipe[0]
             feed = Thread {
                 val out = android.os.ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
                 val buf = ByteArray(3200)
                 try {
                     rec.startRecording()
-                    while (feedOn) { val n = rec.read(buf, 0, buf.size); if (n > 0) out.write(buf, 0, n) else if (n < 0) break }
+                    while (live.get()) { val n = rec.read(buf, 0, buf.size); if (n > 0) out.write(buf, 0, n) else if (n < 0) break }
                 } catch (_: Exception) {} finally {
                     try { rec.stop() } catch (_: Exception) {}
-                    rec.release(); try { out.close() } catch (_: Exception) {}; try { pipe[0].close() } catch (_: Exception) {}
+                    rec.release(); try { out.close() } catch (_: Exception) {}
                 }
             }.also { it.start() }
-        } catch (_: Exception) { feedFail = true; feedOn = false; feed = null }
+        } catch (_: Exception) { feedFail = true; stopFeed() }
     }
 
-    private fun stopFeed() { feedOn = false; feed = null }
+    /** The recognizer may read our sound a moment later (it is still connecting): closing the pipe at once
+     *  crashed the app («Bad file descriptor»), so it is closed after some seconds. */
+    private fun stopFeed() {
+        feedOn?.set(false); feedOn = null; feed = null
+        val p = feedRead ?: return
+        feedRead = null
+        Handler(Looper.getMainLooper()).postDelayed({ try { p.close() } catch (_: Exception) {} }, 10_000)
+    }
 
     private fun online(): Boolean = try {
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
@@ -228,7 +238,8 @@ class BaqiyatActivity : Activity() {
     // Screen off / app in background: the mic keeps counting (foreground service + notification with the count)
     override fun onPause() { super.onPause(); visible = false; if (on && canFeed()) h.postDelayed({ if (on && !visible && feed == null) { fresh = true; listen() } }, 300) }
     override fun onResume() { super.onResume(); val was = visible; visible = true; if (!was && on && feed != null) h.post { fresh = true; listen() } }
-    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else if (on) leave() else super.onBackPressed() }
+    private fun back() { if (web.canGoBack()) web.goBack() else leave() }   // mic on: the page stays open and keeps counting
+    @Deprecated("Android 15 and older; Android 16 uses onBack") override fun onBackPressed() = back()
     override fun onDestroy() { BaqiyatService.onStop = null; if (closer != null) closer = null; end(); web.destroy(); super.onDestroy() }
 }
 

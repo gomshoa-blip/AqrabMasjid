@@ -42,10 +42,12 @@ class SuqyaActivity : Activity() {
             }
         }
         setContentView(web)
+        onBack { back() }
         Edge.fit(this)
         web.openSite(Config.SITE_URL + "/suqya/?app=1&lang=" + (if (L.en) "en" else "ar"))
     }
 
-    override fun onBackPressed() { if (web.canGoBack()) web.goBack() else super.onBackPressed() }
+    private fun back() { if (web.canGoBack()) web.goBack() else finish() }
+    @Deprecated("Android 15 and older; Android 16 uses onBack") override fun onBackPressed() = back()
     override fun onDestroy() { web.destroy(); super.onDestroy() }
 }

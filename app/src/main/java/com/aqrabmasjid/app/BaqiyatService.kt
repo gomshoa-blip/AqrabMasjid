@@ -23,14 +23,23 @@ class BaqiyatService : Service() {
         @Volatile var onStop: (() -> Unit)? = null
         private var total = 0
         private var line = ""
+        // 28 Dec 2026: Android closes the app if this service is stopped before it called startForeground.
+        // So a stop that comes too early waits until the service is up. All calls are on the main thread.
+        private var starting = 0
+        private var stopSoon = false
 
         fun start(c: Context) {
+            stopSoon = false
             try {
                 val i = Intent(c, BaqiyatService::class.java)
                 if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i)
+                starting++
             } catch (_: Exception) {}
         }
-        fun stop(c: Context) { try { c.stopService(Intent(c, BaqiyatService::class.java)) } catch (_: Exception) {} }
+        fun stop(c: Context) {
+            if (starting > 0) { stopSoon = true; return }
+            try { c.stopService(Intent(c, BaqiyatService::class.java)) } catch (_: Exception) {}
+        }
         fun update(c: Context, t: Int, l: String) {
             total = t; line = l
             try { NotificationManagerCompat.from(c).notify(ID, note(c)) } catch (_: SecurityException) {}
@@ -68,12 +77,15 @@ class BaqiyatService : Service() {
         L.init(this)
         if (i?.action == ACTION_STOP) {
             onStop?.invoke()
-            stopSelf(); return START_NOT_STICKY
+            if (starting > 0) stopSoon = true else stopSelf()
+            return START_NOT_STICKY
         }
         try {
             if (Build.VERSION.SDK_INT >= 30) startForeground(ID, note(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
             else startForeground(ID, note(this))
-        } catch (_: Exception) { stopSelf() }
+        } catch (_: Exception) { stopSoon = true }
+        if (starting > 0) starting--
+        if (starting == 0 && stopSoon) { stopSoon = false; stopSelf() }
         return START_NOT_STICKY
     }
 
