@@ -1742,6 +1742,9 @@ Object.assign(XT, {
   "General alerts": {"ur": "عمومی الرٹ", "id": "Pengingat umum", "bn": "সাধারণ সতর্কতা", "tr": "Genel uyarılar", "fr": "Alertes générales", "it": "Avvisi generali", "es": "Avisos generales", "ru": "Общие уведомления", "sw": "Arifa za jumla", "fa": "هشدارهای عمومی", "ms": "Peringatan umum", "ha": "Faɗakarwa ta gaba ɗaya", "fil": "Pangkalahatang alerto"},
   "Rising beeps": {"ur": "بڑھتی بیپ", "id": "Bip meningkat", "bn": "ক্রমবর্ধমান বিপ", "tr": "Artan bip", "fr": "Bips croissants", "it": "Bip crescenti", "es": "Pitidos crecientes", "ru": "Нарастающие сигналы", "sw": "Milio inayoongezeka", "fa": "بوق افزایشی", "ms": "Bip meningkat", "ha": "Ƙara mai ƙaruwa", "fil": "Tumataas na beep"},
   "Haram takbeer": {"ur": "تکبیرِ حرم", "id": "Takbir Masjidil Haram", "bn": "হারামের তাকবির", "tr": "Harem tekbiri", "fr": "Takbir du Haram", "it": "Takbir del Haram", "es": "Takbir del Haram", "ru": "Такбир из Харама", "sw": "Takbiri ya Haram", "fa": "تکبیر حرم", "ms": "Takbir Masjidil Haram", "ha": "Kabbarar Harami", "fil": "Takbir ng Haram"},
+  "Add a sound from your phone": {"ur": "اپنے فون سے آواز شامل کریں", "id": "Tambah suara dari ponsel", "bn": "ফোন থেকে শব্দ যোগ করুন", "tr": "Telefonundan ses ekle", "fr": "Ajouter un son du téléphone", "it": "Aggiungi un suono dal telefono", "es": "Añadir un sonido del teléfono", "ru": "Добавить звук с телефона", "sw": "Ongeza sauti kutoka simu yako", "fa": "افزودن صدا از گوشی", "ms": "Tambah bunyi dari telefon", "ha": "Ƙara sauti daga wayarka", "fil": "Magdagdag ng tunog mula sa phone"},
+  "Could not use this file": {"ur": "یہ فائل استعمال نہیں ہو سکی", "id": "File ini tidak bisa dipakai", "bn": "ফাইলটি ব্যবহার করা যায়নি", "tr": "Bu dosya kullanılamadı", "fr": "Impossible d'utiliser ce fichier", "it": "Impossibile usare questo file", "es": "No se pudo usar este archivo", "ru": "Не удалось использовать этот файл", "sw": "Faili hii haikuweza kutumika", "fa": "این فایل قابل استفاده نیست", "ms": "Fail ini tidak dapat digunakan", "ha": "Ba a iya amfani da wannan fayil ba", "fil": "Hindi magamit ang file na ito"},
+  "iPhone plays only the first 30 seconds": {"ur": "آئی فون صرف پہلے 30 سیکنڈ چلاتا ہے", "id": "iPhone hanya memutar 30 detik pertama", "bn": "আইফোনে শুধু প্রথম 30 সেকেন্ড বাজে", "tr": "iPhone yalnız ilk 30 saniyeyi çalar", "fr": "L'iPhone ne joue que les 30 premières secondes", "it": "iPhone riproduce solo i primi 30 secondi", "es": "El iPhone solo reproduce los primeros 30 segundos", "ru": "iPhone воспроизводит только первые 30 секунд", "sw": "iPhone hucheza sekunde 30 za kwanza tu", "fa": "آیفون فقط 30 ثانیه اول را پخش می‌کند", "ms": "iPhone hanya memainkan 30 saat pertama", "ha": "iPhone yana kunna daƙiƙa 30 na farko kawai", "fil": "Unang 30 segundo lang ang pinapatugtog ng iPhone"},
   "Soft chime": {"ur": "نرم گھنٹی", "id": "Nada lembut", "bn": "মৃদু সুর", "tr": "Yumuşak melodi", "fr": "Carillon doux", "it": "Suono dolce", "es": "Tono suave", "ru": "Мягкий сигнал", "sw": "Mlio laini", "fa": "زنگ ملایم", "ms": "Nada lembut", "ha": "Sauti mai laushi", "fil": "Banayad na tunog"},
   "Sound": {"ur": "آواز", "id": "Suara", "bn": "শব্দ", "tr": "Ses", "fr": "Son", "it": "Suono", "es": "Sonido", "ru": "Звук", "sw": "Sauti", "fa": "صدا", "ms": "Bunyi", "ha": "Sauti", "fil": "Tunog"},
   "Different sounds": {"ur": "مختلف آوازیں", "id": "Suara berbeda", "bn": "ভিন্ন শব্দ", "tr": "Farklı sesler", "fr": "Sons différents", "it": "Suoni diversi", "es": "Sonidos distintos", "ru": "Разные звуки", "sw": "Sauti tofauti", "fa": "صداهای مختلف", "ms": "Bunyi berbeza", "ha": "Sautuka daban-daban", "fil": "Iba't ibang tunog"},
@@ -1807,13 +1810,29 @@ function alOn(k, p){ try { if (p) { const v = localStorage.getItem("al_" + p + "
 function afterMin(){ let m = 7; try { m = parseInt(localStorage.getItem("afterMin") || "7", 10); } catch(_){} return m > 0 && m < 60 ? m : 7; }
 // Sound per alert. Files are in the iPhone app.
 // Nothing chosen = beeps that go up: 1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama (Duha and night prayer: 1)
-function alSnd(k, p){ try { const v = localStorage.getItem("snd_" + p + "_" + k); return v && v !== "near" && v !== "iqama" ? v : k === "out" ? "none" : "beep"; } catch(_){ return "beep"; } }   // near / iqama: old voice recordings, removed 22 Dec 2026
+function alSnd(k, p){ try { const v = localStorage.getItem("snd_" + p + "_" + k); return v && v !== "near" && v !== "iqama" && (OWN || !v.startsWith("own:")) ? v : k === "out" ? "none" : "beep"; } catch(_){ return "beep"; } }   // near / iqama: old voice recordings, removed 22 Dec 2026
 const DUA_IN = () => lang === "ar" ? "دعاء دخول المسجد: «اللهم افتح لي أبواب رحمتك»" : Z("Dua when entering the mosque") + ": «اللهم افتح لي أبواب رحمتك» (" + Z("O Allah, open for me the doors of Your mercy") + ")";
 const DUA_OUT_T = () => lang === "ar" ? "دعاء الخروج من المسجد" : Z("Dua when leaving the mosque");
 const DUA_OUT = () => "«اللهم إني أسألك من فضلك»" + (lang === "ar" ? "" : " (" + Z("O Allah, I ask You of Your bounty") + ")");
 // «After prayer» alert (25 Dec 2026): minutes after the iqama, 15 by default
 const outMin = () => { const m = parseInt(s7Get("outMin") || "15", 10); return m > 0 && m <= 60 ? m : 15; };
 const beepN = k => ({pre:1, adhan:2, after:3, iq:4})[k] || 1;
+// The user's own sound (iPhone app 1.6+, 29 Dec 2026): "own:ID" = Library/Sounds/own_ID.caf on the iPhone. Nothing is uploaded.
+const OWN = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ownsnd);
+const ownAll = () => { try { return JSON.parse(localStorage.getItem("ownSnd") || "{}"); } catch(_){ return {}; } };   // id: {n: name, s: seconds}
+const sndFile = v => v.startsWith("own:") ? "own_" + v.slice(4) + ".caf" : SND_FILE[v] || "none";
+const ownMsg = m => window.webkit.messageHandlers.ownsnd.postMessage(m);
+async function ownPick(done){   // opens the iPhone's Files; done(value) when a sound was added
+  let r = null; try { r = await ownMsg({op: "pick"}); } catch(_){ r = {bad: true}; }
+  if (r && r.id) {
+    const all = ownAll(), used = new Set([r.id]);
+    for (const q of S7K) for (const k of ["pre", "adhan", "after", "iq", "out"]) { const v = alSnd(k, q); if (v.startsWith("own:")) used.add(v.slice(4)); }
+    for (const id in all) if (!used.has(id)) delete all[id];   // sounds no alert uses
+    all[r.id] = {n: r.name, s: r.secs}; s7Set("ownSnd", JSON.stringify(all)); done("own:" + r.id);
+    try { ownMsg({op: "keep", ids: Object.keys(all)}); } catch(_){}
+    if (r.cut) toast(lang === "ar" ? "الآيفون يشغّل أول 30 ثانية فقط" : Z("iPhone plays only the first 30 seconds"));
+  } else { if (r && r.bad) toast(lang === "ar" ? "ما قدرنا نستخدم هذا الملف" : Z("Could not use this file")); alRows(); }
+}
 const SND_FILE = {takbeer:"takbeer_makkah.caf", chime:"prayer_chime.wav", none:"none"};
 // Countdown before adhan: per prayer on/off and minutes (60 by default)
 function cdOn(p){ try { return localStorage.getItem("cd_" + p) !== "0"; } catch(_){ return true; } }
@@ -1825,17 +1844,21 @@ const xNum = (k, d) => { try { return +localStorage.getItem(k) || d; } catch(_){
 const kahfH = () => xNum("kahfH", 9), jumMin = () => xNum("jumMin", 60), sabahMin = () => xNum("sabahMin", 30), masaMin = () => xNum("masaMin", 30);
 function qiyamMin(){ try { return +localStorage.getItem("qiyamMin") || 0; } catch(_){ return 0; } }
 // Tone preview (one at a time; tap again to stop)
-let toneAu = null, toneBtn = null;
+let toneAu = null, toneBtn = null, ownT = 0;
+function ownStop(){ if (ownT) { clearTimeout(ownT); ownT = 0; try { ownMsg({op: "stop"}); } catch(_){} } }
 const TONE_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.6-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg>';
 const TONE_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 function toneIcon(b, on){ b.innerHTML = on ? TONE_STOP : TONE_PLAY; b.classList.toggle("on", on); b.setAttribute("aria-label", on ? (lang === "ar" ? "إيقاف" : Z("Stop")) : (lang === "ar" ? "استمع" : Z("Listen"))); }
 function tonePlay(v, btn, k){
   const f = {takbeer:"takbeer_makkah.mp3", chime:"prayer_chime.wav", beep:"tone_beep" + beepN(k) + ".wav"}[v];
-  const was = toneBtn === btn && toneAu && !toneAu.paused;
+  const own = v.startsWith("own:"), was = toneBtn === btn && (ownT || toneAu && !toneAu.paused); ownStop();
   if (toneAu) { try { toneAu.pause(); } catch(_){} } if (toneBtn) toneIcon(toneBtn, false);
   toneAu = null; toneBtn = null;
-  if (was || !f) { if (!f) toast(lang === "ar" ? "صامت: بدون صوت" : Z("Silent: no sound")); return; }
+  if (was || !f && !own) { if (!f && !own) toast(lang === "ar" ? "صامت: بدون صوت" : Z("Silent: no sound")); return; }
   try { if (radioOn !== null || radioHold !== null) radioClose(); if ($("dkAudio").getAttribute("src")) dkStop(); if (window.miniQuiet) miniQuiet(); } catch(_){}   // one sound at a time
+  if (own) { const id = v.slice(4); toneBtn = btn; toneIcon(btn, true);
+    ownT = setTimeout(() => { ownT = 0; if (toneBtn === btn) toneIcon(btn, false); }, ((ownAll()[id] || {}).s || 3) * 1000 + 300);
+    ownMsg({op: "play", id: id}).then(ok => { if (!ok) { ownStop(); if (toneBtn === btn) toneIcon(btn, false); } }, () => {}); return; }
   toneAu = new Audio("/sounds/" + f); toneBtn = btn; toneIcon(btn, true);
   toneAu.onended = () => { if (toneBtn === btn) toneIcon(btn, false); };
   toneAu.play().catch(() => { if (toneBtn === btn) toneIcon(btn, false); });
@@ -1864,7 +1887,7 @@ function iosPlan(make, plus){
     const it = {t: at, title: ti, body: bo, kind: kind}; if (go) it.go = "mosque";
     const sv = sk ? alSnd(sk, sk.startsWith("x_") ? "x" : p) : "none";
     // «beep» = how many beeps; «snd» is for older iPhone builds, which only have the 2 and 3 beep files
-    if (sv === "beep") { it.beep = beepN(sk); it.snd = it.beep < 3 ? "tone_beep2.wav" : "tone_beep3.wav"; } else it.snd = SND_FILE[sv] || "none";
+    if (sv === "beep") { it.beep = beepN(sk); it.snd = it.beep < 3 ? "tone_beep2.wav" : "tone_beep3.wav"; } else it.snd = sndFile(sv);
     items.push(it); } };
   if (iosOn()) for (let i = 0; i < 4; i++) {
     const d = new Date(); d.setDate(d.getDate() + i);
@@ -1914,7 +1937,7 @@ function iosPlan(make, plus){
       const t = pt[k]; if (!(t instanceof Date) || t.getTime() <= now || !alOn("adhan", k)) continue;
       const it = {t: t.getTime(), k: k, title: L().nNow(d.getDay() === 5 && k === "dhuhr" ? L().jumua : L().names[k]), kind: "adhan"}, sv = alSnd("adhan", k), dua = iftarTxt(k, d);
       if (dua) it.body = dua;
-      if (sv === "beep") it.beep = 2; else it.snd = SND_FILE[sv] || "none";
+      if (sv === "beep") it.beep = 2; else it.snd = sndFile(sv);
       far.push(it);
     }
   }
@@ -3007,7 +3030,8 @@ function alRows(anim){
   // Day line of the chosen prayer
   const SN = [["beep", ar ? "صفارة تصاعدية" : Z("Rising beeps")], ["takbeer", ar ? "تكبير الحرم" : Z("Haram takbeer")], ["chime", ar ? "نغمة هادئة" : Z("Soft chime")],
     ["none", ar ? "صامت" : Z("Silent")]];
-  if (toneAu) { try { toneAu.pause(); } catch(_){} toneAu = toneBtn = null; }
+  if (OWN) { const all = ownAll(); for (const id in all) SN.push(["own:" + id, all[id].n]); SN.push(["+", "+ " + (ar ? "أضف صوتًا من جوالك" : Z("Add a sound from your phone"))]); }
+  ownStop(); if (toneAu) { try { toneAu.pause(); } catch(_){} } toneAu = toneBtn = null;
   // General alerts: one switch, time and sound for the 5 prayers together
   const DOT = {count:"count", pre:"before", adhan:"adhan", after:"after", iq:"iqama", out:"out"};
   const gen = () => { const g = $("alGen"); g.innerHTML = "";
@@ -3021,7 +3045,8 @@ function alRows(anim){
       const snd = S7K.map(q => alSnd(k, q)), same = snd.every(v => v === snd[0]), s = el("select"); s.setAttribute("aria-label", (ar ? "نغمة " : Z("Sound: ")) + label);
       if (!same) { const o = el("option", "", ar ? "نغمات مختلفة" : Z("Different sounds")); o.value = ""; o.disabled = o.selected = true; s.append(o); }
       for (const [v, n] of SN) { const o = el("option", "", n); o.value = v; o.selected = same && v === snd[0]; s.append(o); }
-      s.onchange = () => { for (const q of S7K) s7Set("snd_" + q + "_" + k, s.value); done(); };
+      const put = v => { for (const q of S7K) s7Set("snd_" + q + "_" + k, v); done(); };
+      s.onchange = () => s.value === "+" ? ownPick(put) : put(s.value);
       const pl = el("button", "alP"); pl.type = "button"; toneIcon(pl, false); pl.onclick = () => tonePlay(s.value || snd[0], pl, k);
       ln.append(s); tx.append(b, ln);
       r.append(dot, tx, pl, sw(nOn === 5, label + (ar ? "، كل الصلوات" : ", " + X("", "For all prayers")), v => { for (const q of S7K) s7Set("al_" + q + "_" + k, v ? "1" : "0"); done(); }));
@@ -3056,7 +3081,7 @@ function alRows(anim){
     if (k === "count") { tx.append(pick("", [5,10,15,20,30,45,60,90,120,180], cdMin(p), v => ar ? "يبدأ قبل " + minW(v) : Zv("{1} min before adhan", v), v => s7Set("cdm_" + p, v), label)); r.append(dot, tx, c); }
     else { const s = el("select"); s.setAttribute("aria-label", (ar ? "نغمة " : Z("Sound: ")) + label);
       for (const [v, n] of SN) { const o = el("option", "", n); o.value = v; o.selected = v === alSnd(k, p); s.append(o); }
-      s.onchange = () => { s7Set("snd_" + p + "_" + k, s.value); iosReplan(); gen(); };
+      s.onchange = () => { if (s.value === "+") return ownPick(v => { s7Set("snd_" + p + "_" + k, v); iosReplan(); alRows(); }); s7Set("snd_" + p + "_" + k, s.value); iosReplan(); gen(); };
       const pl = el("button", "alP"); pl.type = "button"; toneIcon(pl, false); pl.onclick = () => tonePlay(s.value, pl, k);
       tx.append(s); r.append(dot, tx, pl, c); }
     box.append(r);

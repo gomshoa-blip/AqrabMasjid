@@ -8,6 +8,9 @@ object Tr5 {
     val MAP: Map<String, String> = mapOf(
         "Keep countdown on top" to "Panatilihin sa itaas ang countdown",
         "On: stays on top until adhan. Off: a normal notification you can swipe away." to "Naka-on: nasa itaas hanggang adhan. Naka-off: karaniwang notification na puwedeng alisin.",
+        "Add a sound from your phone" to "Magdagdag ng tunog mula sa phone",
+        "Stop the sound" to "Ihinto ang tunog",
+        "Fajr keeps the normal alert. To change it, choose a sound for Fajr alone." to "Mananatili ang karaniwang alerto sa Fajr. Para baguhin, pumili ng tunog para sa Fajr lang.",
         "Support & contact" to "Suporta at kontak",
         "💬 WhatsApp help" to "💬 Tulong sa WhatsApp",
         "✈️ Telegram channel" to "✈️ Telegram channel",

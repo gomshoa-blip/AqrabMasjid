@@ -1783,6 +1783,7 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK || data == null) return
+        if (requestCode == Own.REQ) { data.data?.let { alertsPanel?.picked(it) }; return }
         if (requestCode == REQ_ADD_PHOTO) {
             val uri = data.data ?: return
             addPhoto = uri

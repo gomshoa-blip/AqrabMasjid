@@ -92,6 +92,28 @@ jobs:
           look "/?turn=1" "turned.{1,4}false.*أقرب مسجد"
           echo "RESULT bad=$BAD"; exit $BAD
 
+      # «أضف صوتًا من جوالك»: long mp3, short m4a and wav, and a file that is not a sound
+      - name: Check the user's own alert sound
+        if: github.ref != 'refs/heads/main'
+        timeout-minutes: 10
+        run: |
+          ID=$(xcrun simctl list devices booted | grep -oE "[0-9A-F-]{36}" | head -n1)
+          afconvert -f m4af -d aac site/sounds/prayer_chime.wav /tmp/short.m4a
+          cp site/adhan/haram1.mp3 /tmp/long.mp3; cp site/sounds/tone_beep4.wav /tmp/beep.wav; head -c 40000 /dev/urandom > /tmp/broken.mp3
+          BAD=0
+          try() {   # file, words that must come
+            xcrun simctl launch --terminate-running-process --console-pty "$ID" com.aqrabmasjid.app -openPath /privacy/ -ownTest "$1" > own.txt 2>&1 &
+            for i in $(seq 1 40); do sleep 1; grep -aq "^OWN" own.txt && break; done
+            grep -a "^OWN" own.txt; grep -aqE "$2" own.txt && echo "PASS $1" || { echo "FAIL $1"; BAD=1; }
+            if [ -z "$3" ]; then S=$(xcrun simctl get_app_container "$ID" com.aqrabmasjid.app data)/Library/Sounds/own_test.caf; afinfo "$S" | grep -E "Data format|duration"; rm -f "$S"; fi
+            xcrun simctl terminate "$ID" com.aqrabmasjid.app || true
+          }
+          try /tmp/long.mp3 "OWN 29.5 cut=yes plays=true"
+          try /tmp/short.m4a "OWN [0-9.]+ cut=no plays=true"
+          try /tmp/beep.wav "OWN [0-9.]+ cut=no plays=true"
+          try /tmp/broken.mp3 "OWN refused" no
+          exit $BAD
+
       - name: Upload the pictures
         if: always()
         uses: actions/upload-artifact@v4

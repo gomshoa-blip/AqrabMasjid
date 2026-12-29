@@ -173,8 +173,8 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 addView(LinearLayout(a).apply { orientation = HORIZONTAL
                     if (s == Sec.PRE || s == Sec.AFTER || s == Sec.OUT) { val m = all.map { Prefs.alMin(a, s, it) }.distinct()
                         addView(ui.link(if (m.size == 1) L.t("${m[0]} د", "${m[0]} min") else L.t("مختلف", "Mixed"), on, label) { genMinDialog(s) }) }
-                    val tn = all.map { Prefs.alTone(a, s, it) }.distinct()
-                    addView(ui.link(if (tn.size == 1) toneName(tn[0]).substringBefore(" (") else L.t("نغمات مختلفة", "Different sounds"), on, label) { toneDialog(s, null) }, LP(-2, -2))
+                    val tn = all.filter { !quietFajr(s, it) }.map { nameOf(s, it) }.distinct()
+                    addView(ui.link(if (tn.size == 1) tn[0] else L.t("نغمات مختلفة", "Different sounds"), on, label) { toneDialog(s, null) }, LP(-2, -2))
                 })
             }, LP(0, -2, 1f))
             row.addView(playBtn(label) { playTone(s, null) }, LP(dp(36), dp(36)).also { it.marginStart = dp(2) })
@@ -183,7 +183,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
             gen.addView(row, LP(-1, -2))
         }
         if (allSame("alAll")) silentRow(all.toList())?.let { gen.addView(it, LP(-1, -2)) }
-        gen.addView(yesNo("alAll", p, L.t("طبّقها على الجميع", "Apply to all prayers")) { q -> Silent.setOn(a, q, Silent.on(a, p)); Silent.setBackMin(a, q, Silent.backMin(a, p)); for (s in Sec.values()) { Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p))
+        gen.addView(yesNo("alAll", p, L.t("طبّقها على الجميع", "Apply to all prayers")) { q -> Silent.setOn(a, q, Silent.on(a, p)); Silent.setBackMin(a, q, Silent.backMin(a, p)); for (s in Sec.values()) { Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p)); Own.share(a, s, q, Own.id(a, s, p))
             if (s == Sec.PRE || s == Sec.OUT || (s == Sec.AFTER && Prefs.alMin(a, s, p) < minutes(Sec.IQAMA, q))) Prefs.setAlMin(a, s, q, Prefs.alMin(a, s, p)) } }, LP(-1, -2))
     }
 
@@ -217,8 +217,8 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
 
     /** Hear the sound of one alert (null = the general one); a second tap stops it. */
     private fun playTone(s: Sec, p: Prayer?) {
-        val was = playing?.isPlaying == true && curSec == s; stopPreview()
-        if (!was) { curPrayer = p ?: Prayer.DHUHR; curSec = s; preview(Prefs.alTone(a, s, p ?: Prayer.FAJR)) }
+        val was = (playing?.isPlaying == true || Adhan.previewOn) && curSec == s; stopPreview()
+        if (!was) { curPrayer = p ?: Prayer.DHUHR; curSec = s; val q = p ?: Prayer.DHUHR; preview(Prefs.alTone(a, s, q), Own.id(a, s, q)) }
     }
 
     private fun drawTabs(p: Prayer, l: List<PrayerTime>?) {
@@ -274,7 +274,7 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
                 if (s == null) addView(ui.link(L.t("يبدأ قبل ${Prefs.cdMin(a, p)} د", "Starts ${Prefs.cdMin(a, p)} min before"), on, label) { countDialog(listOf(p)) })
                 else {
                     if (s != Sec.ADHAN) addView(ui.link(L.t("${minutes(s, p)} د", "${minutes(s, p)} min"), on, label) { minDialog(s, p) })
-                    addView(ui.link(toneName(Prefs.alTone(a, s, p)).substringBefore(" ("), on, label) { toneDialog(s, p) }, LP(-2, -2))
+                    addView(ui.link(nameOf(s, p), on, label) { toneDialog(s, p) }, LP(-2, -2))
                 } })
         }, LP(0, -2, 1f))
         if (s != null) row.addView(playBtn(label) { playTone(s, p) }, LP(dp(36), dp(36)).also { it.marginStart = dp(2) })
@@ -374,9 +374,9 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
             back += { Prefs.setCdOn(a, q, co); Prefs.setCdMin(a, q, cm) }
             Prefs.setCdOn(a, q, Prefs.cdOn(a, p)); Prefs.setCdMin(a, q, Prefs.cdMin(a, p))
             for (s in Sec.values()) {
-                val o = Prefs.alOn(a, s, q); val tn = Prefs.alTone(a, s, q)
-                back += { Prefs.setAlOn(a, s, q, o); Prefs.setAlTone(a, s, q, tn) }
-                Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p))
+                val o = Prefs.alOn(a, s, q); val tn = Prefs.alTone(a, s, q); val ow = Own.id(a, s, q)
+                back += { Prefs.setAlOn(a, s, q, o); Prefs.setAlTone(a, s, q, tn); Own.set(a, s, q, ow) }
+                Prefs.setAlOn(a, s, q, Prefs.alOn(a, s, p)); Prefs.setAlTone(a, s, q, Prefs.alTone(a, s, p)); Own.share(a, s, q, Own.id(a, s, p))
                 if (s == Sec.PRE || s == Sec.AFTER || s == Sec.OUT) {
                     val m = Prefs.alMin(a, s, q); val v = Prefs.alMin(a, s, p)
                     // The reminder after adhan must stay before the iqama of that prayer
@@ -449,6 +449,20 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
             .setNegativeButton(L.t("إلغاء", "Cancel"), null).show()
     }
 
+    /** A full adhan of the user for all prayers: Fajr keeps the beeps until it gets its own sound. */
+    private fun quietFajr(s: Sec, p: Prayer) = p == Prayer.FAJR && s == Sec.ADHAN && Prefs.alTone(a, s, p) == Alerts.Tone.CUSTOM &&
+        Own.id(a, s, p) == null && Alerts.customUri(a) == null
+
+    /** Short name of the sound of one alert. */
+    private fun nameOf(s: Sec, p: Prayer): String {
+        val t = Prefs.alTone(a, s, p)
+        if (t == Alerts.Tone.CUSTOM) {
+            Own.id(a, s, p)?.let { return Own.name(a, it) }
+            if (Alerts.customUri(a) == null) return toneName(Alerts.Tone.BEEPS).substringBefore(" (")
+        }
+        return toneName(t).substringBefore(" (")
+    }
+
     private fun toneName(t: Alerts.Tone?): String = when (t) {
         null -> toneName(Alerts.tone(a))   // nothing chosen: the main sound
         Alerts.Tone.CUSTOM -> Alerts.customName(a) ?: t.label
@@ -460,12 +474,13 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
     private var curSec: Sec? = null
 
     /** Play the sound once so the user can hear it before saving. */
-    private fun preview(t0: Alerts.Tone?) {
+    private fun preview(t0: Alerts.Tone?, own: String? = null) {
         try { playing?.stop() } catch (_: Exception) {}
         playing = null
         Adhan.preview(a, null)
         val t = t0 ?: Alerts.tone(a)
         when {
+            t == Alerts.Tone.CUSTOM && own != null -> Adhan.preview(a, Own.file(a, own))
             t == Alerts.Tone.ADHAN -> Adhan.preview(a, curPrayer?.let { Adhan.soundFor(a, it) })
             t == Alerts.Tone.CUSTOM -> play(Alerts.customUri(a))
             t == Alerts.Tone.BEEPS -> play(Alerts.soundUri(a, when (curSec) {
@@ -523,27 +538,60 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
         }.start()
     }
 
-    /** Tap a sound to hear it, then Save. */
+    /** Tap a sound to hear it, then Save. The last row adds a sound from the phone. */
     private fun toneDialog(s: Sec, p: Prayer?) {   // no prayer = the general one, for all
-        val opts = mutableListOf<Alerts.Tone?>(null)
+        val opts = mutableListOf<Pair<Alerts.Tone?, String?>>(null to null)   // sound, own sound id
         opts += Alerts.Tone.values().filter {
             (it != Alerts.Tone.ADHAN || s == Sec.ADHAN) && (it != Alerts.Tone.CUSTOM || Alerts.customUri(a) != null)
-        }
-        curPrayer = p ?: Prayer.DHUHR; curSec = s
-        fun all(t: Alerts.Tone?) { Prayer.values().forEach { Prefs.setAlTone(a, s, it, t) }; undo = null; changed() }
-        var sel = opts.indexOf(Prefs.alTone(a, s, p ?: Prayer.FAJR)).coerceAtLeast(0)
+        }.map { it to null }
+        opts += Own.all(a).map { Alerts.Tone.CUSTOM to it }
+        val q = p ?: Prayer.DHUHR
+        curPrayer = q; curSec = s
+        val names = opts.map { (t, o) -> if (o != null) Own.name(a, o) else toneName(t) } + ("+ " + L.t("أضف صوتًا من جوالك", "Add a sound from your phone"))
+        var sel = opts.indexOf(Prefs.alTone(a, s, q) to Own.id(a, s, q).takeIf { Prefs.alTone(a, s, q) == Alerts.Tone.CUSTOM }).coerceAtLeast(0)
         val who = p?.ar ?: L.t("لكل الصلوات", "All prayers")
         AlertDialog.Builder(a).setTitle(L.t("$who: اضغط للاستماع ثم حفظ", "$who: tap to listen, then Save"))
-            .setSingleChoiceItems(opts.map { toneName(it) }.toTypedArray(), sel) { d, i ->
-                sel = i; preview(opts[i])
+            .setSingleChoiceItems(names.toTypedArray(), sel) { d, i ->
+                if (i == opts.size) {
+                    d.dismiss()
+                    if (!Own.pick(a, s, p)) toast(L.t("الجوال لا يدعم هذا", "Not supported on this phone"))
+                    return@setSingleChoiceItems
+                }
+                sel = i; preview(opts[i].first, opts[i].second)
                 // Full adhan: choose the recording first (saved on the phone, then it plays without internet)
-                if (opts[i] == Alerts.Tone.ADHAN) { d.dismiss(); adhanDialog { if (p == null) all(Alerts.Tone.ADHAN) else { Prefs.setAlTone(a, s, p, Alerts.Tone.ADHAN); changed() } } }
+                if (opts[i].first == Alerts.Tone.ADHAN) { d.dismiss(); adhanDialog { use(s, p, Alerts.Tone.ADHAN, null) } }
             }
-            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> if (p == null) all(opts[sel]) else { Prefs.setAlTone(a, s, p, opts[sel]); changed() } }
-            .apply { if (p != null) setNeutralButton(L.t("لكل الصلوات", "All prayers")) { _, _ -> all(opts[sel]) } }
+            .setPositiveButton(L.t("حفظ", "Save")) { _, _ -> use(s, p, opts[sel].first, opts[sel].second) }
+            .apply { if (p != null) setNeutralButton(L.t("لكل الصلوات", "All prayers")) { _, _ -> use(s, null, opts[sel].first, opts[sel].second) } }
             .setNegativeButton(L.t("إلغاء", "Cancel"), null)
             .setOnDismissListener { stopPreview() }
             .show()
+    }
+
+    /** Save the sound for one prayer, or for all (no prayer). */
+    private fun use(s: Sec, p: Prayer?, t: Alerts.Tone?, own: String?) {
+        if (p != null) { Prefs.setAlTone(a, s, p, t); Own.set(a, s, p, own) }
+        else {
+            Prayer.values().forEach { Prefs.setAlTone(a, s, it, t); Own.share(a, s, it, own) }
+            if (own != null && Own.skipsFajr(a, s, own)) Toast.makeText(a, L.t("الفجر يبقى على التنبيه العادي. لتغييره اختر له صوتًا وحده.",
+                "Fajr keeps the normal alert. To change it, choose a sound for Fajr alone."), Toast.LENGTH_LONG).show()
+        }
+        undo = null; changed()
+    }
+
+    /** The user picked a file: save it, set it and play it once. */
+    fun picked(src: android.net.Uri) {
+        val (s, p) = Own.waiting(a) ?: return
+        toast(L.t("جاري حفظ النغمة…", "Saving the sound…"))
+        Thread {
+            val id = Own.save(a, src)
+            a.runOnUiThread {
+                if (a.isFinishing || a.isDestroyed) return@runOnUiThread
+                if (id == null) { Toast.makeText(a, L.t("ما قدرنا نستخدم هذا الملف", "Could not use this file"), Toast.LENGTH_LONG).show(); return@runOnUiThread }
+                use(s, p, Alerts.Tone.CUSTOM, id)
+                curPrayer = p ?: Prayer.DHUHR; curSec = s; preview(Alerts.Tone.CUSTOM, id)
+            }
+        }.start()
     }
 }
 
