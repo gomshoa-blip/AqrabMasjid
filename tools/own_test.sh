@@ -36,7 +36,8 @@ for m in re.finditer(r'<node [^>]*>',t):
         a,b,c,d=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()); print((a+c)//2,(b+d)//2); break
 PY
 }
-tap() { dump; XY=$(find_ "$1" "$2"); if [ -z "$XY" ]; then echo "FAIL no «$1»"; BAD=1; shot "missing_$RANDOM"; else adb shell input tap $XY; echo "tap $1 $XY"; fi; sleep 3; }
+alive() { adb get-state >/dev/null 2>&1 || { echo "RESULT the emulator stopped by itself: run again"; exit 2; }; }
+tap() { alive; dump; XY=$(find_ "$1" "$2"); if [ -z "$XY" ]; then echo "FAIL no «$1»"; BAD=1; shot "missing_$RANDOM"; else adb shell input tap $XY; echo "tap $1 $XY"; fi; sleep 3; }
 pref() { adb shell cat /data/data/$P/shared_prefs/aqrab.xml | grep -oP "name=\"$1\"[^>]*>\K[^<]*" | head -1; }
 adb shell am start -n $P/.MainActivity; sleep 20
 for i in 1 2 3; do dump; for w in "Wait" "لاحقًا" "حسناً" "إلغاء"; do grep -q "text=\"$w\"" w.xml && tap "$w"; done; done
