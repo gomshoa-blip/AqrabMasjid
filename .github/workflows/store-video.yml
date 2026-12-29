@@ -13,7 +13,6 @@ jobs:
       matrix:
         include:
           - {lang: ar, loc: "ar_SA@numbers=latn", mac: macos-15, arch: arm64}
-          - {lang: en, loc: "en_SA", mac: macos-15, arch: arm64}
     steps:
       - uses: actions/checkout@v4
       - run: rm -rf site/quran/tafsir; sudo systemsetup -settimezone Asia/Riyadh || true; brew install xcodegen
@@ -41,16 +40,16 @@ jobs:
           xcrun simctl status_bar "$ID" override --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --dataNetwork wifi
           xcrun simctl launch --console-pty "$ID" $A -film YES -filmLang ${{ matrix.lang }} > film.txt 2>&1 &
           for i in $(seq 1 100); do grep -aq "^FILM.* main" film.txt && break; sleep 0.5; done
-          for i in $(seq 1 200); do grep -aq "^FILM.* main" film.txt && break; sleep 0.3; done
+          for i in $(seq 1 600); do grep -aq "^FILM.* main" film.txt && break; sleep 0.3; done
           xcrun simctl io "$ID" recordVideo --codec h264 --force out/raw.mp4 2> rec.txt & R=$!
           for i in $(seq 1 100); do grep -q "Recording started" rec.txt && break; sleep 0.1; done
           python3 -c "import time;print('START',time.time())" >> out/marks.txt
           for i in $(seq 1 180); do grep -aq "END" film.txt && break; sleep 1; done
-          sleep 1; kill -INT $R; sleep 12
+          xcrun simctl io "$ID" screenshot out/last.png; sleep 1; kill -INT $R; sleep 12
           grep -a "^FILM\|NAV\|Fatal" film.txt | cut -c1-1200 >> out/marks.txt; ls -la out
       - name: Save on a branch
         if: always()
         run: |
           cd out && git init -q && git checkout -q -b o && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "store video"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:tmp-store-video-out-${{ matrix.lang }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" o:tmp-store-video-out-hajj

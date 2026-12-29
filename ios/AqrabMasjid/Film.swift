@@ -25,20 +25,15 @@ import WebKit
                 if r as? String == "ok" { mark("lang ok"); break }
             }
             await wait(3)
-            // Every page once, so all is loaded before the real take
-            await open("/quran/", 25); await js(list); await open("/baqiyat/", 8); await js(list); await open("/", 14); await js(list)
-            mark("main"); await wait(16)   // the recorder starts here
-            mark("services"); await js("document.getElementById('modeBtn').click()"); await wait(4)
-            mark("times"); await js("document.querySelector('[data-fold=\"timesSec\"]').click()"); await wait(5)
-            await js("var x=document.getElementById('timesSec');x.scrollBy({top:260,behavior:'smooth'})"); await wait(4)
-            mark("radio"); await js("document.querySelector('[data-fold=\"radSec\"]').click()"); await wait(0.2); await js("document.getElementById('radSec').scrollTop=0;document.getElementById('rList').scrollTop=0"); await wait(6)
-            await open("/quran/", 12)
-            await js("go(2)"); await wait(4)
-            mark("quran"); await wait(3); await js("turn(1)"); await wait(3); await js("turn(1)"); await wait(4)
-            await open("/baqiyat/", 8)
-            mark("dhikr"); await wait(2)
-            for k in 0..<12 { await js("var a=document.querySelectorAll('#ph [data-k]');a[\(k) % a.length].click()"); await wait(0.6) }
-            await wait(3)
+            // Surah Al-Hajj, page 334: sajda (22:18), hizb quarter (22:19), then the bookmark
+            await open("/quran/", 25)
+            await js("go(334)"); await wait(6); await js(later); await js("go(332)"); await wait(4); await js("go(333)"); await wait(6); await js(later)
+            mark("main"); await wait(10)   // the recorder starts here
+            mark("turn"); await js("turn(1)"); await wait(5)
+            await js("return page+' '+[...new Set([...document.querySelectorAll('[data-v]')].map(e=>e.dataset.v))].join()")
+            mark("bookmark"); await js("quickMark('22:18')"); await wait(6)
+            await js("return JSON.stringify(allMarks())")
+            mark("still"); await wait(3)
             mark("END")
         }
     }
