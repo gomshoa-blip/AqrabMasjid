@@ -62,7 +62,7 @@ function start(m) {
 
 function begin(m) {
   const me = run;
-  ses = engine.startMemorization({ from: m.from, to: m.to }, { confirm: { after: "next-word" } });
+  ses = engine.startMemorization({ from: m.from, to: m.to }, { confirm: { after: "next-word" }, confirmOmission: { afterWords: 1 } });
   ses.subscribe(e => {
     if (me !== run) return;
     if (e.type === "position") {
