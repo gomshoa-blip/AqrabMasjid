@@ -23,7 +23,7 @@ struct ContentView: View {
     @State private var searchStart = Date()
     @State private var searchFailed = false
     @State private var alertsOn = Prefs.alertsOn
-    @AppStorage("beeps") private var beeps = true
+    @AppStorage("beeps") private var beeps = false
     @State private var showIqama = false
     @State private var showNear = false
     @State private var nearMsg = false

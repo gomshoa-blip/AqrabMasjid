@@ -148,6 +148,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         // Location from the iPhone (no second "site wants your location" question)
         cfg.userContentController.addUserScript(WKUserScript(source: GeoBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         cfg.userContentController.addUserScript(WKUserScript(source: SpeechBridge.js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // Tells the site that this build has soft_ring.wav
+        cfg.userContentController.addUserScript(WKUserScript(source: "window.__ring = 1;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         webView = WKWebView(frame: .zero, configuration: cfg)
         super.init()
         colorWatch = [webView.observe(\.themeColor) { [weak self] _, _ in Task { @MainActor in self?.syncStrip() } },

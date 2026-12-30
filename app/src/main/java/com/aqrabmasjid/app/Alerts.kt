@@ -66,13 +66,15 @@ object Alerts {
     enum class Tone(val channel: String, val ar: String, val en: String, val raw: Int?) {
         // Short takbeer from Masjid Al-Haram (Wikimedia Commons, CC)
         TAKBEER("prayer_takbeer_v1", "🕋 تكبير الحرم (الله أكبر)", "🕋 Haram takbeer (Allahu Akbar)", R.raw.takbeer_makkah),
+        // DEFAULT everywhere since 30 Dec 2026: one short soft ring (people found the beeps scary, like a siren)
+        RING("prayer_ring_v1", "رنّة هادئة", "Soft ring", R.raw.soft_ring),
         SOFT("prayer_soft_v5", "نغمة هادئة", "Soft chime", R.raw.prayer_chime),
         BELL("prayer_bell_v5", "جرس (نغمتين)", "Bell (two notes)", R.raw.prayer_bell),
         BELL1("prayer_bell1_v5", "جرس واحد", "Single bell", R.raw.tone_bell1),
         CHIME3("prayer_chime3_v5", "ثلاث نغمات صاعدة", "Three rising chimes", R.raw.tone_chime3),
         WOOD("prayer_wood_v5", "نغمة خشبية", "Wooden tones", R.raw.tone_wood),
         DIGITAL("prayer_digital_v5", "تنبيه رقمي", "Digital beep", R.raw.tone_digital),
-        // DEFAULT everywhere. Plain beeps, no music (old-phone style): 1 beep before adhan, 2 at adhan, 3 after adhan, 4 at iqama
+        // Plain beeps, no music (old-phone style): 1 beep before adhan, 2 at adhan, 3 after adhan, 4 at iqama
         BEEPS("prayer_beep1_v2", "صفارة تصاعدية (1-2-3-4)", "Plain beeps (1-2-3-4)", R.raw.tone_beep1),
         // 22 Dec 2026: the two voice recordings were removed; who had chosen them gets the main sound
         // Full adhan in a muezzin's voice (played by AdhanService; the alert itself only vibrates)
@@ -180,12 +182,12 @@ object Alerts {
     fun channelFor(c: Context, atAdhan: Boolean = false, t: Tone = tone(c), beeps: Int = 1): String {
         val beepCh = if (beeps in 2..4) "prayer_beep${beeps}_v2" else Tone.BEEPS.channel
         if (t == Tone.BEEPS) return beepCh
-        // Full adhan: only the adhan alert uses it; the other alerts ring the default beeps
-        if (t == Tone.ADHAN) return if (atAdhan) Tone.ADHAN.channel else beepCh
+        // Full adhan: only the adhan alert uses it; the other alerts use the default ring
+        if (t == Tone.ADHAN) return if (atAdhan) Tone.ADHAN.channel else Tone.RING.channel
         if (t == Tone.CUSTOM) {
             val id = sp(c).getString("custom_ch", null)
             if (id != null && customUri(c) != null) return id
-            return beepCh
+            return Tone.RING.channel
         }
         return t.channel
     }
@@ -193,7 +195,7 @@ object Alerts {
     fun soundUri(c: Context, raw: Int): Uri = Uri.parse("android.resource://${c.packageName}/$raw")
 
     fun tone(c: Context): Tone =
-        runCatching { Tone.valueOf(c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("tone", "BEEPS")!!) }.getOrDefault(Tone.BEEPS)
+        runCatching { Tone.valueOf(c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("tone", "RING")!!) }.getOrDefault(Tone.RING)
 
     fun setTone(c: Context, t: Tone) =
         c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).edit().putString("tone", t.name).apply()

@@ -643,6 +643,7 @@ object Tr4 {
         "“Our Lord descends every night to the lowest heaven when the last third of the night remains, saying: Who calls on Me, that I may answer him?” (Bukhari, Muslim)" to "“Ubangijinmu Yana saukowa kowane dare zuwa samar duniya idan kashi na uku na ƙarshe na dare ya rage, Yana cewa: Wa zai roƙe Ni in amsa masa?” (Bukhari, Muslim)",
         "So the adhan alert comes exactly on time, with no delay, allow the app to use \"Alarms & reminders\".\n\nOn the next page: turn the switch on, then come back to the app." to "Don sanarwar kiran sallah ta zo daidai a kan lokaci, ba tare da jinkiri ba, ba manhajar izinin amfani da \"Ƙararrawa da tunatarwa\".\n\nA shafi na gaba: kunna maɓallin, sannan ka dawo cikin manhajar.",
         "Silent vibration on the watch paired with your phone: a long buzz at prayer time, a short buzz before iqama. Works with Wear OS, Galaxy Watch, Huawei and others. Allow \"Aqrab Masjid\" notifications in your watch app on the phone." to "Girgiza shiru a agogon da aka haɗa da wayarka: dogon girgiza a lokacin sallah, gajeren girgiza kafin ikama. Yana aiki da Wear OS, Galaxy Watch, Huawei da sauransu. Ba \"Aqrab Masjid\" izinin sanarwa a manhajar agogonka a waya.",
+        "Soft ring" to "Ƙararrawa mai laushi",
         "Plain beeps (1-2-3-4)" to "Ƙara kawai (1-2-3-4)"
     )
 }
