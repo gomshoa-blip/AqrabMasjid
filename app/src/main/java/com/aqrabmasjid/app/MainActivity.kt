@@ -3092,6 +3092,8 @@ class MainActivity : Activity() {
             cRow(L.t("شارك أوقات الأذان والإقامة عبر التقويم", "Share adhan & iqama times via calendar")) { startActivity(Intent(this, CalExportActivity::class.java)) },
             cRow(L.t("شارك التطبيق", "Share the app")) { share() },
             cRow(L.t("رمز QR للطباعة", "QR code to print")) { qrDialog() },
+            cRow(L.t("منشورات للمساجد", "Posters for mosques")) {
+                Ga.ev(this, "main", "posters", "tap"); startActivity(Intent(this, PostersActivity::class.java)) },
             endViews.firstOrNull { it.id == R.id.btnExact }, links))
         home.addView(holder)
         accFit()
