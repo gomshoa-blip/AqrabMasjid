@@ -512,6 +512,12 @@
   #micfab:not(.off) #fabSet,#micfab:not(.off) #fabEnd{display:none}
   #micchip{position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 30px);max-width:88vw;display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:20px;background:rgba(15,74,54,.94);color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.3);pointer-events:none}
   #micchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #micchip.bad{justify-content:space-between;background:rgba(150,34,24,.96)}
+  #micchip.bad{width:88vw;box-sizing:border-box}
+  #micchip.bad span{white-space:normal;flex:1}
+  #micchip.bad button{border-color:#fff;color:#fff;white-space:nowrap}
+  #view.mflash::after{content:"";position:fixed;inset:0;z-index:7;pointer-events:none;box-shadow:inset 0 0 0 10px #C0392B,inset 0 0 60px rgba(192,57,43,.6);animation:mfl 1.2s ease-out forwards}
+  @keyframes mfl{to{opacity:0}}
   #micchip button{pointer-events:auto;min-height:36px;padding:0 12px;border-radius:14px;border:1.5px solid #D4AF37;background:none;color:#F3D77A;font:800 14px system-ui,sans-serif}
   #micchip button[hidden]{display:none}
   .tnote{display:block;margin-top:4px;font:600 13px/1.6 system-ui,sans-serif;opacity:.75}
@@ -3915,11 +3921,14 @@ function micFab(){
   const M = MIC, chip = $("micchip"); $("micfab").hidden = !M; if (!M) { chip.hidden = true; $("micpill").hidden = true; return; }
   $("micfab").classList.toggle("off", !!M.paused);
   const stop = !M.paused && M.strict && M.W.length && micSt(M.vw.i) === 2;
+  const next = M.away && M.W[Math.min(M.base.i, M.W.length - 1)];
+  chip.classList.toggle("bad", !!M.away && !M.paused);
   const t = M.paused ? "متوقف" + (M.bad ? " · الأخطاء " + AR(M.bad) : "") + " · اضغط المايك للإكمال"
     : !M.listen ? "جاري فتح المايك…"
     : M.find ? (M.maybe ? "أسمعك: « " + M.maybe.split(" ").slice(-5).join(" ") + " »" : M.slowFind ? "لم أعرف الآية. التجربة الآن لآخر ٣ أجزاء" : "اقرأ من أي آية في آخر ٣ أجزاء")
-    : stop ? "✋ أعد" + (M.hide ? " الكلمة" : ": " + engTx(M.W[M.vw.i].t)) : M.slow ? "الجوال يلحق بقراءتك…" : M.first && M.again ? "أسمعك… أكمل من أي آية" : "";
-  chip.firstElementChild.textContent = t; chip.hidden = !t; $("micSkip").hidden = !stop;
+    : M.away ? "✋ دخلت في " + ayaName(M.away.v) + (M.hide ? "" : ". ارجع إلى: " + engTx(next.t))
+    : stop ? "✋ أعد" + (M.hide ? " الكلمة" : ": " + engTx(M.W[M.vw.i].t)) : M.voice > 5 && !M.first ? "لا أتابعك" + (M.hide ? "" : ". أكمل من: " + engTx(M.W[Math.min(M.base.i, M.W.length - 1)].t)) : M.slow ? "الجوال يلحق بقراءتك…" : M.first && M.again ? "أسمعك… أكمل من أي آية" : "";
+  chip.firstElementChild.textContent = t; chip.hidden = !t; $("micSkip").hidden = !stop && !(M.away && !M.paused); $("micSkip").textContent = M.away ? "انتقل إليها" : "⏭ تخطَّ";
 }
 function micUI(heard){
   micFab();
@@ -3970,6 +3979,7 @@ $("bMicMode").onclick = $("micMode").onclick = () => {
 };
 // The phone may not understand a word that was read right: the reader can go on by himself
 $("micSkip").onclick = () => {
+  if (MIC && MIC.away) { const A = MIC.away, M = MIC; engMove(M, A.b, A.w); M.run = 6; return; }
   if (MIC && MIC.eng) { MIC.hold = -1; engShow(); return; }
   if (!MIC) return; const k = MIC.vw.i; micFlush(); if (!MIC) return;
   if (MIC.base.i === k) { MIC.base.st[k] = 2; MIC.base.i = k + 1; }
@@ -3982,7 +3992,7 @@ $("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set
 $("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 // ----- 29 Dec 2026: the listening engine inside the phone (no internet). Made for recitation: knows the word being read,
 // and goes back with the reader inside the ayah. Engine: /quran/listen/ (Tilawa v6, MIT). Files are saved once, 56 MB.
-const ENG_V = "3", ENG_F = {js: ["engine.js", 317235], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
+const ENG_V = "4", ENG_F = {js: ["engine.js", 317274], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
 const ENG_ALL = Object.values(ENG_F).reduce((n, f) => n + f[1], 0);
 const ENG = {w: null, ready: null, dl: null, tm: 0, id: 0};
 // Android needs the app version that gives the mushaf page the microphone; other phones: from iOS 16.4 / Chrome 91
@@ -3993,8 +4003,8 @@ const engDB = (mode, fn) => new Promise((ok, no) => {
   o.onupgradeneeded = () => o.result.createObjectStore("f"); o.onerror = () => no(o.error);
   o.onsuccess = () => { const d = o.result, t = d.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; };
 });
-// Versions 2 and 3 changed only engine.js: phones that have the big files keep them
-const ENG_KV = {js: "3"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
+// Versions 2 to 4 changed only engine.js: phones that have the big files keep them
+const ENG_KV = {js: "4"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
 async function engHave(){ try { const ks = new Set(await engDB("readonly", s => s.getAllKeys())); return Object.keys(ENG_F).every(k => ks.has(engKey(k))); } catch(_) { return false; } }
 async function engGet(tick, sig){   // download what is missing, file by file
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(_) {}
@@ -4048,7 +4058,7 @@ function engMsg(m){
 function engPlace(M, v){
   const [s, a] = v.split(":").map(Number);
   Object.assign(M, {W: [], at: {}, len: {}, ord: {}, nx: [s, M.eng ? Math.max(1, a - 10) : a], base: {i: 0, st: {}}, vw: {i: 0, st: {}, cur: -1}, told: new Set(),
-    hold: -1, hcur: -1, first: true, far: null, jump: null, skip: null, low: 0, note: "", last: "", hint: -1, why: {}, prev: {}, top: 0, calm: 0});
+    hold: -1, hcur: -1, first: true, far: null, jump: null, skip: null, low: 0, note: "", last: "", hint: -1, why: {}, prev: {}, top: 0, calm: 0, run: 0, away: null, voice: 0});
   micMore(M, 250); while (M.at[v] === undefined) micMore(M, M.W.length + 250);
   M.from = M.base.i = M.vw.i = M.at[v]; const p = pageOfV(v); if (p !== page) go(p, true);
 }
@@ -4075,20 +4085,24 @@ function engText(b, w){   // the words from b to w, to show what was heard
 const engRead = (M, k) => { M.base.st[k] = 1; M.told.delete(k); };
 function engPos(m){
   const M = MIC, W = M.W; micMore(M, M.base.i + 300);
-  const k = engAt(m.w), cur = M.base.i - 1; M.moved = Date.now();
-  if (k === cur) { M.far = null; if (M.first) { M.first = false; engShow(); } return; }
+  const k = engAt(m.w), cur = M.base.i - 1; M.moved = Date.now(); if (M.voice > 5) { M.voice = 0; micFab(); } M.voice = 0;
+  if (k === cur) { M.far = null; if (M.away) { M.away = null; engShow(); } if (M.first) { M.first = false; engShow(); } return; }
   // The same ayah, the one before or the one after: follow at once. Farther away: only after 4 words in order there,
   // so one word that looks like another place never moves the page
   const far = k < 0 || Math.abs(M.ord[W[k].v] - M.ord[W[Math.max(cur, 0)].v]) > 1;
   if (far) {
     const g = m.w[0] * 1e6 + m.w[1] * 1e3 + m.w[2], f = M.far;
     if (f && g > f.g && g - f.g < 3000) { f.n++; f.g = g; } else if (!f || g !== f.g) M.far = {n: 1, g};
-    if (M.far.n < (M.first ? 2 : 4)) return;   // just started or went on after a stop: he may be anywhere
-    if (k < 0 && M.auto) { engMove(M, m.w, m.w); return; }   // he moved to another place
-    if (k < 0) { if (!M.lostAt) { M.lostAt = 1; toast("⚠️ تقرأ بعيدًا عن " + ayaName(W[Math.max(cur, 0)].v)); } return; }
+    const loose = M.first || M.run < 6;   // the first words: the place is not sure yet, he may be anywhere
+    if (M.far.n < (loose || m.w[0] !== +W[Math.max(cur, 0)].v.split(":")[0] ? 2 : 3)) return;
+    const w0 = W[Math.max(cur, 0)], [s0, a0] = w0.v.split(":").map(Number);
+    const ended = cur >= 0 && w0.k === M.len[w0.v] - 1 && a0 === QT[s0 - 1].length;   // he finished the surah: any surah may follow
+    const back = k >= 0 && k < cur && k >= M.low;   // he reads again what he already read
+    if (!loose && !ended && !back) { engAway(m); return; }
+    if (k < 0) { engMove(M, m.b, m.w); return; }
   }
   if (k < cur && Date.now() < M.calm) return;   // the sound heard again after the ayah was found: do not go back and forth
-  M.far = null; M.lostAt = 0;
+  M.far = null; M.away = null; if (k > cur) M.run++;
   if (M.hold >= 0) {   // waiting for a word to be read again
     if (k > M.hold && M.hcur === M.hold && Date.now() - M.hat < 2500) M.hcur = k;   // he only read on; a later one means he stopped and said the word again
     if (k > M.hold && M.hcur > M.hold) return;
@@ -4098,6 +4112,7 @@ function engPos(m){
     // Began in the middle of the ayah: the words before are not marked
     const from = M.first ? Math.max(cur + 1, Math.min(k, engAt(m.b))) : cur + 1;
     if (k - from > 1) M.jump = [from, k - 1];
+    if (k - from === 1 && !M.first) engRead(M, from);   // one short word between two that were heard: he read it
     if (from < k && !M.first) { for (let j = from; j < k; j++) if (M.prev[j]) engRead(M, j); engRead(M, k); }   // words jumped over stay without color: maybe not read
     else for (let j = from; j <= k; j++) engRead(M, j);
   } else {   // went back: the colors after this word go, so he sees every word light up again as he reads it
@@ -4113,7 +4128,19 @@ function engPos(m){
   if (k + 1 >= W.length) { micStop(); toast("صدق الله العظيم"); return; }
   engShow();
 }
+// He left the surah (or jumped to far ayahs): do not go with him. Stop at the word he should read, in red, and tell him
+function engAway(m){
+  const M = MIC, i = Math.min(M.base.i, M.W.length - 1), v = m.w[0] + ":" + m.w[1], first = !M.away;
+  M.away = {b: m.b, w: m.w, v};
+  if (first) {
+    if (M.base.st[i] !== 2) M.bad++;
+    M.base.st[i] = 2; M.why[i] = "away"; M.told.add(i); micBuzz();
+    const f = $("view"); f.classList.remove("mflash"); void f.offsetWidth; f.classList.add("mflash"); setTimeout(() => f.classList.remove("mflash"), 1300);
+    engShow();
+  } else micUI();
+}
 function engErr(m){
+  if (MIC.away) return;
   const M = MIC, k = m.at >= 0 ? m.at : engAt(m.w), st = M.base.st, cur = M.base.i - 1; if (k < 0) return;
   if (m.s === "resolved") { if (M.skip && M.skip.k === k) M.skip = null; if (st[k] > 1) { engRead(M, k); engShow(); } return; }
   if (k > cur + 1 || k < M.low) return;   // the reader began after this word
@@ -4142,7 +4169,7 @@ function engShow(){
   micUI(); micDraw();
 }
 // A tap on a red or orange word: hear this word alone, and see why it was marked. The microphone does not listen meanwhile
-const ENG_WHY = {omitted_word: "لم أسمع هذه الكلمة", skipped_passage: "لم أسمع هذه الكلمة", wrong_word: "سمعت كلمة غيرها", added_word: "سمعت كلمة زائدة هنا"};
+const ENG_WHY = {omitted_word: "لم أسمع هذه الكلمة", skipped_passage: "لم أسمع هذه الكلمة", wrong_word: "سمعت كلمة غيرها", added_word: "سمعت كلمة زائدة هنا", away: "هنا انتقلت إلى موضع آخر"};
 const wordPl = new Audio();
 let wordEnd = null;
 function engSay(k){
@@ -4181,6 +4208,8 @@ function engMic(M){
     // The ring moves with his voice: he sees that he is heard
     $("micfab").style.setProperty("--lv", Math.min(1, Math.sqrt(q * 4 / pcm.length) * 9).toFixed(2));
     if (MIC.quiet) return;
+    // He reads, but nothing fits here: say so (no red, it may be only noise)
+    if (MIC.go && !MIC.find && !MIC.away && Math.sqrt(q * 4 / pcm.length) > .012) { const M = MIC, was = M.voice; M.voice += pcm.length / rate; if (was <= 5 && M.voice > 5) micFab(); }
     if (!MIC.go) { MIC.q.push([pcm, rate]); if (MIC.q.length > 1400) MIC.q.shift(); }
     else if (ENG.w) ENG.w.postMessage({t: "pcm", id: MIC.id, pcm, rate}, [pcm.buffer]);
   };
@@ -4347,8 +4376,8 @@ function micResume(){
   const M = MIC; if (!M || !M.paused) return;
   if (active) stopAudio(); try { wordPl.pause(); } catch(_) {}
   try { if (MIC_NAT) MIC_NAT.hush(); else if (window.IOSSpeech && IOSSpeech.hush) IOSSpeech.hush(); } catch(_) {}
-  M.paused = M.quiet = M.slow = M.slowFind = false; M.maybe = ""; M.again = true; M.moved = Date.now(); M.mic = engMic(M); $("micpill").hidden = true;
-  if (!M.find) { M.first = true; M.far = M.skip = M.jump = null; M.burst = []; M.hold = -1; M.from = Math.min(M.base.i, M.W.length - 1); }
+  M.paused = M.quiet = M.slow = M.slowFind = false; M.maybe = ""; M.voice = 0; M.again = true; M.moved = Date.now(); M.mic = engMic(M); $("micpill").hidden = true;
+  if (!M.find) { M.first = true; M.far = M.skip = M.jump = M.away = null; M.burst = []; M.hold = -1; M.from = Math.min(M.base.i, M.W.length - 1); }
   keepAwake(true); micUI(); engListen(M);
 }
 // Choose where to start: the top of the page, or tap an ayah

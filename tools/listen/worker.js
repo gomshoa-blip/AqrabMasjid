@@ -32,7 +32,7 @@ async function push(pcm, rate) {
 
 // The reader starts anywhere. The engine is sure only when one place fits, which can take long.
 // So we choose earlier, and a place on the open page counts most.
-// A wrong choice is not a problem: the page follows him to the right place after 4 words.
+// A wrong choice is not a problem: in the first words the page still moves to the right place.
 function find(m) {
   close(); id = m.id; buf = []; bufS = 0; keep = 45;
   const me = run, near = new Set(m.near || []); let was = "";
@@ -46,7 +46,7 @@ function find(m) {
     }
     const a = top.span.start, w = top.word, on = near.has(w.surah + ":" + w.ayah), n = a.surah === w.surah && a.ayah === w.ayah ? w.word - a.word + 1 : 9;
     const out = { id, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] };
-    if (n >= (on ? 2 : 4) && max / sum >= 0.8 && top.confidence >= 0.3 && top.per <= 0.12) return say({ t: "found", ...out });
+    if (n >= 2 && (e.state === "locked" && top.per <= 0.2 || n >= (on ? 2 : 3) && max / sum >= 0.8 && top.confidence >= 0.3 && top.per <= 0.12)) return say({ t: "found", ...out });
     const k = out.b + ">" + out.w; if (n >= 2 && k !== was) { was = k; say({ t: "maybe", ...out }); }   // to show him that he is heard
   });
 }
