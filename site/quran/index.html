@@ -794,7 +794,7 @@
     <div class="minfo"><span id="micT"></span><span id="micH"></span><span class="mst" id="micS"></span></div>
   </div>
   <div class="mtools"><button id="micMode"></button><button id="micHide">🙈 إخفاء الآيات</button><button id="micHint" hidden>💡 تلميح</button></div>
-  <span class="mnote">🟢 صحيح · 🔴 خطأ أو ناقص · 🟠 غير متأكد<br>👆 اضغط الكلمة الحمراء لتسمعها<br>⚠️ نموذج تجريبي · يركّز على الكلمات فقط، لا التجويد</span>
+  <span class="mnote">🟢 صحيح · 🔴 خطأ أو ناقص<br>👆 اضغط الكلمة الحمراء لتسمعها<br>⚠️ نموذج تجريبي · يركّز على الكلمات فقط، لا التجويد</span>
 </div>
 <div id="view"><div id="sheet"></div><button id="nextp">الصفحة التالية ←</button><div id="msg">جاري التحميل…</div></div>
 <div id="nav">
@@ -3918,7 +3918,7 @@ function micFab(){
   const t = M.paused ? "متوقف" + (M.bad ? " · الأخطاء " + AR(M.bad) : "") + " · اضغط المايك للإكمال"
     : !M.listen ? "جاري فتح المايك…"
     : M.find ? (M.maybe ? "أسمعك: « " + M.maybe.split(" ").slice(-5).join(" ") + " »" : M.slowFind ? "لم أعرف الآية. التجربة الآن لآخر ٣ أجزاء" : "اقرأ من أي آية في آخر ٣ أجزاء")
-    : stop ? "✋ أعد" + (M.hide ? " الكلمة" : ": " + engTx(M.W[M.vw.i].t)) : M.slow ? "الجوال يلحق بقراءتك…" : "";
+    : stop ? "✋ أعد" + (M.hide ? " الكلمة" : ": " + engTx(M.W[M.vw.i].t)) : M.slow ? "الجوال يلحق بقراءتك…" : M.first && M.again ? "أسمعك… أكمل من أي آية" : "";
   chip.firstElementChild.textContent = t; chip.hidden = !t; $("micSkip").hidden = !stop;
 }
 function micUI(heard){
@@ -4048,7 +4048,7 @@ function engMsg(m){
 function engPlace(M, v){
   const [s, a] = v.split(":").map(Number);
   Object.assign(M, {W: [], at: {}, len: {}, ord: {}, nx: [s, M.eng ? Math.max(1, a - 10) : a], base: {i: 0, st: {}}, vw: {i: 0, st: {}, cur: -1}, told: new Set(),
-    hold: -1, hcur: -1, first: true, far: null, jump: null, skip: null, low: 0, note: "", last: "", hint: -1, why: {}});
+    hold: -1, hcur: -1, first: true, far: null, jump: null, skip: null, low: 0, note: "", last: "", hint: -1, why: {}, prev: {}, top: 0, calm: 0});
   micMore(M, 250); while (M.at[v] === undefined) micMore(M, M.W.length + 250);
   M.from = M.base.i = M.vw.i = M.at[v]; const p = pageOfV(v); if (p !== page) go(p, true);
 }
@@ -4061,6 +4061,7 @@ function engMove(M, b, w){
   const near = b[0] === w[0] && w[1] - b[1] < 8, v = w[0] + ":" + w[1];
   engPlace(M, near ? b[0] + ":" + b[1] : v); micMore(M, M.at[v] === undefined ? 800 : 0);
   const k = engAt(w), j = near ? engAt(b) : k;
+  M.calm = Date.now() + 1500; M.top = Math.max(0, k);
   if (k >= 0) { for (let i = Math.max(0, j); i <= k; i++) M.base.st[i] = 1; M.from = M.low = Math.max(0, j); M.base.i = k + 1; M.first = false; engGo(M, true); engShow(); }
   toast("✅ " + ayaName(v));
 }
@@ -4082,10 +4083,11 @@ function engPos(m){
   if (far) {
     const g = m.w[0] * 1e6 + m.w[1] * 1e3 + m.w[2], f = M.far;
     if (f && g > f.g && g - f.g < 3000) { f.n++; f.g = g; } else if (!f || g !== f.g) M.far = {n: 1, g};
-    if (M.far.n < 4) return;
+    if (M.far.n < (M.first ? 2 : 4)) return;   // just started or went on after a stop: he may be anywhere
     if (k < 0 && M.auto) { engMove(M, m.w, m.w); return; }   // he moved to another place
     if (k < 0) { if (!M.lostAt) { M.lostAt = 1; toast("⚠️ تقرأ بعيدًا عن " + ayaName(W[Math.max(cur, 0)].v)); } return; }
   }
+  if (k < cur && Date.now() < M.calm) return;   // the sound heard again after the ayah was found: do not go back and forth
   M.far = null; M.lostAt = 0;
   if (M.hold >= 0) {   // waiting for a word to be read again
     if (k > M.hold && M.hcur === M.hold && Date.now() - M.hat < 2500) M.hcur = k;   // he only read on; a later one means he stopped and said the word again
@@ -4096,9 +4098,13 @@ function engPos(m){
     // Began in the middle of the ayah: the words before are not marked
     const from = M.first ? Math.max(cur + 1, Math.min(k, engAt(m.b))) : cur + 1;
     if (k - from > 1) M.jump = [from, k - 1];
-    if (from < k && !M.first) engRead(M, k);   // words jumped over stay without color: maybe not read
+    if (from < k && !M.first) { for (let j = from; j < k; j++) if (M.prev[j]) engRead(M, j); engRead(M, k); }   // words jumped over stay without color: maybe not read
     else for (let j = from; j <= k; j++) engRead(M, j);
-  } else engRead(M, k);   // went back: the light goes back too, and a red word read right turns green
+  } else {   // went back: the colors after this word go, so he sees every word light up again as he reads it
+    for (let j = k + 1; j <= M.top; j++) { if (M.base.st[j]) { M.prev[j] = M.base.st[j] === 1; M.told.delete(j); } delete M.base.st[j]; }
+    engRead(M, k); M.bad = Object.values(M.base.st).filter(x => x === 2).length;
+  }
+  M.top = Math.max(M.top, k);
   if (M.first) M.low = k > cur ? Math.max(cur + 1, Math.min(k, engAt(m.b))) : k;
   M.low = Math.min(M.low, k); M.first = false; M.base.i = k + 1;
   const sk = M.skip;
@@ -4113,7 +4119,7 @@ function engErr(m){
   if (k > cur + 1 || k < M.low) return;   // the reader began after this word
   // A part left out: red once he goes on two words after it (if he goes back first, it is not a mistake)
   if (m.s === "suspected") { if (!M.skip && cur - k > 1) M.skip = {k, cur}; return; }
-  if (m.s === "uncertain") { if (m.k !== "added_word" && st[k] !== 2 && M.first === false) { st[k] = 3; engShow(); } return; }   // heard, but not sure: orange, no vibration
+  if (m.s === "uncertain") return;   // not sure: no mark at all, we do not argue with the reader (30 Dec 2026)
   if (st[k] === 2 && M.told.has(k)) return;
   if (m.k === "added_word") { M.bad++; micBuzz(); M.note = "كلمة زائدة عند: " + engTx(M.W[k].t); micUI(); return; }
   let e = k;
@@ -4158,7 +4164,7 @@ $("view").addEventListener("click", e => {
   if (!hit || hit.dataset.k === undefined) return;
   e.stopImmediatePropagation(); engSay(+hit.dataset.k);
 }, true);
-const ENG_TAP = `registerProcessor("mic-tap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(4096);this.n=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===this.b.length){this.port.postMessage(this.b);this.b=new Float32Array(4096);this.n=0}}}return true}});`;
+const ENG_TAP = `registerProcessor("mic-tap",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===this.b.length){this.port.postMessage(this.b);this.b=new Float32Array(2048);this.n=0}}}return true}});`;
 // The microphone. Asked for inside the tap; the sound graph is made after the phone gives it (iPhone: a graph made
 // before gets silence). It listens at once and keeps the sound until the engine is ready, so nobody has to wait.
 function engMic(M){
@@ -4175,7 +4181,7 @@ function engMic(M){
     // The ring moves with his voice: he sees that he is heard
     $("micfab").style.setProperty("--lv", Math.min(1, Math.sqrt(q * 4 / pcm.length) * 9).toFixed(2));
     if (MIC.quiet) return;
-    if (!MIC.go) { MIC.q.push([pcm, rate]); if (MIC.q.length > 700) MIC.q.shift(); }
+    if (!MIC.go) { MIC.q.push([pcm, rate]); if (MIC.q.length > 1400) MIC.q.shift(); }
     else if (ENG.w) ENG.w.postMessage({t: "pcm", id: MIC.id, pcm, rate}, [pcm.buffer]);
   };
   const shut = () => { if (!m.ctx) return; const c = m.ctx; m.ctx = null; c.onstatechange = null; try { m.keep.forEach(x => x.disconnect()); } catch(_) {} c.close().catch(() => {}); };
