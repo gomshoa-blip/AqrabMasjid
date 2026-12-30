@@ -795,7 +795,7 @@
   <button id="fabMic" aria-label="سمّع لي"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/><path class="sl" d="M4 4l16 16"/></svg></button>
 </div>
 <div id="micbar"><button id="mbGo"></button><button id="mbHide"></button><button id="fabSet"><i>⚙️</i>الإعدادات</button><button id="fabEnd"><i>⏹</i>إنهاء</button></div>
-<div id="micchip" hidden><span></span><button id="micSkip" hidden>⏭ تخطَّ</button><button id="micStay" hidden>أكمل من مكاني</button><button id="micHalt" hidden>⏸ إيقاف</button></div>
+<div id="micchip" hidden><span></span><button id="micSkip" hidden>⏭ تخطَّ</button><button id="micHalt" hidden>⏸ إيقاف</button></div>
 <div id="micpill" hidden>
   <div class="mtop"><i>۞</i>سمّع لي<i>۞</i></div>
   <div class="mrow">
@@ -3926,13 +3926,16 @@ function micFab(){
   $("micfab").classList.toggle("off", !!M.paused);
   const stop = !M.paused && M.strict && M.W.length && micSt(M.vw.i) === 2;
   const next = M.away && M.W[Math.min(M.base.i, M.W.length - 1)];
-  chip.classList.toggle("bad", !!M.away && !M.paused);
+  // A mistake: he may read the word again (it turns green), go on, or stop
+  const fix = !M.paused && !M.away && !stop && M.fix >= 0 && micSt(M.fix) === 2 && M.base.i - M.fix < 9;
+  chip.classList.toggle("bad", (!!M.away || fix) && !M.paused);
   const t = M.paused ? "متوقف" + (M.bad ? " · الأخطاء " + AR(M.bad) : "") + " · اضغط المايك للإكمال"
     : !M.listen ? "جاري فتح المايك…"
     : M.find ? (M.maybe ? "أسمعك: « " + M.maybe.split(" ").slice(-5).join(" ") + " »" : M.slowFind ? "لم أعرف الآية. التجربة الآن لآخر ٣ أجزاء" : "اقرأ من أي آية في آخر ٣ أجزاء")
-    : M.away ? (M.away.v.split(":")[0] === next.v.split(":")[0] ? "✋ انتقلت إلى الآية " + AR(M.away.v.split(":")[1]) : "✋ دخلت في " + ayaName(M.away.v)) + ". ارجع إلى الآية " + AR(next.v.split(":")[1]) + (M.hide ? "" : ": " + engTx(next.t))
+    : M.away ? "✋ خطأ هنا. أعد من " + (M.hide ? "الآية " + AR(next.v.split(":")[1]) : "« " + engTx(next.t) + " »")
+    : fix ? "✋ خطأ" + (M.hide ? " في الكلمة الحمراء" : " في « " + engTx(M.W[M.fix].t) + " »") + ". أعدها أو أكمل"
     : stop ? "✋ أعد" + (M.hide ? " الكلمة" : ": " + engTx(M.W[M.vw.i].t)) : M.voice > 5 && !M.first ? "لا أتابعك" + (M.hide ? "" : ". أكمل من: " + engTx(M.W[Math.min(M.base.i, M.W.length - 1)].t)) : M.slow ? "الجوال يلحق بقراءتك…" : M.first && M.again ? "أسمعك… أكمل من أي آية" : "";
-  chip.firstElementChild.textContent = t; chip.hidden = !t; $("micSkip").hidden = !stop && !(M.away && !M.paused); $("micSkip").textContent = M.away ? "انتقل إليها" : "⏭ تخطَّ"; $("micStay").hidden = $("micHalt").hidden = !(M.away && !M.paused);
+  chip.firstElementChild.textContent = t; chip.hidden = !t; $("micSkip").hidden = !stop && !fix && !(M.away && !M.paused); $("micSkip").textContent = M.away || fix ? "▶️ أكمل" : "⏭ تخطَّ"; $("micHalt").hidden = !fix && !(M.away && !M.paused);
   $("mbGo").innerHTML = M.paused ? "<i>▶️</i>استمرار" : "<i>⏸</i>إيقاف مؤقت"; $("mbHide").innerHTML = M.hide ? "<i>👁</i>إظهار الآيات" : "<i>🙈</i>إخفاء الآيات"; document.body.classList.toggle("micoff", !!M.paused);
 }
 function micUI(heard){
@@ -3982,17 +3985,16 @@ $("bMicMode").onclick = $("micMode").onclick = () => {
   const on = store.get("qmstrict", "0") !== "1"; store.set("qmstrict", on ? "1" : "0"); micToolsUI();
   if (MIC) { micFlush(); if (!MIC) return; MIC.strict = on; MIC.said = 0; if (MIC.eng && MIC.hold >= 0) { MIC.hold = -1; engShow(); } micUI(); micDraw(); toast(on ? "✋ لن يتقدم حتى تصحّح الكلمة" : "⏩ يتقدم، والخطأ يظهر بالأحمر"); }
 };
-// He does not want to go to the other place: the red mark goes, and for a while other places are not followed
-const micStay = () => {
-  const M = MIC; if (!M || !M.away) return; const i = Math.min(M.base.i, M.W.length - 1);
+// «أكمل»: no red for this, and the app goes with him from where he reads now (here or in another place)
+const micGo = () => {
+  const M = MIC; if (!M) return; M.fix = -1; if (!M.away) return micUI(); const i = Math.min(M.base.i, M.W.length - 1);
   if (M.base.st[i] === 2) { delete M.base.st[i]; M.bad = Math.max(0, M.bad - 1); } M.told.delete(i); delete M.why[i];
-  M.away = M.far = null; M.stay = Date.now() + 20000; engShow();
+  M.away = M.far = null; M.run = 0; M.voice = 0; engShow();
 };
-$("micStay").onclick = micStay;
-$("micHalt").onclick = () => { micStay(); micPause(); };
+$("micHalt").onclick = () => { if (MIC && MIC.away) micGo(); micPause(); };
 // The phone may not understand a word that was read right: the reader can go on by himself
 $("micSkip").onclick = () => {
-  if (MIC && MIC.away) { const A = MIC.away, M = MIC; engMove(M, A.b, A.w); M.run = 6; return; }
+  if (MIC && (MIC.away || MIC.fix >= 0 && MIC.hold < 0)) return micGo();
   if (MIC && MIC.eng) { MIC.hold = -1; engShow(); return; }
   if (!MIC) return; const k = MIC.vw.i; micFlush(); if (!MIC) return;
   if (MIC.base.i === k) { MIC.base.st[k] = 2; MIC.base.i = k + 1; }
@@ -4005,7 +4007,7 @@ $("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set
 $("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 // ----- 29 Dec 2026: the listening engine inside the phone (no internet). Made for recitation: knows the word being read,
 // and goes back with the reader inside the ayah. Engine: /quran/listen/ (Tilawa v6, MIT). Files are saved once, 56 MB.
-const ENG_V = "5", ENG_F = {js: ["engine.js", 317305], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
+const ENG_V = "6", ENG_F = {js: ["engine.js", 318326], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
 const ENG_ALL = Object.values(ENG_F).reduce((n, f) => n + f[1], 0);
 const ENG = {w: null, ready: null, dl: null, tm: 0, id: 0};
 // Android needs the app version that gives the mushaf page the microphone; other phones: from iOS 16.4 / Chrome 91
@@ -4017,7 +4019,7 @@ const engDB = (mode, fn) => new Promise((ok, no) => {
   o.onsuccess = () => { const d = o.result, t = d.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; };
 });
 // Versions 2 to 5 changed only engine.js: phones that have the big files keep them
-const ENG_KV = {js: "5"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
+const ENG_KV = {js: "6"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
 async function engHave(){ try { const ks = new Set(await engDB("readonly", s => s.getAllKeys())); return Object.keys(ENG_F).every(k => ks.has(engKey(k))); } catch(_) { return false; } }
 async function engGet(tick, sig){   // download what is missing, file by file
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(_) {}
@@ -4064,7 +4066,7 @@ function engMsg(m){
   if (m.t === "found") engFound(m);
   else if (m.t === "maybe") { if (M.find) { M.maybe = engText(m.b, m.w); micUI(); } }
   else if (M.find) { if (m.t === "fail") { micStop(); engFree(); toast("تعذر تشغيل الاستماع. حاول مرة أخرى"); } }
-  else if (m.t === "pos") engPos(m); else if (m.t === "err") engErr(m);
+  else if (m.t === "pos") engPos(m); else if (m.t === "else") engElse(m); else if (m.t === "err") engErr(m);
   else if (m.t === "lag") { const s = m.s > 3; if (s !== !!M.slow) { M.slow = s; micUI(); } }
   else if (m.t === "fail") { micStop(); engFree(); toast("تعذر تشغيل الاستماع. حاول مرة أخرى"); }
 }
@@ -4072,7 +4074,7 @@ function engMsg(m){
 function engPlace(M, v){
   const [s, a] = v.split(":").map(Number);
   Object.assign(M, {W: [], at: {}, len: {}, ord: {}, nx: [s, M.eng ? Math.max(1, a - 10) : a], base: {i: 0, st: {}}, vw: {i: 0, st: {}, cur: -1}, told: new Set(),
-    hold: -1, hcur: -1, first: true, far: null, jump: null, skip: null, low: 0, note: "", last: "", hint: -1, why: {}, prev: {}, top: 0, calm: 0, run: 0, away: null, voice: 0, gap: 0});
+    hold: -1, hcur: -1, first: true, far: null, jump: null, skip: null, low: 0, note: "", last: "", hint: -1, why: {}, prev: {}, top: 0, calm: 0, run: 0, away: null, voice: 0, gap: 0, fix: -1, sure: -1, ok: false, pend: {}});
   micMore(M, 250); while (M.at[v] === undefined) micMore(M, M.W.length + 250);
   M.from = M.base.i = M.vw.i = M.at[v]; const p = pageOfV(v); if (p !== page) go(p, true);
 }
@@ -4098,8 +4100,9 @@ function engText(b, w){   // the words from b to w, to show what was heard
 }
 const engRead = (M, k) => { M.base.st[k] = 1; M.told.delete(k); };
 function engPos(m){
-  const M = MIC, W = M.W; micMore(M, M.base.i + 300);
-  const k = engAt(m.w), cur = M.base.i - 1; M.moved = Date.now(); if (M.voice > 5) { M.voice = 0; micFab(); } M.voice = 0;
+  const M = MIC, W = M.W; if (M.away && !m.sure) return;   // still in the other place
+  micMore(M, M.base.i + 300);
+  const k = engAt(m.w), cur = M.base.i - 1; M.moved = Date.now(); M.ok = !!m.sure; if (m.sure && k >= 0) M.sure = k; if (M.voice > 5) { M.voice = 0; micFab(); } M.voice = 0;
   if (k === cur) { M.far = null; M.gap = 0; if (M.away) { M.away = null; engShow(); } if (M.first) { M.first = false; engShow(); } return; }
   // The same ayah, the one before or the one after: follow at once. Farther away: only after 4 words in order there,
   // so one word that looks like another place never moves the page
@@ -4113,7 +4116,6 @@ function engPos(m){
     const ended = cur >= 0 && w0.k === M.len[w0.v] - 1 && a0 === QT[s0 - 1].length;   // he finished the surah: any surah may follow
     const back = k >= 0 && k < cur && m.w[0] === s0;   // he goes back in the same surah to read it again: not a mistake
     // Farther on in the same surah, and he read long enough to have said the words between: we lost him, he did not skip. Go with him, no mark
-    if (M.stay > Date.now() && !back) { M.far = null; return; }   // he chose to stay in his place
     const lost = !M.away && k > cur && m.w[0] === s0 && M.gap >= (k - cur) * .3;
     if (!loose && !ended && !back && !lost) { engAway(m); return; }
     if (k < 0) { engMove(M, m.b, m.w); return; }
@@ -4142,8 +4144,18 @@ function engPos(m){
   const sk = M.skip;
   if (sk && k <= sk.k) M.skip = null;
   else if (sk && k >= sk.cur + 2) { M.skip = null; engErr({s: "confirmed", k: "skipped_passage", w: [...M.W[sk.k].v.split(":").map(Number), 0], at: sk.k, to: sk.cur - 1}); }
+  if (M.ok) for (const j of Object.keys(M.pend)) { const x = M.pend[j]; if (+j <= k) { delete M.pend[j]; if (+j < k && k - j < 12) engErr(x); } }
   if (k + 1 >= W.length) { micStop(); toast("صدق الله العظيم"); return; }
   engShow();
+}
+// He is heard in another surah
+function engElse(m){
+  const M = MIC, w0 = M.W[Math.max(M.base.i - 1, 0)], [s0, a0] = w0.v.split(":").map(Number);
+  M.moved = Date.now(); M.voice = 0;
+  // The last words before were not clear: they were from the other surah, so their green goes
+  const back = () => { if (M.sure >= 0 && M.sure < M.base.i - 1 && M.base.i - M.sure < 9) { for (let j = M.sure + 1; j < M.base.i; j++) if (M.base.st[j] === 1) delete M.base.st[j]; M.base.i = M.sure + 1; } };
+  M.pend = {}; if (M.away) return;
+  if (M.first || M.run < 6 || w0.k === M.len[w0.v] - 1 && a0 === QT[s0 - 1].length) engMove(M, m.b, m.w); else { back(); engAway(m); }
 }
 // He left the surah (or jumped to far ayahs): do not go with him. Stop at the word he should read, in red, and tell him
 function engAway(m){
@@ -4159,12 +4171,15 @@ function engAway(m){
 function engErr(m){
   if (MIC.away) return;
   const M = MIC, k = m.at >= 0 ? m.at : engAt(m.w), st = M.base.st, cur = M.base.i - 1; if (k < 0) return;
-  if (m.s === "resolved") { if (M.skip && M.skip.k === k) M.skip = null; if (st[k] > 1) { engRead(M, k); engShow(); } return; }
+  if (m.s === "resolved") { delete M.pend[k]; if (M.skip && M.skip.k === k) M.skip = null; if (st[k] > 1) { engRead(M, k); engShow(); } return; }
   if (k > cur + 1 || k < M.low) return;   // the reader began after this word
   // A part left out: red once he goes on two words after it (if he goes back first, it is not a mistake)
   if (m.s === "suspected") { if (!M.skip && cur - k > 1) M.skip = {k, cur}; return; }
-  if (m.s === "uncertain") return;   // not sure: no mark at all, we do not argue with the reader (30 Dec 2026)
+  if (m.s === "uncertain") { delete M.pend[k]; return; }   // not sure: no mark at all, we do not argue with the reader (30 Dec 2026)
   if (st[k] === 2 && M.told.has(k)) return;
+  // The place itself is not clear now, or he has not come to this word yet: wait, and tell him only when the place is sure
+  if (!(m.at >= 0) && (!M.ok || k > cur)) { M.pend[k] = m; return; }
+  delete M.pend[k];
   if (m.k === "added_word") { M.bad++; micBuzz(); M.note = "كلمة زائدة عند: " + engTx(M.W[k].t); micUI(); return; }
   let e = k;
   if (m.to >= 0) e = m.to; else if (m.k === "skipped_passage") { const j = M.jump; if (j && j[0] <= k + 1 && j[1] >= k) e = Math.min(j[1], cur - 1); else while (e + 1 < cur && M.W[e + 1].v === M.W[k].v) e++; }
@@ -4175,10 +4190,10 @@ function engErr(m){
     M.burst.forEach(([x, y]) => { for (let j = x; j <= y; j++) { st[j] = 0; M.told.delete(j); } }); M.bad = Math.max(0, M.bad - M.burst.length); M.burst = []; M.hold = -1; engShow(); return;
   }
   if (M.strict) { M.hold = k; M.hcur = cur; M.hat = Date.now(); }
-  micBuzz(); engShow();
+  M.fix = Math.max(e, k); micBuzz(); engShow();
 }
 // Some phones have no letter shape for the mushaf form of tanween: use the usual one
-const engTx = t => t.replace(/[\u08F0\u0657]/g, "\u064B").replace(/[\u08F1\u065E]/g, "\u064C").replace(/[\u08F2\u0656]/g, "\u064D");
+const engTx = t => t.replace(/\u06E1/g, "\u0652").replace(/[\u08F0\u0657]/g, "\u064B").replace(/[\u08F1\u065E]/g, "\u064C").replace(/[\u08F2\u0656]/g, "\u064D");
 function engShow(){
   const M = MIC; M.vw = {i: M.hold >= 0 ? M.hold : M.base.i, st: {}, cur: M.base.i - 1, miss: 0};
   const w = M.W[Math.min(M.vw.i, M.W.length - 1)], p = pageOfV(w.v); if (p !== page) go(p, true);
