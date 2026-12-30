@@ -3130,6 +3130,9 @@ class MainActivity : Activity() {
             ui.row(R.drawable.s7_fajr, L.t("تنبيه السحور", "Suhoor alert"), box, sw)
         }
         add(ui.group(
+            one(R.drawable.s7_adhan, L.t("دعاء الأذان", "Dua after the adhan"), { Gentle.xOn(this, "adua") }, { Gentle.set(this, "g_adua", it); Alerts.scheduleNext(this) },
+                { L.t("بعد الأذان ${Gentle.xMin(this, "adua")} د", "${Gentle.xMin(this, "adua")} min after the adhan") }) { refresh ->
+                minPick(L.t("بعد الأذان بكم دقيقة؟", "Minutes after the adhan"), 1, 15, Gentle.xMin(this, "adua"), null) { Gentle.setXMin(this, "adua", it); Alerts.scheduleNext(this); refresh() } },
             one(R.drawable.s7_duha, L.t("صلاة الضحى", "Duha prayer"), { Gentle.duhaOn(this) }, { Gentle.set(this, "g_duha", it) },
                 { L.t("بعد الشروق ${Gentle.duhaMin(this)} د", "${Gentle.duhaMin(this)} min after sunrise") }) { refresh ->
                 minPick(L.t("الضحى: بعد الشروق بكم دقيقة؟", "Duha: how many minutes after sunrise?"), 15, 300, Gentle.duhaMin(this), null) {

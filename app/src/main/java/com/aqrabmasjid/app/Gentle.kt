@@ -77,7 +77,7 @@ object Gentle {
     fun setThirdMin(c: Context, m: Int) { sp(c).edit().putInt("g_third_min", m).apply(); schedule(c) }
     // Friday and adhkar alerts (off by default)
     fun xOn(c: Context, k: String) = sp(c).getBoolean("g_$k", false)
-    fun xMin(c: Context, k: String) = sp(c).getInt("g_${k}_min", when (k) { "kahf" -> 9; "jum" -> 60; else -> 30 })
+    fun xMin(c: Context, k: String) = sp(c).getInt("g_${k}_min", when (k) { "kahf" -> 9; "jum" -> 60; "adua" -> 3; else -> 30 })
     fun setXMin(c: Context, k: String, m: Int) { sp(c).edit().putInt("g_${k}_min", m).apply(); schedule(c) }
     fun set(c: Context, key: String, on: Boolean) { sp(c).edit().putBoolean(key, on).apply(); schedule(c) }
     /** Daily Quran wird reminder (set from the mushaf page). */
