@@ -14,15 +14,16 @@ const srv = http.createServer((q, r) => { let p = path.join(root, decodeURICompo
   p.on("console", m => /listen|rror/.test(m.text()) && !/Failed to load/.test(m.text()) && console.log("LOG", m.text().slice(0, 200))); p.on("pageerror", e => console.log("PAGEERROR", e.message));
   await p.goto("http://localhost:8123/quran/#p" + (mode === "find" || mode === "move" ? 5 : 440)); await p.waitForFunction("typeof D!=='undefined'&&!!D"); await p.waitForTimeout(1500);
   if (strict) await p.evaluate(() => localStorage.setItem("qmstrict", "1"));
+  await p.evaluate(() => localStorage.setItem("qmfrom", "36")); await p.reload(); await p.waitForFunction("typeof D!=='undefined'&&!!D"); await p.waitForTimeout(1000);   // our clip is Ya-Sin: try from surah 36 on
   await p.evaluate(() => { document.querySelectorAll(".tour,.guide").forEach(e => e.remove()); }); await p.evaluate(m => micBegin(m === "find" ? undefined : m === "move" ? "2:255" : "36:1"), mode); await p.waitForTimeout(500);
   console.log("ASK:", (await p.textContent("#askT")).slice(0, 60)); if (S) await p.screenshot({path: S + "/ask.png"});
-  await p.click("#askB button"); await p.waitForFunction(() => /يعمل بدون إنترنت، وصوتك/.test(document.getElementById("askT").textContent), null, {timeout: 60000});
+  await p.click("#askB button"); await p.waitForFunction(() => /نسخة تجريبية/.test(document.getElementById("askT").textContent), null, {timeout: 60000});
   await c.setOffline(true); console.log("downloaded, internet off");
   await p.evaluate(() => { window.LOGS = []; const f = engPos, g = engErr, t0 = performance.now(); let l = "";
-    setInterval(() => { if (MIC && MIC.find) { const s = "FIND " + $("micS").textContent; if (s !== l) LOGS.push(((performance.now() - t0) / 1000).toFixed(1) + " " + (l = s)); return; } if (!MIC || !MIC.W.length) return; const w = MIC.W[MIC.vw.i], red = Object.keys(MIC.base.st).filter(k => MIC.base.st[k] === 2).map(k => MIC.W[k].v + "#" + (MIC.W[k].k + 1)), s = "p" + page + " " + w.v + "#" + (w.k + 1) + (red.length ? " red " + red : "") + (MIC.slow ? " SLOW" : ""); if (s !== l) LOGS.push(((performance.now() - t0) / 1000).toFixed(1) + " " + (l = s)); }, 50); });
+    setInterval(() => { if (MIC && MIC.find) { const s = "FIND " + $("micchip").textContent.trim(); if (s !== l) LOGS.push(((performance.now() - t0) / 1000).toFixed(1) + " " + (l = s)); return; } if (!MIC || !MIC.W.length) return; const w = MIC.W[MIC.vw.i], red = Object.keys(MIC.base.st).filter(k => MIC.base.st[k] === 2).map(k => MIC.W[k].v + "#" + (MIC.W[k].k + 1)), s = "p" + page + " " + w.v + "#" + (w.k + 1) + (red.length ? " red " + red : "") + (MIC.slow ? " SLOW" : ""); if (s !== l) LOGS.push(((performance.now() - t0) / 1000).toFixed(1) + " " + (l = s)); }, 50); });
   await p.click("#askB button"); if (mode === "move") await p.evaluate(() => { MIC.auto = true; });
   for (let i = 1; i <= 5; i++) { await p.waitForTimeout(9500); if (S) await p.screenshot({path: S + "/s" + i + ".png"}); }
-  console.log((await p.evaluate(() => LOGS)).join("\n")); console.log("END", await p.evaluate(() => MIC && [MIC.bad, $("micT").textContent, $("micS").textContent]));
-  await p.evaluate(() => $("micX").onclick()); await p.waitForTimeout(300); console.log("stopped", await p.evaluate(() => [MIC, $("micpill").hidden, $("toast").textContent]));
+  console.log((await p.evaluate(() => LOGS)).join("\n")); console.log("END", await p.evaluate(() => MIC && [MIC.bad, $("micT").textContent, $("micchip").hidden]));
+  await p.evaluate(() => $("micX").onclick()); await p.waitForTimeout(300); console.log("stopped", await p.evaluate(() => [MIC, $("micfab").hidden, $("toast").textContent]));
   await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

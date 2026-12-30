@@ -3,8 +3,7 @@
 import * as ort from "onnxruntime-web/wasm";
 import { createEngine, MODEL_REGISTRY, ortBackend, createV6Verifier, loadReferenceIndex, BUNDLED_PHRASES } from "tilawa-parts";
 
-const SHORT = 58, LOUD = 0.008, WIDE = 8;   // first surah of the last three parts; voice level; seconds of voice before looking in the whole Quran
-let engine = null, short = null, ses = null, id = 0, got = 0, done = 0, run = 0;
+let engine = null, ses = null, id = 0, got = 0, done = 0, run = 0;
 let buf = [], bufS = 0, keep = 6;   // the last seconds of sound: heard again when the place is found
 const say = m => postMessage(m);
 
@@ -16,9 +15,10 @@ async function load(f) {
   const ver = await ortBackend(ort, new Uint8Array(f.verifier), "onnxruntime-web/wasm", o);
   const model = { manifest: tier.manifest, backend: net, supported: tier.supported, verifier: createV6Verifier(MODEL_REGISTRY.verifier.manifest, ver),
       gate: MODEL_REGISTRY.gate, shift10ms: tier.manifest.shift10ms, fallbacks: [] };
-  const ref = JSON.parse(new TextDecoder().decode(f.ref)), make = r => createEngine({ model, reference: loadReferenceIndex(r), phrases: BUNDLED_PHRASES });
-  engine = make(ref);
-  short = make({ ...ref, packedAyahs: ref.packedAyahs.filter(a => a[0] >= SHORT) });   // «آخر ٣ أجزاء»: the last three parts
+  const ref = JSON.parse(new TextDecoder().decode(f.ref));
+  // On trial with the last parts only (from this surah on): fewer places to compare, so it knows the ayah sooner
+  ref.packedAyahs = ref.packedAyahs.filter(a => a[0] >= (f.from || 1));
+  engine = createEngine({ model, reference: loadReferenceIndex(ref), phrases: BUNDLED_PHRASES });
 }
 
 function close() { run++; if (ses) try { ses.dispose(); } catch (_) {} ses = null; got = done = 0; }
@@ -30,33 +30,32 @@ async function push(pcm, rate) {
   done += n; say({ t: "lag", id, s: got - done });
 }
 
-// The reader starts anywhere: listen until only one place in the Quran fits.
-// «آخر ٣ أجزاء» on: look there first; after 8 seconds of voice with no result, look in the whole Quran with the same sound.
-let wide = true, voice = 0;
-function find(m) { id = m.id; buf = []; bufS = 0; keep = 45; voice = 0; look(!m.short); }
-function look(all) {
-  close(); wide = all;
-  const me = run, order = {}; let n = 0;
-  ses = (all ? engine : short).startFreeRecitation();
+// The reader starts anywhere. The engine is sure only when one place fits, which can take long.
+// So we choose earlier, and a place on the open page counts most.
+// A wrong choice is not a problem: the page follows him to the right place after 4 words.
+function find(m) {
+  close(); id = m.id; buf = []; bufS = 0; keep = 45;
+  const me = run, near = new Set(m.near || []); let was = "";
+  ses = engine.startFreeRecitation();
   ses.subscribe(e => {
-    if (me !== run || e.type !== "position" || e.state !== "locked" || !e.observed[0]) return;
-    const o = e.observed[0], a = o.span.start, w = o.word;
-    // Few places to compare with: ask for 4 clear words, as the same short words may be in other surahs
-    if (!all && (o.confidence < 0.9 || o.per > 0.15 || (a.surah === w.surah && a.ayah === w.ayah && w.word - a.word < 3))) return;
-    say({ t: "found", id, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] });
+    if (me !== run || e.type !== "position" || !e.observed[0]) return;
+    let top = null, max = 0, sum = 0;
+    for (const o of e.observed) {
+      const q = o.confidence * (near.has(o.word.surah + ":" + o.word.ayah) ? 20 : 1);
+      sum += q; if (q > max) { max = q; top = o; }
+    }
+    const a = top.span.start, w = top.word, on = near.has(w.surah + ":" + w.ayah), n = a.surah === w.surah && a.ayah === w.ayah ? w.word - a.word + 1 : 9;
+    const out = { id, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] };
+    if (n >= (on ? 2 : 4) && max / sum >= 0.8 && top.confidence >= 0.3 && top.per <= 0.12) return say({ t: "found", ...out });
+    const k = out.b + ">" + out.w; if (n >= 2 && k !== was) { was = k; say({ t: "maybe", ...out }); }   // to show him that he is heard
   });
-}
-function heard(b) {   // still looking in the short surahs: count the voice
-  let q = 0; for (let i = 0; i < b.pcm.length; i += 4) q += b.pcm[i] * b.pcm[i];
-  if (Math.sqrt(q * 4 / b.pcm.length) > LOUD) voice += b.pcm.length / b.rate;
-  return voice >= WIDE;
 }
 
 function start(m) {
   close(); id = m.id;
   let old = [], t = 0;   // only the last 6 seconds are heard again
   if (m.again) for (let i = buf.length - 1; i >= 0 && t < 6; i--) { old.unshift(buf[i]); t += buf[i].pcm.length / buf[i].rate; }
-  wide = true; buf = []; bufS = 0; keep = 6;
+  buf = []; bufS = 0; keep = 6;
   begin(m);
   return Promise.all(old.map(b => push(b.pcm, b.rate)));
 }
@@ -83,8 +82,7 @@ onmessage = async ({ data: m }) => {
       if (!ses || m.id !== id) return;
       buf.push({ pcm: m.pcm, rate: m.rate }); bufS += m.pcm.length / m.rate;
       while (bufS > keep) { const b = buf.shift(); bufS -= b.pcm.length / b.rate; }
-      if (!wide && heard(m)) { look(true); await Promise.all(buf.map(b => push(b.pcm, b.rate))); }
-      else await push(m.pcm, m.rate);
+      await push(m.pcm, m.rate);
     } else if (m.t === "stop") { close(); id = 0; buf = []; bufS = 0; }
   } catch (e) { if (m.t !== "pcm" || m.id === id) say({ t: "fail", id: m.id || 0, at: m.t, m: String(e && e.message || e).slice(0, 200) }); }
 };
