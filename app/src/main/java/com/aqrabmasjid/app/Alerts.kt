@@ -368,6 +368,8 @@ object Alerts {
                     evs.none { e -> e.type != "pre" && e.type != "out" && kotlin.math.abs(e.at - near) < MIN })
                     evs += Ev(near, "watch_near", it)
             }
+            // Dua after the adhan (optional, 3 minutes after it by default). Here and not in Gentle: it needs the exact minute
+            if (Gentle.xOn(app, "adua")) evs += Ev(it.adhan + Gentle.xMin(app, "adua") * MIN, "adua", it)
             // Suhoor alert before Fajr (all year, time chosen by the user)
             if (it.prayer == Prayer.FAJR && Prefs.suhoorOn(app))
                 evs += Ev(it.adhan - Prefs.suhoorMin(app) * MIN, "suhoor", it)
@@ -488,6 +490,28 @@ object Alerts {
         try { NotificationManagerCompat.from(c).notify(323, n); onlyLatest(c, 323) } catch (_: SecurityException) {}
     }
 
+    /** Dua after the adhan (Sahih al-Bukhari 614). Quiet while the full adhan voice is still playing. */
+    private fun showAdhanDua(c: Context) {
+        val dua = "«اللهم ربَّ هذه الدعوة التامة، والصلاة القائمة، آتِ محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته»"
+        val text = if (L.lang == "ar") "$dua رواه البخاري" else if (L.lang == "en") "$dua\nO Allah, Lord of this perfect call and the prayer to be performed, grant Muhammad the station of nearness and the excellence, and raise him to the praised station You promised him (Bukhari)" else dua
+        val open = PendingIntent.getActivity(c, 209, Intent(c, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(c, if (Adhan.playing) channelFor(c, false, Tone.SILENT) else channelFor(c))
+            .setSmallIcon(R.drawable.ic_stat_mosque).setColor(0xFF0B3D2E.toInt())
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentTitle(brand(L.t("دعاء الأذان", "Dua after the adhan")))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
+            .setTimeoutAfter(15 * MIN)
+            .build()
+        try { NotificationManagerCompat.from(c).notify(324, n); onlyLatest(c, 324) } catch (_: SecurityException) {}
+    }
+
     /** Ramadan: time for suhoor, Fajr adhan at … */
     private fun showSuhoor(c: Context, fajr: Long) {
         val title = L.t("🌙 السحور: أذان الفجر ${PrayerCalc.fmtTime(fajr)}", "🌙 Suhoor: Fajr adhan at ${PrayerCalc.fmtTime(fajr)}")
@@ -526,6 +550,7 @@ object Alerts {
         if (type == "pre") { showPre(c, prayer, adhan, iqama, t = t); return }
         if (type == "kahf" || type == "early") { showFriday(c, type, adhan); return }
         if (type == "out") { showOut(c, t); return }
+        if (type == "adua") { showAdhanDua(c); return }
         if (type == "suhoor") { showSuhoor(c, adhan); return }
         if (type == "watch_adhan" || type == "watch_near") { showWatch(c, type == "watch_near", prayer, adhan, iqama); return }
 
