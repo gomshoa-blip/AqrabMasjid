@@ -66,13 +66,15 @@ object Alerts {
     enum class Tone(val channel: String, val ar: String, val en: String, val raw: Int?) {
         // Short takbeer from Masjid Al-Haram (Wikimedia Commons, CC)
         TAKBEER("prayer_takbeer_v1", "🕋 تكبير الحرم (الله أكبر)", "🕋 Haram takbeer (Allahu Akbar)", R.raw.takbeer_makkah),
+        // DEFAULT everywhere since 30 Dec 2026: one short soft ring (people found the beeps scary, like a siren)
+        RING("prayer_ring_v1", "رنّة هادئة", "Soft ring", R.raw.soft_ring),
         SOFT("prayer_soft_v5", "نغمة هادئة", "Soft chime", R.raw.prayer_chime),
         BELL("prayer_bell_v5", "جرس (نغمتين)", "Bell (two notes)", R.raw.prayer_bell),
         BELL1("prayer_bell1_v5", "جرس واحد", "Single bell", R.raw.tone_bell1),
         CHIME3("prayer_chime3_v5", "ثلاث نغمات صاعدة", "Three rising chimes", R.raw.tone_chime3),
         WOOD("prayer_wood_v5", "نغمة خشبية", "Wooden tones", R.raw.tone_wood),
         DIGITAL("prayer_digital_v5", "تنبيه رقمي", "Digital beep", R.raw.tone_digital),
-        // DEFAULT everywhere. Plain beeps, no music (old-phone style): 1 beep before adhan, 2 at adhan, 3 after adhan, 4 at iqama
+        // Plain beeps, no music (old-phone style): 1 beep before adhan, 2 at adhan, 3 after adhan, 4 at iqama
         BEEPS("prayer_beep1_v2", "صفارة تصاعدية (1-2-3-4)", "Plain beeps (1-2-3-4)", R.raw.tone_beep1),
         // 22 Dec 2026: the two voice recordings were removed; who had chosen them gets the main sound
         // Full adhan in a muezzin's voice (played by AdhanService; the alert itself only vibrates)
@@ -180,12 +182,12 @@ object Alerts {
     fun channelFor(c: Context, atAdhan: Boolean = false, t: Tone = tone(c), beeps: Int = 1): String {
         val beepCh = if (beeps in 2..4) "prayer_beep${beeps}_v2" else Tone.BEEPS.channel
         if (t == Tone.BEEPS) return beepCh
-        // Full adhan: only the adhan alert uses it; the other alerts ring the default beeps
-        if (t == Tone.ADHAN) return if (atAdhan) Tone.ADHAN.channel else beepCh
+        // Full adhan: only the adhan alert uses it; the other alerts use the default ring
+        if (t == Tone.ADHAN) return if (atAdhan) Tone.ADHAN.channel else Tone.RING.channel
         if (t == Tone.CUSTOM) {
             val id = sp(c).getString("custom_ch", null)
             if (id != null && customUri(c) != null) return id
-            return beepCh
+            return Tone.RING.channel
         }
         return t.channel
     }
@@ -193,7 +195,7 @@ object Alerts {
     fun soundUri(c: Context, raw: Int): Uri = Uri.parse("android.resource://${c.packageName}/$raw")
 
     fun tone(c: Context): Tone =
-        runCatching { Tone.valueOf(c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("tone", "BEEPS")!!) }.getOrDefault(Tone.BEEPS)
+        runCatching { Tone.valueOf(c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("tone", "RING")!!) }.getOrDefault(Tone.RING)
 
     fun setTone(c: Context, t: Tone) =
         c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).edit().putString("tone", t.name).apply()
@@ -368,6 +370,8 @@ object Alerts {
                     evs.none { e -> e.type != "pre" && e.type != "out" && kotlin.math.abs(e.at - near) < MIN })
                     evs += Ev(near, "watch_near", it)
             }
+            // Dua after the adhan (optional, 3 minutes after it by default). Here and not in Gentle: it needs the exact minute
+            if (Gentle.xOn(app, "adua")) evs += Ev(it.adhan + Gentle.xMin(app, "adua") * MIN, "adua", it)
             // Suhoor alert before Fajr (all year, time chosen by the user)
             if (it.prayer == Prayer.FAJR && Prefs.suhoorOn(app))
                 evs += Ev(it.adhan - Prefs.suhoorMin(app) * MIN, "suhoor", it)
@@ -488,6 +492,28 @@ object Alerts {
         try { NotificationManagerCompat.from(c).notify(323, n); onlyLatest(c, 323) } catch (_: SecurityException) {}
     }
 
+    /** Dua after the adhan (Sahih al-Bukhari 614). Quiet while the full adhan voice is still playing. */
+    private fun showAdhanDua(c: Context) {
+        val dua = "«اللهم ربَّ هذه الدعوة التامة، والصلاة القائمة، آتِ محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته»"
+        val text = if (L.lang == "ar") "$dua رواه البخاري" else if (L.lang == "en") "$dua\nO Allah, Lord of this perfect call and the prayer to be performed, grant Muhammad the station of nearness and the excellence, and raise him to the praised station You promised him (Bukhari)" else dua
+        val open = PendingIntent.getActivity(c, 209, Intent(c, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(c, if (Adhan.playing) channelFor(c, false, Tone.SILENT) else channelFor(c))
+            .setSmallIcon(R.drawable.ic_stat_mosque).setColor(0xFF0B3D2E.toInt())
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentTitle(brand(L.t("دعاء الأذان", "Dua after the adhan")))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
+            .setTimeoutAfter(15 * MIN)
+            .build()
+        try { NotificationManagerCompat.from(c).notify(324, n); onlyLatest(c, 324) } catch (_: SecurityException) {}
+    }
+
     /** Ramadan: time for suhoor, Fajr adhan at … */
     private fun showSuhoor(c: Context, fajr: Long) {
         val title = L.t("🌙 السحور: أذان الفجر ${PrayerCalc.fmtTime(fajr)}", "🌙 Suhoor: Fajr adhan at ${PrayerCalc.fmtTime(fajr)}")
@@ -531,6 +557,7 @@ object Alerts {
         }
         if (type == "kahf" || type == "early") { showFriday(c, type, adhan); return }
         if (type == "out") { showOut(c, t, own(L.t("دعاء الخروج من المسجد", "Dua when leaving the mosque"))); return }
+        if (type == "adua") { showAdhanDua(c); return }
         if (type == "suhoor") { showSuhoor(c, adhan); return }
         if (type == "watch_adhan" || type == "watch_near") { showWatch(c, type == "watch_near", prayer, adhan, iqama); return }
 

@@ -6,13 +6,13 @@ import UserNotifications
 /// Now: full alerts for the next 24 hours, then adhan-only alerts for many days after,
 /// a reminder to open the app before the list ends, and a daily background refresh.
 enum Alerts {
-    static let soundName = UNNotificationSoundName("prayer_chime.wav")
+    static let soundName = UNNotificationSoundName("soft_ring.wav")   // 30 Dec 2026: the default, one soft ring
     private static let maxPending = 61          // + renew, day-5 and Quran wird reminders = Apple's 64
     private static let fullHours: Double = 24   // full alerts (adhan, iqama, watch) this far ahead
     private static let farDays = 0...14          // adhan-only alerts after that
 
-    /// Default sound everywhere: plain beeps, 1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama.
-    private static var beepsOn: Bool { UserDefaults.standard.object(forKey: "beeps") as? Bool ?? true }
+    /// Beeps, only when turned on (not the default since 30 Dec 2026): 1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama.
+    private static var beepsOn: Bool { UserDefaults.standard.object(forKey: "beeps") as? Bool ?? false }
     private static func beep(_ n: Int) -> UNNotificationSoundName { UNNotificationSoundName("tone_beep\(min(max(n, 1), 4)).wav") }
 
     static func requestPermission() async -> Bool {

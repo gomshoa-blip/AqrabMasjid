@@ -77,6 +77,9 @@ object Tr5 {
         "🚗 Riding dua when the car connects" to "🚗 Dua sa pagsakay kapag kumonekta ang kotse",
         "In the shade of the Seerah" to "Sa lilim ng Seerah",
         "Stories of the Prophets" to "Mga kuwento ng mga Propeta",
+        "Dua after the adhan" to "Dua pagkatapos ng adhan",
+        "{} min after the adhan" to "{} min pagkatapos ng adhan",
+        "Minutes after the adhan" to "Minuto pagkatapos ng adhan",
         "Morning adhkar" to "Adhkar sa umaga",
         "Evening adhkar" to "Adhkar sa gabi",
         "Holy Quran Radio – Saudi Arabia" to "Holy Quran Radio – Saudi Arabia",
@@ -645,6 +648,7 @@ object Tr5 {
         "“Our Lord descends every night to the lowest heaven when the last third of the night remains, saying: Who calls on Me, that I may answer him?” (Bukhari, Muslim)" to "“Bumababa ang ating Panginoon gabi-gabi sa pinakamababang langit kapag natitira ang huling ikatlo ng gabi, at sinasabi: Sino ang tumatawag sa Akin, upang sagutin Ko siya?” (Bukhari, Muslim)",
         "So the adhan alert comes exactly on time, with no delay, allow the app to use \"Alarms & reminders\".\n\nOn the next page: turn the switch on, then come back to the app." to "Para dumating nang eksakto sa oras ang alerto ng adhan, payagan ang app na gumamit ng \"Alarms & reminders\".\n\nSa susunod na pahina: i-on ang switch, saka bumalik sa app.",
         "Silent vibration on the watch paired with your phone: a long buzz at prayer time, a short buzz before iqama. Works with Wear OS, Galaxy Watch, Huawei and others. Allow \"Aqrab Masjid\" notifications in your watch app on the phone." to "Tahimik na vibration sa relong konektado sa iyong telepono: mahabang vibrate sa oras ng salah, maikli bago ang iqama. Gumagana sa Wear OS, Galaxy Watch, Huawei at iba pa. Payagan ang notification ng \"Aqrab Masjid\" sa watch app sa telepono.",
+        "Soft ring" to "Banayad na kiling",
         "Plain beeps (1-2-3-4)" to "Simpleng beep (1-2-3-4)"
     )
 }
