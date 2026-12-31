@@ -2527,6 +2527,29 @@ async function overpass(lat, lng, r, f = ""){
   };
   return Promise.any(ENDPOINTS.map(one));
 }
+// Our own list (mosques.json: open data + our Google My Maps), searched together with OpenStreetMap
+let ownList = null;
+async function ownNear(lat, lng){
+  try {
+    if (!ownList) {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
+      try { ownList = await (await fetch("/mosques.json", {cache:"no-cache", signal:ctl.signal})).json(); } finally { clearTimeout(to); }
+    }
+    return ownList.map(m => ({lat:m.lat, lng:m.lng, ar:m.name || "", en:m.name || "", d:km(lat, lng, m.lat, m.lng)})).filter(m => m.d <= 15);
+  } catch(_) { return []; }
+}
+const sameKey = n => String(n).replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/مسجد|جامع|الشيخ|(^|\s)ال|\s/g, "");
+/** OpenStreetMap + our list; the same mosque in both (about 40 m, or same name within 250 m) is shown once. */
+function withOwn(osm, own){
+  const out = osm.slice();
+  for (const m of own) {
+    const k = sameKey(m.ar);
+    const i = out.findIndex(o => { const d = km(o.lat, o.lng, m.lat, m.lng); return d < 0.04 || (d < 0.25 && k && k === sameKey(o.ar)); });
+    if (i < 0) out.push(m);
+    else if (!out[i].ar && !out[i].en) out[i] = {...out[i], ar:m.ar, en:m.en};
+  }
+  return out;
+}
 const nm = m => m[lang] || m.ar || m.en || L().mosque;
 /** Countdown 30 → 0 next to a "searching" text; stops when the text changes. */
 function cd30(el, base){
@@ -2538,10 +2561,13 @@ function cd30(el, base){
 function setStatus(k, ...a){ statusKey = [k, ...a]; const v = L()[k]; $("status").textContent = typeof v === "function" ? v(...a) : v; }
 async function findMosques(){
   setStatus("searching"); cd30($("status"), L().searching);
-  let list = [];
+  let list = [], fail = false;
+  const own = ownNear(me[0], me[1]);
   try{
     for (const r of [2500, 7000, 20000]) { list = await overpass(me[0], me[1], r); if (list.length >= 3) break; }
-  }catch(_){ setStatus("netFail"); return; }
+  }catch(_){ fail = true; }
+  list = withOwn(list, await own);
+  if (fail && !list.length){ setStatus("netFail"); return; }
   mosques = list.sort((a,b)=>a.d-b.d).slice(0,15);
   if (!mosques.length){ setStatus("none"); return; }
   draw(true);
@@ -2591,7 +2617,11 @@ const nearFresh = (lat, lng) => nearCache && Date.now() - nearCache.t < 180000 &
 async function nearFetch(lat, lng){
   if (nearFresh(lat, lng)) return nearCache.list;
   let list = [];
-  for (const r of [3000, 10000]) { list = await overpass(lat, lng, r); if (list.length >= 3) break; }
+  const own = ownNear(lat, lng);
+  let err = null;
+  try { for (const r of [3000, 10000]) { list = await overpass(lat, lng, r); if (list.length >= 3) break; } } catch(e) { err = e; }
+  list = withOwn(list, await own);
+  if (err && !list.length) throw err;
   list = list.sort((x,y)=>x.d-y.d).slice(0,10);
   try {
     const pts = [[lat,lng], ...list.map(m => [m.lat, m.lng])].map(p => p[1] + "," + p[0]).join(";");
