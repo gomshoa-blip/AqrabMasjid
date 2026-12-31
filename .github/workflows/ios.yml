@@ -76,6 +76,10 @@ jobs:
             grep -aq "^PAGE" out.txt || tail -n 15 out.txt | cut -c1-300
           }
           look / "أقرب مسجد"
+          # Tap on the sleep adhkar alert: its page opens
+          TURN="-tapGo dk:sleep"
+          look "/?tap=1" "dk.{1,6}أذكار النوم"
+          TURN=""
           look /quran/ "سورة"
           look /qibla/ "القبلة"
           look /baqiyat/ "سبحان الله"
