@@ -145,6 +145,12 @@
             android:exported="false"
             android:label="سقيا المساجد" />
 
+        <!-- Posters to print for mosques (site /posters/) -->
+        <activity
+            android:name=".PostersActivity"
+            android:exported="false"
+            android:label="منشورات للمساجد" />
+
         <!-- Mosques map: mosques, women's rooms, cemeteries, Qibla line, search, times for any place -->
         <activity
             android:name=".MosquesMapActivity"

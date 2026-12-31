@@ -80,6 +80,9 @@ object Adhan {
         if (con.responseCode in 200..299) con.inputStream.use { it.readBytes() } else null
     } catch (_: Exception) { null }
 
+    /** The full adhan voice is playing now. */
+    @Volatile var playing = false
+
     /** Start the adhan now. Returns false when it could not start (then the normal alert sound is used). */
     fun start(c: Context, prayer: Prayer, title: String): Boolean {
         val f = soundFor(c, prayer) ?: return false
@@ -151,6 +154,7 @@ class AdhanService : Service() {
                 takeFocus()            // the radio (phone or car) and other apps pause, then go on after the adhan
                 start()
             }
+            Adhan.playing = true
             SoundNow.on(this, title) { end() }   // the car's stop button too
             watchFlip()
         } catch (_: Exception) { end() }
@@ -228,6 +232,7 @@ class AdhanService : Service() {
     }
 
     private fun end() {
+        Adhan.playing = false
         SoundNow.off(this)
         dropFocus()
         try { flipSm?.unregisterListener(flipL) } catch (_: Exception) {}
@@ -240,6 +245,7 @@ class AdhanService : Service() {
     }
 
     override fun onDestroy() {
+        Adhan.playing = false
         SoundNow.off(this)
         dropFocus()
         try { flipSm?.unregisterListener(flipL) } catch (_: Exception) {}
