@@ -8,6 +8,14 @@ package com.aqrabmasjid.app
 object Tr3 {
     /** Index in each array: 0 = Russian, 1 = Swahili, 2 = Persian, 3 = Malay. */
     val MAP: Map<String, Array<String>> = mapOf(
+        "Last hour of Friday" to arrayOf("Последний час пятницы", "Saa ya mwisho ya Ijumaa", "ساعت آخر جمعه", "Saat terakhir hari Jumaat"),
+        "Witr prayer" to arrayOf("Молитва витр", "Sala ya Witri", "نماز وتر", "Solat Witir"),
+        "{} min before Maghrib" to arrayOf("За {} мин до Магриба", "Dakika {} kabla ya Magharibi", "{} دقیقه پیش از مغرب", "{} minit sebelum Maghrib"),
+        "{} min after Isha" to arrayOf("Через {} мин после Иша", "Dakika {} baada ya Isha", "{} دقیقه پس از عشاء", "{} minit selepas Isyak"),
+        "{} min before Fajr" to arrayOf("За {} мин до Фаджра", "Dakika {} kabla ya Alfajiri", "{} دقیقه پیش از فجر", "{} minit sebelum Subuh"),
+        "Tap to open the sleep adhkar" to arrayOf("Нажмите, чтобы открыть азкары перед сном", "Gusa kufungua adhkar za kulala", "برای باز کردن اذکار خواب بزنید", "Ketik untuk membuka zikir sebelum tidur"),
+        "🌙 Witr prayer" to arrayOf("🌙 Молитва витр", "🌙 Sala ya Witri", "🌙 نماز وتر", "🌙 Solat Witir"),
+        "🌙 Sleep adhkar" to arrayOf("🌙 Азкары перед сном", "🌙 Adhkar za kulala", "🌙 اذکار خواب", "🌙 Zikir sebelum tidur"),
         "Keep countdown on top" to arrayOf("Закрепить обратный отсчёт сверху", "Weka hesabu ya muda juu", "شمارش معکوس بالا بماند", "Kekalkan kiraan detik di atas"),
         "On: stays on top until adhan. Off: a normal notification you can swipe away." to arrayOf("Вкл.: остаётся сверху до азана. Выкл.: обычное уведомление, его можно смахнуть.", "Washa: inabaki juu hadi adhana. Zima: arifa ya kawaida unayoweza kuondoa.", "روشن: تا اذان بالا می‌ماند. خاموش: اعلان عادی که می‌توانید پاک کنید.", "Hidup: kekal di atas hingga azan. Mati: pemberitahuan biasa yang boleh dibuang."),
         "Support & contact" to arrayOf("Помощь и связь", "Msaada na mawasiliano", "پشتیبانی و تماس", "Bantuan & hubungi"),

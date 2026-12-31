@@ -8,6 +8,14 @@ package com.aqrabmasjid.app
 object Tr {
     /** Index in each array: 0 = Urdu, 1 = Indonesian, 2 = Bengali, 3 = Turkish. */
     val MAP: Map<String, Array<String>> = mapOf(
+        "Last hour of Friday" to arrayOf("جمعہ کی آخری گھڑی", "Saat terakhir hari Jumat", "শুক্রবারের শেষ প্রহর", "Cumanın son saati"),
+        "Witr prayer" to arrayOf("نمازِ وتر", "Salat Witir", "বিতর নামাজ", "Vitir namazı"),
+        "{} min before Maghrib" to arrayOf("مغرب سے {} منٹ پہلے", "{} menit sebelum Maghrib", "মাগরিবের {} মিনিট আগে", "Akşamdan {} dk önce"),
+        "{} min after Isha" to arrayOf("عشاء کے {} منٹ بعد", "{} menit setelah Isya", "এশার {} মিনিট পরে", "Yatsıdan {} dk sonra"),
+        "{} min before Fajr" to arrayOf("فجر سے {} منٹ پہلے", "{} menit sebelum Subuh", "ফজরের {} মিনিট আগে", "Sabah ezanından {} dk önce"),
+        "Tap to open the sleep adhkar" to arrayOf("سونے کے اذکار کھولنے کے لیے دبائیں", "Ketuk untuk membuka dzikir sebelum tidur", "ঘুমের যিকির খুলতে চাপুন", "Uyku zikirlerini açmak için dokunun"),
+        "🌙 Witr prayer" to arrayOf("🌙 نمازِ وتر", "🌙 Salat Witir", "🌙 বিতর নামাজ", "🌙 Vitir namazı"),
+        "🌙 Sleep adhkar" to arrayOf("🌙 سونے کے اذکار", "🌙 Dzikir sebelum tidur", "🌙 ঘুমের যিকির", "🌙 Uyku zikirleri"),
         "Keep countdown on top" to arrayOf("کاؤنٹ ڈاؤن اوپر رکھیں", "Tetapkan hitung mundur di atas", "কাউন্টডাউন উপরে রাখুন", "Geri sayımı üstte tut"),
         "On: stays on top until adhan. Off: a normal notification you can swipe away." to arrayOf("آن: اذان تک اوپر رہے گا۔ آف: عام اطلاع جسے آپ ہٹا سکتے ہیں۔", "Aktif: tetap di atas sampai azan. Nonaktif: notifikasi biasa yang bisa digeser.", "চালু: আযান পর্যন্ত উপরে থাকবে। বন্ধ: সাধারণ নোটিফিকেশন, সরানো যাবে।", "Açık: ezana kadar üstte kalır. Kapalı: kaydırıp silebileceğiniz normal bildirim."),
         "Support & contact" to arrayOf("مدد اور رابطہ", "Bantuan & kontak", "সহায়তা ও যোগাযোগ", "Destek ve iletişim"),

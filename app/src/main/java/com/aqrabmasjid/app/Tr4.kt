@@ -6,6 +6,14 @@ package com.aqrabmasjid.app
  */
 object Tr4 {
     val MAP: Map<String, String> = mapOf(
+        "Last hour of Friday" to "Sa'ar ƙarshe ta Juma'a",
+        "Witr prayer" to "Sallar Wutiri",
+        "{} min before Maghrib" to "Minti {} kafin Magariba",
+        "{} min after Isha" to "Minti {} bayan Isha",
+        "{} min before Fajr" to "Minti {} kafin Asuba",
+        "Tap to open the sleep adhkar" to "Taɓa don buɗe azkar na barci",
+        "🌙 Witr prayer" to "🌙 Sallar Wutiri",
+        "🌙 Sleep adhkar" to "🌙 Azkar na barci",
         "Keep countdown on top" to "Ajiye ƙirgen lokaci a sama",
         "On: stays on top until adhan. Off: a normal notification you can swipe away." to "A kunne: yana sama har zuwa kiran sallah. A kashe: sanarwa ta yau da kullum da za ka iya cirewa.",
         "Support & contact" to "Taimako da tuntuɓa",

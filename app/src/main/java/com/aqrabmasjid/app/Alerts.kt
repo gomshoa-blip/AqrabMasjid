@@ -43,7 +43,7 @@ object Alerts {
         try {
             val now = System.currentTimeMillis()
             for (s in c.getSystemService(NotificationManager::class.java).activeNotifications) {
-                val old = s.id == ALERT_ID || s.id in 310..348   // 300 = countdown to adhan, it ends by itself
+                val old = s.id == ALERT_ID || s.id in 310..350   // 300 = countdown to adhan, it ends by itself
                 if (!old || s.id == keep || now - s.postTime < 60_000) continue
                 if (s.notification.extras.getLong(LIVE_UNTIL) > now) continue
                 // Adhan voice (320) and dhikr counter (340) are running services with the same numbers

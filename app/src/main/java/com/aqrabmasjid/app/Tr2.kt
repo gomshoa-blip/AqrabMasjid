@@ -7,6 +7,14 @@ package com.aqrabmasjid.app
 object Tr2 {
     /** Index in each array: 0 = French, 1 = Italian, 2 = Spanish. */
     val MAP: Map<String, Array<String>> = mapOf(
+        "Last hour of Friday" to arrayOf("Dernière heure du vendredi", "Ultima ora del venerdì", "Última hora del viernes"),
+        "Witr prayer" to arrayOf("Prière du Witr", "Preghiera del Witr", "Oración del Witr"),
+        "{} min before Maghrib" to arrayOf("{} min avant Maghrib", "{} min prima di Maghrib", "{} min antes del Maghrib"),
+        "{} min after Isha" to arrayOf("{} min après Isha", "{} min dopo Isha", "{} min después del Isha"),
+        "{} min before Fajr" to arrayOf("{} min avant Fajr", "{} min prima di Fajr", "{} min antes del Fajr"),
+        "Tap to open the sleep adhkar" to arrayOf("Touchez pour ouvrir les invocations du coucher", "Tocca per aprire gli adhkar prima di dormire", "Toca para abrir los adhkar antes de dormir"),
+        "🌙 Witr prayer" to arrayOf("🌙 Prière du Witr", "🌙 Preghiera del Witr", "🌙 Oración del Witr"),
+        "🌙 Sleep adhkar" to arrayOf("🌙 Invocations du coucher", "🌙 Adhkar prima di dormire", "🌙 Adhkar antes de dormir"),
         "Keep countdown on top" to arrayOf("Garder le compte à rebours en haut", "Tieni il conto alla rovescia in alto", "Mantener la cuenta atrás arriba"),
         "On: stays on top until adhan. Off: a normal notification you can swipe away." to arrayOf("Activé : reste en haut jusqu'à l'adhan. Désactivé : notification normale que vous pouvez effacer.", "Attivo: resta in alto fino all'adhan. Disattivo: notifica normale che puoi rimuovere.", "Activado: queda arriba hasta el adhan. Desactivado: notificación normal que puede quitar."),
         "Support & contact" to arrayOf("Aide et contact", "Assistenza e contatti", "Ayuda y contacto"),
