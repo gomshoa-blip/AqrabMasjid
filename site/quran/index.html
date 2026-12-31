@@ -492,6 +492,7 @@
   /* Auto scroll bar */
   #aspill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:6px;border:2px solid var(--gold);border-radius:999px;background:var(--panel);box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap}
   #aspill[hidden]{display:none}
+  body.nomic #bMic,body.nomic #micSec,body.nomic #amMic{display:none!important}
   /* «سمّع لي»: royal green and gold panel */
   #micpill{position:fixed;left:50%;top:calc(var(--tsat, env(safe-area-inset-top)) + 14px);transform:translateX(-50%);z-index:7;width:min(94vw,440px);padding:10px 14px 8px;border-radius:22px;
     background:radial-gradient(120% 140% at 50% 0%,#1d6b4f 0%,#0f4a36 55%,#0a3628 100%);border:2px solid #D4AF37;
@@ -759,7 +760,7 @@
   <section class="mc">
     <button id="bMarks" class="tg">🔖 فواصل والختمة</button>
   </section>
-  <section class="mc">
+  <section class="mc" id="micSec">
     <div class="mt"><i></i>سمّع لي <span class="trial">تحت التجربة</span></div>
     <button id="bMicR" class="tg">🎤 اقرأ والمصحف يتبعك ويبيّن الخطأ<small class="tnote">نموذج تجريبي وقد يخطئ. يركّز على صحة الكلمات فقط، ولا يفحص التشكيل ولا التجويد.</small></button>
     <button id="bMicMode" class="tg"></button>
@@ -3784,6 +3785,8 @@ if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.
 // Two ways: "free" = a wrong word turns red and the reading goes on; "strict" = it waits until the word is said right.
 // Web: SpeechRecognition. Android app: AqrabMic (micText/micPart/micState). iPhone app: IOSSpeech (spPartial/spFinal/spState).
 const MIC_NAT = window.AqrabMic || null;
+// 31 Dec 2026: his decision: «سمّع لي» is hidden on the website and in the iPhone app until it is good enough. It stays in the Android app and on the test links (*.pages.dev)
+document.body.classList.toggle("nomic", !MIC_NAT && !/\.pages\.dev$/.test(location.hostname));
 const MIC_WEB = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 let MIC = null;   // {W: words, at: {ayah: first word}, base: {i, st} heard for sure, vw: {i, st, cur} with the words still being heard}
 // Letters that sound the same in both spellings: no hamza, no alif (الصلوة / الصلاة، شيـٔا / شيئا), no doubles
