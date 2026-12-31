@@ -1,0 +1,21 @@
+name: My Maps to app list
+
+# Every day: places in the Google My Maps «Aqrab Masjid» go to site/mosques.json (site, Android, iPhone)
+on:
+  schedule:
+    - cron: "23 1 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/my_maps.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add site/mosques.json
+          git diff --cached --quiet || (git commit -m "Update mosques from My Maps" && git push)
