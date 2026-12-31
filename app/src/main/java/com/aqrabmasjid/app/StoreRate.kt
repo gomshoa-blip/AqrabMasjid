@@ -16,7 +16,7 @@ import java.util.Calendar
  * Google decides if it really shows. In closed testing the answer comes to us privately, not in the store.
  */
 object StoreRate {
-    private const val NEED_DAYS = 4                      // days the app was opened before the first ask
+    private const val NEED_DAYS = 3                      // days the app was opened before the first ask
     private const val MIN = 60_000L
     private const val DAY = 24 * 60 * MIN
     private const val GAP = 90 * DAY                     // between two asks
