@@ -1112,6 +1112,8 @@ class MainActivity : Activity() {
             setLineSpacing(dp(5).toFloat(), 1f)   // the words must not touch the clock under them
             typeface = tvHeroLabel.typeface; setTypeface(typeface, Typeface.BOLD)
             setPadding(dp(10), dp(8), dp(10), dp(8))
+            // 31 Dec 2026: tap = prayer table opens (same as the city button); tap again = it closes
+            setOnClickListener { countdownTap() }
         }
         // Countdown box with a gold mic button beside it: one tap opens الباقيات الصالحات with the mic on
         val cdRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -3286,6 +3288,14 @@ class MainActivity : Activity() {
             "q" -> startActivity(Intent(this, QiblaActivity::class.java))
             else -> languageDialog()
         }
+    }
+
+    private fun countdownTap() {
+        val title = L.t("أوقات الصلاة", "Prayer times")
+        val c = accCards.firstOrNull { it.title == title } ?: return
+        val close = c.box.visibility == View.VISIBLE && findViewById<View>(R.id.homeSection).visibility == View.VISIBLE
+        Ga.ev(this, "main", "countdown_tap", if (close) "close" else "open")
+        if (close) accOpen(null, false) else openCardNow(title)
     }
 
     /** Opens «كل الخدمات» on one card. */

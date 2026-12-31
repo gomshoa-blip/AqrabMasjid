@@ -25,6 +25,14 @@ has 'content-desc="القبلة"'; has 'content-desc="القرآن الكريم"
 dump; D=$(grep -o 'content-desc="التاريخ واليوم[^"]*"' w.xml | head -1 | sed 's/content-desc="//;s/"$//'); tap "$D"; shot 4_calendar; has "التقويم — مفتوح"
 adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12
 dump; D=$(grep -o 'content-desc="المدينة[^"]*"' w.xml | head -1 | sed 's/content-desc="//;s/"$//'); tap "$D"; shot 5_times; has "أوقات الصلاة — مفتوح"
+# Tap the countdown: the prayer table opens. The clock changes every second, so the place is found by the words over it
+adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12; dump
+XY=$(python3 -c "
+import re
+for n in re.findall(r'<node [^>]*>',open('w.xml',encoding='utf-8').read()):
+    if re.search(r'text=\"(متبقي على الأذان|تقام الصلاة بعد|أقيمت الصلاة|خطبة الجمعة)',n):
+        a,b,c,d=map(int,re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n).groups()); print((a+c)//2,(b+d)//2); break")
+if [ -z "$XY" ]; then echo "FAIL no countdown"; BAD=1; else adb shell input tap $XY; sleep 4; shot 5_countdown; has "أوقات الصلاة — مفتوح"; fi
 adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 12; tap "كل الخدمات"
 for i in 1 2 3 4 5 6 7 8; do dump; grep -q 'content-desc="الإعدادات — ' w.xml && break; adb shell input swipe 540 1500 540 900 600; sleep 2; done
 tap "الإعدادات — مغلق"; shot 6_settings; tap "القبلة"; shot 7_after_tap
