@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-ga="posters">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B100D">
+<title>منشورات للمساجد – أقرب مسجد</title>
+<meta name="description" content="بوسترات مجانية بخط كبير للطباعة: دعاء دخول المسجد والخروج منه، أذكار بعد الصلاة والصباح والمساء، وأغلق الجوال">
+<link rel="canonical" href="https://masjid.gomshoa.com/posters/">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta property="og:image" content="https://masjid.gomshoa.com/og.jpg">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0B100D;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+  main{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+  h1{font-size:1.35rem;margin:6px 0 4px;padding-inline-start:56px}
+  .lead{margin:0 0 14px;font-size:1rem;color:#D5DDD8}
+  #close{position:fixed;top:calc(env(safe-area-inset-top) + 12px);inset-inline-start:12px;z-index:5;background:#2A332D;color:#fff;padding:8px 12px;border-radius:999px;line-height:1}
+  #close svg{display:block;width:26px;height:26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+  .card{background:#16201A;border:1px solid #28332C;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .card img{display:block;width:100%;height:auto;border-radius:6px}
+  .card h2{font-size:1rem;margin:0;text-align:center}
+  .btn{border:0;border-radius:12px;min-height:46px;padding:9px 10px;font:inherit;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;background:#2F3B34;color:#fff;display:block;width:100%}
+  .btn.main{background:#2ECC8A;color:#06140d}
+  .btn:focus-visible,#close:focus-visible{outline:3px solid #F6D46B;outline-offset:2px}
+  #all{margin:0 0 14px}
+  .tip{background:#16201A;border:1px solid #C79A22;border-radius:12px;padding:10px 12px;margin:14px 0 0}
+  #msg{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 20px);margin:auto;max-width:420px;background:#fff;color:#111;border-radius:12px;padding:12px;text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<a id="close" href="/" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></a>
+<main>
+  <h1 id="h"></h1>
+  <p class="lead" id="lead"></p>
+  <button class="btn" id="all" type="button" data-f="all" data-k="pdf"></button>
+  <div class="grid" id="grid"></div>
+  <p class="tip" id="tip"></p>
+</main>
+<div id="msg" role="status" hidden></div>
+<script>
+// Posters to print and hang at mosques. Inside the Android app: ?app=1&lang= and the AqrabPosters bridge.
+const q = new URLSearchParams(location.search), ua = navigator.userAgent;
+let lang = q.get("lang"); if (!lang) { try { lang = localStorage.getItem("lang"); } catch (_) {} }
+const ar = !lang || lang === "ar", $ = id => document.getElementById(id);
+const X = ar ? {h:"منشورات للمساجد", lead:"اطبعها وعلّقها، فالدال على الخير كفاعله.", all:"اطبع الكل (PDF)", share:"شارك", pdf:"اطبع PDF",
+    tip:"استأذن إمام المسجد قبل التعليق. بوسترات الأذكار أوضح على ورق A3.", err:"لم يكتمل. تأكد من الإنترنت وحاول مرة أخرى.", wait:"لحظة…", close:"إغلاق"}
+  : {h:"Posters for mosques", lead:"Print them and hang them at the mosque.", all:"Print all (PDF)", share:"Share", pdf:"Print PDF",
+    tip:"Ask the imam before you hang a poster. Adhkar posters are clearer on A3 paper.", err:"It did not finish. Check the internet and try again.", wait:"One moment…", close:"Close"};
+const P = [["enter","دعاء الدخول","Entering the mosque"],["exit","دعاء الخروج","Leaving the mosque"],["after-prayer","أذكار بعد الصلاة","After prayer"],
+  ["morning","أذكار الصباح","Morning adhkar"],["evening","أذكار المساء","Evening adhkar"],["wudu","بعد الوضوء","After wudu"],
+  ["phone-off","أغلق الجوال","Turn off your phone"],["laylat-alqadr","دعاء ليلة القدر","Laylat al-Qadr dua"]];
+document.documentElement.lang = ar ? "ar" : "en"; document.documentElement.dir = ar ? "rtl" : "ltr";
+$("h").textContent = X.h; $("lead").textContent = X.lead; $("all").textContent = X.all; $("tip").textContent = X.tip; $("close").setAttribute("aria-label", X.close);
+if (q.get("app")) $("close").href = "/close";
+for (const [f, a, e] of P) {
+  const c = document.createElement("section"), n = ar ? a : e; c.className = "card";
+  c.innerHTML = `<img src="files/${f}.webp" width="420" height="594" loading="lazy" alt="${n}"><h2>${n}</h2>` +
+    `<button class="btn main" type="button" data-f="${f}" data-k="png" aria-label="${X.share}: ${n}">${X.share}</button><button class="btn" type="button" data-f="${f}" data-k="pdf" aria-label="${X.pdf}: ${n}">${X.pdf}</button>`;
+  $("grid").append(c);
+}
+const MIME = {png:"image/png", pdf:"application/pdf"}, got = {}, done = {};
+const get = (f, k) => got[f+k] || (got[f+k] = fetch(`files/${f}.${k}`).then(r => { if (!r.ok) throw 0; return r.blob(); })
+  .then(b => done[f+k] = new File([b], `aqrab-masjid-${f}.${k}`, {type: MIME[k]})).catch(e => { delete got[f+k]; throw e; }));
+const b64 = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
+let tm; const say = t => { $("msg").textContent = t; $("msg").hidden = !t; clearTimeout(tm); if (t) tm = setTimeout(() => $("msg").hidden = true, 3500); };
+const bridge = window.AqrabPosters, iosImg = window.webkit && webkit.messageHandlers && webkit.messageHandlers.shareimg;
+const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), phone = ios || /Android/i.test(ua);
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  const f = b.dataset.f, k = b.dataset.k;
+  try {
+    if (!done[f+k]) say(X.wait);
+    const file = done[f+k] || await get(f, k); say("");
+    if (bridge) { bridge.send(await b64(file), file.name, file.type); return; }
+    if (phone && navigator.canShare && navigator.canShare({files:[file]})) {
+      try { await navigator.share({files:[file]}); return; }
+      catch (err) { if (err && (err.name === "AbortError" || err.name === "InvalidStateError")) return; if (ios && err && err.name === "NotAllowedError") { say(X.err); return; } }
+    }
+    if (iosImg && f !== "all") { iosImg.postMessage({img: await b64(await get(f, "png")), text: ""}); return; }
+    const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  } catch (_) { say(X.err); }
+});
+// Phones: files ready before the tap, because the share sheet must open at once
+if (phone) addEventListener("load", async () => { for (const [f] of [...P, ["all"]]) for (const k of f === "all" ? ["pdf"] : ["png","pdf"]) await get(f, k).catch(() => {}); });
+</script>
+<script src="/ga.js" defer></script>
+</body>
+</html>
