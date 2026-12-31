@@ -48,7 +48,7 @@ seek "تنبيهات الصلاة"; tap "تنبيهات الصلاة"; shot aler
 seek "عند الإقامة"; shot rows
 # pick ROW FILE : the sound link of this row (0 = before adhan, 1 = at adhan …), add a file from the phone
 pick() {
-  tap "صفارة تصاعدية" "$1"; shot "dialog_$1"
+  tap "رنّة هادئة" "$1"; shot "dialog_$1"
   for i in 1 2 3; do dump; grep -q 'أضف صوتًا من جوالك' w.xml && break; adb shell input swipe 540 1500 540 900 400; sleep 2; done
   tap '[^"]*أضف صوتًا من جوالك'; sleep 4; dump
   if ! grep -q "$2" w.xml; then tap 'Show roots'; tap 'Downloads'; fi
@@ -72,7 +72,7 @@ prayer() { N=$(adb shell date +%s | tr -d '\r'); adb shell am broadcast -n $P/.A
 prayer adhan 0 1200 ASR; ok "own adhan plays" "$(voice)" 1; ok "alert only vibrates" "$(chan 301)" "channel=prayer_adhan_v5"
 adb shell cmd statusbar expand-notifications; sleep 2; shot adhan; adb shell cmd statusbar collapse; sleep 25; ok "still playing after 30 s" "$(voice)" 1
 adb shell am broadcast -n $P/.AlarmReceiver -a com.aqrabmasjid.app.ALERT_CLOSE; sleep 3; ok "close stops it" "$(voice)" 0
-prayer adhan 0 1200 FAJR; ok "Fajr: no own adhan" "$(voice)" 0; ok "Fajr: beeps" "$(chan 301)" "channel=prayer_beep2_v2"
+prayer adhan 0 1200 FAJR; ok "Fajr: no own adhan" "$(voice)" 0; ok "Fajr: soft ring" "$(chan 301)" "channel=prayer_ring_v1"
 # A real alarm (Android lets only real alarms start a sound while the app is closed): Friday 18 Dec, Riyadh adhan 11:50, alert 10 minutes before
 adb shell appops set $P SCHEDULE_EXACT_ALARM allow; adb shell date 121811382026.00
 adb shell am start -n $P/.MainActivity; sleep 15; adb shell input keyevent HOME; sleep 20
