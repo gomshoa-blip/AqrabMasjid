@@ -1797,6 +1797,10 @@ Object.assign(XT, {
   "Dua after the adhan": {"ur": "اذان کے بعد کی دعا", "id": "Doa setelah azan", "bn": "আযানের পরের দোয়া", "tr": "Ezandan sonra okunan dua", "fr": "Doua après l'adhan", "it": "Dua dopo l'adhan", "es": "Dua después del adhan", "ru": "Дуа после азана", "sw": "Dua baada ya adhana", "fa": "دعای بعد از اذان", "ms": "Doa selepas azan", "ha": "Addu'ar bayan kiran sallah", "fil": "Dua pagkatapos ng adhan"},
   "{1} min after the adhan": {"ur": "اذان کے {1} منٹ بعد", "id": "{1} menit setelah azan", "bn": "আযানের {1} মিনিট পরে", "tr": "Ezandan {1} dk sonra", "fr": "{1} min après l'adhan", "it": "{1} min dopo l'adhan", "es": "{1} min después del adhan", "ru": "Через {1} мин после азана", "sw": "Dakika {1} baada ya adhana", "fa": "{1} دقیقه پس از اذان", "ms": "{1} minit selepas azan", "ha": "Minti {1} bayan kiran sallah", "fil": "{1} min pagkatapos ng adhan"},
   "Minutes after the adhan": {"ur": "اذان کے بعد منٹ", "id": "Menit setelah azan", "bn": "আযানের পরে মিনিট", "tr": "Ezandan sonra dakika", "fr": "Minutes après l'adhan", "it": "Minuti dopo l'adhan", "es": "Minutos después del adhan", "ru": "Минут после азана", "sw": "Dakika baada ya adhana", "fa": "دقیقه پس از اذان", "ms": "Minit selepas azan", "ha": "Mintuna bayan kiran sallah", "fil": "Minuto pagkatapos ng adhan"},
+  "Last hour of Friday": {"ur": "جمعہ کی آخری گھڑی", "id": "Saat terakhir hari Jumat", "bn": "শুক্রবারের শেষ প্রহর", "tr": "Cumanın son saati", "fr": "Dernière heure du vendredi", "it": "Ultima ora del venerdì", "es": "Última hora del viernes", "ru": "Последний час пятницы", "sw": "Saa ya mwisho ya Ijumaa", "fa": "ساعت آخر جمعه", "ms": "Saat terakhir hari Jumaat", "ha": "Sa'ar ƙarshe ta Juma'a", "fil": "Huling oras ng Biyernes"},
+  "Witr prayer": {"ur": "نمازِ وتر", "id": "Salat Witir", "bn": "বিতর নামাজ", "tr": "Vitir namazı", "fr": "Prière du Witr", "it": "Preghiera del Witr", "es": "Oración del Witr", "ru": "Молитва витр", "sw": "Sala ya Witri", "fa": "نماز وتر", "ms": "Solat Witir", "ha": "Sallar Wutiri", "fil": "Dasal na Witr"},
+  "{1} min before Maghrib": {"ur": "مغرب سے {1} منٹ پہلے", "id": "{1} menit sebelum Maghrib", "bn": "মাগরিবের {1} মিনিট আগে", "tr": "Akşamdan {1} dk önce", "fr": "{1} min avant Maghrib", "it": "{1} min prima di Maghrib", "es": "{1} min antes del Maghrib", "ru": "За {1} мин до Магриба", "sw": "Dakika {1} kabla ya Magharibi", "fa": "{1} دقیقه پیش از مغرب", "ms": "{1} minit sebelum Maghrib", "ha": "Minti {1} kafin Magariba", "fil": "{1} min bago ang Maghrib"},
+  "{1} min after Isha": {"ur": "عشاء کے {1} منٹ بعد", "id": "{1} menit setelah Isya", "bn": "এশার {1} মিনিট পরে", "tr": "Yatsıdan {1} dk sonra", "fr": "{1} min après Isha", "it": "{1} min dopo Isha", "es": "{1} min después del Isha", "ru": "Через {1} мин после Иша", "sw": "Dakika {1} baada ya Isha", "fa": "{1} دقیقه پس از عشاء", "ms": "{1} minit selepas Isyak", "ha": "Minti {1} bayan Isha", "fil": "{1} min pagkatapos ng Isha"},
   "Morning adhkar time": {"ur": "صبح کے اذکار", "id": "Zikir pagi", "bn": "সকালের যিকির", "tr": "Sabah zikirleri", "fr": "Adhkar du matin", "it": "Adhkar del mattino", "es": "Adhkar de la mañana", "ru": "Утренние азкары", "sw": "Adhkar za asubuhi", "fa": "اذکار صبح", "ms": "Zikir pagi", "ha": "Azkar na safe", "fil": "Adhkar sa umaga"},
   "Evening adhkar time": {"ur": "شام کے اذکار", "id": "Zikir petang", "bn": "সন্ধ্যার যিকির", "tr": "Akşam zikirleri", "fr": "Adhkar du soir", "it": "Adhkar della sera", "es": "Adhkar de la tarde", "ru": "Вечерние азкары", "sw": "Adhkar za jioni", "fa": "اذکار شام", "ms": "Zikir petang", "ha": "Azkar na yamma", "fil": "Adhkar sa gabi"}
   }; for (const k in XN) XT[k] = Object.assign(XN[k], XT[k]); }
@@ -1854,6 +1858,8 @@ function xOn(k){ try { return localStorage.getItem("x_" + k) === "1"; } catch(_)
 // Friday and adhkar alerts (times the user can change)
 const xNum = (k, d) => { try { return +localStorage.getItem(k) || d; } catch(_){ return d; } };
 const kahfH = () => xNum("kahfH", 9), jumMin = () => xNum("jumMin", 60), sabahMin = () => xNum("sabahMin", 30), masaMin = () => xNum("masaMin", 30);
+// 31 Dec 2026: minutes before Maghrib on Friday; sleep time = minutes from midnight of the evening (1470 = 12:30 AM); Witr = minutes after Isha, a minus value = before Fajr
+const frihMin = () => xNum("frihMin", 60), sleepMin = () => xNum("sleepMin", 1380), witrMin = () => xNum("witrMin", 60);
 function qiyamMin(){ try { return +localStorage.getItem("qiyamMin") || 0; } catch(_){ return 0; } }
 // Tone preview (one at a time; tap again to stop)
 let toneAu = null, toneBtn = null, ownT = 0;
@@ -1925,11 +1931,21 @@ function iosPlan(make, plus){
     if (fri && xOn("jumuah") && pt.dhuhr instanceof Date) add(pt.dhuhr.getTime() - jumMin()*60000, ar ? "🕌 صلاة الجمعة بعد " + jumMin() + " دقيقة · بكّر إليها" : Zv("Friday prayer in {1} min", jumMin()), "jumuah", "x_jumuah");
     if (xOn("sabah") && pt.fajr instanceof Date) add(pt.fajr.getTime() + sabahMin()*60000, ar ? "🌅 أذكار الصباح" : Z("🌅 Morning adhkar"), "sabah", "x_sabah");
     if (xOn("masa") && pt.asr instanceof Date) add(pt.asr.getTime() + masaMin()*60000, ar ? "🌇 أذكار المساء" : Z("🌇 Evening adhkar"), "masa", "x_masa");
-    if (xOn("qiyam") && pt.maghrib instanceof Date) {
-      const d2 = new Date(d); d2.setDate(d2.getDate() + 1); const f2 = make(d2).fajr;
-      if (f2 instanceof Date) { const q = qiyamMin() > 0 ? f2.getTime() - qiyamMin()*60000 : f2.getTime() - (f2 - pt.maghrib) / 3;
-        add(q, ar ? "🌙 قيام الليل" : Z("🌙 Night prayer (Qiyam)"), "qiyam", "x_qiyam"); }
-    }
+    if (fri && xOn("frih") && pt.maghrib instanceof Date) add(pt.maghrib.getTime() - frihMin()*60000, ar ? "ساعة الإجابة يوم الجمعة" : Z("Last hour of Friday"), "frih", "x_frih", "", false, "",
+      ar ? "«…فالتمسوها آخر ساعة بعد العصر» رواه أبو داود والنسائي. أكثِر من الدعاء" : lang === "en" ? "“…seek it in the last hour after Asr.” (Abu Dawud, An-Nasa'i). Make much dua" : "");
+  }
+  // Night alerts: from last evening on, so the app opened after midnight keeps tonight's alerts
+  if (iosOn() && (xOn("sleep") || xOn("witr") || xOn("qiyam"))) for (let i = -1; i < 4; i++) {
+    const ar = lang === "ar", d = new Date(), d2 = new Date(); d.setDate(d.getDate() + i); d2.setDate(d2.getDate() + i + 1);
+    const pt = make(d), f2 = make(d2).fajr;
+    if (xOn("sleep")) { const s2 = new Date(d); s2.setHours(0, sleepMin(), 0, 0); add(s2.getTime(), ar ? "أذكار النوم" : Z("Sleep adhkar"), "sleep", "x_sleep"); }
+    if (!(f2 instanceof Date)) continue;
+    // Witr: on short nights never later than 30 minutes before Fajr, and never before Isha
+    if (xOn("witr") && pt.isha instanceof Date) { const w = witrMin(), is = pt.isha.getTime(), fj = f2.getTime();
+      add(Math.max(is, w < 0 ? fj + w*60000 : Math.min(is + w*60000, fj - 30*60000)), ar ? "صلاة الوتر" : Z("Witr prayer"), "witr", "x_witr", "", false, "",
+        ar ? "«اجعلوا آخر صلاتكم بالليل وترًا» رواه البخاري ومسلم" : lang === "en" ? "“Make Witr your last prayer at night.” (Bukhari, Muslim)" : ""); }
+    if (xOn("qiyam") && pt.maghrib instanceof Date) { const q = qiyamMin() > 0 ? f2.getTime() - qiyamMin()*60000 : f2.getTime() - (f2 - pt.maghrib) / 3;
+      add(q, ar ? "🌙 قيام الليل" : Z("🌙 Night prayer (Qiyam)"), "qiyam", "x_qiyam"); }
   }
   items.sort((a, b) => a.t - b.t);
   // Times for the iPhone widgets (same as this screen): yesterday to 3 days ahead
@@ -3102,18 +3118,22 @@ function alRows(anim){
     box.append(r);
   }
   if (anim) { box.classList.remove("s7in"); void box.offsetWidth; box.classList.add("s7in"); }
-  // Other alerts: Duha and night prayer. Each is one alert: on/off + time only.
+  // Other alerts, in the order of the day (31 Dec 2026). Each is one alert: on/off + time only.
   const xb = $("alExtra"); xb.innerHTML = "";
   const xRow = (icon, name, key, sel) => { const r = el("div", "s7r"), i = el("span", "s7i"), tx = el("span", "s7tx"); r.style.cursor = "default"; i.innerHTML = S7I(icon); sel.className = "s7q"; tx.append(el("b", "", name), sel);
     r.append(i, tx, sw(xOn(key), name, v => s7Set("x_" + key, v ? "1" : "0"))); xb.append(r); };
-  xRow("adhan", ar ? "دعاء الأذان" : Z("Dua after the adhan"), "adua", pick("", [1,2,3,4,5,7,10], aduaMin(), v => ar ? "بعد الأذان بـ " + minW(v) : Zv("{1} min after the adhan", v), v => s7Set("aduaMin", v), ar ? "وقت دعاء الأذان" : Z("Minutes after the adhan")));
-  xRow("duha", ar ? "صلاة الضحى" : Z("Duha prayer"), "duha", pick("", [15,20,25,30,45,60,90,120,180], duhaMin(), v => ar ? "بعد الشروق بـ " + minW(v) : Zv("{1} min after sunrise", v), v => s7Set("duhaMin", v), ar ? "وقت الضحى" : Z("Duha time")));
-  xRow("qiyam", ar ? "قيام الليل" : Z("Night prayer"), "qiyam", pick("", [0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : Z("Start of the last third")) : ar ? "قبل الفجر بـ " + minW(v) : Zv("{1} min before Fajr", v), v => s7Set("qiyamMin", v), ar ? "وقت القيام" : Z("Night prayer time")));
   const hr = h => ar ? (h > 12 ? h - 12 : h) + (h < 12 ? " ص" : " م") : (h > 12 ? h - 12 : h) + (h < 12 ? " AM" : " PM");
+  xRow("adhan", ar ? "دعاء الأذان" : Z("Dua after the adhan"), "adua", pick("", [1,2,3,4,5,7,10], aduaMin(), v => ar ? "بعد الأذان بـ " + minW(v) : Zv("{1} min after the adhan", v), v => s7Set("aduaMin", v), ar ? "وقت دعاء الأذان" : Z("Minutes after the adhan")));
+  xRow("fajr", ar ? "أذكار الصباح" : Z("Morning adhkar"), "sabah", pick("", [15,30,45,60,90,120], sabahMin(), v => ar ? "بعد أذان الفجر بـ " + minW(v) : Zv("{1} min after Fajr", v), v => s7Set("sabahMin", v), ar ? "وقت أذكار الصباح" : Z("Morning adhkar time")));
+  xRow("duha", ar ? "صلاة الضحى" : Z("Duha prayer"), "duha", pick("", [15,20,25,30,45,60,90,120,180], duhaMin(), v => ar ? "بعد الشروق بـ " + minW(v) : Zv("{1} min after sunrise", v), v => s7Set("duhaMin", v), ar ? "وقت الضحى" : Z("Duha time")));
   xRow("book", ar ? "سورة الكهف (الجمعة)" : Z("Surat Al-Kahf (Friday)"), "kahf", pick("", [6,7,8,9,10,11,13,16], kahfH(), v => ar ? "الجمعة الساعة " + hr(v) : Zv("Friday at {1}", hr(v)), v => s7Set("kahfH", v), ar ? "وقت تنبيه الكهف" : Z("Al-Kahf alert time")));
   xRow("adhan", ar ? "التبكير لصلاة الجمعة" : Z("Go early to Friday prayer"), "jumuah", pick("", [30,45,60,90,120,180], jumMin(), v => ar ? "قبل الأذان بـ " + minW(v) : Zv("{1} min before adhan", v), v => s7Set("jumMin", v), ar ? "وقت تنبيه الجمعة" : Z("Friday alert time")));
-  xRow("fajr", ar ? "أذكار الصباح" : Z("Morning adhkar"), "sabah", pick("", [15,30,45,60,90,120], sabahMin(), v => ar ? "بعد أذان الفجر بـ " + minW(v) : Zv("{1} min after Fajr", v), v => s7Set("sabahMin", v), ar ? "وقت أذكار الصباح" : Z("Morning adhkar time")));
+  xRow("maghrib", ar ? "ساعة الإجابة (الجمعة)" : Z("Last hour of Friday"), "frih", pick("", [15,30,45,60], frihMin(), v => ar ? "قبل المغرب بـ " + minW(v) : Zv("{1} min before Maghrib", v), v => s7Set("frihMin", v), ar ? "وقت ساعة الإجابة" : Z("Last hour of Friday")));
   xRow("asr", ar ? "أذكار المساء" : Z("Evening adhkar"), "masa", pick("", [15,30,45,60,90], masaMin(), v => ar ? "بعد أذان العصر بـ " + minW(v) : Zv("{1} min after Asr", v), v => s7Set("masaMin", v), ar ? "وقت أذكار المساء" : Z("Evening adhkar time")));
+  const slT = v => { const h = Math.floor(v / 60) % 24; return (h % 12 || 12) + ":" + pad2(v % 60) + (ar ? (h < 12 ? " ص" : " م") : h < 12 ? " AM" : " PM"); };
+  xRow("isha", ar ? "أذكار النوم" : Z("Sleep adhkar"), "sleep", pick("", [1200,1230,1260,1290,1320,1350,1380,1410,1440,1470,1500,1530,1560], sleepMin(), slT, v => s7Set("sleepMin", v), ar ? "وقت أذكار النوم" : Z("Sleep adhkar")));
+  xRow("isha", ar ? "صلاة الوتر" : Z("Witr prayer"), "witr", pick("", [15,30,45,60,90,120,150,180,-120,-90,-60,-45,-30], witrMin(), v => v < 0 ? (ar ? "قبل الفجر بـ " + minW(-v) : Zv("{1} min before Fajr", -v)) : ar ? "بعد أذان العشاء بـ " + minW(v) : Zv("{1} min after Isha", v), v => s7Set("witrMin", v), ar ? "وقت الوتر" : Z("Witr prayer")));
+  xRow("qiyam", ar ? "قيام الليل" : Z("Night prayer"), "qiyam", pick("", [0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : Z("Start of the last third")) : ar ? "قبل الفجر بـ " + minW(v) : Zv("{1} min before Fajr", v), v => s7Set("qiyamMin", v), ar ? "وقت القيام" : Z("Night prayer time")));
   s7Live();
 }
 alRows();

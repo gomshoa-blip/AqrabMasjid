@@ -6,6 +6,14 @@ package com.aqrabmasjid.app
  */
 object Tr5 {
     val MAP: Map<String, String> = mapOf(
+        "Last hour of Friday" to "Huling oras ng Biyernes",
+        "Witr prayer" to "Dasal na Witr",
+        "{} min before Maghrib" to "{} min bago ang Maghrib",
+        "{} min after Isha" to "{} min pagkatapos ng Isha",
+        "{} min before Fajr" to "{} min bago ang Fajr",
+        "Tap to open the sleep adhkar" to "Pindutin para buksan ang adhkar bago matulog",
+        "🌙 Witr prayer" to "🌙 Dasal na Witr",
+        "🌙 Sleep adhkar" to "🌙 Adhkar bago matulog",
         "Keep countdown on top" to "Panatilihin sa itaas ang countdown",
         "On: stays on top until adhan. Off: a normal notification you can swipe away." to "Naka-on: nasa itaas hanggang adhan. Naka-off: karaniwang notification na puwedeng alisin.",
         "Add a sound from your phone" to "Magdagdag ng tunog mula sa phone",

@@ -2406,7 +2406,7 @@ class MainActivity : Activity() {
         })
         sw(L.t("إظهار الشروق / الضحى في جدول الصلوات", "Show Sunrise / Duha in the prayer table"), Gentle.duhaRow(this)) { Gentle.set(this, "g_duha_row", it); recreate() }
         sw(L.t("صلاة الضحى (بعد الشروق بـ ${Gentle.duhaMin(this)} دقيقة)", "Duha prayer (${Gentle.duhaMin(this)} min after sunrise)"), Gentle.duhaOn(this)) { Gentle.set(this, "g_duha", it) }
-        sw(L.t("آخر ساعة من يوم الجمعة (للدعاء)", "Last hour of Friday (for du'a)"), Gentle.friHourOn(this)) { Gentle.set(this, "g_frihour", it) }
+        sw(L.t("آخر ساعة من يوم الجمعة (للدعاء)", "Last hour of Friday (for du'a)"), Gentle.friHourOn(this)) { Gentle.set(this, "g_frih", it) }
         sw(L.t("قيام الليل (الثلث الأخير)", "Night prayer (last third)"), Gentle.thirdOn(this)) { Gentle.set(this, "g_third", it) }
         sw(L.t("التبكير للجمعة (صباح الجمعة)", "Go early to Jumuah (Friday morning)"), Rewards.friOn(this)) {
             Rewards.save(this, false, Rewards.evTime(this), it, Rewards.rawOn(this)) }
@@ -3113,7 +3113,7 @@ class MainActivity : Activity() {
         alertsPanel = AlertsPanel(this) { on -> (alertViews[0] as Switch).let { if (it.isChecked != on) it.isChecked = on else Prefs.setAlerts(this, on) } }
         add(alertsPanel!!, 14)
         // Auto silent is now the 5th alert inside AlertsPanel
-        // 3) Other alerts: Duha, night prayer, suhoor, smart watch
+        // 3) Other alerts, in the order of the day (31 Dec 2026), then the smart watch
         add(ui.head(L.t("تنبيهات أخرى", "Other alerts")), 0)
         /** One simple alert: name, time to change, on/off. */
         fun one(icon: Int, name: String, isOn: () -> Boolean, set: (Boolean) -> Unit, time: () -> String, pick: (() -> Unit) -> Unit): View {
@@ -3123,6 +3123,9 @@ class MainActivity : Activity() {
             return ui.row(icon, name, box, ui.switch(isOn(), name) { v -> set(v); draw() })
         }
         val nightLbl = { v: Int -> if (v == 0) L.t("بداية الثلث الأخير", "Start of last third") else L.t("قبل الفجر $v د", "$v min before Fajr") }
+        // Sleep time: minutes from midnight of the evening (1470 = 12:30 AM). Witr: after Isha, or a minus value = before Fajr
+        val sleepLbl = { v: Int -> val h = v / 60 % 24; "${if (h % 12 == 0) 12 else h % 12}:${if (v % 60 == 0) "00" else "30"} " + if (h < 12) L.t("ص", "AM") else L.t("م", "PM") }
+        val witrLbl = { v: Int -> if (v < 0) L.t("قبل الفجر ${-v} د", "${-v} min before Fajr") else L.t("بعد أذان العشاء $v د", "$v min after Isha") }
         val suhoorRow = (suhoorV as? Switch)?.let { sw ->
             detach(sw); ui.styled(sw)
             val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -3138,27 +3141,38 @@ class MainActivity : Activity() {
             one(R.drawable.s7_adhan, L.t("دعاء الأذان", "Dua after the adhan"), { Gentle.xOn(this, "adua") }, { Gentle.set(this, "g_adua", it); Alerts.scheduleNext(this) },
                 { L.t("بعد الأذان ${Gentle.xMin(this, "adua")} د", "${Gentle.xMin(this, "adua")} min after the adhan") }) { refresh ->
                 minPick(L.t("بعد الأذان بكم دقيقة؟", "Minutes after the adhan"), 1, 15, Gentle.xMin(this, "adua"), null) { Gentle.setXMin(this, "adua", it); Alerts.scheduleNext(this); refresh() } },
+            one(R.drawable.s7_fajr, L.t("أذكار الصباح", "Morning adhkar"), { Gentle.xOn(this, "sabah") }, { Gentle.set(this, "g_sabah", it) },
+                { L.t("بعد أذان الفجر ${Gentle.xMin(this, "sabah")} د", "${Gentle.xMin(this, "sabah")} min after Fajr") }) { refresh ->
+                minPick(L.t("بعد أذان الفجر بكم دقيقة؟", "How many minutes after Fajr?"), 5, 180, Gentle.xMin(this, "sabah"), null) { Gentle.setXMin(this, "sabah", it); refresh() } },
             one(R.drawable.s7_duha, L.t("صلاة الضحى", "Duha prayer"), { Gentle.duhaOn(this) }, { Gentle.set(this, "g_duha", it) },
                 { L.t("بعد الشروق ${Gentle.duhaMin(this)} د", "${Gentle.duhaMin(this)} min after sunrise") }) { refresh ->
                 minPick(L.t("الضحى: بعد الشروق بكم دقيقة؟", "Duha: how many minutes after sunrise?"), 15, 300, Gentle.duhaMin(this), null) {
                     Gentle.setDuhaMin(this, it); Gentle.schedule(this); refresh() } },
-            one(R.drawable.s7_qiyam, L.t("قيام الليل", "Night prayer"), { Gentle.thirdOn(this) }, { Gentle.set(this, "g_third", it) },
-                { nightLbl(Gentle.thirdMin(this)) }) { refresh ->
-                minPick(L.t("وقت تنبيه قيام الليل", "Night prayer alert time"), 0, 30, Gentle.thirdMin(this) / 10, { nightLbl(it * 10) }) {
-                    Gentle.setThirdMin(this, it * 10); refresh() } },
-            suhoorRow,
             one(R.drawable.s7_adhan, L.t("سورة الكهف (الجمعة)", "Surat Al-Kahf (Friday)"), { Gentle.xOn(this, "kahf") }, { Gentle.set(this, "g_kahf", it) },
                 { val h = Gentle.xMin(this, "kahf"); val hh = if (h > 12) h - 12 else h; L.t("الجمعة الساعة $hh ${if (h < 12) "ص" else "م"}", "Friday at $hh ${if (h < 12) "AM" else "PM"}") }) { refresh ->
                 minPick(L.t("الجمعة: الساعة كم؟", "Friday: what hour?"), 6, 20, Gentle.xMin(this, "kahf"), null) { Gentle.setXMin(this, "kahf", it); refresh() } },
             one(R.drawable.s7_adhan, L.t("التبكير لصلاة الجمعة", "Go early to Friday prayer"), { Gentle.xOn(this, "jum") }, { Gentle.set(this, "g_jum", it) },
                 { L.t("قبل الأذان ${Gentle.xMin(this, "jum")} د", "${Gentle.xMin(this, "jum")} min before adhan") }) { refresh ->
                 minPick(L.t("قبل أذان الجمعة بكم دقيقة؟", "How many minutes before the Friday adhan?"), 15, 240, Gentle.xMin(this, "jum"), null) { Gentle.setXMin(this, "jum", it); refresh() } },
-            one(R.drawable.s7_fajr, L.t("أذكار الصباح", "Morning adhkar"), { Gentle.xOn(this, "sabah") }, { Gentle.set(this, "g_sabah", it) },
-                { L.t("بعد أذان الفجر ${Gentle.xMin(this, "sabah")} د", "${Gentle.xMin(this, "sabah")} min after Fajr") }) { refresh ->
-                minPick(L.t("بعد أذان الفجر بكم دقيقة؟", "How many minutes after Fajr?"), 5, 180, Gentle.xMin(this, "sabah"), null) { Gentle.setXMin(this, "sabah", it); refresh() } },
+            one(R.drawable.s7_maghrib, L.t("ساعة الإجابة (الجمعة)", "Last hour of Friday"), { Gentle.xOn(this, "frih") }, { Gentle.set(this, "g_frih", it) },
+                { L.t("قبل المغرب ${Gentle.xMin(this, "frih")} د", "${Gentle.xMin(this, "frih")} min before Maghrib") }) { refresh ->
+                minPick(L.t("ساعة الإجابة (الجمعة)", "Last hour of Friday"), 3, 12, Gentle.xMin(this, "frih") / 5, { L.t("قبل المغرب ${it * 5} د", "${it * 5} min before Maghrib") }) {
+                    Gentle.setXMin(this, "frih", it * 5); refresh() } },
             one(R.drawable.s7_asr, L.t("أذكار المساء", "Evening adhkar"), { Gentle.xOn(this, "masa") }, { Gentle.set(this, "g_masa", it) },
                 { L.t("بعد أذان العصر ${Gentle.xMin(this, "masa")} د", "${Gentle.xMin(this, "masa")} min after Asr") }) { refresh ->
                 minPick(L.t("بعد أذان العصر بكم دقيقة؟", "How many minutes after Asr?"), 5, 120, Gentle.xMin(this, "masa"), null) { Gentle.setXMin(this, "masa", it); refresh() } },
+            one(R.drawable.s7_isha, L.t("أذكار النوم", "Sleep adhkar"), { Gentle.xOn(this, "sleep") }, { Gentle.set(this, "g_sleep", it) },
+                { sleepLbl(Gentle.xMin(this, "sleep")) }) { refresh ->
+                minPick(L.t("أذكار النوم", "Sleep adhkar"), 40, 52, Gentle.xMin(this, "sleep") / 30, { sleepLbl(it * 30) }) { Gentle.setXMin(this, "sleep", it * 30); refresh() } },
+            one(R.drawable.s7_isha, L.t("صلاة الوتر", "Witr prayer"), { Gentle.xOn(this, "witr") }, { Gentle.set(this, "g_witr", it) },
+                { witrLbl(Gentle.xMin(this, "witr")) }) { refresh ->
+                minPick(L.t("صلاة الوتر", "Witr prayer"), 0, Gentle.WITR.size - 1, Gentle.WITR.indexOf(Gentle.xMin(this, "witr")), { witrLbl(Gentle.WITR[it]) }) {
+                    Gentle.setXMin(this, "witr", Gentle.WITR[it]); refresh() } },
+            one(R.drawable.s7_qiyam, L.t("قيام الليل", "Night prayer"), { Gentle.thirdOn(this) }, { Gentle.set(this, "g_third", it) },
+                { nightLbl(Gentle.thirdMin(this)) }) { refresh ->
+                minPick(L.t("وقت تنبيه قيام الليل", "Night prayer alert time"), 0, 30, Gentle.thirdMin(this) / 10, { nightLbl(it * 10) }) {
+                    Gentle.setThirdMin(this, it * 10); refresh() } },
+            suhoorRow,
             ui.row(R.drawable.s7_count, L.t("الساعة الذكية", "Smart watch"),
                 ui.sub(L.t("وتثبيت العداد في الأعلى", "And keep the countdown on top"))) { startActivity(AlertsActivity.intent(this)) }), 0)
         // 4) Calculation method and minutes, iqama time

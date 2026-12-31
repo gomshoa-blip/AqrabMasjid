@@ -70,14 +70,17 @@ object Gentle {
     /** Show the Sunrise / Duha row in the prayer table (on by default). */
     fun duhaRow(c: Context) = sp(c).getBoolean("g_duha_row", true)
     fun setDuhaMin(c: Context, m: Int) = sp(c).edit().putInt("g_duha_min", m).apply()
-    fun friHourOn(c: Context) = false
+    // 31 Dec 2026: last hour of Friday (frih = minutes before Maghrib), sleep adhkar (sleep = minutes from midnight of the
+    // evening, 24:30 = 1470) and Witr (witr = minutes after Isha; a minus value = minutes before Fajr). All off by default.
+    fun friHourOn(c: Context) = xOn(c, "frih")
+    val WITR = listOf(15, 30, 45, 60, 90, 120, 150, 180, -120, -90, -60, -45, -30)
     fun thirdOn(c: Context) = sp(c).getBoolean("g_third", false)
     /** Night prayer (قيام الليل): 0 = start of the last third, else minutes before Fajr. */
     fun thirdMin(c: Context) = sp(c).getInt("g_third_min", 0)
     fun setThirdMin(c: Context, m: Int) { sp(c).edit().putInt("g_third_min", m).apply(); schedule(c) }
     // Friday and adhkar alerts (off by default)
     fun xOn(c: Context, k: String) = sp(c).getBoolean("g_$k", false)
-    fun xMin(c: Context, k: String) = sp(c).getInt("g_${k}_min", when (k) { "kahf" -> 9; "jum" -> 60; "adua" -> 3; else -> 30 })
+    fun xMin(c: Context, k: String) = sp(c).getInt("g_${k}_min", when (k) { "kahf" -> 9; "jum", "frih", "witr" -> 60; "sleep" -> 23 * 60; "adua" -> 3; else -> 30 })
     fun setXMin(c: Context, k: String, m: Int) { sp(c).edit().putInt("g_${k}_min", m).apply(); schedule(c) }
     fun set(c: Context, key: String, on: Boolean) { sp(c).edit().putBoolean(key, on).apply(); schedule(c) }
     /** Daily Quran wird reminder (set from the mushaf page). */
@@ -96,7 +99,8 @@ object Gentle {
         val now = System.currentTimeMillis()
         val pd = pi(app, "daily", 120); val pu = pi(app, "duha", 121); val pf = pi(app, "frihour", 122); val pt = pi(app, "third", 123); val pw = pi(app, "wird", 124)
         val pk = pi(app, "kahf", 125); val pj = pi(app, "jum", 126); val ps = pi(app, "sabah", 127); val pm = pi(app, "masa", 128)
-        listOf(pd, pu, pf, pt, pw, pk, pj, ps, pm).forEach { am.cancel(it) }
+        val pn = pi(app, "sleep", 129); val pq = pi(app, "witr", 130)
+        listOf(pd, pu, pf, pt, pw, pk, pj, ps, pm, pn, pq).forEach { am.cancel(it) }
         fun at(t: Long, p: PendingIntent) = am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, p)
         if (dailyOn(app)) {
             val (h, m) = dailyTime(app).split(":").map { it.toIntOrNull() ?: 10 }
@@ -131,14 +135,26 @@ object Gentle {
         // Morning adhkar after Fajr, evening adhkar after Asr
         if (xOn(app, "sabah")) listOf(0L, day).map { adhan(now + it, Prayer.FAJR) + xMin(app, "sabah") * MIN }.firstOrNull { it > now + 2_000 }?.let { at(it, ps) }
         if (xOn(app, "masa")) listOf(0L, day).map { adhan(now + it, Prayer.ASR) + xMin(app, "masa") * MIN }.firstOrNull { it > now + 2_000 }?.let { at(it, pm) }
-        // Last hour of Friday: one hour before Maghrib
+        // Last hour of Friday: the user's minutes before Maghrib (60 by default)
         if (friHourOn(app)) {
             for (d in 0..7) {
                 val ms = now + d * day
                 if (Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.DAY_OF_WEEK) != Calendar.FRIDAY) continue
                 val mg = PrayerCalc.day(app, lat, lng, ms).list.first { it.prayer == Prayer.MAGHRIB }.adhan
-                if (mg - 60 * MIN > now + 2_000) { at(mg - 60 * MIN, pf); break }
+                val t = mg - xMin(app, "frih") * MIN; if (t > now + 2_000) { at(t, pf); break }
             }
+        }
+        // Sleep adhkar: the user's clock time (after midnight still belongs to the evening before)
+        if (xOn(app, "sleep")) for (d in -1..1) {
+            val t = Calendar.getInstance().apply { timeInMillis = now; add(Calendar.DAY_OF_MONTH, d)
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, xMin(app, "sleep")); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
+            if (t > now + 2_000) { at(t, pn); break }
+        }
+        // Witr: after Isha or before Fajr; on short nights never later than 30 minutes before Fajr
+        if (xOn(app, "witr")) for (d in -1..1) {
+            val ms = now + d * day; val w = xMin(app, "witr"); val fj = adhan(ms + day, Prayer.FAJR); val ish = adhan(ms, Prayer.ISHA)
+            val t = maxOf(ish, if (w < 0) fj + w * MIN else minOf(ish + w * MIN, fj - 30 * MIN))
+            if (t > now + 2_000) { at(t, pq); break }
         }
         // Last third of the night: from Maghrib to the next Fajr, the last third starts here
         if (thirdOn(app)) {
@@ -176,10 +192,17 @@ object Gentle {
                 L.t("بكّر إلى صلاة الجمعة. اضغط لأقرب جامع", "Go early to the Friday prayer. Tap for the nearest mosque")
             "sabah" -> L.t("🌅 أذكار الصباح", "🌅 Morning adhkar") to L.t("اضغط لفتح أذكار الصباح", "Tap to open the morning adhkar")
             "masa" -> L.t("🌇 أذكار المساء", "🌇 Evening adhkar") to L.t("اضغط لفتح أذكار المساء", "Tap to open the evening adhkar")
+            "sleep" -> L.t("🌙 أذكار النوم", "🌙 Sleep adhkar") to L.t("اضغط لفتح أذكار النوم", "Tap to open the sleep adhkar")
+            "witr" -> L.t("🌙 صلاة الوتر", "🌙 Witr prayer") to
+                L.t("«اجعلوا آخر صلاتكم بالليل وترًا» رواه البخاري ومسلم", "“Make Witr your last prayer at night.” (Bukhari, Muslim)")
             else -> L.t("🌿 تذكير لطيف", "🌿 A gentle reminder") to (text(it) + "\n" + source(it))
         }
         Alerts.createChannel(c)
-        val open = PendingIntent.getActivity(c, 207, Intent(c, if (kind == "wird") QuranActivity::class.java else MainActivity::class.java),
+        // Adhkar alerts open their own adhkar page
+        val tab = when (kind) { "sabah" -> 0; "masa" -> 1; "sleep" -> 4; else -> -1 }
+        val go = if (tab >= 0) Intent(c, AdhkarActivity::class.java).putExtra("tab", tab)
+            else Intent(c, if (kind == "wird") QuranActivity::class.java else MainActivity::class.java)
+        val open = PendingIntent.getActivity(c, if (tab >= 0) 2070 + tab else 207, go,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val xt = Prefs.extraTone(c, if (kind == "third") "third" else "duha")
         val n = NotificationCompat.Builder(c, if (kind == "duha" || kind == "third") Alerts.channelFor(c, false, xt ?: Alerts.tone(c)) else Alerts.channelFor(c))
@@ -189,9 +212,9 @@ object Gentle {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open).setAutoCancel(true)
             .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
-            .setTimeoutAfter(if (kind == "frihour") 60 * MIN else 3 * 60 * MIN)
+            .setTimeoutAfter(if (kind == "frihour") xMin(c, "frih") * MIN else 3 * 60 * MIN)
             .build()
-        val id = when (kind) { "kahf" -> 345; "jum" -> 346; "sabah" -> 347; "masa" -> 348; "duha" -> 341; "frihour" -> 342; "third" -> 343; "wird" -> 344; else -> 340 }
+        val id = when (kind) { "kahf" -> 345; "jum" -> 346; "sabah" -> 347; "masa" -> 348; "sleep" -> 349; "witr" -> 350; "duha" -> 341; "frihour" -> 342; "third" -> 343; "wird" -> 344; else -> 340 }
         try { NotificationManagerCompat.from(c).notify(id, n); Alerts.onlyLatest(c, id) } catch (_: SecurityException) {}
     }
 }
