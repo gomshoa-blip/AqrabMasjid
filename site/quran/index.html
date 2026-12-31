@@ -4010,7 +4010,7 @@ $("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set
 $("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 // ----- 29 Dec 2026: the listening engine inside the phone (no internet). Made for recitation: knows the word being read,
 // and goes back with the reader inside the ayah. Engine: /quran/listen/ (Tilawa v6, MIT). Files are saved once, 56 MB.
-const ENG_V = "7", ENG_F = {js: ["engine.js", 318519], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
+const ENG_V = "8", ENG_F = {js: ["engine.js", 319333], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
 const ENG_ALL = Object.values(ENG_F).reduce((n, f) => n + f[1], 0);
 const ENG = {w: null, ready: null, dl: null, tm: 0, id: 0};
 // Android needs the app version that gives the mushaf page the microphone; other phones: from iOS 16.4 / Chrome 91
@@ -4022,7 +4022,7 @@ const engDB = (mode, fn) => new Promise((ok, no) => {
   o.onsuccess = () => { const d = o.result, t = d.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; };
 });
 // Versions 2 to 5 changed only engine.js: phones that have the big files keep them
-const ENG_KV = {js: "7"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
+const ENG_KV = {js: "8"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
 async function engHave(){ try { const ks = new Set(await engDB("readonly", s => s.getAllKeys())); return Object.keys(ENG_F).every(k => ks.has(engKey(k))); } catch(_) { return false; } }
 async function engGet(tick, sig){   // download what is missing, file by file
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(_) {}
@@ -4164,6 +4164,8 @@ function engPos(m){
   const sk = M.skip;
   if (sk && k <= sk.k) M.skip = null;
   else if (sk && k >= sk.cur + 2) { M.skip = null; engErr({s: "confirmed", k: "skipped_passage", w: [...M.W[sk.k].v.split(":").map(Number), 0], at: sk.k, to: sk.cur - 1}); }
+  // The last word of a surah: tell the engine; if the basmala holds it, it begins again at the next surah
+  { const [s1, a1] = W[k].v.split(":").map(Number); if (k > cur && k - cur < 4 && s1 < 114 && a1 === QT[s1 - 1].length && W[k].k === M.len[W[k].v] - 1) ENG.w.postMessage({t: "next", id: M.id, s: s1}); }
   if (M.ok) for (const j of Object.keys(M.pend)) { const x = M.pend[j]; if (+j <= k) { delete M.pend[j]; if (+j < k && k - j < 12) engErr(x); } }
   if (k + 1 >= W.length) { micStop(); toast("صدق الله العظيم"); return; }
   engShow();
