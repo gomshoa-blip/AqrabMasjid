@@ -34,7 +34,7 @@ async function push(pcm, rate) {
   done += n; say({ t: "lag", id, s: got - done });
   if (!from) return;
   if (sc) { const x = sc; try { await x.pushAudio(pcm, rate); } catch (e) { if (sc === x) noScout(); } if (sc && (done - scAt > 15 || got - done > 2)) { noScout(); posAt = done; } }
-  else if (done - posAt > 3.5 && got - done < 1) scout();
+  else if (done - posAt > 2 && got - done < 1) scout();
 }
 
 // The reader starts anywhere. The engine is sure only when one place fits, which can take long.
@@ -67,7 +67,9 @@ function scout() {
     if (w.surah >= from && w.surah <= to || a.surah !== w.surah || o.per > 0.2 || o.confidence < 0.2 || a.ayah === w.ayah && w.word - a.word < 3) return;
     say({ t: "else", id, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] });
   });
-  for (const b of buf) x.pushAudio(b.pcm, b.rate).catch(() => {});
+  // The last 4 seconds only: more would hold the phone
+  let old = [], t = 0; for (let i = buf.length - 1; i >= 0 && t < 4; i--) { old.unshift(buf[i]); t += buf[i].pcm.length / buf[i].rate; }
+  for (const b of old) x.pushAudio(b.pcm, b.rate).catch(() => {});
 }
 // Only his surah and the next one: when a word is not clear, the engine does not look for him in the other surahs, so it does not leave words out
 function local(a, b) {
