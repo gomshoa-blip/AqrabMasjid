@@ -1743,6 +1743,7 @@ Object.assign(XT, {
   "General alerts": {"ur": "عمومی الرٹ", "id": "Pengingat umum", "bn": "সাধারণ সতর্কতা", "tr": "Genel uyarılar", "fr": "Alertes générales", "it": "Avvisi generali", "es": "Avisos generales", "ru": "Общие уведомления", "sw": "Arifa za jumla", "fa": "هشدارهای عمومی", "ms": "Peringatan umum", "ha": "Faɗakarwa ta gaba ɗaya", "fil": "Pangkalahatang alerto"},
   "Rising beeps": {"ur": "بڑھتی بیپ", "id": "Bip meningkat", "bn": "ক্রমবর্ধমান বিপ", "tr": "Artan bip", "fr": "Bips croissants", "it": "Bip crescenti", "es": "Pitidos crecientes", "ru": "Нарастающие сигналы", "sw": "Milio inayoongezeka", "fa": "بوق افزایشی", "ms": "Bip meningkat", "ha": "Ƙara mai ƙaruwa", "fil": "Tumataas na beep"},
   "Haram takbeer": {"ur": "تکبیرِ حرم", "id": "Takbir Masjidil Haram", "bn": "হারামের তাকবির", "tr": "Harem tekbiri", "fr": "Takbir du Haram", "it": "Takbir del Haram", "es": "Takbir del Haram", "ru": "Такбир из Харама", "sw": "Takbiri ya Haram", "fa": "تکبیر حرم", "ms": "Takbir Masjidil Haram", "ha": "Kabbarar Harami", "fil": "Takbir ng Haram"},
+  "Soft ring": {"ur": "ہلکی سی ایک گھنٹی", "id": "Dering lembut", "bn": "মৃদু রিং", "tr": "Yumuşak zil", "fr": "Sonnerie douce", "it": "Squillo dolce", "es": "Timbre suave", "ru": "Мягкий звонок", "sw": "Kengele laini", "fa": "یک زنگ آرام", "ms": "Dering lembut", "ha": "Ƙararrawa mai laushi", "fil": "Banayad na kiling"},
   "Soft chime": {"ur": "نرم گھنٹی", "id": "Nada lembut", "bn": "মৃদু সুর", "tr": "Yumuşak melodi", "fr": "Carillon doux", "it": "Suono dolce", "es": "Tono suave", "ru": "Мягкий сигнал", "sw": "Mlio laini", "fa": "زنگ ملایم", "ms": "Nada lembut", "ha": "Sauti mai laushi", "fil": "Banayad na tunog"},
   "Sound": {"ur": "آواز", "id": "Suara", "bn": "শব্দ", "tr": "Ses", "fr": "Son", "it": "Suono", "es": "Sonido", "ru": "Звук", "sw": "Sauti", "fa": "صدا", "ms": "Bunyi", "ha": "Sauti", "fil": "Tunog"},
   "Different sounds": {"ur": "مختلف آوازیں", "id": "Suara berbeda", "bn": "ভিন্ন শব্দ", "tr": "Farklı sesler", "fr": "Sons différents", "it": "Suoni diversi", "es": "Sonidos distintos", "ru": "Разные звуки", "sw": "Sauti tofauti", "fa": "صداهای مختلف", "ms": "Bunyi berbeza", "ha": "Sautuka daban-daban", "fil": "Iba't ibang tunog"},
@@ -1810,8 +1811,10 @@ function alOn(k, p){ try { if (p) { const v = localStorage.getItem("al_" + p + "
 // Minutes after adhan for the reminder (7 by default, the user can change it)
 function afterMin(){ let m = 7; try { m = parseInt(localStorage.getItem("afterMin") || "7", 10); } catch(_){} return m > 0 && m < 60 ? m : 7; }
 // Sound per alert. Files are in the iPhone app.
-// Nothing chosen = beeps that go up: 1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama (Duha and night prayer: 1)
-function alSnd(k, p){ try { const v = localStorage.getItem("snd_" + p + "_" + k); return v && v !== "near" && v !== "iqama" ? v : k === "out" ? "none" : "beep"; } catch(_){ return "beep"; } }   // near / iqama: old voice recordings, removed 22 Dec 2026
+// 30 Dec 2026: nothing chosen = one soft ring (people found the beeps scary, like a siren). iPhone builds without
+// soft_ring.wav (no window.__ring) keep the beeps: 1 before adhan, 2 at adhan, 3 after adhan, 4 at iqama (Duha and night prayer: 1)
+const RING_OK = !IOS_APP || !!window.__ring, SND_DEF = RING_OK ? "ring" : "beep";
+function alSnd(k, p){ try { const v = localStorage.getItem("snd_" + p + "_" + k); return v && v !== "near" && v !== "iqama" ? v : k === "out" ? "none" : SND_DEF; } catch(_){ return SND_DEF; } }   // near / iqama: old voice recordings, removed 22 Dec 2026
 const DUA_IN = () => lang === "ar" ? "دعاء دخول المسجد: «اللهم افتح لي أبواب رحمتك»" : Z("Dua when entering the mosque") + ": «اللهم افتح لي أبواب رحمتك» (" + Z("O Allah, open for me the doors of Your mercy") + ")";
 const DUA_OUT_T = () => lang === "ar" ? "دعاء الخروج من المسجد" : Z("Dua when leaving the mosque");
 const DUA_OUT = () => "«اللهم إني أسألك من فضلك»" + (lang === "ar" ? "" : " (" + Z("O Allah, I ask You of Your bounty") + ")");
@@ -1822,7 +1825,7 @@ const aduaMin = () => { const m = parseInt(s7Get("aduaMin") || "3", 10); return 
 // «After prayer» alert (25 Dec 2026): minutes after the iqama, 15 by default
 const outMin = () => { const m = parseInt(s7Get("outMin") || "15", 10); return m > 0 && m <= 60 ? m : 15; };
 const beepN = k => ({pre:1, adhan:2, after:3, iq:4})[k] || 1;
-const SND_FILE = {takbeer:"takbeer_makkah.caf", chime:"prayer_chime.wav", none:"none"};
+const SND_FILE = {ring:"soft_ring.wav", takbeer:"takbeer_makkah.caf", chime:"prayer_chime.wav", none:"none"};
 // Countdown before adhan: per prayer on/off and minutes (60 by default)
 function cdOn(p){ try { return localStorage.getItem("cd_" + p) !== "0"; } catch(_){ return true; } }
 function cdMin(p){ let m = 60; try { m = parseInt(localStorage.getItem("cdm_" + p) || "60", 10); } catch(_){} return m > 0 && m <= 180 ? m : 60; }
@@ -1838,7 +1841,7 @@ const TONE_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v1
 const TONE_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 function toneIcon(b, on){ b.innerHTML = on ? TONE_STOP : TONE_PLAY; b.classList.toggle("on", on); b.setAttribute("aria-label", on ? (lang === "ar" ? "إيقاف" : Z("Stop")) : (lang === "ar" ? "استمع" : Z("Listen"))); }
 function tonePlay(v, btn, k){
-  const f = {takbeer:"takbeer_makkah.mp3", chime:"prayer_chime.wav", beep:"tone_beep" + beepN(k) + ".wav"}[v];
+  const f = {ring:"soft_ring.wav", takbeer:"takbeer_makkah.mp3", chime:"prayer_chime.wav", beep:"tone_beep" + beepN(k) + ".wav"}[v];
   const was = toneBtn === btn && toneAu && !toneAu.paused;
   if (toneAu) { try { toneAu.pause(); } catch(_){} } if (toneBtn) toneIcon(toneBtn, false);
   toneAu = null; toneBtn = null;
@@ -3016,7 +3019,7 @@ function alRows(anim){
     b.innerHTML = "<i>" + S7I(q) + "</i><b></b><small></small>"; b.onclick = () => { s7P = q; s7Und = null; alRows(true); }; tabs.append(b); });
   for (const b of tabs.children) { b.setAttribute("aria-selected", b.dataset.p === p ? "true" : "false"); b.querySelector("b").textContent = s7Name(b.dataset.p, now); }
   // Day line of the chosen prayer
-  const SN = [["beep", ar ? "صفارة تصاعدية" : Z("Rising beeps")], ["takbeer", ar ? "تكبير الحرم" : Z("Haram takbeer")], ["chime", ar ? "نغمة هادئة" : Z("Soft chime")],
+  const SN = [...(RING_OK ? [["ring", ar ? "رنّة هادئة" : Z("Soft ring")]] : []), ["beep", ar ? "صفارة تصاعدية" : Z("Rising beeps")], ["takbeer", ar ? "تكبير الحرم" : Z("Haram takbeer")], ["chime", ar ? "نغمة هادئة" : Z("Soft chime")],
     ["none", ar ? "صامت" : Z("Silent")]];
   if (toneAu) { try { toneAu.pause(); } catch(_){} toneAu = toneBtn = null; }
   // General alerts: one switch, time and sound for the 5 prayers together

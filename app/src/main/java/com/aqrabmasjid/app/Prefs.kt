@@ -118,7 +118,7 @@ object Prefs {
     /** Sound for one alert; null = the main alert sound. */
     fun alTone(c: Context, s: Sec, pr: Prayer): Alerts.Tone? {
         val n = p(c).getString("alt_${s}_${pr}", null)
-        // Nothing chosen: the main sound (beeps 1-2-3-4 by default)
+        // Nothing chosen: the main sound (one soft ring by default)
         // After prayer people may still be in the mosque: only a buzz, no sound
         if (n == null && s == Sec.OUT) return Alerts.Tone.VIBRATE
         if (n == null || n == "MAIN") return null
