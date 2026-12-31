@@ -267,7 +267,7 @@ object Alerts {
         } catch (_: Exception) {}
     }
 
-    private fun showPre(c: Context, prayer: Prayer, adhan: Long, iqama: Long, sound: Boolean = true, t: Tone = tone(c)) {
+    private fun showPre(c: Context, prayer: Prayer, adhan: Long, iqama: Long, sound: Boolean = true, t: Tone = tone(c), voice: Boolean = false) {
         val now = System.currentTimeMillis()
         if (adhan <= now) return
         val open = PendingIntent.getActivity(
@@ -275,7 +275,7 @@ object Alerts {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         // At the chosen time it rings once with the user's tone; opened later (app start) it stays quiet
-        val n = NotificationCompat.Builder(c, if (sound) channelFor(c, false, t) else PRE_CHANNEL)
+        val n = NotificationCompat.Builder(c, if (voice) Tone.ADHAN.channel else if (sound) channelFor(c, false, t) else PRE_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(null as android.graphics.Bitmap?)   // quiet countdown: one logo is enough, more room for the clock
             .setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -472,11 +472,11 @@ object Alerts {
     }
 
     /** After prayer: dua for leaving the mosque. */
-    private fun showOut(c: Context, t: Tone) {
+    private fun showOut(c: Context, t: Tone, voice: Boolean) {
         val text = L.t("«اللهم إني أسألك من فضلك»", "«اللهم إني أسألك من فضلك»\nO Allah, I ask You of Your bounty")
         val open = PendingIntent.getActivity(c, 208, Intent(c, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(c, channelFor(c, false, t))
+        val n = NotificationCompat.Builder(c, if (voice) Tone.ADHAN.channel else channelFor(c, false, t))
             .setSmallIcon(R.drawable.ic_stat_mosque).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentTitle(brand(L.t("دعاء الخروج من المسجد", "Dua when leaving the mosque")))
@@ -549,9 +549,14 @@ object Alerts {
         createChannel(c)
         if (type0 != "count") BeepMute.restore(c)   // the dhikr mic turned the sounds off: this alert must be heard
         if (type0 == "count") { showPre(c, prayer, adhan, iqama, sound = false); return }
-        if (type == "pre") { showPre(c, prayer, adhan, iqama, t = t); return }
+        // The user's own sound from the phone: we play it, and the alert itself only vibrates
+        fun own(title: String) = t == Tone.CUSTOM && Own.start(c, sec, prayer, title)
+        if (type == "pre") {
+            showPre(c, prayer, adhan, iqama, t = t, voice = adhan > System.currentTimeMillis() && own(L.t("${pn(prayer, adhan)} · الأذان ${PrayerCalc.fmtTime(adhan)}", "${pn(prayer, adhan)} · Adhan ${PrayerCalc.fmtTime(adhan)}")))
+            return
+        }
         if (type == "kahf" || type == "early") { showFriday(c, type, adhan); return }
-        if (type == "out") { showOut(c, t); return }
+        if (type == "out") { showOut(c, t, own(L.t("دعاء الخروج من المسجد", "Dua when leaving the mosque"))); return }
         if (type == "adua") { showAdhanDua(c); return }
         if (type == "suhoor") { showSuhoor(c, adhan); return }
         if (type == "watch_adhan" || type == "watch_near") { showWatch(c, type == "watch_near", prayer, adhan, iqama); return }
@@ -611,7 +616,7 @@ object Alerts {
         val adhanVoice = type == "adhan" && t == Tone.ADHAN &&
             Adhan.start(c, prayer, L.t("أذان ${pn(prayer, adhan)}", "Adhan: ${pn(prayer, adhan)}"))
         val beeps = when (type0) { "adhan" -> 2; "after" -> 3; "iqama" -> 4; else -> 1 }
-        val ch = channelFor(c, adhanVoice, t, beeps)
+        val ch = if (own(title)) Tone.ADHAN.channel else channelFor(c, adhanVoice, t, beeps)
         val nb = NotificationCompat.Builder(c, ch)
             .setSmallIcon(R.drawable.ic_stat_mosque).setLargeIcon(null as android.graphics.Bitmap?).setColor(0xFF0B3D2E.toInt())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

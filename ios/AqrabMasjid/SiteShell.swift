@@ -173,6 +173,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         speech.webView = webView
         // Pages and mushaf saved on the iPhone (no internet)
         cfg.userContentController.addScriptMessageHandler(OfflineBridge(), contentWorld: .page, name: "offline")
+        // The user's own alert sound, picked from the Files app
+        cfg.userContentController.addScriptMessageHandler(OwnSound.shared, contentWorld: .page, name: "ownsnd")
         geo.webView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self

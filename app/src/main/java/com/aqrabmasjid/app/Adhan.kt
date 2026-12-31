@@ -85,14 +85,18 @@ object Adhan {
 
     /** Start the adhan now. Returns false when it could not start (then the normal alert sound is used). */
     fun start(c: Context, prayer: Prayer, title: String): Boolean {
-        val f = soundFor(c, prayer) ?: return false
+        return play(c, soundFor(c, prayer) ?: return false, title)
+    }
+
+    /** [own] = a sound the user added from the phone. */
+    fun play(c: Context, f: File, title: String, own: Boolean = false): Boolean {
         // Phone on silent or vibrate: no adhan sound
         val am = c.getSystemService(AudioManager::class.java)
         if (am != null && am.ringerMode != AudioManager.RINGER_MODE_NORMAL) return false
         // In a phone or internet call: only the short alert, not the full adhan
         if (am != null && inCall(am)) return false
         return try {
-            val i = Intent(c, AdhanService::class.java).putExtra("file", f.absolutePath).putExtra("title", title)
+            val i = Intent(c, AdhanService::class.java).putExtra("file", f.absolutePath).putExtra("title", title).putExtra("own", own)
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i)
             true
         } catch (_: Exception) { false }
@@ -107,6 +111,7 @@ object Adhan {
 
     /** Play a few seconds to try the voice in the settings. */
     private var preview: MediaPlayer? = null
+    val previewOn: Boolean get() = try { preview?.isPlaying == true } catch (_: Exception) { false }
     fun preview(c: Context, f: File?) {
         try { preview?.release() } catch (_: Exception) {}
         preview = null
@@ -135,7 +140,7 @@ class AdhanService : Service() {
         if (intent?.action == ACTION_STOP) { end(); return START_NOT_STICKY }
         val path = intent?.getStringExtra("file") ?: run { end(); return START_NOT_STICKY }
         val title = intent.getStringExtra("title") ?: L.t("الأذان", "Adhan")
-        val n = note(title)
+        val n = note(title, intent.getBooleanExtra("own", false))
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
             else startForeground(ID, n)
@@ -161,7 +166,7 @@ class AdhanService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun note(title: String): Notification {
+    private fun note(title: String, own: Boolean): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CH) == null) {
             nm.createNotificationChannel(NotificationChannel(CH, L.t("صوت الأذان", "Adhan sound"), NotificationManager.IMPORTANCE_LOW).apply {
@@ -173,13 +178,13 @@ class AdhanService : Service() {
         return NotificationCompat.Builder(this, CH)
             .setSmallIcon(R.drawable.ic_stat_mosque)
             .setContentTitle(Alerts.brand("🕌 " + title))
-            .setContentText(L.t("اضغط «إيقاف» لإيقاف الأذان", "Tap Stop to stop the adhan"))
+            .setContentText(if (own) L.t("إيقاف الصوت", "Stop the sound") else L.t("اضغط «إيقاف» لإيقاف الأذان", "Tap Stop to stop the adhan"))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(stop)
             .setDeleteIntent(stop)
-            .addAction(R.drawable.ic_stop, L.t("⏹ إيقاف الأذان", "⏹ Stop adhan"), stop)
+            .addAction(R.drawable.ic_stop, if (own) L.t("إيقاف الصوت", "Stop the sound") else L.t("⏹ إيقاف الأذان", "⏹ Stop adhan"), stop)
             .build()
     }
 
