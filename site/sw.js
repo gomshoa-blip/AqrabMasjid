@@ -3,7 +3,7 @@ const C = "masjid-v196";
 const APP = /AqrabMasjid|; wv\)/.test(self.navigator.userAgent);
 const KEEP = ["quran-offline", "quran-tajweed"];   // the mushaf saved from «التحميلات»: never deleted on update
 // Saved by itself on the first visit, so these pages open with no internet
-const FILES = ["/", "/quran/", "/quran/sources/", "/qibla/", "/baqiyat/", "/rewards/", "/cal/", "/hijri/", "/suqya/", "/about/", "/privacy/", "/offline/",
+const FILES = ["/", "/quran/", "/quran/sources/", "/qibla/", "/baqiyat/", "/rewards/", "/cal/", "/hijri/", "/suqya/", "/posters/", "/about/", "/privacy/", "/offline/",
   "/adhan.js", "/methods.js", "/offline.js", "/mini.js", "/ga.js", "/quran/topics.json", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/qr.png", "/qr-islam.png"];
 // Big or fixed files: copied from the last version when already on the phone
 const FIXED = ["/quran/mushaf.json", "/quran/text.json", "/fonts/reem-kufi-400.woff2", "/fonts/reem-kufi-700.woff2",

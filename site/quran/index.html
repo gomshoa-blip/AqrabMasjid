@@ -4010,7 +4010,7 @@ $("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set
 $("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 // ----- 29 Dec 2026: the listening engine inside the phone (no internet). Made for recitation: knows the word being read,
 // and goes back with the reader inside the ayah. Engine: /quran/listen/ (Tilawa v6, MIT). Files are saved once, 56 MB.
-const ENG_V = "7", ENG_F = {js: ["engine.js", 318420], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
+const ENG_V = "7", ENG_F = {js: ["engine.js", 318519], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
 const ENG_ALL = Object.values(ENG_F).reduce((n, f) => n + f[1], 0);
 const ENG = {w: null, ready: null, dl: null, tm: 0, id: 0};
 // Android needs the app version that gives the mushaf page the microphone; other phones: from iOS 16.4 / Chrome 91
@@ -4063,15 +4063,25 @@ function engAt(w){   // [surah, ayah, word] of the engine -> our word number, or
   const c = ENG_CUT[v], n = c && w[2] > c[0] ? w[2] + c[1] : w[2];
   return a + Math.min(n, MIC.len[v]) - 1;
 }
+// The engine fell: start it again by itself and find him from where he reads now (three times in a minute at most)
+async function engFail(M, m){
+  console.warn("listen: engine", m.at, m.m);
+  M.falls = (M.falls || []).filter(t => Date.now() - t < 60000); M.falls.push(Date.now());
+  if (M.falls.length > 3) { micStop(); engFree(); toast("تعذر تشغيل الاستماع. حاول مرة أخرى"); return; }
+  const my = M.mic; M.go = false; M.id = ++ENG.id; engFree();
+  if (!M.find) { M.sur = +M.W[Math.max(0, M.base.i - 1)].v.split(":")[0]; M.back = M.find = true; M.far = M.away = null; }
+  try { await engLoad(); if (MIC !== M || M.mic !== my || M.paused) return; engFind(M); M.go = true; M.q.forEach(([pcm, rate]) => ENG.w.postMessage({t: "pcm", id: M.id, pcm, rate}, [pcm.buffer])); M.q = []; micUI(); }
+  catch(_) { if (MIC === M) { micStop(); toast("تعذر تشغيل الاستماع. حاول مرة أخرى"); } }
+}
 function engMsg(m){
   const M = MIC; if (!M || !M.eng || m.id !== M.id) return;
   if (ENG_LAB) labMsg(m);
   if (m.t === "found") engFound(m);
   else if (m.t === "maybe") { if (M.find) { M.maybe = engText(m.b, m.w); micUI(); } }
-  else if (M.find) { if (m.t === "fail") { micStop(); engFree(); toast("تعذر تشغيل الاستماع. حاول مرة أخرى"); } }
+  else if (M.find) { if (m.t === "fail") { engFail(M, m); } }
   else if (m.t === "pos") engPos(m); else if (m.t === "else") engElse(m); else if (m.t === "err") engErr(m);
   else if (m.t === "lag") { const s = m.s > 3; if (s !== !!M.slow) { M.slow = s; micUI(); } }
-  else if (m.t === "fail") { micStop(); engFree(); toast("تعذر تشغيل الاستماع. حاول مرة أخرى"); }
+  else if (m.t === "fail") { engFail(M, m); }
 }
 // The words around the ayah where the reader is
 function engPlace(M, v){
@@ -4239,7 +4249,7 @@ const LAB = {pcm: [], n: 0, rate: 0, log: []};
 function labPcm(pcm, rate){ LAB.pcm.push(Int16Array.from(pcm, v => Math.max(-1, Math.min(1, v)) * 32767)); LAB.rate = rate; LAB.n += pcm.length; while (LAB.n > rate * 120) LAB.n -= LAB.pcm.shift().length; }
 function labMsg(m){
   if (m.t === "lag") { MIC.lagS = m.s; const e = $("fabLag"); if (e) e.textContent = m.s.toFixed(1); return; }
-  LAB.log.push((LAB.n / (LAB.rate || 1)).toFixed(2) + " " + (MIC.lagS || 0).toFixed(1) + " " + m.t + " " + (m.s || "") + " " + (m.k || "") + " " + (m.w || "").toString());
+  LAB.log.push((LAB.n / (LAB.rate || 1)).toFixed(2) + " " + (MIC.lagS || 0).toFixed(1) + " " + m.t + " " + (m.s || "") + " " + (m.k || "") + " " + (m.w || "").toString() + (m.m ? " " + m.at + ": " + m.m : ""));
   if (LAB.log.length > 600) LAB.log.shift();
 }
 async function labSave(){

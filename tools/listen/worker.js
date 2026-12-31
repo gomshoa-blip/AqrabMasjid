@@ -49,9 +49,11 @@ function find(m) {
     let top = null, max = 0, sum = 0;
     for (const o of e.observed) {
       const q = o.confidence * (near.has(o.word.surah + ":" + o.word.ayah) ? 20 : 1);
-      sum += q; if (q > max) { max = q; top = o; }
+      sum += q; if (!top || q > max) { max = q; top = o; }
     }
     const a = top.span.start, w = top.word, on = near.has(w.surah + ":" + w.ayah), n = a.surah === w.surah && a.ayah === w.ayah ? w.word - a.word + 1 : 9;
+    // «الرحمن الرحيم» of the basmala is not the end of Al-Hashr 22 (he stayed there for a minute)
+    if (!on && a.surah === 59 && a.ayah === 22 && a.word > 10 && (w.ayah === 22 || w.ayah === 23 && w.word < 4)) return;
     const out = { id, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] };
     if (n >= 2 && (e.state === "locked" && top.per <= 0.2 || n >= (on ? 2 : 3) && max / sum >= 0.8 && top.confidence >= 0.3 && top.per <= 0.12 || n >= 4 && on && max / sum >= 0.9 && top.per <= 0.3)) return say({ t: "found", ...out });
     const k = out.b + ">" + out.w; if (n >= 2 && k !== was) { was = k; say({ t: "maybe", ...out }); }   // to show him that he is heard
