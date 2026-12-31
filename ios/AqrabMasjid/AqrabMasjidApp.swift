@@ -20,6 +20,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         Shared.migrate()
+        #if DEBUG
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Self.ownTest() }
+        #endif
         WidgetSync.reload(force: true)
         QuickActions.update(lang: nil)
         // Daily background refresh: renew prayer alerts even if the app is not opened
@@ -50,6 +53,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             if !on { scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in } }
         }
     }
+
+    #if DEBUG
+    /// Tests: -ownTest /path/file cuts and converts a sound like the Files picker does.
+    static func ownTest() {
+        guard let p = UserDefaults.standard.string(forKey: "ownTest") else { return }
+        let r = try? OwnSound.convert(URL(fileURLWithPath: p), to: "own_test.caf")
+        print("OWN", r.map { String(format: "%.1f cut=%@", $0.secs, $0.cut ? "yes" : "no") } ?? "refused",
+              "plays=\(r != nil && FlipStop.shared.play("own_test.caf"))"); fflush(stdout)
+        if r == nil { print("OWN left-over", OwnSound.file("own_test.caf") != nil); fflush(stdout) }
+    }
+    #endif
 
     static let refreshID = "com.aqrabmasjid.refresh"
     static func planRefresh() {

@@ -13,7 +13,7 @@ final class FlipStop: NSObject, AVAudioPlayerDelegate {
     /// Plays the alert sound; false if the file is missing (then iOS plays it as usual).
     func play(_ name: String) -> Bool {
         let base = (name as NSString).deletingPathExtension, ext = (name as NSString).pathExtension
-        guard let url = Bundle.main.url(forResource: base, withExtension: ext.isEmpty ? nil : ext),
+        guard let url = OwnSound.file(name) ?? Bundle.main.url(forResource: base, withExtension: ext.isEmpty ? nil : ext),
               let p = try? AVAudioPlayer(contentsOf: url) else { return false }
         stop()
         // Keep our own radio / recitation session as it is; only set it when nothing of ours is playing
