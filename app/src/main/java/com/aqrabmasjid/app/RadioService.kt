@@ -103,14 +103,22 @@ class RadioService : Service() {
         private val PAGE_ONLY = listOf(
             Station("afterprayer", "أذكار بعد الصلاة", "Adhkar after prayer", listOf("https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_026.mp3")),
             Station("sleep", "أذكار النوم", "Sleep adhkar", listOf("https://www.hisnmuslim.com/audio/ar/ar_7esn_AlMoslem_by_Doors_029.mp3")))
-        fun isRecording(id: String?): Boolean = (ADHKAR + PAGE_ONLY).any { it.id == id }
+        /** The recorded dua of the page /duas/ that goes on after the page closes. */
+        @Volatile private var dua: Station? = null
+        fun isDua(id: String?): Boolean = id == "rec_dua"
+        fun isRecording(id: String?): Boolean = isDua(id) || (ADHKAR + PAGE_ONLY).any { it.id == id }
         /** Tabs of the adhkar page, in its order. */
         private val TABS = listOf("sabah", "masa", "afterprayer", "dua", "sleep")
         fun adhkarTab(id: String?): Int = TABS.indexOf(id)
 
         /** The adhkar page closes while it plays: the recording goes on from the same place. */
         fun carryOn(c: Context, tab: Int, link: Int, at: Long) {
-            val id = TABS.getOrNull(tab) ?: return
+            goOn(c, TABS.getOrNull(tab) ?: return, link, at)
+        }
+        fun carryOnDua(c: Context, title: String, url: String, at: Long) {
+            dua = Station("rec_dua", title, title, listOf(url)); goOn(c, "rec_dua", 0, at)
+        }
+        private fun goOn(c: Context, id: String, link: Int, at: Long) {
             current = id
             status = Status.LOADING
             val i = Intent(c, RadioService::class.java).setAction(ACTION_PLAY).putExtra("id", id)
@@ -137,7 +145,7 @@ class RadioService : Service() {
 
         val paused: Boolean get() = status == Status.PAUSED || status == Status.ERROR
 
-        fun station(id: String?): Station? = (STATIONS + ADHKAR + PAGE_ONLY).firstOrNull { it.id == id }
+        fun station(id: String?): Station? = if (isDua(id)) dua else (STATIONS + ADHKAR + PAGE_ONLY).firstOrNull { it.id == id }
 
         /** Last station the user chose (adhkar recordings are not stations, so they are not kept). */
         fun last(c: Context): String = c.getSharedPreferences("aqrab", Context.MODE_PRIVATE).getString("radio_sel", null)

@@ -111,7 +111,7 @@ object MiniBar {
         val quran = n != null && SoundNow.title == null && ReciteService.now()?.first == n.title
         val radio = n != null && !quran && SoundNow.title == null
         val hide = n == null ||
-            (a is AdhkarActivity && SoundNow.owner === a) ||                         // its own player is on the screen
+            ((a is AdhkarActivity || a is DuasActivity) && SoundNow.owner === a) ||                         // its own player is on the screen
             (a is QuranActivity && quran) ||
             (a is MainActivity && radio && radioCardSeen(a))
         if (a is QuranActivity && !hide) askCalm(a)
@@ -214,6 +214,7 @@ object MiniBar {
         when {
             SoundNow.title != null -> return
             ReciteService.now()?.first == n.title -> a.startActivity(Intent(a, QuranActivity::class.java))
+            RadioService.isDua(id) -> if (a !is DuasActivity) a.startActivity(Intent(a, DuasActivity::class.java))
             RadioService.adhkarTab(id) >= 0 -> if (a !is AdhkarActivity)
                 a.startActivity(Intent(a, AdhkarActivity::class.java).putExtra("tab", RadioService.adhkarTab(id)).putExtra("quiet", true))
             a is MainActivity -> a.findViewById<android.widget.ScrollView>(R.id.rootScroll)?.smoothScrollTo(0, 0)

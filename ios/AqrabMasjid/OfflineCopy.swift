@@ -6,7 +6,7 @@ import WebKit
 /// The page scripts, fonts and small pictures are put inside the page, so a page needs nothing from the internet.
 enum OfflineCopy {
     /// Pages that work without internet. Others (maps) show the «needs internet» page.
-    private static let pages = ["index.html", "quran/index.html", "qibla/index.html", "baqiyat/index.html", "rewards/index.html",
+    private static let pages = ["index.html", "quran/index.html", "qibla/index.html", "baqiyat/index.html", "duas/index.html", "rewards/index.html",
                                 "cal/index.html", "hijri/index.html", "suqya/index.html", "about/index.html", "privacy/index.html", "offline/index.html"]
     private static let scripts = ["adhan.js", "methods.js", "offline.js"]
     private static let dataFiles = ["quran/mushaf.json", "quran/text.json"]

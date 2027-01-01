@@ -90,7 +90,13 @@ def calbell():
     return c[:4] + [("f", "M24,22.300a1.500,1.500 0 0 1 1.450,1.950C28,25 29.300,27 29.300,29.600C29.300,32.800 29.900,33.900 31.300,35.200V36H16.700V35.200C18.100,33.900 18.700,32.800 18.700,29.600C18.700,27 20,25 22.550,24.250A1.500,1.500 0 0 1 24,22.300z"),
                     ("f", "M21.900,36.900H26.100a2.100,2 0 0 1 -4.200,0z")]
 
-ICONS = {"radio": radio, "baqiyat": beads, "quran": book, "times": mosque, "adhkar": hands,
+def player():
+    """Recorded duas: a play button with sound waves on both sides."""
+    return [("f", circ(24, 24, 13.5) + "M20,17.200V30.800L31.500,24z"),
+            ("s", "M7.500,15.500A19,19 0 0 0 7.500,32.500", 2.8), ("s", "M40.500,15.500A19,19 0 0 1 40.500,32.500", 2.8),
+            ("s", "M2.800,19.500A24,24 0 0 0 2.800,28.500", 2.6), ("s", "M45.200,19.500A24,24 0 0 1 45.200,28.500", 2.6)]
+
+ICONS = {"duas": player, "radio": radio, "baqiyat": beads, "quran": book, "times": mosque, "adhkar": hands,
          "calendar": cal, "apps": star, "alerts": bell, "calset": calbell, "settings": gear, "contact": headset}
 
 def svg(parts):
@@ -122,5 +128,5 @@ if __name__ == "__main__":
     import re
     for k, f in ICONS.items():   # the icon sits inside each card title: <svg class="mi" data-mi="radio">…</svg>
         t, n = re.subn(rf'(<svg class="mi" data-mi="{k}"[^>]*>).*?(</svg>)', lambda m: m[1] + svg(f()) + m[2], t, flags=re.S)
-        assert n == 1, k
+        assert n == 1 or k in ("alerts", "calset"), k   # these two are only in the Android app
     html.write_text(t, encoding="utf-8")

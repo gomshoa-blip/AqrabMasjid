@@ -88,7 +88,7 @@ class PhoneSound(private val c: Context) : SimpleBasePlayer(Looper.getMainLooper
         fun current(): Now? {
             SoundNow.title?.let { return Now(it, L.t("من الجوال", "From the phone"), true) }
             val radio = RadioService.station(RadioService.current)?.let {
-                Now(it.label, if (RadioService.isRecording(it.id)) L.t("الأذكار", "Adhkar") else L.t("الإذاعات", "Radio"), !RadioService.paused)
+                Now(it.label, if (RadioService.isDua(it.id)) L.t("أدعية مسجلة", "Recorded duas") else if (RadioService.isRecording(it.id)) L.t("الأذكار", "Adhkar") else L.t("الإذاعات", "Radio"), !RadioService.paused)
             }
             val quran = ReciteService.now()?.let { Now(it.first, L.t("القرآن الكريم", "Holy Quran"), it.second) }
             return listOfNotNull(radio, quran).let { l -> l.firstOrNull { it.on } ?: l.firstOrNull() }
