@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         Shared.migrate()
+        WatchLink.shared.start()
         #if DEBUG
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Self.ownTest() }
         #endif

@@ -8,6 +8,10 @@ packages:
   Adhan:
     url: https://github.com/batoulapps/adhan-swift
     from: "1.0.0"
+# Version of the iPhone app, the widgets and the watch app: Apple wants the same number in all
+settings:
+  base:
+    MARKETING_VERSION: "1.7"
 targets:
   AqrabMasjid:
     type: application
@@ -23,6 +27,8 @@ targets:
       - package: Adhan
       - target: AqrabWidget
         embed: true
+      - target: AqrabWatch
+        embed: true
     entitlements:
       path: AqrabMasjid/AqrabMasjid.entitlements
       properties:
@@ -34,7 +40,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app
         PRODUCT_NAME: AqrabMasjid
-        MARKETING_VERSION: "1.7"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
@@ -112,7 +117,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app.widget
         PRODUCT_NAME: AqrabWidget
-        MARKETING_VERSION: "1.7"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
@@ -127,4 +131,85 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
         NSWidgetWantsLocation: true
+        UIAppFonts: [Tajawal-Bold.ttf]
+
+  # Apple Watch app (comes with the iPhone app)
+  AqrabWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "9.0"
+    sources:
+      - path: AqrabWatch
+      - path: AqrabMasjid/UqSync.swift
+      - path: WatchShared
+      - path: Shared/Shared.swift
+      - path: AqrabWidget/WidgetData.swift
+      - path: AqrabMasjid/PrayerCalc.swift
+      - path: AqrabMasjid/Prefs.swift
+      - path: AqrabMasjid/Tajawal-Bold.ttf
+    dependencies:
+      - package: Adhan
+      - target: AqrabWatchWidget
+        embed: true
+    entitlements:
+      path: AqrabWatch/AqrabWatch.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.aqrabmasjid.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app.watchkitapp
+        PRODUCT_NAME: AqrabWatch
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: AqrabWatch/Info.plist
+      properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDisplayName: "أقرب مسجد"
+        CFBundleDevelopmentRegion: ar
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.aqrabmasjid.app
+        UIAppFonts: [Tajawal-Bold.ttf]
+
+  # Next prayer on the watch face
+  AqrabWatchWidget:
+    type: app-extension
+    platform: watchOS
+    deploymentTarget: "9.0"
+    sources:
+      - path: AqrabWatchWidget
+      - path: WatchShared
+      - path: Shared/Shared.swift
+      - path: AqrabWidget/WidgetData.swift
+      - path: AqrabMasjid/PrayerCalc.swift
+      - path: AqrabMasjid/Prefs.swift
+      - path: AqrabMasjid/Tajawal-Bold.ttf
+    dependencies:
+      - package: Adhan
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: AqrabWatchWidget/AqrabWatchWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.aqrabmasjid.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aqrabmasjid.app.watchkitapp.widget
+        PRODUCT_NAME: AqrabWatchWidget
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: AqrabWatchWidget/Info.plist
+      properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDisplayName: "أقرب مسجد"
+        CFBundleDevelopmentRegion: ar
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
         UIAppFonts: [Tajawal-Bold.ttf]

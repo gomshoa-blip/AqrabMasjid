@@ -8,6 +8,7 @@ enum WidgetSync {
     private static var lastSig = ""
 
     static func reload(force: Bool = false) {
+        WatchLink.shared.send()
         let sig = signature()
         if !force && sig == lastSig { return }
         lastSig = sig

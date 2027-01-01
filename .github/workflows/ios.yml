@@ -35,7 +35,7 @@ jobs:
         run: |
           set +e
           xcodebuild -project AqrabMasjid.xcodeproj -scheme AqrabMasjid \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
           code=$?
           grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | head -n 60
@@ -52,6 +52,34 @@ jobs:
         with:
           name: AqrabMasjid-ios-simulator
           path: ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app
+
+      # Apple Watch app in the watch simulator. Look at watch-*.png in "ios-offline-pictures".
+      - name: Check the Apple Watch app
+        if: github.ref != 'refs/heads/main'
+        timeout-minutes: 15
+        run: |
+          W=ios/build/Build/Products/Debug-iphonesimulator/AqrabMasjid.app/Watch/AqrabWatch.app
+          plutil -lint "$W/PrivacyInfo.xcprivacy" "$W"/PlugIns/AqrabWatchWidget.appex/PrivacyInfo.xcprivacy
+          ID=$(xcrun simctl list devices available | grep "Apple Watch" | grep -E "4[1-6]mm" | head -n1 | grep -oE "[0-9A-F-]{36}")
+          [ -n "$ID" ] || { echo "::warning::No watch simulator on this machine: built only, no pictures"; xcrun simctl list devices available; exit 0; }
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$W"
+          mkdir -p shots; BAD=0
+          snap() {   # name, arguments
+            N=$1; shift
+            xcrun simctl launch --terminate-running-process --console-pty "$ID" com.aqrabmasjid.app.watchkitapp "$@" > watch.txt 2>&1 &
+            sleep 20
+            xcrun simctl io "$ID" screenshot "shots/watch-$N.png" > /dev/null 2>&1
+            cat watch.txt | cut -c1-300
+          }
+          snap empty
+          snap next -demo YES -page 0; grep -aqE "^WATCH [a-z]+ .* 5" watch.txt && echo PASS || { echo FAIL; BAD=1; }
+          snap day -demo YES -page 1
+          snap faces -demo YES -page 2
+          snap next-en -demo YES -page 0 -lang en
+          snap day-tr -demo YES -page 1 -lang tr
+          xcrun simctl shutdown "$ID" || true
+          exit $BAD
 
       # Opens the pages with the site blocked, like a phone with no internet. Look at the pictures in "ios-offline-pictures".
       - name: Check without internet

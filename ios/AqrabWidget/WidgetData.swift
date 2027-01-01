@@ -4,6 +4,7 @@ import CoreLocation
 /// What the widget shows at one moment.
 struct WidgetState {
     enum Phase { case normal, before, after }
+    let shown: PrayerTime
     let name: String          // prayer name (الجمعة on Friday Dhuhr)
     let adhan: Date
     let iqama: Date
@@ -25,8 +26,12 @@ enum WidgetData {
                               iqama: Date(timeIntervalSince1970: t.i / 1000))
         }.sorted { $0.adhan < $1.adhan }
         guard let loc = location() else { return nil }
+        #if os(watchOS)
+        let moved = false   // the iPhone sends the place and the times together
+        #else
         // Use the site list only if it still covers the next day and you did not travel far (30 km)
         let moved = Prefs.location.map { MosqueRepo.distanceKm($0.lat, $0.lng, loc.lat, loc.lng) > 30 } ?? true
+        #endif
         if !moved, let last = site.last, last.adhan > now.addingTimeInterval(24 * 3600),
            let first = site.first, first.adhan < now {
             return site
@@ -36,6 +41,9 @@ enum WidgetData {
 
     /// The iPhone's recent place (last 30 min) if the widget may use it, else the app's saved place.
     static func location() -> (lat: Double, lng: Double)? {
+        #if os(watchOS)
+        return Prefs.location
+        #else
         let m = CLLocationManager()
         if m.isAuthorizedForWidgetUpdates, let l = m.location, Date().timeIntervalSince(l.timestamp) < 1800 {
             return (l.coordinate.latitude, l.coordinate.longitude)
@@ -43,6 +51,7 @@ enum WidgetData {
         if let l = Prefs.location { return l }
         if let c = m.location?.coordinate { return (c.latitude, c.longitude) }
         return nil
+        #endif
     }
 
     static func isJumuah(_ t: PrayerTime) -> Bool {
@@ -82,7 +91,7 @@ enum WidgetData {
         var dayList = today, dayIdx = idx
         let own = all.filter { cal.isDate($0.adhan, inSameDayAs: now) }
         if !own.isEmpty { dayList = own; dayIdx = marked(own, at: now) }
-        return WidgetState(name: name(shown), adhan: shown.adhan, iqama: shown.iqama, jumuah: isJumuah(shown),
+        return WidgetState(shown: shown, name: name(shown), adhan: shown.adhan, iqama: shown.iqama, jumuah: isJumuah(shown),
                            phase: phase, today: today, nextIndex: idx, dayList: dayList, dayIndex: dayIdx)
     }
 
