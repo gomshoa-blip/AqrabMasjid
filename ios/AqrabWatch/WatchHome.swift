@@ -20,6 +20,7 @@ struct WatchHome: View {
             } else {
                 Text(WatchText.openPhone).font(WL.font(16)).foregroundColor(WL.cream)
                     .multilineTextAlignment(.center).padding()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .id(link.version)
@@ -43,7 +44,7 @@ struct NextPage: View {
                     Text(WL.label(s)).font(WL.font(h * 0.095)).foregroundColor(after ? WL.red : WL.cream)
                     LeftText(now: now, to: WL.goal(s)).font(WL.font(h * 0.21)).foregroundColor(after ? WL.red : .white)
                 }
-                .frame(maxWidth: .infinity).padding(.vertical, h * 0.02)
+                .frame(maxWidth: .infinity).padding(.top, h * 0.05).padding(.bottom, h * 0.01)   // the font sits high in its line
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WL.gold, lineWidth: 1.5))
                 if !s.jumuah {
                     HStack(spacing: 5) { Text(WatchText.iqama); Text(WL.time(s.iqama)).monospacedDigit() }
