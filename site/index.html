@@ -663,7 +663,14 @@
   @media (max-width:389px){#acc button.rTog.tab,#acc a.rTog.tab{font-size:1.32rem}}
   #acc a.rTog{text-decoration:none;justify-content:center;font-size:1.5rem;font-weight:700}
   .safe2{padding-inline:56px}
-  #toTop{width:44px;height:44px;bottom:14px;inset-inline-end:10px;font-size:20px;opacity:.92}
+  /* 1 Jan 2027: back to top = a small green glass pill that fades in and out softly */
+  #toTop{display:flex;align-items:center;justify-content:center;width:42px;height:54px;padding:0;bottom:calc(env(safe-area-inset-bottom) + 16px);inset-inline-end:14px;border-radius:21px;border:1px solid rgba(246,212,107,.55);background:rgba(11,61,46,.72);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:#F6D46B;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);opacity:0;visibility:hidden;transform:scale(.86);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.3,1),visibility 0s .35s;-webkit-tap-highlight-color:transparent}
+  #toTop.on{display:flex;opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.3,1),visibility 0s}
+  #toTop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  /* Cards open and close with one soft move (accGlide) */
+  #acc>.fold{animation:none}#acc>.fold.accClo[hidden]{display:block!important}
+  #acc.accMove{overflow-anchor:none}#acc.accMove>.fold{overflow:hidden!important;max-height:none!important;min-height:0!important;pointer-events:none}
+  #acc.accMove .rTog.tab[aria-expanded="true"]{position:relative;top:auto}
   #suqyaBtn{justify-content:center;text-align:center}#suqyaBtn>span{text-align:center}
   .wT{font-size:.8em;opacity:.75;font-weight:600;margin-inline-start:4px}.wSw{color:inherit;text-decoration:underline dotted}
   .dkSq.qSq{aspect-ratio:auto;min-height:96px;text-decoration:none;font-size:1.5rem}
@@ -4027,6 +4034,7 @@ $("rMore").addEventListener("click", () => { drawRadio(); drawFav(); $("radioMod
 // All card titles stay on screen; the open card scrolls inside itself.
 const ACC = [...document.querySelectorAll("#acc > .rTog[data-fold]")];
 function accFit(){
+  if (accRun) return;   // cards are moving: done again at the end
   const b = ACC.find(x => !$(x.dataset.fold).hidden); if (!b) return;
   const o = $(b.dataset.fold);
   // The open card takes only the space it needs (at most 70% of the screen),
@@ -4044,25 +4052,65 @@ function accThumb(o){
   t.style.opacity = max > 24 ? "1" : "0";
   t.style.top = (o.scrollTop + 6 + (max > 0 ? (o.scrollTop / max) * (o.clientHeight - 60) : 0)) + "px";
 }
-function accOpen(id, scroll){
-  ACC.forEach(b => { const s = $(b.dataset.fold), on = b.dataset.fold === id && s.hidden;
-    s.hidden = !on; b.setAttribute("aria-expanded", on ? "true" : "false"); s.scrollTop = 0; });
+// html has scroll-behavior:smooth, so a plain scrollTo on every frame fights with it. This one goes at once.
+function jumpTo(y){ const h = document.documentElement.style; h.scrollBehavior = "auto"; window.scrollTo(0, y); h.scrollBehavior = ""; }
+// Soft start and soft stop, like water
+const soft = k => k >= 1 ? 1 : (1 - (1 + 8 * k) * Math.exp(-8 * k)) / (1 - 9 * Math.exp(-8));
+const calmUser = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(_) { return false; } };
+let accRun = null;   // the move now running: {end(atOnce)}
+/* 1 Jan 2027: one soft move for everything. The old card closes, the new one opens and the page follows the tapped
+   title in the same frames, so the title never jumps and the page never drops to its end. */
+function accOpen(id, scroll, now){
+  const box = $("acc"), b = ACC.find(x => x.dataset.fold === id), list = ACC.map(x => $(x.dataset.fold));
+  const at0 = b ? b.getBoundingClientRect().top : 0;   // where the title is on the screen now
+  const from = list.map(s => s.offsetParent ? s.offsetHeight : 0);
+  if (accRun) accRun.end();
+  const wasOpen = list.map(s => !s.hidden);
+  ACC.forEach((t, i) => { const s = list[i], on = t.dataset.fold === id && s.hidden;
+    s.hidden = !on; t.setAttribute("aria-expanded", on ? "true" : "false"); if (on) s.scrollTop = 0; });
   accFit();
-  const b = ACC.find(x => x.dataset.fold === id);
-  if (scroll && b && b.getAttribute("aria-expanded") === "true" && !document.body.classList.contains("drive"))
-    window.scrollTo({top: b.getBoundingClientRect().top + window.scrollY - 34, behavior:"smooth"});
+  const opens = !!b && b.getAttribute("aria-expanded") === "true";
+  const follow = !!b && scroll && !document.body.classList.contains("drive");
+  // Final layout: how tall the card is and where the title can really stop
+  box.classList.add("accMove");
+  const to = list.map(s => s.hidden ? 0 : s.offsetHeight);
+  box.classList.remove("accMove"); accFit();
+  const tall = to.map((h, i) => h ? Math.min(h, list[i].offsetHeight) : 0);
+  const top = () => b.getBoundingClientRect().top;
+  box.classList.add("accMove");
+  const y1 = b ? top() + scrollY : 0, max = document.documentElement.scrollHeight - innerHeight;
+  const at1 = y1 - Math.max(0, Math.min(max, y1 - (opens ? 34 : at0)));
+  const hold = at => { if (follow) { const d = top() - at; if (Math.abs(d) > .4) jumpTo(scrollY + d); } };
+  if (now || calmUser() || !box.offsetParent || (!scroll && opens)) { hold(at1); box.classList.remove("accMove"); return; }
+  const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
+  const mv = list.map((s, i) => ({s, a: from[i], z: tall[i]})).filter(m => m.a !== m.z || m.a);
+  mv.forEach(m => { if (!m.z) m.s.classList.add("accClo"); const c = getComputedStyle(m.s);
+    m.pt = parseFloat(c.paddingTop); m.pb = parseFloat(c.paddingBottom); m.bb = parseFloat(c.borderBottomWidth); m.mt = parseFloat(c.marginTop); });
+  const draw = e => mv.forEach(m => { const h = m.a + (m.z - m.a) * e, q = Math.min(1, h / (m.pt + m.pb + m.bb + 1)), st = m.s.style;
+    st.height = h + "px"; st.paddingTop = m.pt * q + "px"; st.paddingBottom = m.pb * q + "px"; st.borderBottomWidth = m.bb * q + "px";
+    st.marginTop = m.mt * q - gap * (1 - q) + "px"; st.opacity = Math.min(1, h / 90); });
+  let raf = 0, at = at0; const t0 = performance.now(), ms = 560;
+  const run = accRun = {end(){
+    if (accRun !== run) return; accRun = null; cancelAnimationFrame(raf);
+    ["touchmove", "wheel"].forEach(n => removeEventListener(n, run.end));
+    mv.forEach(m => { m.s.classList.remove("accClo"); ["height", "paddingTop", "paddingBottom", "borderBottomWidth", "marginTop", "opacity"].forEach(k => m.s.style[k] = ""); });
+    hold(at); box.classList.remove("accMove"); accFit(); }};
+  ["touchmove", "wheel"].forEach(n => addEventListener(n, run.end, {passive: true}));   // the user's own scroll wins
+  const step = t => { const k = Math.max(0, Math.min(1, (t - t0) / ms)), e = soft(k); at = at0 + (at1 - at0) * e; draw(e); hold(at);
+    if (k < 1) raf = requestAnimationFrame(step); else run.end(); };
+  step(t0);
 }
-ACC.forEach(b => b.addEventListener("click", () => {
-  const o = $(b.dataset.fold).hidden; accOpen(b.dataset.fold, true);
+ACC.forEach(b => b.addEventListener("click", ev => {
+  const o = $(b.dataset.fold).hidden; accOpen(b.dataset.fold, true, !ev.isTrusted);   // opened by the guide: at once
   track(o ? "section_open" : "section_close", {section: b.dataset.fold});
 }));
 window.addEventListener("resize", accFit);
 // Scrolling back up to the top part closes all the tabs
-function accCloseAll(){ ACC.forEach(b => { const s = $(b.dataset.fold); if (!s.hidden){ s.hidden = true; b.setAttribute("aria-expanded","false"); } }); }
+function accCloseAll(){ if (accRun) accRun.end(); ACC.forEach(b => { const s = $(b.dataset.fold); if (!s.hidden){ s.hidden = true; b.setAttribute("aria-expanded","false"); } }); }
 let accLastY = window.scrollY;
 window.addEventListener("scroll", () => {
   const y = window.scrollY, up = y < accLastY; accLastY = y;
-  if (up && $("acc").offsetParent && $("acc").getBoundingClientRect().top > window.innerHeight) accCloseAll();
+  if (up && !accRun && $("acc").offsetParent && $("acc").getBoundingClientRect().top > window.innerHeight) accCloseAll();
 }, {passive: true});
 accFit();
 $("rList").addEventListener("click", e => { const b = e.target.closest("[data-rl]"); if (!b) return;
@@ -4130,7 +4178,7 @@ function topDraw(){
 }
 document.querySelectorAll(".topPk").forEach(p => p.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) topPick(p.dataset.top, b.dataset.k); }));
 // Open one card of «كل الخدمات» and go to it
-function topOpen(sec){ setMode(false); if ($(sec).hidden) accOpen(sec, false);
+function topOpen(sec){ setMode(false); if ($(sec).hidden) return accOpen(sec, true);
   setTimeout(() => { const b = document.querySelector(`[data-fold="${sec}"]`); window.scrollTo({top: b.getBoundingClientRect().top + window.scrollY - 34, behavior: "smooth"}); }, 80); }
 for (const id of ["topA", "topB"]) $(id).addEventListener("click", () => {
   const k = topKind(id); track("top_tap", {kind: k});
@@ -4182,22 +4230,22 @@ $("modeBtn").addEventListener("click", () => {
 function svcAnim(to, ms, done){
   const from = window.scrollY, t0 = performance.now();
   const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
-    window.scrollTo(0, from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
+    jumpTo(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
   requestAnimationFrame(step);
 }
 // Open «كل الخدمات»: one smooth slide down to the services (no bounce back).
 // The target is measured again on every frame, so the slide does not stop halfway
 // while the services are still opening; the user's own touch stops it.
 function svcHint(){
-  const from = window.scrollY, t0 = performance.now(), ms = 500;
+  const from = window.scrollY, t0 = performance.now(), ms = 650;
   let stop = false; const off = () => { stop = true; };
   ["touchstart", "wheel"].forEach(ev => window.addEventListener(ev, off, {once: true, passive: true}));
   const target = () => { const el = $("acc"), max = document.documentElement.scrollHeight - window.innerHeight;
     return Math.max(0, Math.min(max, el ? window.scrollY + el.getBoundingClientRect().top - 12 : from + window.innerHeight * 0.5)); };
   if (Math.abs(target() - from) < 20) return;
   const step = t => { if (stop) return;
-    const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
-    window.scrollTo(0, from + (target() - from) * e); if (k < 1) requestAnimationFrame(step); };
+    const k = Math.min(1, (t - t0) / ms), e = soft(k);
+    jumpTo(from + (target() - from) * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 document.body.classList.add("drive");
@@ -4206,7 +4254,7 @@ document.body.classList.add("drive");
   const el = c && ({quran: $("quranBtn"), baqiyat: $("baqiyatBtn"), radio: document.querySelector('[data-fold="radSec"]')})[c];
   if (el) setTimeout(() => { setMode(false); if (c === "radio") accOpen("radSec", false); accFit();
     let stop = false; ["touchstart", "wheel"].forEach(n => addEventListener(n, () => { stop = true; }, {once: true, passive: true}));
-    const put = () => { if (!stop) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - 84)); };
+    const put = () => { if (!stop) jumpTo(Math.max(0, el.getBoundingClientRect().top + scrollY - 84)); };
     put(); [120, 400, 900].forEach(t => setTimeout(put, t)); }, 60); }
 // Always open on the top part only; the 4 squares open the rest
 { const s = savedLoc(); if (s) prayerTimes(s.lat, s.lng, "byLoc"); else showNeedLoc(true); }
@@ -4269,15 +4317,22 @@ document.addEventListener("click", e => {
   };
 })();
 </script>
-<button type="button" id="toTop" aria-label="Back to top">↑</button>
+<button type="button" id="toTop" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
 <script>
 (function(){ const b = document.getElementById("toTop");
   // 29 Dec 2026: only while going back up, then it goes away, so it does not cover arrows and texts
-  let last = scrollY, off = 0;
-  addEventListener("scroll", () => { const y = scrollY, up = y < last - 2, down = y > last + 2; last = y;
-    if (y <= innerHeight || down) { b.classList.remove("on"); return; }
-    if (up) { b.classList.add("on"); clearTimeout(off); off = setTimeout(() => b.classList.remove("on"), 2500); } }, {passive: true});
-  b.addEventListener("click", () => scrollTo({top: 0, behavior: "smooth"})); })();
+  // 1 Jan 2027: it needs a clear scroll up (60px) by the user's finger, never the page's own move; it stays in its place and only fades
+  let last = scrollY, sum = 0, off = 0, mine = 0; const hide = () => b.classList.remove("on");
+  addEventListener("scroll", () => { const y = scrollY, d = y - last; last = y;
+    if (accRun || mine || y <= innerHeight) { sum = 0; return hide(); }
+    sum = d * sum < 0 ? d : sum + d;
+    if (sum > 60) hide(); else if (sum < -60) { b.classList.add("on"); clearTimeout(off); off = setTimeout(hide, 2500); } }, {passive: true});
+  b.addEventListener("click", () => { hide(); if (calmUser()) return jumpTo(0);
+    const from = scrollY, t0 = performance.now(), ms = 800, me = ++mine, stop = () => { mine = 0; };
+    ["touchstart", "wheel"].forEach(n => addEventListener(n, stop, {once: true, passive: true}));
+    const step = t => { if (mine !== me) return; const k = Math.max(0, Math.min(1, (t - t0) / ms)); jumpTo(from * (1 - soft(k)));
+      if (k < 1) requestAnimationFrame(step); else setTimeout(stop, 60); };
+    requestAnimationFrame(step); }); })();
 </script>
 <script>
 /* «مساعد التنبيهات» (1 Jan 2027): one short question at a time instead of the long alerts page.
