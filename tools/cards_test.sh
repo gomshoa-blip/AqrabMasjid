@@ -7,7 +7,6 @@ printf '<?xml version="1.0" encoding="utf-8"?><map><string name="lat">24.7136</s
 printf '<?xml version="1.0" encoding="utf-8"?><map><boolean name="tourDone" value="true"/><boolean name="drive" value="false"/></map>' > ui.xml
 adb push aqrab.xml /data/data/$P/shared_prefs/aqrab.xml; adb push ui.xml /data/data/$P/shared_prefs/ui.xml
 U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "chown -R $U:$U /data/data/$P/shared_prefs; restorecon -R /data/data/$P"
-for a in animator_duration_scale transition_animation_scale window_animation_scale; do adb shell settings put global $a 1; done
 adb shell settings put global hide_error_dialogs 1; adb emu geo fix 46.6753 24.7136
 adb shell cmd alarm set-timezone Asia/Riyadh || true
 # The picture is also printed small in the log (line starting with PIC), to look at it without downloading the files
@@ -44,6 +43,9 @@ m=[list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()
 ok=bool(m) and m[0][1]<int(sys.argv[2]); print('OK' if ok else 'FAIL','at',sys.argv[1],m); sys.exit(0 if ok else 1)
 PY
 }
+# The pulsing gold button stops uiautomator from reading the screen: the app starts without animation, then it is turned on
+for a in animator_duration_scale transition_animation_scale window_animation_scale; do adb shell settings put global $a 1; done
+sleep 2
 tap "كل الخدمات"; sleep 1; shot 01
 tap "الإعدادات — مغلق"; at "الإعدادات — مفتوح" 400; shot 02_settings
 tap "الإعدادات — مفتوح"; at "الإعدادات — مغلق" 2000; shot 03_closed

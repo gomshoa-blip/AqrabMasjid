@@ -107,7 +107,7 @@ jobs:
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/ask_test.sh
       - name: Background recitation
-        if: inputs.only != 'wizard' && inputs.only != 'top' && inputs.only != 'bigfont' && inputs.only != 'noloc' && inputs.only != 'ask' && inputs.only != 'offline' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'silent' && inputs.only != 'fixes' && inputs.only != 'dua' && inputs.only != 'more' && inputs.only != 'latest' && inputs.only != 'own' && inputs.only != 'count' && inputs.only != 'boot'
+        if: inputs.only != 'cards' && inputs.only != 'wizard' && inputs.only != 'top' && inputs.only != 'bigfont' && inputs.only != 'noloc' && inputs.only != 'ask' && inputs.only != 'offline' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'silent' && inputs.only != 'fixes' && inputs.only != 'dua' && inputs.only != 'more' && inputs.only != 'latest' && inputs.only != 'own' && inputs.only != 'count' && inputs.only != 'boot'
         timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -121,7 +121,7 @@ jobs:
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/recite_test.sh
-      - if: inputs.only != 'wizard' && inputs.only != 'top' && inputs.only != 'bigfont' && inputs.only != 'noloc' && inputs.only != 'ask' && inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'silent' && inputs.only != 'fixes' && inputs.only != 'dua' && inputs.only != 'more' && inputs.only != 'latest' && inputs.only != 'own' && inputs.only != 'count' && inputs.only != 'boot'
+      - if: inputs.only != 'cards' && inputs.only != 'wizard' && inputs.only != 'top' && inputs.only != 'bigfont' && inputs.only != 'noloc' && inputs.only != 'ask' && inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'silent' && inputs.only != 'fixes' && inputs.only != 'dua' && inputs.only != 'more' && inputs.only != 'latest' && inputs.only != 'own' && inputs.only != 'count' && inputs.only != 'boot'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
