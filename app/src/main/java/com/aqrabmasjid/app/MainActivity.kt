@@ -184,22 +184,45 @@ class MainActivity : Activity() {
             findViewById<View>(id).setOnClickListener { topTap(Prefs.top(this, slot)) }
         if (!Tour.done(this) && !Prefs.langAsked(this)) firstLanguage()
         // Scrolling back up to the top part closes all the tabs
-        // Back-to-top button: a round gold button at the bottom, shown after scrolling down
-        val topBtn = TextView(this).apply {
-            text = "↑"; textSize = 24f; gravity = android.view.Gravity.CENTER
-            setTextColor(Color.parseColor("#0B3D2E")); typeface = Typeface.DEFAULT_BOLD
+        // Back-to-top button (1 Jan 2027): a small green glass pill; it stays in its place and only fades in after a clear
+        // scroll up by the user, never while the cards are moving
+        val topBtn = android.widget.ImageView(this).apply {
+            setImageDrawable(getDrawable(R.drawable.ic_chevron_up)?.mutate()?.also { it.setTint(Color.parseColor("#F6D46B")) })
+            setPadding(dp(8), dp(8), dp(8), dp(8))
             contentDescription = L.t("الرجوع للأعلى", "Back to top")
             background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#F4D77E")); setStroke(dp(2), Color.parseColor("#0B3D2E")) }
-            elevation = dp(6).toFloat(); visibility = View.GONE
-            setOnClickListener { rootSv.smoothScrollTo(0, 0) }
+                cornerRadius = dp(21).toFloat(); setColor(Color.parseColor("#D90B3D2E")); setStroke(dp(1), Color.parseColor("#8CF6D46B")) }
+            elevation = dp(6).toFloat(); visibility = View.GONE; alpha = 0f
         }
         findViewById<android.widget.FrameLayout>(android.R.id.content).addView(topBtn,
-            android.widget.FrameLayout.LayoutParams(dp(52), dp(52), android.view.Gravity.BOTTOM or android.view.Gravity.END).also { it.setMargins(dp(18), dp(18), dp(18), dp(28)) })
+            android.widget.FrameLayout.LayoutParams(dp(42), dp(54), android.view.Gravity.BOTTOM or android.view.Gravity.END).also { it.setMargins(dp(14), dp(18), dp(14), dp(28)) })
+        var topOn = false; var topSum = 0
+        fun topShow(on: Boolean) {
+            if (on == topOn) return
+            topOn = on; topBtn.animate().cancel()
+            if (on) topBtn.visibility = View.VISIBLE
+            topBtn.animate().alpha(if (on) 1f else 0f).scaleX(if (on) 1f else 0.86f).scaleY(if (on) 1f else 0.86f).setDuration(350)
+                .withEndAction { if (!topOn) topBtn.visibility = View.GONE }.start()
+        }
+        val topOff = Runnable { topShow(false) }
+        topBtn.setOnClickListener {
+            topShow(false)
+            val up = android.animation.ObjectAnimator.ofInt(rootSv, "scrollY", 0).setDuration(800L)
+            up.interpolator = soft; accAnim?.end(); accAnim = up
+            up.addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(a: android.animation.Animator) { if (accAnim === up) accAnim = null } })
+            up.start()
+        }
         rootSv.setOnScrollChangeListener { v, _, y, _, oldY ->
-            topBtn.visibility = if (y > v.height) View.VISIBLE else View.GONE
+            val d = y - oldY
+            if (accAnim != null || y <= v.height) { topSum = 0; topShow(false) }
+            else {
+                topSum = if ((d < 0) != (topSum < 0)) d else topSum + d
+                if (topSum > dp(60)) topShow(false)
+                else if (topSum < -dp(60)) { topShow(true); topBtn.removeCallbacks(topOff); topBtn.postDelayed(topOff, 2500) }
+            }
             val home = findViewById<View>(R.id.homeSection)
-            if (y < oldY && home.visibility == View.VISIBLE && y + v.height < home.top + dp(40) && accCards.any { it.box.visibility == View.VISIBLE })
+            if (y < oldY && home.visibility == View.VISIBLE && y + v.height < home.top + dp(40) && accAnim == null && accCards.any { it.box.visibility == View.VISIBLE })
                 accCards.forEach { c -> c.box.visibility = View.GONE; accDraw(c) }
         }
         // Mode: driving shows only the car part; home shows the full app
@@ -220,8 +243,8 @@ class MainActivity : Activity() {
                 val y = if (open) (home.top - dp(12)).coerceAtLeast(0) else 0
                 // 0.5 s, and the user's own touch stops it (a slow slide looked stuck halfway)
                 val anim = android.animation.ObjectAnimator.ofInt(sv, "scrollY", y).apply {
-                    duration = 500L
-                    interpolator = android.view.animation.DecelerateInterpolator(1.6f)
+                    duration = 650L
+                    interpolator = soft
                 }
                 sv.setOnTouchListener { _, ev ->
                     if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) { anim.cancel(); sv.setOnTouchListener(null) }
@@ -426,7 +449,11 @@ class MainActivity : Activity() {
     }
 
     /** The player bar hides after a few seconds: any touch brings it back. */
-    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean { MiniBar.touched(e); return super.dispatchTouchEvent(e) }
+    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean {
+        // The user's own touch stops a running move (the cards take their final size at once)
+        if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) accAnim?.let { if (it is android.animation.ObjectAnimator) it.cancel() else it.end() }
+        MiniBar.touched(e); return super.dispatchTouchEvent(e)
+    }
 
     // ===== 22 Dec 2026: الباقيات mic still counting: a floating mic (tap = back to it, ✕ = stop) =====
     private var bqMic: LinearLayout? = null
@@ -2825,7 +2852,9 @@ class MainActivity : Activity() {
         private val edge = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             style = android.graphics.Paint.Style.STROKE; strokeWidth = 1.5f * c.resources.displayMetrics.density; color = 0xFF8C6A0E.toInt() }
         override fun onMeasure(w: Int, h: Int) {
-            super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST))
+            // An exact height comes only while the card is opening / closing
+            if (View.MeasureSpec.getMode(h) == View.MeasureSpec.EXACTLY) super.onMeasure(w, h)
+            else super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST))
         }
         // No long thin bar: a short, thick gold handle on the side shows where you are
         override fun awakenScrollBars(): Boolean { invalidate(); return false }
@@ -2874,8 +2903,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun accDraw(c: AccCard) {
-        val open = c.box.visibility == View.VISIBLE
+    private fun accDraw(c: AccCard, open: Boolean = c.box.visibility == View.VISIBLE) {
         c.head.text = c.title
         c.head.background = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
@@ -2894,22 +2922,70 @@ class MainActivity : Activity() {
         c.head.contentDescription = c.title + L.t(if (open) " — مفتوح" else " — مغلق", if (open) " — open" else " — closed")
     }
 
-    /** Accordion: open one card, close the others. Tapping the open card closes it. */
+    /** Soft start and soft stop, like water. */
+    private val soft = android.view.animation.Interpolator { k ->
+        if (k >= 1f) 1f else ((1 - (1 + 8 * k) * Math.exp(-8.0 * k)) / (1 - 9 * Math.exp(-8.0))).toFloat() }
+    /** The move now running (cards or back to top). */
+    private var accAnim: android.animation.Animator? = null
+
+    /**
+     * Accordion: open one card, close the others. Tapping the open card closes it.
+     * 1 Jan 2027: one soft move. The old card closes, the new one opens and the page follows the tapped title in the
+     * same frames, so the title never jumps and the page never drops to its end.
+     */
     private fun accOpen(c: AccCard?, scroll: Boolean) {
-        accCards.forEach { x ->
-            val on = x === c && x.box.visibility != View.VISIBLE
-            x.box.visibility = if (on) View.VISIBLE else View.GONE
-            if (on) x.box.scrollTo(0, 0)
-            accDraw(x)
+        accAnim?.end()
+        val sv = rootSv
+        val closing = accCards.filter { it.box.visibility == View.VISIBLE }
+        val opening = c?.takeIf { it.box.visibility != View.VISIBLE }
+        val follow = scroll && c != null && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)
+        fun finish() {
+            closing.forEach { it.box.visibility = View.GONE }
+            (closing + listOfNotNull(opening)).forEach { it.box.alpha = 1f
+                it.box.layoutParams = it.box.layoutParams.also { p -> p.height = ViewGroup.LayoutParams.WRAP_CONTENT } }
         }
+        accCards.forEach { accDraw(it, it === opening) }
+        opening?.box?.let { it.visibility = View.VISIBLE; it.scrollTo(0, 0) }
         accFit()
-        if (scroll && !getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) {
-            val sv = rootSv
-            if (c != null && c.box.visibility == View.VISIBLE) sv.postDelayed({
-                val r = android.graphics.Rect(); c.head.getDrawingRect(r); sv.offsetDescendantRectToMyCoords(c.head, r)
-                sv.smoothScrollTo(0, (r.top - dp(34)).coerceAtLeast(0)) }, 60)
+        if (!scroll || !android.animation.ValueAnimator.areAnimatorsEnabled() || !sv.isLaidOut) {
+            finish()
+            if (follow && opening != null) sv.post { sv.scrollTo(0, (headTop(c!!) - dp(34)).coerceAtLeast(0)) }
+            return
         }
+        val avail = ((sv.height - sv.paddingTop - sv.paddingBottom) * 0.7).toInt().coerceAtLeast(dp(220))
+        val sizes = closing.map { Triple(it.box, it.box.height, 0) } + listOfNotNull(opening?.let {
+            it.box.maxH = if (it.box.findViewById<View>(R.id.layoutTimes) != null) Int.MAX_VALUE else avail
+            val w = (it.box.parent as View).let { p -> p.width - p.paddingLeft - p.paddingRight } -
+                (it.box.layoutParams as ViewGroup.MarginLayoutParams).let { m -> m.leftMargin + m.rightMargin }
+            it.box.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            Triple(it.box, 0, it.box.measuredHeight) })
+        val at0 = if (c != null) headTop(c) - sv.scrollY else 0     // where the title is on the screen now
+        var at = at0.toFloat()
+        val at1 = if (opening != null) dp(34) else at0.coerceAtLeast(dp(4))
+        fun size(e: Float) = sizes.forEach { (b, from, to) ->
+            val h = (from + (to - from) * e).toInt().coerceAtLeast(1)
+            b.alpha = (h / dp(90).toFloat()).coerceAtMost(1f)
+            b.layoutParams = b.layoutParams.also { it.height = h } }
+        // The page follows after every new layout, before it is drawn
+        val hold = android.view.ViewTreeObserver.OnPreDrawListener {
+            if (follow) sv.scrollTo(0, (headTop(c!!) - at.toInt()).coerceAtLeast(0)); true }
+        sv.viewTreeObserver.addOnPreDrawListener(hold)
+        size(0f)
+        val an = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(560L)
+        an.interpolator = soft
+        an.addUpdateListener { val e = it.animatedValue as Float; at = at0 + (at1 - at0) * e; size(e) }
+        an.addListener(object : android.animation.AnimatorListenerAdapter() {
+            override fun onAnimationEnd(a: android.animation.Animator) {
+                finish(); accFit()
+                // one more frame with the final sizes, then the page is free
+                sv.postOnAnimation { sv.post { if (sv.viewTreeObserver.isAlive) sv.viewTreeObserver.removeOnPreDrawListener(hold)
+                    if (accAnim === an) accAnim = null } }
+            } })
+        accAnim = an
+        an.start()
     }
+    /** Place of a card title inside the page. */
+    private fun headTop(c: AccCard): Int { val r = android.graphics.Rect(); c.head.getDrawingRect(r); rootSv.offsetDescendantRectToMyCoords(c.head, r); return r.top }
 
     /** One card: a title button and its body under it (closed at start). */
     private fun foldSection(home: ViewGroup, title: String, icon: Int, views: List<View>, open: Boolean = false): AccCard {

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "wizard = the alerts assistant; recite = only the background recitation test; offline = only the pages with no internet; top = first language screen and the two top buttons; bigfont = main screen with a big phone font; noloc = main screen when the location is refused; ask = where the mushaf download is asked; settings / contact = only pictures of that page; count = only pictures of the countdown notification; boot = alerts planned again after the phone starts; latest = a new alert removes the older ones; own = a sound added from the phone; dua = duas for entering and leaving the mosque; more = last hour of Friday, sleep adhkar and Witr alerts; fixes = 28 Dec fixes (radio bar, dhikr mic, iftar dua, back button, city name); silent = phone silent at iqama and sound back; alerts = only the alerts test (Friday, after midnight, far north)"
+        description: "cards = opening and closing the cards; wizard = the alerts assistant; recite = only the background recitation test; offline = only the pages with no internet; top = first language screen and the two top buttons; bigfont = main screen with a big phone font; noloc = main screen when the location is refused; ask = where the mushaf download is asked; settings / contact = only pictures of that page; count = only pictures of the countdown notification; boot = alerts planned again after the phone starts; latest = a new alert removes the older ones; own = a sound added from the phone; dua = duas for entering and leaving the mosque; more = last hour of Friday, sleep adhkar and Witr alerts; fixes = 28 Dec fixes (radio bar, dhikr mic, iftar dua, back button, city name); silent = phone silent at iqama and sound back; alerts = only the alerts test (Friday, after midnight, far north)"
         default: ""
       build:
         description: "debug, or shrunk = same code as the Google Play build"
@@ -28,7 +28,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       # Recitation from the mushaf page goes on after the app is closed
       - name: Settings and alerts page
-        if: inputs.only == 'wizard' || inputs.only == 'top' || inputs.only == 'bigfont' || inputs.only == 'noloc' || inputs.only == 'settings' || inputs.only == 'contact' || inputs.only == 'alerts' || inputs.only == 'dua' || inputs.only == 'more' || inputs.only == 'latest' || inputs.only == 'own'
+        if: inputs.only == 'cards' || inputs.only == 'wizard' || inputs.only == 'top' || inputs.only == 'bigfont' || inputs.only == 'noloc' || inputs.only == 'settings' || inputs.only == 'contact' || inputs.only == 'alerts' || inputs.only == 'dua' || inputs.only == 'more' || inputs.only == 'latest' || inputs.only == 'own'
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -107,7 +107,7 @@ jobs:
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/ask_test.sh
       - name: Background recitation
-        if: inputs.only != 'wizard' && inputs.only != 'top' && inputs.only != 'bigfont' && inputs.only != 'noloc' && inputs.only != 'ask' && inputs.only != 'offline' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'silent' && inputs.only != 'fixes' && inputs.only != 'dua' && inputs.only != 'more' && inputs.only != 'latest' && inputs.only != 'own' && inputs.only != 'count' && inputs.only != 'boot'
+        if: inputs.only != 'cards' && inputs.only != 'wizard' && inputs.only != 'top' && inputs.only != 'bigfont' && inputs.only != 'noloc' && inputs.only != 'ask' && inputs.only != 'offline' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'silent' && inputs.only != 'fixes' && inputs.only != 'dua' && inputs.only != 'more' && inputs.only != 'latest' && inputs.only != 'own' && inputs.only != 'count' && inputs.only != 'boot'
         timeout-minutes: 12
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -121,7 +121,7 @@ jobs:
           script: |
             adb install -r -g app/build/outputs/apk/debug/*.apk
             bash tools/recite_test.sh
-      - if: inputs.only != 'wizard' && inputs.only != 'top' && inputs.only != 'bigfont' && inputs.only != 'noloc' && inputs.only != 'ask' && inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'silent' && inputs.only != 'fixes' && inputs.only != 'dua' && inputs.only != 'more' && inputs.only != 'latest' && inputs.only != 'own' && inputs.only != 'count' && inputs.only != 'boot'
+      - if: inputs.only != 'cards' && inputs.only != 'wizard' && inputs.only != 'top' && inputs.only != 'bigfont' && inputs.only != 'noloc' && inputs.only != 'ask' && inputs.only != 'recite' && inputs.only != 'settings' && inputs.only != 'contact' && inputs.only != 'alerts' && inputs.only != 'silent' && inputs.only != 'fixes' && inputs.only != 'dua' && inputs.only != 'more' && inputs.only != 'latest' && inputs.only != 'own' && inputs.only != 'count' && inputs.only != 'boot'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
