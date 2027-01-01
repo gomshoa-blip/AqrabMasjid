@@ -3934,7 +3934,7 @@ function micFab(){
   chip.classList.toggle("bad", (!!M.away || fix) && !M.paused);
   const t = M.paused ? "متوقف" + (M.bad ? " · الأخطاء " + AR(M.bad) : "") + " · اضغط المايك للإكمال"
     : !M.listen ? "⏳ لحظة، يجهز… اقرأ بعد النبرة"
-    : M.find ? (M.maybe ? "أسمعك: « " + M.maybe.split(" ").slice(-5).join(" ") + " »" : M.slowFind ? "لم أعرف الآية. التجربة الآن لآخر ٣ أجزاء" : "اقرأ من أي آية في آخر ٣ أجزاء")
+    : M.find ? (M.maybe ? "أسمعك: « " + M.maybe.split(" ").slice(-5).join(" ") + " »" : M.slowFind ? "لم أعرف الآية. التجربة الآن للفاتحة وآخر ٣ أجزاء" : "اقرأ من أي آية في آخر ٣ أجزاء")
     : M.away ? "✋ خطأ هنا. أعد من " + (M.hide ? "الآية " + AR(next.v.split(":")[1]) : "« " + engTx(next.t) + " »")
     : fix ? "✋ خطأ" + (M.hide ? " في الكلمة الحمراء" : " في « " + engTx(M.W[M.fix].t) + " »") + ". أعدها أو أكمل"
     : stop ? "✋ أعد" + (M.hide ? " الكلمة" : ": " + engTx(M.W[M.vw.i].t)) : M.voice > 5 && !M.first ? "لا أتابعك" + (M.hide ? "" : ". أكمل من: " + engTx(M.W[Math.min(M.base.i, M.W.length - 1)].t)) : M.slow ? "الجوال يلحق بقراءتك…" : M.first && M.again ? "أسمعك… أكمل من أي آية" : "";
@@ -4010,7 +4010,7 @@ $("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set
 $("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 // ----- 29 Dec 2026: the listening engine inside the phone (no internet). Made for recitation: knows the word being read,
 // and goes back with the reader inside the ayah. Engine: /quran/listen/ (Tilawa v6, MIT). Files are saved once, 56 MB.
-const ENG_V = "8", ENG_F = {js: ["engine.js", 319333], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
+const ENG_V = "9", ENG_F = {js: ["engine.js", 319468], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
 const ENG_ALL = Object.values(ENG_F).reduce((n, f) => n + f[1], 0);
 const ENG = {w: null, ready: null, dl: null, tm: 0, id: 0};
 // Android needs the app version that gives the mushaf page the microphone; other phones: from iOS 16.4 / Chrome 91
@@ -4022,7 +4022,7 @@ const engDB = (mode, fn) => new Promise((ok, no) => {
   o.onsuccess = () => { const d = o.result, t = d.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; };
 });
 // Versions 2 to 5 changed only engine.js: phones that have the big files keep them
-const ENG_KV = {js: "8"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
+const ENG_KV = {js: "9"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
 async function engHave(){ try { const ks = new Set(await engDB("readonly", s => s.getAllKeys())); return Object.keys(ENG_F).every(k => ks.has(engKey(k))); } catch(_) { return false; } }
 async function engGet(tick, sig){   // download what is missing, file by file
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(_) {}
@@ -4097,6 +4097,8 @@ function engGo(M, again){   // follow from here to the end of the next surah
 }
 // The engine knows the ayah: open it, mark the words he read (from b to w), and go on
 function engMove(M, b, w){
+  // Prayer: when Al-Fatiha begins, remember where he was; after it he mostly goes on from there
+  if (w[0] === 1) { const i = M.base.i; M.was = M.W.length && !M.W[Math.max(0, i - 1)].v.startsWith("1:") && M.run > 5 ? [...new Set(M.W.slice(Math.max(0, i - 40), i + 120).map(x => x.v))] : []; } else M.was = null;
   const near = b[0] === w[0] && w[1] - b[1] < 8, v = w[0] + ":" + w[1];
   engPlace(M, near ? b[0] + ":" + b[1] : v); micMore(M, M.at[v] === undefined ? 800 : 0);
   const k = engAt(w), j = near ? engAt(b) : k;
@@ -4165,7 +4167,10 @@ function engPos(m){
   if (sk && k <= sk.k) M.skip = null;
   else if (sk && k >= sk.cur + 2) { M.skip = null; engErr({s: "confirmed", k: "skipped_passage", w: [...M.W[sk.k].v.split(":").map(Number), 0], at: sk.k, to: sk.cur - 1}); }
   // The last word of a surah: tell the engine; if the basmala holds it, it begins again at the next surah
-  { const [s1, a1] = W[k].v.split(":").map(Number); if (k > cur && k - cur < 4 && s1 < 114 && a1 === QT[s1 - 1].length && W[k].k === M.len[W[k].v] - 1) ENG.w.postMessage({t: "next", id: M.id, s: s1}); }
+  { const [s1, a1] = W[k].v.split(":").map(Number); if (k > cur && k - cur < 4 && s1 < 114 && a1 === QT[s1 - 1].length && W[k].k === M.len[W[k].v] - 1) {
+    if (s1 > 1) ENG.w.postMessage({t: "next", id: M.id, s: s1});
+    else { engRead(M, k); M.base.i = k + 1; M.find = true; M.back = false; engFind(M); micToolsUI(); engShow(); return; }   // Al-Fatiha is done (prayer): any surah may follow
+  } }
   if (M.ok) for (const j of Object.keys(M.pend)) { const x = M.pend[j]; if (+j <= k) { delete M.pend[j]; if (+j < k && k - j < 12) engErr(x); } }
   if (k + 1 >= W.length) { micStop(); toast("صدق الله العظيم"); return; }
   engShow();
@@ -4177,7 +4182,7 @@ function engElse(m){
   // The last words before were not clear: they were from the other surah, so their green goes
   const back = () => { if (M.sure >= 0 && M.sure < M.base.i - 1 && M.base.i - M.sure < 9) { for (let j = M.sure + 1; j < M.base.i; j++) if (M.base.st[j] === 1) delete M.base.st[j]; M.base.i = M.sure + 1; } };
   M.pend = {}; if (M.away) return;
-  if (M.first || M.run < 6 || w0.k === M.len[w0.v] - 1 && a0 === QT[s0 - 1].length) engMove(M, m.b, m.w); else { back(); engAway(m); }
+  if (m.w[0] === 1 || M.first || M.run < 6 || w0.k === M.len[w0.v] - 1 && a0 === QT[s0 - 1].length) engMove(M, m.b, m.w); else { back(); engAway(m); }
 }
 // He left the surah (or jumped to far ayahs): do not go with him. Stop at the word he should read, in red, and tell him
 function engAway(m){
@@ -4250,7 +4255,7 @@ const ENG_LAB = /\.pages\.dev$/.test(location.hostname) || store.get("qmlab", "0
 const LAB = {pcm: [], n: 0, rate: 0, log: []};
 function labPcm(pcm, rate){ LAB.pcm.push(Int16Array.from(pcm, v => Math.max(-1, Math.min(1, v)) * 32767)); LAB.rate = rate; LAB.n += pcm.length; while (LAB.n > rate * 120) LAB.n -= LAB.pcm.shift().length; }
 function labMsg(m){
-  if (m.t === "lag") { MIC.lagS = m.s; const e = $("fabLag"); if (e) e.textContent = m.s.toFixed(1); return; }
+  if (m.t === "lag") { MIC.lagS = m.s; const e = $("fabLag"); if (e) e.textContent = m.s.toFixed(1) + " v" + ENG_V; return; }
   LAB.log.push((LAB.n / (LAB.rate || 1)).toFixed(2) + " " + (MIC.lagS || 0).toFixed(1) + " " + m.t + " " + (m.s || "") + " " + (m.k || "") + " " + (m.w || "").toString() + (m.m ? " " + m.at + ": " + m.m : ""));
   if (LAB.log.length > 600) LAB.log.shift();
 }
@@ -4353,7 +4358,7 @@ async function engListen(M){
     M.go = true; M.q.forEach(([pcm, rate]) => ENG.w.postMessage({t: "pcm", id: M.id, pcm, rate}, [pcm.buffer])); M.q = []; micUI();   // what he read while it was getting ready
   } catch(e) { console.warn("listen", e); if (MIC === M) { micStop(); toast("تعذر تشغيل الاستماع بدون إنترنت على هذا الجوال"); } }
 }
-const engFind = M => ENG.w.postMessage({t: "find", id: M.id, near: M.back ? [...new Set([...ayahsOn(page), ...M.W.slice(Math.max(0, M.base.i - 40), M.base.i + 40).map(x => x.v)])] : ayahsOn(page)});
+const engFind = M => ENG.w.postMessage({t: "find", id: M.id, near: M.was && !M.back ? M.was : M.back ? [...new Set([...ayahsOn(page), ...M.W.slice(Math.max(0, M.base.i - 40), M.base.i + 40).map(x => x.v)])] : ayahsOn(page)});
 // The reader who uses it: get the engine ready when the buttons show, so it starts at once
 function engWarm(){
   if (MIC || ENG.ready || !ENG.have || document.body.classList.contains("nomic") || store.get("qmseen", "0") !== "1") return;
@@ -4468,10 +4473,10 @@ $("view").addEventListener("click", e => {
   e.stopPropagation(); micPick = false; micStart(w.dataset.v, micPickE);
 }, true);
 function micPickStart(eng){ micPick = true; micPickE = eng; showChrome(); toast("👆 اضغط على الآية التي تبدأ منها"); }
-const micAsk = v => ask("🎤 سمّع لي · نسخة تجريبية\n\nالتجربة الآن لآخر ٣ أجزاء: قد سمع وتبارك وعمّ. وقد يخطئ.\n\nاقرأ من أي آية فيها، وسيعرفها ويتابعك. الأحمر: كلمة خاطئة أو ناقصة، اضغط عليها لتسمعها.\n\nالمايك يبقى على الشاشة: ضغطة توقفه، وضغطة تكمل.\n\n✅ يعمل بدون إنترنت، وصوتك يبقى داخل جوالك. لا يفحص التشكيل ولا التجويد.",
+const micAsk = v => ask("🎤 سمّع لي · نسخة تجريبية\n\nالتجربة الآن للفاتحة وآخر ٣ أجزاء: قد سمع وتبارك وعمّ. وقد يخطئ.\n\nاقرأ من أي آية فيها، وسيعرفها ويتابعك. الأحمر: كلمة خاطئة أو ناقصة، اضغط عليها لتسمعها.\n\nالمايك يبقى على الشاشة: ضغطة توقفه، وضغطة تكمل.\n\n✅ يعمل بدون إنترنت، وصوتك يبقى داخل جوالك. لا يفحص التشكيل ولا التجويد.",
   [["🎤 ابدأ", "gold", () => { store.set("qmseen", "1"); v ? micStart(v, true) : micStart(null, true, true); }], ["إلغاء", "", null]]);
 async function micBegin(v){
-  if (v && +v.split(":")[0] < ENG_FROM) { toast("«سمّع لي» الآن لآخر ٣ أجزاء فقط"); return; }
+  if (v && +v.split(":")[0] < ENG_FROM && !v.startsWith("1:")) { toast("«سمّع لي» الآن للفاتحة وآخر ٣ أجزاء فقط"); return; }
   if (!engCan()) return ask(MIC_NAT ? "🎤 سمّع لي\n\nتحتاج إلى آخر تحديث للتطبيق من Google Play." : "🎤 سمّع لي\n\nالميزة لا تعمل على هذا الجوال أو المتصفح. حدّث نظام الجوال ثم حاول.", [["حسنًا", "gold", null]]);
   if (ENG.have && store.get("qmseen", "0") === "1") return v ? micStart(v, true) : micStart(null, true, true);   // one tap, nothing to choose
   if (await engHave()) { engLoad().catch(() => {}); return micAsk(v); }   // get ready while he reads the note

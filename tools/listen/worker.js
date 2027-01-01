@@ -19,7 +19,7 @@ async function load(f) {
       gate: MODEL_REGISTRY.gate, shift10ms: tier.manifest.shift10ms, fallbacks: [] };
   const ref = JSON.parse(new TextDecoder().decode(f.ref));
   // On trial with the last parts only (from this surah on): fewer places to compare, so it knows the ayah sooner
-  ref.packedAyahs = ref.packedAyahs.filter(a => a[0] >= (f.from || 1));
+  ref.packedAyahs = ref.packedAyahs.filter(a => a[0] === 1 || a[0] >= (f.from || 1));   // and Al-Fatiha: he reads it in every prayer
   ayahs = ref.packedAyahs; refAll = ref;
   engine = createEngine({ model, reference: loadReferenceIndex(ref), phrases: BUNDLED_PHRASES });
 }
@@ -42,6 +42,8 @@ async function push(pcm, rate) {
 // The reader starts anywhere. The engine is sure only when one place fits, which can take long.
 // So we choose earlier, and a place on the open page counts most.
 // A wrong choice is not a problem: in the first words the page still moves to the right place.
+// The basmala is also Al-Fatiha 1 and 3: it is Al-Fatiha only when he goes on to «الحمد لله»
+const basmala = (a, w) => w.surah === 1 && (a.surah !== 1 || w.ayah === 1 || w.ayah === 2 && w.word < 2 || w.ayah === 3 && a.ayah === 3);
 function find(m) {
   close(); id = m.id; from = 0; buf = []; bufS = 0; keep = 45;
   const me = run, near = new Set(m.near || []); let was = "";
@@ -56,6 +58,7 @@ function find(m) {
     const a = top.span.start, w = top.word, on = near.has(w.surah + ":" + w.ayah), n = a.surah === w.surah && a.ayah === w.ayah ? w.word - a.word + 1 : 9;
     // «الرحمن الرحيم» of the basmala is not the end of Al-Hashr 22 (he stayed there for a minute)
     if (!on && a.surah === 59 && a.ayah === 22 && a.word > 10 && (w.ayah === 22 || w.ayah === 23 && w.word < 4)) return;
+    if (basmala(a, w)) return;
     const out = { id, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] };
     if (n >= 2 && (e.state === "locked" && top.per <= 0.2 || n >= (on ? 2 : 3) && max / sum >= 0.8 && top.confidence >= 0.3 && top.per <= 0.12 || n >= 4 && on && max / sum >= 0.9 && top.per <= 0.3)) return say({ t: "found", ...out });
     const k = out.b + ">" + out.w; if (n >= 2 && k !== was) { was = k; say({ t: "maybe", ...out }); }   // to show him that he is heard
@@ -74,7 +77,7 @@ function scout() {
   x.subscribe(e => {
     if (me !== run || sc !== x || e.type !== "position" || e.state !== "locked" || !e.observed[0]) return;
     const o = e.observed[0], a = o.span.start, w = o.word;
-    if (w.surah >= from && w.surah <= to || a.surah !== w.surah || o.per > 0.2 || o.confidence < 0.2 || a.ayah === w.ayah && w.word - a.word < 3) return;
+    if (basmala(a, w) || w.surah >= from && w.surah <= to || a.surah !== w.surah || o.per > 0.2 || o.confidence < 0.2 || a.ayah === w.ayah && w.word - a.word < 3) return;
     if (!one || one.s !== w.surah) { one = { s: w.surah, a: w.ayah, w: w.word, at: done }; return; }
     if (done - one.at < 0.5 || w.ayah < one.a || w.ayah === one.a && w.word <= one.w) return;
     say({ t: "else", id, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] });
@@ -99,7 +102,7 @@ function start(m) {
 }
 
 // His surah and the three after it (short surahs are read one after the other)
-const reach = s => { from = s; to = Math.min(114, s + 3); };
+const reach = s => { from = s; to = s === 1 ? 1 : Math.min(114, s + 3); };
 // Begin again at the first word of the next surah
 function next(m) {
   if (m.id !== id || !ses || m.s >= 114) return;
