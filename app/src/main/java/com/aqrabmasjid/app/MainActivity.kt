@@ -930,7 +930,10 @@ class MainActivity : Activity() {
         if (!first && Prefs.alertsOn(this) && !notifOk()) askPermissions()
         if (full) { if (getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) setMode(false)
             timesCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, true) }
-            if (prayerPage.visibility != View.VISIBLE) openSettingsCard() }
+            if (prayerPage.visibility != View.VISIBLE) openSettingsCard()
+            // The card is still opening: go down to the alerts once it has its size
+            prayerPage.postDelayed({ timesCard?.box?.let { b -> if (prayerPage.isShown) { val r = android.graphics.Rect(); prayerPage.getDrawingRect(r)
+                try { b.offsetDescendantRectToMyCoords(prayerPage, r); (b as? android.widget.ScrollView)?.smoothScrollTo(0, r.top) ?: b.scrollTo(0, r.top) } catch (_: Exception) {} } } }, 500) }
     }.show()
     private var silentPanel: SilentPanel? = null
     private var suhoorShow: () -> Unit = {}
