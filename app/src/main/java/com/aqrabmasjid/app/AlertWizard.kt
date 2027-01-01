@@ -76,10 +76,10 @@ class AlertWizard(private val a: Activity, private val first: Boolean, private v
             addView(View(a), LP(-1, sky.pathH())) ; addView(scroll, LP(-1, 0, 1f)); addView(feet, LP(-1, -2)) }
         val root = FrameLayout(a).apply { addView(sky, FrameLayout.LayoutParams(-1, -1))
             addView(col, FrameLayout.LayoutParams(minOf(a.resources.displayMetrics.widthPixels, dp(480)), -1, Gravity.CENTER_HORIZONTAL)) }
-        col.setPadding(dp(20), dp(34), dp(20), dp(28)); sky.top = dp(34) + dp(48)
+        col.setPadding(dp(20), dp(34), dp(20), dp(28)); sky.topY = dp(34) + dp(48)
         root.setOnApplyWindowInsetsListener { _, ins ->
             @Suppress("DEPRECATION") val t = ins.systemWindowInsetTop; @Suppress("DEPRECATION") val b = ins.systemWindowInsetBottom
-            col.setPadding(dp(20), t + dp(10), dp(20), b + dp(16)); sky.top = t + dp(58); sky.invalidate(); ins }
+            col.setPadding(dp(20), t + dp(10), dp(20), b + dp(16)); sky.topY = t + dp(58); sky.invalidate(); ins }
         dlg.setContentView(root)
         dlg.window?.apply {
             setLayout(-1, -1); setBackgroundDrawable(ColorDrawable(Color.parseColor("#071F2B")))
@@ -204,7 +204,7 @@ class AlertWizard(private val a: Activity, private val first: Boolean, private v
     /** The sky behind the questions: five colors, the path, and the sun (the moon at the end). */
     private class Sky(c: Context) : View(c) {
         private val d = resources.displayMetrics.density
-        var top = 0
+        var topY = 0
         private var pos = 0f; private var to = 0f; private var anim: ValueAnimator? = null
         private val sets = listOf("#071F2B,#0D4742,#8A6233", "#07382F,#0E5B49,#157257", "#0A372E,#2A5335,#7A5C1E", "#0A2A2B,#47363A,#96492A", "#041019,#08282F,#0E4A3F")
             .map { s -> s.split(",").map { Color.parseColor(it) } }
@@ -226,7 +226,7 @@ class AlertWizard(private val a: Activity, private val first: Boolean, private v
             if (night > 0) { p.shader = null; p.color = Color.WHITE; p.alpha = (night * 200).toInt(); for ((x, y) in stars) c.drawCircle(x * w, y * h, 1.4f * d, p) }
             // The same curve for the line and the sun
             val pw = minOf(w - 40 * d, 330 * d); val x0 = (w - pw) / 2; val ph = pathH().toFloat()
-            fun y(t: Float) = top + ph * (.88f - 4 * t * (1 - t) * .74f)
+            fun y(t: Float) = topY + ph * (.88f - 4 * t * (1 - t) * .74f)
             fun x(t: Float) = x0 + pw * (.06f + .88f * if (L.rtl) 1 - t else t)
             c.drawPath(Path().apply { moveTo(x(0f), y(0f)); for (s in 1..40) lineTo(x(s / 40f), y(s / 40f)) }, line)
             val cx = x(pos); val cy = y(pos); val r = 19 * d
