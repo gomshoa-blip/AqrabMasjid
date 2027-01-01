@@ -4,7 +4,6 @@ import CoreLocation
 /// What the widget shows at one moment.
 struct WidgetState {
     enum Phase { case normal, before, after }
-    let shown: PrayerTime
     let name: String          // prayer name (الجمعة on Friday Dhuhr)
     let adhan: Date
     let iqama: Date
@@ -15,6 +14,8 @@ struct WidgetState {
     // Whole-day table (20 Dec 2026): after Isha, keep today's list with Isha marked until midnight
     var dayList: [PrayerTime] = []
     var dayIndex: Int? = nil
+    /// The prayer shown (always one of `today`)
+    var shown: PrayerTime { today[nextIndex ?? 0] }
 }
 
 enum WidgetData {
@@ -91,7 +92,7 @@ enum WidgetData {
         var dayList = today, dayIdx = idx
         let own = all.filter { cal.isDate($0.adhan, inSameDayAs: now) }
         if !own.isEmpty { dayList = own; dayIdx = marked(own, at: now) }
-        return WidgetState(shown: shown, name: name(shown), adhan: shown.adhan, iqama: shown.iqama, jumuah: isJumuah(shown),
+        return WidgetState(name: name(shown), adhan: shown.adhan, iqama: shown.iqama, jumuah: isJumuah(shown),
                            phase: phase, today: today, nextIndex: idx, dayList: dayList, dayIndex: dayIdx)
     }
 
