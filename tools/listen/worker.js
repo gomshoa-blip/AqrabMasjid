@@ -2,9 +2,15 @@
 // The page sends the model files (kept on the phone) and the microphone sound; it gets back the word being read and the mistakes.
 import * as ort from "onnxruntime-web/wasm";
 import { createEngine, MODEL_REGISTRY, ortBackend, createV6Verifier, loadReferenceIndex, BUNDLED_PHRASES } from "tilawa-parts";
+import { createFollower } from "./follow.js";
 
 let model = null, ayahs = null, refAll = null, loc = { k: "", e: null };   // loc: an engine that knows only the surah being read and the next one
 let sc = null, scAt = 0, posAt = 0;   // the scout: when he is not heard here for some seconds, it looks for him in the other surahs
+let spare = null;   // the same engine for the scout, its sound scores do not go to the follower
+let fo = null, tap = null, live = true, fb = -1, fr = 0, ft = 0, rate1 = .11, heard = [], pass = new Map(), pc = new Map(), judged = new Set(), finding = false;
+let sounds = [], lastS = 0;   // how many sounds of letters were heard in each piece
+let hazes = [], haze = 0, hazeS = 0;   // how unclear the voice is (average of some seconds). Above HAZY we do not say «mistake»: he may have said it low
+const HAZY = .28, CLEAR = .2;   // CLEAR: clear enough to speak up in the middle of a word   // the follower
 let engine = null, ses = null, id = 0, got = 0, done = 0, run = 0;
 let buf = [], bufS = 0, keep = 6;   // the last seconds of sound: heard again when the place is found
 const say = m => postMessage(m);
@@ -13,35 +19,54 @@ async function load(f) {
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmBinary = f.wasm;
   const o = { executionProviders: ["wasm"] }, tier = MODEL_REGISTRY.tiers[0];
-  const net = await ortBackend(ort, new Uint8Array(f.model), "onnxruntime-web/wasm", o);
-  const ver = await ortBackend(ort, new Uint8Array(f.verifier), "onnxruntime-web/wasm", o);
+  // One run at a time: two together break the runtime («unaligned accesses») and the listening stops
+  let line = Promise.resolve();
+  const alone = b => ({ name: b.name, release: () => b.release(), run: f => { const p = line.then(() => b.run(f)); line = p.catch(() => {}); return p; } });
+  const net = alone(await ortBackend(ort, new Uint8Array(f.model), "onnxruntime-web/wasm", o));
+  const ver = alone(await ortBackend(ort, new Uint8Array(f.verifier), "onnxruntime-web/wasm", o));
   model = { manifest: tier.manifest, backend: net, supported: tier.supported, verifier: createV6Verifier(MODEL_REGISTRY.verifier.manifest, ver),
       gate: MODEL_REGISTRY.gate, shift10ms: tier.manifest.shift10ms, fallbacks: [] };
   const ref = JSON.parse(new TextDecoder().decode(f.ref));
   // On trial with the last parts only (from this surah on): fewer places to compare, so it knows the ayah sooner
-  ref.packedAyahs = ref.packedAyahs.filter(a => a[0] >= (f.from || 1));
+  ref.packedAyahs = ref.packedAyahs.filter(a => a[0] === 1 || a[0] >= (f.from || 1));   // and Al-Fatiha: he reads it in every prayer
   ayahs = ref.packedAyahs; refAll = ref;
-  engine = createEngine({ model, reference: loadReferenceIndex(ref), phrases: BUNDLED_PHRASES });
+  const plain = model, reference = loadReferenceIndex(ref);
+  model = { ...plain, backend: { name: net.name, release: () => net.release(), run: async f => { const o = await net.run(f); if (tap && o.stream_phonemes) tap.push(Float32Array.from(o.stream_phonemes.data)); return o; } } };
+  engine = createEngine({ model, reference, phrases: BUNDLED_PHRASES });
+  spare = createEngine({ model: plain, reference, phrases: BUNDLED_PHRASES });
+  fo = createFollower(ref, tier.manifest.tokens);
 }
 
 function noScout() { if (sc) try { sc.dispose(); } catch (_) {} sc = null; }
 function close() { run++; noScout(); if (ses) try { ses.dispose(); } catch (_) {} ses = null; got = done = 0; scAt = posAt = 0; }
 
+// The roar of a car is below 200 Hz, the sounds of the letters are above it: take it away (two filters, 12 dB each)
+let hz = 0, q = null, z = [0, 0, 0, 0];
+function clean(x, rate) {
+  if (rate !== hz) { hz = rate; z = [0, 0, 0, 0]; const w = 2 * Math.PI * 200 / rate, c = Math.cos(w), a = Math.sin(w) / 1.4142, d = 1 + a; q = [(1 + c) / 2 / d, -(1 + c) / d, (1 + c) / 2 / d, -2 * c / d, (1 - a) / d]; }
+  const y = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) { let v = x[i]; for (let k = 0; k < 4; k += 2) { const o = q[0] * v + z[k]; z[k] = q[1] * v - q[3] * o + z[k + 1]; z[k + 1] = q[2] * v - q[4] * o; v = o; } y[i] = v; }
+  return y;
+}
 async function push(pcm, rate) {
   const me = run, n = pcm.length / rate; got += n;
-  try { await ses.pushAudio(pcm, rate); } catch (e) { if (me === run) throw e; return; }
-  if (me !== run) return;
+  tap = live ? [] : null;
+  try { await ses.pushAudio(pcm, rate); } catch (e) { tap = null; if (me === run) throw e; return; }
+  const lps = tap; tap = null; if (me !== run) return;
+  if (lps) for (const lp of lps) follow(lp);
   done += n; say({ t: "lag", id, s: got - done });
   if (!from) return;
-  if (sc) { const x = sc; try { await x.pushAudio(pcm, rate); } catch (e) { if (sc === x) noScout(); } if (sc && (done - scAt > 15 || got - done > 2)) { noScout(); posAt = done; } }
+  if (sc) { const x = sc; try { await x.pushAudio(pcm, rate); } catch (e) { if (sc === x) noScout(); } if (sc && (done - scAt > 6 || got - done > 2)) { noScout(); posAt = done - 1; } }
   else if (done - posAt > 2 && got - done < 1) scout();
 }
 
 // The reader starts anywhere. The engine is sure only when one place fits, which can take long.
 // So we choose earlier, and a place on the open page counts most.
 // A wrong choice is not a problem: in the first words the page still moves to the right place.
+// The basmala is also Al-Fatiha 1 and 3: it is Al-Fatiha only when he goes on to «الحمد لله»
+const basmala = (a, w) => w.surah === 1 && (a.surah !== 1 || w.ayah === 1 || w.ayah === 2 && w.word < 2 || w.ayah === 3 && a.ayah === 3);
 function find(m) {
-  close(); id = m.id; from = 0; buf = []; bufS = 0; keep = 45;
+  close(); id = m.id; from = 0; buf = []; bufS = 0; keep = 45; finding = true; fb = -1; fr = 0; pass = new Map(); pc = new Map(); judged = new Set(); haze = .15; hazes = []; hazeS = 0; fo.reset(m.near);
   const me = run, near = new Set(m.near || []); let was = "";
   ses = engine.startFreeRecitation();
   ses.subscribe(e => {
@@ -54,50 +79,141 @@ function find(m) {
     const a = top.span.start, w = top.word, on = near.has(w.surah + ":" + w.ayah), n = a.surah === w.surah && a.ayah === w.ayah ? w.word - a.word + 1 : 9;
     // «الرحمن الرحيم» of the basmala is not the end of Al-Hashr 22 (he stayed there for a minute)
     if (!on && a.surah === 59 && a.ayah === 22 && a.word > 10 && (w.ayah === 22 || w.ayah === 23 && w.word < 4)) return;
+    if (basmala(a, w)) return;
     const out = { id, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] };
-    if (n >= 2 && (e.state === "locked" && top.per <= 0.2 || n >= (on ? 2 : 3) && max / sum >= 0.8 && top.confidence >= 0.3 && top.per <= 0.12 || n >= 4 && on && max / sum >= 0.9 && top.per <= 0.3)) return say({ t: "found", ...out });
+    if (n >= 2 && (e.state === "locked" && top.per <= 0.2 || n >= (on ? 2 : 3) && max / sum >= 0.8 && top.confidence >= 0.3 && top.per <= 0.12 || n >= 4 && on && max / sum >= 0.9 && top.per <= 0.3)) { if (finding) { finding = false; const i = fo.at.get(out.w.join()); if (fo.cur < 0 && i >= 0) { fo.set(i, true); fb = -1; } say({ t: "found", ...out }); } return; }
     const k = out.b + ">" + out.w; if (n >= 2 && k !== was) { was = k; say({ t: "maybe", ...out }); }   // to show him that he is heard
   });
 }
 
 let from = 0, to = 0;
+// One more piece of sound (320 ms) for the follower: where is he now?
+function follow(lp) {
+  const nf = Math.min(8, lp.length / 45 | 0); heard.push(lp.subarray(0, nf * 45)); if (heard.length > 50) heard.shift(); ft++;
+  const r = fo.push(lp, nf), c = fo.cur, W = fo.words, w = r.w;
+  let talk = 0, sn = 0; for (let k = 0; k < nf; k++) { let b = 0; for (let v = 1; v < 45; v++) if (lp[k * 45 + v] > lp[k * 45 + b]) b = v; if (b) { talk++; if (b !== lastS) sn++; } lastS = b; }
+  sounds.push(sn); if (sounds.length > 50) sounds.shift();
+  if (talk > 1) { hazes.push(haze); if (hazes.length > 7) hazes.shift(); haze = haze * .9 + r.cost * .1; hazeS = haze > HAZY ? hazeS + .32 : 0; if (hazeS > 5 && !finding) { hazeS = -30; say({ t: "low", id }); } }
+  quick(c, w); if (w === c && pc.has(c) && ft - 1 - pc.get(c) === 1) early1(c, .7, 2, 2);
+  if (w < 0 || w === c || w < r.b || r.lost > 1) return;
+  const early = fr < 4, seq = c >= 0 && w > c && (r.b === fb || r.b <= c + 1 && r.b >= 0 && w - c < 4);
+  if (!seq) {
+    if (w < c && r.b === fb) return;   // the same reading, seen a little differently: not a step back
+    // A little farther on, or the first words of the next surah: the natural way, it needs less proof (in a car many words are not heard)
+    const on = c >= 0 && r.b > c && (W[r.b][0] === W[c][0] ? r.b - c < 20 : W[r.b][0] === W[c][0] + 1 && W[r.b][1] === 1);
+    const again = c >= 0 && r.b <= c && c - r.b < 16;   // he says the last words again
+    if (r.lead < (on ? 2 : again ? 3 : early ? fo.onPage(w) ? 3.5 : 4 : 8) || w - r.b < 1) return;
+  }
+  const now = ft * .32, last = pass.get(c) ?? now;
+  // Words passed over: listen to these seconds again. When the words are in the sound, they are read (green), not left out
+  let back = -1;
+  if (!seq && !early && !finding && r.b > c + 1 && r.b - c < 30 && W[r.b][0] === W[c][0] && pass.has(c)) {
+    const k = heard.slice(-Math.max(2, Math.round((now - last) / .32) + 2)), x = new Float32Array(k.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of k) { x.set(y, o); o += y.length; }
+    if (fo.inside(x, o / 45, c + 1, r.b - 1, r.b, w) < 1.8) back = c + 1;
+  }
+  if (!seq && !early && !finding && r.b > c + 1 && W[r.b][0] === W[c][0] && r.b - c < 30) {
+    // He is farther on. If there was no time to say the words between, he left them out. If there was time, we only did not hear them: no mark
+    let q = 0, gone = 0; for (let j = c + 1; j <= w; j++) { q += fo.size(j); if (j < r.b) gone += fo.size(j); }
+    let e = gone - q; for (const x of sounds.slice(-Math.max(1, Math.round((now - last) / .32)))) e += x;   // the sounds heard more than the words of the new place: he said something there
+    if (back < 0 && haze < CLEAR && e < gone * .4 && now - last - (q - gone + fo.size(c) * .5) * rate1 < gone * rate1 * .5) say({ t: "err", id, s: "confirmed", k: r.b - c > 2 ? "skipped_passage" : "omitted_word", w: W[c + 1], wt: W[r.b - 1] });
+  }
+  // He went over a word or two: he said something else there, or left them out. Ask the sound about them too
+  const over = !seq && !early && !finding && r.b > c + 1 && r.b - c < 4 && W[r.b][0] === W[c][0];
+  if (!seq && !over) { pc = new Map(); judged = new Set(); }
+  for (let j = seq || over ? c + 1 : w; j <= w; j++) { pc.set(j, ft - 1); judged.delete(j); }
+  // A word marked wrong: after the mark he said it right (or the mark was too quick)? Then it turns green
+  for (const [j, t] of bad) { if (j > w || w - j > 6) { if (w - j > 6) bad.delete(j); continue; } const k = heard.slice(-Math.min(12, Math.max(2, ft - t))), x = new Float32Array(k.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of k) { x.set(y, o); o += y.length; }
+    if (fo.again(x, o / 45, j) < 1) { bad.delete(j); say({ t: "err", id, s: "resolved", k: "wrong_word", w: W[j], own: 1 }); } }
+  const ask = [];
+  // A wrong word makes the sound «unclear» by itself: look at how clear it was 2 seconds before. No clear answer now = ask again with the next word
+  if ((seq || over) && Math.min(haze, hazes[0] ?? 1) < CLEAR && fr > 3) for (let j = Math.max(0, c - 2); j < w; j++) if (pc.has(j) && !judged.has(j) && !(W[j][1] === 1 && W[j][2] < 4)) { const q = judge(j); if (q === null) continue; judged.add(j); if (q > 2.5) ask.push(j); }
+  if (seq) { let q = 0; for (let j = c + 1; j <= w; j++) { q += fo.size(j); pass.set(j, last + (now - last) * (j - c) / (w - c)); } if (now - last < 3) rate1 = Math.min(.2, Math.max(.05, rate1 * .9 + (now - last) / q * .1)); fr += w - c; }
+  else { pass = new Map([[w, now]]); fr = w - r.b + 1; }
+  told = -1; const fb0 = fb; fb = r.b; fo.set(w, fr < 4); posAt = done; noScout();
+  const out = { id, sure: true, soft: haze >= HAZY, w: W[w], b: W[back >= 0 ? back : seq && r.b !== fb0 && r.b < c ? c + 1 : r.b] };
+  if (finding) { finding = false; say({ t: "found", ...out }); } else say({ t: "pos", ...out });
+  if (seq) early1(w, .5, 2.5, 1);
+  for (const j of ask) bad.set(j, ft);
+  for (const j of ask) say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[j] });
+}
+// The mistake at once: he is at word c, he said enough sounds for the next word, and it is not the next word (nor one he reads again)
+let told = -1, since = 0, bad = new Map();   // bad: words marked wrong, and when
+function quick(c, w) {
+  if (w !== c || finding || fr < 4 || c + 1 >= fo.words.length || !pc.has(c)) { since = 0; return; }
+  const W = fo.words, k = ft - 1 - pc.get(c); if (told === c || k < 2 || k > 9 || W[c + 1][0] !== W[c][0] || W[c + 1][2] === 1 || fo.size(c + 1) < 4) return;
+  if ((hazes[hazes.length - 1 - k] ?? hazes[0] ?? 1) >= CLEAR) return;
+  let e = 0; for (const x of sounds.slice(-k)) e += x; if (e < (fo.size(c) * .5 + fo.size(c + 1)) * .8) return;
+  if (!sounds[sounds.length - 1]) return;
+  const q = heard.slice(-k), x = new Float32Array(q.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of q) { x.set(y, o); o += y.length; }
+  const a = fo.now(x, o / 45, c); if (a.next < 1.5 || a.old < 1) { since = 0; return; }
+  told = c; say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[c + 1], now: 1 }); bad.set(c + 1, ft);
+}
+// The same while he is still in the word: its first part is not what he says. Not for the first word of an ayah (the sound before it is a stop)
+function early1(w, share, lim, ctx) {
+  const W = fo.words; if (finding || fr < 4 || judged.has(w) || W[w][2] === 1 || W[w][1] === 1 && W[w][2] < 4 || fo.size(w) < 4 || !pc.has(w - 1) || Math.min(haze, hazes[0] ?? 1) >= CLEAR) return;
+  const k = heard.slice(-Math.max(2, ft - Math.max(0, pc.get(w - 2) ?? pc.get(w - 1) - 3))), x = new Float32Array(k.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of k) { x.set(y, o); o += y.length; }
+  const q = fo.part(x, o / 45, w, share); if (q.any > ctx || q.loss < lim) return;
+  judged.add(w); say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[w], now: 1 }); bad.set(w, ft - 2);
+}
+// Was this word right? The sound itself is asked: the word against anything else in its place. null = the words around it are not clear, no answer
+function judge(i) {
+  if (!pc.has(i) || !pc.has(i - 1) || fo.size(i) < 4) return null;   // only between words that were heard; a word of 2 or 3 sounds is too short to judge
+  const a = i - 1, z = pc.has(i + 1) ? i + 1 : i, c0 = pc.get(a - 1) ?? pc.get(a) - 4;
+  const k = heard.slice(Math.max(0, heard.length - (ft - Math.max(0, c0))), undefined);
+  const lp = new Float32Array(k.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of k) { lp.set(x, o); o += x.length; }
+  if (o < 6 * 45) return null;
+  const q = fo.judge(lp, o / 45, a, i, z); return q.any < 1.5 ? q.loss : null;
+}
+const said = w => { const q = judge(fo.at.get(w.join()) ?? -1); return q === null || q < 2.5; };
 function scout() {
-  const me = run, x = sc = engine.startFreeRecitation(); scAt = done;
+  const me = run, x = sc = spare.startFreeRecitation(); scAt = done;
+  let one = null;   // seen once is not enough: «وما أدراك ما…» is in many surahs. He must go on there
   x.subscribe(e => {
     if (me !== run || sc !== x || e.type !== "position" || e.state !== "locked" || !e.observed[0]) return;
     const o = e.observed[0], a = o.span.start, w = o.word;
-    if (w.surah >= from && w.surah <= to || a.surah !== w.surah || o.per > 0.2 || o.confidence < 0.2 || a.ayah === w.ayah && w.word - a.word < 3) return;
-    say({ t: "else", id, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] });
+    if (basmala(a, w) || w.surah >= from && w.surah <= to || a.surah !== w.surah || o.per > 0.2 || o.confidence < 0.2 || a.ayah === w.ayah && w.word - a.word < 3) return;
+    if (!one || one.s !== w.surah) { one = { s: w.surah, a: w.ayah, w: w.word, at: done }; return; }
+    if (done - one.at < 0.5 || w.ayah < one.a || w.ayah === one.a && w.word <= one.w) return;
+    say({ t: "else", id, soft: haze >= HAZY, w: [w.surah, w.ayah, w.word], b: [a.surah, a.ayah, a.word] });
   });
   // The last 4 seconds only: more would hold the phone
   let old = [], t = 0; for (let i = buf.length - 1; i >= 0 && t < 4; i--) { old.unshift(buf[i]); t += buf[i].pcm.length / buf[i].rate; }
   for (const b of old) x.pushAudio(b.pcm, b.rate).catch(() => {});
 }
-// Only his surah and the next one: when a word is not clear, the engine does not look for him in the other surahs, so it does not leave words out
+// Only his surah and the next ones: when a word is not clear, the engine does not look for him in the other surahs, so it does not leave words out
 function local(a, b) {
   const k = a + "-" + b; if (loc.k !== k) loc = { k, e: createEngine({ model, reference: loadReferenceIndex({ ...refAll, packedAyahs: ayahs.filter(x => x[0] >= a && x[0] <= b) }), phrases: BUNDLED_PHRASES }) };
   return loc.e;
 }
 
-function start(m) {
-  close(); id = m.id; from = m.from.surah; to = m.to.surah;
+async function start(m) {
+  close(); finding = false; id = m.id; reach(m.from.surah);
   let old = [], t = 0;   // only the last 6 seconds are heard again
   if (m.again) for (let i = buf.length - 1; i >= 0 && t < 6; i--) { old.unshift(buf[i]); t += buf[i].pcm.length / buf[i].rate; }
   buf = []; bufS = 0; keep = 6;
-  begin(m);
-  return Promise.all(old.map(b => push(b.pcm, b.rate)));
+  begin(m.from);
+  const i = fo.at.get((m.at || [m.from.surah, m.from.ayah, 1]).join());
+  if (i >= 0 && (fo.cur < 0 || Math.abs(fo.cur - i) > 15)) { fo.set(i, true); fb = -1; fr = 0; pass = new Map(); pc = new Map(); judged = new Set(); }
+  live = false; try { await Promise.all(old.map(b => push(b.pcm, b.rate))); } finally { live = true; }
 }
 
-function begin(m) {
+// His surah and the three after it (short surahs are read one after the other)
+const reach = s => { from = s; to = s === 1 ? 1 : Math.min(114, s + 3); };
+function begin(at) {
   const me = run;
-  ses = local(from, to).startMemorization({ from: m.from, to: m.to }, { confirm: { after: "next-word" }, confirmOmission: { afterWords: 1 } });
+  ses = local(from, to).startMemorization({ from: at, to: { surah: to, ayah: ayahs.filter(x => x[0] === to).length } }, { confirm: { after: "next-word" }, confirmOmission: { afterWords: 1 } });
   ses.subscribe(e => {
     if (me !== run) return;
-    if (e.type === "position") {
-      const o = e.observed[0];
-      if (o && e.state === "locked") { const sure = o.confidence >= 0.05; if (sure) { posAt = done; noScout(); } say({ t: "pos", id, sure, w: [o.word.surah, o.word.ayah, o.word.word], b: [o.span.start.surah, o.span.start.ayah, o.span.start.word] }); }
-    } else if (e.type === "checker" && (e.state !== "suspected" || e.errorClass === "skipped_passage"))
-      say({ t: "err", id, s: e.state, k: e.errorClass, w: [e.location.surah, e.location.ayah, e.location.word] });
+    // The follower stands still, and the engine is sure of a place: help it
+    if (e.type === "position" && e.state === "locked" && e.observed[0] && e.observed[0].confidence >= 0.05 && live && done - posAt > 1.5) {
+      const o = e.observed[0], b = o.span.start, w = [o.word.surah, o.word.ayah, o.word.word], i = fo.at.get(w.join()), j = fo.at.get([b.surah, b.ayah, b.word].join());
+      if (i === undefined || i === fo.cur) return;
+      pass = new Map([[i, ft * .32]]); pc = new Map(); judged = new Set(); fb = -1; fr = 4; fo.set(i); posAt = done; noScout(); say({ t: "pos", id, sure: true, w, b: fo.words[j ?? i] });
+    } else if (e.type === "checker" && (e.state !== "suspected" || e.errorClass === "skipped_passage")) {
+      const w = [e.location.surah, e.location.ayah, e.location.word];
+      if (e.state !== "resolved" && (haze >= HAZY || e.errorClass !== "added_word" && said(w))) return;
+      say({ t: "err", id, s: e.state, k: e.errorClass, w });
+    }
   });
 }
 
@@ -108,6 +224,7 @@ onmessage = async ({ data: m }) => {
     else if (m.t === "start") await start(m);
     else if (m.t === "pcm") {
       if (!ses || m.id !== id) return;
+      m.pcm = clean(m.pcm, m.rate);
       buf.push({ pcm: m.pcm, rate: m.rate }); bufS += m.pcm.length / m.rate;
       while (bufS > keep) { const b = buf.shift(); bufS -= b.pcm.length / b.rate; }
       await push(m.pcm, m.rate);
