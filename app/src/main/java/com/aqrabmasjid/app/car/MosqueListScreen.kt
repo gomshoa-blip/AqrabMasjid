@@ -207,6 +207,7 @@ class MosqueListScreen(carContext: CarContext, private val isRoot: Boolean = fal
 
     private fun navigate(m: Mosque) {
         com.aqrabmasjid.app.Ga.ev(carContext, "car", "mosque", "go")
+        com.aqrabmasjid.app.MosqueRepo.countGo(carContext, m.lat, m.lng)
         startMaps(Uri.parse("geo:${m.lat},${m.lng}?q=${m.lat},${m.lng}(${Uri.encode(m.name)})"))
     }
 

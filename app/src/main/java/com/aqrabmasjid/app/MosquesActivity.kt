@@ -351,6 +351,7 @@ class MosquesActivity : Activity() {
             android.widget.Toast.makeText(this, L.t("أنت قريب من المسجد", "You are near the mosque"), android.widget.Toast.LENGTH_LONG).show()
             return
         }
+        MosqueRepo.countGo(this, m.lat, m.lng)
         // Directions with no travel mode: the user picks car or walk in Google Maps
         try {
             startActivity(Intent(Intent.ACTION_VIEW,

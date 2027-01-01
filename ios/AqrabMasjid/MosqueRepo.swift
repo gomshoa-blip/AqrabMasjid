@@ -90,12 +90,26 @@ enum MosqueRepo {
         return distanceKm(lat, lng, min(max(lat, b[0]), b[2]), min(max(lng, b[1]), b[3]))
     }
 
+    private static let ownKey = "own_spots"
+    /// True when this is a mosque we added ourselves (within 80 m).
+    static func isOwn(lat: Double, lng: Double) -> Bool {
+        (UserDefaults.standard.stringArray(forKey: ownKey) ?? []).contains {
+            let p = $0.split(separator: ",").compactMap { Double($0) }
+            return p.count == 2 && distanceKm(lat, lng, p[0], p[1]) < 0.08
+        }
+    }
+
     private static func queryCustom(lat: Double, lng: Double) async throws -> [Mosque] {
         var req = URLRequest(url: Config.customMosquesURL, timeoutInterval: 6)
         req.cachePolicy = .reloadIgnoringLocalCacheData
         let (data, resp) = try await URLSession.shared.data(for: req)
         guard (resp as? HTTPURLResponse)?.statusCode == 200,
               let arr = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
+        // Places we added ourselves (not the open data), for the counter in CarPlay
+        UserDefaults.standard.set(arr.compactMap { o -> String? in
+            guard (o["src"] as? String) != "open", let la = o["lat"] as? Double, let lo = o["lng"] as? Double else { return nil }
+            return "\(la),\(lo)"
+        }, forKey: ownKey)
         return arr.compactMap { o in
             guard let la = o["lat"] as? Double, let lo = o["lng"] as? Double else { return nil }
             let d = distanceKm(lat, lng, la, lo)
