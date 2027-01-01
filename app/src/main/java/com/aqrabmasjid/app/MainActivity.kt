@@ -3062,9 +3062,6 @@ class MainActivity : Activity() {
             dkRow(dk(L.t("أذكار بعد الصلاة", "After prayer"), 2), dk(L.t("أذكار النوم", "Sleep adhkar"), 4)),
             dk(L.t("دعاء الركوب", "Riding dua"), 3).also { it.minHeight = dp(96); it.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) } }))
         dkSec.box.post { forClear(dkSec.box) }
-        // Recorded duas of the two Holy Mosques: tap the title to open the page
-        foldSection(home, L.t("أدعية مسجلة", "Recorded duas"), R.drawable.mi_duas, emptyList()).head.setOnClickListener {
-            Ga.ev(this@MainActivity, "main", "duas", "tap"); startActivity(Intent(this@MainActivity, DuasActivity::class.java)) }
         // 4. Calendar
         foldSection(home, L.t("التقويم", "Calendar"), R.drawable.mi_calendar, listOf(calBox, calSetPage))
         // 6. Recommended apps and sites (water for mosques first, then 2 in a row)
@@ -3083,7 +3080,7 @@ class MainActivity : Activity() {
         // 7. Settings (look, temperature, screen, car). Prayer alerts are in the prayer times card, calendar settings in the calendar card.
         val lookCard = foldSection(home, L.t("الإعدادات", "Settings"), R.drawable.mi_settings, listOf(lookPage))
         for (c in listOf(lookCard)) (c?.box?.background as? android.graphics.drawable.GradientDrawable)?.setColor(getColor(R.color.bg))
-        // 8. Contact us: WhatsApp, Telegram, email, then share and QR code, about, privacy
+        // 8. Contact us, a row at the end of the settings (1 Jan 2027): WhatsApp, Telegram, email, then share and QR code, about, privacy
         detach(contactTitle); holder.addView(contactTitle)
         // Every row: same width, same height, same text size, words in the center
         fun cRow(v: TextView) = v.apply {
@@ -3104,7 +3101,7 @@ class MainActivity : Activity() {
             detach(v); (v as TextView).apply { textSize = 14f; gravity = android.view.Gravity.CENTER; setTextColor(getColor(R.color.icon))
                 minHeight = dp(48); setPadding(dp(4), 0, dp(4), 0) }
             links.addView(v, LinearLayout.LayoutParams(0, -2, 1f)) }
-        foldSection(home, L.t("تواصل معنا", "Contact us"), R.drawable.mi_contact, listOfNotNull(contactRow, cRow(addMosqueBtn),
+        val contactViews = listOfNotNull(contactRow, cRow(addMosqueBtn),
             cRow(Tour.replayLabel()) { startTour() },   // «شرح التطبيق»: play the first-open guide again
             groupTitle(L.t("مشاركة", "Share")),
             cRow(L.t("شارك أوقات الأذان والإقامة عبر التقويم", "Share adhan & iqama times via calendar")) { startActivity(Intent(this, CalExportActivity::class.java)) },
@@ -3112,7 +3109,10 @@ class MainActivity : Activity() {
             cRow(L.t("رمز QR للطباعة", "QR code to print")) { qrDialog() },
             cRow(L.t("منشورات للمساجد", "Posters for mosques")) {
                 Ga.ev(this, "main", "posters", "tap"); startActivity(Intent(this, PostersActivity::class.java)) },
-            endViews.firstOrNull { it.id == R.id.btnExact }, links))
+            endViews.firstOrNull { it.id == R.id.btnExact }, links)
+        // 9. Recorded duas of the two Holy Mosques: tap the title to open the page
+        foldSection(home, L.t("أدعية مسجلة", "Recorded duas"), R.drawable.mi_duas, emptyList()).head.setOnClickListener {
+            Ga.ev(this@MainActivity, "main", "duas", "tap"); startActivity(Intent(this@MainActivity, DuasActivity::class.java)) }
         home.addView(holder)
         accFit()
 
@@ -3231,6 +3231,23 @@ class MainActivity : Activity() {
         add(ui.group(look, font, temp,
             ui.row(R.drawable.s7_phone, L.t("إعدادات الشاشة والعناصر المصغّرة", "Screen and widgets settings")) { startActivity(WidgetLookActivity.intent(this)) }), 14, lookPage)
         add(ui.group(carBoxV), 12, lookPage)
+        // Contact us: the row opens and closes its buttons under it
+        val conBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE; setPadding(dp(12), 0, dp(12), dp(14))
+            contactViews.forEach { v -> detach(v); addView(v, LinearLayout.LayoutParams(-1, -2).also { it.topMargin = dp(10) }) } }
+        royalText(conBox)
+        val conName = L.t("تواصل معنا", "Contact us")
+        val conArrow = ui.chevron().apply { rotation = 0f }
+        val conRow = ui.row(R.drawable.mi_contact, conName, null, conArrow) {}
+        fun conSay() { conRow.contentDescription = conName + if (conBox.visibility == View.VISIBLE) L.t(" — مفتوح", " — open") else L.t(" — مغلق", " — closed") }
+        conSay()
+        conRow.setOnClickListener {
+            val open = conBox.visibility != View.VISIBLE
+            conBox.visibility = if (open) View.VISIBLE else View.GONE; conArrow.rotation = if (open) 180f else 0f; conSay(); accFit()
+            Ga.ev(this, "main", "contact", if (open) "open" else "close")
+            if (open) lookCard.box.post { val r = android.graphics.Rect(); conRow.getDrawingRect(r)
+                lookCard.box.offsetDescendantRectToMyCoords(conRow, r); lookCard.box.smoothScrollTo(0, (r.top - dp(12)).coerceAtLeast(0)) }
+        }
+        add(ui.group(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(conRow, LinearLayout.LayoutParams(-1, -2)); addView(conBox, LinearLayout.LayoutParams(-1, -2)) }), 12, lookPage)
         themeV?.let { detach(it); holder.addView(it) }
     }
     // ---------- 24 Dec 2026: the two top buttons (the user picks what they show) ----------

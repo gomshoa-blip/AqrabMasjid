@@ -789,7 +789,7 @@
   #times .wT svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
   #times .wT bdi{direction:ltr;unicode-bidi:isolate}
   /* 9 Dec: calm cream panels with black text (day and night) for prayer times, calendar, recommended, contact */
-  #acc #timesSec, #acc #calSec, #acc #recSec, #acc #conSec{background:#FBF5E6 !important;border-color:#C9A227 !important;color:#1A1A1A !important}
+  #acc #timesSec, #acc #calSec, #acc #recSec{background:#FBF5E6 !important;border-color:#C9A227 !important;color:#1A1A1A !important}
   #timesSec .card2{background:#FBF5E6 !important;color:#1A1A1A !important}
   #timesSec .times2 .r{color:#1A1A1A}
   #timesSec .times2 .r > span:first-child{font-weight:800}
@@ -801,19 +801,27 @@
   #ptMeta{color:#1A1A1A !important;opacity:1 !important;font-weight:700}
   #ptMeta b{color:#1A1A1A}
   #ptMeta .wSw{color:#0B3D2E !important;opacity:1}
+  /* The card is light day and night: dark words on it always (button, chosen day frame) */
+  #calSec{--tx:#1A1A1A;--mu:#5A4A1E}
+  #calSec .cSw{color:#0B3D2E;border-color:#C9A227;padding:8px 18px;min-height:40px}
   #calSec .calTile{background:#FFFDF6 !important;color:#1A1A1A !important;border-color:#C9A227 !important}
   #calSec .cGrid .wd, #calSec .cGrid .d i, #calSec .cLeg{opacity:1;color:#5A4A1E}
   #calSec .cGrid .d.h1 i{color:#8C6A0E}
   #calSec .cGrid .d.today{background:#0F6B4F;color:#fff}#calSec .cGrid .d.today i{color:#fff}
   #cHT{display:inline-block;white-space:nowrap}
-  #recSec .tile, #conSec .tile{background:#FFFDF6 !important;color:#1A1A1A !important;border-color:rgba(201,162,39,.7) !important}
-  #recSec .tile .ti, #conSec .tile .ti{background:#F1E6C4 !important;color:#0B3D2E !important}
+  #recSec .tile{background:#FFFDF6 !important;color:#1A1A1A !important;border-color:rgba(201,162,39,.7) !important}
+  #recSec .tile .ti{background:#F1E6C4 !important;color:#0B3D2E !important}
   /* Contact us: every row has the same width and height, words in the center */
   #conSec .tiles2:not(.sup){grid-template-columns:1fr}
   #conSec .tiles2:not(.sup) .tile{min-height:58px;padding:8px 12px;margin:0}
-  #conSec .secT{margin:16px 4px 4px}
+  #conSec .secT{margin:16px 4px 4px;color:var(--s7t) !important}
+  /* 1 Jan 2027: contact us is a row at the end of the settings; it opens under the row, same colors as the settings */
+  #conSec{padding:4px 12px 14px}
+  #conSec .tile{background:var(--s7f) !important;color:var(--s7t) !important;border-color:rgba(201,162,39,.7) !important}
+  #conRow .mi{width:26px;height:26px;fill:currentColor}#conRow .mi .ln{fill:none;stroke:currentColor;stroke-linecap:round}
+  #conRow .s7c{transform:rotate(-45deg);transition:transform .2s;margin-inline-end:4px}#conRow[aria-expanded="true"] .s7c{transform:rotate(135deg)}
   #homeSection #acc #conSec .tiles2:not(.sup) .tile span{font-size:1.1rem}
-  #conSec .secT, #recSec .secT, #calSec .iqpill, #timesSec .iqpill{color:#1A1A1A !important}
+  #recSec .secT, #calSec .iqpill, #timesSec .iqpill{color:#1A1A1A !important}
   #timesSec .iqpill, #calSec .iqpill{background:#FFFDF6 !important;border-color:#C9A227 !important}
   .alCard{margin-top:10px;border:1.5px solid #C9A227;border-radius:16px;padding:10px 12px;background:var(--sf);color:var(--tx)}
   .alH{font:800 1.1rem "Tajawal",sans-serif;margin-bottom:6px}
@@ -1045,7 +1053,6 @@
   <div class="fold" id="dkSec" hidden><div class="tiles2">
     <button class="tile tl" id="adhkarBtn" type="button" hidden style="display:none"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="17" cy="15" r="2"/><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><path d="M12 19v2"/></svg></span><span data-t="adhkarT"></span></button>
   </div><div class="dkGrid"><button class="dkSq" type="button" data-dk="الصباح"><span id="dkMorT"></span></button><button class="dkSq" type="button" data-dk="المساء"><span id="dkEveT"></span></button><button class="dkSq" type="button" data-dk="بعد الصلاة"><span id="dkAftT"></span></button><button class="dkSq" type="button" data-dk="النوم"><span id="dkSlpT"></span></button><button class="dkSq" type="button" data-dk="الركوب" style="grid-column:1/-1;aspect-ratio:auto;min-height:96px"><span id="dkRideT"></span></button></div></div>
-  <a class="rTog tab c2" id="duasBtn" data-ga="duas_open" href="/duas/"><span id="duasSecT"></span><svg class="mi" data-mi="duas" viewBox="0 0 48 48" aria-hidden="true"><path d="M10.50,24.00a13.5,13.5 0 1 0 27.00,0a13.5,13.5 0 1 0 -27.00,0zM20,17.200V30.800L31.500,24z"/><path class="ln" stroke-width="2.8" d="M7.500,15.500A19,19 0 0 0 7.500,32.500"/><path class="ln" stroke-width="2.8" d="M40.500,15.500A19,19 0 0 1 40.500,32.500"/><path class="ln" stroke-width="2.6" d="M2.800,19.500A24,24 0 0 0 2.800,28.500"/><path class="ln" stroke-width="2.6" d="M45.200,19.500A24,24 0 0 1 45.200,28.500"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <button type="button" class="rTog tab c3" data-fold="calSec" aria-expanded="false" aria-controls="calSec"><span id="calSecT"></span><svg class="mi" data-mi="calendar" viewBox="0 0 48 48" aria-hidden="true"><path d="M10,7.500H11.300V11a3.200,3.200 0 0 0 6.400,0V7.500H30.300V11a3.200,3.200 0 0 0 6.400,0V7.500H38a5,5 0 0 1 5,5V18H5V12.500a5,5 0 0 1 5,-5z"/><path d="M5,19.800H43V38.500a5,5 0 0 1 -5,5H10a5,5 0 0 1 -5,-5zM8.500,19.800V38a2,2 0 0 0 2,2H37.500a2,2 0 0 0 2,-2V19.800z"/><path d="M14.5,4h0.0a1.6,1.6 0 0 1 1.6,1.6v5.3a1.6,1.6 0 0 1 -1.6,1.6h-0.0a1.6,1.6 0 0 1 -1.6,-1.6v-5.3a1.6,1.6 0 0 1 1.6,-1.6z"/><path d="M33.5,4h0.0a1.6,1.6 0 0 1 1.6,1.6v5.3a1.6,1.6 0 0 1 -1.6,1.6h-0.0a1.6,1.6 0 0 1 -1.6,-1.6v-5.3a1.6,1.6 0 0 1 1.6,-1.6z"/><path d="M21.1,23.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM29.6,23.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM12.6,29.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM21.1,29.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM29.6,29.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM12.6,35.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6zM21.1,35.0h4.8a0.6,0.6 0 0 1 0.6,0.6v3.3a0.6,0.6 0 0 1 -0.6,0.6h-4.8a0.6,0.6 0 0 1 -0.6,-0.6v-3.3a0.6,0.6 0 0 1 0.6,-0.6z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fold" id="calSec" hidden>
   <div class="calTile" id="calBox">
@@ -1085,10 +1092,9 @@
       <button class="s7r" id="carIosBtn" type="button" hidden><span class="s7i" data-i="car"></span><span class="s7tx"><b id="carIosT"></b><small id="carIosS"></small></span><span class="s7c" aria-hidden="true"></span></button>
       <button class="s7r" id="instBtn" type="button"><span class="s7i" data-i="install"></span><span class="s7tx"><b data-t="instT"></b></span><span class="s7c" aria-hidden="true"></span></button>
     </div>
-  </div>
-  </div>
-  <button type="button" class="rTog tab c7" data-fold="conSec" aria-expanded="false" aria-controls="conSec"><span id="conSecT"></span><svg class="mi" data-mi="contact" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" stroke-width="3" d="M9,24V20a15,15 0 0 1 30,0V24"/><path d="M13.500,20.500V35.500H11A7.500,7.500 0 0 1 11,20.500z"/><path d="M34.500,20.500V35.500H37A7.500,7.500 0 0 0 37,20.500z"/><path class="ln" stroke-width="2.4" d="M38.500,35C37.800,40 33.500,42 28,42.200"/><path d="M23.0,39.7h3.5a2.5,2.5 0 0 1 2.5,2.5v0.0a2.5,2.5 0 0 1 -2.5,2.5h-3.5a2.5,2.5 0 0 1 -2.5,-2.5v-0.0a2.5,2.5 0 0 1 2.5,-2.5z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold" id="conSec" hidden>
+    <div class="s7g">
+      <button class="s7r" id="conRow" type="button" aria-expanded="false" aria-controls="conSec"><span class="s7i"><svg class="mi" data-mi="contact" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" stroke-width="3" d="M9,24V20a15,15 0 0 1 30,0V24"/><path d="M13.500,20.500V35.500H11A7.500,7.500 0 0 1 11,20.500z"/><path d="M34.500,20.500V35.500H37A7.500,7.500 0 0 0 37,20.500z"/><path class="ln" stroke-width="2.4" d="M38.500,35C37.800,40 33.500,42 28,42.200"/><path d="M23.0,39.7h3.5a2.5,2.5 0 0 1 2.5,2.5v0.0a2.5,2.5 0 0 1 -2.5,2.5h-3.5a2.5,2.5 0 0 1 -2.5,-2.5v-0.0a2.5,2.5 0 0 1 2.5,-2.5z"/></svg></span><span class="s7tx"><b id="conSecT"></b></span><span class="s7c" aria-hidden="true"></span></button>
+      <div id="conSec" hidden>
   <div class="tiles2 sup sup3">
     <a class="tile tl" id="waContact" href="https://wa.me/966556512678" target="_blank" rel="noopener" aria-label="WhatsApp"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="#25D366" d="M12 1.5A10.5 10.5 0 0 0 2.9 17.2L1.5 22.5l5.4-1.4A10.5 10.5 0 1 0 12 1.5z"/><path fill="#fff" d="M8.6 6.6c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.3 3.7 5.7 5 2.8 1.1 3.4.9 4 .8.6-.1 2-.8 2.2-1.6.3-.8.3-1.5.2-1.6-.1-.1-.3-.2-.7-.4-.4-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.4-.9 1.1-1.1 1.3-.2.2-.4.3-.7.1-.4-.2-1.5-.6-2.9-1.8-1.1-1-1.8-2.1-2-2.5-.2-.4 0-.6.2-.8.2-.2.4-.4.5-.7.2-.2.2-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.7-1.9-1-2.6z"/></svg></span><span data-t="waHelpT"></span></a>
     <a class="tile tl" id="tgBtn" href="#" target="_blank" rel="noopener" aria-label="Telegram"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#29A9EB"/><path fill="#fff" d="M5.2 11.7l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1.1.5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.3-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z"/></svg></span><span data-t="tgT"></span></a>
@@ -1107,7 +1113,11 @@
     <button class="tile tl" id="qrBtn" style="grid-column:1/-1" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/></svg></span><span data-t="qrT"></span></button>
     <a class="tile tl" id="postersBtn" data-ga="posters_open" style="grid-column:1/-1" href="/posters/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span data-t="postT"></span></a>
   </div>
+      </div>
+    </div>
   </div>
+  </div>
+  <a class="rTog tab c7" id="duasBtn" data-ga="duas_open" href="/duas/"><span id="duasSecT"></span><svg class="mi" data-mi="duas" viewBox="0 0 48 48" aria-hidden="true"><path d="M10.50,24.00a13.5,13.5 0 1 0 27.00,0a13.5,13.5 0 1 0 -27.00,0zM20,17.200V30.800L31.500,24z"/><path class="ln" stroke-width="2.8" d="M7.500,15.500A19,19 0 0 0 7.500,32.500"/><path class="ln" stroke-width="2.8" d="M40.500,15.500A19,19 0 0 1 40.500,32.500"/><path class="ln" stroke-width="2.6" d="M2.800,19.500A24,24 0 0 0 2.800,28.500"/><path class="ln" stroke-width="2.6" d="M45.200,19.500A24,24 0 0 1 45.200,28.500"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
   <div hidden>
     <a class="tile tl" id="mapBtn" href="/map/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span data-t="mapT"></span></a>
@@ -4056,6 +4066,12 @@ function accOpen(id, scroll){
   if (scroll && b && b.getAttribute("aria-expanded") === "true" && !document.body.classList.contains("drive"))
     window.scrollTo({top: b.getBoundingClientRect().top + window.scrollY - 34, behavior:"smooth"});
 }
+// «تواصل معنا»: a row at the end of the settings that opens and closes
+$("conRow").addEventListener("click", () => {
+  const b = $("conRow"), c = $("conSec"), set = $("setSec"); c.hidden = !c.hidden; b.setAttribute("aria-expanded", c.hidden ? "false" : "true"); accFit();
+  if (!c.hidden) set.scrollTo({top: set.scrollTop + b.getBoundingClientRect().top - set.getBoundingClientRect().top - 12, behavior: "smooth"});
+  track(c.hidden ? "section_close" : "section_open", {section: "conSec"});
+});
 ACC.forEach(b => b.addEventListener("click", () => {
   const o = $(b.dataset.fold).hidden; accOpen(b.dataset.fold, true);
   track(o ? "section_open" : "section_close", {section: b.dataset.fold});
