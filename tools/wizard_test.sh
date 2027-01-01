@@ -25,15 +25,15 @@ echo "== First open"
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 20
 for i in 1 2 3; do for w in "ابدأ" "Wait" "لاحق"; do has "text=\"$w" ; grep -q "text=\"$w" w.xml && tap "$w"; done; done
 see "السلام عليكم"; tap "التالي"; see "هل تحب نفعّل"; shot 1_q1
-tap "نعم"; see "أي التنبيهات"; tap "✓ بعد الأذان"; shot 2_q2; tap "التالي"; see "كم دقيقة قبل الأذان"; tap "50 "; shot 3_q3; tap "التالي"
+tap "نعم"; see "أي التنبيهات"; shot 2_q2; tap "التالي"; see "كم دقيقة قبل الأذان"; shot 3_q3; tap "50 "; see "وكم دقيقة بعد"; shot 3b; tap "10 "; see "أي صوت"; tap "استمع: تكبير"; shot 3c; tap "تكبير الحرم"
 see "نطبّقها على كل الصلوات"; shot 4_q4; tap "صلوات معيّنة"; see "أي صلاة"; tap "الظهر"; tap "الفجر"; tap "عند الإقامة"; shot 5_q5; tap "تمام"; see "تنبيهاتك جاهزة"; shot 6_done; sleep 1
-pref 'al_IQAMA_FAJR" value="false'; pref 'al_IQAMA_DHUHR" value="true'; pref 'al_PRE_FAJR" value="true'; pref 'al_PRE_ISHA" value="false'; pref 'alm_PRE_FAJR" value="50'; pref 'al_AFTER_FAJR" value="false'; pref 'al_ADHAN_FAJR" value="true'; pref 'alAll" value="false'
+pref 'al_IQAMA_FAJR" value="false'; pref 'al_IQAMA_DHUHR" value="true'; pref 'al_PRE_FAJR" value="true'; pref 'al_PRE_ISHA" value="false'; pref 'alm_PRE_FAJR" value="50'; pref 'al_AFTER_FAJR" value="true'; pref 'alm_AFTER_FAJR" value="10'; pref 'alt_ADHAN_FAJR">TAKBEER'; pref 'al_ADHAN_FAJR" value="true'; pref 'alAll" value="false'
 tap "تمام"; see "1 / 4"; shot 7_guide; tap "تخطي"; sleep 3
 echo "== From Settings"
 has "text=\"لاحق" ; grep -q 'text="لاحق' w.xml && tap "لاحق"
 find "كل الخدمات"; grep -q 'text="كل الخدمات' w.xml && tap "كل الخدمات"
 find "الإعدادات\""; tap "الإعدادات\""; find "مساعد التنبيهات"; shot 8_settings; tap "مساعد التنبيهات"; see "هل تحب نفعّل"
-tap "نعم"; see "أي التنبيهات"; tap "✓ قبل الأذان"; tap "التالي"; see "نطبّقها"; tap "كل الصلوات"; see "تنبيهاتك جاهزة"; pref 'al_PRE_ISHA" value="false'; pref 'al_ADHAN_ISHA" value="true'; pref 'alAll" value="true'
+tap "نعم"; see "أي التنبيهات"; tap "✓ قبل الأذان"; tap "✓ بعد الأذان"; tap "التالي"; see "أي صوت"; see "3 من 4"; tap "التالي"; see "نطبّقها"; tap "كل الصلوات"; see "تنبيهاتك جاهزة"; pref 'al_PRE_ISHA" value="false'; pref 'al_ADHAN_ISHA" value="true'; pref 'alAll" value="true'
 tap "افتح كل إعدادات"; sleep 4; see "تنبيهات عامة"; shot 9_full; find "مساعد التنبيهات"; tap "مساعد التنبيهات"; tap "لا\""; see "التنبيهات متوقفة"; pref 'alerts" value="false'
 adb logcat -d -b crash | tee crash.txt | head -60; grep -q "$P" crash.txt && BAD=1
 echo "RESULT bad=$BAD"; exit $BAD
