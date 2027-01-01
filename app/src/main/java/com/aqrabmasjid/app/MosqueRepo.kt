@@ -326,20 +326,31 @@ object MosqueRepo {
         return out
     }
 
+    /** Places we added ourselves (not the open data), for the counter below. */
+    @Volatile private var ownSpots: List<Pair<Double, Double>> = emptyList()
+
+    /** Counter: the user goes to a mosque we added. Only the number is kept, never which mosque. */
+    fun countGo(c: android.content.Context, lat: Double, lng: Double) {
+        if (ownSpots.any { distanceKm(lat, lng, it.first, it.second) < 0.08 }) Ga.ev(c, "own", "mosque", "go")
+    }
+
     private fun queryCustom(lat: Double, lng: Double): List<Mosque> {
         val text = get(Config.CUSTOM_MOSQUES_URL)
         val arr = JSONArray(text)
         val out = ArrayList<Mosque>()
+        val own = ArrayList<Pair<Double, Double>>()
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
             val la = o.getDouble("lat")
             val lo = o.getDouble("lng")
+            if (o.optString("src") != "open") own += la to lo
             val d = distanceKm(lat, lng, la, lo)
             val name = o.optString("name").takeIf { !o.isNull("name") && it.isNotBlank() } ?: "مسجد"
             fun flag(k: String): Boolean? = if (o.has(k) && !o.isNull(k)) o.optBoolean(k) else null
             if (d <= 15) out += Mosque(name, la, lo, d, flag("women"), flag("parking"),
                 kindOfType(o.optString("type"), name), flag("stroller"))
         }
+        ownSpots = own
         return out
     }
 
