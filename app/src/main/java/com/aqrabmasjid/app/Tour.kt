@@ -68,17 +68,19 @@ object Tour {
     private var ov: Overlay? = null
     val showing: Boolean get() = ov?.isAttachedToWindow == true
 
-    fun start(a: Activity, steps: List<Step>, scroll: ScrollView, setOpen: (Boolean) -> Unit, onEnd: (finished: Boolean) -> Unit) {
+    fun start(a: Activity, steps: List<Step>, scroll: ScrollView, setOpen: (Boolean) -> Unit,
+              mid: ((() -> Unit) -> Unit)? = null, onEnd: (finished: Boolean) -> Unit) {
         if (ov?.isAttachedToWindow == true) return
         val root = a.findViewById<FrameLayout>(android.R.id.content)
-        val o = Overlay(a, steps, scroll, setOpen) { fin -> setDone(a); root.removeView(ov); ov = null; setOpen(false); scroll.smoothScrollTo(0, 0); onEnd(fin) }
+        val o = Overlay(a, steps, scroll, setOpen, mid) { fin -> setDone(a); root.removeView(ov); ov = null; setOpen(false); scroll.smoothScrollTo(0, 0); onEnd(fin) }
         ov = o
         root.addView(o, FrameLayout.LayoutParams(-1, -1))
         o.show(0)
     }
 
     private class Overlay(val a: Activity, val steps: List<Step>, val scroll: ScrollView, val setOpen: (Boolean) -> Unit,
-                          val end: (Boolean) -> Unit) : FrameLayout(a) {
+                          /** First open: runs once after the welcome card (the alerts questions), then the guide goes on. */
+                          var mid: ((() -> Unit) -> Unit)?, val end: (Boolean) -> Unit) : FrameLayout(a) {
         private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
         private val hole = RectF()
         private var hasHole = false
@@ -106,8 +108,11 @@ object Tour {
             box.addView(LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 addView(next); addView(num, LinearLayout.LayoutParams(0, -2, 1f)); addView(skip) })
             addView(box, LayoutParams(-1, -2).also { it.leftMargin = dp(14); it.rightMargin = dp(14) })
-            next.setOnClickListener { if (i >= steps.size - 1) end(true) else show(i + 1) }
-            skip.setOnClickListener { end(false) }
+            next.setOnClickListener { val m = mid
+                if (i >= steps.size - 1) end(true)
+                else if (i == 0 && m != null) { mid = null; visibility = View.INVISIBLE; m { visibility = View.VISIBLE; show(1) } }
+                else show(i + 1) }
+            skip.setOnClickListener { val m = if (i == 0) mid else null; end(false); m?.invoke {} }   // guide skipped: the alerts question still comes
         }
         override fun onTouchEvent(e: MotionEvent?) = true   // block taps on the screen under the guide
 
