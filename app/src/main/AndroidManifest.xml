@@ -147,6 +147,12 @@
 
         <!-- Posters to print for mosques (site /posters/) -->
         <activity
+            android:name=".DuasActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:label="أدعية مسجلة" />
+
+        <activity
             android:name=".PostersActivity"
             android:exported="false"
             android:label="منشورات للمساجد" />

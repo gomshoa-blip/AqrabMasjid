@@ -3050,6 +3050,9 @@ class MainActivity : Activity() {
             dkRow(dk(L.t("أذكار بعد الصلاة", "After prayer"), 2), dk(L.t("أذكار النوم", "Sleep adhkar"), 4)),
             dk(L.t("دعاء الركوب", "Riding dua"), 3).also { it.minHeight = dp(96); it.layoutParams = LinearLayout.LayoutParams(-1, dp(96)).also { p -> p.topMargin = dp(10) } }))
         dkSec.box.post { forClear(dkSec.box) }
+        // Recorded duas of the two Holy Mosques: tap the title to open the page
+        foldSection(home, L.t("أدعية مسجلة", "Recorded duas"), R.drawable.mi_duas, emptyList()).head.setOnClickListener {
+            Ga.ev(this@MainActivity, "main", "duas", "tap"); startActivity(Intent(this@MainActivity, DuasActivity::class.java)) }
         // 4. Calendar
         foldSection(home, L.t("التقويم", "Calendar"), R.drawable.mi_calendar, listOf(calBox, calSetPage))
         // 6. Recommended apps and sites (water for mosques first, then 2 in a row)

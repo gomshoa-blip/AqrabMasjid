@@ -68,7 +68,7 @@ val offlineSite = layout.buildDirectory.dir("generated/offlineSite")
 val copyOfflineSite by tasks.registering(Sync::class) {
     from(rootProject.file("site")) {
         include("index.html", "*.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "qr.png", "qr-islam.png", "fonts/**",
-            "quran/**", "qibla/index.html", "baqiyat/**", "rewards/**", "cal/**", "hijri/**", "suqya/**", "about/**", "privacy/**", "offline/**")
+            "quran/**", "qibla/index.html", "baqiyat/**", "duas/**", "rewards/**", "cal/**", "hijri/**", "suqya/**", "about/**", "privacy/**", "offline/**")
         exclude("sw.js", "**/README.md", "quran/tafsir/**", "quran/listen/**")   // tafsir books (60 MB) and «سمّع لي» files (56 MB): from the internet
         into("site")
     }
