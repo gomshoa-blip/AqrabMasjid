@@ -4010,7 +4010,7 @@ $("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set
 $("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 // ----- 29 Dec 2026: the listening engine inside the phone (no internet). Made for recitation: knows the word being read,
 // and goes back with the reader inside the ayah. Engine: /quran/listen/ (Tilawa v6, MIT). Files are saved once, 56 MB.
-const ENG_V = "11", ENG_F = {js: ["engine.js", 324783], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
+const ENG_V = "11", ENG_F = {js: ["engine.js", 325597], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
 const ENG_ALL = Object.values(ENG_F).reduce((n, f) => n + f[1], 0);
 const ENG = {w: null, ready: null, dl: null, tm: 0, id: 0};
 // Android needs the app version that gives the mushaf page the microphone; other phones: from iOS 16.4 / Chrome 91
@@ -4139,7 +4139,9 @@ function engPos(m){
     const back = k >= 0 && k < cur && m.w[0] === s0;   // he goes back in the same surah to read it again: not a mistake
     // Farther on in the same surah, and he read long enough to have said the words between: we lost him, he did not skip. Go with him, no mark
     const lost = !M.away && k > cur && m.w[0] === s0 && M.gap >= (k - cur) * .3;
-    if (!loose && !ended && !back && !lost && !m.soft) { engAway(m); return; }
+    // He came back near his place after another one: go on with him
+    const ak = M.away ? engAt(M.away.w) : -1, home = M.away && k > cur && k - cur < 10 && m.w[0] === s0 && (ak < 0 || ak - cur > 2 * (k - cur));
+    if (!loose && !ended && !back && !lost && !home && !m.soft) { engAway(m); return; }
     if (k < 0) { engMove(M, m.b, m.w); return; }
   }
   if (k < cur && Date.now() < M.calm) return;   // the sound heard again after the ayah was found: do not go back and forth

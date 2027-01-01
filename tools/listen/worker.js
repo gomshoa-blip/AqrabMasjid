@@ -8,6 +8,7 @@ let model = null, ayahs = null, refAll = null, loc = { k: "", e: null };   // lo
 let sc = null, scAt = 0, posAt = 0;   // the scout: when he is not heard here for some seconds, it looks for him in the other surahs
 let spare = null;   // the same engine for the scout, its sound scores do not go to the follower
 let fo = null, tap = null, live = true, fb = -1, fr = 0, ft = 0, rate1 = .11, heard = [], pass = new Map(), finding = false;
+let sounds = [], lastS = 0;   // how many sounds of letters were heard in each piece
 let haze = 0, hazeS = 0;   // how unclear the voice is (average of some seconds). Above HAZY we do not say «mistake»: he may have said it low
 const HAZY = .28;   // the follower
 let engine = null, ses = null, id = 0, got = 0, done = 0, run = 0;
@@ -65,7 +66,7 @@ async function push(pcm, rate) {
 // The basmala is also Al-Fatiha 1 and 3: it is Al-Fatiha only when he goes on to «الحمد لله»
 const basmala = (a, w) => w.surah === 1 && (a.surah !== 1 || w.ayah === 1 || w.ayah === 2 && w.word < 2 || w.ayah === 3 && a.ayah === 3);
 function find(m) {
-  close(); id = m.id; from = 0; buf = []; bufS = 0; keep = 45; finding = true; fb = -1; fr = 0; pass = new Map(); haze = hazeS = 0; fo.reset(m.near);
+  close(); id = m.id; from = 0; buf = []; bufS = 0; keep = 45; finding = true; fb = -1; fr = 0; pass = new Map(); haze = .15; hazeS = 0; fo.reset(m.near);
   const me = run, near = new Set(m.near || []); let was = "";
   ses = engine.startFreeRecitation();
   ses.subscribe(e => {
@@ -90,7 +91,8 @@ let from = 0, to = 0;
 function follow(lp) {
   const nf = Math.min(8, lp.length / 45 | 0); heard.push(lp.subarray(0, nf * 45)); if (heard.length > 50) heard.shift(); ft++;
   const r = fo.push(lp, nf), c = fo.cur, W = fo.words, w = r.w;
-  let talk = 0; for (let k = 0; k < nf; k++) { let b = 0; for (let v = 1; v < 45; v++) if (lp[k * 45 + v] > lp[k * 45 + b]) b = v; if (b) talk++; }
+  let talk = 0, sn = 0; for (let k = 0; k < nf; k++) { let b = 0; for (let v = 1; v < 45; v++) if (lp[k * 45 + v] > lp[k * 45 + b]) b = v; if (b) { talk++; if (b !== lastS) sn++; } lastS = b; }
+  sounds.push(sn); if (sounds.length > 50) sounds.shift();
   if (talk > 1) { haze = haze * .9 + r.cost * .1; hazeS = haze > HAZY ? hazeS + .32 : 0; if (hazeS > 5 && !finding) { hazeS = -30; say({ t: "low", id }); } }
   if (w < 0 || w === c || w < r.b || r.lost > 1) return;
   const early = fr < 4, seq = c >= 0 && w > c && (r.b === fb || r.b <= c + 1 && r.b >= 0 && w - c < 4);
@@ -103,8 +105,9 @@ function follow(lp) {
   const now = ft * .32, last = pass.get(c) ?? now;
   if (!seq && !early && !finding && r.b > c + 1 && W[r.b][0] === W[c][0] && r.b - c < 30) {
     // He is farther on. If there was no time to say the words between, he left them out. If there was time, we only did not hear them: no mark
-    let q = 0; for (let j = c + 1; j <= w; j++) q += fo.size(j);
-    if (haze < HAZY && now - last < q * rate1 * .6) say({ t: "err", id, s: "confirmed", k: r.b - c > 2 ? "skipped_passage" : "omitted_word", w: W[c + 1], wt: W[r.b - 1] });
+    let q = 0, gone = 0; for (let j = c + 1; j <= w; j++) { q += fo.size(j); if (j < r.b) gone += fo.size(j); }
+    let e = gone - q; for (const x of sounds.slice(-Math.max(1, Math.round((now - last) / .32)))) e += x;   // the sounds heard more than the words of the new place: he said something there
+    if (haze < HAZY && e < gone * .4 && now - last < q * rate1 * .6) say({ t: "err", id, s: "confirmed", k: r.b - c > 2 ? "skipped_passage" : "omitted_word", w: W[c + 1], wt: W[r.b - 1] });
   }
   if (seq) { let q = 0; for (let j = c + 1; j <= w; j++) { q += fo.size(j); pass.set(j, last + (now - last) * (j - c) / (w - c)); } if (now - last < 3) rate1 = Math.min(.2, Math.max(.05, rate1 * .9 + (now - last) / q * .1)); fr += w - c; }
   else { pass = new Map([[w, now]]); fr = w - r.b + 1; }

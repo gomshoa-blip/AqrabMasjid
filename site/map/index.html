@@ -268,7 +268,7 @@ function popupHtml(p){
   const dir = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
   return `<div class="pop"><b>${esc(p.name)}</b><div class="k">${KIND_LABEL[p.kind]}${dist}${p.ours ? " · " + T.ours : ""}</div>` +
     (ex ? `<div class="ex">${ex}</div>` : "") +
-    `<div class="pb"><a class="g" href="${dir}" target="_blank" rel="noopener" data-ev="map_go">${T.go}</a>` +
+    `<div class="pb"><a class="g" href="${dir}" target="_blank" rel="noopener" data-ev="map_go"${p.ours ? " data-own" : ""}>${T.go}</a>` +
     (p.kind !== "grave" ? `<a href="/suqya/?mlat=${p.lat.toFixed(6)}&mlng=${p.lng.toFixed(6)}&mname=${encodeURIComponent(p.name)}&lang=${lang}${inApp ? "&app=1" : ""}" data-ev="map_suqya">${lang === "ar" ? "💧 سقيا" : "💧 Water"}</a>` : "") +
     (p.phone ? `<a href="tel:${p.phone}" data-ev="map_call">${T.call}</a>` : "") +
     (p.kind !== "grave" ? `<button type="button" data-act="yes" data-id="${p.id}">${T.yes}</button><button type="button" data-act="no" data-id="${p.id}">${T.no}</button>` : "") +
@@ -276,6 +276,8 @@ function popupHtml(p){
 }
 document.addEventListener("click", e => {
   const ev = e.target.closest("[data-ev]"); if (ev) track(ev.dataset.ev);
+  // Counter: someone goes to a mosque from our own list (only the number, never which mosque)
+  if (ev && "own" in ev.dataset && window.GA) GA.ev("own", "mosque", "go");
   const b = e.target.closest("[data-act]"); if (!b) return;
   const p = PLACES.get(b.dataset.id); if (!p) return;
   if (b.dataset.act === "times") { showTimes(p.lat, p.lng, p.name); map.closePopup(); }

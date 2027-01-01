@@ -448,6 +448,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     /// Google Maps on the car screen (Apple Maps if it is not on the phone) with the way to this mosque.
     private func drive(to m: Mosque) {
         Ga.ev("car", "mosque", "go")
+        // Counter: going to a mosque we added (only the number, never which mosque)
+        if MosqueRepo.isOwn(lat: m.lat, lng: m.lng) { Ga.ev("own", "mosque", "go") }
         // With a trip on: mosque first, then the trip's place (one trip, no new start after the prayer)
         guard let scene = carScene, let google = Trip.googleURL(mosqueLat: m.lat, lng: m.lng, here: foundHere),
               let apple = URL(string: "maps://?daddr=\(m.lat),\(m.lng)&dirflg=d") else { return }
