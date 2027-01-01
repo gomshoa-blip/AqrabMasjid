@@ -192,6 +192,8 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
             #if DEBUG
             // Tests open a page directly: -openPath /quran/
             if let p = UserDefaults.standard.string(forKey: "openPath"), let u = URL(string: p, relativeTo: siteURL) { first = u.absoluteURL }
+            // Like a tap on an adhkar alert: -tapGo dk:sleep
+            if let g = UserDefaults.standard.string(forKey: "tapGo") { QuickActions.pending = g }
             #endif
             self.webView.load(URLRequest(url: first, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12))
         }
@@ -261,6 +263,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         switch a {
         case "mosque": step = "var b=document.getElementById('goNearest');if(!b)return false;b.click();"
         case "radio": step = "var b=document.getElementById('rPlay');if(!b)return false;if(typeof radioOn!=='undefined'&&radioOn!==null)return true;b.click();"
+        case "dk:sabah", "dk:masa", "dk:sleep": step = "if(typeof dkOpen!=='function')return false;dkOpen('\(a.dropFirst(3))');"
         default: step = "var m=document.getElementById('nearModal');if(m)m.hidden=true;"
         }
         // Wait until the page is set up (up to 10 s), then go to the top and do the action.
@@ -347,7 +350,7 @@ final class WebModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         // Tests read the page text from the console
         if UserDefaults.standard.string(forKey: "openPath") != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
-                let js = "JSON.stringify({u:location.href,turned:innerWidth>innerHeight,size:innerWidth+'x'+innerHeight,side:getComputedStyle(document.querySelector('.top')||document.body).paddingLeft,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),lines:document.querySelectorAll('#sheet *').length,d:(typeof D!=='undefined'&&!!D),t:document.body.innerText.slice(0,300)})"
+                let js = "JSON.stringify({u:location.href,dk:(function(){var m=document.getElementById('dkModal');return m&&!m.hidden?document.getElementById('dkTitle').textContent:''})(),turned:innerWidth>innerHeight,size:innerWidth+'x'+innerHeight,side:getComputedStyle(document.querySelector('.top')||document.body).paddingLeft,ls:(function(){try{localStorage.setItem('t','1');return localStorage.getItem('t')}catch(e){return 'no'}})(),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family),lines:document.querySelectorAll('#sheet *').length,d:(typeof D!=='undefined'&&!!D),t:document.body.innerText.slice(0,300)})"
                 webView.evaluateJavaScript(js) { v, e in print("PAGE", v ?? "nil", e.map { "\($0)" } ?? ""); fflush(stdout) }
             }
         }

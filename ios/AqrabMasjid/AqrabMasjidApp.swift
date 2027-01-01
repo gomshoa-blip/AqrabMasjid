@@ -111,6 +111,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         center.removeAllDeliveredNotifications()   // one alert tapped: clear the older ones too
         Ga.ev("alert", toMaps ? "mosque" : "notification", "tap")
         completionHandler()
+        // Adhkar alert: open its adhkar page (after the main page is ready)
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+           let g = response.notification.request.content.userInfo["go"] as? String, g.hasPrefix("dk:") {
+            DispatchQueue.main.async {
+                QuickActions.pending = g
+                NotificationCenter.default.post(name: QuickActions.didRequest, object: nil)
+            }
+            return
+        }
         guard toMaps else { return }
         Task { @MainActor in
             // Another app can be opened only when ours is on the screen (wait up to 5 s)

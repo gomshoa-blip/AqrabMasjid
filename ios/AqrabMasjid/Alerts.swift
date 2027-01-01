@@ -205,7 +205,8 @@ enum Alerts {
             content.title = i["title"] as? String ?? ""
             content.body = i["body"] as? String ?? ""
             // «اضغط لأقرب مسجد»: a tap opens Google Maps
-            if i["go"] as? String == "mosque" { content.userInfo = ["go": "mosque"] }
+            // "dk:sabah" / "dk:masa" / "dk:sleep": a tap opens these adhkar
+            if let g = i["go"] as? String, g == "mosque" || g.hasPrefix("dk:") { content.userInfo = ["go": g] }
             let kind = i["kind"] as? String ?? "adhan"
             var snd = beeps ? beep(["adhan": 2, "iqama": 3, "iqnow": 4][kind] ?? 1) : soundName
             // Sound chosen for this alert on the alerts page ("none" = silent, e.g. the countdown)
