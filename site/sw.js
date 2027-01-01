@@ -1,4 +1,4 @@
-const C = "masjid-v201";
+const C = "masjid-v202";
 // Inside the iPhone/Android app: always take the newest page from the internet (saved copy only with no internet)
 const APP = /AqrabMasjid|; wv\)/.test(self.navigator.userAgent);
 const KEEP = ["quran-offline", "quran-tajweed"];   // the mushaf saved from «التحميلات»: never deleted on update
@@ -52,7 +52,11 @@ self.addEventListener("notificationclick", e => {
   // «اضغط لأقرب مسجد»: open the Google Maps mosque search
   const url = e.notification.data && e.notification.data.url;
   if (url) { e.waitUntil(self.clients.openWindow(url)); return; }
+  // Adhkar alert: open that adhkar page
+  const dk = e.notification.data && e.notification.data.dk;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    if (dk) { for (const c of list) if (new URL(c.url).pathname === "/" && "focus" in c) { c.postMessage({dk: dk}); return c.focus(); }
+      return self.clients.openWindow("/?dk=" + dk); }
     for (const c of list) { if ("focus" in c) return c.focus(); }
     return self.clients.openWindow("/");
   }));

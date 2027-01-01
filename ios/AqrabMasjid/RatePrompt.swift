@@ -5,7 +5,7 @@ import UIKit
 /// Apple decides if it really shows (at most 3 times a year, never in TestFlight builds).
 @MainActor
 enum RatePrompt {
-    private static let needDays = 4          // days the app was opened before the first ask
+    private static let needDays = 3          // days the app was opened before the first ask
     private static let gapDays = 90.0        // days between two asks
     private static var d: UserDefaults { .standard }
     private static var wait: Task<Void, Never>?

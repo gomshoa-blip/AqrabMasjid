@@ -4010,7 +4010,7 @@ $("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set
 $("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 // ----- 29 Dec 2026: the listening engine inside the phone (no internet). Made for recitation: knows the word being read,
 // and goes back with the reader inside the ayah. Engine: /quran/listen/ (Tilawa v6, MIT). Files are saved once, 56 MB.
-const ENG_V = "9", ENG_F = {js: ["engine.js", 319468], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
+const ENG_V = "10", ENG_F = {js: ["engine.js", 324783], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
 const ENG_ALL = Object.values(ENG_F).reduce((n, f) => n + f[1], 0);
 const ENG = {w: null, ready: null, dl: null, tm: 0, id: 0};
 // Android needs the app version that gives the mushaf page the microphone; other phones: from iOS 16.4 / Chrome 91
@@ -4022,7 +4022,7 @@ const engDB = (mode, fn) => new Promise((ok, no) => {
   o.onsuccess = () => { const d = o.result, t = d.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; };
 });
 // Versions 2 to 5 changed only engine.js: phones that have the big files keep them
-const ENG_KV = {js: "9"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
+const ENG_KV = {js: "10"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
 async function engHave(){ try { const ks = new Set(await engDB("readonly", s => s.getAllKeys())); return Object.keys(ENG_F).every(k => ks.has(engKey(k))); } catch(_) { return false; } }
 async function engGet(tick, sig){   // download what is missing, file by file
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(_) {}
@@ -4079,7 +4079,7 @@ function engMsg(m){
   if (m.t === "found") engFound(m);
   else if (m.t === "maybe") { if (M.find) { M.maybe = engText(m.b, m.w); micUI(); } }
   else if (M.find) { if (m.t === "fail") { engFail(M, m); } }
-  else if (m.t === "pos") engPos(m); else if (m.t === "else") engElse(m); else if (m.t === "err") engErr(m);
+  else if (m.t === "low") toast("🎤 صوتك غير واضح. قرّب الجوال منك قليلًا"); else if (m.t === "pos") engPos(m); else if (m.t === "else") engElse(m); else if (m.t === "err") engErr(m);
   else if (m.t === "lag") { const s = m.s > 3; if (s !== !!M.slow) { M.slow = s; micUI(); } }
   else if (m.t === "fail") { engFail(M, m); }
 }
@@ -4093,7 +4093,7 @@ function engPlace(M, v){
 }
 function engGo(M, again){   // follow from here to the end of the next surah
   const [s, a] = M.W[again ? M.base.i - 1 : M.from].v.split(":").map(Number), z = Math.min(114, s + 1);
-  ENG.w.postMessage({t: "start", id: M.id, again, from: {surah: s, ayah: a}, to: {surah: z, ayah: QT[z - 1].length}});
+  ENG.w.postMessage({t: "start", id: M.id, again, at: again ? [s, a, M.W[M.base.i - 1].k + 1] : null, from: {surah: s, ayah: a}, to: {surah: z, ayah: QT[z - 1].length}});
 }
 // The engine knows the ayah: open it, mark the words he read (from b to w), and go on
 function engMove(M, b, w){
@@ -4139,7 +4139,7 @@ function engPos(m){
     const back = k >= 0 && k < cur && m.w[0] === s0;   // he goes back in the same surah to read it again: not a mistake
     // Farther on in the same surah, and he read long enough to have said the words between: we lost him, he did not skip. Go with him, no mark
     const lost = !M.away && k > cur && m.w[0] === s0 && M.gap >= (k - cur) * .3;
-    if (!loose && !ended && !back && !lost) { engAway(m); return; }
+    if (!loose && !ended && !back && !lost && !m.soft) { engAway(m); return; }
     if (k < 0) { engMove(M, m.b, m.w); return; }
   }
   if (k < cur && Date.now() < M.calm) return;   // the sound heard again after the ayah was found: do not go back and forth
@@ -4166,10 +4166,8 @@ function engPos(m){
   const sk = M.skip;
   if (sk && k <= sk.k) M.skip = null;
   else if (sk && k >= sk.cur + 2) { M.skip = null; engErr({s: "confirmed", k: "skipped_passage", w: [...M.W[sk.k].v.split(":").map(Number), 0], at: sk.k, to: sk.cur - 1}); }
-  // The last word of a surah: tell the engine; if the basmala holds it, it begins again at the next surah
   { const [s1, a1] = W[k].v.split(":").map(Number); if (k > cur && k - cur < 4 && s1 < 114 && a1 === QT[s1 - 1].length && W[k].k === M.len[W[k].v] - 1) {
-    if (s1 > 1) ENG.w.postMessage({t: "next", id: M.id, s: s1});
-    else { engRead(M, k); M.base.i = k + 1; M.find = true; M.back = false; engFind(M); micToolsUI(); engShow(); return; }   // Al-Fatiha is done (prayer): any surah may follow
+    if (s1 === 1) { engRead(M, k); M.base.i = k + 1; M.find = true; M.back = false; engFind(M); micToolsUI(); engShow(); return; }   // Al-Fatiha is done (prayer): any surah may follow
   } }
   if (M.ok) for (const j of Object.keys(M.pend)) { const x = M.pend[j]; if (+j <= k) { delete M.pend[j]; if (+j < k && k - j < 12) engErr(x); } }
   if (k + 1 >= W.length) { micStop(); toast("صدق الله العظيم"); return; }
@@ -4182,7 +4180,7 @@ function engElse(m){
   // The last words before were not clear: they were from the other surah, so their green goes
   const back = () => { if (M.sure >= 0 && M.sure < M.base.i - 1 && M.base.i - M.sure < 9) { for (let j = M.sure + 1; j < M.base.i; j++) if (M.base.st[j] === 1) delete M.base.st[j]; M.base.i = M.sure + 1; } };
   M.pend = {}; if (M.away) return;
-  if (m.w[0] === 1 || M.first || M.run < 6 || w0.k === M.len[w0.v] - 1 && a0 === QT[s0 - 1].length) engMove(M, m.b, m.w); else { back(); engAway(m); }
+  if (m.w[0] === 1 || m.soft || M.first || M.run < 6 || w0.k === M.len[w0.v] - 1 && a0 === QT[s0 - 1].length) engMove(M, m.b, m.w); else { back(); engAway(m); }
 }
 // He left the surah (or jumped to far ayahs): do not go with him. Stop at the word he should read, in red, and tell him
 function engAway(m){
@@ -4197,6 +4195,7 @@ function engAway(m){
 }
 function engErr(m){
   if (MIC.away) return;
+  if (m.wt && !(m.at >= 0)) { m.at = engAt(m.w); m.to = engAt(m.wt); if (m.at < 0 || m.to < 0) return; }   // from the follower: words left out, from .. to
   const M = MIC, k = m.at >= 0 ? m.at : engAt(m.w), st = M.base.st, cur = M.base.i - 1; if (k < 0) return;
   if (m.s === "resolved") { delete M.pend[k]; if (M.skip && M.skip.k === k) M.skip = null; if (st[k] > 1) { engRead(M, k); engShow(); } return; }
   if (k > cur + 1 || k < M.low) return;   // the reader began after this word

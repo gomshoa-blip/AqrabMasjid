@@ -1801,6 +1801,8 @@ Object.assign(XT, {
   "Witr prayer": {"ur": "نمازِ وتر", "id": "Salat Witir", "bn": "বিতর নামাজ", "tr": "Vitir namazı", "fr": "Prière du Witr", "it": "Preghiera del Witr", "es": "Oración del Witr", "ru": "Молитва витр", "sw": "Sala ya Witri", "fa": "نماز وتر", "ms": "Solat Witir", "ha": "Sallar Wutiri", "fil": "Dasal na Witr"},
   "{1} min before Maghrib": {"ur": "مغرب سے {1} منٹ پہلے", "id": "{1} menit sebelum Maghrib", "bn": "মাগরিবের {1} মিনিট আগে", "tr": "Akşamdan {1} dk önce", "fr": "{1} min avant Maghrib", "it": "{1} min prima di Maghrib", "es": "{1} min antes del Maghrib", "ru": "За {1} мин до Магриба", "sw": "Dakika {1} kabla ya Magharibi", "fa": "{1} دقیقه پیش از مغرب", "ms": "{1} minit sebelum Maghrib", "ha": "Minti {1} kafin Magariba", "fil": "{1} min bago ang Maghrib"},
   "{1} min after Isha": {"ur": "عشاء کے {1} منٹ بعد", "id": "{1} menit setelah Isya", "bn": "এশার {1} মিনিট পরে", "tr": "Yatsıdan {1} dk sonra", "fr": "{1} min après Isha", "it": "{1} min dopo Isha", "es": "{1} min después del Isha", "ru": "Через {1} мин после Иша", "sw": "Dakika {1} baada ya Isha", "fa": "{1} دقیقه پس از عشاء", "ms": "{1} minit selepas Isyak", "ha": "Minti {1} bayan Isha", "fil": "{1} min pagkatapos ng Isha"},
+  "Suhoor alert": {"ur": "سحری کی اطلاع", "id": "Pengingat sahur", "bn": "সেহরির সতর্কতা", "tr": "Sahur uyarısı", "fr": "Alerte du suhoor", "it": "Avviso del suhur", "es": "Aviso de suhur", "ru": "Оповещение о сухуре", "sw": "Arifa ya daku", "fa": "هشدار سحری", "ms": "Peringatan sahur", "ha": "Sanarwar sahur", "fil": "Alerto sa suhoor"},
+  "Suhoor: Fajr adhan at {1}": {"ur": "سحری: فجر کی اذان {1} پر", "id": "Sahur: azan Subuh pukul {1}", "bn": "সেহরি: ফজরের আজান {1}", "tr": "Sahur: sabah ezanı {1}", "fr": "Suhoor : adhan du Fajr à {1}", "it": "Suhur: adhan del Fajr alle {1}", "es": "Suhur: adhan del Fajr a las {1}", "ru": "Сухур: азан фаджра в {1}", "sw": "Daku: adhana ya Alfajiri saa {1}", "fa": "سحری: اذان صبح ساعت {1}", "ms": "Sahur: azan Subuh pada {1}", "ha": "Sahur: kiran Asuba da {1}", "fil": "Suhoor: adhan ng Fajr sa {1}"},
   "Morning adhkar time": {"ur": "صبح کے اذکار", "id": "Zikir pagi", "bn": "সকালের যিকির", "tr": "Sabah zikirleri", "fr": "Adhkar du matin", "it": "Adhkar del mattino", "es": "Adhkar de la mañana", "ru": "Утренние азкары", "sw": "Adhkar za asubuhi", "fa": "اذکار صبح", "ms": "Zikir pagi", "ha": "Azkar na safe", "fil": "Adhkar sa umaga"},
   "Evening adhkar time": {"ur": "شام کے اذکار", "id": "Zikir petang", "bn": "সন্ধ্যার যিকির", "tr": "Akşam zikirleri", "fr": "Adhkar du soir", "it": "Adhkar della sera", "es": "Adhkar de la tarde", "ru": "Вечерние азкары", "sw": "Adhkar za jioni", "fa": "اذکار شام", "ms": "Zikir petang", "ha": "Azkar na yamma", "fil": "Adhkar sa gabi"}
   }; for (const k in XN) XT[k] = Object.assign(XN[k], XT[k]); }
@@ -1857,7 +1859,7 @@ function cdMin(p){ let m = 60; try { m = parseInt(localStorage.getItem("cdm_" + 
 function xOn(k){ try { return localStorage.getItem("x_" + k) === "1"; } catch(_){ return false; } }
 // Friday and adhkar alerts (times the user can change)
 const xNum = (k, d) => { try { return +localStorage.getItem(k) || d; } catch(_){ return d; } };
-const kahfH = () => xNum("kahfH", 9), jumMin = () => xNum("jumMin", 60), sabahMin = () => xNum("sabahMin", 30), masaMin = () => xNum("masaMin", 30);
+const kahfH = () => xNum("kahfH", 9), jumMin = () => xNum("jumMin", 60), sabahMin = () => xNum("sabahMin", 30), masaMin = () => xNum("masaMin", 30), suhoorMin = () => xNum("suhoorMin", 45);
 // 31 Dec 2026: minutes before Maghrib on Friday; sleep time = minutes from midnight of the evening (1470 = 12:30 AM); Witr = minutes after Isha, a minus value = before Fajr
 const frihMin = () => xNum("frihMin", 60), sleepMin = () => xNum("sleepMin", 1380), witrMin = () => xNum("witrMin", 60);
 function qiyamMin(){ try { return +localStorage.getItem("qiyamMin") || 0; } catch(_){ return 0; } }
@@ -1892,17 +1894,56 @@ const goTxt = () => GO_TXT[lang] || GO_TXT.en;
 // Ramadan: the Maghrib alert carries the iftar dua (same words as the Android app)
 const IFTAR = {"ar": "دعاء الإفطار: «ذهب الظمأ، وابتلّت العروق، وثبت الأجر إن شاء الله» رواه أبو داود", "en": "Iftar dua: “The thirst is gone, the veins are moist, and the reward is sure, if Allah wills” (Abu Dawud)", "ur": "افطار کی دعا: «پیاس چلی گئی، رگیں تر ہو گئیں، اور اجر ثابت ہو گیا ان شاء اللہ» (ابو داود)", "id": "Doa berbuka: “Telah hilang dahaga, urat-urat telah basah, dan pahala telah tetap, insya Allah” (Abu Dawud)", "bn": "ইফতারের দোয়া: “পিপাসা দূর হলো, শিরাগুলো সিক্ত হলো, আর ইনশাআল্লাহ সওয়াব নিশ্চিত হলো” (আবু দাউদ)", "tr": "İftar duası: “Susuzluk gitti, damarlar ıslandı, inşallah sevap da sabit oldu” (Ebû Dâvûd)", "fr": "Invocation de l'iftar : « La soif est partie, les veines sont humectées et la récompense est assurée, si Allah le veut » (Abu Dawud)", "it": "Dua dell'iftar: “La sete è andata, le vene sono bagnate e la ricompensa è certa, se Allah vuole” (Abu Dawud)", "es": "Dua del iftar: “Se fue la sed, las venas se humedecieron y la recompensa es segura, si Allah quiere” (Abu Dawud)", "ru": "Дуа ифтара: «Ушла жажда, увлажнились жилы, и награда утвердилась, если пожелает Аллах» (Абу Дауд)", "sw": "Dua ya futari: “Kiu imeondoka, mishipa imeloweka, na thawabu imethibiti, Allah akipenda” (Abu Dawud)", "fa": "دعای افطار: «تشنگی رفت، رگ‌ها تر شد و پاداش ان‌شاءالله ثابت شد» (ابوداود)", "ms": "Doa berbuka: “Telah hilang dahaga, urat-urat telah basah, dan pahala telah tetap, insya-Allah” (Abu Dawud)", "ha": "Addu'ar buɗa baki: “Ƙishirwa ta tafi, jijiyoyi sun jiƙe, kuma lada ta tabbata, in Allah Ya so” (Abu Dawud)", "fil": "Dua sa iftar: “Nawala ang uhaw, nabasa ang mga ugat, at tiyak ang gantimpala, kung loloobin ng Allah” (Abu Dawud)"};
 const iftarTxt = (k, d) => k === "maghrib" && isRamadan(d) ? IFTAR[lang] || IFTAR.en : "";
+// «تنبيهات أخرى»: one plan for the iPhone app (iosPlan) and the browser (otherTick). The dua after the adhan is planned with each prayer.
+function otherAlerts(make, days, add){
+  const ar = lang === "ar";
+  for (let i = 0; i < days; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    const pt = make(d), fri = d.getDay() === 5;
+    if (xOn("suhoor") && pt.fajr instanceof Date) add(pt.fajr.getTime() - suhoorMin()*60000, ar ? "السحور: أذان الفجر " + fmt(pt.fajr) : Zv("Suhoor: Fajr adhan at {1}", fmt(pt.fajr)), "suhoor", "x_suhoor", "", false, "",
+      ar ? "«تسحّروا فإن في السحور بركة» متفق عليه" : lang === "en" ? "“Eat suhoor, for in suhoor there is blessing” (Bukhari, Muslim)" : "");
+    if (xOn("duha") && pt.sunrise instanceof Date) add(pt.sunrise.getTime() + duhaMin()*60000, ar ? "☀️ دخل وقت صلاة الضحى" : Z("☀️ Time for the Duha prayer"), "duha", "x_duha");
+    if (fri && xOn("kahf")) { const k2 = new Date(d); k2.setHours(kahfH(), 0, 0, 0); add(k2.getTime(), ar ? "📖 سورة الكهف يوم الجمعة" : Z("📖 Surat Al-Kahf on Friday"), "kahf", "x_kahf"); }
+    if (fri && xOn("jumuah") && pt.dhuhr instanceof Date) add(pt.dhuhr.getTime() - jumMin()*60000, ar ? "🕌 صلاة الجمعة بعد " + jumMin() + " دقيقة · بكّر إليها" : Zv("Friday prayer in {1} min", jumMin()), "jumuah", "x_jumuah");
+    if (xOn("sabah") && pt.fajr instanceof Date) add(pt.fajr.getTime() + sabahMin()*60000, ar ? "🌅 أذكار الصباح" : Z("🌅 Morning adhkar"), "sabah", "x_sabah", "", "dk:sabah");
+    if (xOn("masa") && pt.asr instanceof Date) add(pt.asr.getTime() + masaMin()*60000, ar ? "🌇 أذكار المساء" : Z("🌇 Evening adhkar"), "masa", "x_masa", "", "dk:masa");
+    if (fri && xOn("frih") && pt.maghrib instanceof Date) add(pt.maghrib.getTime() - frihMin()*60000, ar ? "ساعة الإجابة يوم الجمعة" : Z("Last hour of Friday"), "frih", "x_frih", "", false, "",
+      ar ? "«…فالتمسوها آخر ساعة بعد العصر» رواه أبو داود والنسائي. أكثِر من الدعاء" : lang === "en" ? "“…seek it in the last hour after Asr.” (Abu Dawud, An-Nasa'i). Make much dua" : "");
+  }
+  // Night alerts: from last evening on, so the app opened after midnight keeps tonight's alerts
+  if (xOn("sleep") || xOn("witr") || xOn("qiyam")) for (let i = -1; i < days; i++) {
+    const d = new Date(), d2 = new Date(); d.setDate(d.getDate() + i); d2.setDate(d2.getDate() + i + 1);
+    const pt = make(d), f2 = make(d2).fajr;
+    if (xOn("sleep")) { const s2 = new Date(d); s2.setHours(0, sleepMin(), 0, 0); add(s2.getTime(), ar ? "أذكار النوم" : Z("Sleep adhkar"), "sleep", "x_sleep", "", "dk:sleep"); }
+    if (!(f2 instanceof Date)) continue;
+    // Witr: on short nights never later than 30 minutes before Fajr, and never before Isha
+    if (xOn("witr") && pt.isha instanceof Date) { const w = witrMin(), is = pt.isha.getTime(), fj = f2.getTime();
+      add(Math.max(is, w < 0 ? fj + w*60000 : Math.min(is + w*60000, fj - 30*60000)), ar ? "صلاة الوتر" : Z("Witr prayer"), "witr", "x_witr", "", false, "",
+        ar ? "«اجعلوا آخر صلاتكم بالليل وترًا» رواه البخاري ومسلم" : lang === "en" ? "“Make Witr your last prayer at night.” (Bukhari, Muslim)" : ""); }
+    if (xOn("qiyam") && pt.maghrib instanceof Date) { const q = qiyamMin() > 0 ? f2.getTime() - qiyamMin()*60000 : f2.getTime() - (f2 - pt.maghrib) / 3;
+      add(q, ar ? "🌙 قيام الليل" : Z("🌙 Night prayer (Qiyam)"), "qiyam", "x_qiyam"); }
+  }
+}
+// Browser: the page must be open. Each alert shows once, up to 5 minutes after its time
+let otherL = [], otherAt = 0;
+function otherTick(){
+  const now = Date.now();
+  if (!s7T || !Object.keys(localStorage).some(k => k.startsWith("x_"))) return;
+  if (now - otherAt > 60000 || now < otherAt) { otherAt = now; otherL = []; otherAlerts(s7T.make, 2, (at, title, kind, sk, p, go, nm, txt) => { if (at > now - 5*60000) otherL.push([at, title, kind, go, txt]); }); }
+  for (const [at, title, kind, go, txt] of otherL) if (xOn(kind) && now >= at && now < at + 5*60000)
+    sendOnce("x-" + kind + "-" + new Date(at).toDateString(), String(title).replace(/^[^\p{L}\p{N}]+/u, "").trim(), txt || " ", go);
+}
 function iosPlan(make, plus){
   if (!IOS_APP) return;
   const items = [], now = Date.now(), pm = preMin();
   // Modern alert (19 Dec): no emoji, short title, details in the second line
   const clean = x => String(x).replace(/^[^\p{L}\p{N}]+/u, "").trim();
-  const add = (at, title, kind, sk, p, go, nm, txt) => { if (at > now + 5000) { let ti = clean(title), bo = txt || (go ? goTxt() : "");
+  const add = (at, title, kind, sk, p, go, nm, txt) => { if (at > now + 5000) { let ti = clean(title), bo = txt || (go === true ? goTxt() : "");
     if (nm && lang === "ar" && kind === "adhan") { ti = "أذان " + nm; if (!txt) bo = "حان الآن وقت الصلاة" + (go ? " · " + bo : ""); }
     if (nm && lang === "ar" && kind === "iqnow") { ti = "إقامة " + nm; bo = "حان الآن · " + bo; }
     if (nm && lang === "en" && kind === "adhan") { ti = nm + " adhan"; if (!txt) bo = "It is prayer time now" + (go ? " · " + bo : ""); }
     if (nm && lang === "en" && kind === "iqnow") { ti = nm + " iqama"; bo = "Now · " + bo; }
-    const it = {t: at, title: ti, body: bo, kind: kind}; if (go) it.go = "mosque";
+    const it = {t: at, title: ti, body: bo, kind: kind}; if (go) it.go = go === true ? "mosque" : go;   // "dk:sleep" = open these adhkar
     const sv = sk ? alSnd(sk, sk.startsWith("x_") ? "x" : p) : "none";
     // «beep» = how many beeps; «snd» is for older iPhone builds, which only have the 2 and 3 beep files
     if (sv === "beep") { it.beep = beepN(sk); it.snd = it.beep < 3 ? "tone_beep2.wav" : "tone_beep3.wav"; } else it.snd = sndFile(sv);
@@ -1924,29 +1965,8 @@ function iosPlan(make, plus){
         if (alOn("out", k)) add(plus(t, k).getTime() + outMin()*60000, DUA_OUT_T(), "out", "out", k, false, "", DUA_OUT());
       }
     }
-    // Duha (sunrise + the user's minutes) and night prayer (last third, or minutes before Fajr)
-    const ar = lang === "ar";
-    if (xOn("duha") && pt.sunrise instanceof Date) add(pt.sunrise.getTime() + duhaMin()*60000, ar ? "☀️ دخل وقت صلاة الضحى" : Z("☀️ Time for the Duha prayer"), "duha", "x_duha");
-    if (fri && xOn("kahf")) { const k2 = new Date(d); k2.setHours(kahfH(), 0, 0, 0); add(k2.getTime(), ar ? "📖 سورة الكهف يوم الجمعة" : Z("📖 Surat Al-Kahf on Friday"), "kahf", "x_kahf"); }
-    if (fri && xOn("jumuah") && pt.dhuhr instanceof Date) add(pt.dhuhr.getTime() - jumMin()*60000, ar ? "🕌 صلاة الجمعة بعد " + jumMin() + " دقيقة · بكّر إليها" : Zv("Friday prayer in {1} min", jumMin()), "jumuah", "x_jumuah");
-    if (xOn("sabah") && pt.fajr instanceof Date) add(pt.fajr.getTime() + sabahMin()*60000, ar ? "🌅 أذكار الصباح" : Z("🌅 Morning adhkar"), "sabah", "x_sabah");
-    if (xOn("masa") && pt.asr instanceof Date) add(pt.asr.getTime() + masaMin()*60000, ar ? "🌇 أذكار المساء" : Z("🌇 Evening adhkar"), "masa", "x_masa");
-    if (fri && xOn("frih") && pt.maghrib instanceof Date) add(pt.maghrib.getTime() - frihMin()*60000, ar ? "ساعة الإجابة يوم الجمعة" : Z("Last hour of Friday"), "frih", "x_frih", "", false, "",
-      ar ? "«…فالتمسوها آخر ساعة بعد العصر» رواه أبو داود والنسائي. أكثِر من الدعاء" : lang === "en" ? "“…seek it in the last hour after Asr.” (Abu Dawud, An-Nasa'i). Make much dua" : "");
   }
-  // Night alerts: from last evening on, so the app opened after midnight keeps tonight's alerts
-  if (iosOn() && (xOn("sleep") || xOn("witr") || xOn("qiyam"))) for (let i = -1; i < 4; i++) {
-    const ar = lang === "ar", d = new Date(), d2 = new Date(); d.setDate(d.getDate() + i); d2.setDate(d2.getDate() + i + 1);
-    const pt = make(d), f2 = make(d2).fajr;
-    if (xOn("sleep")) { const s2 = new Date(d); s2.setHours(0, sleepMin(), 0, 0); add(s2.getTime(), ar ? "أذكار النوم" : Z("Sleep adhkar"), "sleep", "x_sleep"); }
-    if (!(f2 instanceof Date)) continue;
-    // Witr: on short nights never later than 30 minutes before Fajr, and never before Isha
-    if (xOn("witr") && pt.isha instanceof Date) { const w = witrMin(), is = pt.isha.getTime(), fj = f2.getTime();
-      add(Math.max(is, w < 0 ? fj + w*60000 : Math.min(is + w*60000, fj - 30*60000)), ar ? "صلاة الوتر" : Z("Witr prayer"), "witr", "x_witr", "", false, "",
-        ar ? "«اجعلوا آخر صلاتكم بالليل وترًا» رواه البخاري ومسلم" : lang === "en" ? "“Make Witr your last prayer at night.” (Bukhari, Muslim)" : ""); }
-    if (xOn("qiyam") && pt.maghrib instanceof Date) { const q = qiyamMin() > 0 ? f2.getTime() - qiyamMin()*60000 : f2.getTime() - (f2 - pt.maghrib) / 3;
-      add(q, ar ? "🌙 قيام الليل" : Z("🌙 Night prayer (Qiyam)"), "qiyam", "x_qiyam"); }
-  }
+  if (iosOn()) otherAlerts(make, 4, add);
   items.sort((a, b) => a.t - b.t);
   // Times for the iPhone widgets (same as this screen): yesterday to 3 days ahead
   const times = [];
@@ -2222,7 +2242,7 @@ function prayerTimes(lat, lng, labelKey){
   const plus = (t, k) => new Date(t.getTime() + iqDelay(k)*60000);
   // iPhone app: send the next 3 days of alerts to the phone (same times as this screen)
   s7T = {make, plus};
-  iosReplan = () => { iosPlan(make, plus); s7Live(); };
+  iosReplan = () => { otherAt = 0; iosPlan(make, plus); s7Live(); };
   iosReplan();
   const render = () => {
     const n = new Date();
@@ -2896,8 +2916,9 @@ function notifBtnText(){
 }
 function showNotif(title, tag, body, go){
   const opt = { body: body || L().nBody, icon: "/icon-192.png", badge: "/icon-192.png", tag: tag, lang: (X("ar", "en")), dir: (X("rtl", "ltr")), vibrate: [200, 100, 200] };
-  if (go) { opt.body = goTxt(); opt.data = {url: GO_URL}; }
-  const plain = () => { const x = new Notification(title, opt); if (go) x.onclick = () => { window.open(GO_URL, "_blank"); x.close(); }; };
+  const dk = typeof go === "string" ? go.slice(3) : "";
+  if (dk) opt.data = {dk: dk}; else if (go) { opt.body = goTxt(); opt.data = {url: GO_URL}; }
+  const plain = () => { const x = new Notification(title, opt); if (go) x.onclick = () => { if (dk) { window.focus(); dkOpen(dk); } else window.open(GO_URL, "_blank"); x.close(); }; };
   try {
     if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
       navigator.serviceWorker.ready.then(r => r.showNotification(title, opt)).catch(() => { try { plain(); } catch(_){} });
@@ -2918,6 +2939,7 @@ function notifTick(key, t, cur, curT, n, nameOf, last){
   notifBtnText();
   if (IOS_APP) return;   // the iPhone plans its own alerts (iosPlan)
   if (!notifOn || !notifOK() || Notification.permission !== "granted") return;
+  try { otherTick(); } catch(_){}
   const left = t - n;
   // 0) the chosen minutes before adhan
   const pm = preMin();
@@ -3164,11 +3186,17 @@ function alRows(anim){
   xRow("isha", ar ? "أذكار النوم" : Z("Sleep adhkar"), "sleep", pick("", [1200,1230,1260,1290,1320,1350,1380,1410,1440,1470,1500,1530,1560], sleepMin(), slT, v => s7Set("sleepMin", v), ar ? "وقت أذكار النوم" : Z("Sleep adhkar")));
   xRow("isha", ar ? "صلاة الوتر" : Z("Witr prayer"), "witr", pick("", [15,30,45,60,90,120,150,180,-120,-90,-60,-45,-30], witrMin(), v => v < 0 ? (ar ? "قبل الفجر بـ " + minW(-v) : Zv("{1} min before Fajr", -v)) : ar ? "بعد أذان العشاء بـ " + minW(v) : Zv("{1} min after Isha", v), v => s7Set("witrMin", v), ar ? "وقت الوتر" : Z("Witr prayer")));
   xRow("qiyam", ar ? "قيام الليل" : Z("Night prayer"), "qiyam", pick("", [0,30,60,90,120,180,240], qiyamMin(), v => v === 0 ? (ar ? "بداية الثلث الأخير" : Z("Start of the last third")) : ar ? "قبل الفجر بـ " + minW(v) : Zv("{1} min before Fajr", v), v => s7Set("qiyamMin", v), ar ? "وقت القيام" : Z("Night prayer time")));
+  xRow("fajr", ar ? "تنبيه السحور" : Z("Suhoor alert"), "suhoor", pick("", [10,15,20,30,45,60,75,90,120,150,180,240], suhoorMin(), v => ar ? "قبل الفجر بـ " + minW(v) : Zv("{1} min before Fajr", v), v => s7Set("suhoorMin", v), ar ? "وقت السحور" : Z("Suhoor alert")));
   s7Live();
 }
 alRows();
 
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("/sw.js").catch(()=>{}); } catch(_){} }
+
+// An adhkar alert was tapped: open its page (iPhone app, service worker, or /?dk=sleep)
+function dkOpen(k){ const n = {sabah: "الصباح", masa: "المساء", sleep: "النوم"}[k]; if (!n) return; dkShow(n); $("dkModal").hidden = false; track("adhkar_open_alert_" + k); }
+if ("serviceWorker" in navigator) try { navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.dk) dkOpen(e.data.dk); }); } catch(_){}
+window.addEventListener("load", () => { try { const k = new URLSearchParams(location.search).get("dk"); if (k) { history.replaceState(null, "", "/"); dkOpen(k); } } catch(_){} });
 
 // ---------- Small helpers ----------
 let toastT = null;
