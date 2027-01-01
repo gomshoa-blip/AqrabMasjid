@@ -25,7 +25,7 @@ import com.aqrabmasjid.app.Prefs.Sec
  * (tap one) with its own 5 alerts and countdown, each with its clock time, minutes, sound and switch.
  * Used in the «تنبيهات الصلاة» card of the main screen.
  */
-class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit) : LinearLayout(a) {
+class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit, wizard: () -> Unit) : LinearLayout(a) {
     private val ui = SetUi(a)
     private fun dp(v: Int) = ui.dp(v)
     private val min = 60_000L
@@ -64,7 +64,9 @@ class AlertsPanel(private val a: Activity, private val onMain: (Boolean) -> Unit
 
     init {
         orientation = VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
-        addView(hero, LP(-1, -2)); addView(body, LP(-1, -2))
+        addView(hero, LP(-1, -2))
+        addView(ui.group(ui.row(R.drawable.s7_bell, AlertWizard.title(), ui.sub(AlertWizard.sub())) { wizard() }), LP(-1, -2).also { it.topMargin = dp(12) })
+        addView(body, LP(-1, -2))
         path.addView(skyBox, LP(-1, -2))
         body.addView(ui.head(L.t("تنبيهات عامة", "General alerts"))); body.addView(gen, LP(-1, -2))
         body.addView(each, LP(-1, -2))
