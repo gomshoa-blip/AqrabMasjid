@@ -4283,58 +4283,72 @@ document.addEventListener("click", e => {
 /* «مساعد التنبيهات» (1 Jan 2027): one short question at a time instead of the long alerts page.
    First open: after the welcome card. Later: from the alerts page and from Settings. Nothing is saved until the last step. */
 (function(){
-const WZ = {"ar": ["مساعد التنبيهات", "أسئلة سريعة ترتّب تنبيهاتك", "هل تحب نفعّل تنبيهات الصلاة؟", "نعم", "لا", "أي التنبيهات تشغّل؟", "كم دقيقة قبل الأذان؟", "لأي صلاة؟", "كل الصلوات", "أو اختر صلاة أو أكثر", "التالي", "رجوع", "تمام", "تنبيهاتك جاهزة", "التنبيهات متوقفة", "تقدر تغيّرها متى شئت من «مساعد التنبيهات» في الإعدادات.", "افتح كل إعدادات التنبيهات", "دقيقة"], "en": ["Alerts assistant", "Quick questions to set your alerts", "Turn on prayer alerts?", "Yes", "No", "Which alerts should we turn on?", "How many minutes before adhan?", "For which prayers?", "All prayers", "Or pick one prayer or more", "Next", "Back", "Done", "Your alerts are ready", "Alerts are off", "You can change this any time from “Alerts assistant” in Settings.", "Open all alert settings", "min"], "ur": ["الرٹ مددگار", "الرٹ ترتیب دینے کے لیے چند آسان سوال", "نماز کے الرٹ آن کریں؟", "ہاں", "نہیں", "کون سے الرٹ آن کریں؟", "اذان سے کتنے منٹ پہلے؟", "کس نماز کے لیے؟", "تمام نمازیں", "یا ایک یا زیادہ نمازیں چنیں", "اگلا", "واپس", "ٹھیک ہے", "آپ کے الرٹ تیار ہیں", "الرٹ بند ہیں", "آپ اسے کبھی بھی ترتیبات میں «الرٹ مددگار» سے بدل سکتے ہیں۔", "الرٹ کی تمام ترتیبات کھولیں", "منٹ"], "id": ["Asisten pengingat", "Pertanyaan singkat untuk mengatur pengingat", "Aktifkan pengingat salat?", "Ya", "Tidak", "Pengingat mana yang diaktifkan?", "Berapa menit sebelum azan?", "Untuk salat apa?", "Semua salat", "Atau pilih satu salat atau lebih", "Lanjut", "Kembali", "Selesai", "Pengingat Anda siap", "Pengingat nonaktif", "Anda bisa mengubahnya kapan saja dari “Asisten pengingat” di Pengaturan.", "Buka semua pengaturan pengingat", "menit"], "bn": ["সতর্কতা সহায়ক", "সতর্কতা ঠিক করতে কয়েকটি সহজ প্রশ্ন", "নামাজের সতর্কতা চালু করবেন?", "হ্যাঁ", "না", "কোন সতর্কতাগুলো চালু করব?", "আজানের কত মিনিট আগে?", "কোন নামাজের জন্য?", "সব নামাজ", "অথবা এক বা একাধিক নামাজ বাছুন", "পরবর্তী", "পেছনে", "ঠিক আছে", "আপনার সতর্কতা প্রস্তুত", "সতর্কতা বন্ধ আছে", "সেটিংসের “সতর্কতা সহায়ক” থেকে যেকোনো সময় বদলাতে পারবেন।", "সতর্কতার সব সেটিংস খুলুন", "মিনিট"], "tr": ["Uyarı yardımcısı", "Uyarılarınızı ayarlayan kısa sorular", "Namaz uyarıları açılsın mı?", "Evet", "Hayır", "Hangi uyarılar açılsın?", "Ezandan kaç dakika önce?", "Hangi namaz için?", "Tüm namazlar", "Veya bir ya da daha fazla namaz seçin", "İleri", "Geri", "Tamam", "Uyarılarınız hazır", "Uyarılar kapalı", "İstediğiniz zaman Ayarlar'daki “Uyarı yardımcısı”ndan değiştirebilirsiniz.", "Tüm uyarı ayarlarını aç", "dk"], "fr": ["Assistant d'alertes", "Quelques questions pour régler vos alertes", "Activer les alertes de prière ?", "Oui", "Non", "Quelles alertes activer ?", "Combien de minutes avant l'adhan ?", "Pour quelles prières ?", "Toutes les prières", "Ou choisissez une ou plusieurs prières", "Suivant", "Retour", "Terminé", "Vos alertes sont prêtes", "Les alertes sont désactivées", "Modifiable à tout moment depuis « Assistant d'alertes » dans les Réglages.", "Ouvrir tous les réglages d'alertes", "min"], "it": ["Assistente avvisi", "Domande rapide per impostare gli avvisi", "Attivare gli avvisi di preghiera?", "Sì", "No", "Quali avvisi attivare?", "Quanti minuti prima dell'adhan?", "Per quali preghiere?", "Tutte le preghiere", "Oppure scegli una o più preghiere", "Avanti", "Indietro", "Fatto", "I tuoi avvisi sono pronti", "Gli avvisi sono disattivati", "Puoi cambiarli quando vuoi da “Assistente avvisi” nelle Impostazioni.", "Apri tutte le impostazioni degli avvisi", "min"], "es": ["Asistente de avisos", "Preguntas rápidas para ajustar tus avisos", "¿Activar los avisos de oración?", "Sí", "No", "¿Qué avisos activamos?", "¿Cuántos minutos antes del adhan?", "¿Para qué oraciones?", "Todas las oraciones", "O elige una oración o más", "Siguiente", "Atrás", "Listo", "Tus avisos están listos", "Los avisos están desactivados", "Puedes cambiarlo cuando quieras en “Asistente de avisos”, en Ajustes.", "Abrir todos los ajustes de avisos", "min"], "ru": ["Помощник уведомлений", "Короткие вопросы для настройки уведомлений", "Включить уведомления о намазе?", "Да", "Нет", "Какие уведомления включить?", "За сколько минут до азана?", "Для каких намазов?", "Все намазы", "Или выберите один или несколько намазов", "Далее", "Назад", "Готово", "Уведомления настроены", "Уведомления выключены", "Изменить можно в любое время: «Помощник уведомлений» в настройках.", "Открыть все настройки уведомлений", "мин"], "sw": ["Msaidizi wa arifa", "Maswali mafupi ya kupanga arifa zako", "Uwashe arifa za swala?", "Ndiyo", "Hapana", "Tuwashe arifa zipi?", "Dakika ngapi kabla ya adhana?", "Kwa swala zipi?", "Swala zote", "Au chagua swala moja au zaidi", "Endelea", "Rudi", "Sawa", "Arifa zako ziko tayari", "Arifa zimezimwa", "Unaweza kubadilisha wakati wowote kupitia “Msaidizi wa arifa” kwenye Mipangilio.", "Fungua mipangilio yote ya arifa", "dakika"], "fa": ["دستیار هشدارها", "چند پرسش کوتاه برای تنظیم هشدارها", "هشدارهای نماز روشن شود؟", "بله", "نه", "کدام هشدارها روشن شود؟", "چند دقیقه پیش از اذان؟", "برای کدام نماز؟", "همهٔ نمازها", "یا یک یا چند نماز را انتخاب کنید", "بعدی", "بازگشت", "تمام", "هشدارهای شما آماده است", "هشدارها خاموش است", "هر زمان خواستید از «دستیار هشدارها» در تنظیمات تغییرش دهید.", "باز کردن همهٔ تنظیمات هشدار", "دقیقه"], "ms": ["Pembantu peringatan", "Soalan ringkas untuk menetapkan peringatan", "Hidupkan peringatan solat?", "Ya", "Tidak", "Peringatan mana yang dihidupkan?", "Berapa minit sebelum azan?", "Untuk solat yang mana?", "Semua solat", "Atau pilih satu solat atau lebih", "Seterusnya", "Kembali", "Selesai", "Peringatan anda sudah sedia", "Peringatan dimatikan", "Anda boleh mengubahnya bila-bila masa dari “Pembantu peringatan” dalam Tetapan.", "Buka semua tetapan peringatan", "minit"], "ha": ["Mataimakin faɗakarwa", "Gajerun tambayoyi don saita faɗakarwarka", "A kunna faɗakarwar salla?", "Eh", "A'a", "Wace faɗakarwa za a kunna?", "Minti nawa kafin kiran salla?", "Don wace salla?", "Duk salloli", "Ko zaɓi salla ɗaya ko fiye", "Gaba", "Baya", "An gama", "Faɗakarwarka ta shirya", "An kashe faɗakarwa", "Za ka iya canzawa a kowane lokaci daga “Mataimakin faɗakarwa” a Saituna.", "Buɗe duk saitunan faɗakarwa", "minti"], "fil": ["Katulong sa alerto", "Mabilis na tanong para iayos ang mga alerto", "I-on ang mga alerto sa dasal?", "Oo", "Hindi", "Aling mga alerto ang io-on?", "Ilang minuto bago ang adhan?", "Para sa aling dasal?", "Lahat ng dasal", "O pumili ng isa o higit pang dasal", "Susunod", "Bumalik", "Tapos", "Handa na ang mga alerto mo", "Naka-off ang mga alerto", "Mababago mo ito anumang oras sa “Katulong sa alerto” sa Settings.", "Buksan ang lahat ng setting ng alerto", "min"]};
-const KEY = "nm sub q1 yes no qk qm qp all or next back done fin off note full min".split(" ");
+const WZ = {"ar": ["مساعد التنبيهات", "أسئلة سريعة ترتّب تنبيهاتك", "هل تحب نفعّل تنبيهات الصلاة؟", "نعم", "لا", "أي التنبيهات تشغّل؟", "كم دقيقة قبل الأذان؟", "نطبّقها على كل الصلوات؟", "كل الصلوات", "صلوات معيّنة", "أختارها وأعدّل كل صلاة لحالها", "أي صلاة؟", "اضغط الصلاة، ثم عدّل تنبيهاتها.", "التالي", "رجوع", "تمام", "تنبيهاتك جاهزة", "التنبيهات متوقفة", "تقدر تغيّرها متى شئت من «مساعد التنبيهات» في الإعدادات.", "افتح كل إعدادات التنبيهات", "دقيقة"], "en": ["Alerts assistant", "Quick questions to set your alerts", "Turn on prayer alerts?", "Yes", "No", "Which alerts should we turn on?", "How many minutes before adhan?", "Use this for all prayers?", "All prayers", "Certain prayers", "Pick them and change each one", "Which prayers?", "Tap a prayer, then change its alerts.", "Next", "Back", "Done", "Your alerts are ready", "Alerts are off", "You can change this any time from “Alerts assistant” in Settings.", "Open all alert settings", "min"], "ur": ["الرٹ مددگار", "الرٹ ترتیب دینے کے لیے چند آسان سوال", "نماز کے الرٹ آن کریں؟", "ہاں", "نہیں", "کون سے الرٹ آن کریں؟", "اذان سے کتنے منٹ پہلے؟", "کیا یہ تمام نمازوں پر لگائیں؟", "تمام نمازیں", "مخصوص نمازیں", "نمازیں چنیں اور ہر ایک کو الگ بدلیں", "کون سی نمازیں؟", "نماز دبائیں، پھر اس کے الرٹ بدلیں۔", "اگلا", "واپس", "ٹھیک ہے", "آپ کے الرٹ تیار ہیں", "الرٹ بند ہیں", "آپ اسے کبھی بھی ترتیبات میں «الرٹ مددگار» سے بدل سکتے ہیں۔", "الرٹ کی تمام ترتیبات کھولیں", "منٹ"], "id": ["Asisten pengingat", "Pertanyaan singkat untuk mengatur pengingat", "Aktifkan pengingat salat?", "Ya", "Tidak", "Pengingat mana yang diaktifkan?", "Berapa menit sebelum azan?", "Terapkan ke semua salat?", "Semua salat", "Salat tertentu", "Pilih dan atur tiap salat", "Salat yang mana?", "Ketuk salat, lalu ubah pengingatnya.", "Lanjut", "Kembali", "Selesai", "Pengingat Anda siap", "Pengingat nonaktif", "Anda bisa mengubahnya kapan saja dari “Asisten pengingat” di Pengaturan.", "Buka semua pengaturan pengingat", "menit"], "bn": ["সতর্কতা সহায়ক", "সতর্কতা ঠিক করতে কয়েকটি সহজ প্রশ্ন", "নামাজের সতর্কতা চালু করবেন?", "হ্যাঁ", "না", "কোন সতর্কতাগুলো চালু করব?", "আজানের কত মিনিট আগে?", "সব নামাজে প্রয়োগ করব?", "সব নামাজ", "নির্দিষ্ট নামাজ", "বেছে নিয়ে প্রতিটি আলাদা ঠিক করুন", "কোন নামাজ?", "নামাজে চাপুন, তারপর সতর্কতা বদলান।", "পরবর্তী", "পেছনে", "ঠিক আছে", "আপনার সতর্কতা প্রস্তুত", "সতর্কতা বন্ধ আছে", "সেটিংসের “সতর্কতা সহায়ক” থেকে যেকোনো সময় বদলাতে পারবেন।", "সতর্কতার সব সেটিংস খুলুন", "মিনিট"], "tr": ["Uyarı yardımcısı", "Uyarılarınızı ayarlayan kısa sorular", "Namaz uyarıları açılsın mı?", "Evet", "Hayır", "Hangi uyarılar açılsın?", "Ezandan kaç dakika önce?", "Tüm namazlara uygulansın mı?", "Tüm namazlar", "Belirli namazlar", "Seçip her birini ayrı ayarlayın", "Hangi namazlar?", "Namaza dokunun, sonra uyarılarını değiştirin.", "İleri", "Geri", "Tamam", "Uyarılarınız hazır", "Uyarılar kapalı", "İstediğiniz zaman Ayarlar'daki “Uyarı yardımcısı”ndan değiştirebilirsiniz.", "Tüm uyarı ayarlarını aç", "dk"], "fr": ["Assistant d'alertes", "Quelques questions pour régler vos alertes", "Activer les alertes de prière ?", "Oui", "Non", "Quelles alertes activer ?", "Combien de minutes avant l'adhan ?", "Appliquer à toutes les prières ?", "Toutes les prières", "Certaines prières", "Choisir et régler chacune", "Quelles prières ?", "Touchez une prière, puis modifiez ses alertes.", "Suivant", "Retour", "Terminé", "Vos alertes sont prêtes", "Les alertes sont désactivées", "Modifiable à tout moment depuis « Assistant d'alertes » dans les Réglages.", "Ouvrir tous les réglages d'alertes", "min"], "it": ["Assistente avvisi", "Domande rapide per impostare gli avvisi", "Attivare gli avvisi di preghiera?", "Sì", "No", "Quali avvisi attivare?", "Quanti minuti prima dell'adhan?", "Applicare a tutte le preghiere?", "Tutte le preghiere", "Solo alcune preghiere", "Scegli e regola ognuna", "Quali preghiere?", "Tocca una preghiera, poi cambia i suoi avvisi.", "Avanti", "Indietro", "Fatto", "I tuoi avvisi sono pronti", "Gli avvisi sono disattivati", "Puoi cambiarli quando vuoi da “Assistente avvisi” nelle Impostazioni.", "Apri tutte le impostazioni degli avvisi", "min"], "es": ["Asistente de avisos", "Preguntas rápidas para ajustar tus avisos", "¿Activar los avisos de oración?", "Sí", "No", "¿Qué avisos activamos?", "¿Cuántos minutos antes del adhan?", "¿Aplicarlo a todas las oraciones?", "Todas las oraciones", "Algunas oraciones", "Elige y ajusta cada una", "¿Qué oraciones?", "Toca una oración y cambia sus avisos.", "Siguiente", "Atrás", "Listo", "Tus avisos están listos", "Los avisos están desactivados", "Puedes cambiarlo cuando quieras en “Asistente de avisos”, en Ajustes.", "Abrir todos los ajustes de avisos", "min"], "ru": ["Помощник уведомлений", "Короткие вопросы для настройки уведомлений", "Включить уведомления о намазе?", "Да", "Нет", "Какие уведомления включить?", "За сколько минут до азана?", "Применить ко всем намазам?", "Все намазы", "Отдельные намазы", "Выбрать и настроить каждый", "Какие намазы?", "Нажмите на намаз и измените его уведомления.", "Далее", "Назад", "Готово", "Уведомления настроены", "Уведомления выключены", "Изменить можно в любое время: «Помощник уведомлений» в настройках.", "Открыть все настройки уведомлений", "мин"], "sw": ["Msaidizi wa arifa", "Maswali mafupi ya kupanga arifa zako", "Uwashe arifa za swala?", "Ndiyo", "Hapana", "Tuwashe arifa zipi?", "Dakika ngapi kabla ya adhana?", "Tutumie kwa swala zote?", "Swala zote", "Swala fulani", "Chagua na urekebishe kila moja", "Swala zipi?", "Gusa swala, kisha badilisha arifa zake.", "Endelea", "Rudi", "Sawa", "Arifa zako ziko tayari", "Arifa zimezimwa", "Unaweza kubadilisha wakati wowote kupitia “Msaidizi wa arifa” kwenye Mipangilio.", "Fungua mipangilio yote ya arifa", "dakika"], "fa": ["دستیار هشدارها", "چند پرسش کوتاه برای تنظیم هشدارها", "هشدارهای نماز روشن شود؟", "بله", "نه", "کدام هشدارها روشن شود؟", "چند دقیقه پیش از اذان؟", "برای همهٔ نمازها اعمال شود؟", "همهٔ نمازها", "نمازهای مشخص", "انتخاب و تنظیم جداگانهٔ هر نماز", "کدام نمازها؟", "نماز را لمس کنید، سپس هشدارهایش را تغییر دهید.", "بعدی", "بازگشت", "تمام", "هشدارهای شما آماده است", "هشدارها خاموش است", "هر زمان خواستید از «دستیار هشدارها» در تنظیمات تغییرش دهید.", "باز کردن همهٔ تنظیمات هشدار", "دقیقه"], "ms": ["Pembantu peringatan", "Soalan ringkas untuk menetapkan peringatan", "Hidupkan peringatan solat?", "Ya", "Tidak", "Peringatan mana yang dihidupkan?", "Berapa minit sebelum azan?", "Guna untuk semua solat?", "Semua solat", "Solat tertentu", "Pilih dan ubah setiap satu", "Solat yang mana?", "Ketik solat, kemudian ubah peringatannya.", "Seterusnya", "Kembali", "Selesai", "Peringatan anda sudah sedia", "Peringatan dimatikan", "Anda boleh mengubahnya bila-bila masa dari “Pembantu peringatan” dalam Tetapan.", "Buka semua tetapan peringatan", "minit"], "ha": ["Mataimakin faɗakarwa", "Gajerun tambayoyi don saita faɗakarwarka", "A kunna faɗakarwar salla?", "Eh", "A'a", "Wace faɗakarwa za a kunna?", "Minti nawa kafin kiran salla?", "A yi amfani da shi ga duk salloli?", "Duk salloli", "Wasu salloli", "Zaɓa ka gyara kowacce", "Wace salla?", "Taɓa salla, sannan ka canza faɗakarwarta.", "Gaba", "Baya", "An gama", "Faɗakarwarka ta shirya", "An kashe faɗakarwa", "Za ka iya canzawa a kowane lokaci daga “Mataimakin faɗakarwa” a Saituna.", "Buɗe duk saitunan faɗakarwa", "minti"], "fil": ["Katulong sa alerto", "Mabilis na tanong para iayos ang mga alerto", "I-on ang mga alerto sa dasal?", "Oo", "Hindi", "Aling mga alerto ang io-on?", "Ilang minuto bago ang adhan?", "Gamitin sa lahat ng dasal?", "Lahat ng dasal", "Ilang dasal lang", "Piliin at ayusin ang bawat isa", "Aling mga dasal?", "I-tap ang dasal, saka baguhin ang mga alerto nito.", "Susunod", "Bumalik", "Tapos", "Handa na ang mga alerto mo", "Naka-off ang mga alerto", "Mababago mo ito anumang oras sa “Katulong sa alerto” sa Settings.", "Buksan ang lahat ng setting ng alerto", "min"]};
+const KEY = "nm sub q1 yes no qk qm qa all some somes qs hint next back done fin off note full min".split(" ");
 const w = k => (WZ[lang] || WZ.en)[KEY.indexOf(k)], minT = m => m + " " + (lang === "ar" && m <= 10 ? "دقائق" : w("min"));
-const MINS = [5,10,15,20,30,40,50,60], KINDS = ["pre", "adhan", "after", "iq"];
+const MINS = [5,10,15,20,30,40,50,60], KINDS = ["pre", "adhan", "after", "iq"], ICO = {pre: "before", adhan: "adhan", after: "after", iq: "iqama"};
 const css = document.createElement("style");
-css.textContent = `#wzOv{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}
-#wzBox{width:100%;max-width:460px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:#FFF8E7;color:#0B3D2E;border:2px solid #C9A227;border-radius:22px;padding:14px 16px 16px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-family:inherit}
-#wzBox button{font:inherit;font-weight:800;cursor:pointer;color:#0B3D2E}
-#wzBox button:focus-visible{outline:3px solid #0B3D2E;outline-offset:2px}
-#wzBox .wt{display:flex;align-items:center;gap:8px;min-height:44px}#wzBox .wt span{flex:1;font-size:.95rem;font-weight:700;color:#5A4A1E}
-#wzBox .wx{width:44px;height:44px;border:0;background:none;padding:10px}#wzBox .wx svg{display:block;width:24px;height:24px}
-#wzBox .wd{display:flex;gap:6px;margin:2px 0 14px}#wzBox .wd i{flex:1;height:5px;border-radius:5px;background:#E6DBB8}#wzBox .wd i.on{background:#0F6B4F}
-#wzBox h2{margin:0 0 14px;font-size:1.4rem;line-height:1.4;font-weight:800;color:#0B3D2E;outline:0}
-#wzBox p{margin:0 0 12px;font-size:1.05rem;line-height:1.6}
-#wzBox .wo{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:54px;margin:0 0 10px;padding:8px 12px;border:2px solid #C9A227;border-radius:16px;background:#fff;font-size:1.1rem;line-height:1.3}
-#wzBox .wo.on,#wzBox .wo.main{background:#0F6B4F;border-color:#0F6B4F;color:#fff}
-#wzBox .wg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}#wzBox .wg .wo{margin:0;flex-direction:column;padding:6px 2px;font-size:1.3rem}#wzBox .wg small{font-size:.8rem;font-weight:700}
-#wzBox .wg.p3{grid-template-columns:repeat(6,1fr)}#wzBox .p3 .wo{grid-column:span 2;font-size:1.05rem}#wzBox .p3 .wo:nth-child(n+4){grid-column:span 3}
-#wzBox .wk{justify-content:space-between}#wzBox .wk::after{content:"";width:22px;height:22px;box-sizing:border-box;border:2px solid #C9A227;border-radius:7px;flex:none}
-#wzBox .wk.on::after{border-color:#fff;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l5 5 9-11' fill='none' stroke='%230F6B4F' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
-#wzBox .wb{display:flex;gap:10px;margin-top:6px}#wzBox .wb .wo{margin:0;flex:2}#wzBox .wb .wo:last-child:not(:first-child){flex:1;background:none}
-#wzBox .ws{list-style:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#F0E6C8;font-weight:700;line-height:1.8}`;
+// Full screen. The sky goes from dawn to night with the questions, and the sun moves on its path: this is the progress
+css.textContent = `#wzOv{position:fixed;inset:0;z-index:10000;background:#071F2B;color:#fff;overflow:hidden;font-family:inherit}
+#wzOv .sk{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}#wzOv .sk.on{opacity:1}
+#wzOv .k1{background:linear-gradient(#071F2B,#0D4742 58%,#8A6233)}#wzOv .k2{background:linear-gradient(#07382F,#0E5B49 55%,#157257)}#wzOv .k3{background:linear-gradient(#0A372E,#2A5335 58%,#7A5C1E)}
+#wzOv .k4{background:linear-gradient(#0A2A2B,#47363A 58%,#96492A)}#wzOv .k5{background:radial-gradient(circle at 16% 9%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 78% 6%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 60% 17%,#ffffffb0 0 1px,transparent 1.6px),radial-gradient(circle at 31% 21%,#ffffffb0 0 1px,transparent 1.6px),radial-gradient(circle at 90% 20%,#fff 0 1.2px,transparent 1.8px),linear-gradient(#041019,#08282F 55%,#0E4A3F)}
+#wzBox{position:relative;display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;box-sizing:border-box;padding:max(10px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom))}
+#wzBox button{font:inherit;font-weight:800;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}#wzBox button:focus-visible{outline:3px solid #FFE08A;outline-offset:3px}
+#wzBox .wt{display:flex;justify-content:space-between;min-height:48px;flex:none}#wzBox .wx{width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.12);padding:12px}#wzBox .wx svg{display:block;width:24px;height:24px}#wzBox[dir=ltr] .bk svg{transform:scaleX(-1)}
+#wzOv .wp{position:relative;flex:none;height:clamp(64px,14vh,124px);margin:0 auto;width:100%;max-width:330px}#wzOv .wp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#wzOv .wp i{position:absolute;width:38px;height:38px;margin:-19px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#FFF6D0,#F3C95B 70%);box-shadow:0 0 30px 9px rgba(244,203,98,.5);transition:left .7s cubic-bezier(.3,.8,.3,1),top .7s cubic-bezier(.3,.8,.3,1),background .5s}
+#wzOv .wp i.n{background:radial-gradient(circle at 72% 32%,transparent 0 13px,#FFF1C4 14px);box-shadow:none;filter:drop-shadow(0 0 9px rgba(255,236,176,.75))}
+#wzBox .wm{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;margin:0 -20px;padding:6px 20px 14px}#wzBox .wm>div{margin:auto 0;width:100%}
+#wzBox h2{margin:0 0 22px;font-size:clamp(1.55rem,7.4vw,2.05rem);line-height:1.35;font-weight:800;text-align:center;outline:0;color:#fff;text-wrap:balance}
+#wzBox p{margin:-10px 0 18px;font-size:1.05rem;line-height:1.6;text-align:center;color:#F4EAD0}
+#wzBox .wo{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:66px;margin:0 0 12px;padding:10px 16px;border:1px solid rgba(255,255,255,.2);border-radius:22px;background:rgba(255,255,255,.11);font-size:1.2rem;font-weight:800;line-height:1.3;text-align:start;transition:background .2s,color .2s,transform .12s}
+#wzBox .wo:active,#wzBox .wgo:active{transform:scale(.975)}#wzBox .wo.on{background:#FFF6DD;border-color:#FFF6DD;color:#0B3D2E}
+#wzBox .ic{flex:none;width:42px;height:42px;border-radius:14px;box-sizing:border-box;padding:9px;background:rgba(255,255,255,.14)}#wzBox .ic svg{display:block;width:24px;height:24px}#wzBox .on>.ic{background:#F0CB66}#wzBox .fl7{fill:currentColor;opacity:.25}#wzBox .ln7{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#wzBox .tx{flex:1;min-width:0}#wzBox .tx small{display:block;margin-top:3px;font-size:.9rem;font-weight:500;line-height:1.45;opacity:.85}
+#wzBox .ck{flex:none;width:28px;height:28px;border-radius:50%;box-sizing:border-box;border:2px solid rgba(255,255,255,.55)}#wzBox .on>.ck{border-color:#0F6B4F;background:#0F6B4F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l5 5 9-11' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat}
+#wzBox .wg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#wzBox .wg .wo{margin:0;flex-direction:column;justify-content:center;gap:2px;min-height:84px;padding:6px 2px;font-size:1.7rem;text-align:center}#wzBox .wg small{font-size:.84rem;font-weight:700}
+#wzBox .pr{margin:0 0 10px;border:1px solid rgba(255,255,255,.2);border-radius:22px;background:rgba(255,255,255,.11)}#wzBox .pr .wo{margin:0;border:0;background:none;min-height:62px;padding-block:8px}#wzBox .pr .wo.on{background:#FFF6DD}
+#wzBox .pc{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}#wzBox .pc button{min-height:46px;padding:4px 6px;border-radius:15px;border:1px solid rgba(255,255,255,.35);background:none;font-size:1rem;line-height:1.25}#wzBox .pc button.on{background:#F0CB66;border-color:#F0CB66;color:#0B3D2E}
+#wzBox .wgo{flex:none;width:100%;min-height:62px;border:0;border-radius:31px;background:linear-gradient(#FBE08E,#EDC052);color:#0B3D2E!important;font-size:1.3rem!important;box-shadow:0 10px 26px rgba(0,0,0,.28);transition:transform .12s,opacity .2s}#wzBox .wgo:disabled{opacity:.45;cursor:default}
+#wzBox .wl{flex:none;width:100%;min-height:56px;margin-top:10px;border:1px solid rgba(255,255,255,.45);border-radius:28px;background:rgba(255,255,255,.1);font-size:1.15rem!important}#wzBox .tx,#wzBox .wgo,#wzBox .wl,#wzBox .pc button{padding-top:.28em}
+#wzBox .in{animation:wzin .42s cubic-bezier(.2,.8,.3,1)}@keyframes wzin{from{opacity:0;transform:translateY(20px)}}
+@media (max-height:620px){#wzBox .wo{min-height:54px;margin-bottom:8px;padding-block:6px}#wzBox h2{margin-bottom:14px}#wzBox .wg .wo{min-height:66px}#wzBox .wgo{min-height:54px}}
+@media (prefers-reduced-motion:reduce){#wzOv *{animation:none!important;transition:none!important}}`;
 document.head.appendChild(css);
-let ov = null, cb = null, first = false, step = 1, on = true, min = 15, pr = null, ks = null, out = true, from = null;
+// Steps: 1 yes/no, 2 which alerts, 3 minutes (only with «before adhan»), 4 all prayers?, 5 some prayers, each with its own alerts, 6 ready
+let ov = null, cb = null, first = false, step = 1, on = true, min = 15, all = true, ks = null, cfg = {}, open = null, out = true, from = null;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (t === "button") e.type = "button"; return e; };
-const kind = k => (s7Kinds().find(x => x[0] === k) || [])[1];
+const kind = k => (s7Kinds().find(x => x[0] === k) || [])[1], kindM = k => k === "pre" ? kind(k) + " (" + minT(min) + ")" : kind(k);
+const SVG = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // Start from what the user has now
 function load(){
   min = preMin(); ks = new Set(KINDS.filter(k => S7K.some(q => alOn(k, q)))); if (!ks.size) ks = new Set(KINDS);
-  pr = new Set(S7K.filter(q => KINDS.some(k => alOn(k, q)))); if (!pr.size) pr = new Set(S7K);
+  cfg = {}; open = null;
+  const have = S7K.filter(q => KINDS.some(k => alOn(k, q)));
+  if (have.length < 5) for (const q of have) cfg[q] = new Set(KINDS.filter(k => alOn(k, q)));
   out = S7K.some(q => alOn("out", q));   // the quiet dua after the prayer is not asked about: it stays as it is, for the chosen prayers
 }
 async function save(){
   if (on) {
-    for (const q of S7K) { for (const k of KINDS) s7Set("al_" + q + "_" + k, pr.has(q) && ks.has(k) ? "1" : "0"); s7Set("al_" + q + "_out", pr.has(q) && out ? "1" : "0"); }
-    if (ks.has("pre")) s7Set("preMin", min);
-    s7Set("alAll", pr.size === 5 ? "1" : "0");   // some prayers only: the alerts page opens prayer by prayer
-    s7P = pr.size === 5 ? null : S7K.find(q => pr.has(q)); s7Und = null;
+    const of = q => all ? ks : cfg[q] || new Set();
+    for (const q of S7K) { for (const k of KINDS) s7Set("al_" + q + "_" + k, of(q).has(k) ? "1" : "0"); s7Set("al_" + q + "_out", of(q).size && out ? "1" : "0"); }
+    s7Set("preMin", min); s7Set("alAll", all ? "1" : "0");   // some prayers only: the alerts page opens prayer by prayer
+    s7P = all ? null : S7K.find(q => cfg[q]); s7Und = null;
   }
   const now = IOS_APP ? iosOn() : notifOn && notifOK() && Notification.permission === "granted";
   const fin = () => { alRows(); iosReplan(); notifBtnText(); };
   if (now !== on) { const r = on || IOS_APP ? toggleNotif() : null; if (!on) { notifOn = false; s7Set("notif", "0"); } await r; }
   else if (!on) s7Set("notif", "0");
   fin();
-  track("alert_wizard_done", {on: on ? 1 : 0, min: on && ks.has("pre") ? min : -1, prayers: on ? pr.size : 0, first: first ? 1 : 0});
+  track("alert_wizard_done", {on: on ? 1 : 0, min: on && ks.has("pre") ? min : -1, prayers: !on ? 0 : all ? 5 : Object.keys(cfg).length, first: first ? 1 : 0});
   // The phone refused the alerts: say they are off (the reason is in the toast)
   if (on && !IOS_APP && !(notifOn && notifOK() && Notification.permission === "granted")) on = false;
   else $("toast").hidden = true;   // its words list all the alerts, not what the user chose
-  if (ov) { step = 5; draw(); }
+  if (ov) { step = 6; draw(); }
 }
 function close(full){
-  if (!ov) return; ov.remove(); ov = null; removeEventListener("keydown", key); const f = cb; cb = null;
+  if (!ov) return; ov.remove(); ov = null; removeEventListener("keydown", key); document.documentElement.style.overflow = ""; const f = cb; cb = null;
   if (full) { topOpen("timesSec"); if ($("alSec").hidden) subTog("alSec"); setTimeout(() => $("alSec").scrollIntoView({behavior: "smooth", block: "start"}), 500); }
   else if (!f && from && from.isConnected) from.focus({preventScroll: true});
   if (f) f();
@@ -4342,45 +4356,60 @@ function close(full){
 function key(e){
   if (e.key === "Escape") return close();
   if (e.key !== "Tab" || !ov) return;
-  const a = [...ov.querySelectorAll("button")], i = a.indexOf(document.activeElement);
+  const a = [...ov.querySelectorAll("button:not(:disabled)")], i = a.indexOf(document.activeElement);
   if (e.shiftKey ? i <= 0 : i === a.length - 1) { e.preventDefault(); a[e.shiftKey ? a.length - 1 : 0].focus(); }
 }
+function sky(){
+  const n = Math.min(step, 5), t = (n - 1) / 4, x = RTL(lang) ? 94 - t * 88 : 6 + t * 88;   // same curve as the line
+  ov.querySelectorAll(".sk").forEach((e, i) => e.classList.toggle("on", i === n - 1));
+  const d = ov.querySelector(".wp i"); d.style.left = x + "%"; d.style.top = (88 - 4 * t * (1 - t) * 74) + "%"; d.classList.toggle("n", n === 5);
+}
 function draw(){
-  const b = ov.firstChild, top = el("div", "wt"), x = el("button", "wx"), h = el("h2"); b.innerHTML = ""; b.dir = RTL(lang) ? "rtl" : "ltr";
-  x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-  x.setAttribute("aria-label", lang === "ar" ? "إغلاق" : Z("Close")); x.onclick = () => close();
-  top.append(el("span", "", w("nm")), x); b.append(top);
-  const dots = el("div", "wd"); dots.setAttribute("aria-hidden", "true"); for (let i = 1; i <= 4; i++) dots.append(el("i", i <= step ? "on" : "")); b.append(dots, h); h.tabIndex = -1; h.id = "wzQ";
-  const go = n => { step = n; draw(); };
-  const opt = (t, sel, f, c) => { const o = el("button", "wo" + (c ? " " + c : "") + (sel ? " on" : ""), t); if (sel != null) o.setAttribute("aria-pressed", sel ? "true" : "false"); o.onclick = f; return o; };
-  const foot = (n, f, back) => { const r = el("div", "wb"); r.append(opt(n, null, f, "main")); if (back) r.append(opt(w("back"), null, () => go(back))); b.append(r); };
-  if (step === 1) { h.textContent = w("q1");
-    b.append(opt(w("yes"), null, () => { on = true; go(2); }, "main"), opt(w("no"), null, () => { on = false; save(); })); }
+  const b = ov.querySelector("#wzBox"), fresh = kept !== step, top0 = fresh ? 0 : b.querySelector(".wm").scrollTop;
+  const hd = b.querySelector(".wt"), mid = el("div", "wm"), m = el("div", fresh ? "in" : ""), h = el("h2");
+  b.dir = RTL(lang) ? "rtl" : "ltr"; while (b.children.length > 2) b.lastChild.remove(); hd.innerHTML = "";
+  const go = n => { step = n; draw(); }, back = {2: 1, 3: 2, 4: ks.has("pre") ? 3 : 2, 5: 4}[step];
+  const rnd = (d, t, f, c) => { const x = el("button", "wx" + (c || "")); x.innerHTML = SVG(d); x.setAttribute("aria-label", t); x.onclick = f; return x; };
+  hd.append(back ? rnd("M9 5l7 7-7 7", w("back"), () => go(back), " bk") : el("span"), rnd("M6 6l12 12M18 6L6 18", lang === "ar" ? "إغلاق" : Z("Close"), () => close()));
+  h.tabIndex = -1; h.id = "wzQ"; m.append(h); mid.append(m); b.append(mid);
+  const opt = (t, sel, f, ic, sub) => { const o = el("button", "wo" + (sel ? " on" : "")), x = el("span", "tx", t); if (sel != null) o.setAttribute("aria-pressed", sel ? "true" : "false");
+    if (ic) { const i = el("span", "ic"); i.innerHTML = S7I(ic); o.append(i); } if (sub) x.append(el("small", "", sub)); o.append(x); if (sel != null) o.append(el("span", "ck")); o.onclick = f; return o; };
+  const foot = (t, f, off) => { const g = el("button", "wgo", t); g.disabled = !!off; g.onclick = f; b.append(g); return g; };
+  const link = (t, f) => { const l = el("button", "wl", t); l.onclick = f; b.append(l); };
+  if (step === 1) { h.textContent = w("q1"); foot(w("yes"), () => { on = true; go(2); }); link(w("no"), () => { on = false; save(); }); }
   else if (step === 2) { h.textContent = w("qk");
-    for (const k of KINDS) b.append(opt(kind(k), ks.has(k), () => { ks.has(k) ? ks.delete(k) : ks.add(k); draw(); }, "wk"));
-    foot(w("next"), () => { if (!ks.size) { on = false; save(); } else go(ks.has("pre") ? 3 : 4); }, 1); }
-  else if (step === 3) { h.textContent = w("qm"); const g = el("div", "wg");   // only when «before adhan» was chosen
-    for (const m of MINS) { const o = opt(m, m === min, () => { min = m; go(4); }); o.append(el("small", "", lang === "ar" && m <= 10 ? "دقائق" : w("min"))); g.append(o); }
-    b.append(g); foot(w("next"), () => go(4), 2); }
-  else if (step === 4) { h.textContent = w("qp"); const all = pr.size === 5, g = el("div", "wg p3");
-    b.append(opt(w("all"), all, () => { pr = new Set(S7K); draw(); }), el("p", "", w("or")));
-    // «All» is on: the first tap picks this prayer alone; then each tap adds or removes one
-    for (const q of S7K) g.append(opt(L().names[q], !all && pr.has(q), () => { if (all) pr = new Set([q]); else { pr.has(q) ? pr.delete(q) : pr.add(q); if (!pr.size) pr = new Set(S7K); } draw(); }));
-    b.append(g); foot(w("done"), () => save(), ks.has("pre") ? 3 : 2); }
-  else { dots.remove(); h.textContent = on ? w("fin") : w("off");
-    if (on) { const u = el("ul", "ws"); u.append(el("li", "", pr.size === 5 ? w("all") : S7K.filter(q => pr.has(q)).map(q => L().names[q]).join(" · ")));
-      for (const k of KINDS) if (ks.has(k)) u.append(el("li", "", k === "pre" ? kind(k) + ": " + minT(min) : kind(k))); b.append(u); }
-    b.append(el("p", "", w("note"))); foot(w("done"), () => close());
-    if (!first && on) { const f = opt(w("full"), null, () => close(true)); f.style.margin = "10px 0 0"; b.append(f); } }
-  if (kept !== step) { b.scrollTop = 0; h.focus({preventScroll: true}); } else if (foc >= 0) { const a = b.querySelectorAll("button")[foc]; if (a) a.focus({preventScroll: true}); }
+    for (const k of KINDS) m.append(opt(kind(k), ks.has(k), () => { ks.has(k) ? ks.delete(k) : ks.add(k); for (const q in cfg) cfg[q] = new Set(ks); draw(); }, ICO[k]));
+    foot(w("next"), () => go(ks.has("pre") ? 3 : 4), !ks.size); }
+  else if (step === 3) { h.textContent = w("qm"); const g = el("div", "wg");
+    for (const v of MINS) { const o = el("button", "wo" + (v === min ? " on" : ""), v); o.setAttribute("aria-pressed", v === min ? "true" : "false"); o.append(el("small", "", lang === "ar" && v <= 10 ? "دقائق" : w("min"))); o.onclick = () => { min = v; draw(); }; g.append(o); }
+    m.append(g); foot(w("next"), () => go(4)); }
+  else if (step === 4) { h.textContent = w("qa");
+    m.append(opt(w("all"), null, () => { all = true; save(); }, "bell"), opt(w("some"), null, () => { all = false; go(5); }, "count", w("somes"))); }
+  else if (step === 5) { h.textContent = w("qs"); m.append(el("p", "", w("hint")));
+    for (const q of S7K) { const c = cfg[q], r = el("div", "pr");
+      r.append(opt(L().names[q], !!c, () => { if (!c) { cfg[q] = new Set(ks); open = q; } else if (open !== q) open = q; else { delete cfg[q]; open = null; } draw(); }, q, c && open !== q ? KINDS.filter(k => c.has(k)).map(kind).join(" · ") : ""));
+      // Its own alerts: start from the general choice, change them here
+      if (c && open === q) { const g = el("div", "pc"); for (const k of KINDS) { const o = el("button", c.has(k) ? "on" : "", kind(k)); o.setAttribute("aria-pressed", c.has(k) ? "true" : "false");
+          o.onclick = () => { c.has(k) ? c.delete(k) : c.add(k); if (!c.size) { delete cfg[q]; open = null; } draw(); }; g.append(o); } r.append(g); }
+      m.append(r); }
+    foot(w("done"), () => save(), !Object.keys(cfg).length); }
+  else { h.textContent = on ? w("fin") : w("off"); m.append(el("p", "", w("note")));
+    if (on) { const row = (t, s, i) => { const r = el("div", "wo"), ic = el("span", "ic"), x = el("span", "tx", t); ic.innerHTML = S7I(i); x.append(el("small", "", KINDS.filter(k => s.has(k)).map(kindM).join(" · "))); r.append(ic, x); m.append(r); };
+      if (all) row(w("all"), ks, "bell"); else for (const q of S7K) if (cfg[q]) row(L().names[q], cfg[q], q); }
+    foot(w("done"), () => close()); if (!first && on) link(w("full"), () => close(true)); }
+  sky(); mid.scrollTop = top0;
+  if (fresh) h.focus({preventScroll: true}); else if (foc >= 0) { const a = b.querySelectorAll("button")[foc]; if (a) a.focus({preventScroll: true}); }
   kept = step;
 }
 let kept = 0, foc = -1;
 window.alertWizard = function(isFirst, done){
-  if (ov) return; first = !!isFirst; cb = done || null; step = 1; kept = 0; on = true; from = document.activeElement; load();
-  ov = el("div"); ov.id = "wzOv"; const b = el("div"); b.id = "wzBox"; b.setAttribute("role", "dialog"); b.setAttribute("aria-modal", "true"); b.setAttribute("aria-labelledby", "wzQ"); ov.append(b);
+  if (ov) return; first = !!isFirst; cb = done || null; step = 1; kept = 0; on = all = true; from = document.activeElement; load();
+  ov = el("div"); ov.id = "wzOv"; for (let i = 1; i < 6; i++) ov.append(el("div", "sk k" + i));
+  const b = el("div"), p = el("div", "wp"); b.id = "wzBox"; b.setAttribute("role", "dialog"); b.setAttribute("aria-modal", "true"); b.setAttribute("aria-labelledby", "wzQ"); ov.append(b);
+  p.setAttribute("aria-hidden", "true"); p.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M6 88Q50 -60 94 88" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i></i>';
+  b.append(el("div", "wt"), p);
   b.addEventListener("click", () => { foc = [...b.querySelectorAll("button")].indexOf(document.activeElement); }, true);
-  document.body.append(ov); addEventListener("keydown", key); track("alert_wizard_open", {first: first ? 1 : 0}); draw();
+  document.documentElement.style.overflow = "hidden"; document.body.append(ov); addEventListener("keydown", key); track("alert_wizard_open", {first: first ? 1 : 0}); draw();
 };
 const lbl = () => { for (const i of ["wzT1", "wzT2"]) $(i).textContent = w("nm"); for (const i of ["wzS1", "wzS2"]) $(i).textContent = w("sub"); };
 lbl(); setInterval(lbl, 1500);
