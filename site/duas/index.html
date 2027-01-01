@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-ga="duas">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B3D2E">
+<title>أدعية مسجلة من الحرمين – أقرب مسجد</title>
+<meta name="description" content="استمع لأدعية مسجلة من الحرم المكي والمسجد النبوي: قنوت التراويح، دعاء التهجد، ودعاء ختم القرآن">
+<link rel="canonical" href="https://masjid.gomshoa.com/duas/">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta property="og:image" content="https://masjid.gomshoa.com/og.jpg">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#F7F1E3;color:#16241D;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.5}
+  header{position:sticky;top:0;z-index:5;background:#0B3D2E;color:#F8E7B0;border-bottom:2px solid #C9A227;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;align-items:center;gap:10px}
+  header h1{flex:1;margin:0;font-size:1.4rem;text-align:center;padding-inline-end:48px}
+  #close{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center}
+  #close svg{width:26px;height:26px}
+  main{max-width:640px;margin:0 auto;padding:6px 12px calc(env(safe-area-inset-bottom) + 24px)}
+  h2{font-size:1.15rem;color:#0B3D2E;margin:18px 4px 8px}
+  .d{background:#fff;border:1.5px solid #E1D3A6;border-radius:16px;margin:0 0 10px;overflow:hidden}
+  .d.on{border-color:#C9A227;box-shadow:0 0 0 2px rgba(201,162,39,.35)}
+  .row{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:start;display:flex;align-items:center;gap:12px;padding:12px;min-height:76px;cursor:pointer}
+  .pp{flex:none;width:52px;height:52px;border-radius:50%;background:#0B3D2E;color:#F8E7B0;display:flex;align-items:center;justify-content:center}
+  .on .pp{background:linear-gradient(180deg,#E2C25A,#B8901E);color:#0B3D2E}
+  .tx{flex:1;min-width:0}.tx b{display:block;font-size:1.12rem}.tx span{display:block;font-size:.98rem;color:#4A5A51}
+  .len{flex:none;font-size:.98rem;color:#4A5A51;font-variant-numeric:tabular-nums}
+  .bar{padding:0 14px 12px}.bar input{width:100%;height:32px;accent-color:#0B3D2E;direction:ltr;margin:0}
+  .tm{display:flex;justify-content:space-between;direction:ltr;font-size:.95rem;font-variant-numeric:tabular-nums}
+  .st{text-align:center;font-weight:700;color:#0B3D2E}
+  .src{font-size:.92rem;color:#4A5A51;margin:18px 4px 0}.src a{color:#0B3D2E}
+  .row:focus-visible,#close:focus-visible{outline:3px solid #C9A227;outline-offset:-3px}
+</style>
+</head>
+<body>
+<header><a id="close" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></a><h1 id="h"></h1></header>
+<main><div id="list"></div><p class="src" id="src"></p></main>
+<script>
+// Recorded duas of the two Holy Mosques. The sound itself is played by /mini.js (kind "dua"), so it goes on in the other pages.
+// Inside the Android app: ?app=1&lang= and the AqrabDuas bridge (DuasActivity.kt).
+const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+let lang = q.get("lang"); if (!lang) { try { lang = localStorage.getItem("lang"); } catch (_) {} }
+const ar = !lang || lang === "ar", X = (a, e) => ar ? a : e;
+document.documentElement.lang = ar ? "ar" : "en"; document.documentElement.dir = ar ? "rtl" : "ltr";
+const MK = ["الحرم المكي", "Makkah"], MD = ["المسجد النبوي", "Madinah"],
+  SD = ["عبدالرحمن السديس", "Abdulrahman Al-Sudais"], SH = ["سعود الشريم", "Saud Al-Shuraim"], MQ = ["ماهر المعيقلي", "Maher Al-Muaiqly"],
+  BD = ["صلاح البدير", "Salah Al-Budair"], HZ = ["علي الحذيفي", "Ali Al-Hudhaify"];
+// [id, imam, mosque, when (Arabic, English), seconds, archive.org item, file]
+const G = [
+  [["قنوت التراويح", "Taraweeh Qunut"], ["دعاء القنوت", "Qunut dua"], [
+    ["q2", SD, MK, ["ليلة 2 رمضان 1430", "2 Ramadan 1430"], 369, "Doaaqnot2", "Doaa-qnot2-Ramdan1430.mp3"],
+    ["q3", MQ, MK, ["ليلة 3 رمضان 1430", "3 Ramadan 1430"], 440, "Doaaqnot3", "Doaa-qnot3-Ramdan1430.mp3"],
+    ["q4", SD, MK, ["ليلة 4 رمضان 1430", "4 Ramadan 1430"], 414, "DuaaQnoot4", "Doaa-qnot4-Ramdan1430.mp3"]]],
+  [["دعاء التهجد", "Tahajjud dua"], ["دعاء التهجد", "Tahajjud dua"], [
+    ["t26", SH, MK, ["ليلة 26 رمضان 1422", "26 Ramadan 1422"], 458, "20240310_20240310_1824", "003  دعاء تهجد ليلة 26 عام 1422 هجري الشيخ سعود الشريم🌹.mp3"],
+    ["t27s", SH, MK, ["ليلة 27 رمضان 1423", "27 Ramadan 1423"], 1211, "20240310_20240310_1824", "002  الشيخ سعود الشريم يبكي ويُبكي المصلين في دعاء القنوت من صلاة التهجد ليلة ٢٧ رمضان ١٤٢٣ هـ.mp3"],
+    ["t27", SD, MK, ["ليلة 27 رمضان 1443", "27 Ramadan 1443"], 911, "27-1443_202403", "دعاء ليلة 27 رمضان التهجد العشر الأواخر الحرم المكي عبدالرحمن السديس 1443   .mp3"],
+    ["t29", MQ, MK, ["ليلة 29 رمضان 1443", "29 Ramadan 1443"], 692, "z29-1443-2022zzzz", "دعاء ماهر المعيقلي ليلة 29 رمضان التهجد العشر الاواخر الحرم المكي -  1443 2022.mp3"]]],
+  [["دعاء ختم القرآن", "Quran completion dua"], ["دعاء ختم القرآن", "Quran completion dua"], [
+    ["k37", SD, MK, ["رمضان 1437", "Ramadan 1437"], 1526, "KhatamD356835683568356853685685368356835683568", "Khatam--Dua.mp3"],
+    ["k43", BD, MD, ["ليلة 29 رمضان 1443", "29 Ramadan 1443"], 1565, "29-1443_202205zzzz_202205", "دعاء ختمة القرآن الكريم من المسجد النبوي بـ المدينة المنورة ليلة 29 #رمضان 1443 هـ.mp3"],
+    ["k35", HZ, MD, ["رمضان 1435", "Ramadan 1435"], 1466, "alhozifi__mp3------do3aa----traweeh----khatm---quran----1435---2014--ramadan", "171435.mp3"]]]];
+const L = i => i[ar ? 0 : 1], fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+const PLAY = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg>';
+$("h").textContent = X("أدعية مسجلة", "Recorded duas"); $("close").setAttribute("aria-label", X("إغلاق", "Close"));
+if (q.get("app")) $("close").href = "/close";
+$("src").innerHTML = X("تحتاج إلى إنترنت. التسجيلات من ", "Needs the internet. Recordings from ") + '<a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>.';
+const D = {};
+for (const [head, kind, rows] of G) {
+  const h = document.createElement("h2"); h.textContent = L(head); $("list").append(h);
+  for (const [id, im, mo, wh, s, item, file] of rows) {
+    const c = document.createElement("section"); c.className = "d";
+    c.innerHTML = `<button type="button" class="row"><span class="pp">${PLAY}</span><span class="tx"><b>${L(im)}</b><span>${L(mo)} · ${L(wh)}</span></span><span class="len">${fmt(s)}</span></button>` +
+      `<div class="bar" hidden><input type="range" min="0" max="1000" value="0" aria-label="${X("موضع التشغيل", "Position")}"><div class="tm"><span class="a">0:00</span><span class="st" role="status"></span><span class="b">${fmt(s)}</span></div></div>`;
+    const d = D[id] = {id, s, c, title: L(kind) + " – " + L(im), url: "https://archive.org/download/" + item + "/" + encodeURIComponent(file), drag: false};
+    const r = c.querySelector("input");
+    c.querySelector(".row").onclick = () => { const n = miniNow(); if (n && n.id === id) miniToggle(); else { miniPlay({id, title: d.title, urls: [d.url]}); if (window.track) try { track("dua_play_" + id); } catch (_) {} } draw(); };
+    r.oninput = () => { d.drag = true; c.querySelector(".a").textContent = fmt(r.value / 1000 * d.s); };
+    r.onchange = () => { d.drag = false; miniSeek(r.value / 1000 * d.s); draw(); };
+    $("list").append(c);
+  }
+}
+let told = "";
+function draw() {
+  const n = window.miniNow ? miniNow() : null;
+  for (const id in D) {
+    const d = D[id], on = !!n && n.id === id, c = d.c, go = on && !n.paused;
+    if (on && n.d > 0) d.s = n.d;
+    c.classList.toggle("on", on); c.querySelector(".bar").hidden = !on;
+    if (c.dataset.go !== String(go)) { c.dataset.go = go; c.querySelector(".pp").innerHTML = go ? PAUSE : PLAY; }
+    c.querySelector(".row").setAttribute("aria-label", (go ? X("إيقاف مؤقت", "Pause") : X("تشغيل", "Play")) + ": " + d.title);
+    if (!on) continue;
+    if (!d.drag) { c.querySelector(".a").textContent = fmt(n.t); c.querySelector("input").value = Math.round(n.t / d.s * 1000); }
+    c.querySelector(".b").textContent = fmt(d.s);
+    const st = n.fail ? X("تعذر التشغيل. تأكد من الإنترنت", "Could not play. Check the internet") : n.wait && !n.paused ? X("جاري الاتصال…", "Connecting…") : "";
+    const e = c.querySelector(".st"); if (e.textContent !== st) e.textContent = st;
+  }
+  // Android: the app stops its other sounds, and goes on with this one when the page closes
+  if (window.AqrabDuas) { const m = n ? JSON.stringify({url: D[n.id] ? D[n.id].url : "", title: n.title, t: Math.floor(n.t), on: !n.paused}) : ""; if (m !== told) { told = m; AqrabDuas.state(m); } }
+}
+addEventListener("DOMContentLoaded", () => { draw(); setInterval(draw, 400); });
+</script>
+<script src="/mini.js" defer></script>
+<script src="/ga.js" defer></script>
+</body>
+</html>

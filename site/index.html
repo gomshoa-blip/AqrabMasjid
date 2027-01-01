@@ -796,7 +796,7 @@
   #times .wT svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
   #times .wT bdi{direction:ltr;unicode-bidi:isolate}
   /* 9 Dec: calm cream panels with black text (day and night) for prayer times, calendar, recommended, contact */
-  #acc #timesSec, #acc #calSec, #acc #recSec, #acc #conSec{background:#FBF5E6 !important;border-color:#C9A227 !important;color:#1A1A1A !important}
+  #acc #timesSec, #acc #calSec, #acc #recSec{background:#FBF5E6 !important;border-color:#C9A227 !important;color:#1A1A1A !important}
   #timesSec .card2{background:#FBF5E6 !important;color:#1A1A1A !important}
   #timesSec .times2 .r{color:#1A1A1A}
   #timesSec .times2 .r > span:first-child{font-weight:800}
@@ -808,19 +808,27 @@
   #ptMeta{color:#1A1A1A !important;opacity:1 !important;font-weight:700}
   #ptMeta b{color:#1A1A1A}
   #ptMeta .wSw{color:#0B3D2E !important;opacity:1}
+  /* The card is light day and night: dark words on it always (button, chosen day frame) */
+  #calSec{--tx:#1A1A1A;--mu:#5A4A1E}
+  #calSec .cSw{color:#0B3D2E;border-color:#C9A227;padding:8px 18px;min-height:40px}
   #calSec .calTile{background:#FFFDF6 !important;color:#1A1A1A !important;border-color:#C9A227 !important}
   #calSec .cGrid .wd, #calSec .cGrid .d i, #calSec .cLeg{opacity:1;color:#5A4A1E}
   #calSec .cGrid .d.h1 i{color:#8C6A0E}
   #calSec .cGrid .d.today{background:#0F6B4F;color:#fff}#calSec .cGrid .d.today i{color:#fff}
   #cHT{display:inline-block;white-space:nowrap}
-  #recSec .tile, #conSec .tile{background:#FFFDF6 !important;color:#1A1A1A !important;border-color:rgba(201,162,39,.7) !important}
-  #recSec .tile .ti, #conSec .tile .ti{background:#F1E6C4 !important;color:#0B3D2E !important}
+  #recSec .tile{background:#FFFDF6 !important;color:#1A1A1A !important;border-color:rgba(201,162,39,.7) !important}
+  #recSec .tile .ti{background:#F1E6C4 !important;color:#0B3D2E !important}
   /* Contact us: every row has the same width and height, words in the center */
   #conSec .tiles2:not(.sup){grid-template-columns:1fr}
   #conSec .tiles2:not(.sup) .tile{min-height:58px;padding:8px 12px;margin:0}
-  #conSec .secT{margin:16px 4px 4px}
+  #conSec .secT{margin:16px 4px 4px;color:var(--s7t) !important}
+  /* 1 Jan 2027: contact us is a row at the end of the settings; it opens under the row, same colors as the settings */
+  #conSec{padding:4px 12px 14px}
+  #conSec .tile{background:var(--s7f) !important;color:var(--s7t) !important;border-color:rgba(201,162,39,.7) !important}
+  #conRow .mi{width:26px;height:26px;fill:currentColor}#conRow .mi .ln{fill:none;stroke:currentColor;stroke-linecap:round}
+  #conRow .s7c{transform:rotate(-45deg);transition:transform .2s;margin-inline-end:4px}#conRow[aria-expanded="true"] .s7c{transform:rotate(135deg)}
   #homeSection #acc #conSec .tiles2:not(.sup) .tile span{font-size:1.1rem}
-  #conSec .secT, #recSec .secT, #calSec .iqpill, #timesSec .iqpill{color:#1A1A1A !important}
+  #recSec .secT, #calSec .iqpill, #timesSec .iqpill{color:#1A1A1A !important}
   #timesSec .iqpill, #calSec .iqpill{background:#FFFDF6 !important;border-color:#C9A227 !important}
   .alCard{margin-top:10px;border:1.5px solid #C9A227;border-radius:16px;padding:10px 12px;background:var(--sf);color:var(--tx)}
   .alH{font:800 1.1rem "Tajawal",sans-serif;margin-bottom:6px}
@@ -1091,10 +1099,9 @@
       <button class="s7r" id="carIosBtn" type="button" hidden><span class="s7i" data-i="car"></span><span class="s7tx"><b id="carIosT"></b><small id="carIosS"></small></span><span class="s7c" aria-hidden="true"></span></button>
       <button class="s7r" id="instBtn" type="button"><span class="s7i" data-i="install"></span><span class="s7tx"><b data-t="instT"></b></span><span class="s7c" aria-hidden="true"></span></button>
     </div>
-  </div>
-  </div>
-  <button type="button" class="rTog tab c7" data-fold="conSec" aria-expanded="false" aria-controls="conSec"><span id="conSecT"></span><svg class="mi" data-mi="contact" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" stroke-width="3" d="M9,24V20a15,15 0 0 1 30,0V24"/><path d="M13.500,20.500V35.500H11A7.500,7.500 0 0 1 11,20.500z"/><path d="M34.500,20.500V35.500H37A7.500,7.500 0 0 0 37,20.500z"/><path class="ln" stroke-width="2.4" d="M38.500,35C37.800,40 33.500,42 28,42.200"/><path d="M23.0,39.7h3.5a2.5,2.5 0 0 1 2.5,2.5v0.0a2.5,2.5 0 0 1 -2.5,2.5h-3.5a2.5,2.5 0 0 1 -2.5,-2.5v-0.0a2.5,2.5 0 0 1 2.5,-2.5z"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fold" id="conSec" hidden>
+    <div class="s7g">
+      <button class="s7r" id="conRow" type="button" aria-expanded="false" aria-controls="conSec"><span class="s7i"><svg class="mi" data-mi="contact" viewBox="0 0 48 48" aria-hidden="true"><path class="ln" stroke-width="3" d="M9,24V20a15,15 0 0 1 30,0V24"/><path d="M13.500,20.500V35.500H11A7.500,7.500 0 0 1 11,20.500z"/><path d="M34.500,20.500V35.500H37A7.500,7.500 0 0 0 37,20.500z"/><path class="ln" stroke-width="2.4" d="M38.500,35C37.800,40 33.500,42 28,42.200"/><path d="M23.0,39.7h3.5a2.5,2.5 0 0 1 2.5,2.5v0.0a2.5,2.5 0 0 1 -2.5,2.5h-3.5a2.5,2.5 0 0 1 -2.5,-2.5v-0.0a2.5,2.5 0 0 1 2.5,-2.5z"/></svg></span><span class="s7tx"><b id="conSecT"></b></span><span class="s7c" aria-hidden="true"></span></button>
+      <div id="conSec" hidden>
   <div class="tiles2 sup sup3">
     <a class="tile tl" id="waContact" href="https://wa.me/966556512678" target="_blank" rel="noopener" aria-label="WhatsApp"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="#25D366" d="M12 1.5A10.5 10.5 0 0 0 2.9 17.2L1.5 22.5l5.4-1.4A10.5 10.5 0 1 0 12 1.5z"/><path fill="#fff" d="M8.6 6.6c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.3 3.7 5.7 5 2.8 1.1 3.4.9 4 .8.6-.1 2-.8 2.2-1.6.3-.8.3-1.5.2-1.6-.1-.1-.3-.2-.7-.4-.4-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.4-.9 1.1-1.1 1.3-.2.2-.4.3-.7.1-.4-.2-1.5-.6-2.9-1.8-1.1-1-1.8-2.1-2-2.5-.2-.4 0-.6.2-.8.2-.2.4-.4.5-.7.2-.2.2-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.7-1.9-1-2.6z"/></svg></span><span data-t="waHelpT"></span></a>
     <a class="tile tl" id="tgBtn" href="#" target="_blank" rel="noopener" aria-label="Telegram"><span class="ti"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#29A9EB"/><path fill="#fff" d="M5.2 11.7l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1.1.5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.3-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z"/></svg></span><span data-t="tgT"></span></a>
@@ -1113,7 +1120,11 @@
     <button class="tile tl" id="qrBtn" style="grid-column:1/-1" type="button"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/></svg></span><span data-t="qrT"></span></button>
     <a class="tile tl" id="postersBtn" data-ga="posters_open" style="grid-column:1/-1" href="/posters/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span><span data-t="postT"></span></a>
   </div>
+      </div>
+    </div>
   </div>
+  </div>
+  <a class="rTog tab c7" id="duasBtn" data-ga="duas_open" href="/duas/"><span id="duasSecT"></span><svg class="mi" data-mi="duas" viewBox="0 0 48 48" aria-hidden="true"><path d="M10.50,24.00a13.5,13.5 0 1 0 27.00,0a13.5,13.5 0 1 0 -27.00,0zM20,17.200V30.800L31.500,24z"/><path class="ln" stroke-width="2.8" d="M7.500,15.500A19,19 0 0 0 7.500,32.500"/><path class="ln" stroke-width="2.8" d="M40.500,15.500A19,19 0 0 1 40.500,32.500"/><path class="ln" stroke-width="2.6" d="M2.800,19.500A24,24 0 0 0 2.800,28.500"/><path class="ln" stroke-width="2.6" d="M45.200,19.500A24,24 0 0 1 45.200,28.500"/></svg><svg class="chv" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
   <div hidden>
     <a class="tile tl" id="mapBtn" href="/map/"><span class="ti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span data-t="mapT"></span></a>
@@ -1711,6 +1722,7 @@ Object.assign(XT, {
   "Evening": {"ur": "شام", "id": "Petang", "bn": "সন্ধ্যা", "tr": "Akşam", "fr": "Soir", "it": "Sera", "es": "Tarde", "ru": "Вечер", "sw": "Jioni", "fa": "شام", "ms": "Petang", "ha": "Yamma", "fil": "Gabi"},
   "After prayer": {"ur": "نماز کے بعد", "id": "Setelah salat", "bn": "নামাজের পরে", "tr": "Namazdan sonra", "fr": "Après la prière", "it": "Dopo la preghiera", "es": "Después de la oración", "ru": "После молитвы", "sw": "Baada ya sala", "fa": "بعد از نماز", "ms": "Selepas solat", "ha": "Bayan sallah", "fil": "Pagkatapos ng dasal"},
   "Riding dua": {"ur": "سواری کی دعا", "id": "Doa naik kendaraan", "bn": "যানবাহনে ওঠার দোয়া", "tr": "Binek duası", "fr": "Doua du transport", "it": "Dua del viaggio in auto", "es": "Dua al subir al vehículo", "ru": "Дуа в дороге", "sw": "Dua ya kupanda chombo", "fa": "دعای سوار شدن", "ms": "Doa naik kenderaan", "ha": "Addu'ar hawa abin hawa", "fil": "Dua sa pagsakay"},
+  "Recorded duas": {"ur": "ریکارڈ شدہ دعائیں", "id": "Rekaman doa", "bn": "রেকর্ড করা দোয়া", "tr": "Kayıtlı dualar", "fr": "Douas enregistrées"},
   "Sleep adhkar": {"ur": "سونے کے اذکار", "id": "Zikir sebelum tidur", "bn": "ঘুমের যিকির", "tr": "Uyku zikirleri", "fr": "Adhkar du coucher", "it": "Adhkar del sonno", "es": "Adhkar para dormir", "ru": "Азкары перед сном", "sw": "Adhkar za kulala", "fa": "اذکار خواب", "ms": "Zikir sebelum tidur", "ha": "Azkar na barci", "fil": "Adhkar bago matulog"},
   "Al-Baqiyat As-Salihat": {"ur": "الباقیات الصالحات", "id": "Al-Baqiyat As-Salihat", "bn": "আল-বাকিয়াতুস সালিহাত", "tr": "Bâkıyât-ı Sâlihât", "fr": "Al-Baqiyat As-Salihat", "it": "Al-Baqiyat As-Salihat", "es": "Al-Baqiyat As-Salihat", "ru": "Аль-Бакият ас-Салихат", "sw": "Al-Baqiyat As-Salihat", "fa": "باقیات الصالحات", "ms": "Al-Baqiyat As-Salihat", "ha": "Al-Baqiyat As-Salihat", "fil": "Al-Baqiyat As-Salihat"},
   "Show Sunrise / Duha in the prayer table": {"ur": "جدول میں طلوعِ آفتاب / چاشت دکھائیں", "id": "Tampilkan Terbit / Duha di tabel salat", "bn": "তালিকায় সূর্যোদয় / চাশত দেখান", "tr": "Tabloda Güneş / Kuşluk göster", "fr": "Afficher Lever du soleil / Duha dans le tableau", "it": "Mostra Alba / Duha nella tabella", "es": "Mostrar Amanecer / Duha en la tabla", "ru": "Показывать восход / Духа в таблице", "sw": "Onyesha Macheo / Dhuha kwenye jedwali", "fa": "نمایش طلوع / ضحی در جدول", "ms": "Papar Syuruk / Dhuha dalam jadual", "ha": "Nuna Fitowar rana / Walaha a jadawali", "fil": "Ipakita ang Pagsikat ng araw / Duha sa talaan"},
@@ -2459,6 +2471,7 @@ function psetTexts(){
   $("dkAftT").textContent = a ? "أذكار بعد الصلاة" : Z("After prayer");
   $("dkRideT").textContent = a ? "دعاء الركوب" : Z("Riding dua");
   $("dkSlpT").textContent = a ? "أذكار النوم" : Z("Sleep adhkar");
+  $("duasSecT").textContent = a ? "أدعية مسجلة" : Z("Recorded duas");
   $("baqSecT").textContent = a ? "الباقيات الصالحات" : Z("Al-Baqiyat As-Salihat");
   if ($("duhaShow")) { $("duhaShow").checked = duhaShown(); $("duhaShowT").textContent = a ? "إظهار الشروق / الضحى في جدول الصلوات" : Z("Show Sunrise / Duha in the prayer table"); }
   $("shareT").textContent = a ? "مشاركة" : X("مشاركة", "Share");
@@ -3784,7 +3797,8 @@ function snTake(){
     if (o.t > 1) au.addEventListener("loadedmetadata", () => { try { au.currentTime = o.t; } catch(_){} }, {once: true});
     if (o.paused) { au.preload = "metadata"; au.load(); } else au.play().catch(() => dkPlayTxt());
     dkPlayTxt(); if (o.open) $("dkModal").hidden = false;
-  } else snPut(null);
+  } else if (o.k === "dua") radioHold = null;   // recorded duas: /mini.js goes on with it
+  else snPut(null);
 }
 addEventListener("pageshow", e => { if (e.persisted) snTake(); });
 // Lock screen / car / headphone controls (Android and iPhone)
@@ -4100,6 +4114,12 @@ function accOpen(id, scroll, now){
     if (k < 1) raf = requestAnimationFrame(step); else run.end(); };
   step(t0);
 }
+// «تواصل معنا»: a row at the end of the settings that opens and closes
+$("conRow").addEventListener("click", () => {
+  const b = $("conRow"), c = $("conSec"), set = $("setSec"); c.hidden = !c.hidden; b.setAttribute("aria-expanded", c.hidden ? "false" : "true"); accFit();
+  if (!c.hidden) set.scrollTo({top: set.scrollTop + b.getBoundingClientRect().top - set.getBoundingClientRect().top - 12, behavior: "smooth"});
+  track(c.hidden ? "section_close" : "section_open", {section: "conSec"});
+});
 ACC.forEach(b => b.addEventListener("click", ev => {
   const o = $(b.dataset.fold).hidden; accOpen(b.dataset.fold, true, !ev.isTrusted);   // opened by the guide: at once
   track(o ? "section_open" : "section_close", {section: b.dataset.fold});
@@ -4251,7 +4271,7 @@ function svcHint(){
 document.body.classList.add("drive");
 // 22 Dec 2026: back from the mushaf or الباقيات الصالحات: the services open at that card (sessionStorage "openCard")
 { let c = null; try { c = sessionStorage.getItem("openCard"); sessionStorage.removeItem("openCard"); } catch(_){}
-  const el = c && ({quran: $("quranBtn"), baqiyat: $("baqiyatBtn"), radio: document.querySelector('[data-fold="radSec"]')})[c];
+  const el = c && ({quran: $("quranBtn"), duas: $("duasBtn"), baqiyat: $("baqiyatBtn"), radio: document.querySelector('[data-fold="radSec"]')})[c];
   if (el) setTimeout(() => { setMode(false); if (c === "radio") accOpen("radSec", false); accFit();
     let stop = false; ["touchstart", "wheel"].forEach(n => addEventListener(n, () => { stop = true; }, {once: true, passive: true}));
     const put = () => { if (!stop) jumpTo(Math.max(0, el.getBoundingClientRect().top + scrollY - 84)); };

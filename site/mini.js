@@ -46,6 +46,7 @@
       draw();
     }
   }
+  const DUAS = /^\/duas\//.test(location.pathname);
   const QPAGE = /^\/quran\//.test(location.pathname), MAIN = /^\/(index\.html)?$/.test(location.pathname);
   const T2 = (a, e) => (document.documentElement.lang || "ar").startsWith("ar") ? a : e;
   const NAMES = "الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبإ|فاطر|يسٓ|الصافات|صٓ|الزمر|غافر|فصلت|الشوري|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|قٓ|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبإ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس".split("|");
@@ -107,7 +108,8 @@
   // What to show: the radio / adhkar first, then the recitation
   function draw(){
     let v = null;
-    try { v = MAIN && window.pageSound ? window.pageSound() : S ? sView() : null; } catch(_){}
+    try { v = (MAIN && window.pageSound ? window.pageSound() : null) || (S ? sView() : null); } catch(_){}
+    if (S && S.k === "dua" && DUAS) { unbuild(); return; }   // its own player is on the screen
     if (!v && qOn && !QPAGE) v = qView();
     if (!v) { unbuild(); return; }
     if (!bar) build();
@@ -140,35 +142,36 @@
   let S = null, au = null, sBad = 0, sWait = null;
   const sNat = () => !!(S && S.k === "radio" && RAD);
   function sView(){
-    return {title: S.title, sub: S.paused ? T2("متوقف مؤقتًا", "Paused") : S.wait ? T2("جاري الاتصال…", "Connecting…") : S.k === "radio" ? T2("الإذاعة · يعمل الآن", "Radio · playing") : T2("الأذكار · يعمل الآن", "Adhkar · playing"),
+    return {title: S.title, sub: S.paused ? T2("متوقف مؤقتًا", "Paused") : S.wait ? T2("جاري الاتصال…", "Connecting…") : S.k === "radio" ? T2("الإذاعة · يعمل الآن", "Radio · playing") : S.k === "dua" ? T2("أدعية مسجلة · يعمل الآن", "Recorded duas · playing") : T2("الأذكار · يعمل الآن", "Adhkar · playing"),
       paused: !!S.paused, toggle: () => S.paused ? sPlay() : sPause(), stop: () => sEnd(true),
-      open: () => { S.open = true; sSave(); location.href = "/"; }};
+      open: () => { if (S.k === "dua") { sSave(); location.href = "/duas/"; return; } S.open = true; sSave(); location.href = "/"; }};
   }
-  function sSave(){ if (!S) return; if (au && S.k === "dk" && au.getAttribute("src")) S.t = au.currentTime || S.t || 0; S.at = Date.now(); sPut(S); }
+  function sSave(){ if (!S) return; if (au && S.k !== "radio" && au.getAttribute("src")) S.t = au.currentTime || S.t || 0; S.at = Date.now(); sPut(S); }
   function sPlay(){
-    S.paused = false; clearTimeout(sWait);
+    S.paused = false; S.fail = false; clearTimeout(sWait); sWait = null;
     qQuiet();
     if (sNat()) { S.gen = (S.gen || 0) + 1; S.wait = true; try { RAD.postMessage({cmd: "play", gen: S.gen, urls: S.urls, title: S.title, artist: S.artist || ""}); } catch(_){} sSave(); return; }
     if (!au) {
       au = new Audio();
       au.addEventListener("playing", () => { sBad = 0; if (S) { S.wait = false; draw(); } });
-      au.addEventListener("pause", () => { if (S && !S.paused && !au.ended && !sWait) { S.paused = true; sSave(); draw(); } });
-      au.addEventListener("ended", () => { if (S && S.k === "dk") sEnd(false); else sRetry(); });
+      au.addEventListener("pause", () => { if (S && !S.paused && au.paused && !au.ended && !sWait) { S.paused = true; sSave(); draw(); } });
+      au.addEventListener("ended", () => { if (S && S.k !== "radio") sEnd(false); else sRetry(); });
       au.addEventListener("error", () => { if (S && !S.paused && au.getAttribute("src")) sRetry(); });
     }
     if (S.k === "radio" || !au.getAttribute("src")) {
       S.wait = true;
       au.src = S.urls[(S.u || 0) % S.urls.length];
-      if (S.k === "dk" && S.t > 1) au.addEventListener("loadedmetadata", () => { try { au.currentTime = S.t; } catch(_){} }, {once: true});
+      if (S.k !== "radio" && S.t > 1) { const o = S; au.addEventListener("loadedmetadata", () => { if (S === o) try { au.currentTime = S.t; } catch(_){} }, {once: true}); }
     }
     au.play().catch(e => { if (S && e && e.name === "NotAllowedError") { S.paused = true; S.wait = false; draw(); } });   // the browser wants a tap first: ▶
+    if (S.k === "dua") sMedia();
     sSave();
   }
   // The link broke: next link, then again (6 times)
   function sRetry(){
     if (!S || sWait) return;
-    if (++sBad > 6) { sBad = 0; S.paused = true; S.wait = false; sSave(); draw(); return; }
-    if (S.k === "dk") S.t = au.currentTime || S.t || 0;
+    if (++sBad > (S.k === "dua" ? 3 : 6)) { sBad = 0; S.paused = true; S.fail = true; au.removeAttribute("src"); S.wait = false; sSave(); draw(); return; }
+    if (S.k !== "radio") S.t = au.currentTime || S.t || 0;
     S.u = (S.u || 0) + 1; S.wait = true; draw();
     au.removeAttribute("src");
     sWait = setTimeout(() => { sWait = null; if (S && !S.paused) sPlay(); }, Math.min(1000 * sBad, 5000));
@@ -193,7 +196,29 @@
     sPlay(); draw();
   }
   function qQuiet(){ if (RN && !QPAGE) RN({c: "stop"}); if (web) close(); qOn = false; }
-  window.miniQuiet = () => { qQuiet(); draw(); };       // the main page starts its radio / adhkar
+  window.miniQuiet = () => { if (S && S.k === "dua") sEnd(false); qQuiet(); draw(); };       // the main page starts its radio / adhkar
+  // ---- 1 Jan 2027: recorded duas (/duas/). That page shows the list; the sound is played here and goes on in every page ----
+  function sMedia(){
+    try {
+      const ms = navigator.mediaSession; if (!ms) return;
+      ms.metadata = new MediaMetadata({title: S.title, artist: T2("أقرب مسجد", "Aqrab Masjid"), artwork: [{src: "/icon-512.png", sizes: "512x512", type: "image/png"}]});
+      if (MAIN) return;                                       // the main page has its own buttons for the radio
+      ms.setActionHandler("play", () => { if (S && S.paused) { sPlay(); draw(); } });
+      ms.setActionHandler("pause", () => { if (S && !S.paused) { sPause(); draw(); } });
+    } catch(_){}
+  }
+  window.miniPlay = o => { sEnd(true); sBad = 0; S = {k: "dua", id: o.id, title: o.title, urls: o.urls, t: 0}; sPlay(); draw(); };
+  window.miniToggle = () => { if (!S) return; if (S.paused) sPlay(); else sPause(); draw(); };
+  window.miniSeek = t => { if (!S || S.k !== "dua") return; S.t = t; if (au && au.readyState > 0) try { au.currentTime = t; } catch(_){} sSave(); };
+  window.miniNow = () => S && S.k === "dua" ? {id: S.id, title: S.title, paused: !!S.paused, wait: !!S.wait, fail: !!S.fail,
+    t: au && au.readyState > 0 && !au.seeking ? au.currentTime : S.t || 0, d: au && isFinite(au.duration) ? au.duration : 0} : null;
+  const sLeave = () => { if (!S) return; sSave(); if (au) { S = null; clearTimeout(sWait); sWait = null; au.pause(); au.removeAttribute("src"); } };
+  if (MAIN) {
+    const back = () => { const o = sGet(); if (o && o.k === "dua") sStart(); };
+    back();
+    addEventListener("pagehide", sLeave);
+    addEventListener("pageshow", e => { if (e.persisted) { S = null; back(); draw(); } });
+  }
   if (!MAIN) {
     // Answers of the iPhone radio
     if (RAD && !window.rNative) window.rNative = (ev, gen) => {
@@ -204,7 +229,7 @@
       sSave(); draw();
     };
     sStart();
-    addEventListener("pagehide", () => { if (!S) return; sSave(); if (au) { const k = S; S = null; clearTimeout(sWait); sWait = null; au.pause(); au.removeAttribute("src"); S = null; void k; } });
+    addEventListener("pagehide", sLeave);
     addEventListener("pageshow", e => { if (!e.persisted) return; S = null; sStart(); draw(); });
     // Only one sound: the mushaf recites, or the dhikr microphone listens
     setInterval(() => {
