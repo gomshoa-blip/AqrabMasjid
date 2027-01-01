@@ -4302,7 +4302,7 @@ css.textContent = `#wzOv{position:fixed;inset:0;z-index:10000;background:rgba(0,
 #wzBox .wg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}#wzBox .wg .wo{margin:0;flex-direction:column;padding:6px 2px;font-size:1.3rem}#wzBox .wg small{font-size:.8rem;font-weight:700}
 #wzBox .wg.p3{grid-template-columns:repeat(6,1fr)}#wzBox .p3 .wo{grid-column:span 2;font-size:1.05rem}#wzBox .p3 .wo:nth-child(n+4){grid-column:span 3}
 #wzBox .wk{justify-content:space-between}#wzBox .wk::after{content:"";width:22px;height:22px;box-sizing:border-box;border:2px solid #C9A227;border-radius:7px;flex:none}
-#wzBox .wk.on::after{content:"✓";border-color:#fff;background:#fff;color:#0F6B4F;font-size:17px;line-height:19px;text-align:center}
+#wzBox .wk.on::after{border-color:#fff;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l5 5 9-11' fill='none' stroke='%230F6B4F' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 #wzBox .wb{display:flex;gap:10px;margin-top:6px}#wzBox .wb .wo{margin:0;flex:2}#wzBox .wb .wo:last-child:not(:first-child){flex:1;background:none}
 #wzBox .ws{list-style:none;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#F0E6C8;font-weight:700;line-height:1.8}`;
 document.head.appendChild(css);
@@ -4330,6 +4330,7 @@ async function save(){
   track("alert_wizard_done", {on: on ? 1 : 0, min: on ? min : -1, prayers: on ? pr.size : 0, first: first ? 1 : 0});
   // The phone refused the alerts: say they are off (the reason is in the toast)
   if (on && !IOS_APP && !(notifOn && notifOK() && Notification.permission === "granted")) on = false;
+  else $("toast").hidden = true;   // its words list all the alerts, not what the user chose
   if (ov) { step = 5; draw(); }
 }
 function close(full){
