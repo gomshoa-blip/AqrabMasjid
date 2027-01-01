@@ -24,17 +24,16 @@ pref() { adb shell cat /data/data/$P/shared_prefs/aqrab.xml > p.xml; grep -qE "$
 echo "== First open"
 adb shell am start -n $P/.MainActivity >/dev/null; sleep 20
 for i in 1 2 3; do for w in "ابدأ" "Wait" "لاحق"; do has "text=\"$w" ; grep -q "text=\"$w" w.xml && tap "$w"; done; done
-see "السلام عليكم"; tap "التالي"; see "نفعّل لك تنبيهات الصلاة"; shot 1_q1
-tap "أختار بنفسي"; see "كم دقيقة قبل الأذان"; shot 2_q2
-tap "50 "; see "لأي صلاة"; tap "الفجر\""; shot 3_q3; tap "التالي"; see "متى ننبّهك"
-tap "✓  بعد الأذان"; shot 4_q4; tap "تمام"; see "تنبيهاتك جاهزة"; shot 5_done; sleep 1
+see "السلام عليكم"; tap "التالي"; see "هل تحب نفعّل"; shot 1_q1
+tap "نعم"; see "أي التنبيهات"; tap "✓  بعد الأذان"; shot 2_q2; tap "التالي"; see "كم دقيقة قبل الأذان"; shot 3_q3
+tap "50 "; see "لأي صلاة"; tap "الفجر\""; shot 4_q4; tap "تمام"; see "تنبيهاتك جاهزة"; shot 5_done; sleep 1
 pref 'al_PRE_FAJR" value="true'; pref 'al_PRE_ISHA" value="false'; pref 'alm_PRE_FAJR" value="50'; pref 'al_AFTER_FAJR" value="false'; pref 'al_ADHAN_FAJR" value="true'; pref 'alAll" value="false'
 tap "تمام"; see "1 / 4"; shot 6_guide; tap "تخطي"; sleep 3
 echo "== From Settings"
 has "text=\"لاحق" ; grep -q 'text="لاحق' w.xml && tap "لاحق"
 find "كل الخدمات"; grep -q 'text="كل الخدمات' w.xml && tap "كل الخدمات"
-find "الإعدادات\""; tap "الإعدادات\""; find "مساعد التنبيهات"; shot 7_settings; tap "مساعد التنبيهات"; see "نفعّل لك"
-tap "نعم، فعّلها"; see "تنبيهاتك جاهزة"; pref 'al_PRE_ISHA" value="true'; pref 'alAll" value="true'
-tap "افتح كل إعدادات"; sleep 4; see "تنبيهات عامة"; shot 8_full; find "مساعد التنبيهات"; tap "مساعد التنبيهات"; tap "لا، بدون"; see "التنبيهات متوقفة"; pref 'alerts" value="false'
+find "الإعدادات\""; tap "الإعدادات\""; find "مساعد التنبيهات"; shot 7_settings; tap "مساعد التنبيهات"; see "هل تحب نفعّل"
+tap "نعم"; see "أي التنبيهات"; tap "✓  قبل الأذان"; tap "التالي"; see "لأي صلاة"; tap "كل الصلوات"; tap "تمام"; see "تنبيهاتك جاهزة"; pref 'al_PRE_ISHA" value="false'; pref 'al_ADHAN_ISHA" value="true'; pref 'alAll" value="true'
+tap "افتح كل إعدادات"; sleep 4; see "تنبيهات عامة"; shot 8_full; find "مساعد التنبيهات"; tap "مساعد التنبيهات"; tap "لا\""; see "التنبيهات متوقفة"; pref 'alerts" value="false'
 adb logcat -d -b crash | tee crash.txt | head -60; grep -q "$P" crash.txt && BAD=1
 echo "RESULT bad=$BAD"; exit $BAD
