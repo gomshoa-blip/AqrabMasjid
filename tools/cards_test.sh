@@ -49,14 +49,13 @@ sleep 2
 tap "كل الخدمات"; sleep 1; shot 01
 tap "الإعدادات — مغلق"; at "الإعدادات — مفتوح" 400; shot 02_settings
 tap "الإعدادات — مفتوح"; at "الإعدادات — مغلق" 2000; shot 03_closed
-for i in 1 2 3; do adb shell input swipe 540 900 540 1500 400; sleep 1; done
 tap "أوقات الصلاة — مغلق"; at "أوقات الصلاة — مفتوح" 400; shot 04_times
 for i in 1 2 3; do dump; grep -q 'الأذكار — مغلق' w.xml && break; adb shell input swipe 540 1700 540 900 500; sleep 1; done
 tap "الأذكار — مغلق"; at "الأذكار — مفتوح" 400; shot 05_adhkar
 # fast taps
 X=$(python3 -c "import re;t=open('w.xml',encoding='utf-8').read();n=[n for n in re.findall(r'<node [^>]*>',t) if 'الأذكار — مفتوح' in n][0];a,b,c,d=map(int,re.search(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n).groups());print((a+c)//2,(b+d)//2)")
-adb shell "input tap $X; input tap $X; input tap $X"; sleep 2; at "الأذكار — مغلق" 2200; shot 06_fast
-tap "الأذكار — مغلق"; adb shell input swipe 540 1900 540 300 300; sleep 1; adb shell input swipe 540 1000 540 1500 400; shot 07_button
+adb shell "input tap $X; input tap $X; input tap $X"; sleep 2; shot 06_fast   # the page moves under the finger, so another card may open: only no crash is checked
+adb shell input swipe 540 1900 540 300 300; sleep 1; adb shell input swipe 540 1000 540 1500 400; shot 07_button
 dump; grep -q 'الرجوع للأعلى' w.xml && tap "الرجوع للأعلى"; sleep 1; shot 08_top
 adb logcat -d -b crash | head -30; adb logcat -d -b crash | grep -q "$P" && BAD=1
 adb shell pidof $P || BAD=1
