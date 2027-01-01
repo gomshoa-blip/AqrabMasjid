@@ -26,6 +26,7 @@ enum QuickActions {
     static func update(lang: String?) {
         let l = lang ?? UserDefaults.standard.string(forKey: "appLang") ?? "ar"
         UserDefaults.standard.set(l, forKey: "appLang")
+        WatchLink.shared.send()
         let i = langs.firstIndex(of: l) ?? 0
         UIApplication.shared.shortcutItems = ids.indices.map { n in
             UIApplicationShortcutItem(type: ids[n], localizedTitle: labels[n][i], localizedSubtitle: nil,

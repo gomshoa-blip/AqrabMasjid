@@ -14,6 +14,8 @@ struct WidgetState {
     // Whole-day table (20 Dec 2026): after Isha, keep today's list with Isha marked until midnight
     var dayList: [PrayerTime] = []
     var dayIndex: Int? = nil
+    /// The prayer shown (always one of `today`)
+    var shown: PrayerTime { today[nextIndex ?? 0] }
 }
 
 enum WidgetData {
@@ -25,8 +27,12 @@ enum WidgetData {
                               iqama: Date(timeIntervalSince1970: t.i / 1000))
         }.sorted { $0.adhan < $1.adhan }
         guard let loc = location() else { return nil }
+        #if os(watchOS)
+        let moved = false   // the iPhone sends the place and the times together
+        #else
         // Use the site list only if it still covers the next day and you did not travel far (30 km)
         let moved = Prefs.location.map { MosqueRepo.distanceKm($0.lat, $0.lng, loc.lat, loc.lng) > 30 } ?? true
+        #endif
         if !moved, let last = site.last, last.adhan > now.addingTimeInterval(24 * 3600),
            let first = site.first, first.adhan < now {
             return site
@@ -36,6 +42,9 @@ enum WidgetData {
 
     /// The iPhone's recent place (last 30 min) if the widget may use it, else the app's saved place.
     static func location() -> (lat: Double, lng: Double)? {
+        #if os(watchOS)
+        return Prefs.location
+        #else
         let m = CLLocationManager()
         if m.isAuthorizedForWidgetUpdates, let l = m.location, Date().timeIntervalSince(l.timestamp) < 1800 {
             return (l.coordinate.latitude, l.coordinate.longitude)
@@ -43,6 +52,7 @@ enum WidgetData {
         if let l = Prefs.location { return l }
         if let c = m.location?.coordinate { return (c.latitude, c.longitude) }
         return nil
+        #endif
     }
 
     static func isJumuah(_ t: PrayerTime) -> Bool {
