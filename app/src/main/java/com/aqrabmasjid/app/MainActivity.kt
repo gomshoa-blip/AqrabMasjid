@@ -923,6 +923,15 @@ class MainActivity : Activity() {
     /** Prayer settings and alerts page (made in [orderHome], shown full screen). */
     private var methodNameNow = ""
     private var alertsPanel: AlertsPanel? = null
+    private var alertsMain: (Boolean) -> Unit = { Prefs.setAlerts(this, it) }
+    /** «مساعد التنبيهات»: one question at a time. First open: [then] goes on with the guide. */
+    private fun alertWizard(first: Boolean, then: () -> Unit) = AlertWizard(this, first, { alertsMain(it) }, { alertsPanel?.build(); updateAlertBanner() }) { full ->
+        then()
+        if (!first && Prefs.alertsOn(this) && !notifOk()) askPermissions()
+        if (full) { if (getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)) setMode(false)
+            timesCard?.let { if (it.box.visibility != View.VISIBLE) accOpen(it, true) }
+            if (prayerPage.visibility != View.VISIBLE) openSettingsCard() }
+    }.show()
     private var silentPanel: SilentPanel? = null
     private var suhoorShow: () -> Unit = {}
     private var methodTv: TextView? = null
@@ -3110,7 +3119,8 @@ class MainActivity : Activity() {
         alertViews.forEach { detach(it); it.visibility = View.GONE; pg.addView(it) }
         listOf<View>(widgetsBtn, calcBtn).forEach { detach(it); holder.addView(it) }
         // 1) Prayer alerts: main switch, general alerts, then the 5 prayers with their own alerts
-        alertsPanel = AlertsPanel(this) { on -> (alertViews[0] as Switch).let { if (it.isChecked != on) it.isChecked = on else Prefs.setAlerts(this, on) } }
+        alertsMain = { on -> (alertViews[0] as Switch).let { if (it.isChecked != on) it.isChecked = on else Prefs.setAlerts(this, on) } }
+        alertsPanel = AlertsPanel(this, { on -> alertsMain(on) }) { alertWizard(false) {} }
         add(alertsPanel!!, 14)
         // Auto silent is now the 5th alert inside AlertsPanel
         // 3) Other alerts, in the order of the day (31 Dec 2026), then the smart watch
@@ -3209,7 +3219,8 @@ class MainActivity : Activity() {
                         .apply { if (two[0] == "d") (layoutParams as LinearLayout.LayoutParams).bottomMargin = dp(4) })
             } }
         drawTops()
-        add(ui.group(ui.row(R.drawable.s7_globe, L.t("اللغة", "Language"), ui.sub(L.name())) { languageDialog() },
+        add(ui.group(ui.row(R.drawable.s7_bell, AlertWizard.title(), ui.sub(AlertWizard.sub())) { alertWizard(false) {} },
+            ui.row(R.drawable.s7_globe, L.t("اللغة", "Language"), ui.sub(L.name())) { languageDialog() },
             ui.row(R.drawable.s7_compass, L.t("القبلة", "Qibla")) { startActivity(Intent(this, QiblaActivity::class.java)) }, tops), 14, lookPage)
         add(ui.group(look, font, temp,
             ui.row(R.drawable.s7_phone, L.t("إعدادات الشاشة والعناصر المصغّرة", "Screen and widgets settings")) { startActivity(WidgetLookActivity.intent(this)) }), 14, lookPage)
@@ -3405,7 +3416,7 @@ class MainActivity : Activity() {
 
 
     /** First-open guide: one button at a time, then the location and notification permissions. */
-    private fun startTour() {
+    private fun startTour(first: Boolean = false) {
         // 27 Dec 2026: 4 steps only (was 11): 6 of 10 people skipped the long guide
         val steps = listOf(
             Tour.Step({ null }, false, -2),
@@ -3417,7 +3428,7 @@ class MainActivity : Activity() {
         Tour.start(this, steps, findViewById(R.id.rootScroll), { open ->
             val drive = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("drive", true)
             if (open == drive) setMode(!open)
-        }) { finished -> Ga.ev(this, "main", "tour", if (finished) "done" else "skip"); if (finished) askPermissions() }
+        }, if (first) { next -> alertWizard(true, next) } else null) { finished -> Ga.ev(this, "main", "tour", if (finished) "done" else "skip"); if (finished) askPermissions() }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -3429,7 +3440,7 @@ class MainActivity : Activity() {
     /** Starts the first-open guide once: after the language, after any permission window, and only when there is a location. */
     private fun autoTour(wait: Long) {
         fun ok() = firstLang == null && !Tour.done(this) && !Tour.showing && Prefs.location(this) != null
-        if (ok()) window.decorView.postDelayed({ if (!isFinishing && hasWindowFocus() && ok()) startTour() }, wait)
+        if (ok()) window.decorView.postDelayed({ if (!isFinishing && hasWindowFocus() && ok()) startTour(true) }, wait)
     }
 
     private fun setMode(drive: Boolean) {
