@@ -39,6 +39,14 @@ async function load(f) {
 function noScout() { if (sc) try { sc.dispose(); } catch (_) {} sc = null; }
 function close() { run++; noScout(); if (ses) try { ses.dispose(); } catch (_) {} ses = null; got = done = 0; scAt = posAt = 0; }
 
+// The roar of a car is below 200 Hz, the sounds of the letters are above it: take it away (two filters, 12 dB each)
+let hz = 0, q = null, z = [0, 0, 0, 0];
+function clean(x, rate) {
+  if (rate !== hz) { hz = rate; z = [0, 0, 0, 0]; const w = 2 * Math.PI * 200 / rate, c = Math.cos(w), a = Math.sin(w) / 1.4142, d = 1 + a; q = [(1 + c) / 2 / d, -(1 + c) / d, (1 + c) / 2 / d, -2 * c / d, (1 - a) / d]; }
+  const y = new Float32Array(x.length);
+  for (let i = 0; i < x.length; i++) { let v = x[i]; for (let k = 0; k < 4; k += 2) { const o = q[0] * v + z[k]; z[k] = q[1] * v - q[3] * o + z[k + 1]; z[k + 1] = q[2] * v - q[4] * o; v = o; } y[i] = v; }
+  return y;
+}
 async function push(pcm, rate) {
   const me = run, n = pcm.length / rate; got += n;
   tap = live ? [] : null;
@@ -88,7 +96,9 @@ function follow(lp) {
   const early = fr < 4, seq = c >= 0 && w > c && (r.b === fb || r.b <= c + 1 && r.b >= 0 && w - c < 4);
   if (!seq) {
     if (w < c && r.b === fb) return;   // the same reading, seen a little differently: not a step back
-    if (r.lead < (early ? 5 : 8) || w - r.b < 1) return;
+    // A little farther on, or the first words of the next surah: the natural way, it needs less proof (in a car many words are not heard)
+    const on = c >= 0 && r.b > c && (W[r.b][0] === W[c][0] ? r.b - c < 20 : W[r.b][0] === W[c][0] + 1 && W[r.b][1] === 1);
+    if (r.lead < (on ? 2 : early ? 5 : 8) || w - r.b < 1) return;
   }
   const now = ft * .32, last = pass.get(c) ?? now;
   if (!seq && !early && !finding && r.b > c + 1 && W[r.b][0] === W[c][0] && r.b - c < 30) {
@@ -98,8 +108,8 @@ function follow(lp) {
   }
   if (seq) { let q = 0; for (let j = c + 1; j <= w; j++) { q += fo.size(j); pass.set(j, last + (now - last) * (j - c) / (w - c)); } if (now - last < 3) rate1 = Math.min(.2, Math.max(.05, rate1 * .9 + (now - last) / q * .1)); fr += w - c; }
   else { pass = new Map([[w, now]]); fr = w - r.b + 1; }
-  fb = r.b; fo.set(w, fr < 4); posAt = done; noScout();
-  const out = { id, sure: true, soft: haze >= HAZY, w: W[w], b: W[r.b] };
+  const fb0 = fb; fb = r.b; fo.set(w, fr < 4); posAt = done; noScout();
+  const out = { id, sure: true, soft: haze >= HAZY, w: W[w], b: W[seq && r.b !== fb0 && r.b < c ? c + 1 : r.b] };
   if (finding) { finding = false; say({ t: "found", ...out }); } else say({ t: "pos", ...out });
 }
 // The engine says that a word was left out or wrong. Ask the sound itself before telling him: he may have said it low
@@ -170,6 +180,7 @@ onmessage = async ({ data: m }) => {
     else if (m.t === "start") await start(m);
     else if (m.t === "pcm") {
       if (!ses || m.id !== id) return;
+      m.pcm = clean(m.pcm, m.rate);
       buf.push({ pcm: m.pcm, rate: m.rate }); bufS += m.pcm.length / m.rate;
       while (bufS > keep) { const b = buf.shift(); bufS -= b.pcm.length / b.rate; }
       await push(m.pcm, m.rate);

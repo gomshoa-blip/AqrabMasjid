@@ -1,6 +1,6 @@
 // Follower: one Viterbi path over the words of the surahs in the trial. Each 40 ms frame gives the log-probability of every sound.
 // A path goes word after word; any other move (back, skip, another surah) costs, and noise or talk costs a little each frame.
-export const FOLLOW = { jNear: 7, jSur: 14, jFar: 20, jPage: 7, jStart: 14, fill: 4, margin: 5, floor: -3 };
+export const FOLLOW = { jNear: 7, jNext: 7, jAyah: 9, jSur: 14, jFar: 20, jPage: 7, jStart: 14, fill: 4, margin: 5, floor: -3 };
 export function createFollower(ref, tokens, opt) {
   const P = { ...FOLLOW, ...opt }, id = new Map([...tokens].map((c, i) => [c, i + 1]));
   const words = [], tk = [], first = [], at = new Map();
@@ -25,6 +25,8 @@ export function createFollower(ref, tokens, opt) {
     if (cur < 0) return page[w] ? P.jPage : P.jStart;
     const d = w - cur; if (d === 1) return 1;
     if (d > -16 && d < 4) return P.jNear;
+    if (words[w][0] === words[cur][0] + 1 && words[w][1] === 1 && words[w][2] === 1) return P.jNext;   // the next surah begins
+    if (d > 0 && d < 20 && words[w][2] === 1) return P.jAyah;   // the next ayahs
     return words[w][0] === words[cur][0] ? P.jSur : P.jFar;
   };
   const pc = new Float64Array(W);
