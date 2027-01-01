@@ -4129,8 +4129,15 @@ const engRead = (M, k) => { M.base.st[k] = 1; M.told.delete(k); };
 function engPos(m){
   const M = MIC, W = M.W; if (M.away && !m.sure && Date.now() - (M.elseT || 0) < 4000) return;   // still in the other place
   micMore(M, M.base.i + 300);
-  const k = engAt(m.w), cur = M.base.i - 1; M.moved = Date.now(); M.ok = !!m.sure; if (m.sure && k >= 0) M.sure = k; if (M.voice > 5) { M.voice = 0; micFab(); } M.voice = 0;
+  const k = engAt(m.w); let cur = M.base.i - 1; M.moved = Date.now(); M.ok = !!m.sure; if (m.sure && k >= 0) M.sure = k; if (M.voice > 5) { M.voice = 0; micFab(); } M.voice = 0;
   if (k === cur && M.hold < 0) { M.far = null; M.gap = 0; if (M.away) { M.away = null; engShow(); } if (M.first) { M.first = false; engShow(); } return; }
+  const hb = engAt(m.b), bk = m.b.join(); 
+  if (M.hold >= 0 && hb >= 0 && hb <= M.hold && k >= M.hold && bk !== M.hb) {   // he went back to the word (or before it) and read on from there: corrected
+    for (let j = hb; j <= k; j++) engRead(M, j); M.hold = M.fix = -1; M.base.i = k;
+  }
+  // He read on five words after it, or the voice is not clear now: the word stays red, and the app goes on with him (never stuck)
+  if (M.hold >= 0 && (k > M.hold + 4 || m.soft)) { M.hold = -1; if (k > cur && engAt(m.b) <= cur + 1) { for (let q = cur + 1; q < k; q++) if (M.base.st[q] !== 2) engRead(M, q); M.base.i = k; } }
+  if (M.hold < 0) M.hb = bk; cur = M.base.i - 1;
   // The same ayah, the one before or the one after: follow at once. Farther away: only after 4 words in order there,
   // so one word that looks like another place never moves the page
   const far = k < 0 || Math.abs(M.ord[W[k].v] - M.ord[W[Math.max(cur, 0)].v]) > 1;
@@ -4151,11 +4158,6 @@ function engPos(m){
   }
   if (k < cur && Date.now() < M.calm) return;   // the sound heard again after the ayah was found: do not go back and forth
   M.far = null; M.away = null; M.gap = 0; if (k > cur) M.run++;
-  const hb = engAt(m.b), bk = m.b.join(); 
-  if (M.hold >= 0 && hb >= 0 && hb <= M.hold && k >= M.hold && bk !== M.hb) {   // he went back to the word (or before it) and read on from there: corrected
-    for (let j = hb; j <= k; j++) engRead(M, j); M.hold = M.fix = -1; M.base.i = Math.min(M.base.i, k);
-  }
-  if (M.hold < 0) M.hb = bk;
   if (M.hold >= 0) {   // waiting for a word to be read again
     if (k > M.hold && M.hcur === M.hold && Date.now() - M.hat < 2500) M.hcur = k;   // he only read on; a later one means he stopped and said the word again
     if (k > M.hold && M.hcur > M.hold) return;

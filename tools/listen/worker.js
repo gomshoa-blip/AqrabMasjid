@@ -115,7 +115,7 @@ function follow(lp) {
     // He is farther on. If there was no time to say the words between, he left them out. If there was time, we only did not hear them: no mark
     let q = 0, gone = 0; for (let j = c + 1; j <= w; j++) { q += fo.size(j); if (j < r.b) gone += fo.size(j); }
     let e = gone - q; for (const x of sounds.slice(-Math.max(1, Math.round((now - last) / .32)))) e += x;   // the sounds heard more than the words of the new place: he said something there
-    if (back < 0 && haze < HAZY && e < gone * .4 && now - last - (q - gone + fo.size(c) * .5) * rate1 < gone * rate1 * .5) say({ t: "err", id, s: "confirmed", k: r.b - c > 2 ? "skipped_passage" : "omitted_word", w: W[c + 1], wt: W[r.b - 1] });
+    if (back < 0 && haze < CLEAR && e < gone * .4 && now - last - (q - gone + fo.size(c) * .5) * rate1 < gone * rate1 * .5) say({ t: "err", id, s: "confirmed", k: r.b - c > 2 ? "skipped_passage" : "omitted_word", w: W[c + 1], wt: W[r.b - 1] });
   }
   // He went over a word or two: he said something else there, or left them out. Ask the sound about them too
   const over = !seq && !early && !finding && r.b > c + 1 && r.b - c < 4 && W[r.b][0] === W[c][0];
@@ -126,7 +126,7 @@ function follow(lp) {
     if (fo.again(x, o / 45, j) < 1) { bad.delete(j); say({ t: "err", id, s: "resolved", k: "wrong_word", w: W[j], own: 1 }); } }
   const ask = [];
   // A wrong word makes the sound «unclear» by itself: look at how clear it was 2 seconds before. No clear answer now = ask again with the next word
-  if ((seq || over) && Math.min(haze, hazes[0] ?? 1) < HAZY && fr > 3) for (let j = Math.max(0, c - 2); j < w; j++) if (pc.has(j) && !judged.has(j) && !(W[j][1] === 1 && W[j][2] < 4)) { const q = judge(j); if (q === null) continue; judged.add(j); if (q > 2.5) ask.push(j); }
+  if ((seq || over) && Math.min(haze, hazes[0] ?? 1) < CLEAR && fr > 3) for (let j = Math.max(0, c - 2); j < w; j++) if (pc.has(j) && !judged.has(j) && !(W[j][1] === 1 && W[j][2] < 4)) { const q = judge(j); if (q === null) continue; judged.add(j); if (q > 2.5) ask.push(j); }
   if (seq) { let q = 0; for (let j = c + 1; j <= w; j++) { q += fo.size(j); pass.set(j, last + (now - last) * (j - c) / (w - c)); } if (now - last < 3) rate1 = Math.min(.2, Math.max(.05, rate1 * .9 + (now - last) / q * .1)); fr += w - c; }
   else { pass = new Map([[w, now]]); fr = w - r.b + 1; }
   told = -1; const fb0 = fb; fb = r.b; fo.set(w, fr < 4); posAt = done; noScout();
