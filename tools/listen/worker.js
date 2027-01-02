@@ -59,7 +59,7 @@ async function push(pcm, rate) {
 // The basmala is also Al-Fatiha 1 and 3: it is Al-Fatiha only when he goes on to «الحمد لله»
 const basmala = (a, w) => w.surah === 1 && (a.surah !== 1 || w.ayah === 1 || w.ayah === 2 && w.word < 2 || w.ayah === 3 && a.ayah === 3);
 function find(m) {
-  const on = ses && m.id === id; if (!on) { close(); heard = []; sounds = []; ft = 0; top = gtop = 0; seen.clear(); } id = m.id; finding = true; sum = 0; mu = 1; dev = 0; good = -1; still = 0; ch.clear(); bad = new Map();   // the sound goes on: the same session
+  const on = ses && m.id === id; if (!on) { close(); heard = []; sounds = []; ft = 0; top = gtop = 0; seen.clear(); wait = []; } id = m.id; finding = true; sum = 0; mu = 1; dev = 0; good = -1; still = 0; ch.clear(); bad = new Map();   // the sound goes on: the same session
   fb = -1; fr = 0; pass = new Map(); pc = new Map(); judged = new Set(); haze = .15; hazes = []; hazeS = 0; fo.reset(m.near);
   if (on) return;
   const me = run, near = new Set(m.near || []); let was = "";
@@ -113,7 +113,7 @@ function follow(lp) {
     let q = 0, gone = 0; for (let j = c + 1; j <= w; j++) { q += fo.size(j); if (j < r.b) gone += fo.size(j); }
     let e = gone - q; for (const x of sounds.slice(-Math.max(1, Math.round((now - last) / .32)))) e += x;   // the sounds heard more than the words of the new place: he said something there
     const dim = haze >= CLEAR, sure = !dim && WAY.tm && ins > 2.5 && gone > 6;   // a low voice: more proof
-    if (back < 0 && (!dim || ins > WAY.in && gone > WAY.gone) && e < gone * (dim ? WAY.e : .4) && (sure || now - last - (q - gone + fo.size(c) * .5) * rate1 < gone * rate1 * (dim ? WAY.e : .5))) say({ t: "err", id, s: "confirmed", k: r.b - c > 2 ? "skipped_passage" : "omitted_word", w: W[c + 1], wt: W[r.b - 1] });
+    if (back < 0 && (!dim || ins > WAY.in && gone > WAY.gone) && e < gone * (dim ? WAY.e : .4) && (sure || now - last - (q - gone + fo.size(c) * .5) * rate1 < gone * rate1 * (dim ? WAY.e : .5))) tell(c + 1, "skip", { k: r.b - c > 2 ? "skipped_passage" : "omitted_word", wt: W[r.b - 1] });
   }
   // He went over a word or two: he said something else there, or left them out. Ask the sound about them too
   const over = !seq && !early && !finding && r.b > c + 1 && r.b - c < 4 && W[r.b][0] === W[c][0];
@@ -142,8 +142,9 @@ function follow(lp) {
 // The mistake at once. ch: the way he should read, word after word. When the sound costs much on this way for about a second, he left it:
 // another word, words left out, another ayah. The mistake is at the word after the last one that was on the way
 let ch = null, dev = 0, sum = 0, mu = 1, good = -1, goodT = 0, bad = new Map();   // bad: words marked wrong, and when
-const WAY = { bk: 1, hz: .33, sl: 1, sp: 4.9, ea: 0, rest: 4, next: 1.5, end: 1.8, flow: 1.9, veto: 1, lo: 6, off: 3, tm: 1, d: 1.5, dm: 1, lim: 4, lm: 2.5, a: .04, ok: 1.5, slur: 2.5, left: 4, in: 2.5, gone: 7, e: .2 };
+const WAY = { t2: 1, t3: 1, t4: 1, za: 1.6, la: 2, ha: .45, lb: 1.5, hb: .3, bk: 1, hz: .33, sl: 1, sp: 4.9, ea: 0, rest: 4, next: 1.5, end: 1.8, flow: 1.9, veto: 1, lo: 6, off: 3, tm: 1, d: 1.5, dm: 1, lim: 4, lm: 2.5, a: .04, ok: 1.5, slur: 2.5, left: 4, in: 2.5, gone: 7, e: .2 };
 function way(lp, nf, c, at, r) {
+  if (wait.length) weigh();
   if (finding || !ch.ready || dev) return;
   let x = 0; for (let f = 0; f < nf; f++) x += ch.step(lp, f * 45);
   const p = ch.place(), W = fo.words; if (good > gtop || good < gtop - 40 || good >= 0 && W[good][0] !== W[gtop][0]) gtop = Math.max(0, good);
@@ -170,11 +171,11 @@ function way(lp, nf, c, at, r) {
   if (left < WAY.left) { sum = 0; good = Math.max(good, k - 1); goodT = ft; return; }
   if (k >= W.length || good < 0) return;
   sum = 0; if (W[k][0] !== W[Math.max(0, k - 1)][0] || W[k][1] === 1 && W[k][2] < 4) { dev = 1; return; }   // a new surah: «بسم الله» comes before it
-  dev = 1; seen.set(k, ft); say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[k], now: 1 }); bad.set(k, ft); judged.add(k);
+  dev = 1; tell(k, "way", { k: "wrong_word", now: 1 });
 }
 // Is c in the last ayah of its surah?
 const lastOf = c => { const W = fo.words; for (let j = c; j < W.length && j < c + 40; j++) { if (W[j][0] !== W[c][0]) return true; if (W[j][1] !== W[c][1]) return false; } return true; };
-function mark(k) { const W = fo.words; if (k >= W.length) return; dev = 1; sum = 0; seen.set(k, ft); bad.set(k, ft); judged.add(k); say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[k], now: 1 }); }
+function mark(k) { const W = fo.words; if (k >= W.length) return; dev = 1; sum = 0; tell(k, "jump", { k: "wrong_word", now: 1 }); }
 // Was word j in the sound since the word before it? The loss per sound: 0 = clearly said, 2 and more = something else was said
 function miss(j) {
   const t0 = Math.max(pc.get(j - 1) ?? ft - 9, seen.get(j) ?? 0), q = heard.slice(-Math.min(heard.length, Math.max(2, ft - t0 + 1))), X = new Float32Array(q.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of q) { X.set(y, o); o += y.length; }
@@ -185,7 +186,37 @@ let spelt = 0;
 const seen = new Map();   // word -> when it was marked: after that only the new sound counts
 const can = j => { const W = fo.words[j]; for (const [q, t] of seen) if (Math.abs(q - j) < 4 && ft - t < (q === j ? 4 : 8)) return false;   // one mistake = one mark
   return dev !== 1 && pc.has(j) && fo.size(j) > 3 && !(W[0] === 1 && W[1] === 4 && W[2] === 1); };   // «مالك» and «ملك» are both right
-function markOne(j) { if (seen.size > 40) seen.clear(); seen.set(j, ft); bad.set(j, ft); judged.add(j); say({ t: "err", id, s: "confirmed", k: "wrong_word", w: fo.words[j], now: 1 }); }
+function markOne(j) { tell(j, "one", { k: "wrong_word", now: 1 }); }
+// 2 Jan 2027, his rule: red only when it is surely wrong; a word not heard well gets no line and no sound. So each mark waits about half a second
+// and is heard again with the sound that came after it. Red: he left the way (the word is not there, and the next one is not there either), or
+// the voice is clear and the letters of the word are others. Anything else is a doubt
+let wait = [];
+function tell(j, src, more) {
+  if (seen.size > 40) seen.clear(); seen.set(j, ft); judged.add(j);
+  if (!wait.some(p => p.j === j)) wait.push({ j, src, more, at: ft, from: Math.max(0, Math.min(ft - 3, (pc.get(j - 1) ?? ft - 7) - 1)) });
+}
+function weigh() {
+  const W = fo.words;
+  wait = wait.filter(p => {
+    const age = ft - p.at; if (age < 1) return true;
+    const q = heard.slice(-Math.min(heard.length, ft - p.from)), X = new Float32Array(q.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of q) { X.set(y, o); o += y.length; }
+    const was = j => j >= 0 && j < W.length ? fo.was(X, o / 45, j) : { loss: 9, r: 1 }, a = was(p.j), z = was(p.j + 1);
+    let red = 0;
+    if (age === 1) red = haze < .3 && a.loss > 2.5 && a.r > .02 && z.loss > 2 && was(p.j - 1).loss < .8;   // very clear: no need to wait more
+    else if (z.loss >= WAY.za && haze < WAY.ha && (a.loss >= WAY.la || p.src === "way" && a.loss < 1.1)) red = 1;
+    else if (haze < WAY.hb && a.loss >= WAY.lb && fo.spell(X, o / 45, p.j) >= 4.5 && was(p.j - 1).loss < 1) red = 1;
+    if (age > 1 && !red) {
+      if (WAY.t2 && z.loss >= 2.2 && a.loss >= 2.2 && haze < .6) red = 1;
+      else if (WAY.t3 && p.src === "skip" && a.loss >= 2 && haze < .35 && z.loss < 1) red = 1;   // words left out, and the one after them is clear
+      else if (WAY.t4 && z.loss >= 1.6 && a.loss >= 1.15 && haze < .33 && fo.spell(X, o / 45, p.j) >= 4.9) red = 1;   // «خبيرا» for «بصيرا», then he stopped
+    }
+    if (!red && age < 2) return true;
+    const j = red && p.src === "way" && a.loss < 1.1 && p.j + 1 < W.length ? p.j + 1 : p.j;   // the word itself was said: the mistake is the one after it
+    if (red) { seen.set(j, ft); bad.set(j, ft); say({ t: "err", id, s: "confirmed", w: W[j], ...p.more }); }
+    else { if (dev === 1) dev = 2; sum = 0; say({ t: "err", id, s: "doubt", k: "not_clear", w: W[p.j] }); }
+    return false;
+  });
+}
 // He stopped after word c (the end of an ayah, a breath): was it this word?
 function ended(c) {
   if (finding || fr < 4 || c < 1 || dev === 1) return;
@@ -210,7 +241,7 @@ function early1(w, share, lim, ctx) {
   const W = fo.words; if (finding || fr < 4 || judged.has(w) || W[w][2] === 1 || W[w][1] === 1 && W[w][2] < 4 || fo.size(w) < 4 || !pc.has(w - 1) || Math.min(haze, hazes[0] ?? 1) >= CLEAR) return;
   const k = heard.slice(-Math.max(2, ft - Math.max(0, pc.get(w - 2) ?? pc.get(w - 1) - 3))), x = new Float32Array(k.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of k) { x.set(y, o); o += y.length; }
   const q = fo.part(x, o / 45, w, share); if (q.any > ctx || q.loss < lim) return;
-  judged.add(w); say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[w], now: 1 }); bad.set(w, ft - 2);
+  tell(w, "one", { k: "wrong_word", now: 1 });
 }
 // Was this word right? The sound itself is asked: the word against anything else in its place. null = the words around it are not clear, no answer
 function judge(i) {
