@@ -103,18 +103,17 @@ export function createFollower(ref, tokens, opt) {
     const M = tk.slice(first[i], last[j] + 1); let Z = tk.slice(first[b], last[w] + 1); Z = Z.slice(0, Z.length - (size(w) >> 1));
     return nf < M.length ? 99 : (around(lp, nf, [], null, Z) - around(lp, nf, [], M, Z)) / M.length;
   }
-  // He is at word c and says something: is it the next word? next: loss per sound of the beginning of the next word; old: the best of the words before (he reads again)
-  function now(lp, nf, c) {
-    const T = w => tk.slice(first[w], last[w] + 1), cut = (w, n) => tk.slice(first[w], Math.min(N, first[w] + n)), L = m => around(lp, nf, [], null, []) - around(lp, nf, [], m, []);
-    const m = cut(c + 1, Math.max(3, Math.ceil(size(c + 1) * .7))), next = L(m) / m.length; let old = 99;
-    for (let b = Math.max(0, c - 10); b <= c; b++) { const q = cut(b, 5); old = Math.min(old, L(q) / q.length); }
-    for (let b = c + 2; b < Math.min(W, c + 5); b++) { const q = cut(b, 5); old = Math.min(old, L(q) / q.length); }   // or he is already farther on: the follower will see it
-    return { next, old };
+  // Was word w somewhere in this sound? loss per sound, and g: how much better it fits than about 80 other words as long as it
+  function was(lp, nf, w) {
+    const n = size(w), m = tk.slice(first[w], last[w] + 1), L = q => around(lp, nf, [], q, []), any = L(null);
+    const F = [m]; if (vow[last[w]] && n > 2) F.push(m.slice(0, -1)); if (n > 4) F.push(m.slice(1), m.slice(0, -2));
+    const it = Math.max(...F.map(L)); let mu = 0, r = 0; const C = other(n); for (const q of C) { const x = L(q); mu += x; if (x > it) r++; }
+    return { loss: (any - it) / n, g: (it - mu / C.length) / n, r: r / C.length };
   }
   // The word he is saying now (w), heard only in part: loss per sound of its first part, after the word before it
   function part(lp, nf, w, share) {
     const A = tk.slice(first[w - 1], last[w - 1] + 1), n = Math.max(2, Math.ceil(size(w) * share)), m = tk.slice(first[w], first[w] + n), any = around(lp, nf, A, null, []);
     return { loss: (any - Math.max(around(lp, nf, A, m, []), n > 2 ? around(lp, nf, A, m.slice(1), []) : NEG)) / n, any: -any / A.length };
   }
-  return { judge, inside, now, part, again: (lp, nf, w) => (around(lp, nf, [], null, []) - Math.max(around(lp, nf, [], tk.slice(first[w], last[w] + 1), []), vow[last[w]] ? around(lp, nf, [], tk.slice(first[w], last[w]), []) : NEG)) / size(w), toks: w => tk.slice(first[w], last[w] + 1), onPage: w => !!page[w], words, at, reset, push, set: (w, e) => { cur = w; early = !!e; pcFor = -2; }, size, get cur() { return cur; }, get home() { return home; }, set home(h) { if (h !== home) { home = h; pcFor = -2; } } };
+  return { vowels: new Set(["a", "i", "u"].map(c => id.get(c))), judge, inside, was, part, again: (lp, nf, w) => (around(lp, nf, [], null, []) - Math.max(around(lp, nf, [], tk.slice(first[w], last[w] + 1), []), vow[last[w]] ? around(lp, nf, [], tk.slice(first[w], last[w]), []) : NEG)) / size(w), toks: w => tk.slice(first[w], last[w] + 1), onPage: w => !!page[w], words, at, reset, push, set: (w, e) => { cur = w; early = !!e; pcFor = -2; }, size, get cur() { return cur; }, get home() { return home; }, set home(h) { if (h !== home) { home = h; pcFor = -2; } } };
 }
