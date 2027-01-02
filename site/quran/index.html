@@ -4027,7 +4027,7 @@ $("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set
 $("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 // ----- 29 Dec 2026: the listening engine inside the phone (no internet). Made for recitation: knows the word being read,
 // and goes back with the reader inside the ayah. Engine: /quran/listen/ (Tilawa v6, MIT). Files are saved once, 56 MB.
-const ENG_V = "15", ENG_F = {js: ["engine.js", 330823], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
+const ENG_V = "16", ENG_F = {js: ["engine.js", 332618], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
 const ENG_ALL = Object.values(ENG_F).reduce((n, f) => n + f[1], 0);
 const ENG = {w: null, ready: null, dl: null, tm: 0, id: 0};
 // Android needs the app version that gives the mushaf page the microphone; other phones: from iOS 16.4 / Chrome 91
@@ -4039,7 +4039,7 @@ const engDB = (mode, fn) => new Promise((ok, no) => {
   o.onsuccess = () => { const d = o.result, t = d.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; };
 });
 // Versions 2 to 5 changed only engine.js: phones that have the big files keep them
-const ENG_KV = {js: "15"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
+const ENG_KV = {js: "16"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
 async function engHave(){ try { const ks = new Set(await engDB("readonly", s => s.getAllKeys())); return Object.keys(ENG_F).every(k => ks.has(engKey(k))); } catch(_) { return false; } }
 async function engGet(tick, sig){   // download what is missing, file by file
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(_) {}

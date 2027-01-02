@@ -59,7 +59,7 @@ async function push(pcm, rate) {
 // The basmala is also Al-Fatiha 1 and 3: it is Al-Fatiha only when he goes on to «الحمد لله»
 const basmala = (a, w) => w.surah === 1 && (a.surah !== 1 || w.ayah === 1 || w.ayah === 2 && w.word < 2 || w.ayah === 3 && a.ayah === 3);
 function find(m) {
-  const on = ses && m.id === id; if (!on) { close(); heard = []; sounds = []; ft = 0; } id = m.id; finding = true; sum = 0; mu = 1; dev = 0; good = -1; still = 0; ch.clear(); bad = new Map();   // the sound goes on: the same session
+  const on = ses && m.id === id; if (!on) { close(); heard = []; sounds = []; ft = 0; top = gtop = 0; seen.clear(); } id = m.id; finding = true; sum = 0; mu = 1; dev = 0; good = -1; still = 0; ch.clear(); bad = new Map();   // the sound goes on: the same session
   fb = -1; fr = 0; pass = new Map(); pc = new Map(); judged = new Set(); haze = .15; hazes = []; hazeS = 0; fo.reset(m.near);
   if (on) return;
   const me = run, near = new Set(m.near || []); let was = "";
@@ -90,7 +90,8 @@ function follow(lp) {
   sounds.push(sn); if (sounds.length > 50) sounds.shift();
   if (talk > 1) { hazes.push(haze); if (hazes.length > 7) hazes.shift(); haze = haze * .9 + r.cost * .1; hazeS = haze > HAZY ? hazeS + .32 : 0; if (hazeS > 5 && !finding) { hazeS = -30; say({ t: "low", id }); } }
   way(lp, nf, c, w, r);
-  if (w === c && pc.has(c) && ft - 1 - pc.get(c) === 1) early1(c, .7, 2, 2);
+  if (!sn && (still === 1 || still === 3)) ended(c);
+  if (WAY.ea && w === c && pc.has(c) && ft - 1 - pc.get(c) === 1) early1(c, .7, 2, 2);
   if (w < 0 || w === c || w < r.b || r.lost > 1) return;
   const early = fr < 4, seq = c >= 0 && w > c && (r.b === fb || r.b <= c + 1 && r.b >= 0 && w - c < 4);
   if (!seq) {
@@ -129,22 +130,23 @@ function follow(lp) {
   if (!seq && !early && !finding && c >= 0 && fr > 5 && (W[w][0] !== W[c][0] || Math.abs(w - c) > 20)) fo.home = c;   // he jumped from steady reading: the way back stays easy
   else if (fo.home >= 0 && Math.abs(w - fo.home) < 20) fo.home = -1;
   if (!seq && !early && !finding && dev !== 1 && fr0 > 4 && W[w][0] !== 1 && (W[w][0] !== W[c][0] ? !(W[r.b][0] === W[c][0] + 1 && W[r.b][1] === 1 && lastOf(c)) : r.b - c > 20)) mark(good >= 0 && Math.abs(good - c) < 6 ? good + 1 : c + 1);
+  if (w > top || w < top - 40 || W[w][0] !== W[top][0]) top = w;
   sync(w, seq);
   const fb0 = fb; fb = r.b; fo.set(w, fr < 4); posAt = done;
   const out = { id, sure: true, soft: haze >= HAZY, w: W[w], b: W[back >= 0 ? back : seq && r.b !== fb0 && r.b < c ? c + 1 : r.b] };
   if (finding) { finding = false; say({ t: "found", ...out }); } else say({ t: "pos", ...out });
-  if (seq) early1(w, .5, 2.5, 1);
-  for (const j of ask) bad.set(j, ft);
-  for (const j of ask) say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[j] });
+  if (WAY.ea && seq) early1(w, .5, 2.5, 1);
+  if (seq && fr > 4 && haze < WAY.hz) for (let j = Math.max(1, c - 1); j < w; j++) if (!ask.includes(j) && can(j) && pc.has(j - 1) && miss(j) > WAY.flow) ask.push(j);
+  for (const j of ask) if (can(j) && miss(j) > WAY.veto) markOne(j);
 }
 // The mistake at once. ch: the way he should read, word after word. When the sound costs much on this way for about a second, he left it:
 // another word, words left out, another ayah. The mistake is at the word after the last one that was on the way
 let ch = null, dev = 0, sum = 0, mu = 1, good = -1, goodT = 0, bad = new Map();   // bad: words marked wrong, and when
-const WAY = { lo: 6, off: 3, tm: 1, d: 1.5, dm: 1, lim: 4, lm: 2.5, a: .04, ok: 1.5, slur: 2.5, left: 4, in: 2.5, gone: 7, e: .2 };
+const WAY = { hz: .33, ea: 0, rest: 4, next: 1.5, end: 1.8, flow: 1.9, veto: 1, lo: 6, off: 3, tm: 1, d: 1.5, dm: 1, lim: 4, lm: 2.5, a: .04, ok: 1.5, slur: 2.5, left: 4, in: 2.5, gone: 7, e: .2 };
 function way(lp, nf, c, at, r) {
   if (finding || !ch.ready || dev) return;
   let x = 0; for (let f = 0; f < nf; f++) x += ch.step(lp, f * 45);
-  const p = ch.place(), W = fo.words;
+  const p = ch.place(), W = fo.words; if (good > gtop || good < gtop - 40 || good >= 0 && W[good][0] !== W[gtop][0]) gtop = Math.max(0, good);
   if (sum <= 0 && x < 3) { good = p; goodT = ft; }
   sum = Math.max(0, sum + x - WAY.d - WAY.dm * mu); mu += (Math.min(x, 6) - mu) * (talked ? WAY.a : 0);
   if (sum <= 0) { if (x < 3) { good = p; goodT = ft; } return; }
@@ -161,15 +163,39 @@ function way(lp, nf, c, at, r) {
     const z = is(k + 1); if (z.loss < 1 && z.r < .01 && (fo.size(k) < 5 || a.loss < WAY.slur && a.r < .07)) { left -= fo.size(k); continue; }   // not clear, and he is already in the next one
     break;
   }
+  // He went back before, and now he goes on from where he was: not a mistake
+  if (gtop > good + 1) for (let j = k + 1; j <= gtop + 2 && j < k + 14 && j < W.length; j++) if (fo.size(j) > 2 && is(j).loss < .8 && is(j).r < .01) { left = 0; k = j; dev = 2; break; }
   if (left < WAY.left) { sum = 0; good = Math.max(good, k - 1); goodT = ft; return; }
   if (k >= W.length || good < 0) return;
   sum = 0; if (W[k][0] !== W[Math.max(0, k - 1)][0] || W[k][1] === 1 && W[k][2] < 4) { dev = 1; return; }   // a new surah: «بسم الله» comes before it
-  dev = 1; say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[k], now: 1 }); bad.set(k, ft); judged.add(k);
+  dev = 1; seen.set(k, ft); say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[k], now: 1 }); bad.set(k, ft); judged.add(k);
 }
 // Is c in the last ayah of its surah?
 const lastOf = c => { const W = fo.words; for (let j = c; j < W.length && j < c + 40; j++) { if (W[j][0] !== W[c][0]) return true; if (W[j][1] !== W[c][1]) return false; } return true; };
-function mark(k) { const W = fo.words; if (k >= W.length) return; dev = 1; sum = 0; bad.set(k, ft); judged.add(k); say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[k], now: 1 }); }
-let talked = false, still = 0; 
+function mark(k) { const W = fo.words; if (k >= W.length) return; dev = 1; sum = 0; seen.set(k, ft); bad.set(k, ft); judged.add(k); say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[k], now: 1 }); }
+// Was word j in the sound since the word before it? The loss per sound: 0 = clearly said, 2 and more = something else was said
+function miss(j) {
+  const t0 = Math.max(pc.get(j - 1) ?? ft - 9, seen.get(j) ?? 0), q = heard.slice(-Math.min(heard.length, Math.max(2, ft - t0 + 1))), X = new Float32Array(q.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of q) { X.set(y, o); o += y.length; }
+  return fo.was(X, o / 45, j).loss;
+}
+const seen = new Map();   // word -> when it was marked: after that only the new sound counts
+const can = j => { const W = fo.words[j]; for (const [q, t] of seen) if (Math.abs(q - j) < 4 && ft - t < (q === j ? 4 : 8)) return false;   // one mistake = one mark
+  return dev !== 1 && pc.has(j) && fo.size(j) > 3 && !(W[0] === 1 && W[1] === 4 && W[2] === 1); };   // «مالك» and «ملك» are both right
+function markOne(j) { if (seen.size > 40) seen.clear(); seen.set(j, ft); bad.set(j, ft); judged.add(j); say({ t: "err", id, s: "confirmed", k: "wrong_word", w: fo.words[j], now: 1 }); }
+// He stopped after word c (the end of an ayah, a breath): was it this word?
+function ended(c) {
+  if (finding || fr < 4 || c < 1 || dev === 1) return;
+  if (still === 1) { if (can(c) && pc.has(c - 1) && haze < WAY.hz && miss(c) > WAY.end) markOne(c); return; }
+  // Or he said something after word c, and it is not the next word and not word c again
+  const W = fo.words, k = c + 1; if (k >= W.length || W[k][0] !== W[c][0] || W[k][1] === 1 && W[k][2] < 4 || !pc.has(c) ) return; for (const [q, t] of seen) if (Math.abs(q - k) < 4 && ft - t < 8) return;
+  const n = ft - pc.get(c); let left = -fo.size(c) * .4; for (const s of sounds.slice(-Math.max(1, n))) left += s;
+  if (left < WAY.rest || n > 28) return;
+  const q = heard.slice(-Math.min(heard.length, n)), X = new Float32Array(q.reduce((m, y) => m + y.length, 0)); let o = 0; for (const y of q) { X.set(y, o); o += y.length; }
+  if (fo.was(X, o / 45, c).loss < 1) left -= fo.size(c) * .6; if (left < WAY.rest) return;   // most of it was word c itself
+  for (let j = Math.max(0, c - 6); j <= Math.min(top > c + 1 ? top + 1 : c, W.length - 1); j++) if (j !== c && j !== k && fo.size(j) > 3 && fo.was(X, o / 45, j).loss < 1) return;   // he says the last words again
+  const z = fo.was(X, o / 45, k), m = fo.size(k); if (z.loss > WAY.next && (left > m * .6 || z.loss > 2.5) && (haze < WAY.hz || z.loss > 2.5)) markOne(k);
+}
+let talked = false, still = 0, top = 0, gtop = 0;   // top: the farthest word of this reading 
 // The follower is sure of word w: begin the way again from there
 function sync(w, seq) {
   if (finding) return;
