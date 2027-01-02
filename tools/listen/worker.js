@@ -10,7 +10,7 @@ let spare = null;   // the same engine for the scout, its sound scores do not go
 let fo = null, tap = null, live = true, fb = -1, fr = 0, ft = 0, rate1 = .11, heard = [], pass = new Map(), pc = new Map(), judged = new Set(), finding = false;
 let sounds = [], lastS = 0;   // how many sounds of letters were heard in each piece
 let hazes = [], haze = 0, hazeS = 0;   // how unclear the voice is (average of some seconds). Above HAZY we do not say «mistake»: he may have said it low
-const HAZY = .28, CLEAR = .2;   // CLEAR: clear enough to speak up in the middle of a word   // the follower
+const HAZY = .28, CLEAR = .2, LOWG = 1.4, LOWN = 5, LOWX = 1.5, LOWO = .7;   // CLEAR: clear enough to speak up in the middle of a word   // the follower
 let engine = null, ses = null, id = 0, got = 0, done = 0, run = 0;
 let buf = [], bufS = 0, keep = 6;   // the last seconds of sound: heard again when the place is found
 const say = m => postMessage(m);
@@ -126,9 +126,11 @@ function follow(lp) {
     if (fo.again(x, o / 45, j) < 1) { bad.delete(j); say({ t: "err", id, s: "resolved", k: "wrong_word", w: W[j], own: 1 }); } }
   const ask = [];
   // A wrong word makes the sound «unclear» by itself: look at how clear it was 2 seconds before. No clear answer now = ask again with the next word
-  if ((seq || over) && Math.min(haze, hazes[0] ?? 1) < CLEAR && fr > 3) for (let j = Math.max(0, c - 2); j < w; j++) if (pc.has(j) && !judged.has(j) && !(W[j][1] === 1 && W[j][2] < 4)) { const q = judge(j); if (q === null) continue; judged.add(j); if (q > 2.5) ask.push(j); }
+  if ((seq || over) && fr > 3) for (let j = Math.max(0, c - 2); j < w; j++) if (pc.has(j) && !judged.has(j) && !(W[j][1] === 1 && W[j][2] < 4)) { const q = judge(j); if (q === null) continue; judged.add(j); if (q > 2.5) ask.push(j); }
   if (seq) { let q = 0; for (let j = c + 1; j <= w; j++) { q += fo.size(j); pass.set(j, last + (now - last) * (j - c) / (w - c)); } if (now - last < 3) rate1 = Math.min(.2, Math.max(.05, rate1 * .9 + (now - last) / q * .1)); fr += w - c; }
   else { pass = new Map([[w, now]]); fr = w - r.b + 1; }
+  if (!seq && !early && !finding && c >= 0 && fr > 5 && (W[w][0] !== W[c][0] || Math.abs(w - c) > 20)) fo.home = c;   // he jumped from steady reading: the way back stays easy
+  else if (fo.home >= 0 && Math.abs(w - fo.home) < 20) fo.home = -1;
   told = -1; const fb0 = fb; fb = r.b; fo.set(w, fr < 4); posAt = done; noScout();
   const out = { id, sure: true, soft: haze >= HAZY, w: W[w], b: W[back >= 0 ? back : seq && r.b !== fb0 && r.b < c ? c + 1 : r.b] };
   if (finding) { finding = false; say({ t: "found", ...out }); } else say({ t: "pos", ...out });
@@ -139,13 +141,13 @@ function follow(lp) {
 // The mistake at once: he is at word c, he said enough sounds for the next word, and it is not the next word (nor one he reads again)
 let told = -1, since = 0, bad = new Map();   // bad: words marked wrong, and when
 function quick(c, w) {
-  if (w !== c || finding || fr < 4 || c + 1 >= fo.words.length || !pc.has(c)) { since = 0; return; }
-  const W = fo.words, k = ft - 1 - pc.get(c); if (told === c || k < 2 || k > 9 || W[c + 1][0] !== W[c][0] || W[c + 1][2] === 1 || fo.size(c + 1) < 4) return;
-  if ((hazes[hazes.length - 1 - k] ?? hazes[0] ?? 1) >= CLEAR) return;
-  let e = 0; for (const x of sounds.slice(-k)) e += x; if (e < (fo.size(c) * .5 + fo.size(c + 1)) * .8) return;
+  if (w !== c && Math.abs(w - c) < 20 || finding || fr < 4 || c + 1 >= fo.words.length || !pc.has(c)) { since = 0; return; }
+  const W = fo.words, k = ft - 1 - pc.get(c); if (told === c || k < 2 || k > 14 || W[c + 1][0] !== W[c][0] || W[c + 1][2] === 1 || fo.size(c + 1) < 4) return;
+  const dim = (hazes[hazes.length - 1 - k] ?? hazes[0] ?? 1) >= CLEAR, low = k > 9 || dim; if (w !== c && !dim) { since = 0; return; }   // a low voice: wait until he said the sounds of two words or more, and he is still not on the next one
+  let e = 0; for (const x of sounds.slice(-k)) e += x; if (e < (fo.size(c) * .5 + fo.size(c + 1)) * .8 || low && (k < 5 || e < fo.size(c) * .5 + fo.size(c + 1) + LOWN)) return;
   if (!sounds[sounds.length - 1]) return;
   const q = heard.slice(-k), x = new Float32Array(q.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of q) { x.set(y, o); o += y.length; }
-  const a = fo.now(x, o / 45, c); if (a.next < 1.5 || a.old < 1) { since = 0; return; }
+  const a = fo.now(x, o / 45, c); if (a.next < (low ? LOWX : 1.5) || a.old < (low ? LOWO : 1)) { since = 0; return; }
   told = c; say({ t: "err", id, s: "confirmed", k: "wrong_word", w: W[c + 1], now: 1 }); bad.set(c + 1, ft);
 }
 // The same while he is still in the word: its first part is not what he says. Not for the first word of an ayah (the sound before it is a stop)
@@ -162,7 +164,10 @@ function judge(i) {
   const k = heard.slice(Math.max(0, heard.length - (ft - Math.max(0, c0))), undefined);
   const lp = new Float32Array(k.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of k) { lp.set(x, o); o += x.length; }
   if (o < 6 * 45) return null;
-  const q = fo.judge(lp, o / 45, a, i, z); return q.any < 1.5 ? q.loss : null;
+  const q = fo.judge(lp, o / 45, a, i, z);
+  if (Math.min(haze, hazes[0] ?? 1) < CLEAR) return q.any < 1.5 ? q.loss : null;
+  // A low or unclear voice: the word must also fit no better than any other word would
+  return q.any < 2 ? q.g < LOWG || q.loss < 2.5 ? q.loss : 2.4 : null;
 }
 const said = w => { const q = judge(fo.at.get(w.join()) ?? -1); return q === null || q < 2.5; };
 function scout() {
@@ -190,7 +195,7 @@ async function start(m) {
   close(); finding = false; id = m.id; reach(m.from.surah);
   let old = [], t = 0;   // only the last 6 seconds are heard again
   if (m.again) for (let i = buf.length - 1; i >= 0 && t < 6; i--) { old.unshift(buf[i]); t += buf[i].pcm.length / buf[i].rate; }
-  buf = []; bufS = 0; keep = 6;
+  buf = []; bufS = 0; keep = 6; fo.home = -1;
   begin(m.from);
   const i = fo.at.get((m.at || [m.from.surah, m.from.ayah, 1]).join());
   if (i >= 0 && (fo.cur < 0 || Math.abs(fo.cur - i) > 15)) { fo.set(i, true); fb = -1; fr = 0; pass = new Map(); pc = new Map(); judged = new Set(); }

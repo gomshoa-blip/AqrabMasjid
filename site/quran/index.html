@@ -4015,7 +4015,7 @@ $("micHide").onclick = () => { if (!MIC) return; MIC.hide = !MIC.hide; store.set
 $("micHint").onclick = () => { if (!MIC || !MIC.W.length) return; MIC.hint = MIC.vw.i; micHideDraw(); setTimeout(() => { if (MIC) { MIC.hint = -1; micHideDraw(); } }, 2500); };
 // ----- 29 Dec 2026: the listening engine inside the phone (no internet). Made for recitation: knows the word being read,
 // and goes back with the reader inside the ayah. Engine: /quran/listen/ (Tilawa v6, MIT). Files are saved once, 56 MB.
-const ENG_V = "12", ENG_F = {js: ["engine.js", 329410], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
+const ENG_V = "13", ENG_F = {js: ["engine.js", 330181], ref: ["ref.json", 2274422], wasm: ["ort.wasm", 14239897], verifier: ["verifier.onnx", 13692713], model: ["model.onnx", 25730001]};
 const ENG_ALL = Object.values(ENG_F).reduce((n, f) => n + f[1], 0);
 const ENG = {w: null, ready: null, dl: null, tm: 0, id: 0};
 // Android needs the app version that gives the mushaf page the microphone; other phones: from iOS 16.4 / Chrome 91
@@ -4027,7 +4027,7 @@ const engDB = (mode, fn) => new Promise((ok, no) => {
   o.onsuccess = () => { const d = o.result, t = d.transaction("f", mode), r = fn(t.objectStore("f")); t.oncomplete = () => { d.close(); ok(r && r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; };
 });
 // Versions 2 to 5 changed only engine.js: phones that have the big files keep them
-const ENG_KV = {js: "12"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
+const ENG_KV = {js: "13"}, engKey = k => (ENG_KV[k] || "1") + "/" + k;
 async function engHave(){ try { const ks = new Set(await engDB("readonly", s => s.getAllKeys())); return Object.keys(ENG_F).every(k => ks.has(engKey(k))); } catch(_) { return false; } }
 async function engGet(tick, sig){   // download what is missing, file by file
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch(_) {}
@@ -4135,8 +4135,8 @@ function engPos(m){
   if (M.hold >= 0 && hb >= 0 && hb <= M.hold && k >= M.hold && bk !== M.hb) {   // he went back to the word (or before it) and read on from there: corrected
     for (let j = hb; j <= k; j++) engRead(M, j); M.hold = M.fix = -1; M.base.i = k;
   }
-  // He read on five words after it, or the voice is not clear now: the word stays red, and the app goes on with him (never stuck)
-  if (M.hold >= 0 && (k > M.hold + 4 || m.soft)) { M.hold = -1; if (k > cur && engAt(m.b) <= cur + 1) { for (let q = cur + 1; q < k; q++) if (M.base.st[q] !== 2) engRead(M, q); M.base.i = k; } }
+  // He read on five words after it: the word stays red, and the app goes on with him (never stuck)
+  if (M.hold >= 0 && k > M.hold + 4) { M.hold = -1; if (k > cur && engAt(m.b) <= cur + 1) { for (let q = cur + 1; q < k; q++) if (M.base.st[q] !== 2) engRead(M, q); M.base.i = k; } }
   if (M.hold < 0) M.hb = bk; cur = M.base.i - 1;
   // The same ayah, the one before or the one after: follow at once. Farther away: only after 4 words in order there,
   // so one word that looks like another place never moves the page
@@ -4153,7 +4153,9 @@ function engPos(m){
     const lost = !M.away && k > cur && m.w[0] === s0 && M.gap >= (k - cur) * .3;
     // He came back near his place after another one: go on with him
     const ak = M.away ? engAt(M.away.w) : -1, home = M.away && k > cur && k - cur < 10 && m.w[0] === s0 && (ak < 0 || ak - cur > 2 * (k - cur));
-    if (!loose && !ended && !back && !lost && !home && !m.soft) { engAway(m); return; }
+    // A low voice: a little farther on is the natural way (some words were not heard). A really other place needs more words before we say «mistake»
+    const on = m.soft && k > cur && k - cur < 40;
+    if (!loose && !ended && !back && !lost && !home && !on) { if (m.soft && !M.away && M.far.n < 4) return; engAway(m); return; }
     if (k < 0) { engMove(M, m.b, m.w); return; }
   }
   if (k < cur && Date.now() < M.calm) return;   // the sound heard again after the ayah was found: do not go back and forth
@@ -4194,7 +4196,8 @@ function engElse(m){
   // The last words before were not clear: they were from the other surah, so their green goes
   const back = () => { if (M.sure >= 0 && M.sure < M.base.i - 1 && M.base.i - M.sure < 9) { for (let j = M.sure + 1; j < M.base.i; j++) if (M.base.st[j] === 1) delete M.base.st[j]; M.base.i = M.sure + 1; } };
   M.pend = {}; if (M.away) return;
-  if (m.w[0] === 1 || m.soft || M.first || M.run < 6 || w0.k === M.len[w0.v] - 1 && a0 === QT[s0 - 1].length) engMove(M, m.b, m.w); else { back(); engAway(m); }
+  const k = engAt(m.w), cur = M.base.i - 1;
+  if (m.w[0] === 1 || m.soft && k > cur && k - cur < 40 || M.first || M.run < 6 || w0.k === M.len[w0.v] - 1 && a0 === QT[s0 - 1].length) engMove(M, m.b, m.w); else { back(); engAway(m); }
 }
 // He left the surah (or jumped to far ayahs): do not go with him. Stop at the word he should read, in red, and tell him
 function engAway(m){
