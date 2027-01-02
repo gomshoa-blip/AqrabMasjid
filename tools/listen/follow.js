@@ -110,10 +110,29 @@ export function createFollower(ref, tokens, opt) {
     const it = Math.max(...F.map(L)); let mu = 0, r = 0; const C = other(n); for (const q of C) { const x = L(q); mu += x; if (x > it) r++; }
     return { loss: (any - it) / n, g: (it - mu / C.length) / n, r: r / C.length };
   }
+  // Letter by letter, for a clear voice: a word with one or two other letters («خبيرا» for «بصيرا») fits well as a whole. Letters that sound
+  // near each other, and the vowels, do not count. The answer is how much the wrong letters cost together: 0 = every letter was there
+  const KIN = (() => { const g = ["صسزث", "طتدضظDT", "ذزظث", "قكQ", "لɫنر", "رʀل", "نمŋɱ§ل", "ءع", "حه", "بB", "جJشيد", "aāiīuūوي"], L = new Map(); for (const [c, i] of id) { const s = new Set([i]); for (const x of g) if (x.includes(c)) for (const y of x) if (id.has(y)) s.add(id.get(y)); L.set(i, [...s]); } return L; })();
+  const hold = new Set(["ء", "ه", "§", "Q", "T", "D", "B", "J", "a", "i", "u", "ā", "ī", "ū"].map(c => id.get(c)));   // weak sounds: may be missing
+  function spell(lp, nf, w) {
+    let m = tk.slice(first[w], last[w] + 1); if (m.length > 4 && hold.has(m[m.length - 1])) m = m.slice(0, -1); if (m.length > 4 && !hold.has(m[m.length - 1])) m = m.slice(0, -1);   // the end of a word is often weak
+    const n = m.length, S = 2 * n + 1; let x = new Float64Array(S).fill(NEG), best = NEG;
+    for (let f = 0; f < nf; f++) {
+      const o = f * V; let g = -1e9; for (let v = 0; v < V; v++) if (lp[o + v] > g) g = lp[o + v];
+      const y = new Float64Array(S), e = k => { let q = -1e9; for (const v of KIN.get(k)) if (lp[o + v] > q) q = lp[o + v]; return Math.max(-5, q - g); }, eb = Math.max(-5, lp[o] - g); x[0] = 0;
+      for (let i = 0; i < S; i++) {
+        let q = x[i]; if (i && x[i - 1] > q) q = x[i - 1]; if (i & 1 && i > 1 && x[i - 2] > q) q = x[i - 2];
+        if (i > 1 && hold.has(m[(i - (i & 1 ? 3 : 2)) / 2]) ) { const p = i - (i & 1 ? 3 : 2); if (p >= 0 && x[p] - .5 > q) q = x[p] - .5; }
+        y[i] = q + (i & 1 ? e(m[i >> 1]) : eb);
+      }
+      x = y; for (let i = Math.max(1, S - 4); i < S; i++) { const end = i >= S - 2 || hold.has(m[n - 1]); if (end && x[i] > best) best = x[i]; }
+    }
+    return -best;
+  }
   // The word he is saying now (w), heard only in part: loss per sound of its first part, after the word before it
   function part(lp, nf, w, share) {
     const A = tk.slice(first[w - 1], last[w - 1] + 1), n = Math.max(2, Math.ceil(size(w) * share)), m = tk.slice(first[w], first[w] + n), any = around(lp, nf, A, null, []);
     return { loss: (any - Math.max(around(lp, nf, A, m, []), n > 2 ? around(lp, nf, A, m.slice(1), []) : NEG)) / n, any: -any / A.length };
   }
-  return { vowels: new Set(["a", "i", "u"].map(c => id.get(c))), judge, inside, was, part, again: (lp, nf, w) => (around(lp, nf, [], null, []) - Math.max(around(lp, nf, [], tk.slice(first[w], last[w] + 1), []), vow[last[w]] ? around(lp, nf, [], tk.slice(first[w], last[w]), []) : NEG)) / size(w), toks: w => tk.slice(first[w], last[w] + 1), onPage: w => !!page[w], words, at, reset, push, set: (w, e) => { cur = w; early = !!e; pcFor = -2; }, size, get cur() { return cur; }, get home() { return home; }, set home(h) { if (h !== home) { home = h; pcFor = -2; } } };
+  return { vowels: new Set(["a", "i", "u"].map(c => id.get(c))), judge, inside, was, spell, part, again: (lp, nf, w) => (around(lp, nf, [], null, []) - Math.max(around(lp, nf, [], tk.slice(first[w], last[w] + 1), []), vow[last[w]] ? around(lp, nf, [], tk.slice(first[w], last[w]), []) : NEG)) / size(w), toks: w => tk.slice(first[w], last[w] + 1), onPage: w => !!page[w], words, at, reset, push, set: (w, e) => { cur = w; early = !!e; pcFor = -2; }, size, get cur() { return cur; }, get home() { return home; }, set home(h) { if (h !== home) { home = h; pcFor = -2; } } };
 }

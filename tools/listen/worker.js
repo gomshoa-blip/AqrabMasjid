@@ -50,7 +50,7 @@ async function push(pcm, rate) {
   try { await ses.pushAudio(pcm, rate); } catch (e) { tap = null; if (me === run) throw e; return; }
   const lps = tap; tap = null; if (me !== run) return;
   if (lps) for (const lp of lps) follow(lp);
-  done += n; say({ t: "lag", id, s: got - done });
+  done += n; say({ t: "lag", id, s: got - done, v: talked });
 }
 
 // The reader starts anywhere. The engine is sure only when one place fits, which can take long.
@@ -142,7 +142,7 @@ function follow(lp) {
 // The mistake at once. ch: the way he should read, word after word. When the sound costs much on this way for about a second, he left it:
 // another word, words left out, another ayah. The mistake is at the word after the last one that was on the way
 let ch = null, dev = 0, sum = 0, mu = 1, good = -1, goodT = 0, bad = new Map();   // bad: words marked wrong, and when
-const WAY = { hz: .33, ea: 0, rest: 4, next: 1.5, end: 1.8, flow: 1.9, veto: 1, lo: 6, off: 3, tm: 1, d: 1.5, dm: 1, lim: 4, lm: 2.5, a: .04, ok: 1.5, slur: 2.5, left: 4, in: 2.5, gone: 7, e: .2 };
+const WAY = { bk: 1, hz: .33, sl: 1, sp: 4.9, ea: 0, rest: 4, next: 1.5, end: 1.8, flow: 1.9, veto: 1, lo: 6, off: 3, tm: 1, d: 1.5, dm: 1, lim: 4, lm: 2.5, a: .04, ok: 1.5, slur: 2.5, left: 4, in: 2.5, gone: 7, e: .2 };
 function way(lp, nf, c, at, r) {
   if (finding || !ch.ready || dev) return;
   let x = 0; for (let f = 0; f < nf; f++) x += ch.step(lp, f * 45);
@@ -164,6 +164,8 @@ function way(lp, nf, c, at, r) {
     break;
   }
   // He went back before, and now he goes on from where he was: not a mistake
+  // Or he says again some words before it
+  if (WAY.bk && at >= 0 && at < k - 2 && at > k - 14 && W[at][0] === W[k][0] && r.lead > 0 && is(at - 1).loss < .8) { left = 0; dev = 2; }
   if (gtop > good + 1) for (let j = k + 1; j <= gtop + 2 && j < k + 14 && j < W.length; j++) if (fo.size(j) > 2 && is(j).loss < .8 && is(j).r < .01) { left = 0; k = j; dev = 2; break; }
   if (left < WAY.left) { sum = 0; good = Math.max(good, k - 1); goodT = ft; return; }
   if (k >= W.length || good < 0) return;
@@ -176,8 +178,10 @@ function mark(k) { const W = fo.words; if (k >= W.length) return; dev = 1; sum =
 // Was word j in the sound since the word before it? The loss per sound: 0 = clearly said, 2 and more = something else was said
 function miss(j) {
   const t0 = Math.max(pc.get(j - 1) ?? ft - 9, seen.get(j) ?? 0), q = heard.slice(-Math.min(heard.length, Math.max(2, ft - t0 + 1))), X = new Float32Array(q.reduce((n, y) => n + y.length, 0)); let o = 0; for (const y of q) { X.set(y, o); o += y.length; }
-  return fo.was(X, o / 45, j).loss;
+  const z = fo.was(X, o / 45, j); spelt = haze < WAY.hz && z.loss >= WAY.sl && fo.size(j) > 4 ? fo.spell(X, o / 45, j) : 0;
+  return spelt > WAY.sp ? Math.max(z.loss, 2) : z.loss;   // one wrong letter is enough when the voice is clear
 }
+let spelt = 0;
 const seen = new Map();   // word -> when it was marked: after that only the new sound counts
 const can = j => { const W = fo.words[j]; for (const [q, t] of seen) if (Math.abs(q - j) < 4 && ft - t < (q === j ? 4 : 8)) return false;   // one mistake = one mark
   return dev !== 1 && pc.has(j) && fo.size(j) > 3 && !(W[0] === 1 && W[1] === 4 && W[2] === 1); };   // «مالك» and «ملك» are both right
@@ -237,6 +241,7 @@ onmessage = async ({ data: m }) => {
       if (!ses || m.id !== id) return;
       m.pcm = clean(m.pcm, m.rate);
       await push(m.pcm, m.rate);
+    } else if (m.t === "gap") { if (m.id === id && dev !== 1) dev = 2; sum = 0; pc = new Map(); heard = []; sounds = [];   // the microphone was closed while he heard the word
     } else if (m.t === "stop") { close(); id = 0; }
   } catch (e) { if (m.t !== "pcm" || m.id === id) say({ t: "fail", id: m.id || 0, at: m.t, m: String(e && e.message || e).slice(0, 200) }); }
 };
